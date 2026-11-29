@@ -3,8 +3,8 @@
  "ok": true,
  "data_through": {
   "season": 2026,
-  "week": 12,
-  "last_game": "2026-11-22"
+  "week": 13,
+  "last_game": "2026-11-29"
  },
  "n_checks": 1037,
  "n_failed": 0,
@@ -21,7 +21,7 @@
   "games_2023": 910,
   "games_2024": 920,
   "games_2025": 934,
-  "games_2026": 895,
+  "games_2026": 901,
   "lines_2014": 2303,
   "lines_2015": 2320,
   "lines_2016": 2347,
@@ -34,7 +34,7 @@
   "lines_2023": 3072,
   "lines_2024": 3172,
   "lines_2025": 3289,
-  "lines_2026": 2425,
+  "lines_2026": 2451,
   "play_players_2014": 171229,
   "play_players_2015": 173083,
   "play_players_2016": 171319,
@@ -47,7 +47,7 @@
   "play_players_2023": 250720,
   "play_players_2024": 269024,
   "play_players_2025": 313892,
-  "play_players_2026": 296442,
+  "play_players_2026": 311619,
   "player_ppa_2014": 3035,
   "player_ppa_2015": 3082,
   "player_ppa_2016": 3226,
@@ -60,7 +60,7 @@
   "player_ppa_2023": 4649,
   "player_ppa_2024": 4403,
   "player_ppa_2025": 5551,
-  "player_ppa_2026": 5560,
+  "player_ppa_2026": 5602,
   "player_stats_2014": 40210,
   "player_stats_2015": 41273,
   "player_stats_2016": 98529,
@@ -73,7 +73,7 @@
   "player_stats_2023": 132228,
   "player_stats_2024": 135294,
   "player_stats_2025": 141637,
-  "player_stats_2026": 163444,
+  "player_stats_2026": 165959,
   "player_usage_2014": 3035,
   "player_usage_2015": 3082,
   "player_usage_2016": 3226,
@@ -86,7 +86,7 @@
   "player_usage_2023": 4649,
   "player_usage_2024": 4403,
   "player_usage_2025": 5551,
-  "player_usage_2026": 5560,
+  "player_usage_2026": 5602,
   "player_wepa_2014": 508,
   "player_wepa_2015": 647,
   "player_wepa_2016": 813,
@@ -99,7 +99,7 @@
   "player_wepa_2023": 887,
   "player_wepa_2024": 854,
   "player_wepa_2025": 912,
-  "player_wepa_2026": 879,
+  "player_wepa_2026": 920,
   "plays_2014": 158315,
   "plays_2015": 160127,
   "plays_2016": 158487,
@@ -112,7 +112,7 @@
   "plays_2023": 250659,
   "plays_2024": 276483,
   "plays_2025": 291073,
-  "plays_2026": 272427,
+  "plays_2026": 286387,
   "portal_2021": 1770,
   "portal_2022": 2273,
   "portal_2023": 2502,
@@ -132,7 +132,7 @@
   "rankings_2023": 975,
   "rankings_2024": 1001,
   "rankings_2025": 1000,
-  "rankings_2026": 726,
+  "rankings_2026": 801,
   "recruits_2014": 3772,
   "recruits_2015": 3516,
   "recruits_2016": 4452,
@@ -158,7 +158,7 @@
   "roster_2023": 22365,
   "roster_2024": 22794,
   "roster_2025": 30031,
-  "roster_2026": 31599,
+  "roster_2026": 31615,
   "teams_2014": 128,
   "teams_2015": 128,
   "teams_2016": 128,
@@ -2042,7 +2042,7 @@
   {
    "name": "games_2026: row count",
    "ok": true,
-   "detail": "895 rows (last accepted 895)"
+   "detail": "901 rows (last accepted 895)"
   },
   {
    "name": "games_2026: one row per id",
@@ -2082,7 +2082,7 @@
   {
    "name": "plays_2026: row count",
    "ok": true,
-   "detail": "272,427 rows (last accepted 272,427)"
+   "detail": "286,387 rows (last accepted 272,427)"
   },
   {
    "name": "plays_2026: one row per id",
@@ -2142,7 +2142,7 @@
   {
    "name": "rankings_2026: row count",
    "ok": true,
-   "detail": "726 rows (last accepted 726)"
+   "detail": "801 rows (last accepted 726)"
   },
   {
    "name": "rankings_2026: one row per season + seasonType + week + poll + school",
@@ -2167,7 +2167,7 @@
   {
    "name": "lines_2026: row count",
    "ok": true,
-   "detail": "2,425 rows (last accepted 2,356)"
+   "detail": "2,451 rows (last accepted 2,425)"
   },
   {
    "name": "lines_2026: one row per game_id + provider",
@@ -2372,17 +2372,17 @@
   {
    "name": "games_2026: completed games have results",
    "ok": true,
-   "detail": "822 completed games"
+   "detail": "891 completed games"
   },
   {
    "name": "plays_2026: completed games have play-by-play",
    "ok": true,
-   "detail": "0 of 822 games without plays (0.0%; limit 2%)"
+   "detail": "0 of 891 games without plays (0.0%; limit 2%)"
   },
   {
    "name": "plays_2026: final scores agree with results",
    "ok": true,
-   "detail": "800 of 822 games (97.3%; bar 90%); 1 off by 9+ points"
+   "detail": "869 of 891 games (97.5%; bar 90%); 1 off by 9+ points"
   },
   {
    "name": "games_2026: results are current",
@@ -4077,7 +4077,7 @@
   {
    "name": "roster_2026: row count",
    "ok": true,
-   "detail": "31,599 rows (last accepted 31,599)"
+   "detail": "31,615 rows (last accepted 31,599)"
   },
   {
    "name": "roster_2026: one row per id + team",
@@ -4102,7 +4102,7 @@
   {
    "name": "player_stats_2026: row count",
    "ok": true,
-   "detail": "163,444 rows (last accepted 163,444)"
+   "detail": "165,959 rows (last accepted 163,444)"
   },
   {
    "name": "player_stats_2026: one row per playerId + team + category + statType",
@@ -4132,7 +4132,7 @@
   {
    "name": "player_usage_2026: row count",
    "ok": true,
-   "detail": "5,560 rows (last accepted 5,560)"
+   "detail": "5,602 rows (last accepted 5,560)"
   },
   {
    "name": "player_usage_2026: one row per id + team",
@@ -4157,7 +4157,7 @@
   {
    "name": "player_ppa_2026: row count",
    "ok": true,
-   "detail": "5,560 rows (last accepted 5,560)"
+   "detail": "5,602 rows (last accepted 5,560)"
   },
   {
    "name": "player_ppa_2026: one row per id + team",
@@ -4177,7 +4177,7 @@
   {
    "name": "player_wepa_2026: row count",
    "ok": true,
-   "detail": "879 rows (last accepted 879)"
+   "detail": "920 rows (last accepted 879)"
   },
   {
    "name": "player_wepa_2026: one row per kind + athleteId + team",
@@ -4197,7 +4197,7 @@
   {
    "name": "player_stats_2026: players on the roster",
    "ok": true,
-   "detail": "16,941 of 16,945 players (100.0%; bar 95%)"
+   "detail": "17,060 of 17,064 players (100.0%; bar 95%)"
   },
   {
    "name": "player_usage_2026: same players as PPA",
@@ -4207,7 +4207,7 @@
   {
    "name": "roster_2026: heights plausible",
    "ok": true,
-   "detail": "0 of 29,615 outside 5'0\"-7'2\""
+   "detail": "0 of 29,618 outside 5'0\"-7'2\""
   },
   {
    "name": "play_players_2014: columns and types",
@@ -4757,7 +4757,7 @@
   {
    "name": "play_players_2026: row count",
    "ok": true,
-   "detail": "296,442 rows (last accepted 296,442)"
+   "detail": "311,619 rows (last accepted 296,442)"
   },
   {
    "name": "play_players_2026: one row per play_id + role",
