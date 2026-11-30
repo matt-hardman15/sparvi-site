@@ -186,9 +186,24 @@ def test_blocks_add_up(tmp_path, first_2022):
     assert (lb["games_played"] == 3).all() and (lb["games_missed"] == 3).all() and (lb["games_longest_gap"] == 1).all()
     assert (lb["games_team_games"] == 6).all() and (lb["games_missed_at_end"] == 0).all()
     assert (games["games_played"] <= games["games_team_games"]).all()
+    assert (games["games_box_coverage"] == 1.0).all() and (games["games_team_schedule"] == 6).all()
     assert role["role_dropback_season_share"].dropna().eq(1.0).all()          # one passer a team
     team = {i: i[0] for i in role.index}
     assert role["role_target_season_share"].groupby(team).sum().round(6).eq(1.0).all()
+
+
+def test_games_are_counted_against_the_games_that_have_a_box_score(tmp_path, first_2022):
+    """A team whose box scores cover two of its six games: its players are not shown as missing the other four."""
+    tables = _league(tmp_path, (2022, 2023))
+    f = tmp_path / "extra_box_players_2023.parquet"
+    box = pd.read_parquet(f)
+    keep = sorted(box.loc[box["team"] == "Delta", "gameId"].unique())[:2]
+    box[(box["team"] != "Delta") | box["gameId"].isin(keep)].to_parquet(f, index=False)
+    store.load_groups()
+    games = store.season_block(_ctx(tables), "games", 2023)
+    qb = games.loc["40"]                                           # Delta's quarterback
+    assert qb["games_played"] == 2 and qb["games_team_games"] == 2 and qb["games_team_schedule"] == 6
+    assert qb["games_missed"] == 0 and round(qb["games_box_coverage"], 4) == round(2 / 6, 4)
 
 
 def test_units_are_defined_by_what_was_public(tmp_path, first_2022):

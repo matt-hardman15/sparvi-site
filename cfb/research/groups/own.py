@@ -106,18 +106,22 @@ def box(ctx: Ctx, s: int) -> pd.DataFrame:
 
 # ---- games -----------------------------------------------------------------------------------------------------------
 def appearances(ctx: Ctx, s: int) -> pd.DataFrame:
-    """One row per player and game he has a box-score line in, with his team and the game's number in the team's
-    season (`k` of `n_games`; from the box scores themselves for a team outside the games tables)."""
+    """One row per player and game he has a box-score line in, with his team, the game's number among the team's games
+    that have a box score (`k` of `n_games`), and the team's scheduled games (`n_sched`).
+
+    The schedule and the box scores do not always cover the same games: before 2021 the source has box scores for an
+    FCS team's games against FBS opponents only. Games played and missed are therefore counted against the games that
+    have a box score, and `n_games / n_sched` says how much of the schedule that is."""
     def make():
         bl = box_lines(ctx, s)
         a = bl.drop_duplicates(["player_id", "game_id"])[["player_id", "game_id", "team"]]
-        tg = ctx.team_games(s)[["team", "game_id", "k", "n_games", "seasonType"]]
-        a = a.merge(tg, on=["team", "game_id"], how="left")
-        own = bl.drop_duplicates(["team", "game_id"]).sort_values(["team", "game_id"])
-        own = own.assign(k2=own.groupby("team").cumcount() + 1, n2=own.groupby("team")["game_id"].transform("size"))
-        a = a.merge(own[["team", "game_id", "k2", "n2"]], on=["team", "game_id"], how="left")
-        a["k"], a["n_games"] = a["k"].fillna(a["k2"]), a["n_games"].fillna(a["n2"])
-        return a.drop(columns=["k2", "n2"])
+        tg = ctx.team_games(s)[["team", "game_id", "k", "n_games", "seasonType"]].rename(columns={"k": "k_sched", "n_games": "n_sched"})
+        cov = bl.drop_duplicates(["team", "game_id"])[["team", "game_id"]].merge(tg, on=["team", "game_id"], how="left")
+        cov = cov.sort_values(["team", "k_sched", "game_id"], kind="stable")
+        cov["k"] = cov.groupby("team").cumcount() + 1.0
+        cov["n_games"] = cov.groupby("team")["game_id"].transform("size").astype(float)
+        cov["n_sched"] = cov.groupby("team")["n_sched"].transform("max").fillna(cov["n_games"]).clip(lower=cov["n_games"])
+        return a.merge(cov[["team", "game_id", "k", "n_games", "n_sched", "seasonType"]], on=["team", "game_id"], how="left")
     return ctx.memo(("appearances", s), make)
 
 
@@ -129,7 +133,7 @@ def _longest_gap(k: np.ndarray) -> float:
 
 @block("games")
 def games(ctx: Ctx, s: int) -> pd.DataFrame:
-    """Games played and missed against the team's schedule."""
+    """Games played and missed, against the team's games that have a box score; how much of its schedule that is."""
     a = appearances(ctx, s)
     if not len(a):
         return pd.DataFrame()
@@ -142,6 +146,8 @@ def games(ctx: Ctx, s: int) -> pd.DataFrame:
         "games_played": a.groupby("player_id")["game_id"].nunique(),
         "games_teams": a.groupby("player_id")["team"].nunique(),
         "games_team_games": n,
+        "games_team_schedule": g["n_sched"].max(),
+        "games_box_coverage": (n / g["n_sched"].max()).clip(upper=1.0),
         "games_first": g["k"].min() / n,
         "games_last": g["k"].max() / n,
         "games_longest_gap": g["k"].agg(lambda x: _longest_gap(x.to_numpy())),
