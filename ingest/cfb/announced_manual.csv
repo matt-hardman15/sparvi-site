@@ -1,0 +1,3 @@
+# Announced transfers added or corrected by hand (PORTAL-ANNOUNCED; ingest/cfb/announced.py). One row per player.
+# status: announced | entered | withdrawn. announced/withdrawn: YYYY-MM-DD. origin: the school as CFBD names it.
+season,source_id,firstName,lastName,position,origin,status,announced,withdrawn

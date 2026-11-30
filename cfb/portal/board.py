@@ -23,6 +23,7 @@ from cfb.fit import model as M
 from cfb.fit import player_types as T
 from cfb.profile import engine as G
 from cfb.proj import pit
+from ingest.cfb.play_players import norm
 
 LAST_COHORT = 2024            # the vault boundary: two-year outcomes complete without 2026 (PLAN-fit, Phase 2)
 DIMS_LAST = 2025              # dimensions fit on complete seasons only
@@ -145,17 +146,60 @@ def best_spots(b: pd.DataFrame, avail: pd.Series, intake: pd.Series, proj_at: di
     return {p: [[tm, proj_at.get((tm, p))] for tm in d["team"]] for p, d in top.groupby("player")}
 
 
+PORTAL_COLS = ["season", "firstName", "lastName", "position", "origin", "destination", "transferDate", "rating", "stars", "eligibility"]
+
+
+def _full(first, last) -> str:
+    return norm(f"{first if isinstance(first, str) else ''} {last if isinstance(last, str) else ''}")
+
+
+def with_announced(portal: pd.DataFrame, ann: pd.DataFrame, t: int, as_of) -> tuple[pd.DataFrame, dict[str, str], dict[str, str]]:
+    """CFBD's portal entries for window t plus the players who have said they will transfer and aren't in them yet
+    (PORTAL-ANNOUNCED). Returns (entries, added, first): `added` maps the normalized name of each player added to the
+    source's status for him ('announced', or 'entered' when the tracker has him in the portal before CFBD does);
+    `first` maps every announced player's name, added or not, to the date he announced. A player who withdrew is left
+    out; one CFBD already lists is CFBD's row (it has the destination). An added row's transferDate is the day he
+    announced, so everything that reads entries "filed by" a date treats him as leaving from then."""
+    ann = ann[(pd.to_datetime(ann["announced"], errors="coerce") <= pd.Timestamp(as_of)).to_numpy()]
+    names = [_full(f, x) for f, x in zip(ann["firstName"], ann["lastName"], strict=True)]
+    first = pd.Series(ann["announced"].to_numpy(dtype=object), index=names, dtype=object).groupby(level=0).min().to_dict() if len(ann) else {}
+    have = {_full(f, x) for f, x in zip(portal["firstName"], portal["lastName"], strict=True)}
+    keep = np.array([(n not in have) and st != "withdrawn" for n, st in zip(names, ann["status"], strict=True)], dtype=bool)
+    new = ann[keep]
+    added = dict(zip([n for n, k in zip(names, keep, strict=True) if k], new["status"], strict=True))
+    rows = pd.DataFrame({"season": t, "firstName": new["firstName"].to_numpy(dtype=object), "lastName": new["lastName"].to_numpy(dtype=object),
+                         "position": new["position"].to_numpy(dtype=object), "origin": new["origin"].to_numpy(dtype=object),
+                         "destination": None, "transferDate": [f"{d}T00:00:00.000Z" for d in new["announced"]],
+                         "rating": np.nan, "stars": np.nan, "eligibility": None}, columns=PORTAL_COLS)
+    rows = rows.drop_duplicates(["firstName", "lastName", "origin"])
+    if rows.empty:
+        return portal, added, first
+    if portal.empty:
+        return rows, added, first
+    return pd.concat([portal.reindex(columns=PORTAL_COLS), rows], ignore_index=True), added, first
+
+
 class UpcomingLoader(Loader):
     """For a window whose season CFBD hasn't published teams for yet (the coming window, before its season): reads
-    teams_<t> as teams_<t-1>, so the board can show programs before the window opens. `membership_from` records it."""
-    def __init__(self, t: int, **kw):
+    teams_<t> as teams_<t-1>, so the board can show programs before the window opens. `membership_from` records it.
+
+    With `announced` (the site's board; never the ledger's), the window's portal entries also carry the players who
+    have said they will transfer (with_announced): every part of the board that reads entries sees them, so their
+    programs' rooms open and the lists rank them. `added` and `first_announced` say who they are."""
+    def __init__(self, t: int, announced: bool = True, **kw):
         super().__init__(**kw)
-        self.window, self.membership_from = t, None
+        self.window, self.membership_from, self.announced = t, None, announced
+        self.added, self.first_announced = {}, {}
 
     def load(self, table, as_of, columns=None):
         if table == f"teams_{self.window}" and table not in self.tables:
             self.membership_from = self.window - 1
             table = f"teams_{self.window - 1}"
+        ann = f"players_announced_{self.window}"
+        if self.announced and table == f"players_portal_{self.window}" and ann in self.tables and self.tables[ann][1].path.exists():
+            df, self.added, self.first_announced = with_announced(super().load(table, as_of), super().load(ann, as_of),
+                                                                  self.window, as_of)
+            return df if columns is None else df[columns]
         return super().load(table, as_of, columns)
 
 
@@ -207,13 +251,20 @@ def entrant_frame(L, t: int, as_of, e: pd.DataFrame) -> pd.DataFrame:
     return pl
 
 
-def build(t: int, as_of, loader: Loader | None = None) -> dict:
+def build(t: int, as_of, loader: Loader | None = None, announced: bool = True) -> dict:
+    """announced=False builds the board from CFBD's entries alone (the ledger's lists: freeze.py)."""
     as_of = pd.Timestamp(as_of)
-    L = M.live(loader or UpcomingLoader(t))
+    L = M.live(loader or UpcomingLoader(t, announced=announced))
     fitted = M.fit_fold(L, t, as_of, last_cohort=LAST_COHORT, dims_last=DIMS_LAST)
     b = M.board(fitted, L, t, as_of)
     e = M.entrants(L, t, as_of)
     pl = entrant_frame(L, t, as_of, e)
+    # Status (PORTAL-ANNOUNCED): 'announced' = said he will transfer and is in no portal record yet; else 'portal'.
+    added, first = getattr(L, "added", {}), getattr(L, "first_announced", {})
+    key = [_full(f, x) for f, x in zip(pl["firstName"], pl["lastName"], strict=True)]
+    pl["status"] = pd.Series(["announced" if added.get(k) == "announced" else "portal" for k in key], index=pl.index, dtype=object)
+    pl["announced"] = pd.Series([first.get(k) for k in key], index=pl.index, dtype=object)
+    pl["unfiled"] = pd.Series([k in added for k in key], index=pl.index, dtype=bool)   # not in CFBD's entries: no filing date
     # Programs.
     teams_t = L.load(f"teams_{t}", as_of, columns=["school", "conference"])
     conf_t = dict(zip(teams_t["school"], teams_t["conference"], strict=True))

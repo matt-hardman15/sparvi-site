@@ -1,7 +1,7 @@
 {
  "sport": "cfb",
  "ok": true,
- "n_checks": 22,
+ "n_checks": 23,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -130,6 +130,12 @@
    "name": "entrant counts match the boards, and shares and percentiles are in range",
    "ok": true,
    "detail": "2027: 0 entrants, 2026: 1,352 entrants"
+  },
+  {
+   "tool": "Portal board",
+   "name": "announced players have a date, no filing and no destination, and the counts agree",
+   "ok": true,
+   "detail": "2027: 0 announced, 2026: 0 announced"
   },
   {
    "tool": "Portal board",

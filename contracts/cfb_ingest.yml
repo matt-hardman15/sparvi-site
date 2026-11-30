@@ -296,6 +296,28 @@ tables:
       rating: DOUBLE
       stars: DOUBLE
       eligibility: VARCHAR
+  announced:
+    description: "Players who have said they will transfer into this season, before CFBD lists them (ingest/cfb/announced.py). Never published raw"
+    files: "cfb/players/announced_{season}.parquet"
+    key: [source, source_id]
+    min_rows: 0                  # the coming window only; empty until the first announcements
+    max_null:
+      source_id: 0
+      lastName: 0
+      origin: 0
+      status: 0
+      announced: 0
+    columns:
+      season: BIGINT
+      source: VARCHAR
+      source_id: VARCHAR
+      firstName: VARCHAR
+      lastName: VARCHAR
+      position: VARCHAR
+      origin: VARCHAR
+      status: VARCHAR
+      announced: VARCHAR
+      withdrawn: VARCHAR
   recruits:
     description: High-school recruiting class of each year (signed the winter before that season)
     files: "cfb/players/recruits_{season}.parquet"

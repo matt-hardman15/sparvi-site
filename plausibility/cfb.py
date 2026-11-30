@@ -233,6 +233,22 @@ def portal(suite: Suite) -> None:
                 break
     suite.check(PORTAL, "entrant counts match the boards, and shares and percentiles are in range", not bad,
                 bad[0] if bad else ", ".join(f"{w['window']}: {w['players']:,} entrants" for w in idx))
+    # Announced players (PORTAL-ANNOUNCED): no portal record has them, so they have an announcement date on or before
+    # the board's date, no filing date and no destination; the counts agree; a finished window has none left.
+    odd = []
+    for w in idx:
+        b = suite.load(f"site/data/cfb/portal/board_{w['window']}.json")
+        ann = [p for p in b["players"] if p.get("st") == "announced"]
+        if not (len(ann) == b.get("announced", 0) == w.get("announced", 0)):
+            odd.append(f"{w['window']}: the index says {w.get('announced', 0)} announced, the board {b.get('announced', 0)}, its rows {len(ann)}")
+        for p in ann:
+            if not p.get("ann") or p["ann"] > b["as_of"] or p.get("entered") or p.get("dest"):
+                odd.append(f"{w['window']}: {p['name']} is 'announced' with date {p.get('ann')}, filed {p.get('entered')}, destination {p.get('dest')}")
+                break
+        if ann and w["as_of"][:7] > f"{w['window']}-02":
+            odd.append(f"{w['window']}: {len(ann)} players still only 'announced' as of {w['as_of']}, after the window")
+    suite.check(PORTAL, "announced players have a date, no filing and no destination, and the counts agree", not odd,
+                odd[0] if odd else ", ".join(f"{w['window']}: {w.get('announced', 0)} announced" for w in idx))
     suite.check(PORTAL, "a window with no entrants is labeled with when it opens", not unopened,
                 unopened[0] if unopened else ", ".join(f"{w['window']} opens {w['opens']}" for w in idx if w["players"] == 0) or "every window has entrants")
 

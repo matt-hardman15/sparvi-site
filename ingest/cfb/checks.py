@@ -88,6 +88,12 @@ def player_checks(c: Checks, d, cfg) -> None:
         if c.table(f"portal_{s}", d / f"portal_{s}.parquet", "portal") and players.portal_done(s):
             n = c.rows[f"portal_{s}"]
             c.add(f"portal_{s}: entries", n >= MIN_PORTAL_ENTRIES, f"{n:,} entries")
+    # Announced transfers for the coming window (PORTAL-ANNOUNCED): the file is there once the first pull has run.
+    ann = d / f"announced_{ss['portal'][-1]}.parquet"
+    if ann.exists() and c.table(ann.stem, ann, "announced"):
+        bad = c.sql(f"select count(*) from read_parquet('{ann.as_posix()}') where status not in ('announced', 'entered', 'withdrawn') "
+                    f"or try_cast(announced as date) is null or try_cast(announced as date) > current_date + 1")[0]
+        c.add(f"{ann.stem}: statuses and dates", bad == 0, f"{bad} rows with an unknown status or a date that is missing or ahead")
     for s in ss["recruits"]:
         if players.recruits_done(s):
             c.table(f"recruits_{s}", d / f"recruits_{s}.parquet", "recruits")

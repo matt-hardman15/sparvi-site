@@ -123,6 +123,9 @@ def cfb_player_tables() -> list[Table]:
     # (destination, eligibility), which is the record the January board is graded against.
     t += [Table(f"players_portal_{s}", OUT / f"portal_{s}.parquet", ("firstName", "lastName", "origin", "transferDate"),
                 _portal_available) for s in ss["portal"]]
+    # Announcements ahead of the window (PORTAL-ANNOUNCED): each status is recorded when first seen. The coming window only.
+    nxt = ss["portal"][-1]
+    t += [Table(f"players_announced_{nxt}", OUT / f"announced_{nxt}.parquet", ("source", "source_id"))]
     t += [Table(f"players_recruits_{s}", OUT / f"recruits_{s}.parquet", ("id",), _by(pd.Timestamp(s, 2, 15))) for s in ss["recruits"]]
     return t
 

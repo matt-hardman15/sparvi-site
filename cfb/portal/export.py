@@ -6,8 +6,9 @@ value over replacement, yards), size, experience, market tier, top components, s
 position (ranks only, no probabilities), role availability, style in words, whether it kept its head coach.
 
 Windows: the last completed window (as of May 1, after the spring window) and the coming one, shown before it opens
-(Matt, Nov 17: programs, rooms, and openings first; entrants as CFBD records them). The ledger freeze still waits for
-entries (freeze.py: windows(require_entries=True)).
+(Matt, Nov 17: programs, rooms, and openings first; entrants as CFBD records them, and before that the players who
+have said they will transfer: PORTAL-ANNOUNCED, Matt Nov 30). The ledger freeze still waits for CFBD's entries and
+lists only them (freeze.py: windows(require_entries=True), build(announced=False)).
 
     python cfb/portal/export.py                       # every window the board shows
     python cfb/portal/export.py --window 2027 --as-of 2027-01-05
@@ -66,7 +67,8 @@ def player_rows(pl: pd.DataFrame) -> list[dict]:
                      "epa": _r(r.epa_adj, 3), "epa_pct": _r(r.epa_pct, 0), "vor": _r(r.vor, 1), "yds": _r(r.yards, 0),
                      "tier": int(r.tier), "floor": bool(r.floor), "str": list(r.strengths), "sim": list(r.similar),
                      "dest": None if pd.isna(r.destination) else r.destination, "best": list(r.best),
-                     "entered": str(pd.Timestamp(r.transferDate).date()) if pd.notna(r.transferDate) else None})
+                     "entered": str(pd.Timestamp(r.transferDate).date()) if pd.notna(r.transferDate) and not r.unfiled else None,
+                     "st": r.status, "ann": r.announced})
     return rows
 
 
@@ -77,7 +79,8 @@ def export(t: int, as_of: pd.Timestamp) -> dict:
     stamp = registry.stamp(MODEL)
     head = {"window": t, "as_of": str(as_of.date()), "model": stamp["label"], "model_state": st["state"],
             "model_reason": st.get("reason"), "proj_model": registry.stamp(PROJ_MODEL)["label"], "proj_state": pst["state"],
-            "proj_reason": pst.get("reason"), "entrants": int(len(res["players"])), "opens": opens(t),
+            "proj_reason": pst.get("reason"), "entrants": int(len(res["players"])),
+            "announced": int((res["players"]["status"] == "announced").sum()), "opens": opens(t),
             "membership_from": res.get("membership_from")}
     OUT.mkdir(parents=True, exist_ok=True)
     write_json(OUT / f"board_{t}.json", {**head, "tier_rules": {str(k): v for k, v in B.TIER_RULES.items()},
@@ -85,7 +88,8 @@ def export(t: int, as_of: pd.Timestamp) -> dict:
     numbers = {"horizon_years": B.HORIZON_YEARS, "strengths_n": B.N_STRENGTHS, "similar_seasons": B.SIMILAR_SEASONS, "last_cohort": B.LAST_COHORT,
                "backup_min": dict(LB.BACKUP_MIN)}
     write_json(OUT / f"programs_{t}.json", {**head, "top": B.TOP_FIT, "numbers": numbers, "programs": res["programs"]})
-    return {"window": t, "as_of": str(as_of.date()), "players": int(len(res["players"])), "opens": opens(t), "result": res}
+    return {"window": t, "as_of": str(as_of.date()), "players": int(len(res["players"])), "announced": head["announced"],
+            "opens": opens(t), "result": res}
 
 
 def main() -> None:
