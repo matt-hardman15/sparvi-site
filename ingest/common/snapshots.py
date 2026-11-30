@@ -139,6 +139,9 @@ class Table:
     restated: bool = False                        # season-to-date numbers: most rows change after every round of games,
                                                   # so the mass-update guard doesn't apply (SNAP-GUARD; without this the
                                                   # table is refused every week of its season and never recorded)
+    unsettled: Callable[[pd.DataFrame], pd.Series] | None = None   # rows the source is expected to rewrite (True), so
+                                                  # the mass-update guard counts only the others. Still recorded like any
+                                                  # row. For a schedule: a game not yet played (SNAP-SCHED)
 
 
 def day_after(col: str):
@@ -193,13 +196,16 @@ def snapshot(store, sport: str, t: Table, ingested_at: pd.Timestamp, allow_mass_
             gone = m.loc[m["_merge"] == "right_only", key].assign(_row_hash=m.loc[m["_merge"] == "right_only", "_row_hash_prev"])
             cur = pd.concat([cur, gone], ignore_index=True)
             deleted = deleted.iloc[0:0]
-        if not (allow_mass_update or t.restated) and len(upd) > max(MAX_UPDATE_SHARE * len(prev), MIN_MASS_UPDATE):
+        # The guard counts the rows that should hold still: all of them, unless the table names rows it expects to move.
+        held = np.ones(len(df), dtype=bool) if t.unsettled is None else ~t.unsettled(df).to_numpy(dtype=bool)
+        moved, n_held = int(held[upd].sum()), int(held[both["index"].astype(int).to_numpy()].sum())
+        if not (allow_mass_update or t.restated) and moved > max(MAX_UPDATE_SHARE * n_held, MIN_MASS_UPDATE):
             was = _last_columns(store, sport, t.name)
             now = [c for c in df.columns]
             cols = "" if was is None or was == now else (
                 " The columns changed since the last snapshot (dropped: " + (", ".join(c for c in was if c not in now) or "none")
                 + "; added: " + (", ".join(c for c in now if c not in was) or "none") + "), which changes every row's hash.")
-            raise RuntimeError(f"{t.name}: {len(upd):,} of {len(prev):,} rows changed at once. That's more like a "
+            raise RuntimeError(f"{t.name}: {moved:,} of {n_held:,} rows changed at once. That's more like a "
                                "format or library change than real revisions." + cols + " Rerun with --allow-mass-update "
                                f"--only {t.name} if it's real or a schema change you mean to record.")
 
