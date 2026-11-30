@@ -116,7 +116,8 @@ def main() -> None:
       f"and on one vault window up to {f(worst['one_window']['edge_for_80pct_power'])}. A metric that uses every signee is proposed (G-FIT), as an amendment for Matt.")
     w(f"8. **Leakage (§3).** No path reads a row dated after its decision date. What the tests cannot see is values the source rewrote later. "
       f"The portal destination is the largest: up to {pct(max(v['placed_filed_in_spring_window'] for v in pt0.values()))} of placed transfers in a fold filed in the "
-      f"spring window, but {pct(pt0[max(pt0)]['placed_filed_in_spring_window'], 1)} in the vault season. "
+      f"spring window, but {pct(pt0[max(pt0)]['placed_filed_in_spring_window'], 1)} in the vault season, and withholding those destinations "
+      f"moves r by {f(max(v['edge_as_is_minus_winter']['est'] for v in H['by_position'].values()))} at most. "
       "One finding is a live bug: the 2027 board's rooms contain no signing class.")
     w("9. **Data (§6).** CFBD now serves depth of target, yards after catch, completion over expected, line yards and a target on every "
       "attempt, none of which we pull and which the profile's own notes say do not exist on free data. A probe of about 40 calls would "
@@ -166,12 +167,19 @@ def main() -> None:
         w("Rerunning the registered folds with destinations withheld (a player no longer placed projects zero; training rosters "
           "rebuilt the same way):\n")
         w(table(["Pos", "Rows", "Transfers", "r as registered", "r, spring destinations withheld", "Cost (interval)", "r, all destinations withheld", "Cost (interval)",
-                 "Transfers only: r as registered", "spring withheld", "all withheld"],
+                 "Transfers only: r as registered", "Transfers only: spring withheld"],
                 [[p, n(v["n"]), n(v["transfers"]), f(v["r_as_is"]), f(v["r_winter"]), f"{f(v['edge_as_is_minus_winter']['est'], 3, True)} ({ci(v['edge_as_is_minus_winter']['ci90'])})",
                   f(v["r_none"]), f"{f(v['edge_as_is_minus_none']['est'], 3, True)} ({ci(v['edge_as_is_minus_none']['ci90'])})",
-                  f(v["transfers_r_as_is"]), f(v["transfers_r_winter"]), f(v["transfers_r_none"])] for p, v in H["by_position"].items()]))
+                  f(v["transfers_r_as_is"]), f(v["transfers_r_winter"])] for p, v in H["by_position"].items()]))
+        hb = H["by_position"]
         w("\n\"Spring withheld\" is the honest bound on the hindsight: it removes exactly the destinations least likely to have been "
           "public. \"All withheld\" is the floor, a projection that knows nothing about where anyone landed.\n")
+        w(f"**The hindsight is small.** Withholding the spring window's destinations costs {f(min(v['edge_as_is_minus_winter']['est'] for v in hb.values()))} "
+          f"to {f(max(v['edge_as_is_minus_winter']['est'] for v in hb.values()))} in r by position, against "
+          f"{f(min(v['edge_as_is_minus_none']['est'] for v in hb.values()))} to {f(max(v['edge_as_is_minus_none']['est'] for v in hb.values()))} for knowing no "
+          "destination at all. Knowing where transfers land matters a great deal; knowing the late ones early does not. Among transfers "
+          f"alone, zeroing the spring entrants does not lower r at {', '.join(k for k, v in hb.items() if (v['transfers_r_winter'] or 0) >= (v['transfers_r_as_is'] or 0))}: "
+          "late entrants produce less than the projection gives them, so the entry date is itself a feature.\n")
     else:
         w("*The destination-withheld reruns had not finished when this was written.*\n")
     w("**Can it be replaced?** For past windows, no: CFBD keeps no history of the field and our snapshots start in November 2026. "
@@ -188,8 +196,9 @@ def main() -> None:
          f"(classes {seas[0]}-{seas[-1]}); of those, {pct(min(rc[k]['linked_on_that_seasons_roster'] for k in seas if 'linked_on_that_seasons_roster' in rc[k]))} or more are on that September's roster. "
          f"**Class {live}: {pct(rc[live]['with_athlete_id'])} of {n(rc[live]['skill_commits_to_fbs'])}.**",
          "Backtest: signees who never enrolled are missing, and they would have been easy zeros, so it costs the model a little "
-         "rather than helping it. **Live: the 2027 board's rooms hold no signing class at all**, so openings are overstated "
-         "wherever a program signed a quarterback or a receiver class. A bug, not a leak: row PROJ-FRESHMAN-ID."],
+         "rather than helping it. **Live: the 2027 board's rooms hold no signing class.** Until February 15 the class is held back "
+         "by its availability rule (signing day is in early December), and after it every signee is dropped for want of an id. "
+         "Openings are overstated wherever a program signed at the position. A bug, not a leak: row PROJ-FRESHMAN-ID."],
         ["Entrants who went back are projected nowhere",
          "Every entry filed by May 1 leaves the returners; only one with an FBS destination other than his own school arrives somewhere.",
          f"{n(min(pt[k]['returned_to_own_fbs_school'] for k in pt))} to {n(max(pt[k]['returned_to_own_fbs_school'] for k in pt))} skill players a window are back on their own "

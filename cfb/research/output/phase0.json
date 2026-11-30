@@ -3953,7 +3953,141 @@
   }
  },
  "hindsight": {
-  "status": "not run"
+  "definition": {
+   "as_is": "the registered run: every destination CFBD lists today",
+   "winter": "destinations withheld for entries filed from April 1 (the spring window)",
+   "none": "every destination withheld"
+  },
+  "by_position": {
+   "QB": {
+    "n": 3894,
+    "transfers": 491,
+    "r_as_is": 0.5324,
+    "r_winter": 0.5319,
+    "edge_as_is_minus_winter": {
+     "est": 0.0005,
+     "se": 0.0062,
+     "ci90": [
+      -0.0097,
+      0.0106
+     ],
+     "n": 3894,
+     "blocks": 1803
+    },
+    "transfers_still_placed_winter": 0.8045,
+    "transfers_r_winter": 0.3481,
+    "r_none": 0.3962,
+    "edge_as_is_minus_none": {
+     "est": 0.1361,
+     "se": 0.0178,
+     "ci90": [
+      0.1089,
+      0.1679
+     ],
+     "n": 3894,
+     "blocks": 1803
+    },
+    "transfers_still_placed_none": 0.0,
+    "transfers_r_none": null,
+    "transfers_r_as_is": 0.3001
+   },
+   "RB": {
+    "n": 5989,
+    "transfers": 496,
+    "r_as_is": 0.514,
+    "r_winter": 0.5065,
+    "edge_as_is_minus_winter": {
+     "est": 0.0076,
+     "se": 0.0037,
+     "ci90": [
+      0.0016,
+      0.0135
+     ],
+     "n": 5989,
+     "blocks": 2715
+    },
+    "transfers_still_placed_winter": 0.8065,
+    "transfers_r_winter": 0.2609,
+    "r_none": 0.4096,
+    "edge_as_is_minus_none": {
+     "est": 0.1044,
+     "se": 0.012,
+     "ci90": [
+      0.0863,
+      0.1242
+     ],
+     "n": 5989,
+     "blocks": 2715
+    },
+    "transfers_still_placed_none": 0.0,
+    "transfers_r_none": null,
+    "transfers_r_as_is": 0.256
+   },
+   "TE": {
+    "n": 5518,
+    "transfers": 395,
+    "r_as_is": 0.4408,
+    "r_winter": 0.4297,
+    "edge_as_is_minus_winter": {
+     "est": 0.011,
+     "se": 0.0065,
+     "ci90": [
+      0.0006,
+      0.0227
+     ],
+     "n": 5518,
+     "blocks": 2416
+    },
+    "transfers_still_placed_winter": 0.7747,
+    "transfers_r_winter": 0.2207,
+    "r_none": 0.3808,
+    "edge_as_is_minus_none": {
+     "est": 0.0599,
+     "se": 0.0115,
+     "ci90": [
+      0.0414,
+      0.0792
+     ],
+     "n": 5518,
+     "blocks": 2416
+    },
+    "transfers_still_placed_none": 0.0,
+    "transfers_r_none": null,
+    "transfers_r_as_is": 0.2644
+   },
+   "WR": {
+    "n": 11245,
+    "transfers": 1051,
+    "r_as_is": 0.489,
+    "r_winter": 0.4852,
+    "edge_as_is_minus_winter": {
+     "est": 0.0038,
+     "se": 0.0027,
+     "ci90": [
+      -0.001,
+      0.0079
+     ],
+     "n": 11245,
+     "blocks": 5169
+    },
+    "transfers_still_placed_winter": 0.8059,
+    "transfers_r_winter": 0.2444,
+    "r_none": 0.403,
+    "edge_as_is_minus_none": {
+     "est": 0.086,
+     "se": 0.0082,
+     "ci90": [
+      0.0737,
+      0.0998
+     ],
+     "n": 11245,
+     "blocks": 5169
+    },
+    "transfers_still_placed_none": 0.001,
+    "transfers_r_none": -0.0257,
+    "transfers_r_as_is": 0.212
+   }
+  }
  },
  "fit": {
   "folds": [

@@ -5,25 +5,35 @@ it leans on is in the tables above.*
 
 **Where features go first, in the order the misses say:**
 
-1. **Who gets the role.** In the projection most of the squared error is players projected for yards who recorded none
-   and producers projected too low (§4.1, "who plays"); in the fit model seven failures in ten among its favourites never
-   won the role, and a player's share of his old team's work predicts winning it better than the model does (§4.2).
-   Opportunity at the destination (the depth chart he joins, who else arrived, how much the staff plays transfers) and
-   his own role history come before anything about efficiency. This is FIT-OPPORTUNITY and PROJ-HURDLE, un-parked.
-2. **Players with little or no production last season.** They are close to half of the fit model's successes and no
-   ranker in the test finds them (§4.2, "previous production" and "role before the move"). What separates them has to
-   come from before last season: recruiting rating and rank, earlier seasons, games missed, the depth chart he sat
-   behind. The projection shows the same players as its "none" and "under 5%" role rows.
-3. **Level changes.** Opponent adjustment helps the profile for movers who stay at a level and hurts for movers who change
-   it (§4.3); the projection's transfer rows split the same way (§4.1). One linear level term is not enough: per-stat
-   translation with an FCS strength rating (FIT-TRANSLATE), and the profile's test should include FCS games, which it
-   leaves out today, so an FCS-to-FBS move is barely in its gate at all.
-4. **Coverage.** A projection cannot be right about yards recorded by players it never listed (§4.1, "outside the
+1. **Who is still there.** The projection's worst season is the one where its stay rate was wrong (§4.1, "why 2025 is
+   different"), and the vault season is played under the same eligibility rules. Seasons of competition used, the
+   redshirt rule, the 2020 exemption and the portal's eligibility field come first, with PROJ-STAY and PROJ-WITHDRAWN.
+2. **Who gets the role.** Most of the projection's squared error is producers projected too low, and its intervals
+   for established players are too narrow (§4.1, "who plays" and "by last season's role"); in the fit model seven
+   failures in ten among its favourites never won the role, and a player's share of his old team's work ranks the
+   signees better than the model does (§4.2, §5). Opportunity at the destination (the depth chart he joins, who else
+   arrived, how much the staff plays transfers) and his own role history come before anything about efficiency. This
+   is FIT-OPPORTUNITY and PROJ-HURDLE, un-parked.
+3. **Transfers as their own problem.** The projection ranks transfers worse than their own last season does (§4.1,
+   "transfers alone"). Its share model is trained mostly on returners, and its transfer terms are a handful. A model
+   for transfers alone, or the champion's residual fitted on transfers, is the first search arm.
+4. **Players with little or no production last season.** They are a third of the fit model's successes and no ranker
+   in the test finds them (§4.2, "previous production" and "role before the move"). What separates them has to come
+   from before last season: recruiting rating and rank, earlier seasons, games missed, the depth chart he sat behind.
+   The projection shows the same players as its "none" and "under 5%" role rows, where it projects too high on
+   average and ranks poorly.
+5. **Level changes.** Opponent adjustment helps the profile for movers who stay at a level and hurts for movers who
+   change it (§4.3). In the projection, quarterbacks moving down are projected well above what they produce and
+   receivers moving up are close to unranked (§4.1, "transfers by level change"). One linear level term is not enough:
+   per-stat translation with an FCS strength rating (FIT-TRANSLATE). The profile's test should also include FCS games,
+   which it leaves out today, so an FCS-to-FBS move is barely in its gate at all.
+6. **Coverage.** A projection cannot be right about yards recorded by players it never listed (§4.1, "outside the
    projection"), and the listed set has two holes found in §3: signees without an id, and entrants who went back.
-5. **Team context, then system fit.** Tight ends and receivers are where both models are weakest, and where the data
+7. **Team context, then system fit.** Tight ends and receivers are where both models are weakest, and where the data
    has the most to add (target depth, yards after catch and a target on every incompletion all exist in endpoints we do
    not pull: §6.2). Type-by-system terms come last: the audit found no evidence they add anything, so they have to earn
-   their place inside the search like any other group.
+   their place inside the search like any other group. Coaching changes barely move the projection's error (§4.1), so
+   coach features are a small group, not a first one.
 
 **Gates.** Nothing registered changes in this PR. Three proposals for Matt:
 
@@ -127,7 +137,7 @@ December 18. That puts the pages at the end of December, not the middle. Matt's 
 
 | Row | What | Size |
 |---|---|---|
-| PROJ-FRESHMAN-ID | The projected roster drops every signee without a college id: the 2027 board's rooms have no signing class. Key a signee by his recruiting id until he has one | S |
+| PROJ-FRESHMAN-ID | The projected roster drops every signee without a college id, and holds the class back until February 15: the 2027 board's rooms have no signing class. Key a signee by his recruiting id until he has one, and release a class at the December signing period | S |
 | PROJ-WITHDRAWN | Entrants who return to their school are projected nowhere. A chance of return in place of a hard exit | S-M |
 | FIT-CARD-TEXT | The fit card's `experimental` text quotes an older run than the registered report | S |
 | BOARD-OWN-TEAM | Best landing spots can include a player's own team (found in PORTAL-ANNOUNCED) | S |
