@@ -1,10 +1,10 @@
 {
-  "run_id": "b7f6f6b894ef",
+  "run_id": "f746ec6758a8",
   "model": "nfl_win_prob",
   "version": "1.0.1",
   "kind": "full",
-  "ran_at": "2026-11-26T20:51:10Z",
-  "code_sha": "940c332b81a8441e5b976fb17ef2e61971365449",
+  "ran_at": "2026-11-30T02:18:50Z",
+  "code_sha": "ccc74c7f75e7b15edf1611bbd32aa8fc758d7775",
   "lockfile": "acc95e9b1b0bd1f0",
   "preregistered_at": "2026-11-18",
   "spec": {
