@@ -167,6 +167,31 @@ def test_season_to_date_tables_are_not_refused(tmp_path):
     assert not kinds["players_roster"] and not kinds["players_recruits"], "tables that should hold still keep the guard"
 
 
+def test_games_not_yet_played_are_left_out_of_the_guard(tmp_path):
+    """SNAP-SCHED: a schedule's coming games are rewritten by the source every day (their pre-game Elo follows each
+    team's current Elo), which had the basketball games table refused on every run from Nov 28 2026. They are recorded
+    but not counted; a mass change among the games already played is still refused."""
+    from ingest.snapshot import _not_played, cbb_tables
+    path, store = tmp_path / "r.parquet", LocalStore(tmp_path / "b")
+    t = Table("cbb_games", path, ("id",), unsettled=_not_played)
+
+    def sched(elo_coming, elo_final, played=1000):
+        return pd.DataFrame({"id": range(4000), "status": ["final"] * played + ["scheduled"] * (4000 - played),
+                             "elo": [elo_final] * played + [elo_coming] * (4000 - played)})
+    sched(1500.0, 1500.0).to_parquet(path, index=False)
+    snapshot(store, "cbb", t, T0)
+    sched(1510.0, 1500.0).to_parquet(path, index=False)                 # all 3,000 coming games move: recorded
+    s = snapshot(store, "cbb", t, T1)
+    assert s["updates"] == 3000 and len(read_asof(store, "cbb", "cbb_games", T1)[0].query("elo == 1510")) == 3000
+    sched(1520.0, 1490.0).to_parquet(path, index=False)                 # and so do the 1,000 games already played
+    with pytest.raises(RuntimeError, match="1,000 of 1,000 rows changed at once"):
+        snapshot(store, "cbb", t, T1 + pd.Timedelta(days=1))
+    sched(1520.0, 1500.0, played=1150).to_parquet(path, index=False)    # a day's games finishing is under the floor
+    assert snapshot(store, "cbb", t, T1 + pd.Timedelta(days=2))["updates"] == 3000
+    from sparvi.config import cbb
+    assert [x.name for x in cbb_tables() if x.unsettled is not None] == [f"cbb_games_{cbb().season}"],         "only the current season's games table has rows that are expected to move"
+
+
 def test_a_dropped_column_is_named_when_every_row_changes(tmp_path):
     """SNAP-GUARD: the pull stopped keeping a column, every row hashed differently, and the refusal read like 888
     revisions (games_2026, Nov 15-20 2026). The message now says which columns changed."""

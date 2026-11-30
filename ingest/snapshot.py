@@ -178,6 +178,14 @@ def _cbb_game_available(df: pd.DataFrame, ingested: pd.Timestamp) -> pd.Series:
     return _tipoff_next_day(df, ingested).where(df["status"].eq("final"), first_seen)
 
 
+def _not_played(df: pd.DataFrame) -> pd.Series:
+    """Games still on the schedule. The source sets a coming game's pre-game Elo to each team's current Elo, so every
+    game a team has left changes each time it plays: 4,031 of 4,434 scheduled games changed between Nov 27 and Nov 30
+    2026, and the mass-update guard refused the table four runs running (SNAP-SCHED). They are recorded like any row;
+    the guard counts the games that have started, which should hold still."""
+    return df["status"].eq("scheduled")
+
+
 def _poll_available(df: pd.DataFrame, ingested: pd.Timestamp) -> pd.Series:
     d = pd.to_datetime(df["pollDate"], utc=True, errors="coerce").dt.tz_localize(None).dt.normalize() + pd.Timedelta(days=1)
     return d.fillna(ingested.tz_localize(None).normalize())
@@ -220,11 +228,12 @@ def cbb_tables() -> list[Table]:
     """College basketball (CBB-0a): the current season, then any past seasons on disk (cbb_history_tables). Ratings,
     lines and rosters are overwritten at the source,
     so each version is recorded when first seen; that record is why the pull started before there were any pages
-    (The three ratings tables change wholesale every night; at 365 rows they are under the mass-update guard's floor.)"""
+    (The three ratings tables change wholesale every night; at 365 rows they are under the mass-update guard's floor.
+    The games table is the whole schedule: the guard leaves out its games not yet played, see _not_played.)"""
     s, d = cbb().season, RAW / "cbb"
     f = lambda name: d / f"{name}_{s}.parquet"  # noqa: E731
     return cbb_history_tables() + [Table(f"cbb_teams_{s}", f("teams"), ("id",)),
-            Table(f"cbb_games_{s}", f("games"), ("id",), _cbb_game_available),
+            Table(f"cbb_games_{s}", f("games"), ("id",), _cbb_game_available, unsettled=_not_played),
             Table(f"cbb_team_games_{s}", f("team_games"), ("gameId", "teamId"), _tipoff_next_day),
             Table(f"cbb_player_games_{s}", f("player_games"), ("gameId", "teamId", "player_athleteId"), _tipoff_next_day),
             Table(f"cbb_lines_{s}", f("lines"), ("gameId", "provider")),
