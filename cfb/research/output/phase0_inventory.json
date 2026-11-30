@@ -1,0 +1,1032 @@
+{
+ "season_in_progress": 2026,
+ "tables": {
+  "plays and play_players": {
+   "first": 2014,
+   "last": 2026,
+   "seasons": 13,
+   "missing": [],
+   "by_season": {
+    "2014": {
+     "fbs_games": 868,
+     "fbs_games_with_plays": 0.9804,
+     "games_in_plays": 851,
+     "games_only_in_plays": 0,
+     "plays": 158315,
+     "epa_missing": 0.2228,
+     "passer_rows": 56718,
+     "passer_matched": 0.9974,
+     "rusher_rows": 61736,
+     "rusher_matched": 0.9847,
+     "target_rows": 48180,
+     "target_matched": 0.997
+    },
+    "2015": {
+     "fbs_games": 870,
+     "fbs_games_with_plays": 0.992,
+     "games_in_plays": 863,
+     "games_only_in_plays": 0,
+     "plays": 160127,
+     "epa_missing": 0.2238,
+     "passer_rows": 57360,
+     "passer_matched": 0.9979,
+     "rusher_rows": 63048,
+     "rusher_matched": 0.981,
+     "target_rows": 48117,
+     "target_matched": 0.9939
+    },
+    "2016": {
+     "fbs_games": 873,
+     "fbs_games_with_plays": 0.9817,
+     "games_in_plays": 857,
+     "games_only_in_plays": 0,
+     "plays": 158487,
+     "epa_missing": 0.2225,
+     "passer_rows": 56794,
+     "passer_matched": 0.9978,
+     "rusher_rows": 62735,
+     "rusher_matched": 0.9838,
+     "target_rows": 47259,
+     "target_matched": 0.997
+    },
+    "2017": {
+     "fbs_games": 874,
+     "fbs_games_with_plays": 0.9943,
+     "games_in_plays": 869,
+     "games_only_in_plays": 0,
+     "plays": 158464,
+     "epa_missing": 0.2255,
+     "passer_rows": 56544,
+     "passer_matched": 0.9979,
+     "rusher_rows": 62539,
+     "rusher_matched": 0.9827,
+     "target_rows": 47115,
+     "target_matched": 0.9968
+    },
+    "2018": {
+     "fbs_games": 884,
+     "fbs_games_with_plays": 0.9966,
+     "games_in_plays": 881,
+     "games_only_in_plays": 0,
+     "plays": 160503,
+     "epa_missing": 0.2231,
+     "passer_rows": 57578,
+     "passer_matched": 0.9971,
+     "rusher_rows": 63440,
+     "rusher_matched": 0.9817,
+     "target_rows": 47928,
+     "target_matched": 0.9957
+    },
+    "2019": {
+     "fbs_games": 888,
+     "fbs_games_with_plays": 0.9989,
+     "games_in_plays": 887,
+     "games_only_in_plays": 0,
+     "plays": 159829,
+     "epa_missing": 0.2251,
+     "passer_rows": 58150,
+     "passer_matched": 0.9971,
+     "rusher_rows": 62170,
+     "rusher_matched": 0.9816,
+     "target_rows": 48616,
+     "target_matched": 0.9964
+    },
+    "2020": {
+     "fbs_games": 568,
+     "fbs_games_with_plays": 1.0,
+     "games_in_plays": 568,
+     "games_only_in_plays": 0,
+     "plays": 102706,
+     "epa_missing": 0.233,
+     "passer_rows": 37385,
+     "passer_matched": 0.9978,
+     "rusher_rows": 39649,
+     "rusher_matched": 0.9811,
+     "target_rows": 31384,
+     "target_matched": 0.9937
+    },
+    "2021": {
+     "fbs_games": 887,
+     "fbs_games_with_plays": 1.0,
+     "games_in_plays": 887,
+     "games_only_in_plays": 0,
+     "plays": 157634,
+     "epa_missing": 0.2441,
+     "passer_rows": 56251,
+     "passer_matched": 0.9979,
+     "rusher_rows": 59602,
+     "rusher_matched": 0.9829,
+     "target_rows": 43586,
+     "target_matched": 0.985
+    },
+    "2022": {
+     "fbs_games": 896,
+     "fbs_games_with_plays": 1.0,
+     "games_in_plays": 1459,
+     "games_only_in_plays": 563,
+     "plays": 249764,
+     "epa_missing": 0.2411,
+     "passer_rows": 88799,
+     "passer_matched": 0.99,
+     "rusher_rows": 92358,
+     "rusher_matched": 0.9891,
+     "target_rows": 67113,
+     "target_matched": 0.9928
+    },
+    "2023": {
+     "fbs_games": 910,
+     "fbs_games_with_plays": 1.0,
+     "games_in_plays": 1477,
+     "games_only_in_plays": 567,
+     "plays": 250659,
+     "epa_missing": 0.2398,
+     "passer_rows": 89070,
+     "passer_matched": 0.9971,
+     "rusher_rows": 91791,
+     "rusher_matched": 0.9923,
+     "target_rows": 65297,
+     "target_matched": 0.9919
+    },
+    "2024": {
+     "fbs_games": 919,
+     "fbs_games_with_plays": 1.0,
+     "games_in_plays": 1610,
+     "games_only_in_plays": 691,
+     "plays": 276483,
+     "epa_missing": 0.2476,
+     "passer_rows": 95863,
+     "passer_matched": 0.9993,
+     "rusher_rows": 101880,
+     "rusher_matched": 0.9958,
+     "target_rows": 64671,
+     "target_matched": 0.995
+    },
+    "2025": {
+     "fbs_games": 934,
+     "fbs_games_with_plays": 1.0,
+     "games_in_plays": 1659,
+     "games_only_in_plays": 725,
+     "plays": 291073,
+     "epa_missing": 0.2413,
+     "passer_rows": 103353,
+     "passer_matched": 0.9997,
+     "rusher_rows": 108888,
+     "rusher_matched": 0.997,
+     "target_rows": 92962,
+     "target_matched": 0.9951
+    },
+    "2026": {
+     "fbs_games": 891,
+     "fbs_games_with_plays": 0.8631,
+     "games_in_plays": 1373,
+     "games_only_in_plays": 604,
+     "plays": 243556,
+     "epa_missing": 0.247,
+     "passer_rows": 86681,
+     "passer_matched": 0.9994,
+     "rusher_rows": 90327,
+     "rusher_matched": 0.9977,
+     "target_rows": 78450,
+     "target_matched": 0.9973
+    }
+   },
+   "note": "games_only_in_plays are games between two non-FBS teams (kept from 2022 on)"
+  },
+  "roster": {
+   "first": 2014,
+   "last": 2026,
+   "seasons": 13,
+   "missing": [],
+   "by_season": {
+    "2014": {
+     "rows": 16164,
+     "teams": 221,
+     "position_usable": 0.9593,
+     "height": 0.9216,
+     "weight": 0.6068,
+     "class_year": 1.0,
+     "home_state": 0.9243,
+     "recruit_link": 0.4457
+    },
+    "2015": {
+     "rows": 16399,
+     "teams": 224,
+     "position_usable": 0.9655,
+     "height": 0.9413,
+     "weight": 0.6989,
+     "class_year": 1.0,
+     "home_state": 0.9447,
+     "recruit_link": 0.4151
+    },
+    "2016": {
+     "rows": 18041,
+     "teams": 226,
+     "position_usable": 0.9448,
+     "height": 0.9345,
+     "weight": 0.7916,
+     "class_year": 1.0,
+     "home_state": 0.9355,
+     "recruit_link": 0.3666
+    },
+    "2017": {
+     "rows": 17894,
+     "teams": 225,
+     "position_usable": 0.9861,
+     "height": 0.9944,
+     "weight": 0.9889,
+     "class_year": 1.0,
+     "home_state": 0.9944,
+     "recruit_link": 0.3413
+    },
+    "2018": {
+     "rows": 17902,
+     "teams": 228,
+     "position_usable": 0.9686,
+     "height": 0.964,
+     "weight": 0.9571,
+     "class_year": 1.0,
+     "home_state": 0.9616,
+     "recruit_link": 0.3145
+    },
+    "2019": {
+     "rows": 18732,
+     "teams": 217,
+     "position_usable": 0.9687,
+     "height": 0.9578,
+     "weight": 0.9549,
+     "class_year": 1.0,
+     "home_state": 0.9527,
+     "recruit_link": 0.3571
+    },
+    "2020": {
+     "rows": 16423,
+     "teams": 144,
+     "position_usable": 0.9931,
+     "height": 0.9924,
+     "weight": 0.9926,
+     "class_year": 1.0,
+     "home_state": 0.979,
+     "recruit_link": 0.4862
+    },
+    "2021": {
+     "rows": 18633,
+     "teams": 227,
+     "position_usable": 0.9657,
+     "height": 0.9622,
+     "weight": 0.9623,
+     "class_year": 1.0,
+     "home_state": 0.9504,
+     "recruit_link": 0.4943
+    },
+    "2022": {
+     "rows": 30388,
+     "teams": 307,
+     "position_usable": 0.9777,
+     "height": 0.9735,
+     "weight": 0.9734,
+     "class_year": 1.0,
+     "home_state": 0.9636,
+     "recruit_link": 0.3599
+    },
+    "2023": {
+     "rows": 22365,
+     "teams": 304,
+     "position_usable": 0.9481,
+     "height": 0.9464,
+     "weight": 0.9463,
+     "class_year": 1.0,
+     "home_state": 0.9384,
+     "recruit_link": 0.4973
+    },
+    "2024": {
+     "rows": 22794,
+     "teams": 308,
+     "position_usable": 0.948,
+     "height": 0.9464,
+     "weight": 0.9463,
+     "class_year": 1.0,
+     "home_state": 0.9391,
+     "recruit_link": 0.5148
+    },
+    "2025": {
+     "rows": 30031,
+     "teams": 315,
+     "position_usable": 0.9719,
+     "height": 0.9687,
+     "weight": 0.9655,
+     "class_year": 1.0,
+     "home_state": 0.9688,
+     "recruit_link": 0.4261
+    },
+    "2026": {
+     "rows": 31615,
+     "teams": 316,
+     "position_usable": 0.9422,
+     "height": 0.9368,
+     "weight": 0.9321,
+     "class_year": 1.0,
+     "home_state": 0.9397,
+     "recruit_link": 0.4039
+    }
+   }
+  },
+  "portal": {
+   "first": 2021,
+   "last": 2027,
+   "seasons": 7,
+   "missing": [],
+   "by_season": {
+    "2021": {
+     "entries": 1770,
+     "destination": 0.5949,
+     "rating": 0.1825,
+     "stars": 0.878,
+     "eligibility": 1.0,
+     "date": 1.0,
+     "linked_to_roster": 0.9175,
+     "filed_by_may1": 0.8401,
+     "filed_from_april1": 0.2254,
+     "filed_after_may1": 0.1599
+    },
+    "2022": {
+     "entries": 2273,
+     "destination": 0.6014,
+     "rating": 0.4589,
+     "stars": 0.8931,
+     "eligibility": 1.0,
+     "date": 1.0,
+     "linked_to_roster": 0.8773,
+     "filed_by_may1": 0.9318,
+     "filed_from_april1": 0.2156,
+     "filed_after_may1": 0.0682
+    },
+    "2023": {
+     "entries": 2502,
+     "destination": 0.6423,
+     "rating": 0.3561,
+     "stars": 0.9724,
+     "eligibility": 1.0,
+     "date": 1.0,
+     "linked_to_roster": 0.9524,
+     "filed_by_may1": 0.968,
+     "filed_from_april1": 0.2802,
+     "filed_after_may1": 0.032
+    },
+    "2024": {
+     "entries": 3378,
+     "destination": 0.7857,
+     "rating": 0.5483,
+     "stars": 0.8869,
+     "eligibility": 1.0,
+     "date": 1.0,
+     "linked_to_roster": 0.939,
+     "filed_by_may1": 0.9822,
+     "filed_from_april1": 0.3194,
+     "filed_after_may1": 0.0178
+    },
+    "2025": {
+     "entries": 4499,
+     "destination": 0.838,
+     "rating": 0.5581,
+     "stars": 0.8475,
+     "eligibility": 1.0,
+     "date": 1.0,
+     "linked_to_roster": 0.8958,
+     "filed_by_may1": 0.8602,
+     "filed_from_april1": 0.3996,
+     "filed_after_may1": 0.1398
+    },
+    "2026": {
+     "entries": 4484,
+     "destination": 0.7814,
+     "rating": 0.6452,
+     "stars": 0.8669,
+     "eligibility": 1.0,
+     "date": 1.0,
+     "linked_to_roster": 0.9275,
+     "filed_by_may1": 0.9826,
+     "filed_from_april1": 0.0239,
+     "filed_after_may1": 0.0174
+    },
+    "2027": {
+     "entries": 0,
+     "destination": null,
+     "rating": null,
+     "stars": null,
+     "eligibility": null,
+     "date": null
+    }
+   },
+   "note": "keyed by the season a player transfers into; destination, rating and stars are today's values"
+  },
+  "recruits": {
+   "first": 2014,
+   "last": 2027,
+   "seasons": 14,
+   "missing": [],
+   "by_season": {
+    "2014": {
+     "rows": 3772,
+     "high_school": 1.0,
+     "athlete_id": 0.4735,
+     "rating": 1.0,
+     "committed": 0.6506,
+     "height": 1.0,
+     "state": 1.0
+    },
+    "2015": {
+     "rows": 3516,
+     "high_school": 1.0,
+     "athlete_id": 0.3666,
+     "rating": 1.0,
+     "committed": 0.6664,
+     "height": 1.0,
+     "state": 1.0
+    },
+    "2016": {
+     "rows": 4452,
+     "high_school": 1.0,
+     "athlete_id": 0.3717,
+     "rating": 0.8971,
+     "committed": 0.8291,
+     "height": 0.996,
+     "state": 0.9991
+    },
+    "2017": {
+     "rows": 4710,
+     "high_school": 1.0,
+     "athlete_id": 0.3268,
+     "rating": 0.9083,
+     "committed": 0.8083,
+     "height": 0.9968,
+     "state": 0.9966
+    },
+    "2018": {
+     "rows": 4348,
+     "high_school": 1.0,
+     "athlete_id": 0.4749,
+     "rating": 0.8951,
+     "committed": 0.8178,
+     "height": 0.9979,
+     "state": 0.9943
+    },
+    "2019": {
+     "rows": 4455,
+     "high_school": 1.0,
+     "athlete_id": 0.5948,
+     "rating": 0.9169,
+     "committed": 0.8058,
+     "height": 0.998,
+     "state": 0.9944
+    },
+    "2020": {
+     "rows": 4413,
+     "high_school": 1.0,
+     "athlete_id": 0.5917,
+     "rating": 0.8937,
+     "committed": 0.8131,
+     "height": 0.9982,
+     "state": 0.9923
+    },
+    "2021": {
+     "rows": 3364,
+     "high_school": 1.0,
+     "athlete_id": 0.6694,
+     "rating": 0.8106,
+     "committed": 0.942,
+     "height": 0.9979,
+     "state": 0.9923
+    },
+    "2022": {
+     "rows": 3955,
+     "high_school": 1.0,
+     "athlete_id": 0.6898,
+     "rating": 0.8511,
+     "committed": 0.779,
+     "height": 0.9975,
+     "state": 0.9939
+    },
+    "2023": {
+     "rows": 4166,
+     "high_school": 1.0,
+     "athlete_id": 0.6414,
+     "rating": 0.8325,
+     "committed": 0.814,
+     "height": 0.9998,
+     "state": 0.9933
+    },
+    "2024": {
+     "rows": 4236,
+     "high_school": 1.0,
+     "athlete_id": 0.6298,
+     "rating": 0.8723,
+     "committed": 0.8284,
+     "height": 0.9998,
+     "state": 0.9958
+    },
+    "2025": {
+     "rows": 4120,
+     "high_school": 1.0,
+     "athlete_id": 0.7896,
+     "rating": 0.8845,
+     "committed": 0.8852,
+     "height": 0.9998,
+     "state": 0.9959
+    },
+    "2026": {
+     "rows": 3987,
+     "high_school": 1.0,
+     "athlete_id": 0.6872,
+     "rating": 0.8563,
+     "committed": 0.927,
+     "height": 1.0,
+     "state": 0.9952
+    },
+    "2027": {
+     "rows": 2942,
+     "high_school": 1.0,
+     "athlete_id": 0.0,
+     "rating": 0.7237,
+     "committed": 0.9334,
+     "height": 1.0,
+     "state": 0.9993
+    }
+   }
+  },
+  "stats": {
+   "first": 2014,
+   "last": 2026,
+   "seasons": 13,
+   "missing": [],
+   "columns": [
+    "season",
+    "playerId",
+    "player",
+    "position",
+    "team",
+    "conference",
+    "category",
+    "statType",
+    "stat"
+   ],
+   "by_season": {
+    "2014": {
+     "rows": 40210,
+     "players": 4835
+    },
+    "2015": {
+     "rows": 41273,
+     "players": 4932
+    },
+    "2016": {
+     "rows": 98529,
+     "players": 9963
+    },
+    "2017": {
+     "rows": 102114,
+     "players": 10477
+    },
+    "2018": {
+     "rows": 106469,
+     "players": 10931
+    },
+    "2019": {
+     "rows": 103303,
+     "players": 10754
+    },
+    "2020": {
+     "rows": 73490,
+     "players": 7671
+    },
+    "2021": {
+     "rows": 109056,
+     "players": 11769
+    },
+    "2022": {
+     "rows": 138632,
+     "players": 14244
+    },
+    "2023": {
+     "rows": 132228,
+     "players": 13604
+    },
+    "2024": {
+     "rows": 135294,
+     "players": 13951
+    },
+    "2025": {
+     "rows": 141637,
+     "players": 14721
+    },
+    "2026": {
+     "rows": 165959,
+     "players": 17064
+    }
+   },
+   "categories": [
+    "defensive",
+    "fumbles",
+    "interceptions",
+    "kickReturns",
+    "kicking",
+    "passing",
+    "puntReturns",
+    "punting",
+    "receiving",
+    "rushing"
+   ],
+   "stat_types": 54
+  },
+  "usage": {
+   "first": 2014,
+   "last": 2026,
+   "seasons": 13,
+   "missing": [],
+   "columns": [
+    "season",
+    "id",
+    "name",
+    "position",
+    "team",
+    "conference",
+    "usage_all",
+    "usage_pass",
+    "usage_rush",
+    "usage_firstDown",
+    "usage_secondDown",
+    "usage_thirdDown",
+    "usage_standardDowns",
+    "usage_passingDowns"
+   ],
+   "by_season": {
+    "2014": {
+     "rows": 3035,
+     "players": 3035
+    },
+    "2015": {
+     "rows": 3082,
+     "players": 3082
+    },
+    "2016": {
+     "rows": 3226,
+     "players": 3226
+    },
+    "2017": {
+     "rows": 3202,
+     "players": 3202
+    },
+    "2018": {
+     "rows": 3461,
+     "players": 3461
+    },
+    "2019": {
+     "rows": 3489,
+     "players": 3489
+    },
+    "2020": {
+     "rows": 2370,
+     "players": 2370
+    },
+    "2021": {
+     "rows": 3282,
+     "players": 3282
+    },
+    "2022": {
+     "rows": 4971,
+     "players": 4971
+    },
+    "2023": {
+     "rows": 4649,
+     "players": 4649
+    },
+    "2024": {
+     "rows": 4403,
+     "players": 4403
+    },
+    "2025": {
+     "rows": 5551,
+     "players": 5551
+    },
+    "2026": {
+     "rows": 5602,
+     "players": 5602
+    }
+   }
+  },
+  "ppa": {
+   "first": 2014,
+   "last": 2026,
+   "seasons": 13,
+   "missing": [],
+   "columns": [
+    "season",
+    "id",
+    "name",
+    "position",
+    "team",
+    "conference",
+    "ppa_avg_all",
+    "ppa_avg_pass",
+    "ppa_avg_rush",
+    "ppa_avg_firstDown",
+    "ppa_avg_secondDown",
+    "ppa_avg_thirdDown",
+    "ppa_avg_standardDowns",
+    "ppa_avg_passingDowns",
+    "ppa_total_all",
+    "ppa_total_pass",
+    "ppa_total_rush",
+    "ppa_total_firstDown",
+    "ppa_total_secondDown",
+    "ppa_total_thirdDown",
+    "ppa_total_standardDowns",
+    "ppa_total_passingDowns"
+   ],
+   "by_season": {
+    "2014": {
+     "rows": 3035,
+     "players": 3035
+    },
+    "2015": {
+     "rows": 3082,
+     "players": 3082
+    },
+    "2016": {
+     "rows": 3226,
+     "players": 3226
+    },
+    "2017": {
+     "rows": 3202,
+     "players": 3202
+    },
+    "2018": {
+     "rows": 3461,
+     "players": 3461
+    },
+    "2019": {
+     "rows": 3489,
+     "players": 3489
+    },
+    "2020": {
+     "rows": 2370,
+     "players": 2370
+    },
+    "2021": {
+     "rows": 3282,
+     "players": 3282
+    },
+    "2022": {
+     "rows": 4971,
+     "players": 4971
+    },
+    "2023": {
+     "rows": 4649,
+     "players": 4649
+    },
+    "2024": {
+     "rows": 4403,
+     "players": 4403
+    },
+    "2025": {
+     "rows": 5551,
+     "players": 5551
+    },
+    "2026": {
+     "rows": 5602,
+     "players": 5602
+    }
+   }
+  },
+  "wepa": {
+   "first": 2014,
+   "last": 2026,
+   "seasons": 13,
+   "missing": [],
+   "columns": [
+    "season",
+    "kind",
+    "athleteId",
+    "athleteName",
+    "position",
+    "team",
+    "conference",
+    "value",
+    "n"
+   ],
+   "by_season": {
+    "2014": {
+     "rows": 508,
+     "players": 425
+    },
+    "2015": {
+     "rows": 647,
+     "players": 528
+    },
+    "2016": {
+     "rows": 813,
+     "players": 695
+    },
+    "2017": {
+     "rows": 882,
+     "players": 754
+    },
+    "2018": {
+     "rows": 897,
+     "players": 758
+    },
+    "2019": {
+     "rows": 884,
+     "players": 760
+    },
+    "2020": {
+     "rows": 729,
+     "players": 648
+    },
+    "2021": {
+     "rows": 866,
+     "players": 732
+    },
+    "2022": {
+     "rows": 871,
+     "players": 756
+    },
+    "2023": {
+     "rows": 887,
+     "players": 757
+    },
+    "2024": {
+     "rows": 854,
+     "players": 725
+    },
+    "2025": {
+     "rows": 912,
+     "players": 776
+    },
+    "2026": {
+     "rows": 920,
+     "players": 780
+    }
+   }
+  },
+  "coaches": {
+   "first": 2014,
+   "last": 2026,
+   "rows": 1840,
+   "hire_date": 0.9897,
+   "fbs_team_seasons_covered": 1.0
+  },
+  "coordinators": {
+   "first": 2016,
+   "last": 2025,
+   "rows": 1310,
+   "with_coordinator": 0.8656,
+   "fbs_team_seasons_covered": 0.7831,
+   "note": "offense only, from Wikipedia infoboxes (current revisions); not in the point-in-time loader"
+  },
+  "teams": {
+   "first": 2014,
+   "last": 2026,
+   "seasons": 13,
+   "missing": [],
+   "columns": [
+    "id",
+    "school",
+    "mascot",
+    "abbreviation",
+    "conference",
+    "division",
+    "classification",
+    "color",
+    "alternateColor"
+   ],
+   "rows_by_season": {
+    "2014": 128,
+    "2015": 128,
+    "2016": 128,
+    "2017": 130,
+    "2018": 130,
+    "2019": 130,
+    "2020": 128,
+    "2021": 130,
+    "2022": 131,
+    "2023": 133,
+    "2024": 134,
+    "2025": 136,
+    "2026": 138
+   }
+  },
+  "sp": {
+   "first": 2014,
+   "last": 2026,
+   "seasons": 13,
+   "missing": [],
+   "columns": [
+    "season",
+    "team",
+    "conference",
+    "rating",
+    "offense",
+    "defense"
+   ],
+   "rows_by_season": {
+    "2014": 128,
+    "2015": 128,
+    "2016": 128,
+    "2017": 128,
+    "2018": 130,
+    "2019": 130,
+    "2020": 130,
+    "2021": 130,
+    "2022": 131,
+    "2023": 133,
+    "2024": 134,
+    "2025": 136,
+    "2026": 138
+   }
+  },
+  "rankings": {
+   "first": 2014,
+   "last": 2026,
+   "seasons": 13,
+   "missing": [],
+   "columns": [
+    "season",
+    "seasonType",
+    "week",
+    "poll",
+    "rank",
+    "school",
+    "teamId",
+    "points"
+   ],
+   "rows_by_season": {
+    "2014": 1050,
+    "2015": 951,
+    "2016": 950,
+    "2017": 950,
+    "2018": 950,
+    "2019": 977,
+    "2020": 925,
+    "2021": 950,
+    "2022": 950,
+    "2023": 975,
+    "2024": 1001,
+    "2025": 1000,
+    "2026": 801
+   }
+  },
+  "lines": {
+   "first": 2014,
+   "last": 2026,
+   "seasons": 13,
+   "missing": [],
+   "columns": [
+    "game_id",
+    "season",
+    "week",
+    "seasonType",
+    "homeTeam",
+    "awayTeam",
+    "provider",
+    "spread",
+    "spreadOpen",
+    "overUnder",
+    "overUnderOpen",
+    "homeMoneyline",
+    "awayMoneyline"
+   ],
+   "rows_by_season": {
+    "2014": 2303,
+    "2015": 2320,
+    "2016": 2347,
+    "2017": 2400,
+    "2018": 3034,
+    "2019": 3506,
+    "2020": 2752,
+    "2021": 3541,
+    "2022": 4310,
+    "2023": 3072,
+    "2024": 3172,
+    "2025": 3289,
+    "2026": 2453
+   }
+  },
+  "announced": {
+   "windows": [
+    2027
+   ],
+   "rows": {
+    "2027": 22
+   },
+   "note": "the coming window only, from Nov 30 2026 (PORTAL-ANNOUNCED); statuses recorded when first seen"
+  }
+ },
+ "call_log": {
+  "calls_by_month": {
+   "2026-11": 571
+  },
+  "calls_left_last": 3982,
+  "last_call": "2026-11-30",
+  "note": "the monthly pool is shared with basketball; this log is football's calls from this laptop only"
+ }
+}
