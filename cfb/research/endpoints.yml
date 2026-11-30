@@ -1,0 +1,226 @@
+# CFBM-0 data inventory: CollegeFootballData.com endpoints, read from the API's own description
+# (https://api.collegefootballdata.com/api-docs.json, version 5.34.1, read Nov 30 2026: a document, not a data call).
+# No call was made for this file. `calls` is an estimate for seasons 2014-2026 (13 seasons, about 17 weeks each) and
+# has to be confirmed by a probe before any pull: the description does not say where a response is capped.
+#
+#   cost     season = one call a season (13); week = one a season and week (about 220); game = one a game (about
+#            900 a season, 11,700 in all: more than two months of the whole quota); once = a single call
+#   status   pulled | proposed (worth a probe) | later (no use in this program) | no (cannot be afforded or is not allowed)
+
+seasons: 13
+weeks_per_season: 17
+monthly_quota: 5000        # shared with college basketball
+
+pulled:
+  - {path: /plays, table: plays, cost: week}
+  - {path: /games, table: games, cost: season}
+  - {path: /teams/fbs, table: teams, cost: season}
+  - {path: /roster, table: roster, cost: season}
+  - {path: /stats/player/season, table: stats, cost: season}
+  - {path: /player/usage, table: usage, cost: season}
+  - {path: /ppa/players/season, table: ppa, cost: season}
+  - {path: /wepa/players/passing, table: wepa, cost: season}
+  - {path: /wepa/players/rushing, table: wepa, cost: season}
+  - {path: /wepa/players/kicking, table: wepa, cost: season}
+  - {path: /wepa/team/season, table: teams (adjusted), cost: season}
+  - {path: /player/portal, table: portal, cost: season}
+  - {path: /recruiting/players, table: recruits, cost: season}
+  - {path: /coaches, table: coaches, cost: season}
+  - {path: /ratings/sp, table: sp, cost: season}
+  - {path: /rankings, table: rankings, cost: season}
+  - {path: /lines, table: lines, cost: season}
+
+not_pulled:
+  # ---- the player's own record ----
+  - path: /passing/players/season
+    cost: "season"
+    calls: 13
+    status: proposed
+    fields: "attempts, air yards and average depth of target, yards after catch, completion probability and CPOE, throw locations (short/deep x left/middle/right), each with a count of the attempts it is available for"
+    unlocks: "Depth of target, yards after catch and completion over expected for quarterbacks. The profile's features file says these do not exist on free data; they now do. Coverage by season is unknown until probed (the \"available\" counts say it is partial)."
+  - path: /rushing/players/season
+    cost: "season"
+    calls: 13
+    status: proposed
+    fields: "line yards, second-level yards, open-field yards, stuff rate, power success, explosiveness, run directions, attributed and unattributed attempts"
+    unlocks: "The split of a back's yards between his line (line yards) and himself (second level, open field), the nearest thing free data has to yards after contact, and the first input for line quality."
+  - path: /passing/plays
+    cost: "week (if a week fits in one response; the cap is not documented)"
+    calls: "220 or more"
+    status: proposed
+    fields: "per attempt, the passer and the target by id, outcome, air yards, depth, direction, yards after catch, completion probability, CPOE, throwaways and spikes"
+    unlocks: "Receiver-level depth of target, yards after catch and catchable-target rates; a target id on incompletions, which our own play-text parse lacks for 2021-2024 (CFB-RECV-FIX); splits of all of these by down, field zone and score. The largest single addition for receivers and tight ends, where both the projection and the profile are weakest."
+  - path: /rushing/plays
+    cost: "week (cap not documented)"
+    calls: "220 or more"
+    status: proposed
+    fields: "per carry, the rusher by id, direction, rusher yards against team yards, sacks, kneels and team rushes flagged"
+    unlocks: "Run direction and cleaner carry attribution; sacks and kneels separated from runs at the source."
+  - path: /stats/player/success
+    cost: "season"
+    calls: 13
+    status: later
+    fields: "passing and rushing plays, successes, success rate by player"
+    unlocks: "Nothing new: the profile computes success rate from plays. A cross-check only."
+  - path: /ppa/players/games
+    cost: "week"
+    calls: 220
+    status: later
+    fields: "average PPA by player and game"
+    unlocks: "Game-level values we already build from plays; the source's own number as a cross-check."
+  - path: /games/players
+    cost: "week"
+    calls: 220
+    status: proposed
+    fields: "the player box score of every game, every category (passing, rushing, receiving, defensive, fumbles, interceptions, kicking, punting, returns)"
+    unlocks: "Games played and game-by-game lines for every position, including defense (tackles, sacks, pass breakups, interceptions) and players our play-text parse never names. The base for games missed, starts, role changes inside a season, and any defensive model."
+  - path: /plays/stats
+    cost: "game (2,000 records a call)"
+    calls: "11700 or more"
+    status: "no"
+    fields: "one record per player and play statistic (tackles, sacks, pass breakups, targets, completions)"
+    unlocks: "Play-level defensive credit. Not affordable for history: more than two months of the quota. A single season of FBS games is about 900 calls, which is possible in a quiet month if the box scores show it is worth it."
+  - path: /player/season/overview
+    cost: "one call a player and season"
+    calls: "far beyond the quota"
+    status: "no"
+    fields: "games, box score, usage and PPA for one player"
+    unlocks: "Nothing the season tables do not hold."
+  # ---- who he is ----
+  - path: /draft/picks
+    cost: "season"
+    calls: 13
+    status: proposed
+    fields: "college athlete id, overall pick, round, position, height, weight, pre-draft ranking and grade"
+    unlocks: "An outcome that is not our own measure (draft position), a reason a player left (declared, not transferred), and for PROJ-STAY the early-entry base rates. Linked by college athlete id."
+  - path: /player/search
+    cost: "one call a name"
+    calls: "not a bulk source"
+    status: later
+    fields: "up to 100 name matches with team, position, height, weight, hometown"
+    unlocks: "Fixing single unlinked portal or announced players by hand."
+  # ---- the context he produced in, and the destination ----
+  - path: /player/returning
+    cost: "season"
+    calls: 13
+    status: proposed
+    fields: "each team's returning share of PPA and usage, total and for passing, receiving and rushing"
+    unlocks: "The source's returning-production number as a feature and as a check on our own opening. As published it is likely the current value for past seasons; our own computation as of May 1 stays the input of record."
+  - path: /talent
+    cost: "season"
+    calls: 13
+    status: proposed
+    fields: "247Sports team talent composite"
+    unlocks: "Roster talent around the player and at the destination, by season. Published in the autumn, so a season's value is a feature for the next season's decisions, not its own."
+  - path: /recruiting/groups
+    cost: "one call a year range"
+    calls: 13
+    status: proposed
+    fields: "recruiting rating by team and position group (average, total, commits, stars)"
+    unlocks: "Competition at the position from incoming classes without rebuilding it from the player file."
+  - path: /recruiting/teams
+    cost: "season"
+    calls: 13
+    status: later
+    fields: "team class rank and points"
+    unlocks: "Little beyond the position-group table."
+  - path: /stats/season/advanced
+    cost: "season"
+    calls: 13
+    status: proposed
+    fields: "team offense and defense by season, line yards, stuff rate, havoc, success by down type, explosiveness, field position"
+    unlocks: "Line quality and defensive quality by unit at the origin and the destination; the defense his own offense practiced against."
+  - path: /stats/game/advanced
+    cost: "season (one call a season returns every game, if uncapped) or week"
+    calls: "13 to 220"
+    status: later
+    fields: "the same team statistics by game"
+    unlocks: "Point-in-time team context inside a season. We can build most of it from plays."
+  - path: /stats/game/havoc
+    cost: "season or week"
+    calls: "13 to 220"
+    status: later
+    fields: "havoc created and allowed by game"
+    unlocks: "Pressure and disruption proxies for lines and defenses."
+  - path: /coaches/seasons
+    cost: "season"
+    calls: 13
+    status: proposed
+    fields: "coach and season with results, ratings, recruiting and the draft picks after the season"
+    unlocks: "Head-coach histories in one table (we hold names and games only)."
+  - path: /coaches/tenures
+    cost: "once"
+    calls: 1
+    status: proposed
+    fields: "hire date, effective start and end, interim flag"
+    unlocks: "Exact tenure dates and interims, which the point-in-time rule for a coaching change needs."
+  - path: /conferences/changes
+    cost: "season"
+    calls: 13
+    status: proposed
+    fields: "each team's conference and classification change, with the effective year"
+    unlocks: "Level changes of programs themselves (FCS to FBS moves, realignment) without inferring them from the teams table."
+  - path: /ratings/core
+    cost: "season (weekly values exist)"
+    calls: "13 to 220"
+    status: later
+    fields: "the source's opponent-relative efficiency rating, with the week it runs through"
+    unlocks: "A second opinion on team strength by unit. Our own power rating already supplies it point in time."
+  - path: /ratings/fpi
+    cost: "season"
+    calls: 13
+    status: later
+    fields: "FPI and its efficiencies"
+    unlocks: "Another team-strength rating. End-of-season values only."
+  - path: /ratings/srs/expanded
+    cost: "season"
+    calls: 13
+    status: proposed
+    fields: "simple rating system values including FCS teams"
+    unlocks: "A strength number for FCS programs on the same scale as FBS, which the level-change features need and our power rating does not cover."
+  - path: /ratings/elo
+    cost: "season (or week)"
+    calls: "13 to 220"
+    status: later
+    fields: "Elo by team, optionally by week"
+    unlocks: "Already in the games table game by game."
+  - path: /drives
+    cost: "week"
+    calls: 220
+    status: later
+    fields: "drive start, end, result, plays, yards"
+    unlocks: "Pace and drive-level context. Derivable from plays."
+  # ---- cannot be used ----
+  - path: /game/box/advanced
+    cost: "game"
+    calls: 11700
+    status: "no"
+    fields: "advanced box score for one game, with player usage and PPA"
+    unlocks: "Game-level player usage. Too many calls; we build it from plays."
+  - path: /games/weather
+    cost: "week"
+    calls: 220
+    status: "no"
+    fields: "game weather"
+    unlocks: "Needs a higher Patreon tier. A paid change: Matt's decision, not proposed."
+  - path: /games/{gameId}/preview/adjusted
+    cost: "game"
+    calls: 11700
+    status: "no"
+    fields: "adjusted pregame player metrics"
+    unlocks: "Needs a higher tier, and a game at a time."
+  - path: /lines
+    cost: "pulled"
+    calls: 0
+    status: "no"
+    fields: "betting lines"
+    unlocks: "Pulled as a scoring benchmark only; never a feature (the standing rule)."
+
+not_in_the_api:
+  - "snaps and participation (who was on the field): no endpoint. Usage stays a share of team plays."
+  - "substitutions and depth charts: no endpoint."
+  - "injuries: no endpoint. Games missed from the box scores is the only proxy."
+  - "routes run, pressures, time to throw, drops, missed tackles: charting data, paid only."
+  - "eligibility remaining and redshirts: the roster's class field is unusable; the portal's eligibility field exists for entrants only."
+  - "coordinators: not in the API (ours come from Wikipedia infoboxes)."
+  - "NIL and scholarship counts: no source."

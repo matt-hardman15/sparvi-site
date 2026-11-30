@@ -1,0 +1,181 @@
+{
+ "recruits": {
+  "2021": {
+   "skill_commits_to_fbs": 743,
+   "with_athlete_id": 0.8479,
+   "by_stars": {
+    "2": 0.6,
+    "3": 0.87,
+    "4": 0.96,
+    "5": 0.818
+   },
+   "linked_on_that_seasons_roster": 0.8619
+  },
+  "2022": {
+   "skill_commits_to_fbs": 706,
+   "with_athlete_id": 0.9193,
+   "by_stars": {
+    "2": 0.894,
+    "3": 0.933,
+    "4": 0.97,
+    "5": 0.875
+   },
+   "linked_on_that_seasons_roster": 0.9692
+  },
+  "2023": {
+   "skill_commits_to_fbs": 791,
+   "with_athlete_id": 0.9229,
+   "by_stars": {
+    "2": 0.871,
+    "3": 0.927,
+    "4": 1.0,
+    "5": 0.933
+   },
+   "linked_on_that_seasons_roster": 0.9795
+  },
+  "2024": {
+   "skill_commits_to_fbs": 776,
+   "with_athlete_id": 0.8905,
+   "by_stars": {
+    "2": 0.694,
+    "3": 0.916,
+    "4": 0.947,
+    "5": 1.0
+   },
+   "linked_on_that_seasons_roster": 1.0
+  },
+  "2025": {
+   "skill_commits_to_fbs": 866,
+   "with_athlete_id": 0.9053,
+   "by_stars": {
+    "2": 0.6,
+    "3": 0.923,
+    "4": 0.966,
+    "5": 1.0
+   },
+   "linked_on_that_seasons_roster": 0.9974
+  },
+  "2026": {
+   "skill_commits_to_fbs": 871,
+   "with_athlete_id": 0.8542,
+   "by_stars": {
+    "3": 0.877,
+    "4": 0.926,
+    "5": 0.833
+   },
+   "linked_on_that_seasons_roster": 0.996
+  },
+  "2027": {
+   "skill_commits_to_fbs": 748,
+   "with_athlete_id": 0.0,
+   "by_stars": {
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0
+   }
+  }
+ },
+ "portal": {
+  "2021": {
+   "skill_entrants_by_may1": 586,
+   "filed_in_spring_window": 0.0717,
+   "placed_at_an_fbs_program": 239,
+   "placed_filed_in_spring_window": 0.0795,
+   "rated": 0.1911,
+   "starred": 0.8703,
+   "returned_to_own_fbs_school": 39,
+   "returned_share_of_fbs_yards": 0.0067
+  },
+  "2022": {
+   "skill_entrants_by_may1": 747,
+   "filed_in_spring_window": 0.1486,
+   "placed_at_an_fbs_program": 333,
+   "placed_filed_in_spring_window": 0.1321,
+   "rated": 0.5047,
+   "starred": 0.9197,
+   "returned_to_own_fbs_school": 30,
+   "returned_share_of_fbs_yards": 0.0138
+  },
+  "2023": {
+   "skill_entrants_by_may1": 856,
+   "filed_in_spring_window": 0.2418,
+   "placed_at_an_fbs_program": 450,
+   "placed_filed_in_spring_window": 0.1778,
+   "rated": 0.3586,
+   "starred": 0.9743,
+   "returned_to_own_fbs_school": 19,
+   "returned_share_of_fbs_yards": 0.0097
+  },
+  "2024": {
+   "skill_entrants_by_may1": 1128,
+   "filed_in_spring_window": 0.2899,
+   "placed_at_an_fbs_program": 648,
+   "placed_filed_in_spring_window": 0.233,
+   "rated": 0.531,
+   "starred": 0.906,
+   "returned_to_own_fbs_school": 39,
+   "returned_share_of_fbs_yards": 0.0145
+  },
+  "2025": {
+   "skill_entrants_by_may1": 1255,
+   "filed_in_spring_window": 0.2741,
+   "placed_at_an_fbs_program": 784,
+   "placed_filed_in_spring_window": 0.2538,
+   "rated": 0.6215,
+   "starred": 0.89,
+   "returned_to_own_fbs_school": 61,
+   "returned_share_of_fbs_yards": 0.0223
+  },
+  "2026": {
+   "skill_entrants_by_may1": 1353,
+   "filed_in_spring_window": 0.0059,
+   "placed_at_an_fbs_program": 904,
+   "placed_filed_in_spring_window": 0.0044,
+   "rated": 0.6534,
+   "starred": 0.9039,
+   "returned_to_own_fbs_school": 46
+  }
+ },
+ "rosters": {
+  "2017": {
+   "skill_players": 5734,
+   "ids_on_two_teams": 2
+  },
+  "2018": {
+   "skill_players": 5731,
+   "ids_on_two_teams": 1
+  },
+  "2019": {
+   "skill_players": 5953,
+   "ids_on_two_teams": 0
+  },
+  "2020": {
+   "skill_players": 5294,
+   "ids_on_two_teams": 13
+  },
+  "2021": {
+   "skill_players": 5759,
+   "ids_on_two_teams": 77
+  },
+  "2022": {
+   "skill_players": 9497,
+   "ids_on_two_teams": 2
+  },
+  "2023": {
+   "skill_players": 7474,
+   "ids_on_two_teams": 0
+  },
+  "2024": {
+   "skill_players": 7556,
+   "ids_on_two_teams": 4
+  },
+  "2025": {
+   "skill_players": 9224,
+   "ids_on_two_teams": 2
+  },
+  "2026": {
+   "skill_players": 9298,
+   "ids_on_two_teams": 1
+  }
+ }
+}
