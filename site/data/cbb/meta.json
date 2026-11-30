@@ -1,11 +1,11 @@
 {
  "season": 2027,
  "season_label": "2026–27",
- "through": "2026-11-26",
+ "through": "2026-11-27",
  "teams": 365,
- "games": 1131,
+ "games": 1177,
  "league_efficiency": 107.3,
- "league_tempo": 68.9,
+ "league_tempo": 68.8,
  "home_court_points": 3.1,
  "conferences": [
   "A-10",
@@ -42,9 +42,9 @@
   "WCC"
  ],
  "matchup": {
-  "efficiency": 107.297,
-  "tempo": 68.862,
-  "home_court": 2.283,
+  "efficiency": 107.288,
+  "tempo": 68.803,
+  "home_court": 2.285,
   "margin_sd": 11.51
  },
  "model": {

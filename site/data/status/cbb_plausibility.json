@@ -27,25 +27,25 @@
    "tool": "Basketball team ratings",
    "name": "The average Division I team's net rating is near zero",
    "ok": true,
-   "detail": "mean 0.19 (allowed -4 to 4)"
+   "detail": "mean 0.18 (allowed -4 to 4)"
   },
   {
    "tool": "Basketball team ratings",
    "name": "Net ratings spread like team strength does (4 to 25 points per 100 possessions)",
    "ok": true,
-   "detail": "sd 15.0 (allowed 4 to 25)"
+   "detail": "sd 15.1 (allowed 4 to 25)"
   },
   {
    "tool": "Basketball team ratings",
    "name": "No team is implausibly far from average",
    "ok": true,
-   "detail": "largest net 45.9"
+   "detail": "largest net 46.5"
   },
   {
    "tool": "Basketball team ratings",
    "name": "Every team's tempo is between 55 and 82 possessions",
    "ok": true,
-   "detail": "league 68.9"
+   "detail": "league 68.8"
   },
   {
    "tool": "Basketball team ratings",
@@ -81,13 +81,13 @@
    "tool": "Basketball matchup tool",
    "name": "The league terms are basketball-sized (efficiency 90 to 120, tempo 60 to 76, margin spread 7 to 16)",
    "ok": true,
-   "detail": "{'efficiency': 107.297, 'tempo': 68.862, 'home_court': 2.283, 'margin_sd': 11.51}"
+   "detail": "{'efficiency': 107.288, 'tempo': 68.803, 'home_court': 2.285, 'margin_sd': 11.51}"
   },
   {
    "tool": "Basketball matchup tool",
    "name": "The top team is expected to beat a middle team on a neutral court, by a basketball score",
    "ok": true,
-   "detail": "Illinois 100, Austin Peay 64"
+   "detail": "Illinois 105, Fresno State 69"
   },
   {
    "tool": "Basketball team ratings",
