@@ -34,7 +34,9 @@ def targets() -> list[int]:
 
 
 def block_of(col: str) -> str:
-    return col.split("_")[1]
+    """The season block a feature comes from; a group that reads the decision date itself has none."""
+    b = col.split("_")[1]
+    return b if b in store.BLOCKS else "(as of the decision date)"
 
 
 def describe(x: pd.DataFrame, t: int) -> dict:

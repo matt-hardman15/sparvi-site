@@ -269,10 +269,10 @@ def test_every_situation_has_its_split_columns(tmp_path, first_2022):
 def test_a_block_is_rebuilt_when_the_code_it_runs_changes_and_only_then(monkeypatch):
     import cfb.research.groups.own as O
     store.load_groups()
-    role, box = store._code_version(O.role), store._code_version(O.box)
-    assert role == store.BLOCKS["role"].version and box == store.BLOCKS["box"].version
+    role, box, vol = (store.BLOCKS[b].version for b in ("role", "box", "vol"))
+    assert role == store._code_version(O.role) and len({role, box, vol}) == 3
     monkeypatch.setattr(O, "STARTER", {**O.STARTER, "carry": (0.4, 0.2)})          # a constant the role block reads
     assert store._code_version(O.role) != role and store._code_version(O.box) == box
     monkeypatch.undo()
     monkeypatch.setattr(O, "MIN_GAME_OPPS", 6)                                     # read by the volatility block alone
-    assert store._code_version(O.role) == role and store._code_version(O.vol) != store.BLOCKS["vol"].version
+    assert store.BLOCKS["role"].version == role and store.BLOCKS["vol"].version != vol
