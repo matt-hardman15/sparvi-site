@@ -30,7 +30,7 @@ from pathlib import Path
 import pandas as pd
 
 from cfb.research.loader import ResearchLoader
-from sparvi.config import RAW, cfb
+from sparvi.config import RAW, ROOT, cfb
 
 CACHE = RAW / "cfb" / "research" / "blocks"
 LAGS = (1, 2, 3)
@@ -55,6 +55,7 @@ class Ctx:
     """What a block or group may use: the loader, and season inputs shared between blocks (read once)."""
     loader: ResearchLoader = field(default_factory=ResearchLoader)
     cache_dir: Path | None = CACHE
+    decision: str = "05-01"            # month and day of the decision in the target season (May 1: after the spring window)
     _memo: dict = field(default_factory=dict)
 
     def memo(self, key, make: Callable):
@@ -68,6 +69,17 @@ class Ctx:
         if not self.loader.has(name):
             return pd.DataFrame(columns=columns or [])
         return self.loader.load(name, block_date(s), columns)
+
+    def as_of(self, t: int) -> pd.Timestamp:
+        """The decision date for target season t. Blocks do not use it (a finished season is read on its block date);
+        groups that hold what is known on the day itself (portal entries, the draft, signing classes) do."""
+        return pd.Timestamp(f"{t}-{self.decision}")
+
+    def load_at(self, name: str, as_of, columns: list[str] | None = None) -> pd.DataFrame:
+        """A table as of a date; an empty frame when this machine does not hold it."""
+        if not self.loader.has(name):
+            return pd.DataFrame(columns=columns or [])
+        return self.loader.load(name, as_of, columns)
 
     # ---- season inputs shared by several blocks ----
     def events(self, s: int) -> tuple[pd.DataFrame, pd.Series]:
@@ -129,9 +141,16 @@ BLOCKS: dict[str, Block] = {}
 GROUPS: dict[str, Group] = {}
 
 
+STORE_VERSION = "1"                # raise when this file changes what a block holds (not for a new group or helper)
+UPSTREAM = ("cfb/profile/engine.py", "cfb/profile/events.py", "cfb/profile/features.yml", "cfb/fit/data.py", "cfb/fit/labels.py",
+            "football/common/filters.py")
+
+
 def _code_version(fn: Callable) -> str:
-    """A block's cache key: the source of the module that defines it and of this file."""
-    src = inspect.getsource(inspect.getmodule(fn)) + inspect.getsource(importlib.import_module(__name__))
+    """A block's cache key: the source of the module that defines it, the code it is computed with (UPSTREAM), and
+    STORE_VERSION. A cached block is reused only while all three are unchanged."""
+    src = inspect.getsource(inspect.getmodule(fn)) + STORE_VERSION
+    src += "".join((ROOT / f).read_text(encoding="utf-8") for f in UPSTREAM)
     return hashlib.sha256(src.encode("utf-8")).hexdigest()[:12]
 
 
