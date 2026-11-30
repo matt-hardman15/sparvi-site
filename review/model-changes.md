@@ -2,6 +2,24 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-11-30 · CFB system fit 1.1.10 → 1.1.11 (patch: announced transfers on the board; PORTAL-ANNOUNCED)
+**Why.** The 2027 board had no players, and won't from CFBD until the window opens, while players are announcing now
+(Matt, Nov 30). `cfb/portal/board.py` is in the card's code list, so the change needs a version.
+
+**What changed.** The site's board loader (`UpcomingLoader`) adds players who have said they will transfer
+(`ingest/cfb/announced.py`, from On3's transfer wire) to CFBD's portal entries for the coming window
+(`board.with_announced`): a player CFBD already lists keeps CFBD's row, a player who withdrew is left out, and each
+board player carries a status (announced, or in the portal). Because the entries are what the board reads everywhere,
+an announced player also counts as leaving his program in its "open" figure and is ranked in every program's lists.
+The ledger's lists are built with `build(announced=False)`: CFBD's entries alone, as before.
+
+**Not changed.** The fit model, its training rows and its scores: `cfb/fit/` is untouched, and the registered metrics
+are the same record as 1.1.10 (recall at 10 0.1479 against 0.1425 to 0.1527 for the baselines; still experimental).
+The player projection's card does not list `board.py`, so it has no new version.
+
+**Record.** 1.1.11 was registered on the laptop: 4 of its 86 training-data hashes differ from 1.1.10's, all
+current-season files that change with every pull.
+
 ## 2026-11-25 · College basketball team rating 1.0.0 (new model; CBB-0)
 **Why.** The first college basketball model: team strength that forecasts a game's margin, total and winner. Model,
 card and backtest only. No pages, no ledger forecasts and no daily job yet.
