@@ -254,3 +254,13 @@ def test_the_catalog_holds_names_and_shares_only(tmp_path, first_2022):
     assert all(n.startswith("own_") for n in d["names"])
     assert set(d) == {"rows", "features", "skill_rows", "positions", "empty_features", "by_block", "names"}     # nothing by player
     assert set(d["by_block"][0]) == {"group", "block", "suffix", "n", "filled", "filled_skill"}
+
+
+def test_every_situation_has_its_split_columns(tmp_path, first_2022):
+    """A situation whose label does not match the data would leave no column and no error (the Group of Five split
+    did, until a test for the next group caught the label)."""
+    ctx = _ctx(_league(tmp_path, (2022, 2023)))
+    store.load_groups()
+    sp = store.season_block(ctx, "split", 2023)
+    for situation in ("home", "away", "conf", "nonconf", "vs_power", "vs_g5", "vs_strong_def", "vs_weak_def", "q4", "third_down", "season_half2"):
+        assert f"split_carry_{situation}_epa" in sp.columns, situation

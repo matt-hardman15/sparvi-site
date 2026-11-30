@@ -144,7 +144,6 @@ def games(ctx: Ctx, s: int) -> pd.DataFrame:
     n = g["n_games"].max()
     out = pd.DataFrame({
         "games_played": a.groupby("player_id")["game_id"].nunique(),
-        "games_teams": a.groupby("player_id")["team"].nunique(),
         "games_team_games": n,
         "games_team_schedule": g["n_sched"].max(),
         "games_box_coverage": (n / g["n_sched"].max()).clip(upper=1.0),
@@ -281,7 +280,7 @@ def split_events(ctx: Ctx, s: int) -> pd.DataFrame:
         f["vs_fbs"] = ev["defense"].isin(conf).astype(float)
         f["vs_lower"] = 1.0 - f["vs_fbs"]
         f["vs_power"] = (tier == "Power").astype(float)
-        f["vs_g5"] = (tier == "Group of Five").astype(float)
+        f["vs_g5"] = (tier == "G5").astype(float)
         f["vs_strong_def"] = (d_eff <= lo).astype(float).where(d_eff.notna())      # a defense that allows less EPA than most
         f["vs_weak_def"] = (d_eff >= hi).astype(float).where(d_eff.notna())
         f["close"] = ev["close_game"]
