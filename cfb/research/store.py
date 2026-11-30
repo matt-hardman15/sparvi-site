@@ -20,9 +20,11 @@ Adding a group is adding a module under cfb/research/groups/ and importing it in
 """
 from __future__ import annotations
 
+import ast
 import hashlib
 import importlib
 import inspect
+import textwrap
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -127,7 +129,12 @@ class Block:
     name: str
     fn: Callable[[Ctx, int], pd.DataFrame]          # (ctx, season) -> wide frame indexed by player_id
     doc: str
-    version: str
+
+    @property
+    def version(self) -> str:
+        """The cache key, worked out when first needed: by then the block's module is fully loaded, so the functions
+        and constants defined after it are seen too."""
+        return _code_version(self.fn)
 
 
 @dataclass(frozen=True)
@@ -147,16 +154,31 @@ UPSTREAM = ("cfb/profile/engine.py", "cfb/profile/events.py", "cfb/profile/featu
 
 
 def _code_version(fn: Callable) -> str:
-    """A block's cache key: the source of the module that defines it, the code it is computed with (UPSTREAM), and
-    STORE_VERSION. A cached block is reused only while all three are unchanged."""
-    src = inspect.getsource(inspect.getmodule(fn)) + STORE_VERSION
+    """A block's cache key: the source of its function and of everything in its module that it reaches (functions and
+    constants, followed through the names its code uses; comments and docstrings do not count), the code it is
+    computed with outside the module (UPSTREAM), this file's Ctx, and STORE_VERSION. Editing a group, or another block,
+    leaves a block's key alone; editing anything the block runs changes it, so a cached block is never stale."""
+    mod = inspect.getmodule(fn)
+    seen, todo, parts = {fn.__name__}, [fn], {}
+    while todo:
+        f = todo.pop()
+        src = inspect.getsource(f)
+        parts[f.__name__] = src
+        for name in {n.id for n in ast.walk(ast.parse(textwrap.dedent(src))) if isinstance(n, ast.Name)}:
+            obj = mod.__dict__.get(name)
+            if inspect.isfunction(obj) and obj.__module__ == mod.__name__ and name not in seen:
+                seen.add(name)
+                todo.append(obj)
+            elif obj is not None and name.isupper() and not callable(obj):
+                parts[name] = repr(obj)
+    src = "".join(f"{k}\n{v}\n" for k, v in sorted(parts.items())) + STORE_VERSION + inspect.getsource(Ctx)
     src += "".join((ROOT / f).read_text(encoding="utf-8") for f in UPSTREAM)
     return hashlib.sha256(src.encode("utf-8")).hexdigest()[:12]
 
 
 def block(name: str):
     def deco(fn):
-        BLOCKS[name] = Block(name, fn, (fn.__doc__ or "").strip(), _code_version(fn))
+        BLOCKS[name] = Block(name, fn, (fn.__doc__ or "").strip())
         return fn
     return deco
 

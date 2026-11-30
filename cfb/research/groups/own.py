@@ -169,8 +169,8 @@ def by_game(ctx: Ctx, s: int) -> pd.DataFrame:
         ev, _ = ctx.events(s)
         ev = ev[ev["player_id"].notna()]
         team_of = ev.groupby("player_id")["offense"].agg(lambda x: x.mode().iloc[0])
-        own = ev[ev["offense"].to_numpy() == ev["player_id"].map(team_of).to_numpy()]
-        mine = own.groupby(["player_id", "opp", "game_id"]).agg(n=("play_id", "size"), yards=("yards", "sum"), epa=("epa", "sum"),
+        his = ev[ev["offense"].to_numpy() == ev["player_id"].map(team_of).to_numpy()]      # plays for his main team
+        mine = his.groupby(["player_id", "opp", "game_id"]).agg(n=("play_id", "size"), yards=("yards", "sum"), epa=("epa", "sum"),
                                                               success=("success", "sum")).reset_index()
         uniq = ev.drop_duplicates("play_id")
         team_kind = uniq.groupby(["offense", "kind", "game_id"]).size().rename("team_n").reset_index()
@@ -352,7 +352,7 @@ def own(ctx: Ctx, t: int) -> pd.DataFrame:
     # Trend: last season minus the one before, for the numbers that are levels of play or of role.
     for c in [c for c in x.columns if c.endswith("_l1")]:
         base = c[:-3]
-        if base + "_l2" in x.columns and base.endswith(("_shrunk", "_pct", "_season_share", "_mean", "_games_share", "_games_played", "_pg")):
+        if base + "_l2" in x.columns and base.endswith(("_shrunk", "_pct", "_season_share", "_mean", "games_share", "games_played", "_pg")):
             extra[base + "_trend"] = x[c] - x[base + "_l2"]
     # Career and best season, from every season held before t.
     hp, hb, hg, hr = (history(ctx, b, t) for b in ("prof", "box", "games", "role"))
