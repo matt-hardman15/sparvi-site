@@ -264,3 +264,15 @@ def test_every_situation_has_its_split_columns(tmp_path, first_2022):
     sp = store.season_block(ctx, "split", 2023)
     for situation in ("home", "away", "conf", "nonconf", "vs_power", "vs_g5", "vs_strong_def", "vs_weak_def", "q4", "third_down", "season_half2"):
         assert f"split_carry_{situation}_epa" in sp.columns, situation
+
+
+def test_a_block_is_rebuilt_when_the_code_it_runs_changes_and_only_then(monkeypatch):
+    import cfb.research.groups.own as O
+    store.load_groups()
+    role, box = store._code_version(O.role), store._code_version(O.box)
+    assert role == store.BLOCKS["role"].version and box == store.BLOCKS["box"].version
+    monkeypatch.setattr(O, "STARTER", {**O.STARTER, "carry": (0.4, 0.2)})          # a constant the role block reads
+    assert store._code_version(O.role) != role and store._code_version(O.box) == box
+    monkeypatch.undo()
+    monkeypatch.setattr(O, "MIN_GAME_OPPS", 6)                                     # read by the volatility block alone
+    assert store._code_version(O.role) == role and store._code_version(O.vol) != store.BLOCKS["vol"].version
