@@ -7,7 +7,7 @@ name: portal
 
 on:
   schedule:
-    - cron: "30 14 * 1,4,12 *"   # daily at 14:30 UTC in the window months
+    - cron: "30 14 * 1,4,11,12 *"   # daily at 14:30 UTC in the window months, and November: players announce before the window opens
   workflow_dispatch:
 
 permissions:
@@ -53,6 +53,11 @@ jobs:
         env:
           CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
         run: uv run python ingest/cfb/pull.py --portal
+
+      # Players who have said they will transfer, before CFBD lists them (PORTAL-ANNOUNCED): four page reads, no key.
+      # If the source refuses, the last table (in the cache) is kept and the board is built from it.
+      - name: Pull announced transfers
+        run: uv run python -m ingest.cfb.announced
 
       - name: Save raw CFB data
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0

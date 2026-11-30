@@ -103,6 +103,10 @@ def main() -> int:
     done = X.export(t, wins[t])
     X.write_index([done])
     res = done["result"]
+    if res["players"]["unfiled"].any():
+        # The site's board also lists players who have only announced (PORTAL-ANNOUNCED). The ledger's lists stay
+        # what they were defined as: CFBD's entries alone.
+        res = B.build(t, wins[t], announced=False)
     existing, _ = ledger.read(SPORT, t)
     recs = records(res, registry.get(X.MODEL).version, existing, day, registry.get(PROJ_MODEL).version)
     n = ledger.append_forecasts(SPORT, t, recs) if recs else 0

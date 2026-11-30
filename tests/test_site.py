@@ -645,7 +645,16 @@ def act_cfb_portal_coming(p):
     """The coming window is listed before it opens (Matt, Nov 17): no entrants yet, programs' openings shown."""
     import json
     idx = json.loads((DATA / "cfb" / "portal" / "index.json").read_text(encoding="utf-8"))["windows"]
-    if not any(w["window"] == 2027 and w["players"] == 0 for w in idx):
+    w27 = next((w for w in idx if w["window"] == 2027), None)
+    if w27 and w27["players"] and w27.get("announced"):
+        # PORTAL-ANNOUNCED: before the window opens, the players who have said they will transfer are listed.
+        assert "have said they will transfer" in p.text_content("#tcap") and "Status" in p.text_content("#t thead")
+        select(p, "#c2", "Status", "announced"); assert query(p)["status"] == "announced"
+        seen = sum(1 for _ in range(4) if (seg(p, "#c", ["QB", "RB", "WR", "TE"][_]) or True) and "Announced" in p.text_content("#t tbody"))
+        assert seen >= 1 and "In the portal" not in p.text_content("#t tbody")
+        select(p, "#c2", "Status", "all")
+        return
+    if not (w27 and w27["players"] == 0):
         return                                         # entrants have arrived: the regular test covers it
     assert "No entrants yet" in p.text_content("#tcap")
     assert rows(p, "#t") == 0
@@ -901,7 +910,7 @@ PAGES = [
     ("cfb-team-former", "/cfb/teams/idaho/", act_cfb_former_team),
     ("cfb-team-ratings", "/cfb/tools/team-ratings.html", act_cfb_ratings),
     ("cfb-matchup", "/cfb/tools/matchup.html", act_cfb_matchup),
-    ("cfb-portal", "/cfb/tools/portal-board.html", act_cfb_portal),
+    ("cfb-portal", "/cfb/tools/portal-board.html?win=2026", act_cfb_portal),
     ("cfb-portal-coming-window", "/cfb/tools/portal-board.html?win=2027", act_cfb_portal_coming),
     ("cfb-ranked-vs-good", "/cfb/ranked-vs-good/", act_cfb_article),
     ("cfb-what-a-loss-costs", "/cfb/what-a-loss-costs/", act_cfb_loss_cost),

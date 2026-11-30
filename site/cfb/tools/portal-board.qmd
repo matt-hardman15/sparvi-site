@@ -1,11 +1,11 @@
 ---
 title: "College football transfer portal board"
 pagetitle: "Transfer portal board: QBs, RBs, WRs and TEs"
-description: "Every quarterback, running back, receiver and tight end in the transfer portal: last season's adjusted production, size, market tier and similar players."
+description: "Quarterbacks, running backs, receivers and tight ends in the transfer portal or announced: adjusted production, size, market tier, similar players."
 page-layout: full
 ---
 
-Every quarterback, running back, wide receiver and tight end in the transfer portal, with what each did last season: his share of the team's work, his **opponent-adjusted EPA per play**, and his **value over replacement** (how much better he was than his level's backups, times how often he had the ball). Pick a **program** to see its offense in plain words, how much of last season's work at each position is leaving, and an **experimental** fit list. Team pages: [all FBS teams](/cfb/), [team ratings](/cfb/tools/team-ratings.html).
+Every quarterback, running back, wide receiver and tight end in the transfer portal, and before a window opens the ones who have said they will transfer, with what each did last season: his share of the team's work, his **opponent-adjusted EPA per play**, and his **value over replacement** (how much better he was than his level's backups, times how often he had the ball). Pick a **program** to see its offense in plain words, how much of last season's work at each position is leaving, and an **experimental** fit list. Team pages: [all FBS teams](/cfb/), [team ratings](/cfb/tools/team-ratings.html).
 
 ```{=html}
 <div class="explorer">
@@ -23,20 +23,24 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
   const teams = new Map((await S.load("/data/cfb/teams.json")).map(t => [t.id, t]));
   const WINDOWS = index.windows.map(w => String(w.window));
   // Default: the newest window with entrants (the coming window is listed before it opens, with programs only).
-  const DEF = { win: String((index.windows.find(w => w.players !== 0) || index.windows[0]).window), pos: "QB", lvl: "all", tier: "all", prog: "", q: "", min: "any", list: "proj" };
+  const DEF = { win: String((index.windows.find(w => w.players !== 0) || index.windows[0]).window), pos: "QB", lvl: "all", tier: "all", prog: "", q: "", min: "any", list: "proj", status: "all" };
   const st = { win: WINDOWS.includes(U.get("win")) ? U.get("win") : DEF.win, pos: ["QB", "RB", "WR", "TE"].includes(U.get("pos")) ? U.get("pos") : DEF.pos,
                lvl: ["Power", "G5", "FCS"].includes(U.get("lvl")) ? U.get("lvl") : DEF.lvl, tier: ["1", "2", "3", "4"].includes(U.get("tier")) ? U.get("tier") : DEF.tier,
                prog: U.get("prog") || DEF.prog, q: "", min: U.get("min") === "floor" ? "floor" : DEF.min,
-               list: U.get("list") === "fit" ? "fit" : DEF.list };
+               list: U.get("list") === "fit" ? "fit" : DEF.list,
+               status: ["announced", "portal"].includes(U.get("status")) ? U.get("status") : DEF.status };
   const POS = { QB: "Quarterbacks", RB: "Running backs", WR: "Wide receivers", TE: "Tight ends" };
   const LVL = { Power: "Power", G5: "Group of Five", FCS: "FCS" };
   const OPP = { QB: "dropbacks", RB: "carries", WR: "targets", TE: "targets" };
   const c = document.getElementById("c"), c2 = document.getElementById("c2"), prog = document.getElementById("prog");
   const team = name => teams.has(name) ? S.cfbTeamLink(teams.get(name), esc(name)) : esc(name);
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  // Status (PORTAL-ANNOUNCED): a player who has said he will transfer is listed before any portal record has him.
+  const day = d => (d ? `${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)} ${+d.slice(8, 10)}` : "");
+  const statusText = r => (r.st === "announced" ? `Announced ${day(r.ann)}` : `In the portal${r.entered ? ` ${day(r.entered)}` : ""}`);
   const htwt = r => `${r.ht ? `${Math.floor(r.ht / 12)}'${r.ht % 12}"` : "—"} / ${r.wt ?? "—"}`;
   let board, programs;
   // A window with no entrants yet hasn't opened: say when it does instead of showing a build date next to an empty list.
-  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const opensIn = w => (w.opens ? MONTHS[+w.opens.slice(5, 7) - 1] : null);
   const winNote = w => (w.players === 0 ? (opensIn(w) ? `opens in ${opensIn(w)}` : "not open yet") : w.as_of);
 
@@ -55,12 +59,16 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
       S.select("Level last season", [["all", "All levels"], ...Object.entries(LVL)], st.lvl, v => { st.lvl = v; draw(); }),
       S.select("Market tier", [["all", "All tiers"], ["1", "Tier 1"], ["2", "Tier 2"], ["3", "Tier 3"], ["4", "Tier 4"]], st.tier, v => { st.tier = v; draw(); }),
       S.el("label", {}, "Minimum plays", S.seg([["any", "Any"], ["floor", "Backup minimum"]], st.min, v => { st.min = v; draw(); })),
+      S.select("Status", [["all", "Announced or in the portal"], ["announced", "Announced, not in the portal yet"], ["portal", "In the portal"]],
+        st.status, v => { st.status = v; draw(); }),
       S.search("Find a player", "Name or school", v => { st.q = v || ""; draw(); }));
   }
 
   const baseCols = [
     { key: "name", label: "Player", align: "l", sortVal: r => r.name, html: r => `<strong>${esc(r.name)}</strong>` },
     { key: "from", label: "From", align: "l", sortVal: r => r.from, html: r => team(r.from) },
+    { key: "st", label: "Status", align: "l", sortVal: r => r.ann ?? r.entered ?? "", fmt: (v, r) => statusText(r),
+      title: "Announced: he has said he will transfer and no portal record has him yet. In the portal: a portal record has him, with the date it was filed" },
     { key: "lvl", label: "Level", align: "l", fmt: v => LVL[v] ?? v },
     { key: "size", label: "Ht / wt", align: "l", sortVal: r => r.wt ?? 0, fmt: (v, r) => htwt(r) },
     { key: "exp", label: "Yrs", fmt: f.int, title: "Seasons of college football played, including last season" },
@@ -98,7 +106,7 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
   function draw() {
     const players = board.players.filter(r => r.pos === st.pos);
     const byId = new Map(players.map(r => [r.id, r]));
-    const keep = r => (st.min === "any" || r.floor) && (st.lvl === "all" || r.lvl === st.lvl) && (st.tier === "all" || String(r.tier) === st.tier)
+    const keep = r => (st.status === "all" || (r.st || "portal") === st.status) && (st.min === "any" || r.floor) && (st.lvl === "all" || r.lvl === st.lvl) && (st.tier === "all" || String(r.tier) === st.tier)
       && (!st.q || r.name.toLowerCase().includes(st.q) || (r.from || "").toLowerCase().includes(st.q));
     let rows, cols, key;
     const P = programs.programs.find(p => p.team === st.prog);
@@ -143,7 +151,7 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
     const tk = cols.map(x => x.key).join() + key;
     if (!table || tk !== tableKey) { table = S.table(document.getElementById("t"), cols, { sortKey: key, desc: !key.endsWith("_rank"), pageSize: 25 }); tableKey = tk; }
     table.update(rows);
-    U.set({ win: st.win, pos: st.pos, lvl: st.lvl, tier: st.tier, prog: st.prog, min: st.min, list: st.list }, DEF);
+    U.set({ win: st.win, pos: st.pos, lvl: st.lvl, tier: st.tier, prog: st.prog, min: st.min, list: st.list, status: st.status }, DEF);
     const bm = programs.numbers.backup_min[st.pos];
     const w = index.windows.find(x => String(x.window) === st.win);
     const none = board.players.length === 0
@@ -155,7 +163,8 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
         ? `${rows.length} of the top ${programs.top} ${st.pos} entrants by projected yards at ${P.team}. The order is nearly the same at every program; the yards change with the room. `
         : `${rows.length} of ${P.team}'s top ${programs.top} at ${st.pos}` + (st.min === "floor"
           ? `, ranked among entrants with at least ${bm} ${OPP[st.pos]} last season. ` : ", as the model ranks them (this is the list frozen in the forecast record). "))
-      : `${rows.length} ${POS[st.pos].toLowerCase()} in the ${st.win} portal window, as of ${w.as_of}` + (st.min === "floor" ? ` with at least ${bm} ${OPP[st.pos]} last season` : "")
+      : `${rows.length} ${POS[st.pos].toLowerCase()} in the ${st.win} portal window, as of ${w.as_of}`
+        + (board.announced ? ` (${board.announced} of the ${board.entrants} players on the board have said they will transfer and aren't in the portal yet${opensIn(w) && w.as_of.slice(0, 7) < w.opens ? `; the window opens in ${opensIn(w)}` : ""})` : "") + (st.min === "floor" ? ` with at least ${bm} ${OPP[st.pos]} last season` : "")
         + `; sorted by value over replacement. `)
       + `Statistics are from the ${+st.win - 1} season. Color on adjusted EPA/play ranks him among players at his position (orange better, blue worse). `
       + `Players with too few plays have no percentile, strengths, or similar players.`;
@@ -183,7 +192,7 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
 <details class="method">
 <summary>Method, data, and what this can't tell you</summary>
 
-**Data.** Portal entries, rosters, recruiting classes and play-by-play from CollegeFootballData.com. Each entrant is matched to his previous team's roster by name and school; entrants who can't be matched aren't shown. Statistics are from FBS and FCS games outside garbage time. "Opponent-adjusted" means each play is credited net of what that defense allowed in the same stat that season.
+**Data.** Portal entries, rosters, recruiting classes and play-by-play from CollegeFootballData.com. Before a window opens, the players who have said they will transfer come from [On3's transfer wire](https://www.on3.com/transfer-portal/wire/football/), which reports those announcements; only the fact of the announcement and its date are used, none of that site's ratings. An announcement is not a portal entry: a player can change his mind, and one who withdraws is taken off the board. The forecast record lists portal entries only. Each entrant is matched to his previous team's roster by name and school; entrants who can't be matched aren't shown. Statistics are from FBS and FCS games outside garbage time. "Opponent-adjusted" means each play is credited net of what that defense allowed in the same stat that season.
 
 **Definitions.** Share is of the team's whole season. Strengths are his <span data-n="strengths_n"></span> highest-percentile performance components among those he had enough plays for. Similar players are the nearest player-seasons at his position over the last <span data-n="similar_seasons"></span> seasons by playing style, size and efficiency. "Old offense vs. this one" compares his last team's offense with the program's on run/pass balance and how passes are spread between receivers, tight ends and backs.
 

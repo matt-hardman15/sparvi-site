@@ -170,6 +170,21 @@ def test_portal_window_problems_fail(root):
     assert "entrant counts match the boards, and shares and percentiles are in range" in failed(root)
 
 
+def test_announced_player_problems_fail(root):
+    name = "announced players have a date, no filing and no destination, and the counts agree"
+    assert name not in failed(root)
+    win = json.loads((root / "site/data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"][-1]["window"]
+    rel = f"site/data/cfb/portal/board_{win}.json"
+
+    def announce(d, **kw):                      # one player of a finished window marked as only announced
+        d["players"][0].update({"st": "announced", "ann": d["as_of"], "entered": None, "dest": None} | kw)
+    edit(root, rel, announce)
+    assert name in failed(root), "the index and the board's count don't know about him"
+    edit(root, rel, lambda d: d.update(announced=1))
+    edit(root, "site/data/cfb/portal/index.json", lambda d: d["windows"][-1].update(announced=1))
+    assert name in failed(root), "a finished window still has an announced player"
+
+
 def test_stray_team_in_the_plays_fails(root, tmp_path, monkeypatch):
     """Build only: a play crediting a team that isn't in its game."""
     import duckdb
