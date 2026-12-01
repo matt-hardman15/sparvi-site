@@ -61,8 +61,11 @@ def test_the_fit_gate_is_rank_correlation_against_four_baselines():
 
 
 def test_the_other_two_gates_are_unchanged():
-    assert CARDS["player_profile"]["primary_metric"] == "pearson_r" and CARDS["player_profile"]["pass_gate"]["beats_baseline"] == "last_season"
-    assert "G-PROFILE" in CARDS["player_profile"]["amended"]
+    prof = CARDS["player_profile"]                    # G-PROFILE-NEXT (Matt, Dec 1 2026): next season, every player
+    assert prof["primary_metric"] == "spearman_r" and prof["pass_gate"]["beats_baseline"] == ["last_season", "three_season"]
+    assert prof["baselines"] == ["last_season", "three_season"] and prof["segment"] == "move"
+    assert prof["pass_gate"]["ci_excludes_zero"] is True and "each_segment" not in prof["pass_gate"]
+    assert "G-PROFILE-NEXT" in prof["amended"] and "G-PROFILE;" in prof["amended"]
     p = CARDS["player_projection"]
     assert p["primary_metric"] == "pearson_r" and p["pass_gate"].get("each_segment") and "amended" not in p
 
@@ -91,3 +94,19 @@ def test_the_profiles_wider_test_takes_its_games_from_the_plays():
     L = AllGames(Inner())
     assert sorted(L.load("games_2023", "2024-02-01", columns=["id"])["id"]) == [1, 2, 9]      # 9: a game the games table lacks
     assert L.load("players_roster_2023", "2024-02-01")["id"].tolist() == ["a"]
+
+
+def test_the_three_season_baseline_weighs_seasons_by_their_opportunities(monkeypatch):
+    """G-PROFILE-NEXT: seasons count by opportunities times 5, 4, 3, plus the feature's minimum at the feature's mean."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("profile_bt", ROOT / "models" / "cfb" / "player_profile" / "backtest.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    monkeypatch.setattr(mod, "_minimums", lambda: {"f": 10.0})
+    last = pd.DataFrame({"player_id": ["a", "b"], "feature": "f", "n": [40.0, 10.0], "raw": [2.0, 0.0]})
+    prev = pd.DataFrame({"player_id": ["a", "c"], "feature": "f", "n": [20.0, 50.0], "raw": [1.0, 9.0]})
+    got = mod.three_season([last, prev, prev.iloc[0:0]])
+    mean = 1.0                                                                   # of the latest season's raw values
+    assert got.iloc[0] == pytest.approx((10 * mean + 5 * 40 * 2.0 + 4 * 20 * 1.0) / (10 + 5 * 40 + 4 * 20))
+    assert got.iloc[1] == pytest.approx((10 * mean + 5 * 10 * 0.0) / (10 + 5 * 10))      # no earlier season: pulled to the mean
+    assert mod.three_season([last]).iloc[0] == pytest.approx((10 * mean + 5 * 40 * 2.0) / (10 + 5 * 40))
