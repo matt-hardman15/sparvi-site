@@ -53,18 +53,18 @@ artifacts:
 validation:
   file: cfb/fit/output/f4.json
   metrics:
-    recall_at_10: primary.point
-    recall_at_10_transfer_rating: primary.transfer_rating
-    recall_at_10_raw_production: primary.raw_production
-    recall_at_10_profile_only: primary.profile_only
-    recall_at_10_random: primary.random
-    n_successes: primary.n
+    recall_at_10: secondary.recall_at_10_check.fit
+    recall_at_10_transfer_rating: secondary.recall_at_10_check.transfer_rating
+    recall_at_10_raw_production: secondary.recall_at_10_check.raw_production
+    recall_at_10_profile_only: secondary.recall_at_10_check.profile_only
+    recall_at_10_random: secondary.recall_at_10_check.random
+    n_successes: secondary.recall_at_10_check.n
 eval:
   set: 'Portal windows into seasons 2021-2024: every successful transfer (two-year label) at an FBS program who
     was on that program''s board (a portal entrant filed by May 1, linked to his previous-season roster id). Credit:
     his chance of ranking in the top 10 of that program''s board at his position.'
   set_keys:
-    n_successes: primary.n
+    n_successes: secondary.recall_at_10_check.n
   primary: recall_at_10
   higher_is_better: true
 live_window:
@@ -74,8 +74,9 @@ published_in: []
 backtest:
   preregistered_at: '2026-11-15'
   module: models/cfb/system_fit/backtest.py
-  target: 'Success within two years at the destination (see target). Rows: successful transfers at FBS programs
-    who were on that program''s board; y = 1'
+  target: 'His share of the destination''s work at his position in year one (dropbacks, carries or targets; 0 if he
+    did not play there). Rows: every transfer to an FBS program who was on that program''s board (the players it
+    signed off its board). Until 2026-11-30 the rows were the successful transfers only, with y = 1 (see amended)'
   decision_dates: May 1 of the season the player transfers into (after the spring window). Boards hold entries filed
     by then; every feature uses data available then
   splits:
@@ -100,17 +101,21 @@ backtest:
   - transfer_rating
   - raw_production
   - profile_only
-  - random
+  - share_before
   baseline_definitions:
     transfer_rating: portal stars, ties broken by the transfer rating; missing ranks last
     raw_production: previous-season yards at his position (QB passing on dropbacks, RB rushing, WR/TE receiving)
     profile_only: previous-season opponent-adjusted, shrunk efficiency composite, the same for every program; no
       previous production ranks last
-    random: 10 / board size (reported only)
-  primary_metric: recall
-  metric_definition: 'Recall at 10: the mean, over successful transfers, of the chance he ranks in the top 10 of
-    his destination''s board at his position. Tied scores share the places they span (credit = (10 - players strictly
-    above) / players tied, clipped to [0, 1])'
+    share_before: his share of his previous team''s work at his position last season (0 if he did not play); added
+      with the amendment, because Phase 0 found it ranks signees better than the model
+  primary_metric: spearman_r
+  metric_definition: 'Rank correlation, among signees, of the score with year-one share: Pearson on the ranks, ties
+    sharing their average rank, re-ranked inside every bootstrap draw. The model''s score is its probability for the
+    player at the program that signed him; each baseline''s score is the same at every program. Recall at 10 (the
+    primary until 2026-11-30: the mean, over successful transfers, of the chance he ranks in the top 10 of his
+    destination''s board at his position; tied scores share the places they span) is reported by the module''s
+    secondary scores on every run'
   bootstrap: 2000
   seed: 7
   pass_gate:
@@ -118,17 +123,36 @@ backtest:
     - transfer_rating
     - raw_production
     - profile_only
+    - share_before
     min_skill: 0.0
     ci_excludes_zero: true
   gate_decided: 'Matt, 2026-11-15: strict, and against all three baselines: for each of transfer rating, raw production,
-    and profile only, the 90% interval of the recall-at-10 edge (bootstrap by player) must be above zero'
-  null_baseline: random_direction
-  null_baseline_note: 'Label-permutation null. Changed from uniform random after the first run (Matt, 2026-11-15):
-    a shuffled-label model still beat uniform random (+0.027 over 20 seeds) because any linear ranker puts players
-    with production at the board''s extremes. The null is now the mean credit of 20 random-direction rankers on
-    the same standardized features. The gate is unchanged.'
-  too_good: 0.9
-  secondary: 'Reported, not gating: recall at 25; AUC among each program''s actual transfer signees (pairs within
+    and profile only, the 90% interval of the edge (bootstrap by player) must be above zero. Matt, 2026-11-30 (G-FIT):
+    the same rule on the rank correlation with year-one share, and against his share before the move as a fourth baseline'
+  amended: '2026-11-30 (Matt, G-FIT; PLAN-cfb-models, Phase 0 decision 2). The primary metric changes from recall at
+    10 over successful transfers to the rank correlation of the score with a signee''s year-one share of the team''s
+    work, and a fourth baseline is added (his share before the move). Reason, from the Phase 0 power analysis
+    (review/cfb-models/phase0.md, section 5): the recall gate needed a true edge of about half the model''s whole
+    skill over a random board to pass on four windows, and more than all of it on one, so it could confirm no
+    candidate on the 2026 vault; and it scored a model that is behind raw production among signees as a tie. The
+    change was proposed and approved after the registered folds had been read, and the champion is known to fail the
+    amended gate on them (Phase 0: rank correlation behind raw production, the interval below zero), so it does not
+    rescue the published version: 1.1.x stays experimental. The folds, decision dates, training rule, boards and
+    block are as pre-registered. Recall at 10, recall at 25 and the AUC of the two-year label among signees are
+    reported by the module on every run. Label-permutation test: a correlation is judged against zero, so the
+    random-direction null of 2026-11-15 (needed because every linear ranker beats a uniform board on recall) is no
+    longer used; the test is the mean rank correlation of shuffled-label models over permutation_seeds seeds, whose
+    90% interval must include zero. G-CAND, decided the same day: a candidate''s block names the champion''s score
+    as one more baseline (`champion`) in `baselines` and in `pass_gate.beats_baseline`.'
+  permutation_seeds: 5
+  too_good_r: 0.9
+  candidate_must_beat_champion: true
+  candidate_rule: 'G-CAND (Matt, 2026-11-30; PLAN-cfb-models, Phase 0 decision 3): when this block names a `candidate`,
+    its module also returns the published version''s prediction for the same rows as `champion`, listed in `baselines`
+    and in `pass_gate.beats_baseline`. The candidate passes only if it clears the registered baselines as the champion
+    had to and its paired edge over the champion has a 90% interval above zero. A candidate that ties the champion
+    is a tie. The runner refuses a candidate block that leaves the champion out. No candidate is named yet.'
+  secondary: 'Reported, not gating: recall at 10 (the primary until 2026-11-30); recall at 25; AUC among each program''s actual transfer signees (pairs within
     program, position, and window); fit x role availability (probability x open share, F0); the efficient label
     (above the starters'' average with >= 10% share, within two years); the 2025 window on the year-1 label; by
     position and by destination level; FCS destinations where a system exists; calibration (predicted vs. actual
