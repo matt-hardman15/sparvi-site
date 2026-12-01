@@ -49,7 +49,7 @@ def test_backtest_gets_the_history_season_from_cache_before_r2():
     """PQ-TEST-2: the Stuff+ backtest trains on a season the refresh never pulls. Pull requests without secrets
     (Dependabot) must find it in the cache; R2 is read only when the cache misses."""
     steps = {s.get("name"): s for s in yaml.safe_load((ROOT / ".github/workflows/backtest.yml").read_text(encoding="utf-8"))
-             ["jobs"]["backtest"]["steps"]}
+             ["jobs"]["run"]["steps"]}
     cache, r2, save = (steps[n] for n in ("Restore the history season (cache)", "Restore the history season (R2 snapshots)",
                                            "Save the history season"))
     assert cache["with"]["key"] == save["with"]["key"] and cache["with"]["path"] == save["with"]["path"]
@@ -57,3 +57,27 @@ def test_backtest_gets_the_history_season_from_cache_before_r2():
     assert "ingest.baseball.history restore" in r2["run"]
     names = list(steps)
     assert names.index("Restore the history season (R2 snapshots)") < names.index("Pull missing batter heights (MLB Stats API)")
+
+
+def test_backtests_run_one_job_a_model_and_one_job_decides():
+    """BT-CI-FAST: `run` is a job per selected model, each restoring its own sport's data; the job named `backtest`
+    (the required check on main) runs whatever happened to them, merges their results and decides."""
+    wf = yaml.safe_load((ROOT / ".github/workflows/backtest.yml").read_text(encoding="utf-8"))
+    jobs = wf["jobs"]
+    assert list(jobs) == ["select", "run", "backtest"]
+    run, last = jobs["run"], jobs["backtest"]
+    assert run["needs"] == "select" and run["strategy"]["fail-fast"] is False
+    assert run["strategy"]["matrix"]["include"] == "${{ fromJSON(needs.select.outputs.matrix) }}"
+    text = (ROOT / ".github/workflows/backtest.yml").read_text(encoding="utf-8")
+    assert "steps.sel.outputs.sports" not in text                      # data steps key on the job's own sport
+    assert all("matrix.sport ==" in str(s["if"]) for s in run["steps"] if "Restore" in str(s.get("name")))
+    assert any("--only" in str(s.get("run")) and "--fast" in str(s.get("run")) for s in run["steps"])
+    assert last["needs"] == ["select", "run"] and "always()" in last["if"]
+    decide = last["steps"][-1]["run"]
+    assert "steps.merge.outputs.ok" in decide and "needs.run.result" in decide
+    assert any("--merge" in str(s.get("run")) and "--ran" in str(s.get("run")) for s in last["steps"])
+    # A merge to main never cancels the full run of the merge before it; a new push to a pull request does replace its own.
+    assert wf["concurrency"]["group"] == "backtest-${{ github.event_name == 'push' && github.sha || github.ref }}"
+    # Third-party steps are pinned to a commit.
+    uses = [s["uses"] for j in jobs.values() for s in j["steps"] if "uses" in s]
+    assert uses and all("@" in u and len(u.split("@")[1].split()[0]) == 40 for u in uses)
