@@ -1,10 +1,10 @@
 {
-  "run_id": "c1ddae85f651",
+  "run_id": "77b96f2a77f2",
   "model": "cfb_player_profile",
   "version": "1.1.0",
   "kind": "full",
-  "ran_at": "2026-12-01T05:07:32Z",
-  "code_sha": "e6c68bedfd028f1fe97e8329776459ac8cef1005",
+  "ran_at": "2026-12-01T13:25:17Z",
+  "code_sha": "30459ada11f8ba848a86ef95858f89bc59888cc9",
   "lockfile": "acc95e9b1b0bd1f0",
   "preregistered_at": "2026-11-14",
   "spec": {
@@ -36,7 +36,10 @@
       "ci_excludes_zero": true
     },
     "gate_decided": "Matt, 2026-11-14: strict (the 90% interval of the edge over the raw season t-1 values must exclude zero), same as Stuff+",
-    "secondary": "Reported, not gating: the same test on every player (stayers and movers); per-feature results; raw target instead of adjusted; split-half reliability (odd vs. even games), adjusted vs. raw; correlation of player-game values with the opponent's allowed level, raw vs. adjusted (closer to zero is better).",
+    "candidate_must_beat_champion": true,
+    "candidate_rule": "G-CAND (Matt, 2026-11-30; PLAN-cfb-models, Phase 0 decision 3): when this block names a `candidate`, its module also returns the published version's prediction for the same rows as `champion`, listed in `baselines` and in `pass_gate.beats_baseline`. The candidate passes only if it clears the registered baselines as the champion had to and its paired edge over the champion has a 90% interval above zero. A candidate that ties the champion is a tie. The runner refuses a candidate block that leaves the champion out. No candidate is named yet.",
+    "amended": "2026-11-30 (Matt, G-PROFILE; PLAN-cfb-models, Phase 0 decision 3). One secondary is added and nothing else changes: the movers test with FCS games included, for the outcome seasons whose earlier season has them (the plays table holds FCS-only games from 2022, so outcome seasons 2023 on), beside the same seasons on FBS games only. Reason: the registered test reads FBS games alone, so a move from FCS to FBS is almost absent from it, and Phase 0 found opponent adjustment helps least for movers who change level. The gate and its rows are as pre-registered.",
+    "secondary": "Reported, not gating: the movers test with FCS games included (from the 2023 outcome season; added 2026-11-30); the same test on every player (stayers and movers); per-feature results; raw target instead of adjusted; split-half reliability (odd vs. even games), adjusted vs. raw; correlation of player-game values with the opponent's allowed level, raw vs. adjusted (closer to zero is better).",
     "reproduction": "Exact on the same machine (deterministic sparse solves). Official runs happen in CI.",
     "vault": {
       "seasons": [

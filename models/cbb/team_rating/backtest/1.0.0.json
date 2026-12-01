@@ -1,10 +1,10 @@
 {
-  "run_id": "51cae1e9eaaf",
+  "run_id": "1b4557d5a80e",
   "model": "cbb_team_rating",
   "version": "1.0.0",
   "kind": "full",
-  "ran_at": "2026-12-01T05:03:58Z",
-  "code_sha": "e6c68bedfd028f1fe97e8329776459ac8cef1005",
+  "ran_at": "2026-12-01T13:21:33Z",
+  "code_sha": "30459ada11f8ba848a86ef95858f89bc59888cc9",
   "lockfile": "acc95e9b1b0bd1f0",
   "preregistered_at": "2026-11-25",
   "spec": {

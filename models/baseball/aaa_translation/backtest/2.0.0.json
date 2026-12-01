@@ -1,10 +1,10 @@
 {
-  "run_id": "b69ed836ffb4",
+  "run_id": "8f3bd52ee43c",
   "model": "aaa_translation",
   "version": "2.0.0",
   "kind": "full",
-  "ran_at": "2026-12-01T02:09:43Z",
-  "code_sha": "e6c68bedfd028f1fe97e8329776459ac8cef1005",
+  "ran_at": "2026-12-01T09:30:53Z",
+  "code_sha": "30459ada11f8ba848a86ef95858f89bc59888cc9",
   "lockfile": "acc95e9b1b0bd1f0",
   "preregistered_at": "2026-11-20",
   "spec": {
