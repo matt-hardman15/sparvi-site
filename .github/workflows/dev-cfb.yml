@@ -6,15 +6,19 @@ name: dev-cfb
 #
 #   gh workflow run dev-cfb.yml --ref <branch> -f task=inventory
 #   gh workflow run dev-cfb.yml --ref <branch> -f task=features -f seasons="2022 2026"
+#   gh workflow run dev-cfb.yml --ref <branch> -f task=novel
 #   python scripts/dev_results.py fetch <run id>        # afterwards: the result files, under dev_results/<run id>/
 #
 # Run by hand only, from a branch (the code comes from that branch). It commits nothing and publishes nothing.
 #   inventory   which research tables this runner's copy of the raw data holds, by family (names and counts only)
 #   features    every feature matrix, then the leak rebuild of the seasons named (tables of that season and later
 #               removed, later rows overwritten), then the report
+#   novel       every feature matrix, then each entry of the register of new signals examined alone on development
+#               seasons (cfb/research/novel_exam.py): one line a try, and what the best of that many useless ideas shows
 # What leaves the job: the catalog (cfb/research/output/features.json: column names and the share of rows filled)
-# and the report written from it (review/cfb-models/features.md), printed into the log by scripts/dev_results.py:
-# the same two files a pull request commits. The matrices, the blocks and the raw data are row-level and private:
+# and the report written from it (review/cfb-models/features.md); for `novel`, the examination's result
+# (cfb/research/output/novel_exam.json: one line a try) and its report (review/cfb-models/novel.md). All are printed
+# into the log by scripts/dev_results.py: the same files a pull request commits. The matrices, the blocks and the raw data are row-level and private:
 # they stay on the runner and in the repository's caches, never printed, never uploaded as an artifact (artifacts of
 # a public repository are public). The research loader refuses any read dated after the vault's seal, here as on the
 # laptop, so no 2026 outcome is read.
@@ -29,6 +33,7 @@ on:
         options:
           - inventory
           - features
+          - novel
       seasons:
         description: "features: target seasons to rebuild with later data removed (years, space-separated)"
         type: string
@@ -122,7 +127,7 @@ jobs:
       # Blocks made by an earlier run (row-level, private): each run saves its own copy and the next starts from the
       # most recent one. A block is reused only when the code that makes it is unchanged (its key is in its file name).
       - name: Restore earlier blocks
-        if: inputs.task == 'features'
+        if: inputs.task != 'inventory'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: data/raw/cfb/research/blocks
@@ -130,11 +135,11 @@ jobs:
           restore-keys: cfb-research-blocks-
 
       - name: Build every feature matrix
-        if: inputs.task == 'features'
+        if: inputs.task != 'inventory'
         run: uv run python -m cfb.research.features_build
 
       - name: Save the blocks
-        if: ${{ always() && inputs.task == 'features' }}    # also after a failure or the time limit, so the next run resumes
+        if: ${{ always() && inputs.task != 'inventory' }}    # also after a failure or the time limit, so the next run resumes
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: data/raw/cfb/research/blocks
@@ -153,3 +158,12 @@ jobs:
       - name: Results (aggregate files only)
         if: inputs.task == 'features'
         run: uv run python scripts/dev_results.py emit cfb/research/output/features.json review/cfb-models/features.md
+
+      # Development seasons only: the module refuses the vault season's outcomes, and so does the loader.
+      - name: Examine each entry of the register alone
+        if: inputs.task == 'novel'
+        run: uv run python -m cfb.research.novel_exam
+
+      - name: Results of the examination (aggregate files only)
+        if: inputs.task == 'novel'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/novel_exam.json review/cfb-models/novel.md

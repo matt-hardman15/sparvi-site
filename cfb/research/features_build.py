@@ -150,6 +150,25 @@ def invariance(t: int) -> None:
     print(f"invariance {t}: identical={same} ({len(saved):,} rows, {saved.shape[1] - 4:,} features; {held - len(L.tables)} later tables "
           f"removed, {len(L.served)} reads, {scrambled['rows']:,} later rows overwritten)")
     if not same:
+        # Which columns, and on how many rows (names and counts only): enough to find the read that leaked.
+        if list(saved.columns) != list(again.columns) or not saved.index.equals(again.index):
+            print(f"  columns only in the saved matrix: {sorted(set(saved.columns) - set(again.columns))[:20]}; only in the rebuild: "
+                  f"{sorted(set(again.columns) - set(saved.columns))[:20]}; rows {len(saved):,} against {len(again):,}")
+        else:
+            a, b = saved[num].to_numpy(float), again[num].to_numpy(float)
+            bad = ~((a == b) | (np.isnan(a) & np.isnan(b)))
+            per = bad.sum(axis=0)
+            order = np.argsort(-per)
+            print(f"  {int((per > 0).sum())} numeric columns differ, on up to {int(per.max())} rows:")
+            for j in order[:40]:
+                if per[j]:
+                    gap = np.nanmax(np.abs(a[bad[:, j], j] - b[bad[:, j], j])) if np.isfinite(a[bad[:, j], j] - b[bad[:, j], j]).any() else float("nan")
+                    one_missing = int((np.isnan(a[:, j]) != np.isnan(b[:, j])).sum())
+                    print(f"    {num[j]}: {int(per[j])} rows (missing on one side only: {one_missing}; largest gap {gap:.3g})")
+            for c in text:
+                n = int((saved[c].astype("object").fillna("") != again[c].astype("object").fillna("")).sum())
+                if n:
+                    print(f"    {c}: {n} rows (text)")
         raise SystemExit(1)
 
 

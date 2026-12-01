@@ -19,7 +19,8 @@ def test_the_cfb_research_workflow_lets_only_aggregates_out():
     uses = [s["uses"] for s in steps if "uses" in s]
     assert not [u for u in uses if "upload-artifact" in u] and all(len(u.split("@")[1].split()[0]) == 40 for u in uses)
     emits = [s["run"] for s in steps if "dev_results.py emit" in str(s.get("run"))]
-    assert emits == ["uv run python scripts/dev_results.py emit cfb/research/output/features.json review/cfb-models/features.md"]
+    assert emits == ["uv run python scripts/dev_results.py emit cfb/research/output/features.json review/cfb-models/features.md",
+                     "uv run python scripts/dev_results.py emit cfb/research/output/novel_exam.json review/cfb-models/novel.md"]
     saved = [s["with"]["path"] for s in steps if "cache/save" in str(s.get("uses"))]
     assert saved == ["data/raw/cfb/research/blocks"]
     assert "git push" not in text and "git commit" not in text and "to_string" not in text and ".head(" not in text
