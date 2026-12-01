@@ -48,5 +48,27 @@ totals are the exception: a player who appeared in a game and has no line in a c
 group with that caveat), the portal's eligibility field (its "Withdrawn" value records what happened later), and
 announced transfers (one window of history, so nothing could be trained on it).
 
-**Next groups** (rows CFBM-1c and 1d): the context he produced in; the destination. Each registers itself with the
-store and appears in this report when it lands.
+**The context group (`ctx`).** Four of its blocks hold one row a program, not a player (`tm`, `tsrc`, `tline`,
+`tcoach`); a player gets the row of the team he was on in each of the three seasons, so a transfer's `l2` columns
+describe the program he left. The other four are his own: the passers who threw to him, the line in the games he
+played, his place among teammates, the defenses he faced.
+
+- **Teammates are measured without the player.** A receiver's quarterback is the passer's result on throws to
+  everyone else; a back's line is the other backs' result behind it. The count behind each number is beside it,
+  because for a backup's quarterback it is nearly the whole season and for a workhorse's fellow backs it can be a
+  handful of carries.
+- **Opponent adjustment is a two-way ridge fit** (unit and opposing unit), by plays for the numbers computed from
+  plays and by games for the source's by-game line numbers. An FCS team with one game in the data before 2022 has
+  numbers from that game alone; its play count is in the block.
+- **The line is the team's.** There is no participation data, so the group cannot say which five linemen were on the
+  field. It holds the source's line yards, stuff rate and power success by game (the source's pass and rush detail by
+  player exists for 2025 only), sacks, hurries and tackles for loss from the opponents' box scores (kept from 2016),
+  and the linemen on the roster.
+- **Head coaches only.** The source has no coordinators. A coach's record before a season starts in the first season
+  held, so early seasons undercount it (`tcoach_hc_no_record_before`).
+- **The source's team tables are for FBS teams**, apart from its SRS (FBS and FCS on one scale), records and talent.
+  A talent or expected-wins figure of zero is the source having none, and is left missing.
+- **Finished seasons only.** What the coming season looks like at his team on the decision date (the next head coach,
+  departures, arrivals) is the destination group's.
+
+**Next group** (row CFBM-1d): the destination.

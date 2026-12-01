@@ -14,6 +14,10 @@ Two layers:
   t-3 as `_l3`) and adds what needs several seasons at once: trend, best season, career. Building the features for
   t reads no block later than t-1, which the loader enforces: the block for t-1 is read as of February 1 of t.
 
+A block is indexed by player, or by team (`@block(name, index="team")`): a team block holds what is true of a program
+in a season, and a group gives it to a player through the team he was on, or to a destination. A block may use the
+helpers of another group's module; its cache key follows them.
+
 A group is a function registered with @group; `build(t)` returns the wide matrix for the registered groups, and
 `catalog()` describes every column (group, block, statistic, lag) for the report and the search's group switches.
 Adding a group is adding a module under cfb/research/groups/ and importing it in GROUP_MODULES.
@@ -36,7 +40,8 @@ from sparvi.config import RAW, ROOT, cfb
 
 CACHE = RAW / "cfb" / "research" / "blocks"
 LAGS = (1, 2, 3)
-GROUP_MODULES = ("cfb.research.groups.own", "cfb.research.groups.who", "cfb.research.groups.source")
+GROUP_MODULES = ("cfb.research.groups.own", "cfb.research.groups.who", "cfb.research.groups.source", "cfb.research.groups.context")
+GROUPS_PACKAGE = "cfb.research.groups."
 POS_GROUP = {"QB": "QB", "RB": "RB", "FB": "RB", "WR": "WR", "TE": "TE",
              "OL": "OL", "OT": "OL", "G": "OL", "C": "OL", "DL": "DL", "DE": "DL", "DT": "DL", "NT": "DL", "EDGE": "DL",
              "LB": "LB", "DB": "DB", "S": "DB", "CB": "DB", "PK": "ST", "P": "ST", "LS": "ST"}
@@ -127,8 +132,9 @@ class Ctx:
 @dataclass(frozen=True)
 class Block:
     name: str
-    fn: Callable[[Ctx, int], pd.DataFrame]          # (ctx, season) -> wide frame indexed by player_id
+    fn: Callable[[Ctx, int], pd.DataFrame]          # (ctx, season) -> wide frame indexed by player_id (or team)
     doc: str
+    index: str = "player_id"
 
     @property
     def version(self) -> str:
@@ -154,31 +160,48 @@ UPSTREAM = ("cfb/profile/engine.py", "cfb/profile/events.py", "cfb/profile/featu
 
 
 def _code_version(fn: Callable) -> str:
-    """A block's cache key: the source of its function and of everything in its module that it reaches (functions and
-    constants, followed through the names its code uses; comments and docstrings do not count), the code it is
-    computed with outside the module (UPSTREAM), this file's Ctx, and STORE_VERSION. Editing a group, or another block,
-    leaves a block's key alone; editing anything the block runs changes it, so a cached block is never stale."""
-    mod = inspect.getmodule(fn)
-    seen, todo, parts = {fn.__name__}, [fn], {}
+    """A block's cache key: the source of its function and of everything it reaches in its own module and in the other
+    group modules (functions and constants, followed through the names its code uses, `module.name` included;
+    comments and docstrings do not count), the code it is computed with outside them (UPSTREAM, and the files its
+    module lists in MODULE_UPSTREAM), this file's Ctx, and STORE_VERSION. Editing a group, or another block, leaves a
+    block's key alone; editing anything the block runs changes it, so a cached block is never stale."""
+    home = inspect.getmodule(fn)
+
+    def label(mod, name):                        # a name in the block's own module keeps its bare name
+        return name if mod is home else f"{mod.__name__}.{name}"
+
+    def ours(obj):
+        return inspect.isfunction(obj) and (obj.__module__ == home.__name__ or obj.__module__.startswith(GROUPS_PACKAGE))
+
+    seen, todo, parts = {label(home, fn.__name__)}, [fn], {}
     while todo:
         f = todo.pop()
+        mod = inspect.getmodule(f)
         src = inspect.getsource(f)
-        parts[f.__name__] = src
-        for name in {n.id for n in ast.walk(ast.parse(textwrap.dedent(src))) if isinstance(n, ast.Name)}:
-            obj = mod.__dict__.get(name)
-            if inspect.isfunction(obj) and obj.__module__ == mod.__name__ and name not in seen:
-                seen.add(name)
-                todo.append(obj)
-            elif obj is not None and name.isupper() and not callable(obj):
-                parts[name] = repr(obj)
+        parts[label(mod, f.__name__)] = src
+        tree = ast.parse(textwrap.dedent(src))
+        found = [(mod, n.id, mod.__dict__.get(n.id)) for n in ast.walk(tree) if isinstance(n, ast.Name)]
+        for n in ast.walk(tree):                 # own.by_game: a helper reached through an imported group module
+            if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name):
+                m = mod.__dict__.get(n.value.id)
+                if inspect.ismodule(m) and m.__name__.startswith(GROUPS_PACKAGE):
+                    found.append((m, n.attr, m.__dict__.get(n.attr)))
+        for where, name, obj in found:
+            if ours(obj):
+                where = inspect.getmodule(obj)
+                if label(where, obj.__name__) not in seen:
+                    seen.add(label(where, obj.__name__))
+                    todo.append(obj)
+            elif obj is not None and name.isupper() and not callable(obj) and not inspect.ismodule(obj):
+                parts[label(where, name)] = repr(obj)
     src = "".join(f"{k}\n{v}\n" for k, v in sorted(parts.items())) + STORE_VERSION + inspect.getsource(Ctx)
-    src += "".join((ROOT / f).read_text(encoding="utf-8") for f in UPSTREAM)
+    src += "".join((ROOT / f).read_text(encoding="utf-8") for f in (*UPSTREAM, *getattr(home, "MODULE_UPSTREAM", ())))
     return hashlib.sha256(src.encode("utf-8")).hexdigest()[:12]
 
 
-def block(name: str):
+def block(name: str, index: str = "player_id"):
     def deco(fn):
-        BLOCKS[name] = Block(name, fn, (fn.__doc__ or "").strip())
+        BLOCKS[name] = Block(name, fn, (fn.__doc__ or "").strip(), index)
         return fn
     return deco
 
@@ -209,7 +232,7 @@ def season_block(ctx: Ctx, name: str, s: int) -> pd.DataFrame:
         df = b.fn(ctx, s)
         df = df[~df.index.duplicated()].sort_index()
         df.index = df.index.astype(str)
-        df.index.name = "player_id"
+        df.index.name = b.index
         df = df.astype("float64")
         if path is not None and ctx.loader.poison is None:
             path.parent.mkdir(parents=True, exist_ok=True)
