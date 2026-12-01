@@ -130,3 +130,13 @@ program, which is what the fit model needs (it scores every program for an entra
 - **Built on a runner.** From this group on, the matrices are built by the `dev-cfb` workflow, not on the laptop. Its
   first job was to rebuild the catalog of the groups before this one: every name and every share filled matched the
   laptop's.
+
+**Our own new signals (`nov`, CFBM-N).** Every column in this group is promised by an entry of the register,
+`cfb/research/novel_signals.yml`, which states its football reason and its exact definition and was written before
+the column was built or looked at. The code follows the definitions; a test holds the register and the group to the
+same list of columns. None has been tested against an outcome: each is to be examined alone on development seasons,
+and every report states how many entries the register holds and how many were examined, because a signal that
+"works" is one of that many tries. The group reads the decision date (portal entries, the coming coach), so it is in
+the February 1 file too. The record with a half-life (`nov_eff_halflife_*`) is for every skill-position player the
+store has a row for; the rest are for players on a team last season, and the destination ones for players whose
+portal entry names a program (with the hindsight the destination group carries).

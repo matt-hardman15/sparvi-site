@@ -252,7 +252,7 @@ def test_the_catalog_holds_names_and_shares_only(tmp_path, first_2022):
     d = FB.describe(x, 2024)
     assert d["rows"] == 24 and d["skill_rows"] == 20 and d["features"] == x.shape[1] - 4
     assert {r["block"] for r in d["by_block"] if r["group"] == "own"} == {"prof", "box", "games", "role", "vol", "split"}
-    assert {n.split("_")[0] for n in d["names"]} == {"own", "who", "ctx", "home"}   # none of the source's tables, no portal
+    assert {n.split("_")[0] for n in d["names"]} == {"own", "who", "ctx", "home", "nov"}   # none of the source's tables, no portal
     assert set(d) == {"rows", "features", "skill_rows", "positions", "empty_features", "by_block", "names"}     # nothing by player
     assert set(d["by_block"][0]) == {"group", "block", "suffix", "n", "filled", "filled_skill"}
 

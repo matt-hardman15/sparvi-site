@@ -44,7 +44,7 @@ from sparvi.config import RAW, ROOT, cfb
 CACHE = RAW / "cfb" / "research" / "blocks"
 LAGS = (1, 2, 3)
 GROUP_MODULES = ("cfb.research.groups.own", "cfb.research.groups.who", "cfb.research.groups.source", "cfb.research.groups.context",
-                 "cfb.research.groups.destination")
+                 "cfb.research.groups.destination", "cfb.research.groups.novel")
 GROUPS_PACKAGE = "cfb.research.groups."
 POS_GROUP = {"QB": "QB", "RB": "RB", "FB": "RB", "WR": "WR", "TE": "TE",
              "OL": "OL", "OT": "OL", "G": "OL", "C": "OL", "DL": "DL", "DE": "DL", "DT": "DL", "NT": "DL", "EDGE": "DL",
