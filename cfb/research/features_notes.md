@@ -27,6 +27,11 @@ totals are the exception: a player who appeared in a game and has no line in a c
 - The play-by-play parse names a target on few incompletions before 2025 (CFB-RECV-FIX), so target counts in `role`,
   `vol` and `split` undercount for those seasons. The per-team-play receiving measures in `prof` were built for that.
 - Box scores carry defensive lines from the season the source starts recording them, not from the first season held.
+- **Box scores do not cover every team's schedule in every season.** Before 2021 the source has box scores for an FCS
+  team's games against FBS opponents only (about one game a team); from 2021 it has nearly all of them. Games played
+  and missed are counted against the games that have a box score, and `games_box_coverage` says how much of the
+  schedule that is, so a model can discount the record of an FCS player from those seasons instead of reading it as
+  a season of missed games.
 
 **Next groups** (rows CFBM-1b to 1d): who he is and the source's own season tables; the context he produced in; the
 destination. Each registers itself with the store and appears in this report when it lands.
