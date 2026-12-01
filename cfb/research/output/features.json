@@ -27,23 +27,24 @@
   "ctx": "The context he produced in for the three seasons before t: his team, line, coach, quarterback and competition.",
   "dst": "The program his portal entry names, as known on the decision date: the opening, its last season, the move.",
   "home": "The coming season at his own team as known on the decision date: who is back, who is leaving, who is arriving.",
+  "nov": "Our own new signals, each written into the register with its reason and definition before it was tested.",
   "own": "The player's own record: the three seasons before t, with trend, best season and career.",
   "src": "The source's own season numbers for the three seasons before t, with a trend for the headline ones.",
   "who": "Size, career path, eligibility, recruiting, portal entry and the draft, as known on the decision date."
  },
  "invariance": {
   "2022": {
-   "features": 5984,
+   "features": 6003,
    "identical": true,
-   "reads": 264,
+   "reads": 282,
    "rows": 29949,
    "rows_overwritten": 9260,
    "tables_removed": 206
   },
   "2026": {
-   "features": 5978,
+   "features": 5997,
    "identical": true,
-   "reads": 355,
+   "reads": 380,
    "rows": 44515,
    "rows_overwritten": 1559,
    "tables_removed": 31
@@ -3099,6 +3100,25 @@
   "home_team_players",
   "home_team_portal",
   "home_team_portal_rate",
+  "nov_ahead_rated_higher",
+  "nov_ahead_rated_lower",
+  "nov_blocked_behind_eff",
+  "nov_blocked_behind_eff_x_unused",
+  "nov_days_entry_after_new_coach",
+  "nov_draft_eligible_starter",
+  "nov_draft_eligible_starter_x_elig_left",
+  "nov_dst_first_year_transfer_share",
+  "nov_dst_rivals_n",
+  "nov_dst_rivals_share",
+  "nov_eff_halflife_0_5",
+  "nov_eff_halflife_1",
+  "nov_eff_halflife_2",
+  "nov_eff_halflife_4",
+  "nov_level_x_explosive",
+  "nov_level_x_qb_rush",
+  "nov_level_x_weight_z",
+  "nov_rating_minus_share_pct",
+  "nov_share_x_level_change",
   "own_box_defensive_pd_best",
   "own_box_defensive_pd_career",
   "own_box_defensive_pd_l1",
@@ -6334,6 +6354,14 @@
      "suffix": "seasons"
     },
     {
+     "block": "(as of the decision date)",
+     "filled": 0.0862,
+     "filled_skill": 0.3607,
+     "group": "nov",
+     "n": 19,
+     "suffix": ""
+    },
+    {
      "block": "box",
      "filled": 0.4236,
      "filled_skill": 0.5983,
@@ -6766,8 +6794,8 @@
      "suffix": "seasons"
     }
    ],
-   "empty_features": 14,
-   "features": 4809,
+   "empty_features": 22,
+   "features": 4828,
    "missing_names": 1205,
    "positions": {
     "DB": 4736,
@@ -7057,6 +7085,14 @@
      "group": "home",
      "n": 1,
      "suffix": "seasons"
+    },
+    {
+     "block": "(as of the decision date)",
+     "filled": 0.086,
+     "filled_skill": 0.3674,
+     "group": "nov",
+     "n": 19,
+     "suffix": ""
     },
     {
      "block": "box",
@@ -7491,8 +7527,8 @@
      "suffix": "seasons"
     }
    ],
-   "empty_features": 5,
-   "features": 4873,
+   "empty_features": 13,
+   "features": 4892,
    "missing_names": 1141,
    "positions": {
     "DB": 5034,
@@ -7790,6 +7826,14 @@
      "group": "home",
      "n": 1,
      "suffix": "seasons"
+    },
+    {
+     "block": "(as of the decision date)",
+     "filled": 0.0867,
+     "filled_skill": 0.3759,
+     "group": "nov",
+     "n": 19,
+     "suffix": ""
     },
     {
      "block": "box",
@@ -8224,8 +8268,8 @@
      "suffix": "seasons"
     }
    ],
-   "empty_features": 2,
-   "features": 4921,
+   "empty_features": 10,
+   "features": 4940,
    "missing_names": 1093,
    "positions": {
     "DB": 5295,
@@ -8523,6 +8567,14 @@
      "group": "home",
      "n": 1,
      "suffix": "seasons"
+    },
+    {
+     "block": "(as of the decision date)",
+     "filled": 0.0865,
+     "filled_skill": 0.3764,
+     "group": "nov",
+     "n": 19,
+     "suffix": ""
     },
     {
      "block": "box",
@@ -8957,8 +9009,8 @@
      "suffix": "seasons"
     }
    ],
-   "empty_features": 3,
-   "features": 4921,
+   "empty_features": 11,
+   "features": 4940,
    "missing_names": 1093,
    "positions": {
     "DB": 5528,
@@ -9328,6 +9380,14 @@
      "group": "home",
      "n": 1,
      "suffix": "seasons"
+    },
+    {
+     "block": "(as of the decision date)",
+     "filled": 0.0869,
+     "filled_skill": 0.4004,
+     "group": "nov",
+     "n": 19,
+     "suffix": ""
     },
     {
      "block": "box",
@@ -9763,7 +9823,7 @@
     }
    ],
    "empty_features": 14,
-   "features": 6002,
+   "features": 6021,
    "missing_names": 12,
    "positions": {
     "DB": 5334,
@@ -10133,6 +10193,14 @@
      "group": "home",
      "n": 1,
      "suffix": "seasons"
+    },
+    {
+     "block": "(as of the decision date)",
+     "filled": 0.0959,
+     "filled_skill": 0.4324,
+     "group": "nov",
+     "n": 19,
+     "suffix": ""
     },
     {
      "block": "box",
@@ -10568,7 +10636,7 @@
     }
    ],
    "empty_features": 14,
-   "features": 5984,
+   "features": 6003,
    "missing_names": 30,
    "positions": {
     "DB": 5189,
@@ -10938,6 +11006,14 @@
      "group": "home",
      "n": 1,
      "suffix": "seasons"
+    },
+    {
+     "block": "(as of the decision date)",
+     "filled": 0.0979,
+     "filled_skill": 0.3878,
+     "group": "nov",
+     "n": 19,
+     "suffix": ""
     },
     {
      "block": "box",
@@ -11373,7 +11449,7 @@
     }
    ],
    "empty_features": 12,
-   "features": 5972,
+   "features": 5991,
    "missing_names": 42,
    "positions": {
     "DB": 6950,
@@ -11743,6 +11819,14 @@
      "group": "home",
      "n": 1,
      "suffix": "seasons"
+    },
+    {
+     "block": "(as of the decision date)",
+     "filled": 0.0897,
+     "filled_skill": 0.4472,
+     "group": "nov",
+     "n": 19,
+     "suffix": ""
     },
     {
      "block": "box",
@@ -12178,7 +12262,7 @@
     }
    ],
    "empty_features": 11,
-   "features": 5966,
+   "features": 5985,
    "missing_names": 48,
    "positions": {
     "DB": 7382,
@@ -12548,6 +12632,14 @@
      "group": "home",
      "n": 1,
      "suffix": "seasons"
+    },
+    {
+     "block": "(as of the decision date)",
+     "filled": 0.0923,
+     "filled_skill": 0.4554,
+     "group": "nov",
+     "n": 19,
+     "suffix": ""
     },
     {
      "block": "box",
@@ -12983,7 +13075,7 @@
     }
    ],
    "empty_features": 10,
-   "features": 5966,
+   "features": 5985,
    "missing_names": 48,
    "positions": {
     "DB": 7607,
@@ -13353,6 +13445,14 @@
      "group": "home",
      "n": 1,
      "suffix": "seasons"
+    },
+    {
+     "block": "(as of the decision date)",
+     "filled": 0.1024,
+     "filled_skill": 0.4297,
+     "group": "nov",
+     "n": 19,
+     "suffix": ""
     },
     {
      "block": "box",
@@ -13788,7 +13888,7 @@
     }
    ],
    "empty_features": 10,
-   "features": 5978,
+   "features": 5997,
    "missing_names": 36,
    "positions": {
     "DB": 7790,

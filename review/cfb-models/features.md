@@ -4,13 +4,14 @@
 
 A row is a player and a target season: what was public about him on the decision date for that season. The store reads through the research loader, which refuses any date after 2026-08-01, so no feature of any target season, the vault season included, can hold an outcome of the vault season.
 
-**6,014 features** across 10 target seasons (2017 to 2026).
+**6,033 features** across 10 target seasons (2017 to 2026).
 
 ## Groups and blocks
 
 - **ctx**: The context he produced in for the three seasons before t: his team, line, coach, quarterback and competition.
 - **dst**: The program his portal entry names, as known on the decision date: the opening, its last season, the move.
 - **home**: The coming season at his own team as known on the decision date: who is back, who is leaving, who is arriving.
+- **nov**: Our own new signals, each written into the register with its reason and definition before it was tested.
 - **own**: The player's own record: the three seasons before t, with trend, best season and career.
 - **src**: The source's own season numbers for the three seasons before t, with a trend for the headline ones.
 - **who**: Size, career path, eligibility, recruiting, portal entry and the draft, as known on the decision date.
@@ -46,16 +47,16 @@ Rows are every player with a roster row or a box-score line in the three seasons
 
 | Target season | Rows | Skill, rostered | Features | Not yet available | Always empty |
 |---|---|---|---|---|---|
-| 2017 | 29,580 | 5,803 | 4,809 | 1,205 | 14 |
-| 2018 | 30,267 | 5,734 | 4,873 | 1,141 | 5 |
-| 2019 | 30,649 | 5,736 | 4,921 | 1,093 | 2 |
-| 2020 | 31,696 | 5,953 | 4,921 | 1,093 | 3 |
-| 2021 | 30,935 | 5,297 | 6,002 | 12 | 14 |
-| 2022 | 29,949 | 5,825 | 5,984 | 30 | 14 |
-| 2023 | 40,719 | 9,498 | 5,972 | 42 | 12 |
-| 2024 | 43,160 | 7,474 | 5,966 | 48 | 11 |
-| 2025 | 44,067 | 7,556 | 5,966 | 48 | 10 |
-| 2026 | 44,515 | 9,224 | 5,978 | 36 | 10 |
+| 2017 | 29,580 | 5,803 | 4,828 | 1,205 | 22 |
+| 2018 | 30,267 | 5,734 | 4,892 | 1,141 | 13 |
+| 2019 | 30,649 | 5,736 | 4,940 | 1,093 | 10 |
+| 2020 | 31,696 | 5,953 | 4,940 | 1,093 | 11 |
+| 2021 | 30,935 | 5,297 | 6,021 | 12 | 14 |
+| 2022 | 29,949 | 5,825 | 6,003 | 30 | 14 |
+| 2023 | 40,719 | 9,498 | 5,991 | 42 | 12 |
+| 2024 | 43,160 | 7,474 | 5,985 | 48 | 11 |
+| 2025 | 44,067 | 7,556 | 5,985 | 48 | 10 |
+| 2026 | 44,515 | 9,224 | 5,997 | 36 | 10 |
 
 "Not yet available" counts features that exist for some other target season and not this one (a third season back before enough seasons are held; a statistic the source began carrying later).
 
@@ -68,6 +69,7 @@ Share filled: the mean, over the block's features, of the share of rows that hol
 | `(as of the decision date)` | other | 2 | 28.4% | 47.4% |
 | `(as of the decision date)` | other | 165 | 4.8% | 10.1% |
 | `(as of the decision date)` | other | 79 | 22.7% | 45.6% |
+| `(as of the decision date)` | other | 19 | 10.2% | 43.0% |
 | `(as of the decision date)` | other | 55 | 72.5% | 74.3% |
 | `(as of the decision date)` | seasons played | 1 | 5.8% | 8.8% |
 | `(as of the decision date)` | seasons played | 1 | 32.5% | 48.3% |
@@ -164,7 +166,7 @@ Share filled: the mean, over the block's features, of the share of rows that hol
 | `wepa` | two seasons back | 6 | 0.6% | 1.8% |
 | `wepa` | three seasons back | 6 | 0.7% | 1.2% |
 
-Features per block: `(as of the decision date)` 306, `box` 375, `cline` 126, `cmates` 255, `cqb` 57, `csched` 72, `games` 47, `gppa` 68, `ppa` 50, `prof` 915, `role` 186, `split` 864, `stats` 162, `succ` 18, `tcoach` 50, `tcoord` 35, `tline` 267, `tm` 739, `tsrc` 1,060, `tuse` 140, `usage` 27, `vol` 141, `wepa` 18.
+Features per block: `(as of the decision date)` 325, `box` 375, `cline` 126, `cmates` 255, `cqb` 57, `csched` 72, `games` 47, `gppa` 68, `ppa` 50, `prof` 915, `role` 186, `split` 864, `stats` 162, `succ` 18, `tcoach` 50, `tcoord` 35, `tline` 267, `tm` 739, `tsrc` 1,060, `tuse` 140, `usage` 27, `vol` 141, `wepa` 18.
 
 ## Invariance on the real data
 
@@ -172,8 +174,8 @@ The matrix for a target season, rebuilt from scratch with every table of that se
 
 | Target season | Rows | Features | Later tables removed | Reads | Later rows overwritten | Identical |
 |---|---|---|---|---|---|---|
-| 2022 | 29,949 | 5,984 | 206 | 264 | 9,260 | yes |
-| 2026 | 44,515 | 5,978 | 31 | 355 | 1,559 | yes |
+| 2022 | 29,949 | 6,003 | 206 | 282 | 9,260 | yes |
+| 2026 | 44,515 | 5,997 | 31 | 380 | 1,559 | yes |
 
 ## How it is built, and what it does not do yet
 
@@ -307,3 +309,13 @@ program, which is what the fit model needs (it scores every program for an entra
 - **Built on a runner.** From this group on, the matrices are built by the `dev-cfb` workflow, not on the laptop. Its
   first job was to rebuild the catalog of the groups before this one: every name and every share filled matched the
   laptop's.
+
+**Our own new signals (`nov`, CFBM-N).** Every column in this group is promised by an entry of the register,
+`cfb/research/novel_signals.yml`, which states its football reason and its exact definition and was written before
+the column was built or looked at. The code follows the definitions; a test holds the register and the group to the
+same list of columns. None has been tested against an outcome: each is to be examined alone on development seasons,
+and every report states how many entries the register holds and how many were examined, because a signal that
+"works" is one of that many tries. The group reads the decision date (portal entries, the coming coach), so it is in
+the February 1 file too. The record with a half-life (`nov_eff_halflife_*`) is for every skill-position player the
+store has a row for; the rest are for players on a team last season, and the destination ones for players whose
+portal entry names a program (with the hindsight the destination group carries).
