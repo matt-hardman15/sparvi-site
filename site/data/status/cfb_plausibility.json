@@ -129,13 +129,13 @@
    "tool": "Portal board",
    "name": "entrant counts match the boards, and shares and percentiles are in range",
    "ok": true,
-   "detail": "2027: 21 entrants, 2026: 1,352 entrants"
+   "detail": "2027: 22 entrants, 2026: 1,352 entrants"
   },
   {
    "tool": "Portal board",
    "name": "announced players have a date, no filing and no destination, and the counts agree",
    "ok": true,
-   "detail": "2027: 21 announced, 2026: 0 announced"
+   "detail": "2027: 22 announced, 2026: 0 announced"
   },
   {
    "tool": "Portal board",
