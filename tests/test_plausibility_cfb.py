@@ -164,7 +164,11 @@ def test_undecided_and_unrepaired_games_fail(root):
 
 
 def test_portal_window_problems_fail(root):
-    edit(root, "site/data/cfb/portal/index.json", lambda d: [w.pop("opens", None) for w in d["windows"] if w["players"] == 0])
+    # An empty window that does not say when it opens. The newest window is emptied here, so the test does not depend
+    # on whether the committed board has entrants yet (it had none until Nov 30 2026, and the test then had nothing to doctor).
+    newest = json.loads((root / "site/data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"][0]["window"]
+    edit(root, f"site/data/cfb/portal/board_{newest}.json", lambda d: d.update(players=[], entrants=0))
+    edit(root, "site/data/cfb/portal/index.json", lambda d: (d["windows"][0].update(players=0, announced=0), d["windows"][0].pop("opens", None)))
     assert "a window with no entrants is labeled with when it opens" in failed(root)
     edit(root, "site/data/cfb/portal/index.json", lambda d: d["windows"][-1].update(players=d["windows"][-1]["players"] + 1))
     assert "entrant counts match the boards, and shares and percentiles are in range" in failed(root)
