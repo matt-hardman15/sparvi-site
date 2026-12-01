@@ -59,3 +59,18 @@ def test_report_formatters():
     assert R.pct(0.2538) == "25%" and R.pct(0.0044, 1) == "0.4%" and R.n(26646) == "26,646"
     t = R.table(["a", "b"], [[1, 2]])
     assert t.splitlines() == ["| a | b |", "|---|---|", "| 1 | 2 |"]
+
+
+def test_the_reading_report_is_the_source_file_laid_out(tmp_path, monkeypatch):
+    """CFBM-R: the committed report is what the script writes from literature.yml, every list item names sources that
+    have a row, and nothing known only from an abstract or a press piece carries a grade of evidence."""
+    from cfb.research import literature_report as LR
+    d = LR.load()
+    assert all(s["strength"] == "none" for s in d["sources"] if s["read"] in ("abstract", "secondary"))
+    assert all(s.get("read_note") for s in d["sources"] if s["read"] == "part")          # in part says which part
+    assert all(x["sources"] for sec in ("supported", "doubtful", "unanswerable") for x in d[sec])
+    committed = LR.DOC.read_text(encoding="utf-8")
+    monkeypatch.setattr(LR, "DOC", tmp_path / "literature.md")
+    monkeypatch.setattr(LR, "ROOT", tmp_path)
+    LR.main()
+    assert (tmp_path / "literature.md").read_text(encoding="utf-8") == committed

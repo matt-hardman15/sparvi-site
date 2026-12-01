@@ -1,0 +1,1105 @@
+# CFBM-R: the published work that was read, and what it changes here. `python -m cfb.research.literature_report`
+# writes review/cfb-models/literature.md from this file. Rules (Matt, Nov 30 2026): an entry describes only what was
+# read; `read` is full, part, abstract, secondary (a press piece or encyclopedia article about the work) or none;
+# numbers under `found` are the source's own, copied from the text that was read.
+# strength: strong, moderate, weak, or none (cannot be judged from what was read).
+
+sources:
+  # ---- splitting credit among teammates; player value from play-by-play ----
+  - key: nflwar
+    cite: 'Yurko, Ventura & Horowitz (2018), "nflWAR: A Reproducible Method for Offensive Player Evaluation in Football", extended edition'
+    where: arXiv 1802.00998v2
+    read: full
+    read_note: The body, pages 1 to 38. The later journal version was not read.
+    topic: credit
+    data: >-
+      NFL play-by-play, 2009 to 2017; 304,896 plays for the expected-points model. Only players named on a play are
+      known: no participation data.
+    found: >-
+      Play value from a multinomial model of the next score. Credit is split by multilevel models with crossed player
+      effects: passer, targeted receiver and opposing defense for passes (air value and value after the catch
+      separately); rusher, a team-side-gap term standing in for the line, and defense for runs. Players with few plays
+      are pulled toward their position's mean. Uncertainty by resampling whole drives. Season-to-season correlation,
+      one pair of seasons: quarterbacks 0.598 against 0.478 for passer rating; backs 0.431 against 0.337 for yards per
+      attempt.
+    strength: moderate
+    strength_note: A full, reproducible method. Its own stability evidence is one pair of seasons with no interval and no out-of-sample test; the authors name reliability and players who change teams as future work.
+    changes: >-
+      Our leave-one-out teammate measures are a first-order version of this. The supported design is one joint fit per
+      season with crossed effects and partial pooling, giving each player a number net of his teammates and the
+      defenses he faced (list 1: group "credit"). The gap term for the line cannot be copied: our play text holds run
+      direction for 2025 only.
+
+  - key: pff_war
+    cite: 'Eager (PFF), "PFF WAR: Modeling Player Value in American Football"'
+    where: MIT Sloan Sports Analytics Conference paper
+    read: part
+    read_note: Pages 1 to 5 (the model, wins above average and replacement, the position table). The draft-value sections were not read.
+    topic: credit
+    data: >-
+      The vendor's grades for every player on every play and its participation data, 2006 to 2018, over 25,500
+      player-seasons. Proprietary.
+    found: >-
+      Year-to-year correlation of the metric for players above the 60th percentile of snaps at their position:
+      quarterbacks 0.62, backs 0.53, receivers 0.52, tight ends 0.66, tackles 0.49, guards 0.57. For comparison it
+      gives expected points added on passing plays at 0.45 and passer rating at 0.37.
+    strength: moderate
+    strength_note: Large sample, the vendor's own paper; stability is reported, value out of sample is not, in the part read. Snaps are part of the metric, which helps stability.
+    changes: >-
+      Nothing to build. It is the benchmark for list 3: charted grades with participation reach about 0.5 to 0.65 for
+      skill positions and make linemen and defenders rateable at all. Our own year-to-year figures from the registered
+      backtests are what to set beside these when vendor quotes arrive.
+
+  - key: pff_college_waa
+    cite: 'Brown (PFF, Dec 2019), "An Introduction to College Football Wins Above Average"'
+    where: pff.com
+    read: full
+    topic: credit
+    data: The vendor's college grades, from 2014; figures use a 250-snap minimum.
+    found: >-
+      A product announcement: the college version of the metric above, measured against an average FBS player. States
+      that quarterbacks are worth more than twice the next position, then cornerbacks, receivers and defensive
+      linemen. No method detail or validation.
+    strength: weak
+    strength_note: An announcement; no test, no intervals.
+    changes: Nothing in the models. It confirms what the vendor's college product is and that it starts in 2014, our own first season (list 3).
+
+  - key: passpro
+    cite: 'Pipping-Gamon, Gebauer, Lee, Watts & Wyner (2026), "Opponent-Adjusted Evaluation of NFL Pass Protection and Pass Rush"'
+    where: arXiv 2604.01491v2
+    read: part
+    read_note: Abstract, introduction, discussion and limitations. The model and results sections were not read.
+    topic: credit
+    data: Player coordinates and blocking annotations for the 2021 NFL regular season. Proprietary.
+    found: >-
+      As the abstract states: blocker and rusher strengths estimated jointly from individual matchups; in three
+      held-out weeks log loss falls 4.5% and 3.6% against matchup baselines, intervals above zero. Limits named by the
+      authors: one season, and scheme and quarterback behaviour can leak into player effects.
+    strength: moderate
+    strength_note: Held-out test with intervals, one season; judged from the abstract and discussion only.
+    changes: >-
+      Nothing we can build. It is the evidence that rating individual linemen, and so separating a back or passer from
+      his line, needs to know who blocked whom on each play. With free data the line stays a team-level quantity, as
+      the store has it (list 3).
+
+  - key: cfbd_ridge
+    cite: 'Davis, "Opponent Adjusted Stats using Ridge Regression"'
+    where: CollegeFootballData blog
+    read: part
+    read_note: Motivation, method and data preparation. The remaining code listing and results were not read.
+    topic: credit
+    data: College play-by-play from the same source we use.
+    found: >-
+      One regression of expected points added per play on offense, opposing defense and home field, with the penalty
+      chosen by cross-validation. The author drops games between FBS and FCS teams because that "helps produce more
+      reasonable results".
+    strength: weak
+    strength_note: A tutorial; no validation in the part read.
+    changes: >-
+      Confirms the store's two-way ridge is the standard public method. Two differences become trial choices: a
+      home-field term, and a penalty chosen by cross-validated prediction (ours is fixed). His dropping of
+      cross-division games is a warning: the two divisions are joined by few games, so their relative level is weakly
+      identified and should be estimated explicitly with its uncertainty (group "translate").
+
+  # ---- development and aging; selection in who is observed ----
+  - key: aging_schuckers
+    cite: 'Schuckers, Lopez & Macdonald (2023), "Estimation of Player Aging Curves Using Regression and Imputation"'
+    where: arXiv 2110.14017v2
+    read: full
+    topic: development
+    data: Simulation (200 data sets a setting) and 2,276 NHL forwards, seasons 1988-89 to 2019-20. No football.
+    found: >-
+      Who is observed at each age is selected: about 63% of the forwards are observed at ages 23 to 24 and about 9% at
+      18 and at 36. A curve fitted without a player effect rises at old ages because only the good remain. Methods
+      with a player effect, with or without imputing unobserved seasons, recover the curve best in simulation; the
+      "delta method" (mean change among players seen at both of two adjacent ages) is worst at the youngest age and in
+      small samples.
+    strength: moderate
+    strength_note: A simulation built to mimic one league's dropout; the real-data part is illustrative, with no held-out test.
+    changes: >-
+      Class-year development in college has the same selection at both ends. A development term must be estimated
+      with player effects, not from raw means by class (a trial choice). Our "what earlier moves came to" features are
+      the delta method and inherit its bias (list 2).
+
+  - key: aging_nguyen
+    cite: 'Nguyen & Matthews (2024), "Filling the Gaps: A Multiple Imputation Approach to Estimating Aging Curves in Baseball"'
+    where: arXiv 2210.02383v3
+    read: full
+    topic: development
+    data: Simulation of 1,000 careers and 2,323 MLB players debuting from 1985; player-seasons of at least 100 plate appearances.
+    found: >-
+      Dropout that depends on past performance biases the observed-only curve upward (mean absolute error 0.031 and
+      0.019 in the batting measure under two dropout rules, against 0.0007 when leaving is random). Multiple
+      imputation recovers the true curve in simulation. On real data the estimated peak moves from age 30 to 26.
+    strength: moderate
+    strength_note: Simulation and one application; the imputation model holds age only; no predictive test.
+    changes: >-
+      The selection is ours exactly: who gets a role next season depends on last season. Treat a season with no role
+      as an outcome (a share of zero), not as missing. The store already does this for share; a change in efficiency
+      needs both seasons and is the biased one. Supports the two-part target (role, then efficiency given a role).
+
+  - key: growth_curve
+    cite: 'Author not captured in the text read (June 12, 2018), "The college prospect growth curve"'
+    where: Nylon Calculus / FanSided
+    read: full
+    read_note: The text. The tables are images and their cells were not seen. The byline did not survive extraction and is not supplied from memory.
+    topic: development
+    data: Just under 7,000 college basketball players who later played professionally, over 22,000 seasons, from 2005.
+    found: >-
+      Averages by age: the plus-minus estimate rises substantially from the age-19 to the age-22 season, mostly on
+      offense; guards improve most (+3.1), wings +2.3, bigs +1.7; creation improves most. The author states the
+      limits: changes in averages, individuals far noisier, and selection (the best leave early; the sample is players
+      who turned professional).
+    strength: weak
+    strength_note: Differences of cross-sectional averages on a sample selected on a later outcome, the design the two papers above show to be biased. Fair for direction. Basketball.
+    changes: >-
+      Development differs by position and by skill, so the development term is a trial choice: one curve, by position
+      group, or by stat family. We hold class year, not birth date: age within class is a list 3 question.
+
+  - key: collider
+    cite: 'Yu & Hu (2026), "The Load Management Paradox: Correcting the Healthy-Worker Survivor Effect in NBA Injury Modeling"'
+    where: arXiv 2603.26935
+    read: abstract
+    topic: selection
+    data: As the abstract states, 78,594 player-games, 771 players.
+    found: >-
+      As the abstract states: conditioning on having played induces a bias through unobserved fitness large enough, in
+      simulation, to reverse the sign of an association; corrected by weighting.
+    strength: none
+    strength_note: Abstract only.
+    changes: A caution, not a design. Features computed only on players who played (games missed, late-season role) are conditioned on an outcome of unmeasured health and standing. Applies to CFBM-N entries built on in-season role movement.
+
+  - key: heckman_4th
+    cite: 'Authors not named in the copy read (paper 987373, football track; code under github.com/danieldalygrafstein/nfl4th-heckman), "Correcting for preferential bias in NFL fourth-down decision making"'
+    where: MIT Sloan Sports Analytics Conference paper
+    read: full
+    topic: selection
+    data: NFL 2014 to 2021; 29,239 fourth downs, 4,368 attempts.
+    found: >-
+      Conversion is seen only when a team chose to go, and teams that choose differ from those that do not. A
+      selection model (one equation for success, one for the choice, correlated errors that vary with game situation)
+      finds the correlation positive where there is a real choice and negative where the game forces the attempt. The
+      uncorrected success probabilities differ from the corrected ones by between -0.15 and +0.09. Identification
+      rests on variables that enter the choice and not the outcome, and on 502 forced attempts.
+    strength: moderate
+    strength_note: Full method, public code, large sample. The corrected probabilities cannot be checked on the unseen cases, terms are linear, and the authors say the result leans on the exclusion variables.
+    changes: >-
+      The nearest worked football example of the problem in our fit data: we see a transfer's next season only at the
+      program he chose and that chose him. A model trained on realised moves predicts for pairs like those that
+      happen; it is not the effect of a program on a player, and the reports and the board's copy must say so. A
+      selection equation needs something that moves the choice and not the outcome; ours are all arguable, so this is
+      a registered sensitivity analysis for the fit search, with the exclusion variable named before it is fitted, and
+      a cheaper check beside it: errors on forced moves (coach fired) against chosen ones.
+
+  # ---- level translation ----
+  - key: dt_essay
+    cite: 'Davenport (1996), "Davenport Translations"'
+    where: Baseball Prospectus 1996 (essay, legacy site)
+    read: full
+    topic: translation
+    data: None in the essay; a description by the author of his own system.
+    found: >-
+      A translation re-expresses what a player did in any league, park and year as the line it would have been in one
+      reference setting. It is an evaluation, explicitly not a projection. Total value is conserved and the mix of
+      components is translated one component at a time; league difficulty is a measured quantity per league and year.
+      His criticism of the older equivalencies: one standard reduction per component, calibrated on the same players a
+      year later, "which is a problem when a player is much older or younger than average".
+    strength: weak
+    strength_note: The author describing his system; validated separately (next row).
+    changes: >-
+      The template for level translation, with three points our design lacks: translate by component (volume,
+      efficiency, explosive plays, turnovers each get a level factor); express last season on a common scale first and
+      project second; and estimate the factor net of development, since calibrating on movers confounds level with
+      age (group "translate").
+
+  - key: dt_validation
+    cite: 'Davenport, "DTs vs. MLEs: A Validation Study"'
+    where: Baseball Prospectus (web article)
+    read: part
+    read_note: The method, both tables and the conclusions. The closing paragraphs were cut off in the extract.
+    topic: translation
+    data: 1,745 pairs of consecutive major-league seasons, 1990 to 1997; 148 players with a qualifying minor-league season and a major-league season the next year.
+    found: >-
+      The yardstick for a translation is how well one major-league season predicts the same player's next. Translated
+      minor-league seasons predicted the next major-league season about as well as a major-league season does (net
+      error 111 against 112, age-matched) and beat the older equivalencies 88 to 59 head to head.
+    strength: moderate
+    strength_note: The author testing his own system on 148 players and three season pairs, but against a sensible, falsifiable benchmark.
+    changes: >-
+      A validation we do not have, "translation parity": a translated lower-level season should predict the next
+      season at the higher level as well as a same-level season predicts the next. Compare errors for FCS-to-FBS and
+      Group-of-Five-to-Power movers against stayers matched on experience and volume.
+
+  - key: mle_blueprint
+    cite: 'Allen & Tenenbaum (2014), "A Theoretical Blueprint for Improving MLEs"'
+    where: The Hardball Times Baseball Annual 2015 (reprinted online)
+    read: full
+    read_note: Including the authors' replies in the comments.
+    topic: translation
+    data: None; a design essay.
+    found: >-
+      Six biases in factors built from players who played at both levels, each with a fix. Promoted players were
+      playing above their true level when promoted (regress the lower-level number first). Players develop between the
+      two stints (age every line to a common age first). A level change does not hit every player type equally
+      (personalised factors from similar movers). A factor from few movers is uncertain (bootstrap it and carry the
+      error). The direct factor uses only those who jumped fast, a favourable sample. Players improve with experience
+      at a level.
+    strength: weak
+    strength_note: Argument only, by practitioners; each bias has a clear mechanism, none is tested here.
+    changes: >-
+      The closest thing to a specification for level translation. Our "what moves between the same two levels have
+      done before" is the naive ratio and has the selection, development, uncertainty and experience biases (list 2).
+      Fixes: shrink the pre-move number before measuring the change, net the development curve out, carry a standard
+      error or shrink by count, never pool the two directions into one symmetric factor (group "translate").
+      Personalised factors are the similar-player work, which stays after the vault.
+
+  - key: nhle
+    cite: 'Three public articles on hockey league equivalencies: Tulloch (2017), "Re-approaching the methodology of NHLe" (TheLeafsNation); Chatel (2023), "Rethinking NHLe" (Substack); Hockey Graphs (2020), "Introducing NWHLe and Translation Factors"'
+    where: web articles
+    read: full
+    read_note: The second and third in full; the first to its closing paragraph, where the extract was cut off.
+    topic: translation
+    data: Movers between leagues in adjacent seasons; the third has 181 players.
+    found: >-
+      A league's factor is the average ratio of a mover's scoring rate above to his rate below. Factors from players
+      who jumped straight to the top league rest on a few elite movers and come out absurd (four direct movers in ten
+      years in one case); chaining through intermediate leagues orders leagues sensibly. The direct path has "better
+      players": 0.64 direct against 0.52 to 0.53 through intermediate leagues for the same origin. Internal
+      consistency of the network against directly observed ratios: r-squared 0.91, 0.93 with at least 20 movers. The
+      third article concludes its sample is too small and the league changed too much: an honest null.
+    strength: weak
+    strength_note: Practitioner analyses, small samples, no out-of-sample test. Useful as method and as documented failure modes. Hockey.
+    changes: >-
+      Estimate level strength from every move on one network of levels, not only from moves into the level we care
+      about. A diagnostic to copy: the direct FCS-to-Power factor should look better than the chained one if up-movers
+      are selected; report it. A level's strength changes over time: use a rating-based distance beside the fixed
+      label.
+
+  - key: nhle_part2
+    cite: 'Chatel (Feb 2024), "Revisiting NHLe part 2"'
+    where: Thibaud Chatel's Newsletter (Substack)
+    read: full
+    read_note: The text; the charts were not seen.
+    topic: translation
+    data: Movers between leagues, rolling five seasons; his German example has 231 movers out, 64 of them upward.
+    found: >-
+      Two revisions. Factors from a rolling five seasons, because leagues drift (his top Russian league falls from
+      0.71 on all seasons to 0.59 on the latest five) and one- or three-season windows swing on small samples. And a
+      league's strength from players leaving in every direction, because movers up are only a league's best players.
+      Consistency check r-squared 0.95, against 0.93 and 0.94 for the earlier versions.
+    strength: weak
+    strength_note: The check is in-sample consistency, not prediction of a held-out mover, with no interval. Selection is discussed only as a sample-size matter.
+    changes: >-
+      For group "translate": pool moves in both directions, use a rolling window (a trial choice: all seasons, five,
+      three) and chain through intermediate levels where direct moves are few. Our acceptance test stays out-of-sample
+      prediction of a mover's next season.
+
+  - key: hoopvision
+    cite: 'Sperber (2020), "The Truth About Transfers"'
+    where: Hoop Vision Weekly (college basketball newsletter)
+    read: part
+    read_note: The four findings; the closing section was cut off in the extract.
+    topic: translation
+    data: Transfer lists back to 2012; 308 players who moved to a program at least 10 points per 100 possessions better.
+    found: >-
+      Of players who moved up, 82% lost minutes and 80% lost usage when on the court, with "little-to-no correlation
+      between change in program strength and change in offensive rating". The shape of the role changes, and
+      rebounding and shot-blocking rates carried over better than minutes or usage.
+    strength: moderate
+    strength_note: Clear magnitudes on 308 players; no intervals, no control group. Basketball.
+    changes: >-
+      The cleanest statement that moving up costs role, not efficiency: share and efficiency need separate level
+      translations, and the share one is the large one. Skills differ in how they travel, which is a written
+      hypothesis for CFBM-N.
+
+  - key: iu_sii
+    cite: 'Indiana University Indianapolis Sports Innovation Institute, "NCAA Transfer Portal Analysis" (graduate student project)'
+    where: blog post
+    read: full
+    topic: transfers
+    data: One window (December 2022 to September 2023); 1,560 football portal players, 782 with statistics in both seasons. Teams in six tiers of the authors' own.
+    found: >-
+      Moving up a tier lowers playing time and production, moving down raises them, and the size grows with the tiers
+      moved, at every position except offensive line. Same-tier transfers generally gained less than players who
+      stayed. For linemen, what predicted the change in a player's grades was the quality of the line he joined, not
+      the team's tier. In basketball, box-score production falls when moving up while the opponent-adjusted rating
+      rises.
+    strength: weak
+    strength_note: One window, raw differences with no uncertainty, and only the half of entrants with two seasons of statistics.
+    changes: >-
+      Level change is a graded quantity (the store holds both a class change and rating differences: keep both).
+      Opposite signs for raw and adjusted value when moving up support scoring share and adjusted efficiency
+      separately. Unit-level context beats team-level context for linemen, which supports the room and line columns of
+      the destination group over a team tier.
+
+  - key: quam
+    cite: 'Quam, "Transfer Model" (personal project page, college basketball)'
+    where: jquam15.github.io
+    read: full
+    read_note: The prose; the figures are images and were not seen.
+    topic: transfers
+    data: One season pair for training, about 300 players in a random 75% split; only players who played 75% of team games in both seasons.
+    found: >-
+      Predicting a transfer's plus-minus after the move: linear regression R-squared .406 on the held-out quarter
+      against .255 for prior plus-minus alone and .313 for a random forest. Level of the old conference and direction
+      of the move add to prior performance.
+    strength: weak
+    strength_note: One season, a random split inside it, no interval. The sample is conditioned on the outcome, since a player must have kept playing after the move.
+    changes: >-
+      Nothing new to build. A small case of a plain linear model beating trees at a few hundred rows: the search keeps
+      a regularised linear arm for the small position groups. Also a clean example of the selection not to copy: our
+      target keeps the players who did not play.
+
+  # ---- transfers: who moves, and what a program adds ----
+  - key: pifer
+    cite: 'Pifer (2026), "Transfer Networks and Talent Flow in the Football Bowl Subdivision Transfer Portal"'
+    where: Journal of Intercollegiate Sport 19.2 (open access)
+    read: full
+    read_note: The body, pages 1 to 39.
+    topic: transfers
+    data: Portal entries 2019 to 2024; 10,968 FBS entrants, of whom 4,245 moved FBS to FBS with an appearance before and after.
+    found: >-
+      About 42% of entrants were never linked to a new school and a further 20% went below FBS. Of the rest, 38.5%
+      moved Power to Power, 31.4% Power to non-Power, 13.8% non-Power to non-Power and 16.4% non-Power to Power.
+      Power conferences lose players in number and gain in quality: arrivals have more prior snaps and higher grades
+      than departures. The most frequent team-to-team links follow a coach or coordinator who moved.
+    strength: moderate
+    strength_note: Sound as counts; descriptive network analysis with no model of outcomes, on a sample that excludes the majority who did not resurface in FBS.
+    changes: >-
+      A named feature: the player follows a coach (the destination's coming head coach or coordinator was at his old
+      program). Computable on the decision date from tables we hold and not in the store (list 1). And a warning that
+      our outcome rows must keep the players who never play again, which the registered fit outcome does.
+
+  - key: evanmiya
+    cite: 'Miyakawa (2024), "Which Schools Get The Most Out Of Transfers"'
+    where: EvanMiya blog (college basketball)
+    read: full
+    read_note: Including the method footnote.
+    topic: transfers
+    data: Immediately eligible Division I transfers, first season after the move, 2019-20 to 2023-24.
+    found: >-
+      Raw average production of a school's transfers mostly ranks the schools that sign the best transfers. So each
+      transfer is measured against a pre-season projection made without regard to destination, and a school's effect
+      is a random effect shrunk toward average for schools with few transfers, with the gap in team quality between
+      the old and new school as a covariate.
+    strength: weak
+    strength_note: A practitioner's analysis over five seasons; no check that a school's effect persists. Basketball.
+    changes: >-
+      The correct form of "the program's record with transfers", and ours is not it: the store's record features are
+      raw averages, which mostly measure who a program was able to sign (list 2). The supported design is a residual
+      against a destination-blind projection with a shrunk program effect, refit inside each fold because it uses
+      outcomes (list 1: group "program effect"). Whether such an effect persists must be tested before it is trusted.
+
+  - key: ncaa_mbb
+    cite: 'NCAA Research (January 2020), "Destination of 2019 NCAA Division I Men''s Basketball Transfers"'
+    where: NCAA slide report (PDF)
+    read: full
+    topic: transfers
+    data: The NCAA's own portal records and a public commitment list; 694 confirmed transfers in 2019 after exclusions listed one by one (76 of them withdrew).
+    found: >-
+      About half of transfers stay in Division I, a quarter go to Division II and a quarter leave the NCAA. Fewer than
+      one in ten move up and about 60% move down. Graduate transfers move up about twice as often as undergraduates.
+      Stable over four years.
+    strength: strong
+    strength_note: Strong as a count from the governing body's records; descriptive only, basketball, before the one-time transfer rule.
+    changes: >-
+      For the reports, not the store: transfers who appear on an FBS roster the next season are a selected part of
+      entrants, and "left the FBS" is an outcome, not a missing row. Withdrawals were a visible share of portal
+      records, so the board's handling of withdrawn entries is not a corner case.
+
+  - key: cbs_draft
+    cite: 'Hummer (May 27, 2025), "Study finds elite recruits see drop in draft odds after transferring"'
+    where: CBS Sports / 247Sports
+    read: full
+    topic: transfers
+    data: The top 247 recruits of each class from 2018.
+    found: >-
+      Transfers from the 2018 to 2021 classes were drafted at 11.4%, non-transfers at 53.6%. Of 199 players who
+      transferred more than once, two had been drafted. The share who transferred runs from 69.8% for quarterbacks and
+      64.2% for receivers down to 32.5% for offensive tackles. The author notes that players "tend to transfer for a
+      reason".
+    strength: weak
+    strength_note: Sound as a count; a comparison of players who lost their place with players who did not, and the article does not claim more.
+    changes: >-
+      A highly rated recruit in the portal is, on average, one who did not win the job, so a rating does not mean for
+      a transfer what it means for a signee: the model needs rating together with seasons since signing and share won
+      so far (a trial choice for linear arms). The count of earlier moves is already in the store. Base rates by
+      position for the will-he-enter target when that row opens.
+
+  - key: kovar
+    cite: 'Kovar & Bame-Aldred, "Performance Differences Between College Football Transfers and Recruits" (unpublished when reported)'
+    where: University of Oregon news piece (April 22, 2024)
+    read: secondary
+    read_note: The press piece in full. The paper was not found.
+    topic: transfers
+    data: As the piece states, vendor grades for Power 5 players.
+    found: >-
+      As the piece states: transfer quarterbacks and interior linemen outperformed recruits, transfer linebackers
+      underperformed.
+    strength: none
+    strength_note: Second-hand, no sample sizes, no control for which transfers play.
+    changes: Nothing directly. Consistent with position mattering; our models are already fit by position group.
+
+  - key: cole
+    cite: 'Cole, Pearman & Khanna (2026), "Big Fish or Little Pond?" (transferring and performance in Division I men''s basketball)'
+    where: Journal of Issues in Intercollegiate Athletics 19(1), article 15
+    read: abstract
+    read_note: The repository refused an automated download of the paper; not worked around.
+    topic: transfers
+    data: As the abstract states, all Division I men's basketball athletes, 2018-19 to 2023-24.
+    found: >-
+      As the abstract states: transferring goes with improved performance for players who underperformed relative to
+      their teammates before the move and decreased performance for those who overperformed.
+    strength: none
+    strength_note: Abstract only; method, sample size and the handling of regression to the mean are unknown.
+    changes: Its predictor is standing relative to teammates before the move, which our competition block measures. Worth a full read if Matt downloads it by hand.
+
+  - key: corr
+    cite: 'Corr, Johnson & Paule-Koba (2026), "College Football Free Agency"'
+    where: Journal of Issues in Intercollegiate Athletics 19(1), article 5
+    read: abstract
+    topic: transfers
+    data: As the abstract states, interviews with five recruiting staff.
+    found: Qualitative; nothing quantitative for the models.
+    strength: none
+    strength_note: Abstract only.
+    changes: None. Listed for completeness.
+
+  # ---- recruiting ratings ----
+  - key: pitts
+    cite: 'Pitts, Stephens & Poole (2019), "Projecting a High-School Quarterback''s Performance at the Collegiate Level: A Comparison of the Rivals, 247 Sports, and ESPN Recruiting Ratings"'
+    where: Journal of Amateur Sport 5(2) (open access)
+    read: full
+    read_note: The body, pages 1 to 18.
+    topic: recruiting
+    data: 149 quarterbacks whose whole careers were 2006 to 2012 at major-conference schools.
+    found: >-
+      Correlation of a rating with career passing efficiency is small: 0.246, 0.238 and 0.172 with yards per attempt
+      for the three services. A rating plus conference explains 7% to 13% of variance. No rating was correlated with
+      any measure of a quarterback's rushing.
+    strength: moderate
+    strength_note: Moderate for "ratings predict efficiency weakly among quarterbacks who played"; the sample is conditioned on having a career and the outcome is not opponent-adjusted.
+    changes: >-
+      Expect the recruiting rating to matter for whether a player wins a role more than for his efficiency once he has
+      one. Supports different feature sets for the two parts of the target (a trial choice) and a written hypothesis
+      for CFBM-N.
+
+  - key: cfbd_stars
+    cite: '"Rockstars or Flop-stars? Examining Recruit Ratings and NFL Draft Success"'
+    where: CollegeFootballData blog
+    read: full
+    topic: recruiting
+    data: 439 recruits, 2009 to 2018, that could be joined to production records; one train and validation split.
+    found: >-
+      Accuracy about 0.58 to 0.60 at predicting a pick in the first three rounds. Importances are nearly equal across
+      production measures and the rating (0.114, 0.109, 0.090, 0.088). The post concludes the rating is "not an
+      important predictor".
+    strength: weak
+    strength_note: Small, conditioned on having played, no interval, no baseline; the conclusion is stronger than the numbers shown.
+    changes: Nothing by itself. It asks how long a rating keeps predicting once a player has played without answering it.
+
+  - key: kessman
+    cite: 'Kessman, Axel, Snoddy & Hoey (2022), "Stars Matter: An Analysis of College Football Recruiting & Development"'
+    where: Wharton Moneyball Academy student research journal (slides)
+    read: full
+    read_note: All text; the charts were not seen.
+    topic: recruiting
+    data: Recruiting class ratings and draft results by program; players drafted from another school than they signed with are excluded.
+    found: Ranks programs by the average residual of a class's draft value on its rating, as "development".
+    strength: weak
+    strength_note: Slides; no fit shown, the residual is not shrunk and its stability is not tested.
+    changes: Nothing to add. One more example of a program score as a raw residual average, the design the program-record features must not rest on.
+
+  # ---- what persists from one season to the next; small samples ----
+  - key: meta
+    cite: 'Franks, D''Amour, Cervone & Bornn (2016), "Meta-Analytics: Tools for Understanding the Statistical Properties of Sports Metrics"'
+    where: arXiv 1609.09830v1
+    read: full
+    read_note: The body, pages 1 to 25; the appendix proofs were not read.
+    topic: reliability
+    data: 70 NBA and 40 NHL metrics, all players, seasons from 2000. No football.
+    found: >-
+      Three properties of a metric with estimators: discrimination (the share of between-player variance in a season
+      that is not sampling noise), stability (the share of noise-free variance that is between players, not within a
+      player over seasons) and independence from other metrics. Rates are more stable and less discriminating than
+      totals, which are carried by playing time. Shrinking a noisy rate toward the player's own career raises both.
+      Fifteen of 65 components explain over 75% of the dependence among the NBA metrics. The properties must be
+      computed within the type of player being compared.
+    strength: strong
+    strength_note: Strong as method (definitions with estimators); the applications are basketball and hockey.
+    changes: >-
+      An audit to run before the search, "feature reliability": discrimination and stability of each profile
+      component and context number within position group, with noise from resampling a team's games, and the
+      effective number of independent features by group, so that thousands of columns are not mistaken for thousands
+      of signals. Direct support for shrinking a season toward the player's own earlier seasons.
+
+  - key: brown
+    cite: 'Brown (2008), "In-Season Prediction of Batting Averages: A Field Test of Empirical Bayes and Bayes Methodologies"'
+    where: Annals of Applied Statistics 2(1); arXiv 0803.3697
+    read: part
+    read_note: Abstract, introduction, the summary answers, the two results tables and their discussion. The methodology sections and appendix were not read.
+    topic: reliability
+    data: 'Every MLB batter in 2005 with at least 11 first-half at bats: 567 for estimation, 499 for validation.'
+    found: >-
+      Predicting the second half from the first: the raw average is the worst predictor tried, worse than giving every
+      player the overall mean (relative squared error 1 against 0.852). Shrinkage that shrinks more for fewer attempts
+      is best (0.508 to 0.593). Two formally reasonable shrinkers did badly (0.902, 0.884) because the population is a
+      mixture and because the number of attempts is correlated with ability. Differences among the good shrinkers are
+      within noise.
+    strength: strong
+    strength_note: Held-out validation with the noise in the comparison simulated. Baseball, a binomial rate.
+    changes: >-
+      The profile's prior mean should depend on role or volume, not be one position mean, and shrinkage should be
+      within the right group (starters and backups; FBS and FCS): trial choices for the profile candidates. Every
+      candidate reports against "everyone gets the group mean" as well as against raw. Shrinkage schemes are not
+      ranked by small gaps.
+
+  - key: marcel
+    cite: 'Tango (Dec 1, 2003), "Marcel, The Monkey, Forecasting System"'
+    where: Tango on Baseball archive (blog post and comments); also the short description page at Baseball-Reference, read in full
+    read: part
+    read_note: The post and its first 21 comments, which include the author's worked example. The later comments were not read.
+    topic: baseline
+    data: None shown; the author describes a comparison in his own forecasting experiment.
+    found: >-
+      The baseline in the author's words: the last three seasons weighted 5/4/3 for hitters, plus the league average
+      at weight 2 on a fixed 600 plate appearances, with an optional age step. The league-average term is the
+      regression to the mean, and because it is a fixed amount of average play its pull shrinks as the player's volume
+      grows (his table: about 50% at 300 plate appearances a year, 20% at 1,200). He says it did about as well as the
+      elaborate systems, and that this was a back-test of a rule written afterwards.
+    strength: weak
+    strength_note: As evidence, a blog post whose comparison is described and not shown. As the definition of the baseline, primary and exact.
+    changes: >-
+      A baseline arm every search must include and beat, "three-season weighted mean": the weighted rate of the last
+      three seasons plus a fixed number of opportunities of the position's average, that number fitted per stat on
+      development seasons, with an experience step. His weights are for baseball seasons and are a trial choice here,
+      not a constant to copy.
+
+  - key: pecota
+    cite: 'PECOTA (a similar-player projection system, baseball)'
+    where: Wikipedia article "PECOTA"
+    read: secondary
+    read_note: The encyclopedia article in full. The author's own description is a book chapter and is not free.
+    topic: similar
+    data: As the article states, about 20,000 major-league batter seasons since 1946 plus translated minor-league seasons.
+    found: >-
+      As the article states: each player is matched to past player-seasons at the same age on production, usage, body
+      and role, over a three-year window; the forecast is the distribution of what the comparables did next. Its
+      accuracy record is mixed across years and evaluators, and most other systems use a weighted average of recent
+      seasons with regression to the mean and an age adjustment.
+    strength: none
+    strength_note: An encyclopedia article resting on partly promotional sources and small evaluation samples. Its own account is that comparables were competitive with the simple systems, not clearly better.
+    changes: >-
+      For the similar-player work after the vault: match at the same career stage on a multi-season window after level
+      translation, and take from the neighbours the distribution of next-season outcomes, not only the mean. No
+      evidence here to move that work before the freeze.
+
+  - key: qb_stats
+    cite: 'Hoopes (2024), "The Most Predictable Quarterback Stats"'
+    where: 4for4 (fantasy analytics site)
+    read: part
+    read_note: Method and both tables; the commentary after the second table was cut off in the extract.
+    topic: reliability
+    data: NFL quarterbacks who started at least eight games in consecutive seasons, 2018 to 2023. The number of pairs is not stated in the part read.
+    found: >-
+      Year-over-year correlation of a statistic with itself: rush attempts per game 0.89, pass attempts per game 0.62,
+      expected points added per dropback 0.50, completion percentage 0.48, yards per attempt 0.32, interception rate
+      0.26.
+    strength: weak
+    strength_note: Survivors who started in both seasons, sample size not given, no intervals. Consistent in order with the other sources.
+    changes: >-
+      An ordering to test in our own data: style and volume persist most, per-attempt efficiency less, touchdown and
+      turnover rates least. The profile's reliability weights should show the same order. Quarterback rushing
+      tendency is a stable trait worth its own inputs.
+
+  - key: wr_stats
+    cite: 'Erickson, "The Most Predictable Wide Receiver Stats" (2023 edition)'
+    where: 4for4 (fantasy analytics site)
+    read: full
+    read_note: The method, the table and the conclusions.
+    topic: reliability
+    data: NFL wide receivers with at least 40 targets in consecutive seasons, 2012 to 2022. The number of pairs is not given.
+    found: >-
+      Year-to-year correlations: average depth of target 0.68, targets per game 0.66, yards per game 0.65, target
+      share 0.55, catch rate 0.47, touchdowns per game 0.38, yards per target 0.22, touchdown rate 0.12.
+    strength: weak
+    strength_note: Survivors with 40 targets twice, no intervals; the ordering agrees with the quarterback table and with the basketball transfer evidence.
+    changes: >-
+      For receivers, last season's share is the signal and efficiency per target is mostly noise from one year to the
+      next, so efficiency inputs deserve heavy shrinkage (list 2). It is also why Phase 0 found raw production, a
+      volume number, beating the fit model among signees. Depth of target is the most persistent receiver trait and we
+      hold it for 2025 only (list 3).
+
+  - key: cherry
+    cite: 'Cherry, Witmondt & Woodlief (2017), "Year to Year Statistical Correlation in the NFL"'
+    where: Wharton Moneyball Academy student research journal (slides)
+    read: full
+    read_note: All text; the scatter plots were not seen.
+    topic: reliability
+    data: NFL player seasons, 2005 to 2015. Sample sizes and thresholds are not stated.
+    found: >-
+      Consecutive-season correlations: completion percentage 0.591, passing yards 0.575, yards per attempt 0.392;
+      receptions 0.571, receiving touchdowns 0.299; rushing yards 0.454, yards per carry 0.296.
+    strength: weak
+    strength_note: A school programme's slides with no sample sizes or intervals.
+    changes: Nothing new. A third, weak witness that volume persists and per-touch efficiency and touchdowns persist least.
+
+  - key: sumer
+    cite: 'Vabishchevich (2024), "Cutting Through Noise to Increase CPOE Stability"'
+    where: SumerSports
+    read: full
+    topic: reliability
+    data: Two NFL seasons, 2022 and 2023, with charting data; quarterbacks with 150 attempts in both.
+    found: >-
+      Removing charted drops, throwaways, spikes, screens and similar plays (20% of plays) raised the year-to-year
+      correlation of completion percentage over expected from 0.46 to 0.51. The author calls the sample small.
+    strength: weak
+    strength_note: One pair of seasons.
+    changes: 'For list 3: charting that marks drops and throwaways buys a small, measurable gain in the stability of a passer''s accuracy measure. Low priority on this evidence.'
+
+  - key: skill_curves
+    cite: 'Skinner & Goldman (2015), "Optimal Strategy in Basketball" (book chapter)'
+    where: arXiv 1512.05652
+    read: part
+    read_note: The abstract, the introduction and the treatment of usage curves in the allocative-efficiency section. The other sections were not read.
+    topic: reliability
+    data: A review; the studies it cites were not read here.
+    found: >-
+      A player's or a play's efficiency is a function of how much it is used, falling as use rises; the chapter
+      reports from work it cites that better scorers have flatter curves, and says that measuring the curve for a
+      given player "remains a prominent challenge".
+    strength: weak
+    strength_note: A review resting on theory and on studies not read here. Basketball.
+    changes: >-
+      A caution for the two-part target. When a transfer's share at his new team differs from his old one, his
+      efficiency per opportunity should not be assumed to carry over unchanged. The efficiency part must be allowed to
+      depend on the predicted share (a trial choice), and reports show efficiency error by change in share. The
+      football version is untested in anything read; our data can test it.
+
+  # ---- college to professional projection ----
+  - key: qb_nfl
+    cite: 'Craig & Winchester (2020), "Predicting the National Football League Potential of College Quarterbacks"'
+    where: AUT Economics Working Paper 2020/11 (the later journal version was not read)
+    read: full
+    read_note: Pages 1 to 18 closely; the predicted-against-actual section and conclusion skimmed.
+    topic: projection
+    data: 590 FBS quarterbacks whose last college season was 2005 to 2013; 61 with a qualifying NFL season.
+    found: >-
+      Two stages. Whether a quarterback is drafted or plays: opponent-adjusted passing is the strongest predictor and
+      one standard deviation about doubles both chances. Among those who made it (61, in sample): college passing does
+      not predict NFL performance (p 0.94) and rushing does; adjusted R-squared at most 0.27.
+    strength: moderate
+    strength_note: Moderate for the first stage (590 players, large effects); weak for the second (61 players, many specifications, in sample, a proprietary opponent adjustment).
+    changes: >-
+      The published design for this problem is two stages, and the pattern is restriction of range: the trait that
+      gets a player selected stops separating players among the selected. That matches Phase 0 (raw production beats
+      the fit model among signees) and says to look at what the selection did not use: a written hypothesis for
+      CFBM-N. Two trial choices: separate feature sets for the two stages, and a "showcase" season as an alternative
+      to last season as the main input.
+
+  # ---- coaches and programs ----
+  - key: coach_hires
+    cite: 'Schuckers & Hayes (2025), "Waiting for Dabo: A machine learning model for predicting Power 4 college football coaching hire success"'
+    where: arXiv 2511.14035v2
+    read: full
+    read_note: The text; the figures are images and were not seen.
+    topic: coaching
+    data: 103 head-coach hires at Power 4 schools and Notre Dame, starting 2016 to 2023; outcomes through November 2025.
+    found: >-
+      Outcome: the hire's team rating over his tenure minus the school's average over the 15 seasons before. A lasso
+      keeps four terms: previous job was offensive coordinator (+3.75 points), had been a college head coach (+0.49),
+      age (negligible) and the school's own prior level (-0.307 a point). About 24% of variance explained, the sign
+      right 66% to 67% of the time. Not predictive given those: the coach's record and rating at his previous head
+      job, ties to the school, NFL experience, championships, games coached.
+    strength: weak
+    strength_note: Honest about its noise, but 103 rows, and the reported fit is in sample for the final model.
+    changes: >-
+      Mostly negative evidence about our coach columns: a coach's prior record carries little once the program's own
+      level is known (list 2). Report the coach block alone in ablations so a null is visible. Two small features the
+      store lacks: the coming head coach was an offensive coordinator last season, and a multi-season mean of the
+      program's rating (list 1: "coach background"). For a player model a coaching change is a change of system and of
+      who plays, which we hold, more than a predictable change in quality.
+
+  - key: adler
+    cite: 'Adler, Berry & Doherty (2012), a study of head-coach replacement in FBS football'
+    where: Social Science Quarterly (paywalled); University of Colorado press release
+    read: secondary
+    read_note: The press release in full. The paper is behind the publisher's paywall and was not read.
+    topic: coaching
+    data: As the release states, FBS teams 1997 to 2010, matched on prior performance, followed four years.
+    found: >-
+      As the release states: very poor teams improve a little and briefly after replacing a coach, middling teams get
+      worse, and volatility is the same with and without a change.
+    strength: none
+    strength_note: Cannot be judged from a press release; no number from it is to be cited.
+    changes: Nothing on its own. Consistent in direction with the row above.
+
+  - key: returning
+    cite: 'Connelly (2026), "What returning production looks like for the 2026 college football season"'
+    where: ESPN
+    read: part
+    read_note: The opening, the method sections and the evidence paragraph. The team-by-team notes were skimmed and the tables not used.
+    topic: coaching
+    data: One season of results is offered as evidence.
+    found: >-
+      A team-level measure of returning production. Offense weights as stated: offensive-line snaps 39.6%, receiving
+      yards 35.0%, quarterback passing yards 22.3%, running-back rushing yards 3.1%. Defense: snaps 65.9%, tackles
+      19.2%, tackles for loss 14.9%. An incoming transfer's old production counts at his new team, at half credit when
+      he comes up from a lower division because that translation is "extremely inconsistent". The top ten teams by the
+      measure improved by 1.0 wins on average.
+    strength: weak
+    strength_note: 'An author''s summary of his own system: one season, no interval, the fit behind the weights not shown. But specific, and widely used.'
+    changes: >-
+      The home and destination groups hold "back" shares by room and by kind of work, unweighted; a model can weight
+      them. The article says where the weight is: line snaps and receiving, hardly at all running backs. We hold no
+      snap counts, so "returning line" is starts or games (list 3). Half credit for lower-division production is a
+      crude translation in production use: a baseline for group "translate".
+
+  - key: retprod_repo
+    cite: 'McClintock, "cfb_returningproduction" (code repository)'
+    where: GitHub
+    read: part
+    read_note: The README only, in full. No paper or result was found in it.
+    topic: coaching
+    data: As the README states, seasons 2014 to 2019.
+    found: The README describes "a causal inference approach to returning production" and lists inputs. No finding is stated.
+    strength: none
+    strength_note: Nothing to judge.
+    changes: None. Not pursued.
+
+  - key: pff_scheme
+    cite: 'Eager (PFF, May 2020), "Comparing the impact of NFL offensive scheme changes in the first and second years"'
+    where: pff.com (paywalled past the introduction)
+    read: part
+    read_note: The free introduction only. The analysis is behind the vendor's paywall and was not read.
+    topic: coaching
+    data: Not stated in the part read.
+    found: >-
+      From the introduction only: scheme is summarised by principal components of play-type shares, and the size of a
+      scheme change is the distance between a team's components in consecutive years.
+    strength: none
+    strength_note: The analysis was not read.
+    changes: Nothing citable. It shows a vendor measuring scheme distance the way our system features do.
+
+  # ---- intervals ----
+  - key: cqr
+    cite: 'Romano, Patterson & Candes (2019), "Conformalized Quantile Regression"'
+    where: arXiv 1905.03222v1
+    read: part
+    read_note: Pages 1 to 9 (the method, both theorems with their proofs, related work, the experimental set-up). The results tables and appendices were not read.
+    topic: intervals
+    data: The part read is the method; the experiments use eleven public regression data sets.
+    found: >-
+      Fit lower and upper quantile models on one part of the training data; on a held-out calibration part compute how
+      far each outcome falls outside its interval; widen or narrow every interval by the appropriate quantile of those
+      scores. If rows are exchangeable, coverage is at least the nominal level whatever the quantile model. The two
+      tails can be calibrated separately. Fitting a scale model to training residuals understates error because
+      training residuals are optimistic.
+    strength: strong
+    strength_note: Strong for what it proves (a finite-sample theorem with a short proof, read and followed). Its empirical claim of shorter intervals was not read and is not cited.
+    changes: >-
+      The interval method for the projection candidates (a trial choice against the current one). The guarantee is on
+      average over all rows and rests on exchangeability: calibration rows must be seasons the model did not train on,
+      coverage within a segment is not guaranteed and is reported by segment, and the latest development seasons are
+      the calibration set because the sport drifts. Separate calibration of the two tails suits a target with a floor
+      at zero.
+
+# ---- list 1: supported by the reading, missing from the store or the search space -------------------------------------
+# kind: group (a feature group), choice (a named choice for a trial), check (a report or diagnostic).
+# freeze: yes (can be in place for the January 15 freeze), part, or waits. hours: runner-hours added (an estimate).
+supported:
+  - name: translate
+    kind: group
+    what: >-
+      Level translation done properly: a factor per component (share, efficiency, explosive plays, turnovers) and
+      position, from movers in both directions on one network of levels, over a rolling window of seasons, with the
+      pre-move number shrunk, the development curve netted out, and a standard error or shrinkage by count. Built in
+      the store from seasons before the target only, like the columns it replaces.
+    sources: [dt_essay, mle_blueprint, nhle, nhle_part2, hoopvision, iu_sii, cfbd_ridge]
+    freeze: 'yes'
+    hours: 10
+  - name: program effect
+    kind: group
+    what: >-
+      What a program (and a coach) adds to its transfers: each earlier transfer's result against a destination-blind
+      projection, a program effect shrunk by count, the level gap as a covariate. It uses outcomes, so it is refit
+      inside every fold of the search; its year-to-year persistence is tested before it is trusted.
+    sources: [evanmiya, kessman]
+    freeze: part
+    freeze_note: In the fit search if the harness takes second-stage features (decided in CFBM-2a); otherwise it waits for the 2027 season.
+    hours: 25
+  - name: credit
+    kind: group
+    what: >-
+      One joint fit per season with crossed effects: passer, receiver and defense for passes; rusher, team and
+      defense for runs; each player's number net of teammates and opponents, shrunk by volume. The ridge form extends
+      the store's two-way fit; estimated variances per group wait.
+    sources: [nflwar]
+    freeze: part
+    freeze_note: The ridge form can make the freeze; the multilevel form with estimated variances waits.
+    hours: 8
+  - name: follows a coach
+    kind: group
+    what: The destination's coming head coach or coordinator was at the player's old program last season. Read on the decision date from tables the store holds.
+    sources: [pifer]
+    freeze: 'yes'
+    hours: 1
+  - name: coach background
+    kind: group
+    what: The coming head coach was an offensive coordinator last season; a multi-season mean of the program's rating.
+    sources: [coach_hires]
+    freeze: 'yes'
+    hours: 1
+  - name: three-season weighted mean
+    kind: choice
+    what: >-
+      A baseline arm for every target: the weighted rate of the last three seasons plus a fixed number of
+      opportunities of the position's average (fitted per stat on development seasons) and an experience step. Beside
+      it, "everyone gets the group mean". A search that cannot beat these clearly has found nothing.
+    sources: [marcel, pecota, brown]
+    freeze: 'yes'
+    hours: 2
+  - name: two stages with their own inputs
+    kind: choice
+    what: >-
+      The role hurdle is already planned. The additions: a separate feature set for each stage (rating and
+      competition for the role; shrunk efficiency and context for the rest), and the efficiency stage allowed to
+      depend on the predicted share.
+    sources: [qb_nfl, pitts, aging_nguyen, hoopvision, wr_stats, skill_curves]
+    freeze: 'yes'
+    hours: 6
+  - name: prior mean by role and level
+    kind: choice
+    what: For the profile candidates, a prior mean that depends on role or volume, and shrinkage within level, against one mean per position.
+    sources: [brown, meta]
+    freeze: 'yes'
+    hours: 4
+  - name: development term
+    kind: choice
+    what: Estimated with player effects against raw means by class; one curve, by position group, or by stat family.
+    sources: [aging_schuckers, aging_nguyen, growth_curve]
+    freeze: 'yes'
+    hours: 4
+  - name: rating with seasons since signing and share won
+    kind: choice
+    what: The recruiting rating entered together with seasons since signing and the share won so far, for the linear arms (trees find it unaided).
+    sources: [pitts, cbs_draft, cfbd_stars]
+    freeze: 'yes'
+    hours: 1
+  - name: opponent adjustment settings
+    kind: choice
+    what: A home-field term, and a penalty chosen by cross-validated prediction against the fixed one.
+    sources: [cfbd_ridge]
+    freeze: 'yes'
+    hours: 3
+  - name: calibrated quantile intervals
+    kind: choice
+    what: Intervals from quantile models with calibration on held-out seasons, each tail separately, against the current interval; coverage reported by segment.
+    sources: [cqr]
+    freeze: 'yes'
+    hours: 8
+  - name: main input season
+    kind: choice
+    what: A "showcase" season (the best season holding a minimum share of career plays) against last season as the main input.
+    sources: [qb_nfl]
+    freeze: 'yes'
+    hours: 1
+  - name: a linear arm for small groups
+    kind: choice
+    what: A regularised linear model kept in the space for position groups with a few hundred rows, not only boosted trees.
+    sources: [quam, brown, coach_hires]
+    freeze: 'yes'
+    hours: 2
+  - name: feature reliability
+    kind: check
+    what: >-
+      Before the search: discrimination and stability of every profile component and context number within position
+      group, with noise from resampling a team's games, and the effective number of independent features by group.
+      Shrunk against raw inputs follows as a trial choice.
+    sources: [meta, qb_stats, wr_stats]
+    freeze: 'yes'
+    hours: 10
+  - name: translation parity
+    kind: check
+    what: Does a translated lower-level season predict the next season at the higher level as well as a same-level season predicts the next, for movers against matched stayers? With the direct-against-chained comparison as a sign of selection.
+    sources: [dt_validation, nhle]
+    freeze: 'yes'
+    hours: 2
+  - name: selection sensitivity
+    kind: check
+    what: For the fit search, errors on forced moves against chosen ones, and a selection model with its exclusion variable named before it is fitted. A sensitivity analysis, not a correction to ship.
+    sources: [heckman_4th, pifer, ncaa_mbb]
+    freeze: part
+    freeze_note: The forced-against-chosen comparison makes the freeze; the selection model waits unless the comparison shows a gap.
+    hours: 4
+  - name: coach block alone
+    kind: check
+    what: The coach and coordinator columns reported as their own ablation, so a null is visible.
+    sources: [coach_hires]
+    freeze: 'yes'
+    hours: 1
+
+# ---- list 2: planned or built, and the reading says it does not work as it stands --------------------------------------
+doubtful:
+  - what: The mover averages by level pair (`dst_move_*`) as a level translation
+    evidence: >-
+      They are the naive ratio. Up-movers were picked on a good season, players develop between the two seasons, the
+      two directions are different selected groups, and a factor from few movers is uncertain. The hockey articles
+      show the selection directly (direct movers look better than chained ones).
+    sources: [mle_blueprint, aging_schuckers, aging_nguyen, nhle, nhle_part2]
+    proposal: Keep the columns as inputs. Do not read them as a translation; group "translate" is the replacement.
+  - what: A program's raw record with its earlier transfers (`dst_rec_*`), and a coach's
+    evidence: A raw average mostly ranks who a program was able to sign. The one source that does it properly measures against a destination-blind projection and shrinks by count.
+    sources: [evanmiya, kessman]
+    proposal: Keep, read as "who they sign". Group "program effect" is the replacement.
+  - what: A head coach's prior record as a predictor of what happens next (`tcoach_hc_*` record columns)
+    evidence: On 103 hires, a coach's record and rating at his previous head job did not predict once the program's own level was known. The paper is small and its fit is in sample.
+    sources: [coach_hires, adler]
+    proposal: Keep, expect a null, and report the coach block alone.
+  - what: Efficiency per opportunity as the main signal for receivers and backs
+    evidence: >-
+      Yards per target correlates 0.22 with itself a year later and touchdown rate 0.12, against 0.55 to 0.68 for
+      share and depth of target; the quarterback and student tables agree in order. In basketball, moving up cost role
+      and left efficiency alone. All of these are samples of survivors without intervals.
+    sources: [wr_stats, qb_stats, cherry, hoopvision]
+    proposal: Keep efficiency inputs, shrunk hard. Confirm the ordering in our own data in the reliability audit before leaning on it.
+  - what: The recruiting rating as a predictor of efficiency once a player has played
+    evidence: Among quarterbacks who played, a rating correlates about 0.2 with career efficiency; among top recruits, those in the portal are mostly those who did not win the job.
+    sources: [pitts, cbs_draft, cfbd_stars]
+    proposal: Keep the rating for the role stage and for players with little record. Do not expect it in the efficiency stage.
+  - what: A development curve from average change by class year
+    evidence: Averages over the players observed in both seasons are biased by who stays and who plays; a player effect or imputation is needed.
+    sources: [aging_schuckers, aging_nguyen, growth_curve]
+    proposal: Estimate with player effects (list 1).
+  - what: Level as a fixed label (FCS, Group of Five, Power)
+    evidence: League strength drifts within a few seasons in every hockey source, and one found a league's level changed too fast to estimate at all. Conference realignment is our version.
+    sources: [nhle, nhle_part2]
+    proposal: Keep the classes beside a rating-based distance and a rolling window.
+  - what: Similar-player features moved ahead of the freeze
+    evidence: The one account read says comparables were competitive with simple weighted-average systems, not clearly better. Secondary source.
+    sources: [pecota, marcel]
+    proposal: No change. They stay after the vault, as planned.
+  - what: Ranking shrinkage schemes, or any candidates, by small gaps
+    evidence: In the one held-out field test read, differences among the good shrinkers were within noise; only "raw is worst" was certain.
+    sources: [brown]
+    proposal: No change to the plan (a win smaller than seed noise is a tie). The reports say so where it applies.
+
+# ---- list 3: what free data cannot answer, ranked by what the reading suggests each would add -------------------------
+# The ranking rests on thin evidence and says so. Nothing here is a purchase: Matt decides before any quote is acted on.
+unanswerable:
+  - question: Who was on the field (snaps and participation)
+    adds: >-
+      The largest stated weight in the public returning-production measure is offensive-line snaps (39.6%), which we
+      cannot compute. Participation also gives role by snaps, not touches, competition at positions that do not touch
+      the ball, and any rating at all for linemen and defenders.
+    sources: [returning, pff_war, pifer]
+    evidence: moderate
+  - question: Who blocked whom, and charted grades by play
+    adds: >-
+      Separating a back or a passer from his line needs matchup-level data. With it, skill-position value is stable at
+      about 0.5 to 0.65 a year; passing value from play-by-play alone sits near 0.45. For linemen who transfer, the
+      quality of the line joined predicted the change, which only unit-level grades can measure.
+    sources: [pff_war, passpro, iu_sii, pff_college_waa]
+    evidence: moderate
+  - question: Depth of target for every season
+    adds: The most persistent receiver trait in the one table read (0.68). We hold it for 2025 only, so it cannot be trained on.
+    sources: [wr_stats]
+    evidence: weak
+  - question: Dated destinations and commitments, and withdrawals
+    adds: >-
+      Our destination columns carry hindsight because the source overwrites an undated destination. About 42% of
+      entrants in one study were never linked to a school, and withdrawals were a visible share of portal records in
+      the governing body's own count. A dated feed would remove the hindsight for future windows; it cannot repair
+      past ones.
+    sources: [pifer, ncaa_mbb]
+    evidence: moderate
+  - question: Alignment and routes (slot or outside, the shape of a role)
+    adds: In basketball the shape of a role changed after a move up. Nothing read measures the football equivalent.
+    sources: [hoopvision]
+    evidence: weak
+  - question: Birth dates
+    adds: Development is by age as well as by class; every aging paper works in age. Recruiting profiles sometimes carry it, so this may not need a vendor.
+    sources: [growth_curve, aging_schuckers, aging_nguyen]
+    evidence: weak
+  - question: Graduate status and eligibility remaining, as recorded
+    adds: Graduate transfers moved up about twice as often as undergraduates in basketball. We estimate eligibility; we do not hold it.
+    sources: [ncaa_mbb]
+    evidence: weak
+  - question: Charted drops and throwaways
+    adds: A small gain in the stability of a passer's accuracy measure (0.46 to 0.51 on one pair of seasons).
+    sources: [sumer]
+    evidence: weak
+  - question: Injuries
+    adds: Unknown. The one source found says only that conditioning on who played can reverse a sign; it was read in abstract.
+    sources: [collider]
+    evidence: none
+
+# ---- named and not read -------------------------------------------------------------------------------------------------
+not_read:
+  - what: 'Dohrn & Lopez (2022), "NCAA Transfer Portal: Examining Quarterback Transfer Outcomes in College Football", Journal of Issues in Intercollegiate Athletics 15(1)'
+    why: Open access, but the repository refused an automated download. Known only through another paper's description, which is not repeated here as a finding.
+    matters: The only study found of football transfer outcomes at one position. Worth a download by hand.
+  - what: 'Cole, Pearman & Khanna (2026), the same journal 19(1)'
+    why: The same refusal. Abstract read (in the table).
+    matters: Its predictor is the one our competition block measures.
+  - what: 'Adler, Berry & Doherty (2012), Social Science Quarterly'
+    why: Paywalled.
+    matters: The matched study of coach replacement in FBS football.
+  - what: 'Wolfson, Addona & Schmicker (2011), on predicting NFL quarterbacks from college, Journal of Quantitative Analysis in Sports'
+    why: Paywalled at the publisher; the page returned nothing.
+    matters: Cited by the quarterback paper that was read for the claim that college statistics say little about NFL performance.
+  - what: 'Silver, "Introducing PECOTA" (Baseball Prospectus 2003)'
+    why: A book chapter, not free.
+    matters: The primary description of the similar-player method.
+  - what: 'A hierarchical model of player impact on expected points (Journal of Sports Analytics, article jsa130)'
+    why: The publisher refused an automated download.
+    matters: Football, and the same family as the credit-splitting paper that was read.
+  - what: 'Two PFF articles on offensive scheme changes'
+    why: Paywalled past the introduction.
+    matters: The only work found on scheme change and production.
+  - what: 'A Chance magazine article on projecting receiver and tight-end prospects'
+    why: The site did not resolve, twice.
+    matters: College-to-professional projection for receivers.
+  - what: 'Baseball-Reference on similarity scores; a RealGM article on basketball transfers; a University of Texas report on a hierarchical quarterback model; an RPubs write-up on stability measures for college athletes; a University of Washington thesis; a Ferris State paper on star ratings'
+    why: Refused, unreachable, or the page returned no text.
+    matters: Minor, or unknown.
+  - what: 'Found in searches and not yet fetched: Mulholland & Jensen on quarterback and tight-end prospects; Wheeler (2018), a thesis on recruiting ratings; a Baseball Prospectus piece on survivor bias in the delta method; Hersch (2012) on coaching change; Oliver (2004) and Goldman & Rao (2011) on usage and efficiency; Efron & Morris (1975, 1977)'
+    why: Not reached in this pass.
+    matters: Each would deepen a row above; none is expected to add a new design.
+
+# ---- for Matt: the stop-and-ask items the reading raised ------------------------------------------------------------------
+for_matt:
+  - title: Is a model aimed at the wrong target?
+    text: >-
+      Not on what was read, but one point is close enough to put in front of you. Every source on persistence agrees
+      that a player's share of the work carries from one season to the next and his efficiency per opportunity barely
+      does, and the basketball transfer evidence says a move up costs role and leaves efficiency alone. The fit
+      model's primary metric already scores share (G-FIT, Nov 30). The projection publishes yards, which is share
+      times efficiency: the role hurdle already planned (PROJ-HURDLE) is the supported design and no change of target
+      is proposed. The profile ranks adjusted efficiency; as a description of what a player did that is what the
+      translation literature calls an evaluation, and it is sound, but the reading says not to expect it to predict
+      next season as well as his role does. If you want the profile to answer "who will play well next year", that
+      is a different target and your decision.
+  - title: A gate or a primary metric
+    text: Nothing here recommends changing one.
+  - title: What the fit score means
+    text: >-
+      The selection paper says a model trained on moves that happened predicts for pairs like those that happen. It is
+      not the effect of a program on a player. The board ranks landing spots by relative fit; its copy should not read
+      as "he would do better there". A wording change for the board row (CFBM-4), not a model change.
+  - title: Source terms
+    text: >-
+      Everything was read from pages served to an ordinary request; nothing was bought, and a refusal was never
+      worked around. The pages' terms of use were not each read. If "any source whose terms you have not read" covers
+      reading an article, and not only taking data from a source, say so and the rows from commercial sites come out
+      until their terms are read. No data was taken from any of them.
+  - title: Papers a person could fetch
+    text: Two open-access papers that the repository refuses to serve to a script are named in the last section. Both bear on transfers.
+
+# ---- CFBM-N: what the register would cost --------------------------------------------------------------------------------
+novel:
+  per_entry_hours: 0.5
+  entries_assumed: 40
+  note: >-
+    One entry examined alone is a paired comparison with the strong simple model on development seasons, refit under a
+    handful of seeds. The count assumed is a planning figure, not a target.
