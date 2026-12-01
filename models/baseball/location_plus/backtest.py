@@ -11,17 +11,35 @@ Fold (season t): fit on the two seasons ending at t-2, grade season t-1 pitchers
 against season t run value per 100 pitches. Baselines on the same pitchers: the location-only features of Location+
 2.0.0 (the gate), Stuff+ and last season's results (reported), and the same grade as 3.0.x trains it (V3: reported,
 the direct comparison). Pitchers with MIN_PITCHES+ pitches in both seasons.
+
+Fitted bags are kept and reused (LOC-BT-STORE, Dec 1 2026). The candidate's two models are 120 boosters at a slow
+learning rate, about 70 minutes to fit, and the harness fits three times a run (the fold, and the two leak tests).
+Most runs that include this model change nothing it depends on. So each set of bags is stored under a key made from
+everything its fit reads: every value of the training frame as the loader served it (after any shuffling of the
+target), the features, the setup, this file, train.py, features.py and the LightGBM version. Same key, same bags:
+training is repeatable bit for bit (tests/test_training.py) and a reloaded booster predicts exactly what the fitted
+one did. Nothing about the tests is relaxed by this:
+  - the shuffled-label refit has a different training frame, so a different key, and is fitted (and stored) itself;
+  - the corrupted-future refit reuses the fold's bags only if its training frame is identical, value for value. If
+    any later row reached the training frame the key changes and it is refitted; and its predictions are still made
+    from the corrupted data, which is what that test compares.
+Set SPARVI_BACKTEST_REFIT=1 to ignore the store. The store itself is the harness's (backtest/fitstore.py: private,
+never committed); the backtest workflow carries it between runs in the repository's cache.
 """
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 
+import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
+from backtest import fitstore
 from sparvi.config import ROOT
 
 sys.path.insert(0, str(ROOT / "baseball" / "pitch_quality"))
+import artifacts  # noqa: E402, I001  (the bundle format of the published models: one zip of LightGBM text models)
 from features import FEATURES, PITCHING_FEATURES, build_features  # noqa: E402
 from train import (  # noqa: E402, F401  (MIN_PITCHES: query strings)
     GROUPS,
@@ -61,6 +79,17 @@ def _bag(tr: pd.DataFrame, feats: list[str], setup: tuple[float, int]) -> dict:
                           seed=SEED * 100 + f, learning_rate=rate) for f in range(n_bags)] for g in GROUPS}
 
 
+KEY_FILES = [ROOT / "models" / "baseball" / "location_plus" / "backtest.py", ROOT / "baseball" / "pitch_quality" / "train.py",
+             ROOT / "baseball" / "pitch_quality" / "features.py"]
+
+
+def stored(what: str, data_sha: str, spec: dict, fit, root: Path | None = None, log=print) -> dict:
+    """{kind: {group: [boosters]}} for one set of bags, kept by backtest/fitstore.py under a key made from the training
+    frame's hash, the spec, this file, train.py, features.py and the LightGBM version."""
+    key = fitstore.fit_key(what, data_sha, spec, KEY_FILES, {"lightgbm": lgb.__version__})
+    return fitstore.stored("location_plus", what, key, fit, artifacts.bundle, artifacts.unbundle, root=root, log=log)
+
+
 def _value(parts: dict, d: pd.DataFrame) -> pd.Series:
     return bag_predict(parts["full"], d, PARTS["full"]) - bag_predict(parts["no_loc"], d, PARTS["no_loc"])
 
@@ -69,11 +98,13 @@ def fit(loader, fold, permute_seed: int | None = None) -> dict:
     tr = pd.concat([_pitches(loader, s, fold.train_until) for s in fold.train_seasons], ignore_index=True)
     if permute_seed is not None:   # label-permutation leakage test: the target shuffled across pitches
         tr["rv_x"] = np.random.default_rng(permute_seed).permutation(tr["rv_x"].to_numpy())
-    fitted = {"parts": {name: _bag(tr, feats, CANDIDATE) for name, feats in PARTS.items()}}
+    data = fitstore.frame_sha(tr)
+    fitted = {"parts": stored("candidate", data, {"setup": CANDIDATE, "parts": PARTS},
+                              lambda: {name: _bag(tr, feats, CANDIDATE) for name, feats in PARTS.items()})}
     # The leakage refits check the candidate's own grade ("point"), so they skip the baselines' models.
     if permute_seed is None and loader.poison is None:
-        fitted["baselines"] = fit_kinds(tr, kinds=BASELINE_KINDS)
-        fitted["v3"] = {name: _bag(tr, feats, V3) for name, feats in PARTS.items()}
+        fitted["baselines"] = stored("baselines", data, {"kinds": BASELINE_KINDS}, lambda: fit_kinds(tr, kinds=BASELINE_KINDS))
+        fitted["v3"] = stored("v3", data, {"setup": V3, "parts": PARTS}, lambda: {name: _bag(tr, feats, V3) for name, feats in PARTS.items()})
     return fitted
 
 

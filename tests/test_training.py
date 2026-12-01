@@ -196,3 +196,50 @@ def test_official_runs_upload_record_and_refuse_a_different_model(tmp_path, monk
     record.unlink()
     with pytest.raises(artifacts.ModelMismatch, match="not repeatable"):
         _get(tmp_path, monkeypatch, lambda: next(flip), raw, official=True, store=LocalStore(tmp_path / "bucket2"), verify=True)
+
+
+def test_the_location_backtest_reuses_a_fit_only_when_nothing_it_reads_changed(tmp_path, monkeypatch):
+    """LOC-BT-STORE: Location+'s backtest keeps its fitted bags. The same training frame, features and setup give the
+    stored bags back without training, predicting bit for bit the same; one changed value anywhere in the frame, a
+    different setup, or a change to the code it runs gives a different key and a fresh fit."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("loc_bt", ROOT / "models" / "baseball" / "location_plus" / "backtest.py")
+    bt = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bt)
+    df = _rows(20_000, 11)
+    calls = []
+
+    def fit():
+        calls.append(1)
+        return train.fit_kinds(df, kinds=["stuff"], n_bags=2)
+
+    from backtest import fitstore
+    sha = fitstore.frame_sha(df)
+    a = bt.stored("x", sha, {"setup": [0.03, 2]}, fit, root=tmp_path, log=lambda *_: None)
+    b = bt.stored("x", sha, {"setup": [0.03, 2]}, fit, root=tmp_path, log=lambda *_: None)
+    assert len(calls) == 1                                                      # the second call did not train
+    pa, pb = train.predict(a["stuff"], df), train.predict(b["stuff"], df)
+    assert np.array_equal(pa.to_numpy(), pb.to_numpy())
+
+    # The key follows every value the fit reads.
+    assert fitstore.frame_sha(df.copy()) == sha
+    poked = df.copy()
+    poked.loc[poked.index[123], train.FEATURES[3]] += 1e-9
+    assert fitstore.frame_sha(poked) != sha                                           # one value, however small
+    shuffled = df.assign(**{train.TARGET: np.random.default_rng(1).permutation(df[train.TARGET].to_numpy())})
+    assert fitstore.frame_sha(shuffled) != sha                                        # the shuffled-label refit is its own fit
+    assert fitstore.frame_sha(df[list(df.columns[::-1])]) != sha                      # the columns and their order count
+    key = lambda what, d, spec, v="4.6": fitstore.fit_key(what, d, spec, bt.KEY_FILES, {"lightgbm": v})  # noqa: E731
+    k = key("x", sha, {"setup": [0.03, 2]})
+    assert key("x", sha, {"setup": [0.005, 20]}) != k and key("y", sha, {"setup": [0.03, 2]}) != k
+    assert key("x", sha, {"setup": [0.03, 2]}, v="4.7") != k                    # the library version
+    assert [f.name for f in bt.KEY_FILES] == ["backtest.py", "train.py", "features.py"]
+    monkeypatch.setattr(fitstore, "text_sha", lambda f: "changed")
+    assert key("x", sha, {"setup": [0.03, 2]}) != k                             # the code it runs
+    monkeypatch.undo()
+
+    # Asked to refit, it trains whatever the store holds.
+    monkeypatch.setenv("SPARVI_BACKTEST_REFIT", "1")
+    bt.stored("x", sha, {"setup": [0.03, 2]}, fit, root=tmp_path, log=lambda *_: None)
+    assert len(calls) == 2
+

@@ -86,7 +86,8 @@ def test_backtests_run_one_job_a_model_and_one_job_decides():
     assert run["strategy"]["matrix"]["include"] == "${{ fromJSON(needs.select.outputs.matrix) }}"
     text = (ROOT / ".github/workflows/backtest.yml").read_text(encoding="utf-8")
     assert "steps.sel.outputs.sports" not in text                      # data steps key on the job's own sport
-    assert all("matrix.sport ==" in str(s["if"]) for s in run["steps"] if "Restore" in str(s.get("name")))
+    assert all("matrix.sport ==" in str(s["if"]) for s in run["steps"]
+               if "Restore" in str(s.get("name")) and s.get("name") != "Restore stored backtest fits")      # that one is per model
     assert any("--only" in str(s.get("run")) and "--fast" in str(s.get("run")) for s in run["steps"])
     assert last["needs"] == ["select", "run"] and "always()" in last["if"]
     decide = last["steps"][-1]["run"]
@@ -97,3 +98,30 @@ def test_backtests_run_one_job_a_model_and_one_job_decides():
     # Third-party steps are pinned to a commit.
     uses = [s["uses"] for j in jobs.values() for s in j["steps"] if "uses" in s]
     assert uses and all("@" in u and len(u.split("@")[1].split()[0]) == 40 for u in uses)
+
+
+def test_a_merge_to_main_can_see_what_it_changed():
+    """The selection on a push compares with the commit before it, which needs the history. `cond && 0 || 1` is always
+    1 in a workflow expression (0 counts as false): until Dec 1 2026 that left a push without history, and every merge
+    backtested every model. No workflow may choose between numbers that way."""
+    import re
+    wf = yaml.safe_load((ROOT / ".github/workflows/backtest.yml").read_text(encoding="utf-8"))
+    depth = next(s["with"]["fetch-depth"] for s in wf["jobs"]["select"]["steps"] if "fetch-depth" in (s.get("with") or {}))
+    assert depth == "${{ github.event_name == 'push' && '0' || '1' }}"
+    for f in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+        assert not re.search(r"&&\s*(0|false|''|\"\")\s*\|\|", f.read_text(encoding="utf-8")), f.name
+
+
+def test_stored_backtest_fits_stay_in_the_cache_and_out_of_the_artifact():
+    """LOC-BT-STORE: a model's stored fits travel between runs in the repository's cache, restored before the backtest
+    and saved after it only when something new was fitted. They are private: the artifact a run job uploads is its
+    `out/` folder and nothing else."""
+    steps = yaml.safe_load((ROOT / ".github/workflows/backtest.yml").read_text(encoding="utf-8"))["jobs"]["run"]["steps"]
+    names = [s.get("name") for s in steps]
+    restore, save = steps[names.index("Restore stored backtest fits")], steps[names.index("Save the stored backtest fits")]
+    assert restore["with"]["path"] == save["with"]["path"] == "data/raw/backtest_fits/${{ matrix.model }}"
+    assert names.index("Restore stored backtest fits") < names.index("Fast backtest (pull request)") < names.index("Fits to keep") < names.index("Save the stored backtest fits")
+    assert "steps.fits.outputs.new != '0'" in save["if"]
+    upload = next(s for s in steps if "upload-artifact" in str(s.get("uses")))
+    assert upload["with"]["path"] == "out/"
+
