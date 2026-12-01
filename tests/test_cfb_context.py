@@ -20,6 +20,9 @@ COACHES = [(2022, "Alpha", 1, 6, "2020-12-01"), (2023, "Alpha", 1, 6, "2020-12-0
            (2022, "Charlie", 4, 6, "2021-12-10"), (2023, "Charlie", 4, 6, "2021-12-10"), (2024, "Charlie", 5, 6, "2024-06-10"),
            (2022, "Delta", 6, 4, "2019-12-01"), (2022, "Delta", 7, 2, "2022-10-20"), (2023, "Delta", 7, 6, "2022-10-20"),
            (2024, "Delta", 7, 6, "2022-10-20")]
+#          season, school, coordinators
+COORDS = [(2022, "Alpha", "Ann A"), (2023, "Alpha", "Ann A"), (2022, "Bravo", "Bob B"), (2023, "Bravo", "Cy C; Di D"),
+          (2022, "Charlie", "Cy C"), (2023, "Charlie", None), (2023, "Delta", "Dee D"), (2024, "Alpha", "Zed Z"), (2024, "Delta", "Dee D")]
 
 
 @pytest.fixture
@@ -71,6 +74,7 @@ def _team_tables(d, tables: dict, seasons, coaches=COACHES, seed: int = 0) -> di
             coach_id=lambda x: x["coach_id"].astype(str), season=s, spOverall=1.0), ("team", "coach_id"), end)
     add("coaches", pd.DataFrame(coaches, columns=["season", "school", "coach_id", "games", "hire_date"]).assign(
         hire_date=lambda x: x["hire_date"] + "T05:00:00.000Z"), ("season", "school", "coach_id"), S._coach_available)
+    add("coordinators", pd.DataFrame(COORDS, columns=["season", "school", "oc_all"]), ("season", "school"), S._season_over)
     return out
 
 
@@ -151,6 +155,18 @@ def test_the_head_coach(tmp_path, small):
     assert may.loc[d, ["ctx_tcoach_changed_in_season_l2", "ctx_tcoach_coaches_l2", "ctx_tcoach_changed_in_season_l1"]].tolist() == [1, 2, 0]
     assert may.loc[d, "ctx_tcoach_main_games_share_l2"] == pytest.approx(4 / 6) and may.loc[d, "ctx_tcoach_tenure_l1"] == 1
     assert may.loc[d, ["ctx_tcoach_hc_seasons_l1", "ctx_tcoach_hc_games_l1"]].tolist() == [1, 2]              # his interim games
+
+
+def test_the_offensive_coordinator(tmp_path, small):
+    _, x = _group(_tables(tmp_path))
+    a, b, c, d = "10", "20", "30", "40"
+    assert x.loc[a, ["ctx_tcoord_known_l1", "ctx_tcoord_tenure_l1", "ctx_tcoord_new_l1", "ctx_tcoord_tenure_l2"]].tolist() == [1, 1, 0, 0]
+    # Bravo's new pair: one of them coordinated Charlie the season before.
+    assert x.loc[b, ["ctx_tcoord_new_l1", "ctx_tcoord_n_l1", "ctx_tcoord_schools_before_l1", "ctx_tcoord_seasons_before_l1"]].tolist() == [1, 2, 1, 1]
+    assert x.loc[c, "ctx_tcoord_known_l1"] == 0 and np.isnan(x.loc[c, "ctx_tcoord_tenure_l1"])
+    assert x.loc[d, "ctx_tcoord_known_l1"] == 1 and np.isnan(x.loc[d, "ctx_tcoord_new_l1"])          # no page for the season before
+    assert np.isnan(x.loc[a, "ctx_tcoord_new_l2"])                                                    # the table's first season
+    assert not [k for k in x.columns if "tcoord" in k and "Zed" in str(x[k].iloc[0])]
 
 
 def test_context_does_not_change_when_later_data_does(tmp_path, small):

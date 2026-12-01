@@ -18,6 +18,9 @@ A block is indexed by player, or by team (`@block(name, index="team")`): a team 
 in a season, and a group gives it to a player through the team he was on, or to a destination. A block may use the
 helpers of another group's module; its cache key follows them.
 
+A group that reads the decision date itself (portal entries, the draft, signing classes, a coach's hiring) is
+registered `dated`: its columns are built again for every decision date a model uses.
+
 A group is a function registered with @group; `build(t)` returns the wide matrix for the registered groups, and
 `catalog()` describes every column (group, block, statistic, lag) for the report and the search's group switches.
 Adding a group is adding a module under cfb/research/groups/ and importing it in GROUP_MODULES.
@@ -40,7 +43,8 @@ from sparvi.config import RAW, ROOT, cfb
 
 CACHE = RAW / "cfb" / "research" / "blocks"
 LAGS = (1, 2, 3)
-GROUP_MODULES = ("cfb.research.groups.own", "cfb.research.groups.who", "cfb.research.groups.source", "cfb.research.groups.context")
+GROUP_MODULES = ("cfb.research.groups.own", "cfb.research.groups.who", "cfb.research.groups.source", "cfb.research.groups.context",
+                 "cfb.research.groups.destination")
 GROUPS_PACKAGE = "cfb.research.groups."
 POS_GROUP = {"QB": "QB", "RB": "RB", "FB": "RB", "WR": "WR", "TE": "TE",
              "OL": "OL", "OT": "OL", "G": "OL", "C": "OL", "DL": "DL", "DE": "DL", "DT": "DL", "NT": "DL", "EDGE": "DL",
@@ -148,6 +152,7 @@ class Group:
     name: str
     fn: Callable[[Ctx, int], pd.DataFrame]          # (ctx, target season) -> wide frame indexed by player_id
     doc: str
+    dated: bool = False                             # reads the decision date itself: its columns differ from one date to another
 
 
 BLOCKS: dict[str, Block] = {}
@@ -206,9 +211,9 @@ def block(name: str, index: str = "player_id"):
     return deco
 
 
-def group(name: str):
+def group(name: str, dated: bool = False):
     def deco(fn):
-        GROUPS[name] = Group(name, fn, (fn.__doc__ or "").strip())
+        GROUPS[name] = Group(name, fn, (fn.__doc__ or "").strip(), dated)
         return fn
     return deco
 

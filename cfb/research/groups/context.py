@@ -13,6 +13,8 @@ Team blocks (one row a program and finished season; a player gets the row of the
            fronts faced; havoc allowed; sacks, tackles for loss and hurries allowed, from the opponents' box scores;
            the linemen on the roster (size, seasons in college, recruiting ratings, how many were there the year before)
   tcoach   the head coach: seasons at the program, a first season, a change during the season, his record before
+  tcoord   the offensive coordinator (Wikipedia's team-season pages, from 2016): seasons at the program, a new one,
+           where he coordinated before
 
 Player blocks:
 
@@ -30,8 +32,8 @@ The group joins the three seasons before the target season, each through the tea
 finished seasons only: what the coming season looks like at his team on the decision date (the next head coach, who
 is leaving, who is arriving) belongs to the destination group.
 
-What this group cannot hold. No one's coordinators (the source has head coaches only). No participation: the line is
-the team's, not the five who were on the field, and "the room" is the roster.
+What this group cannot hold. No defensive coordinators and no position coaches. No participation: the line is the
+team's, not the five who were on the field, and "the room" is the roster.
 """
 from __future__ import annotations
 
@@ -585,6 +587,39 @@ def tcoach(ctx: Ctx, s: int) -> pd.DataFrame:
     return o.add_prefix("tcoach_").reindex(columns=sorted("tcoach_" + c for c in o.columns))
 
 
+# ---- tcoord: the offensive coordinator --------------------------------------------------------------------------------
+def _people(v) -> frozenset:
+    return frozenset(n.strip().lower() for n in str(v).split(";") if n.strip()) if isinstance(v, str) else frozenset()
+
+
+@block("tcoord", index="team")
+def tcoord(ctx: Ctx, s: int) -> pd.DataFrame:
+    """The offensive coordinator that season: seasons at the program, a new one, where he coordinated before."""
+    c = ctx.load_at("coordinators", block_date(s), ["season", "school", "oc_all"])
+    if not len(c):
+        return pd.DataFrame()
+    c = c[c["season"] <= s]
+    who = {(int(y), sch): _people(v) for y, sch, v in zip(c["season"], c["school"], c["oc_all"], strict=True)}
+    first = int(c["season"].min())
+    rows = {}
+    for sch in sorted(c.loc[c["season"] == s, "school"]):
+        now = who.get((s, sch), frozenset())
+        if not now:
+            rows[sch] = {"known": 0.0}
+            continue
+        run, y = 0, s - 1                                   # seasons in a row, before this one, with one of them in the job here
+        while who.get((y, sch), frozenset()) & now:
+            run, y = run + 1, y - 1
+        before = who.get((s - 1, sch))
+        past = [(y2, sch2) for (y2, sch2), names in who.items() if y2 < s and names & now]
+        rows[sch] = {"known": 1.0, "n": float(len(now)), "tenure": float(run),
+                     "new": float(run == 0) if before else np.nan,           # no page for the season before: cannot be told
+                     "seasons_before": float(len({y2 for y2, _ in past})), "schools_before": float(len({sch2 for _, sch2 in past if sch2 != sch})),
+                     "history_from": float(s - first)}
+    o = pd.DataFrame.from_dict(rows, orient="index")
+    return o.add_prefix("tcoord_").reindex(columns=sorted("tcoord_" + k for k in o.columns))
+
+
 # ---- cqb: the passers behind a receiver, the receivers in front of a passer -----------------------------------------
 def _sums(d: pd.DataFrame, by: list[str], values: tuple[str, ...]) -> pd.DataFrame:
     """Sum and count of each value (missing values not counted) by `by`, and the row count `n`."""
@@ -806,7 +841,7 @@ def csched(ctx: Ctx, s: int) -> pd.DataFrame:
 
 
 # ---- the group -------------------------------------------------------------------------------------------------------
-TEAM_BLOCKS = ("tm", "tsrc", "tline", "tcoach")
+TEAM_BLOCKS = ("tm", "tsrc", "tline", "tcoach", "tcoord")
 PLAYER_BLOCKS = ("cqb", "cline", "cmates", "csched")
 
 

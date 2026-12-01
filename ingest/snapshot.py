@@ -180,11 +180,21 @@ def cfb_extra_tables() -> list[Table]:
     return out
 
 
+def _season_over(df: pd.DataFrame, ingested: pd.Timestamp) -> pd.Series:
+    """January 31 after the row's season: who held a job during a season is public by its end."""
+    return pd.to_datetime((df["season"].astype("int64") + 1).astype(str) + "-01-31")
+
+
 def cfb_tables() -> list[Table]:
     cfg = cfb()
     d = RAW / "cfb"
     t = cfb_player_tables() + cfb_extra_tables()
     t.append(Table("coaches", d / "coaches.parquet", ("season", "school", "coach_id"), _coach_available))
+    # Offensive coordinators from Wikipedia's team-season pages (ingest/cfb/coordinators.py; CC BY-SA 4.0), pulled by hand:
+    # a table only where its file exists. The page is today's revision, so a row is served only once its season is over
+    # (CFBM-1d: who coordinated a finished season; never the coming season's coordinator).
+    if (d / "coordinators.parquet").exists():
+        t.append(Table("coordinators", d / "coordinators.parquet", ("season", "school"), _season_over))
     for s in cfg.seasons:
         # Who was on each play (parsed from the cached play text, PLAYER-ADJ): one row per play x role.
         t.append(Table(f"play_players_{s}", d / "players" / f"play_players_{s}.parquet", ("play_id", "role"),

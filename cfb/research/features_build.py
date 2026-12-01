@@ -30,6 +30,7 @@ SKILL = ("QB", "RB", "WR", "TE")
 EARLY = "02-01"                     # the profile's decision date; the full matrix is as of May 1 (store.Ctx.decision)
 # Tables of the target season that a May 1 decision may read: what is filed or signed before the season.
 OF_THE_TARGET = ("players_portal_{t}", "players_recruits_{t}", "extra_recruits_juco_{t}")
+# The head coaches and coordinators tables hold every season in one file: they stay, and the loader's dates do the work.
 
 
 def targets() -> list[int]:
@@ -64,9 +65,11 @@ def build_all() -> None:
         t0 = time.time()
         x = store.build(t, ctx)
         x.to_parquet(OUT / f"features_{t}.parquet")
-        # The profile decides on February 1: only the group that reads the decision date itself differs on that day.
+        # The profile decides on February 1: only the groups that read the decision date itself differ on that day.
         early = store.Ctx(loader=ctx.loader, decision=EARLY, _memo=ctx._memo)
-        store.build(t, early, groups=["who"]).to_parquet(OUT / f"features_{t}_who_{EARLY.replace('-', '')}.parquet")
+        dated = sorted(n for n, g in store.GROUPS.items() if g.dated)
+        store.build(t, early, groups=dated).to_parquet(OUT / f"features_{t}_dated_{EARLY.replace('-', '')}.parquet")
+        (OUT / f"features_{t}_who_{EARLY.replace('-', '')}.parquet").unlink(missing_ok=True)          # the file's name before CFBM-1d
         res[str(t)] = describe(x, t)
         print(f"{t}: {x.shape[0]:,} rows x {res[str(t)]['features']:,} features ({time.time() - t0:.0f}s)", flush=True)
     names = sorted({n for r in res.values() for n in r["names"]})

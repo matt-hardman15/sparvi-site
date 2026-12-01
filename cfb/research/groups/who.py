@@ -201,7 +201,7 @@ def _draft(ctx: Ctx, t: int) -> pd.DataFrame:
     return pd.DataFrame({"drafted": 1.0, "draft_overall": d["overall"], "draft_round": d["round"]})
 
 
-@group("who")
+@group("who", dated=True)
 def who(ctx: Ctx, t: int) -> pd.DataFrame:
     """Size, career path, eligibility, recruiting, portal entry and the draft, as known on the decision date."""
     r = _rosters(ctx, t)
