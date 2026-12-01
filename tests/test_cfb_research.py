@@ -74,3 +74,36 @@ def test_the_reading_report_is_the_source_file_laid_out(tmp_path, monkeypatch):
     monkeypatch.setattr(LR, "ROOT", tmp_path)
     LR.main()
     assert (tmp_path / "literature.md").read_text(encoding="utf-8") == committed
+
+
+def test_the_register_of_new_signals_keeps_its_rules():
+    """CFBM-N: every entry has a name, a football reason, the models it is for, an exact definition, its own columns
+    and the date it was written; what prompted it is a row of the reading; and an entry, once written, is not edited."""
+    import subprocess
+
+    import yaml
+
+    from cfb.research import novel
+    entries = novel.load()
+    c = novel.counts(entries)
+    assert c["entries"] == len(entries) >= 10 and c["examined"] == 0 and c["columns"] >= c["entries"]
+    read = {s["key"] for s in yaml.safe_load((ROOT / "cfb" / "research" / "literature.yml").read_text(encoding="utf-8"))["sources"]}
+    assert all(set(e["prompted_by"]) <= read for e in entries)
+
+    text = novel.REGISTER.read_text(encoding="utf-8")
+    assert novel.unchanged_since(text, text) == []
+    first = entries[0]["name"]
+    edited = text.replace(entries[0]["definition"].split()[0], "Changed", 1)
+    assert novel.unchanged_since(text, edited) == [first]                              # an edit is seen
+    done = text.replace(f"  - name: {first}\n", f"  - name: {first}\n    examined: 2027-01-02\n", 1)
+    assert novel.unchanged_since(text, done) == [] and novel.counts(novel.load(done))["examined"] == 1
+    for bad in (text.replace(f"- name: {entries[1]['name']}", f"- name: {first}", 1),       # a name twice
+                text.replace("    models: [fit, projection]", "    models: [fit, luck]", 1)):
+        with pytest.raises(ValueError):
+            novel.load(bad)
+
+    # Against main, where git has it (a shallow CI checkout may not): nothing already registered there has changed.
+    got = subprocess.run(["git", "show", "origin/main:cfb/research/novel_signals.yml"], cwd=ROOT, capture_output=True)
+    if got.returncode == 0:
+        assert novel.unchanged_since(got.stdout.decode("utf-8"), text) == []
+
