@@ -296,7 +296,7 @@
         "last_game": "2026-01-20"
       },
       "games_2026.parquet": {
-        "rows": 901,
+        "rows": 902,
         "first_game": "2026-08-29",
         "last_game": "2026-12-12"
       }

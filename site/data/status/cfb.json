@@ -22,7 +22,7 @@
   "games_2023": 910,
   "games_2024": 920,
   "games_2025": 934,
-  "games_2026": 901,
+  "games_2026": 902,
   "lines_2014": 2303,
   "lines_2015": 2320,
   "lines_2016": 2347,
@@ -35,7 +35,7 @@
   "lines_2023": 3072,
   "lines_2024": 3172,
   "lines_2025": 3289,
-  "lines_2026": 2451,
+  "lines_2026": 2453,
   "play_players_2014": 171229,
   "play_players_2015": 173083,
   "play_players_2016": 171319,
@@ -2043,7 +2043,7 @@
   {
    "name": "games_2026: row count",
    "ok": true,
-   "detail": "901 rows (last accepted 901)"
+   "detail": "902 rows (last accepted 901)"
   },
   {
    "name": "games_2026: one row per id",
@@ -2168,7 +2168,7 @@
   {
    "name": "lines_2026: row count",
    "ok": true,
-   "detail": "2,451 rows (last accepted 2,451)"
+   "detail": "2,453 rows (last accepted 2,451)"
   },
   {
    "name": "lines_2026: one row per game_id + provider",
@@ -5043,7 +5043,7 @@
   {
    "name": "announced_2027: row count",
    "ok": true,
-   "detail": "31 rows (last accepted 30)"
+   "detail": "31 rows (last accepted 31)"
   },
   {
    "name": "announced_2027: one row per source + source_id",
