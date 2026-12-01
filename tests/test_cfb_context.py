@@ -73,7 +73,8 @@ def _team_tables(d, tables: dict, seasons, coaches=COACHES, seed: int = 0) -> di
         add(f"extra_coach_seasons_{s}", pd.DataFrame(cs, columns=["coach_id", "team", "games", "wins"]).assign(
             coach_id=lambda x: x["coach_id"].astype(str), season=s, spOverall=1.0), ("team", "coach_id"), end)
     add("coaches", pd.DataFrame(coaches, columns=["season", "school", "coach_id", "games", "hire_date"]).assign(
-        hire_date=lambda x: x["hire_date"] + "T05:00:00.000Z"), ("season", "school", "coach_id"), S._coach_available)
+        hire_date=lambda x: x["hire_date"] + "T05:00:00.000Z", coach=lambda x: "Coach " + x["coach_id"].astype(str)),
+        ("season", "school", "coach_id"), S._coach_available)
     add("coordinators", pd.DataFrame(COORDS, columns=["season", "school", "oc_all"]), ("season", "school"), S._season_over)
     return out
 
