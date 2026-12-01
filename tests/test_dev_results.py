@@ -36,10 +36,26 @@ def test_result_files_round_trip_through_a_log(tmp_path, monkeypatch):
 
 def test_only_development_result_files_are_carried(tmp_path, monkeypatch):
     monkeypatch.setattr(dev_results, "ROOT", tmp_path)
-    for rel in ("data/raw/statcast_mlb_2025.parquet", "baseball/pitch_quality/output/dev_cache/x.json", "baseball/pitch_quality/train.py"):
+    for rel in ("data/raw/statcast_mlb_2025.parquet", "baseball/pitch_quality/output/dev_cache/x.json", "baseball/pitch_quality/train.py",
+                "data/raw/cfb/research/features/features_2026.parquet", "data/raw/cfb/research/blocks/prof_2025_abc.parquet",
+                "cfb/research/store.py", "review/cfb-models/sub/x.md", "cfb/research/output/sub/x.json"):
         f = tmp_path / rel
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text("x", encoding="utf-8")
         assert dev_results.emit([str(f)], io.StringIO()) == 1
     with pytest.raises(ValueError, match="not a development result"):
         dev_results.parse("DEV-RESULT sparvi/config.py 1/1 eJwDAAAAAAE=")
+
+
+def test_the_cfb_research_aggregates_are_carried(tmp_path, monkeypatch):
+    """dev-cfb: the feature catalog and the report written from it, the two files a pull request commits."""
+    monkeypatch.setattr(dev_results, "ROOT", tmp_path)
+    files = {"cfb/research/output/features.json": json.dumps({"names": [f"own_x_{i}" for i in range(3000)]}), "review/cfb-models/features.md": "# Report\n"}
+    for rel, text in files.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(text, encoding="utf-8", newline="\n")
+    buf = io.StringIO()
+    assert dev_results.emit([str(tmp_path / rel) for rel in files], buf) == 0
+    got = dev_results.parse(buf.getvalue())
+    assert {k: v.decode("utf-8") for k, v in got.items()} == files
+

@@ -1,0 +1,139 @@
+name: dev-cfb
+
+# The CFB player models' research builds on a GitHub runner (CFBM-2b, first part; Dec 1 2026). The feature build needs
+# six to eight gigabytes and was being stopped on the laptop; a runner has sixteen to itself, and Actions minutes are
+# free for a public repository.
+#
+#   gh workflow run dev-cfb.yml --ref <branch> -f task=inventory
+#   gh workflow run dev-cfb.yml --ref <branch> -f task=features -f seasons="2022 2026"
+#   python scripts/dev_results.py fetch <run id>        # afterwards: the result files, under dev_results/<run id>/
+#
+# Run by hand only, from a branch (the code comes from that branch). It commits nothing and publishes nothing.
+#   inventory   which research tables this runner's copy of the raw data holds, by family (names and counts only)
+#   features    every feature matrix, then the leak rebuild of the seasons named (tables of that season and later
+#               removed, later rows overwritten), then the report
+# What leaves the job: the catalog (cfb/research/output/features.json: column names and the share of rows filled)
+# and the report written from it (review/cfb-models/features.md), printed into the log by scripts/dev_results.py:
+# the same two files a pull request commits. The matrices, the blocks and the raw data are row-level and private:
+# they stay on the runner and in the repository's caches, never printed, never uploaded as an artifact (artifacts of
+# a public repository are public). The research loader refuses any read dated after the vault's seal, here as on the
+# laptop, so no 2026 outcome is read.
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "What to run"
+        type: choice
+        required: true
+        options:
+          - inventory
+          - features
+      seasons:
+        description: "features: target seasons to rebuild with later data removed (years, space-separated)"
+        type: string
+        default: "2022 2026"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dev-cfb-${{ github.ref }}-${{ inputs.task }}
+  cancel-in-progress: true
+
+jobs:
+  develop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350    # the runner limit is 6 hours; blocks are kept as they are made, so a rerun resumes
+    env:
+      SEASONS: ${{ inputs.seasons }}
+    steps:
+      - name: Check the arguments
+        run: |
+          if ! printf '%s\n' "$SEASONS" | grep -qE '^[0-9 ]*$'; then echo "seasons may hold only years and spaces"; exit 1; fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          enable-cache: true
+
+      - run: uv sync --frozen
+
+      # The cfb workflow's raw-data cache (the same restore as the backtest workflow), or on a miss the private R2 seed.
+      - name: Restore CFB raw data
+        id: cfb_cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: data/raw/cfb
+          key: cfb-raw-none
+          restore-keys: cfb-raw-
+
+      - name: Restore CFB raw data from the R2 seed
+        if: steps.cfb_cache.outputs.cache-matched-key == ''
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m ingest.cfb.seed restore
+
+      - name: Parse missing play-player links (from the CFB cache)
+        run: if [ -d data/raw/cfb/cache ]; then uv run python -m ingest.cfb.play_players --missing; fi
+
+      # Names and counts only. A table missing here is read as an empty one by the feature store, which would thin the
+      # features without failing: compare this list with the laptop's before trusting a build made here.
+      - name: Research tables held
+        run: |
+          echo "CPU: $(nproc) cores; memory: $(free -g | awk '/Mem:/ {print $2}') GB; disk free: $(df -h . | awk 'NR==2 {print $4}')"
+          uv run python - <<'EOF'
+          import collections
+          import re
+
+          from cfb.research.loader import ResearchLoader
+
+          tables = ResearchLoader().tables
+          fam = collections.defaultdict(list)
+          for k in tables:
+              m = re.search(r"_(\d{4})$", k)
+              fam[re.sub(r"_\d{4}$", "", k)].append(int(m.group(1)) if m else None)
+          print(f"RESEARCH-TABLES {len(tables)} tables, {len(fam)} families")
+          for f, ys in sorted(fam.items()):
+              ys = sorted(y for y in ys if y is not None)
+              print(f"  {f}: {len(ys)} seasons {ys[0]}-{ys[-1]}" if ys else f"  {f}: one table")
+          EOF
+
+      # Blocks made by an earlier run (row-level, private): each run saves its own copy and the next starts from the
+      # most recent one. A block is reused only when the code that makes it is unchanged (its key is in its file name).
+      - name: Restore earlier blocks
+        if: inputs.task == 'features'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: data/raw/cfb/research/blocks
+          key: cfb-research-blocks-none
+          restore-keys: cfb-research-blocks-
+
+      - name: Build every feature matrix
+        if: inputs.task == 'features'
+        run: uv run python -m cfb.research.features_build
+
+      - name: Save the blocks
+        if: ${{ always() && inputs.task == 'features' }}    # also after a failure or the time limit, so the next run resumes
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: data/raw/cfb/research/blocks
+          key: cfb-research-blocks-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Rebuild the named seasons with later data removed
+        if: inputs.task == 'features'
+        run: |
+          # $SEASONS is split into words on purpose; its characters were checked in the first step.
+          for t in $SEASONS; do uv run python -m cfb.research.features_build --invariance "$t"; done
+
+      - name: Write the report
+        if: inputs.task == 'features'
+        run: uv run python -m cfb.research.features_report
+
+      - name: Results (aggregate files only)
+        if: inputs.task == 'features'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/features.json review/cfb-models/features.md
