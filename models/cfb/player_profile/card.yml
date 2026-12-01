@@ -61,8 +61,9 @@ published_in: []
 backtest:
   preregistered_at: '2026-11-14'
   module: models/cfb/player_profile/backtest.py
-  target: 'For every opponent-adjusted feature: the season-t opponent-adjusted value of players who changed teams
-    (movers), standardized within feature; players with the feature minimum in seasons t-1 and t'
+  target: 'For every opponent-adjusted feature: the season-t opponent-adjusted value, standardized within feature, of
+    every player with the feature minimum in seasons t-1 and t, whether he changed teams or not. Until 2026-12-01
+    the rows were the players who changed teams only (see amended)'
   decision_dates: February 1 of the outcome season (after the bowls and the January portal window)
   splits:
     type: walk_forward
@@ -77,22 +78,48 @@ backtest:
   permutation_seeds: 10
   baselines:
   - last_season
-  primary_metric: pearson_r
+  - three_season
+  baseline_definitions:
+    last_season: his raw value in season t-1
+    three_season: 'the weighted mean of his raw values in seasons t-1, t-2 and t-3: a season counts by its opportunities
+      times 5, 4 and 3, and the feature''s minimum number of opportunities at the feature''s average is added (so a thin
+      record is pulled toward average). Fixed when registered; no fold was used to choose the weights'
+  primary_metric: spearman_r
+  metric_definition: 'Rank correlation of the season t-1 profile value with the season t opponent-adjusted value, over
+    player-feature pairs: Pearson on the ranks, ties sharing their average rank, re-ranked inside every bootstrap
+    draw. The correlation on players who changed teams (the primary until 2026-12-01) is reported by segment on every
+    run'
+  segment: move
   bootstrap: 2000
   seed: 7
   pass_gate:
-    beats_baseline: last_season
+    beats_baseline:
+    - last_season
+    - three_season
     min_skill: 0.0
     ci_excludes_zero: true
   gate_decided: 'Matt, 2026-11-14: strict (the 90% interval of the edge over the raw season t-1 values must exclude
-    zero), same as Stuff+'
+    zero), same as Stuff+. Matt, 2026-12-01: the same strictness against each of the two baselines, on every player
+    (see amended)'
   candidate_must_beat_champion: true
   candidate_rule: 'G-CAND (Matt, 2026-11-30; PLAN-cfb-models, Phase 0 decision 3): when this block names a `candidate`,
     its module also returns the published version''s prediction for the same rows as `champion`, listed in `baselines`
     and in `pass_gate.beats_baseline`. The candidate passes only if it clears the registered baselines as the champion
     had to and its paired edge over the champion has a 90% interval above zero. A candidate that ties the champion
     is a tie. The runner refuses a candidate block that leaves the champion out. No candidate is named yet.'
-  amended: '2026-11-30 (Matt, G-PROFILE; PLAN-cfb-models, Phase 0 decision 3). One secondary is added and nothing else
+  amended: '2026-12-01 (Matt, G-PROFILE-NEXT; PLAN-cfb-models, CFBM-R). Matt decided the profile answers "who will play
+    well next year". Three things change and nothing else: the rows are every player with the feature minimum in both
+    seasons, not only those who changed teams; the primary metric is the rank correlation, not Pearson''s r; and a
+    second baseline is added, the three-season weighted mean, which the profile must also beat by a paired edge whose
+    90% interval is above zero. Movers and stayers are reported separately on every run and the mover test stays in
+    cfb/profile/validate.py as a reported secondary. The limit, stated: the rows are players who had the opportunities
+    next season, so this scores how well he plays if he plays; whether he plays is not scored here. Reason: the test
+    registered on 2026-11-14 asked whether a description of last season carries over a move, which is one case of
+    the question the profile is now for. Not independent evidence: the comparison on every player had been reported
+    as a secondary of this block since 2026-11-15, so it was known when the gate was amended that the profile leads
+    last season''s raw value on these seasons. A pass on them says the profile meets the new question''s bar on seasons
+    already seen; the sealed 2026 season is the first clean test of it. The profile therefore keeps its experimental
+    flag until the vault is scored. Earlier: 2026-11-30 (Matt, G-PROFILE; PLAN-cfb-models, Phase 0 decision 3). One secondary is added and nothing else
     changes: the movers test with FCS games included, for the outcome seasons whose earlier season has them (the plays
     table holds FCS-only games from 2022, so outcome seasons 2023 on), beside the same seasons on FBS games only.
     Reason: the registered test reads FBS games alone, so a move from FCS to FBS is almost absent from it, and Phase
@@ -107,6 +134,8 @@ backtest:
     - 2026
     note: Season 2026 outcomes are sealed; scored once after the season completes (January 2027).
     accesses: 0
-experimental: 'its pre-registered test (do components carry over when a player changes teams?) tied raw: edge +0.000,
-  90% interval -0.017 to +0.018. Secondary: more reliable within a season and nearly independent of opponent strength;
-  team context (line, teammates, scheme) is the next layer (PROFILE-CONTEXT)'
+experimental: 'its test was amended on 2026-12-01 to ask who will play well next season, after the test seasons had
+  been seen. On those seasons it passes the amended test, which is not independent evidence; under the test registered
+  first (do components carry over when a player changes teams?) it tied raw. The sealed 2026 season is the clean test.
+  Secondary: more reliable within a season and nearly independent of opponent strength; team context (line, teammates,
+  scheme) is the next layer (PROFILE-CONTEXT)'

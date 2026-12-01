@@ -2,6 +2,25 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-01 · CFB player profile: the gate asks who will play well next season (CFBM-G2). No model changed
+Matt's decision of Dec 1 (PLAN-cfb-models, CFBM-R): the profile answers "who will play well next year". A dated
+`amended` in the card's block; no version, and no published value of the profile changes.
+
+- **G-PROFILE-NEXT (`cfb_player_profile`).** Three changes to the registered test: the rows are every player with the
+  feature minimum in both seasons, not only those who changed teams; the primary metric is the rank correlation; and a
+  second baseline, a fixed three-season weighted mean of his raw values (seasons count by opportunities times 5, 4 and
+  3, plus the feature's minimum at the feature's average; no fold was used to choose it), which the profile must also
+  beat by a paired edge whose 90% interval is above zero. Movers and stayers are reported as segments on every run;
+  the mover test stays in `cfb/profile/validate.py`.
+- **Dry run on the registered folds (2021-2025), laptop, no report written:** rank correlation 0.318 on 22,718
+  player-feature rows; last season's raw value 0.288, edge +0.030 (90% interval +0.024 to +0.036); the three-season
+  mean 0.295, edge +0.023 (+0.014 to +0.032). It passes. Official numbers come from the backtest workflow.
+- **What the pass is worth.** Little on its own. The every-player comparison had been a reported secondary since Nov 15
+  (Pearson: adjusted 0.324, raw 0.300, edge +0.024), so the direction was known when the gate was amended. The profile
+  keeps its `experimental` flag, with the reason rewritten to say so, until the sealed 2026 season is scored.
+- **Its limit.** The rows are players who had the opportunities next season: how well he plays if he plays. Whether
+  he plays is not scored here.
+
 ## 2026-11-30 · CFB player models: three gate decisions registered (CFBM-G). No model changed
 Matt's decisions of Nov 30 on Phase 0 of the player models program (PLAN-cfb-models), each a dated `amended` or rule
 in the card's block. No version, published number or page changes; every champion keeps its status.
