@@ -1,5 +1,6 @@
 """Backtest harness (A5) on synthetic Statcast: the point-in-time loader, the gate, and the leakage
 tests, including that the future-poisoning test catches a deliberately leaky model."""
+import json
 from types import SimpleNamespace
 
 import numpy as np
@@ -11,7 +12,7 @@ import ingest.snapshot as snap
 from backtest import ci, leakage, metrics, runner
 from backtest.asof import SNAPSHOTS_START, Loader
 from backtest.splits import season_folds
-from sparvi.config import baseball
+from sparvi.config import ROOT, baseball
 
 SEASON = baseball().season
 FOLD = season_folds(SEASON, SEASON, train_window=1)[0]
@@ -387,6 +388,58 @@ def test_ci_runs_only_the_models_a_change_touches():
     assert names(["baseball/aaa_translation/develop.py"]) == ["aaa_translation"]      # the candidate's code (M5-EB)
     assert "cfb_player_profile" in names(["cfb/profile/features.yml"]) and "stuff_plus" not in names(["cfb/profile/features.yml"])
     assert pick(["backtest/leakage.py"]) is None and pick(["uv.lock"]) is None
+    assert pick(["ingest/snapshot.py"]) is None                 # the table definitions, with nothing to compare them with
+
+
+def test_a_new_table_runs_its_own_sports_models_only():
+    """BT-CI-FAST: every sport's raw tables are defined in ingest/snapshot.py. Given the file before and after, a
+    change inside one sport's definitions selects that sport's models; a change anywhere else selects every model."""
+    src = (ROOT / "ingest" / "snapshot.py").read_text(encoding="utf-8")
+    assert ci.table_sports(src, src) == set()
+    assert ci.table_sports(src, "# a comment\n" + src) == set()                       # comments and layout do not count
+    inside = lambda fn: src.replace(f"def {fn}(", f"def {fn}(__probe, ", 1)  # noqa: E731
+    assert ci.table_sports(src, inside("cfb_extra_tables")) == {"cfb"}                # reached from cfb_tables
+    assert ci.table_sports(src, inside("_coach_available")) == {"cfb"}                # a date rule only CFB tables use
+    assert ci.table_sports(src, inside("baseball_tables")) == {"baseball"}
+    assert ci.table_sports(src, inside("cbb_history_tables")) == {"cbb"}
+    assert ci.table_sports(src, inside("main")) is None                               # the command line: everything
+    assert ci.table_sports(src, src.replace("import argparse", "import argparse, os", 1)) is None
+    assert ci.table_sports(src, src.replace('"nfl": nfl_tables, ', "", 1)) is None    # the set of sports changed
+    assert ci.table_sports(src, "def broken(:") is None and ci.table_sports("x = 1", src) is None
+
+    names = lambda new, files: sorted(m.name for m in ci.selected(files, None, src, new))  # noqa: E731
+    cfb = ["cfb_player_profile", "cfb_player_projection", "cfb_system_fit"]
+    assert names(inside("cfb_extra_tables"), ["ingest/snapshot.py", "cfb/research/store.py"]) == cfb
+    assert names(src, ["ingest/snapshot.py"]) == []                                   # a comment-only edit: nothing
+    assert names(inside("cfb_extra_tables"), ["ingest/snapshot.py", "baseball/aaa_translation/develop.py"]) == ["aaa_translation", *cfb]
+    assert ci.selected(["ingest/snapshot.py", "backtest/runner.py"], None, src, src) is None    # a harness file still wins
+    assert ci.selected(["ingest/snapshot.py"], None, src, inside("main")) is None
+
+
+def test_the_merged_summary_blocks_on_a_failed_or_missing_model(tmp_path, monkeypatch, capsys):
+    """BT-CI-FAST: one job per model writes its result; the last job reads them all. A model that blocked, or one that
+    was meant to run and left no result, fails the check, and the summary names it."""
+    row = lambda n, ci_: {"model": n, "version": "1.0.0", "kind": "fast", "metric": "pearson_r", "now": "0.5000", "prev": "0.5000",  # noqa: E731
+                          "edge": "x: +0.0100 (+0.001 to +0.020)", "gate": "pass", "leakage": "pass", "status": "passing", "ci": ci_}
+    good = {"model": "a", "ok": True, "row": row("a", "ok"), "notes": []}
+    bad = {"model": "b", "ok": False, "row": row("b", "BLOCK"), "notes": ["**b**: leakage test failed: timestamp"]}
+    md, ok = ci.summary([good], ["a"], ["a", "b", "c"], ["z"])
+    assert ok and "| a |" in md and "Not run (this change doesn't touch them): b, c." in md and "A5-port): z." in md
+    md, ok = ci.summary([bad, good], ["a", "b"], ["a", "b"], [])
+    assert not ok and md.index("| a |") < md.index("| b |") and "leakage test failed" in md      # in the order selected
+    md, ok = ci.summary([good], ["a", "b"], ["a", "b"], [])
+    assert not ok and "**b**: no result" in md
+
+    for name, r in (("backtest-a", good), ("backtest-b", bad)):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "result.json").write_text(json.dumps(r), encoding="utf-8")
+    (tmp_path / "backtest-a" / "runs.jsonl").write_text("{}\n", encoding="utf-8")       # not a result: ignored
+    out = tmp_path / "summary.md"
+    monkeypatch.setattr("sys.argv", ["ci", "--merge", str(tmp_path), "--ran", "a,b", "--summary", str(out)])
+    assert ci.main() == 1 and "| b |" in out.read_text(encoding="utf-8")
+    monkeypatch.setattr("sys.argv", ["ci", "--merge", str(tmp_path), "--ran", "a", "--summary", str(out)])
+    assert ci.main() == 0 and "| b |" not in out.read_text(encoding="utf-8")
+    capsys.readouterr()
 
 
 def test_partial_r_is_reported_with_an_interval():

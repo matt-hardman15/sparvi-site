@@ -2,14 +2,18 @@ name: backtest
 
 # Backtests run on their own (PLAN-backtest §5): nobody has to remember to run one.
 #   pull request touching models or the harness -> fast backtest (latest fold) of the models the change touches
-#     (a file in a card's `code` list or model folder; harness files run every model: backtest/ci.py --select); a comment with the metrics vs. the last recorded run; the job
-#     fails on any leakage test, a regression beyond tolerance, or a failed gate on a model that
-#     isn't flagged experimental (make this check required in the "Protect main" ruleset to block merges)
+#     (a file in a card's `code` list or model folder; harness files run every model; a change to the table
+#     definitions in ingest/snapshot.py runs the sports whose tables changed: backtest/ci.py --select); a comment with
+#     the metrics vs. the last recorded run; the check fails on any leakage test, a regression beyond tolerance, or a
+#     failed gate on a model that isn't flagged experimental
 #   push to main touching the same paths -> full backtests of the models the push touches; every Monday and by hand
-#     -> every model; reports and the run log
-#     are committed (every run is logged, passing or not)
+#     -> every model; reports and the run log are committed (every run is logged, passing or not)
+# Three jobs (BT-CI-FAST, Dec 1 2026): `select` picks the models; `run` is one job per model, in parallel, each
+# restoring only its sport's data; `backtest` merges their results, comments, commits the reports and decides. The
+# required check on main is the job named `backtest`: keep that name.
 # Raw Statcast comes from refresh-baseball's caches; batter heights from this workflow's own cache
-# (never committed, never published).
+# (never committed, never published). Only aggregate results leave a `run` job (the repository is public, so its
+# artifacts are too): the result row, the report files and the run-log lines that the last job commits anyway.
 
 on:
   # Every PR runs this workflow, because `backtest` is a required check: a PR that doesn't touch the
@@ -31,14 +35,20 @@ permissions:
   contents: write
   pull-requests: write
 
+# A new push to a pull request replaces its running backtest. Pushes to main each get their own group, so one merge
+# never cancels the full run of the merge before it (each run covers only the files its own push changed).
 concurrency:
-  group: backtest-${{ github.ref }}
+  group: backtest-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  backtest:
+  select:
     runs-on: ubuntu-24.04
-    timeout-minutes: 350   # the runner limit is 6 hours. The Location+ candidate (rate 0.005, bags of 20: LOC-STABLE) fits about 70 minutes a time, three times a run
+    timeout-minutes: 15
+    outputs:
+      go: ${{ steps.sel.outputs.go }}
+      models: ${{ steps.sel.outputs.models }}
+      matrix: ${{ steps.sel.outputs.matrix }}
     steps:
       - name: Changed paths (pull request)
         id: gate
@@ -65,7 +75,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         if: steps.gate.outputs.run == 'true'
         with:
-          ssh-key: ${{ github.event_name != 'pull_request' && secrets.SPARVI_DEPLOY_KEY || '' }}
           fetch-depth: ${{ github.event_name == 'push' && 0 || 1 }}    # a push compares with the commit before it
 
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
@@ -76,27 +85,50 @@ jobs:
       - if: steps.gate.outputs.run == 'true'
         run: uv sync --frozen
 
-      # Which models this change touches, and so which sports' data to restore. A pull request uses its file list, a
-      # push the range it pushed (or every model when that range isn't available); Mondays and manual runs: every model.
+      # Which models this change touches. A pull request uses its file list, a push the range it pushed (or every
+      # model when that range isn't available); Mondays and manual runs: every model. The table definitions as they
+      # were before the change let a new table for one sport run that sport's models only; without them, every model.
       - name: Select models
         if: steps.gate.outputs.run == 'true'
         id: sel
         run: |
-          changed=""
+          changed=""; base=""
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             changed="$RUNNER_TEMP/changed.txt"
+            if git fetch --no-tags --depth=1 origin "${{ github.base_ref }}" && git show FETCH_HEAD:ingest/snapshot.py > "$RUNNER_TEMP/snapshot_base.py"; then
+              base="$RUNNER_TEMP/snapshot_base.py"; fi
           elif [ "${{ github.event_name }}" = "push" ] && git cat-file -e "${{ github.event.before }}^{commit}" 2>/dev/null; then
             git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" > "$RUNNER_TEMP/changed.txt"
             changed="$RUNNER_TEMP/changed.txt"
+            if git show "${{ github.event.before }}:ingest/snapshot.py" > "$RUNNER_TEMP/snapshot_base.py"; then base="$RUNNER_TEMP/snapshot_base.py"; fi
           fi
-          echo "changed=$changed" >> "$GITHUB_OUTPUT"
-          uv run python -m backtest.ci ${changed:+--changed "$changed"} --select | tee -a "$GITHUB_OUTPUT"
-          sel=$(uv run python -m backtest.ci ${changed:+--changed "$changed"} --select | grep '^models=' | cut -d= -f2)
+          uv run python -m backtest.ci ${changed:+--changed "$changed"} ${base:+--snapshot-base "$base"} --select > "$RUNNER_TEMP/sel.txt"
+          cat "$RUNNER_TEMP/sel.txt"; cat "$RUNNER_TEMP/sel.txt" >> "$GITHUB_OUTPUT"
+          sel=$(grep '^models=' "$RUNNER_TEMP/sel.txt" | cut -d= -f2)
           if [ -n "$sel" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; else
             echo "go=false" >> "$GITHUB_OUTPUT"; echo "No model's files changed: nothing to backtest." >> "$GITHUB_STEP_SUMMARY"; fi
 
+  run:
+    needs: select
+    if: ${{ needs.select.outputs.go == 'true' }}
+    name: ${{ matrix.model }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350   # the runner limit is 6 hours. The Location+ candidate (rate 0.005, bags of 20: LOC-STABLE) fits about 70 minutes a time, three times a run
+    strategy:
+      fail-fast: false      # one model's failure doesn't hide the others' results
+      matrix:
+        include: ${{ fromJSON(needs.select.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          enable-cache: true
+
+      - run: uv sync --frozen
+
       - name: Raw-data cache keys (same as refresh-baseball)
-        if: ${{ steps.sel.outputs.go == 'true' && contains(steps.sel.outputs.sports, 'baseball') }}
+        if: ${{ matrix.sport == 'baseball' }}
         id: cfg
         run: |
           season=$(uv run python -m sparvi.config baseball.season)
@@ -110,7 +142,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Restore past-season raw data
-        if: ${{ steps.sel.outputs.go == 'true' && contains(steps.sel.outputs.sports, 'baseball') }}
+        if: ${{ matrix.sport == 'baseball' }}
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: ${{ steps.cfg.outputs.paths }}
@@ -119,7 +151,7 @@ jobs:
 
       # Same path list as refresh-baseball's (a cache entry only matches its exact paths).
       - name: Restore current-season raw data
-        if: ${{ steps.sel.outputs.go == 'true' && contains(steps.sel.outputs.sports, 'baseball') }}
+        if: ${{ matrix.sport == 'baseball' }}
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: data/raw/*_${{ steps.cfg.outputs.season }}.parquet
@@ -131,12 +163,12 @@ jobs:
       # pulls (PQ-TEST-2). It comes from this workflow's own cache, or on a miss from the private R2 snapshots. The
       # Monday run keeps the cache from expiring, so pull requests without secrets (Dependabot) still find it.
       - name: History season for the Stuff+ backtest
-        if: ${{ steps.sel.outputs.go == 'true' && contains(steps.sel.outputs.sports, 'baseball') }}
+        if: ${{ matrix.sport == 'baseball' }}
         id: hist_cfg
         run: echo "season=$(( ${{ steps.cfg.outputs.season }} - 3 ))" >> "$GITHUB_OUTPUT"
 
       - name: Restore the history season (cache)
-        if: ${{ steps.sel.outputs.go == 'true' && contains(steps.sel.outputs.sports, 'baseball') }}
+        if: ${{ matrix.sport == 'baseball' }}
         id: hist
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
@@ -144,7 +176,7 @@ jobs:
           key: baseball-history-${{ steps.hist_cfg.outputs.season }}-v1
 
       - name: Restore the history season (R2 snapshots)
-        if: ${{ steps.sel.outputs.go == 'true' && contains(steps.sel.outputs.sports, 'baseball') && steps.hist.outputs.cache-hit != 'true' }}
+        if: ${{ matrix.sport == 'baseball' && steps.hist.outputs.cache-hit != 'true' }}
         env:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
@@ -153,7 +185,7 @@ jobs:
         run: uv run python -m ingest.baseball.history restore ${{ steps.hist_cfg.outputs.season }}
 
       - name: Save the history season
-        if: ${{ steps.sel.outputs.go == 'true' && contains(steps.sel.outputs.sports, 'baseball') && steps.hist.outputs.cache-hit != 'true' }}
+        if: ${{ matrix.sport == 'baseball' && steps.hist.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: data/raw/statcast_mlb_${{ steps.hist_cfg.outputs.season }}.parquet
@@ -162,7 +194,7 @@ jobs:
       # The Triple-A translation's backtest (M5-EB) fits on Triple-A seasons before the site's window, which the
       # refresh never pulls either: same cache-then-snapshots route.
       - name: Triple-A history seasons for the translation backtest
-        if: ${{ steps.sel.outputs.go == 'true' && contains(steps.sel.outputs.sports, 'baseball') }}
+        if: ${{ matrix.sport == 'baseball' }}
         id: aaa_hist_cfg
         run: |
           seasons=$(uv run python -c "from sparvi.config import baseball; print(' '.join(map(str, baseball().aaa_history_seasons)))")
@@ -175,7 +207,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Restore the Triple-A history seasons (cache)
-        if: ${{ steps.sel.outputs.go == 'true' && contains(steps.sel.outputs.sports, 'baseball') && steps.aaa_hist_cfg.outputs.seasons != '' }}
+        if: ${{ matrix.sport == 'baseball' && steps.aaa_hist_cfg.outputs.seasons != '' }}
         id: aaa_hist
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
@@ -183,7 +215,7 @@ jobs:
           key: ${{ steps.aaa_hist_cfg.outputs.key }}
 
       - name: Restore the Triple-A history seasons (R2 snapshots)
-        if: ${{ steps.sel.outputs.go == 'true' && contains(steps.sel.outputs.sports, 'baseball') && steps.aaa_hist_cfg.outputs.seasons != '' && steps.aaa_hist.outputs.cache-hit != 'true' }}
+        if: ${{ matrix.sport == 'baseball' && steps.aaa_hist_cfg.outputs.seasons != '' && steps.aaa_hist.outputs.cache-hit != 'true' }}
         env:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
@@ -192,7 +224,7 @@ jobs:
         run: uv run python -m ingest.baseball.history restore $(for y in ${{ steps.aaa_hist_cfg.outputs.seasons }}; do echo "aaa:$y"; done)
 
       - name: Save the Triple-A history seasons
-        if: ${{ steps.sel.outputs.go == 'true' && contains(steps.sel.outputs.sports, 'baseball') && steps.aaa_hist_cfg.outputs.seasons != '' && steps.aaa_hist.outputs.cache-hit != 'true' }}
+        if: ${{ matrix.sport == 'baseball' && steps.aaa_hist_cfg.outputs.seasons != '' && steps.aaa_hist.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: ${{ steps.aaa_hist_cfg.outputs.paths }}
@@ -202,11 +234,11 @@ jobs:
       # the play-player links are parsed (no API calls). A miss leaves the CFB backtest without data, and it fails.
       # nflverse needs no key and no quota (~1 min for every season); nothing to cache.
       - name: Pull NFL raw data
-        if: ${{ steps.sel.outputs.go == 'true' && contains(steps.sel.outputs.sports, 'nfl') }}
+        if: ${{ matrix.sport == 'nfl' }}
         run: uv run python ingest/nfl/pull.py
 
       - name: Restore CFB raw data
-        if: ${{ steps.sel.outputs.go == 'true' && contains(steps.sel.outputs.sports, 'cfb') }}
+        if: ${{ matrix.sport == 'cfb' }}
         id: cfb_cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
@@ -216,7 +248,7 @@ jobs:
 
       # No CFB cache yet (the cfb workflow hasn't saved one, or it was evicted): the private R2 seed instead.
       - name: Restore CFB raw data from the R2 seed
-        if: ${{ steps.sel.outputs.go == 'true' && contains(steps.sel.outputs.sports, 'cfb') && steps.cfb_cache.outputs.cache-matched-key == '' }}
+        if: ${{ matrix.sport == 'cfb' && steps.cfb_cache.outputs.cache-matched-key == '' }}
         env:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
@@ -225,19 +257,19 @@ jobs:
         run: uv run python -m ingest.cfb.seed restore
 
       - name: Parse missing play-player links (from the CFB cache)
-        if: ${{ steps.sel.outputs.go == 'true' && contains(steps.sel.outputs.sports, 'cfb') }}
+        if: ${{ matrix.sport == 'cfb' }}
         run: if [ -d data/raw/cfb/cache ]; then uv run python -m ingest.cfb.play_players --missing; fi
 
       # College basketball (CBB-0): the team rating's backtest reads past seasons that were pulled once by hand and
       # snapshotted (CBB-HIST); the daily cbb workflow never has them. This workflow's own cache, or on a miss the
       # private R2 snapshots. No API calls. The Monday run keeps the cache from expiring.
       - name: College basketball past seasons
-        if: ${{ steps.sel.outputs.go == 'true' && contains(steps.sel.outputs.sports, 'cbb') }}
+        if: ${{ matrix.sport == 'cbb' }}
         id: cbb_cfg
         run: echo "key=cbb-history-$(uv run python -c "from sparvi.config import cbb; print('-'.join(map(str, cbb().history_seasons)))")-v1" >> "$GITHUB_OUTPUT"
 
       - name: Restore college basketball past seasons (cache)
-        if: ${{ steps.sel.outputs.go == 'true' && contains(steps.sel.outputs.sports, 'cbb') }}
+        if: ${{ matrix.sport == 'cbb' }}
         id: cbb_hist
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
@@ -245,7 +277,7 @@ jobs:
           key: ${{ steps.cbb_cfg.outputs.key }}
 
       - name: Restore college basketball past seasons (R2 snapshots)
-        if: ${{ steps.sel.outputs.go == 'true' && contains(steps.sel.outputs.sports, 'cbb') && steps.cbb_hist.outputs.cache-hit != 'true' }}
+        if: ${{ matrix.sport == 'cbb' && steps.cbb_hist.outputs.cache-hit != 'true' }}
         env:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
@@ -254,7 +286,7 @@ jobs:
         run: uv run python -m ingest.cbb.history restore
 
       - name: Save college basketball past seasons
-        if: ${{ steps.sel.outputs.go == 'true' && contains(steps.sel.outputs.sports, 'cbb') && steps.cbb_hist.outputs.cache-hit != 'true' }}
+        if: ${{ matrix.sport == 'cbb' && steps.cbb_hist.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: data/raw/cbb
@@ -262,7 +294,7 @@ jobs:
 
       # Batter heights (Location+'s zone) aren't in refresh-baseball's caches: this workflow keeps its own.
       - name: Restore batter heights
-        if: ${{ steps.sel.outputs.go == 'true' && contains(steps.sel.outputs.sports, 'baseball') }}
+        if: ${{ matrix.sport == 'baseball' }}
         id: heights
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
@@ -271,28 +303,86 @@ jobs:
           restore-keys: baseball-heights-
 
       - name: Pull missing batter heights (MLB Stats API)
-        if: ${{ steps.sel.outputs.go == 'true' && contains(steps.sel.outputs.sports, 'baseball') }}
+        if: ${{ matrix.sport == 'baseball' }}
         run: uv run python -c "from ingest.baseball.pull import pull_heights; pull_heights()"
 
       - name: Save batter heights
-        if: ${{ steps.sel.outputs.go == 'true' && contains(steps.sel.outputs.sports, 'baseball') && steps.heights.outputs.cache-matched-key == '' }}
+        if: ${{ matrix.sport == 'baseball' && steps.heights.outputs.cache-matched-key == '' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: data/raw/batter_heights.parquet
           key: baseball-heights-${{ github.run_id }}
 
       - name: Fast backtest (pull request)
-        id: fast
-        if: ${{ steps.sel.outputs.go == 'true' && github.event_name == 'pull_request' }}
-        run: uv run python -m backtest.ci --fast --changed "${{ steps.sel.outputs.changed }}" --summary backtest-summary.md
+        if: ${{ github.event_name == 'pull_request' }}
+        run: mkdir -p out && uv run python -m backtest.ci --fast --only "${{ matrix.model }}" --rows "out/result.json"
 
       - name: Full backtest (main, weekly)
-        id: full
-        if: ${{ steps.sel.outputs.go == 'true' && github.event_name != 'pull_request' }}
-        run: uv run python -m backtest.ci --write ${{ steps.sel.outputs.changed && format('--changed "{0}"', steps.sel.outputs.changed) || '' }} --summary backtest-summary.md
+        if: ${{ github.event_name != 'pull_request' }}
+        run: mkdir -p out && uv run python -m backtest.ci --write --only "${{ matrix.model }}" --rows "out/result.json"
+
+      # What the last job needs from this one: the result row, and after a full run the report files it wrote and the
+      # lines it added to the run log (the log is one file; each job hands over its own lines).
+      - name: Collect the result, reports and run-log lines
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p out/tree
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            { git ls-files -m -- 'models/*/*/backtest'; git ls-files -o --exclude-standard -- 'models/*/*/backtest'; } | sort -u \
+              | while read -r f; do mkdir -p "out/tree/$(dirname "$f")"; cp "$f" "out/tree/$f"; done
+            git diff -U0 -- backtest/runs/runs.jsonl | grep '^+[^+]' | cut -c2- > out/runs.jsonl || true
+          fi
+          ls -R out | head -40
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: backtest-${{ matrix.model }}
+          path: out/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # The required check. Merges every model's result into one summary, comments on the pull request, commits reports and
+  # the run log after a full run, and fails if any model blocked or any model's job produced no result.
+  backtest:
+    needs: [select, run]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Selection failed
+        if: ${{ needs.select.result != 'success' }}
+        run: echo "The select job did not succeed (${{ needs.select.result }})."; exit 1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        if: ${{ needs.select.outputs.go == 'true' }}
+        with:
+          ssh-key: ${{ github.event_name != 'pull_request' && secrets.SPARVI_DEPLOY_KEY || '' }}
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        if: ${{ needs.select.outputs.go == 'true' }}
+        with:
+          enable-cache: true
+
+      - if: ${{ needs.select.outputs.go == 'true' }}
+        run: uv sync --frozen
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        if: ${{ needs.select.outputs.go == 'true' }}
+        with:
+          pattern: backtest-*
+          path: ${{ runner.temp }}/results
+
+      - name: Merge the results
+        id: merge
+        if: ${{ needs.select.outputs.go == 'true' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/results"
+          if uv run python -m backtest.ci --merge "$RUNNER_TEMP/results" --ran "${{ needs.select.outputs.models }}" --summary backtest-summary.md; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
 
       - name: Summary and PR comment
-        if: ${{ steps.sel.outputs.go == 'true' && !cancelled() && hashFiles('backtest-summary.md') != '' }}
+        if: ${{ needs.select.outputs.go == 'true' && hashFiles('backtest-summary.md') != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -302,18 +392,36 @@ jobs:
               || gh pr comment ${{ github.event.pull_request.number }} --body-file backtest-summary.md
           fi
 
+      # Two merges close together each run their own backtests and both push here: start from main as it is now, lay
+      # this run's reports over it and add its lines to the run log, and try again if main moved in between.
       - name: Commit reports and the run log
-        if: ${{ steps.sel.outputs.go == 'true' && !cancelled() && github.event_name != 'pull_request' && steps.full.outcome != 'skipped' }}
+        if: ${{ needs.select.outputs.go == 'true' && github.event_name != 'pull_request' }}
         run: |
           git config user.name "sparvi-bot"
           git config user.email "sparvi-bot@users.noreply.github.com"
-          # Reports and the run log only; the site's model files are generated at render time (deploy.yml).
-          git add models/*/*/backtest backtest/runs
-          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
-          # Same code and data give the same results; then only the run id, time and commit change, and a
-          # redeploy would publish nothing new. [skip ci] keeps that push from running deploy.yml.
-          changed=$(git diff --cached -U0 -- models | grep -E '^[-+][^-+]' | grep -vcE '"(run_id|ran_at|code_sha)":' || true)
-          if [ "$changed" = "0" ]; then skip=" [skip ci]"; echo "Run metadata only; no redeploy."; else skip=""; fi
-          git commit -m "Backtest run $(date -u +%Y-%m-%d)$skip"
-          git pull --rebase --autostash origin main
-          git push origin HEAD:main
+          rm -f backtest-summary.md
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard FETCH_HEAD
+            for d in "$RUNNER_TEMP"/results/*/; do
+              if [ -d "$d/tree" ]; then cp -r "$d/tree/." .; fi
+              if [ -s "$d/runs.jsonl" ]; then cat "$d/runs.jsonl" >> backtest/runs/runs.jsonl; fi
+            done
+            # Reports and the run log only; the site's model files are generated at render time (deploy.yml).
+            git add models/*/*/backtest backtest/runs
+            if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+            # Same code and data give the same results; then only the run id, time and commit change, and a
+            # redeploy would publish nothing new. [skip ci] keeps that push from running deploy.yml.
+            changed=$(git diff --cached -U0 -- models | grep -E '^[-+][^-+]' | grep -vcE '"(run_id|ran_at|code_sha)":' || true)
+            if [ "$changed" = "0" ]; then skip=" [skip ci]"; echo "Run metadata only; no redeploy."; else skip=""; fi
+            git commit -m "Backtest run $(date -u +%Y-%m-%d)$skip"
+            if git push origin HEAD:main; then exit 0; fi
+            echo "main moved (attempt $attempt); starting again from it"; sleep $((attempt * 10))
+          done
+          echo "could not push the reports"; exit 1
+
+      - name: Decide
+        if: ${{ needs.select.outputs.go == 'true' }}
+        run: |
+          echo "merge ok: ${{ steps.merge.outputs.ok }}; run jobs: ${{ needs.run.result }}"
+          [ "${{ steps.merge.outputs.ok }}" = "true" ] && [ "${{ needs.run.result }}" = "success" ]
