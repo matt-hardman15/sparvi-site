@@ -98,3 +98,35 @@ program, which is what the fit model needs (it scores every program for an entra
   counts no one as gone to the portal.
 - **Two decision dates.** The full matrix is as of May 1. A second file a target season holds every group that reads
   the date (`who`, `home`, `dst`) as of February 1, for the profile: no draft, no spring entries, no signing class.
+
+**What the reading added (CFBM-1f).** Four things the published work supports and the store lacked
+(`review/cfb-models/literature.md`, list 1). Share of the work is not expected to carry from one team to the next
+(Matt, Dec 1): a player's old share is an input, and his new role is read from the destination.
+
+- **How a program uses each position** (`tuse`): the share of its carries, targets and dropbacks that goes to each
+  position group, and how the work is spread among the players in a group. A team block, so it reaches a player
+  through his team in each of the last three seasons (`ctx_tuse_*`) and through the program he is moving to, with the
+  difference from his own (`dst_tuse_*`, `dst_tuse_*_diff`). Pairs that mean nothing (a quarterback's targets) are
+  left out.
+- **Level translation** (`dst_trn_*`): what the move is expected to do to his share and to his efficiency. One fit
+  per position group over every player with two consecutive seasons, stayers and movers together: how much of last
+  season carries over, the gain from another season on a roster, what a move costs at the same level, and one
+  strength per level from movers in both directions. A level pair few have crossed is pulled toward no effect, and
+  each translated number has a standard error (`_level_se`) and the count of movers behind it (`_n`). Two windows
+  (`w5`: moves into the last five seasons; `all`), and a form on the source's SRS in place of the classes (`srs`).
+  Fitted on moves into seasons before the target only. The earlier `dst_move_*` columns are the plain average of
+  movers' changes, which is too harsh on players who move up after a good year; they stay as inputs.
+- **His standing in the program's room** (`dst_room_trn_*`): his translated share against what each returning
+  player there would hold if nothing changed and what each other arrival is expected to bring, by the same fit: his
+  rank, the work expected ahead of him, the gap to the top, and his share of the room's total. The arrivals are the
+  portal entries filed by the date, with the destination the source shows now (the same hindsight as the rest of
+  `dst`).
+- **The coach he would play for**: whether the program's coming head coach was his head coach last season
+  (`dst_coach_followed`) or at any earlier team of his (`dst_coach_known_before`); whether the coming head coach was
+  an offensive coordinator last season (`dst_next_coach_was_oc`, by name against the coordinators' table); and the
+  program's SRS over the five seasons before, with last season's distance from it (`dst_prog_srs_*`).
+- **Not built here:** translation of explosive plays and turnovers (the fit holds share and efficiency), and the
+  program effect against a destination-blind projection, which uses outcomes and is built inside the search.
+- **Built on a runner.** From this group on, the matrices are built by the `dev-cfb` workflow, not on the laptop. Its
+  first job was to rebuild the catalog of the groups before this one: every name and every share filled matched the
+  laptop's.

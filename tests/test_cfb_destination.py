@@ -88,6 +88,16 @@ def test_the_program_a_portal_entry_names(tmp_path, small):
     assert p.loc[0, ["dst_class_from", "dst_class_to", "dst_class_change", "dst_g5_to_power"]].tolist() == [2, 3, 1, 1]
     assert p.loc[1, "dst_tm_off_plays_diff"] == 0 and p.loc[0, "dst_carry_open_share"] == 1          # Alpha's back has left
     pd.testing.assert_series_equal(p.loc[2], x.loc[back, p.columns], check_names=False)
+    # CFBM-1f. The coach he would play for: Alpha keeps the coach its back had; Bravo's coming coach is new to him;
+    # Charlie's is not hired by the day, so nothing can be said.
+    q = D.pair(ctx, 2024, pd.DataFrame({"player_id": ["11", "11", "11"], "team": ["Alpha", "Bravo", "Charlie"]}))
+    assert q["dst_coach_followed"].tolist()[:2] == [1, 0] and np.isnan(q.loc[2, "dst_coach_followed"])
+    assert q["dst_coach_known_before"].tolist()[:2] == [1, 0]
+    assert {"dst_prog_srs_mean", "dst_prog_srs_last_vs_mean"} <= set(q.columns)
+    # The translation's columns are there for every pair; this league is too small for a fit, so they hold nothing.
+    assert q["dst_trn_share_w5_expected"].isna().all() and q["dst_room_trn_norm_share"].isna().all()
+    # How each program uses the position reaches the pair like every team block, with its difference from his own team.
+    assert q.loc[0, "dst_tuse_carry_rb_share_diff"] == 0 and q.loc[1, "dst_tuse_carry_rb_share"] == pytest.approx(1.0)
 
 
 def test_what_earlier_moves_came_to(tmp_path, small, monkeypatch):
@@ -152,3 +162,47 @@ def test_home_and_dst_do_not_change_when_later_data_does(tmp_path, small):
 def test_groups_that_read_the_day_say_so():
     store.load_groups()
     assert {n for n, g in store.GROUPS.items() if g.dated} == {"who", "home", "dst"}
+
+
+def _moves(rng, n_stay=4000, n_move=1500, power=-0.10, g5=-0.04, moved=-0.02, b=0.6):
+    """Made-up consecutive seasons with a known level effect, in which the players who move up are the ones who had
+    a good year (the selection that fools an average of movers' changes)."""
+    from cfb.research.groups import translate as T
+    lv = np.array(T.LEVELS)
+    talent = rng.normal(0.25, 0.08, n_stay + n_move)
+    before = talent + rng.normal(0, 0.08, len(talent))
+    frm = rng.integers(0, 3, len(talent))
+    mv = np.r_[np.zeros(n_stay), np.ones(n_move)]
+    up = (before > np.quantile(before, 0.6)) & (frm < 2)                       # a good year sends a player up
+    to = np.where(mv == 1, np.where(up, frm + 1, np.maximum(frm - (rng.random(len(frm)) < 0.5), 0)), frm).astype(int)
+    strength = np.array([0.0, g5, power])
+    after = 0.25 * (1 - b) + b * before + moved * mv + (strength[to] - strength[frm]) * mv + rng.normal(0, 0.05, len(talent))
+    return pd.DataFrame({"pg": "WR", "from_class": lv[frm], "to_class": lv[to], "moved": mv, "exp": rng.integers(1, 5, len(talent)).astype(float),
+                         "share_before": before, "share_after": after, "eff_before": before, "eff_after": after,
+                         "srs_from": frm * 10.0, "srs_to": to * 10.0})
+
+
+def test_level_translation_recovers_a_known_gap_where_the_average_of_movers_does_not():
+    """CFBM-1f: with players who move up chosen on a good year, the plain average change of movers overstates the cost
+    of moving up (their good year would have faded anyway). The fit over stayers and movers together does not."""
+    from cfb.research.groups import translate as T
+    d = _moves(np.random.default_rng(3))
+    f = T.fit_rows(d, "share", "class")
+    assert f["beta"]["lv_power"] == pytest.approx(-0.10, abs=0.015) and f["beta"]["lv_g5"] == pytest.approx(-0.04, abs=0.015)
+    assert f["beta"]["before"] == pytest.approx(0.6, abs=0.03) and f["beta"]["moved"] == pytest.approx(-0.02, abs=0.01)
+    up = d[(d["moved"] == 1) & (d["from_class"] == "g5") & (d["to_class"] == "power")]
+    naive = (up["share_after"] - up["share_before"]).mean()                    # what dst_move_share_change holds
+    truth = -0.02 + (-0.10 - -0.04)
+    assert naive < truth - 0.03                                                # the average of movers is too harsh
+    a, b = pd.Series(["g5", "fcs", "power"]), pd.Series(["power", "power", "g5"])
+    val, se, n = T._level(f, a, b)
+    assert val[0] == pytest.approx(-0.06, abs=0.02) and val[1] == pytest.approx(-0.10, abs=0.02) and val[2] == pytest.approx(0.06, abs=0.02)
+    assert (se > 0).all() and n[0] == len(up) + len(d[(d["moved"] == 1) & (d["from_class"] == "power") & (d["to_class"] == "g5")])
+    # A pair of levels few have crossed is pulled toward no effect; too little to fit is no fit.
+    few = pd.concat([d[d["moved"] == 0], d[(d["moved"] == 1) & (d["to_class"] != "power") & (d["from_class"] != "power")],
+                     up.head(3)], ignore_index=True)
+    assert abs(T.fit_rows(few, "share", "class")["beta"]["lv_power"]) < abs(f["beta"]["lv_power"])
+    assert T.fit_rows(d.head(40), "share", "class") is None
+    # The continuous form reads the same data as a slope per rating point.
+    assert T.fit_rows(d, "share", "srs")["beta"]["srs"] == pytest.approx(-0.005, abs=0.002)
+

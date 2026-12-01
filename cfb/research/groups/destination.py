@@ -324,6 +324,54 @@ def records(ctx: Ctx, t: int) -> dict[str, pd.DataFrame]:
     return ctx.memo(("records", t), make)
 
 
+# ---- the coach he would play for -------------------------------------------------------------------------------------
+PROGRAM_SEASONS = 5              # "the program's level over time": its SRS over the five seasons before the target
+
+
+def coach_links(ctx: Ctx, t: int, player: pd.Series, team: pd.Series, home: pd.Series) -> pd.DataFrame:
+    """For (player, program) rows on one index, from what is public on the decision date:
+    coach_followed   the program's coming head coach was the head coach of his team last season
+    coach_known_before      ... or of a team he was on in any earlier season
+    next_coach_was_oc    the coming head coach is named as an offensive coordinator, at any program, last season
+    prog_srs_mean        the program's SRS averaged over the PROGRAM_SEASONS seasons before the target
+    prog_srs_last_vs_mean   last season's SRS minus that average
+    A head coach is known for season t only once he is hired; the coordinators' table holds finished seasons."""
+    when, idx = ctx.as_of(t), player.index
+    out = pd.DataFrame(index=idx)
+    c = ctx.load_at("coaches", when, ["season", "coach_id", "coach", "school"])
+    nc = next_coach(ctx, t)
+    if len(c) and len(nc.columns):
+        c = c[c["season"] <= t].assign(coach_id=C._coach_id(c["coach_id"]))
+        coming = team.map(nc["coach"])
+        at = {}                                                     # (season, school) -> the head coaches it had
+        for y, sch, cid in zip(c["season"], c["school"], c["coach_id"], strict=True):
+            at.setdefault((int(y), sch), set()).add(cid)
+        last = [cid in at.get((t - 1, h), ()) if isinstance(cid, str) and isinstance(h, str) else False for cid, h in zip(coming, home, strict=True)]
+        ever = np.array(last)
+        for y in range(first_season(), t - 1):
+            was = player.map(C.team_in(ctx, y))
+            ever = ever | np.array([cid in at.get((y, h), ()) if isinstance(cid, str) and isinstance(h, str) else False
+                                    for cid, h in zip(coming, was, strict=True)])
+        known = coming.notna().to_numpy()
+        out["coach_followed"] = np.where(known, np.array(last, float), np.nan)
+        out["coach_known_before"] = np.where(known, ever.astype(float), np.nan)
+        k = ctx.load_at("coordinators", when, ["season", "school", "oc_all"])
+        k = k[k["season"] == t - 1] if len(k) else k
+        if len(k):
+            ocs = set().union(*[C._people(v) for v in k["oc_all"]])
+            name = c[c["season"] == t].drop_duplicates("coach_id").set_index("coach_id")["coach"]
+            nm = coming.map(name)
+            out["next_coach_was_oc"] = np.where(nm.notna().to_numpy(), nm.astype(str).str.strip().str.lower().isin(ocs).astype(float), np.nan)
+    srs = [C.ratings(ctx, y)["srs"] for y in range(max(t - PROGRAM_SEASONS, first_season()), t) if "srs" in C.ratings(ctx, y).columns]
+    srs = [x for x in srs if x.notna().any()]
+    if srs:
+        mean = pd.concat(srs, axis=1).mean(axis=1)
+        out["prog_srs_mean"] = team.map(mean).astype(float)
+        last_srs = C.ratings(ctx, t - 1)["srs"] if "srs" in C.ratings(ctx, t - 1).columns else pd.Series(dtype=float)
+        out["prog_srs_last_vs_mean"] = team.map(last_srs).astype(float) - out["prog_srs_mean"]
+    return out
+
+
 # ---- a player and a program ------------------------------------------------------------------------------------------
 def _lookup(table: pd.DataFrame, keys: list[pd.Series], index) -> pd.DataFrame:
     """Rows of a table for each key (a tuple of the key columns), in the order of `index`."""
@@ -400,6 +448,11 @@ def pair(ctx: Ctx, t: int, pairs: pd.DataFrame) -> pd.DataFrame:
     there = team.map(team_state(ctx, s))
     lv["in_home_state"] = (there == me["state"]).astype(float).where(there.notna() & me["state"].notna())
     out.append(lv)
+    # What the change of level is expected to do to his share and his efficiency, and where that leaves him in the
+    # program's room (CFBM-1f; cfb/research/groups/translate.py).
+    from cfb.research.groups import translate as T
+    out.append(T.features(ctx, t, pairs["player_id"], me, pg, a, b, team, home))
+    out.append(coach_links(ctx, t, pairs["player_id"], team, home))
     rec = records(ctx, t)
     if rec:
         out += [_lookup(rec["program"], [team, pg], idx), _lookup(rec["program_all"], [team], idx), _lookup(rec["levels"], [a, b, pg], idx)]
