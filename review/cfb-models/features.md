@@ -4,10 +4,11 @@
 
 A row is a player and a target season: what was public about him on the decision date for that season. The store reads through the research loader, which refuses any date after 2026-08-01, so no feature of any target season, the vault season included, can hold an outcome of the vault season.
 
-**2,965 features** across 10 target seasons (2017 to 2026).
+**4,751 features** across 10 target seasons (2017 to 2026).
 
 ## Groups and blocks
 
+- **ctx**: The context he produced in for the three seasons before t: his team, line, coach, quarterback and competition.
 - **own**: The player's own record: the three seasons before t, with trend, best season and career.
 - **src**: The source's own season numbers for the three seasons before t, with a trend for the headline ones.
 - **who**: Size, career path, eligibility, recruiting, portal entry and the draft, as known on the decision date.
@@ -15,6 +16,10 @@ A row is a player and a target season: what was public about him on the decision
 | Block | What it holds |
 |---|---|
 | `box` | Season totals, longest plays, and totals per game played. |
+| `cline` | The line in the games he played, weighted by his carries or dropbacks; the other backs behind the same line. |
+| `cmates` | His place among teammates for each kind of opportunity, their efficiency without him, and the room. |
+| `cqb` | A receiver's passers on their other throws; a passer's receivers on their other targets. |
+| `csched` | The defenses he faced, weighted by his own opportunities, and against what his team's plays of that kind faced. |
 | `games` | Games played and missed, against the team's games that have a box score; how much of its schedule that is. |
 | `gppa` | The source's predicted points added game by game. |
 | `ppa` | The source's predicted points added, average and total. |
@@ -23,6 +28,10 @@ A row is a player and a target season: what was public about him on the decision
 | `split` | Opportunities, EPA, success rate and yards per opportunity in each situation. |
 | `stats` | The season statistics table, every category and statistic. |
 | `succ` | The source's success rates with their plays. |
+| `tcoach` | The head coach that season: seasons at the program, a first season, a change during it, his record before. |
+| `tline` | The line: the source's line numbers by game, raw and adjusted for the fronts faced; pressure allowed; the linemen. |
+| `tm` | The offense and the defense from the plays, raw and opponent-adjusted; shares, rooms, style, drives, schedule. |
+| `tsrc` | The source's team tables: advanced statistics, predicted points, statistics per game, ratings, record, class. |
 | `usage` | The source's usage rates. |
 | `vol` | Game-to-game spread of efficiency and yards. |
 | `wepa` | The source's opponent-adjusted value by kind, with its plays. |
@@ -33,16 +42,16 @@ Rows are every player with a roster row or a box-score line in the three seasons
 
 | Target season | Rows | Skill, rostered | Features | Not yet available | Always empty |
 |---|---|---|---|---|---|
-| 2017 | 29,580 | 5,803 | 2,884 | 81 | 0 |
-| 2018 | 30,267 | 5,734 | 2,926 | 39 | 0 |
-| 2019 | 30,649 | 5,736 | 2,958 | 7 | 0 |
-| 2020 | 31,696 | 5,953 | 2,958 | 7 | 0 |
-| 2021 | 30,935 | 5,297 | 2,965 | 0 | 1 |
-| 2022 | 29,949 | 5,825 | 2,941 | 24 | 0 |
-| 2023 | 40,719 | 9,498 | 2,929 | 36 | 0 |
-| 2024 | 43,160 | 7,474 | 2,917 | 48 | 0 |
-| 2025 | 44,067 | 7,556 | 2,917 | 48 | 0 |
-| 2026 | 44,515 | 9,224 | 2,929 | 36 | 0 |
+| 2017 | 29,580 | 5,803 | 4,646 | 105 | 13 |
+| 2018 | 30,267 | 5,734 | 4,703 | 48 | 4 |
+| 2019 | 30,649 | 5,736 | 4,744 | 7 | 1 |
+| 2020 | 31,696 | 5,953 | 4,744 | 7 | 3 |
+| 2021 | 30,935 | 5,297 | 4,745 | 6 | 7 |
+| 2022 | 29,949 | 5,825 | 4,721 | 30 | 8 |
+| 2023 | 40,719 | 9,498 | 4,709 | 42 | 8 |
+| 2024 | 43,160 | 7,474 | 4,703 | 48 | 7 |
+| 2025 | 44,067 | 7,556 | 4,703 | 48 | 6 |
+| 2026 | 44,515 | 9,224 | 4,715 | 36 | 6 |
 
 "Not yet available" counts features that exist for some other target season and not this one (a third season back before enough seasons are held; a statistic the source began carrying later).
 
@@ -52,6 +61,7 @@ Share filled: the mean, over the block's features, of the share of rows that hol
 
 | Block | Columns for | Features | Filled, all rows | Filled, skill and rostered |
 |---|---|---|---|---|
+| `(as of the decision date)` | other | 2 | 28.4% | 47.4% |
 | `(as of the decision date)` | other | 55 | 72.5% | 74.3% |
 | `(as of the decision date)` | seasons played | 3 | 100.0% | 100.0% |
 | `box` | best season | 45 | 55.9% | 61.8% |
@@ -60,6 +70,18 @@ Share filled: the mean, over the block's features, of the share of rows that hol
 | `box` | two seasons back | 84 | 31.8% | 39.4% |
 | `box` | three seasons back | 84 | 30.2% | 25.0% |
 | `box` | trend | 39 | 18.9% | 36.4% |
+| `cline` | last season | 42 | 4.2% | 18.4% |
+| `cline` | two seasons back | 42 | 4.0% | 12.3% |
+| `cline` | three seasons back | 42 | 3.8% | 7.7% |
+| `cmates` | last season | 85 | 11.6% | 32.8% |
+| `cmates` | two seasons back | 85 | 9.9% | 20.7% |
+| `cmates` | three seasons back | 85 | 9.5% | 13.2% |
+| `cqb` | last season | 19 | 5.1% | 21.9% |
+| `cqb` | two seasons back | 19 | 4.6% | 13.7% |
+| `cqb` | three seasons back | 19 | 4.4% | 8.7% |
+| `csched` | last season | 24 | 6.2% | 26.5% |
+| `csched` | two seasons back | 24 | 5.7% | 17.2% |
+| `csched` | three seasons back | 24 | 5.6% | 11.1% |
 | `games` | career | 2 | 63.0% | 68.1% |
 | `games` | last season | 14 | 34.8% | 61.8% |
 | `games` | two seasons back | 14 | 33.9% | 41.5% |
@@ -95,6 +117,20 @@ Share filled: the mean, over the block's features, of the share of rows that hol
 | `succ` | last season | 6 | 8.0% | 34.2% |
 | `succ` | two seasons back | 6 | 7.5% | 22.4% |
 | `succ` | three seasons back | 6 | 6.8% | 13.6% |
+| `tcoach` | last season | 10 | 32.6% | 48.5% |
+| `tcoach` | two seasons back | 10 | 35.0% | 36.6% |
+| `tcoach` | three seasons back | 10 | 34.0% | 25.4% |
+| `tline` | last season | 53 | 65.6% | 97.9% |
+| `tline` | two seasons back | 53 | 48.7% | 54.0% |
+| `tline` | three seasons back | 53 | 47.2% | 36.1% |
+| `tline` | trend | 2 | 32.7% | 53.4% |
+| `tm` | last season | 146 | 67.0% | 99.7% |
+| `tm` | two seasons back | 146 | 50.7% | 56.6% |
+| `tm` | three seasons back | 146 | 49.1% | 37.8% |
+| `tm` | trend | 9 | 34.0% | 56.7% |
+| `tsrc` | last season | 212 | 36.2% | 53.9% |
+| `tsrc` | two seasons back | 212 | 36.5% | 38.3% |
+| `tsrc` | three seasons back | 212 | 35.8% | 26.9% |
 | `usage` | last season | 8 | 12.5% | 60.1% |
 | `usage` | two seasons back | 8 | 9.9% | 32.6% |
 | `usage` | three seasons back | 8 | 10.4% | 22.4% |
@@ -107,7 +143,7 @@ Share filled: the mean, over the block's features, of the share of rows that hol
 | `wepa` | two seasons back | 6 | 0.6% | 1.8% |
 | `wepa` | three seasons back | 6 | 0.7% | 1.2% |
 
-Features per block: `(as of the decision date)` 58, `box` 375, `games` 47, `gppa` 68, `ppa` 50, `prof` 915, `role` 186, `split` 864, `stats` 162, `succ` 18, `usage` 27, `vol` 141, `wepa` 18.
+Features per block: `(as of the decision date)` 60, `box` 375, `cline` 126, `cmates` 255, `cqb` 57, `csched` 72, `games` 47, `gppa` 68, `ppa` 50, `prof` 915, `role` 186, `split` 864, `stats` 162, `succ` 18, `tcoach` 30, `tline` 161, `tm` 447, `tsrc` 636, `usage` 27, `vol` 141, `wepa` 18.
 
 ## Invariance on the real data
 
@@ -115,8 +151,8 @@ The matrix for a target season, rebuilt from scratch with every table of that se
 
 | Target season | Rows | Features | Later tables removed | Reads | Later rows overwritten | Identical |
 |---|---|---|---|---|---|---|
-| 2022 | 29,949 | 2,941 | 253 | 114 | 159 | yes |
-| 2026 | 44,515 | 2,929 | 42 | 161 | 104 | yes |
+| 2022 | 29,949 | 4,721 | 253 | 220 | 4,745 | yes |
+| 2026 | 44,515 | 4,715 | 42 | 293 | 1,074 | yes |
 
 ## How it is built, and what it does not do yet
 
@@ -168,5 +204,27 @@ totals are the exception: a player who appeared in a game and has no line in a c
 group with that caveat), the portal's eligibility field (its "Withdrawn" value records what happened later), and
 announced transfers (one window of history, so nothing could be trained on it).
 
-**Next groups** (rows CFBM-1c and 1d): the context he produced in; the destination. Each registers itself with the
-store and appears in this report when it lands.
+**The context group (`ctx`).** Four of its blocks hold one row a program, not a player (`tm`, `tsrc`, `tline`,
+`tcoach`); a player gets the row of the team he was on in each of the three seasons, so a transfer's `l2` columns
+describe the program he left. The other four are his own: the passers who threw to him, the line in the games he
+played, his place among teammates, the defenses he faced.
+
+- **Teammates are measured without the player.** A receiver's quarterback is the passer's result on throws to
+  everyone else; a back's line is the other backs' result behind it. The count behind each number is beside it,
+  because for a backup's quarterback it is nearly the whole season and for a workhorse's fellow backs it can be a
+  handful of carries.
+- **Opponent adjustment is a two-way ridge fit** (unit and opposing unit), by plays for the numbers computed from
+  plays and by games for the source's by-game line numbers. An FCS team with one game in the data before 2022 has
+  numbers from that game alone; its play count is in the block.
+- **The line is the team's.** There is no participation data, so the group cannot say which five linemen were on the
+  field. It holds the source's line yards, stuff rate and power success by game (the source's pass and rush detail by
+  player exists for 2025 only), sacks, hurries and tackles for loss from the opponents' box scores (kept from 2016),
+  and the linemen on the roster.
+- **Head coaches only.** The source has no coordinators. A coach's record before a season starts in the first season
+  held, so early seasons undercount it (`tcoach_hc_no_record_before`).
+- **The source's team tables are for FBS teams**, apart from its SRS (FBS and FCS on one scale), records and talent.
+  A talent or expected-wins figure of zero is the source having none, and is left missing.
+- **Finished seasons only.** What the coming season looks like at his team on the decision date (the next head coach,
+  departures, arrivals) is the destination group's.
+
+**Next group** (row CFBM-1d): the destination.
