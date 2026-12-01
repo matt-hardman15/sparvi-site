@@ -25,7 +25,8 @@ TOPICS = {"credit": "Splitting credit among teammates; player value from play-by
           "translation": "Translation between levels", "transfers": "Transfers",
           "recruiting": "Recruiting ratings", "reliability": "What persists; small samples",
           "baseline": "Baselines", "similar": "Similar-player methods", "projection": "College to professional",
-          "coaching": "Coaches, programs and scheme", "intervals": "Intervals"}
+          "coaching": "Coaches, programs and scheme", "intervals": "Intervals",
+          "ml": "Machine learning, quantitative finance and sports models outside football"}
 KIND = {"group": "Feature group", "choice": "Trial choice", "check": "Report or check"}
 FREEZE = {"yes": "Yes", "part": "In part", "waits": "Waits"}
 
@@ -40,9 +41,9 @@ def load() -> dict:
             raise ValueError(f"{s['key']}: read, topic or strength is not one of the allowed values")
         if s["read"] in ("abstract", "secondary") and s["strength"] != "none":
             raise ValueError(f"{s['key']}: evidence cannot be graded from an abstract or a piece about the work")
-    for section in ("supported", "doubtful", "unanswerable"):
+    for section in ("supported", "doubtful", "unanswerable", "ideas"):
         for x in d[section]:
-            for k in x["sources"]:
+            for k in x.get("sources") or x["prompted_by"]:
                 if k not in keys:
                     raise ValueError(f"{section}: unknown source {k}")
     return d
@@ -77,6 +78,9 @@ def main() -> None:
          "A row marked in part says which part. A detail appears only if it was in the text read; a paper known "
          "through another paper's description is listed under \"Named and not read\" and its findings are not stated. "
          "Free, public pages only; a site that refused a script was not worked around.", "",
+         "The reading was done in two passes. The first followed the topics in the brief. The second (Dec 1, at Matt's "
+         "direction) went outside football: machine learning, quantitative finance and sports models in other sports, "
+         "both for methods and as the starting point for ideas of our own.", "",
          "Most of the public work on these questions is about professional leagues, baseball, basketball or hockey. "
          "Little is about college football players, and the college football sources are mostly weak. Where a row is "
          "from another sport, the row says so and the change proposed here is a design to test on our data, not a "
@@ -121,6 +125,14 @@ def main() -> None:
     for i, x in enumerate(d["unanswerable"], 1):
         ev = "None" if x["evidence"] == "none" else x["evidence"].capitalize()
         L.append(f"| {i} | {cell(x['question'])} | {cell(x['adds'])} | {refs(x['sources'], n)} | {ev} |")
+
+    L += ["", "## Ideas of our own that the reading prompted", "",
+          f"{len(d['ideas'])} ideas for the register of new signals (CFBM-N). None is an entry yet and none has been "
+          "looked at in the data: each is written into the register with its exact definition before it is tested, and "
+          "every one counts toward the number of tries the register reports.", "",
+          "| Idea | The football reason | Prompted by |", "|---|---|---|"]
+    for x in d["ideas"]:
+        L.append(f"| **{x['name']}** | {cell(x['reason'])} | {refs(x['prompted_by'], n)} |")
 
     L += ["", "## Runner-hours and the freeze", "",
           f"The plan approved on Nov 30 holds about {PLANNED_HOURS} runner-hours before the freeze. List 1 adds about "

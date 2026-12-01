@@ -804,6 +804,197 @@ sources:
       the calibration set because the sport drifts. Separate calibration of the two tails suits a target with a floor
       at zero.
 
+  # ---- machine learning, quantitative finance and sports models outside football (second pass, Dec 1: Matt's direction) ----
+  - key: soccer_transfer
+    cite: 'Dinsdale & Gallagher (2022), "Transfer Portal: Accurately Forecasting the Impact of a Player Transfer in Soccer"'
+    where: arXiv 2201.11533
+    read: part
+    read_note: Pages 1 to 15 of 25 (the introduction, the features, the model and its performance, the worked examples). The later sections and the appendix on the adjustment models were not read.
+    topic: ml
+    data: >-
+      26,000 training samples of transfers and non-transfers across 32 domestic soccer leagues since 2017; evaluated on
+      2,659 transfers and 8,677 non-transfers. A vendor's event data.
+    found: >-
+      Predicts 13 per-90-minute outputs for a player at a named club over his first 1,000 minutes there, or his next
+      1,000 if he stays. Inputs: his own rolling rates, his performance relative to the other players on his current
+      team, how the current and the target team each use his position, and the ability of both teams and both leagues
+      from one rating system that links leagues through the games between them. Players and teams with little data
+      start from a predicted prior that gives way to their own record as minutes accumulate. Against a baseline that
+      assumes the player continues as before, mean squared error is 49% lower for transferred players and 21% lower
+      over transfers and non-transfers together; by output, from 37% to 61%.
+    strength: moderate
+    strength_note: A large held-out sample and a clear baseline. A vendor's paper with no intervals; the outputs are rates over a player's first 1,000 minutes, so players who never reach them are not in the test, and the split between training and test is not described in the part read.
+    changes: >-
+      The nearest published model to ours, and it agrees with Matt's point: for a player who moves, "he continues as
+      before" is the baseline to beat, and by a wide margin. Four things to take. Train on movers and stayers together
+      so the model learns what a move changes. Describe the destination by how it uses the position, not only by how
+      good it is. Measure the player against his current teammates. Give a thin record a predicted prior. Its targets
+      are rates given that he plays; who plays is not predicted, which is the half our role stage must supply.
+
+  - key: rec_treat
+    cite: 'Schnabel, Swaminathan, Singh, Chandak & Joachims (2016), "Recommendations as Treatments: Debiasing Learning and Evaluation"'
+    where: arXiv 1602.05352v2 (ICML 2016)
+    read: part
+    read_note: The abstract, the introduction, the start of related work and the conclusions. The estimators, bounds and experiments were not read.
+    topic: ml
+    data: Not in the part read.
+    found: >-
+      Data for a recommender is selected: users rate what they chose, so which user-item pairs are observed depends on
+      the outcome. Treating a pairing as a treatment, each observed pair is weighted by the inverse of its estimated
+      probability of being observed, in the evaluation and in the training loss. The authors state that any
+      probability model can serve as the propensity estimator and that the approach degrades gracefully when it is
+      mis-specified.
+    strength: moderate
+    strength_note: A peer-reviewed method paper; its theory and experiments were not read, so the grade rests on the method as stated.
+    changes: >-
+      The fit model is a recommender with exactly this selection: we observe only the player-program pairs that
+      happened. The supported design is a model of which pairs happen (level, distance, a coach he knows, the opening)
+      and weights from it in the fit model's training and scoring. It is a second, simpler route to the selection
+      question than the selection model above, and it needs no exclusion variable. A trial choice and a reported
+      sensitivity; it does not change the registered metric.
+
+  - key: pbo
+    cite: 'Bailey, Borwein, Lopez de Prado & Zhu (2015), "The Probability of Backtest Overfitting"'
+    where: Author's copy at davidhbailey.com (later in the Journal of Computational Finance)
+    read: part
+    read_note: The abstract and the procedure (section 2.2). The examples and proofs were not read.
+    topic: ml
+    data: Not in the part read.
+    found: >-
+      Hold-out is unreliable when many configurations are tried and the best is kept. The procedure: lay out every
+      trial's performance by period; cut the periods into an even number of blocks; for every way of choosing half the
+      blocks, pick the trial that is best on that half and record where it ranks on the other half. The share of
+      splits in which the chosen trial lands below the median of the others out of sample is the probability of
+      overfitting.
+    strength: moderate
+    strength_note: A published, simple procedure; judged from its statement, not from its examples.
+    changes: >-
+      A check the search can run on the trial records it already keeps: performance by trial and by season-and-position
+      block, then the rank out of sample of the trial chosen in sample. It complements the plan's permutation run, and
+      it answers Matt's question for CFBM-N directly: what the best of that many useless ideas would show.
+
+  - key: hlz
+    cite: 'Harvey, Liu & Zhu (2014), "... and the Cross-Section of Expected Returns"'
+    where: NBER Working Paper 20592
+    read: part
+    read_note: The abstract and the conclusion. The testing frameworks themselves were not read.
+    topic: ml
+    data: As the conclusion states, at least 316 published factors.
+    found: >-
+      With hundreds of candidate predictors tried, the usual cutoff is too low: a new one should clear a t-ratio above
+      3.0, and that is probably too low because failed tries go unreported. The authors argue most claimed findings in
+      the field are likely false, and allow that a predictor derived from first principles deserves a lower hurdle
+      than one found by search.
+    strength: moderate
+    strength_note: A widely cited working paper; only its claims were read, not its derivations.
+    changes: >-
+      The published case for the rule Matt set for CFBM-N: the bar rises with the number of ideas tried, every try is
+      counted, and an idea written down with its reason first has earned a lower bar than one found by looking. The
+      register's report should state the bar implied by its own count of entries.
+
+  - key: gkx
+    cite: 'Gu, Kelly & Xiu (2018, revised 2019), "Empirical Asset Pricing via Machine Learning"'
+    where: NBER Working Paper 25398
+    read: part
+    read_note: The abstract, the summary of findings in the introduction and the conclusion. The methods and results sections were not read.
+    topic: ml
+    data: As the introduction states, a panel of individual stock returns with more than 900 predictors.
+    found: >-
+      A low-signal ranking problem with a wide feature set. Ordinary regression on all predictors fails out of sample
+      (R-squared deeply negative); penalised regression and dimension reduction rescue it (0.11% to 0.27% a month);
+      trees and neural networks do best (0.33% to 0.40%), and the gain is traced to interactions among predictors,
+      which a model with nonlinear terms but no interactions does not capture. Shallow networks beat deep ones,
+      attributed to little data and a low signal-to-noise ratio. All methods agree on a small set of dominant signals.
+      Tuning is on a validation period that follows the training period in time.
+    strength: moderate
+    strength_note: A large, careful comparison in another field; the grade is for the pattern, read from the authors' summary only.
+    changes: >-
+      Supports the plan's shape and adds three trial choices: dimension-reduction arms (principal components, partial
+      least squares) beside the penalised linear arm, a robust loss for heavy-tailed targets, and shallow models
+      preferred when rows are few. Its finding that every method agrees on a few dominant signals is a diagnostic for
+      us: if our arms disagree about what matters, suspect noise.
+
+  - key: tabular_trees
+    cite: 'Grinsztajn, Oyallon & Varoquaux (2022), "Why do tree-based models still outperform deep learning on tabular data?"'
+    where: arXiv 2207.08815
+    read: part
+    read_note: The abstract and the first page of the introduction. The benchmark results were not read.
+    topic: ml
+    data: As the abstract states, 45 tabular data sets of medium size (about 10,000 rows).
+    found: >-
+      As the abstract states: tree-based models remain the best on medium-sized tabular data even before their speed is
+      counted, and three things explain the gap: neural networks are hurt by uninformative features, do not preserve
+      the orientation of the data, and struggle with irregular functions.
+    strength: moderate
+    strength_note: A benchmark paper at a leading venue; judged from the abstract and introduction.
+    changes: >-
+      No change to the plan's model families (boosted trees and regularised linear). It is the reason not to spend
+      runner-hours on a deep network over a store with thousands of columns, many of them uninformative (list 2).
+
+  - key: conformal_shift
+    cite: 'Tibshirani, Barber, Candes & Ramdas (2019), "Conformal Prediction Under Covariate Shift"'
+    where: arXiv 1904.06019
+    read: abstract
+    read_note: The abstract and the opening of the introduction.
+    topic: ml
+    data: Not in the part read.
+    found: >-
+      As the abstract states: when the rows to be scored are distributed differently from the calibration rows, a
+      weighted version of the calibration still gives valid intervals, provided the ratio between the two
+      distributions is known or can be estimated from unlabelled rows.
+    strength: none
+    strength_note: Abstract only.
+    changes: >-
+      The intervals row above assumes calibration rows resemble the rows scored. Portal entrants of the coming window
+      will not resemble past seasons' players exactly, and movers differ from stayers. A trial choice: weight the
+      calibration rows to resemble the players being scored. To be read in full before it is built.
+
+  - key: entity_emb
+    cite: 'Guo & Berkhahn (2016), "Entity Embeddings of Categorical Variables"'
+    where: arXiv 1604.06737
+    read: abstract
+    read_note: The abstract and the opening of the introduction.
+    topic: ml
+    data: Not in the part read.
+    found: >-
+      As the abstract states: a category with many values can be mapped to a learned point in a small space; this
+      helps most when data are sparse, and the learned points improve other methods when used as their inputs.
+    strength: none
+    strength_note: Abstract only.
+    changes: Bears on the learned representations of programs, coaches and conferences that are planned after the vault (CFBM-1e). No reason here to move them forward.
+
+  - key: tabpfn
+    cite: 'Hollmann, Muller, Eggensperger & Hutter (2023), "TabPFN: A Transformer That Solves Small Tabular Classification Problems in a Second"'
+    where: arXiv 2207.01848 (ICLR 2023)
+    read: abstract
+    read_note: The abstract and the opening of the introduction.
+    topic: ml
+    data: As the abstract states, 18 benchmark data sets of up to 1,000 rows and 100 numerical features without missing values, and 67 more.
+    found: >-
+      As the abstract states: a network trained once on synthetic problems classifies a small table with no tuning and
+      outperforms boosted trees on data sets within those limits.
+    strength: none
+    strength_note: Abstract only.
+    changes: >-
+      Our fit test has a few hundred successful transfers, which is this method's size. A possible arm for the role
+      stage in small position groups, on a reduced feature set (its stated limits rule out the whole store and missing
+      values). It waits: a new dependency and a full read first.
+
+  - key: dml
+    cite: 'Chernozhukov, Chetverikov, Demirer, Duflo, Hansen, Newey & Robins, "Double/Debiased Machine Learning for Treatment and Structural Parameters"'
+    where: arXiv 1608.00060
+    read: abstract
+    read_note: The summary on the first page.
+    topic: ml
+    data: Not in the part read.
+    found: >-
+      As the summary states: plugging a flexible model's predictions into an estimate of an effect biases it; the bias
+      is removed by scores that are insensitive to errors in those predictions and by cross-fitting, in which each
+      row's predictions come from a model fitted without it.
+    strength: none
+    strength_note: Summary only.
+    changes: The formal reason the "program effect" must be built from a projection fitted on other rows (the list 1 item already says refit inside each fold). Nothing further until it is read.
+
 # ---- list 1: supported by the reading, missing from the store or the search space -------------------------------------
 # kind: group (a feature group), choice (a named choice for a trial), check (a report or diagnostic).
 # freeze: yes (can be in place for the January 15 freeze), part, or waits. hours: runner-hours added (an estimate).
@@ -939,6 +1130,73 @@ supported:
     freeze: 'yes'
     hours: 1
 
+  # second pass (Dec 1)
+  - name: next season as the profile's target
+    kind: choice
+    what: >-
+      Matt's decision of Dec 1: the profile answers "who will play well next year". The profile candidates are fitted
+      to next season's opponent-adjusted play, on movers and stayers together, with "he continues as before" as the
+      baseline to beat. How well he plays given a role and whether he has one are scored separately. The change to
+      the profile's registered gate that this implies is Matt's to set (see the notes for Matt).
+    sources: [soccer_transfer, meta, brown, wr_stats]
+    freeze: 'yes'
+    hours: 15
+  - name: standing in the destination room
+    kind: group
+    what: >-
+      Role at the new team is predicted from where he would stand there, not carried from his old team: his
+      level-translated record against each returning and arriving player at the position, the rank that gives him,
+      and the gap to the player ahead. The destination group counts who had more work than he did; it does not
+      translate levels first.
+    sources: [soccer_transfer, hoopvision, iu_sii]
+    freeze: 'yes'
+    hours: 6
+  - name: how each program uses the position
+    kind: group
+    what: The share of a program's work that goes to his position and how it is spread among the players there, at his old program and at the new one, and the difference.
+    sources: [soccer_transfer, returning]
+    freeze: 'yes'
+    hours: 3
+  - name: movers and stayers in one model
+    kind: choice
+    what: One model fitted on players who moved and players who stayed, with the move and its context as inputs, against a model fitted on movers alone.
+    sources: [soccer_transfer]
+    freeze: 'yes'
+    hours: 4
+  - name: weights for which pairs happen
+    kind: choice
+    what: A model of which player-program pairs occur, and weights from it in the fit model's training and scoring; reported beside the unweighted result.
+    sources: [rec_treat, heckman_4th]
+    freeze: part
+    freeze_note: The pairing model and the weighted scoring make the freeze; weighted training is a trial choice only if the scoring shows a gap.
+    hours: 8
+  - name: dimension reduction and a robust loss
+    kind: choice
+    what: Principal-components and partial-least-squares arms beside the penalised linear arm; a robust loss for heavy-tailed targets; shallow settings preferred where rows are few.
+    sources: [gkx, tabular_trees]
+    freeze: 'yes'
+    hours: 5
+  - name: calibration weighted toward the players scored
+    kind: choice
+    what: Interval calibration rows weighted to resemble the players being scored (this window's entrants; movers), against unweighted calibration.
+    sources: [conformal_shift, cqr]
+    freeze: part
+    freeze_note: After the paper is read in full; otherwise it waits.
+    hours: 3
+  - name: a small-table classifier for the role stage
+    kind: choice
+    what: A pretrained small-table classifier as an arm for the role stage in position groups of a few hundred rows, on a reduced feature set.
+    sources: [tabpfn]
+    freeze: waits
+    freeze_note: A new dependency and a full read first.
+    hours: 4
+  - name: probability the search overfit
+    kind: check
+    what: 'From the trial records, by season-and-position block: where the trial chosen on half the blocks ranks on the other half, over every split. Reported for each search and for the register of new signals, with the bar implied by the number of entries tried.'
+    sources: [pbo, hlz]
+    freeze: 'yes'
+    hours: 3
+
 # ---- list 2: planned or built, and the reading says it does not work as it stands --------------------------------------
 doubtful:
   - what: The mover averages by level pair (`dst_move_*`) as a level translation
@@ -983,6 +1241,19 @@ doubtful:
     evidence: In the one held-out field test read, differences among the good shrinkers were within noise; only "raw is worst" was certain.
     sources: [brown]
     proposal: No change to the plan (a win smaller than seed noise is a tie). The reports say so where it applies.
+
+  # second pass (Dec 1)
+  - what: Last season's share of the work, read as the share to expect after a move
+    evidence: >-
+      Matt's point, and the reading agrees. In basketball 82% of players who moved up lost minutes and 80% lost usage.
+      In soccer a model that assumes a moved player continues as before is beaten by 49% in squared error by one that
+      knows the destination. Share persists for a player who stays; across a move it is set by who he joins.
+    sources: [hoopvision, soccer_transfer, iu_sii]
+    proposal: Keep old share as an input (it says who he was). Predict the new role from his standing in the destination room and how that program uses the position (list 1).
+  - what: A deep network over the whole store
+    evidence: On medium-sized tables tree models stay ahead, and uninformative features hurt networks most; in a low-signal ranking problem with 900 predictors, shallow models beat deep ones.
+    sources: [tabular_trees, gkx]
+    proposal: Not planned, and not added. Boosted trees and regularised linear models remain the families.
 
 # ---- list 3: what free data cannot answer, ranked by what the reading suggests each would add -------------------------
 # The ranking rests on thin evidence and says so. Nothing here is a purchase: Matt decides before any quote is acted on.
@@ -1067,21 +1338,56 @@ not_read:
     why: Not reached in this pass.
     matters: Each would deepen a row above; none is expected to add a new design.
 
+# ---- ideas of our own that the reading prompted (for the register, CFBM-N) ----------------------------------------------
+# Not entries yet and not tested. Each is written into cfb/research/novel_signals.yml with its exact definition when the
+# register opens, before any of them is looked at.
+ideas:
+  - name: Blocked behind a good player
+    reason: >-
+      Phase 0's failure: a third of successful transfers held under 5% of their old team's work. A small share behind
+      a starter who was himself very good says less about the backup than a small share behind an ordinary one. In
+      market terms, a low price that the fundamentals do not explain.
+    prompted_by: [qb_nfl, cbs_draft]
+  - name: Rating and production disagree
+    reason: The gap between where his recruiting rating ranks him and where his production does. Disagreement between two views of the same asset carries information that neither carries alone; the selection work says to look at what the signing program did not use.
+    prompted_by: [qb_nfl, pitts]
+  - name: Crowded destination
+    reason: How many others at his position the program has taken in the same window, and how good. Many buyers of the same thing at once leave less for each.
+    prompted_by: [soccer_transfer, pifer]
+  - name: The program's habit with transfers
+    reason: How much of the work at his position this staff has given first-year transfers before, against its own recruits. A revealed preference of the staff, separate from what transfers did with the work.
+    prompted_by: [evanmiya, rec_treat]
+  - name: Role trend inside last season
+    reason: Whether his share rose or fell across his last season. The dominant signals in the market study were trends. Written with its caution, since who plays late in a season is partly an outcome of health and standing.
+    prompted_by: [gkx, collider]
+  - name: How fast a record goes stale, by position
+    reason: The weight an older season deserves may differ by position and by kind of number. Fitted per position on development seasons, as a decay rate, in place of fixed lags.
+    prompted_by: [marcel, nhle_part2]
+  - name: The move was forced
+    reason: A player whose coach was fired or whose position coach left did not choose to leave in the same sense. His outcome is less selected, and his new role may be read more plainly.
+    prompted_by: [heckman_4th, pifer]
+  - name: Traits that travel
+    reason: Numbers that depend little on role or opponent (size, explosive-play rate, a quarterback's rushing tendency) should carry across a level change better than shares do. The combination is the hypothesis, the trait by the size of the level change.
+    prompted_by: [hoopvision, qb_stats]
+
 # ---- for Matt: the stop-and-ask items the reading raised ------------------------------------------------------------------
 for_matt:
-  - title: Is a model aimed at the wrong target?
+  - title: What the profile is for (decided Dec 1)
     text: >-
-      Not on what was read, but one point is close enough to put in front of you. Every source on persistence agrees
-      that a player's share of the work carries from one season to the next and his efficiency per opportunity barely
-      does, and the basketball transfer evidence says a move up costs role and leaves efficiency alone. The fit
-      model's primary metric already scores share (G-FIT, Nov 30). The projection publishes yards, which is share
-      times efficiency: the role hurdle already planned (PROJ-HURDLE) is the supported design and no change of target
-      is proposed. The profile ranks adjusted efficiency; as a description of what a player did that is what the
-      translation literature calls an evaluation, and it is sound, but the reading says not to expect it to predict
-      next season as well as his role does. If you want the profile to answer "who will play well next year", that
-      is a different target and your decision.
-  - title: A gate or a primary metric
-    text: Nothing here recommends changing one.
+      Matt's answer: who will play well next year. The profile candidates are therefore fitted to next season's play
+      (list 1). His second point is taken into the lists as well: share of the work persists for a player who stays
+      and is not expected to carry across a move, least of all up a level, where the best player on a lower-level team
+      may become a role player. The reading says the same, so the new role is predicted from the destination and old
+      share is only an input.
+  - title: The profile's gate (needs a decision)
+    text: >-
+      The profile's registered gate is the mover test, written for a rating that describes last season. A profile
+      aimed at next season needs a gate that scores next season. Proposed, for Matt to accept or change: among players
+      with a minimum of opportunities next season, the rating's rank correlation with next season's opponent-adjusted
+      play must beat last season's raw number and the three-season weighted mean, each by a paired edge whose 90%
+      interval is above zero, with movers and stayers reported separately and the mover test kept as a reported
+      secondary. Nothing is amended until Matt says so. One limit to know: "among players who had the opportunities"
+      scores how well he plays if he plays; whether he plays is the role stage and is scored on its own.
   - title: What the fit score means
     text: >-
       The selection paper says a model trained on moves that happened predicts for pairs like those that happen. It is
