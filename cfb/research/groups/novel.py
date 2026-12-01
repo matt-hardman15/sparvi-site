@@ -59,7 +59,7 @@ def base(ctx: Ctx, t: int) -> pd.DataFrame:
         e = D.entries(ctx, t)
         e = e[e["player_id"].notna()].drop_duplicates("player_id", keep="last").set_index("player_id")
         b["entered"] = b.index.isin(e.index)
-        b["filed"] = e["filed"].reindex(b.index)
+        b["filed"] = pd.to_datetime(e["filed"].reindex(b.index), errors="coerce")      # no entries at all: still dates
         b["dest"] = e["destination"].reindex(b.index)
         b["dest_cls"] = b["dest"].map(cls)
         b["level_change"] = b["dest_cls"].map(LEVEL) - b["cls"].map(LEVEL)

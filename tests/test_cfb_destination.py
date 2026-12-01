@@ -253,3 +253,12 @@ def test_record_decay_weighs_recent_seasons_by_the_half_life(tmp_path, small, mo
         w22, w23 = 100.0 * 0.5 ** (1 / h), 50.0                                 # last season at full weight per opportunity
         assert got[f"eff_halflife_{k}"] == pytest.approx((w22 * 1.0 + w23 * 3.0) / (w22 + w23))
     assert got["eff_halflife_0_5"] > got["eff_halflife_4"]                       # a short half-life leans on last season
+
+
+def test_the_new_signals_build_for_a_season_with_no_portal_entries(tmp_path, small):
+    """Before the 2021 window there are no entries: the group still builds, and what needs an entry is missing."""
+    tables = {k: v for k, v in _tables(tmp_path).items() if not k.startswith("players_portal_")}
+    x = store.build(2024, _ctx(tables), groups=["nov"])
+    assert len(x) and x["nov_days_entry_after_new_coach"].isna().all() and x["nov_dst_rivals_n"].isna().all()
+    assert x["nov_draft_eligible_starter"].notna().any() and x["nov_eff_halflife_1"].notna().any()
+
