@@ -152,10 +152,38 @@ def _play_players_available(games_path, plays_path):
     return f
 
 
+def _kickoff_next_day(df: pd.DataFrame, ingested: pd.Timestamp) -> pd.Series:
+    """The day after the game's kickoff (`startDate`, UTC), as for plays."""
+    return pd.to_datetime(df["startDate"], utc=True).dt.tz_localize(None).dt.normalize() + pd.Timedelta(days=1)
+
+
+def cfb_extra_tables() -> list[Table]:
+    """Research tables for the player models (CFBM-D2): past seasons, pulled once by hand (ingest/cfb/extra.py), a table
+    only where its file exists, so the refresh and CI are unaffected. Every one is the source's current value for a
+    past season, so each takes the date its content was public by, set late where that is uncertain:
+    game tables the day after kickoff; end-of-season numbers January 31; anything that describes the season's roster
+    or membership September 1; the source's returning production September 1 of the season it is for (it is computed
+    from the final roster, so it knows spring departures: not usable for a winter decision about that season); the
+    talent composite December 1 of its season; recruiting February 15 as for the recruits table; the draft May 1."""
+    from ingest.cfb.extra_tables import OUT, SPECS, public
+    out = []
+    for f in sorted(OUT.glob("*_[0-9][0-9][0-9][0-9].parquet")):
+        name, s = f.stem.rsplit("_", 1)
+        s = int(s)
+        if name not in SPECS:
+            continue
+        rule = {"kickoff": _game_available if name == "games_fcs" else _kickoff_next_day,
+                "season_start": _by(pd.Timestamp(s, 9, 1)), "talent": _by(pd.Timestamp(s, 12, 1)),
+                "signing": _by(pd.Timestamp(s, 2, 15)), "draft": _by(pd.Timestamp(s + 1, 5, 1)),
+                "season_end": _by(pd.Timestamp(s + 1, 1, 31))}[public(name)]
+        out.append(Table(f"extra_{name}_{s}", f, SPECS[name].key, rule))
+    return out
+
+
 def cfb_tables() -> list[Table]:
     cfg = cfb()
     d = RAW / "cfb"
-    t = cfb_player_tables()
+    t = cfb_player_tables() + cfb_extra_tables()
     t.append(Table("coaches", d / "coaches.parquet", ("season", "school", "coach_id"), _coach_available))
     for s in cfg.seasons:
         # Who was on each play (parsed from the cached play text, PLAYER-ADJ): one row per play x role.
