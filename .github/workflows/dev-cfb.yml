@@ -7,6 +7,7 @@ name: dev-cfb
 #   gh workflow run dev-cfb.yml --ref <branch> -f task=inventory
 #   gh workflow run dev-cfb.yml --ref <branch> -f task=features -f seasons="2022 2026"
 #   gh workflow run dev-cfb.yml --ref <branch> -f task=novel
+#   gh workflow run dev-cfb.yml --ref <branch> -f task=reliability
 #   python scripts/dev_results.py fetch <run id>        # afterwards: the result files, under dev_results/<run id>/
 #
 # Run by hand only, from a branch (the code comes from that branch). It commits nothing and publishes nothing.
@@ -15,9 +16,13 @@ name: dev-cfb
 #               removed, later rows overwritten), then the report
 #   novel       every feature matrix, then each entry of the register of new signals examined alone on development
 #               seasons (cfb/research/novel_exam.py): one line a try, and what the best of that many useless ideas shows
+#   reliability every feature matrix, then the audit of every block's columns (cfb/research/reliability.py): each block
+#               made from each half of a season's games, each season against the one before, and how many independent
+#               things a group of features holds; one line a column and position group
 # What leaves the job: the catalog (cfb/research/output/features.json: column names and the share of rows filled)
 # and the report written from it (review/cfb-models/features.md); for `novel`, the examination's result
-# (cfb/research/output/novel_exam.json: one line a try) and its report (review/cfb-models/novel.md). All are printed
+# (cfb/research/output/novel_exam.json: one line a try) and its report (review/cfb-models/novel.md); for
+# `reliability`, cfb/research/output/reliability.json and review/cfb-models/reliability.md. All are printed
 # into the log by scripts/dev_results.py: the same files a pull request commits. The matrices, the blocks and the raw data are row-level and private:
 # they stay on the runner and in the repository's caches, never printed, never uploaded as an artifact (artifacts of
 # a public repository are public). The research loader refuses any read dated after the vault's seal, here as on the
@@ -34,6 +39,7 @@ on:
           - inventory
           - features
           - novel
+          - reliability
       seasons:
         description: "features: target seasons to rebuild with later data removed (years, space-separated)"
         type: string
@@ -174,3 +180,11 @@ jobs:
       - name: Results of the examination (aggregate files only)
         if: inputs.task == 'novel'
         run: uv run python scripts/dev_results.py emit cfb/research/output/novel_exam.json review/cfb-models/novel.md
+
+      - name: Audit the reliability of every block's columns
+        if: inputs.task == 'reliability'
+        run: uv run python -m cfb.research.reliability
+
+      - name: Results of the audit (aggregate files only)
+        if: inputs.task == 'reliability'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/reliability.json review/cfb-models/reliability.md
