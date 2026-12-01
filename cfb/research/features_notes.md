@@ -33,5 +33,20 @@ totals are the exception: a player who appeared in a game and has no line in a c
   schedule that is, so a model can discount the record of an FCS player from those seasons instead of reading it as
   a season of missed games.
 
-**Next groups** (rows CFBM-1b to 1d): who he is and the source's own season tables; the context he produced in; the
-destination. Each registers itself with the store and appears in this report when it lands.
+- **Eligibility is an estimate.** A game counts when the player has a box-score line in it; a player who took the
+  field without recording a statistic has none, so seasons used are undercounted for backups and special-teams
+  players. Waivers and medical redshirts are not public. Where box scores cover under 80% of a team's schedule, one
+  appearance is taken as a season used and the season is counted in `who_elig_uncertain`.
+- **Size is the source's current value.** No player's height or weight differs between two rosters, so the store
+  cannot say what he weighed then. Weight gained since signing comes from the recruiting row.
+- **Portal stars and ratings, and recruiting ratings, are final values**, as Phase 0 found.
+- **A decision date matters for one group.** `who` reads the day itself: the full matrix is as of May 1 (after the
+  spring window and the draft), and a second file holds `who` as of February 1 for the profile, with no draft columns
+  and no spring entries.
+
+**Left out of `who` on purpose:** the portal's destination (the source overwrites it; it belongs to the destination
+group with that caveat), the portal's eligibility field (its "Withdrawn" value records what happened later), and
+announced transfers (one window of history, so nothing could be trained on it).
+
+**Next groups** (rows CFBM-1c and 1d): the context he produced in; the destination. Each registers itself with the
+store and appears in this report when it lands.

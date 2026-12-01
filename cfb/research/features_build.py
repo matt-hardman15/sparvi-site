@@ -27,6 +27,9 @@ OUT = RAW / "cfb" / "research" / "features"
 CATALOG = ROOT / "cfb" / "research" / "output" / "features.json"
 FIRST_TARGET = 2017                 # three seasons of record behind the first target (data starts in 2014)
 SKILL = ("QB", "RB", "WR", "TE")
+EARLY = "02-01"                     # the profile's decision date; the full matrix is as of May 1 (store.Ctx.decision)
+# Tables of the target season that a May 1 decision may read: what is filed or signed before the season.
+OF_THE_TARGET = ("players_portal_{t}", "players_recruits_{t}", "extra_recruits_juco_{t}")
 
 
 def targets() -> list[int]:
@@ -61,6 +64,9 @@ def build_all() -> None:
         t0 = time.time()
         x = store.build(t, ctx)
         x.to_parquet(OUT / f"features_{t}.parquet")
+        # The profile decides on February 1: only the group that reads the decision date itself differs on that day.
+        early = store.Ctx(loader=ctx.loader, decision=EARLY, _memo=ctx._memo)
+        store.build(t, early, groups=["who"]).to_parquet(OUT / f"features_{t}_who_{EARLY.replace('-', '')}.parquet")
         res[str(t)] = describe(x, t)
         print(f"{t}: {x.shape[0]:,} rows x {res[str(t)]['features']:,} features ({time.time() - t0:.0f}s)", flush=True)
     names = sorted({n for r in res.values() for n in r["names"]})
@@ -79,7 +85,8 @@ def build_all() -> None:
 def invariance(t: int) -> None:
     """The saved matrix for t against a rebuild from scratch (no cached block) under two handicaps:
 
-    - every table of season t or later is taken away from the loader, so reading one is an error, not a quiet success;
+    - every table of season t or later is taken away from the loader, so reading one is an error, not a quiet success
+      (except the three a May 1 decision may read: the window's portal entries and the signing classes, by filing date);
     - every row dated after a read's date is overwritten inside the loader (numbers set to a sentinel).
 
     On finished seasons few rows are dated after the read (the store reads a season after it ends), so the first
@@ -104,7 +111,8 @@ def invariance(t: int) -> None:
     saved = pd.read_parquet(OUT / f"features_{t}.parquet")
     L = store.ResearchLoader(poison=scramble)
     held = len(L.tables)
-    L.tables = {k: v for k, v in L.tables.items() if not ((m := re.search(r"_(\d{4})$", k)) and int(m.group(1)) >= t)}
+    allowed = {n.format(t=t) for n in OF_THE_TARGET}
+    L.tables = {k: v for k, v in L.tables.items() if k in allowed or not ((m := re.search(r"_(\d{4})$", k)) and int(m.group(1)) >= t)}
     again = store.build(t, store.Ctx(loader=L, cache_dir=None))
     again = again.reindex(index=saved.index, columns=saved.columns) if set(again.columns) == set(saved.columns) else again
     text = [c for c in saved.columns if saved[c].dtype.kind not in "fiu"]
