@@ -235,7 +235,13 @@ jobs:
       # nflverse needs no key and no quota (~1 min for every season); nothing to cache.
       - name: Pull NFL raw data
         if: ${{ matrix.sport == 'nfl' }}
-        run: uv run python ingest/nfl/pull.py
+        # Several NFL models pull at once now, and a download from the release host sometimes arrives cut short: try again.
+        run: |
+          for attempt in 1 2 3 4; do
+            if uv run python ingest/nfl/pull.py; then exit 0; fi
+            echo "pull failed (attempt $attempt); retrying in $((attempt * 20))s"; sleep $((attempt * 20))
+          done
+          exit 1
 
       - name: Restore CFB raw data
         if: ${{ matrix.sport == 'cfb' }}
