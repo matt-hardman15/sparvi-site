@@ -592,6 +592,44 @@ def _people(v) -> frozenset:
     return frozenset(n.strip().lower() for n in str(v).split(";") if n.strip()) if isinstance(v, str) else frozenset()
 
 
+# ---- tuse: how the program uses each position ------------------------------------------------------------------------
+# Which position groups a kind of opportunity can sensibly go to. A share for a pair outside this map (a quarterback's
+# targets) is noise from trick plays, and is left out.
+USE = {"dropback": ("QB",), "carry": ("QB", "RB", "WR"), "target": ("RB", "WR", "TE")}
+
+
+@block("tuse", index="team")
+def tuse(ctx: Ctx, s: int) -> pd.DataFrame:
+    """How the program spreads each kind of opportunity over position groups, and over the players inside a group."""
+    if not ctx.loader.has(f"plays_{s}"):             # a season before the plays begin: nothing to say, like the other team blocks
+        return pd.DataFrame()
+    ev = player_events(ctx, s)
+    parts = []
+    for opp, groups in USE.items() if len(ev) else ():
+        d = ev[ev["opp"] == opp]
+        if not len(d):
+            continue
+        n = d.groupby(["offense", "pg", "player_id"]).size().rename("n").reset_index()
+        team = n.groupby("offense")["n"].sum()
+        for pg in groups:
+            g = n[n["pg"] == pg]
+            tot = g.groupby("offense")["n"].sum()
+            within = g["n"].astype(float) / g["offense"].map(tot).astype(float)      # (an empty group maps to text)
+            o = pd.DataFrame({"share": tot / team.reindex(tot.index),
+                              "top": within.groupby(g["offense"]).max(),
+                              "hhi": (within ** 2).groupby(g["offense"]).sum(),
+                              "players": (within >= ROTATION[opp]).astype(float).groupby(g["offense"]).sum()})
+            # A program whose plays of this kind went to no one in the group used it for none of them.
+            o = o.reindex(team.index)
+            o["share"] = o["share"].fillna(0.0)
+            o["players"] = o["players"].fillna(0.0)
+            parts.append(o.add_prefix(f"tuse_{opp}_{pg.lower()}_"))
+    if not parts:
+        return pd.DataFrame()
+    out = pd.concat(parts, axis=1)
+    return out.reindex(columns=sorted(out.columns)).rename_axis("team")
+
+
 @block("tcoord", index="team")
 def tcoord(ctx: Ctx, s: int) -> pd.DataFrame:
     """The offensive coordinator that season: seasons at the program, a new one, where he coordinated before."""
@@ -841,7 +879,7 @@ def csched(ctx: Ctx, s: int) -> pd.DataFrame:
 
 
 # ---- the group -------------------------------------------------------------------------------------------------------
-TEAM_BLOCKS = ("tm", "tsrc", "tline", "tcoach", "tcoord")
+TEAM_BLOCKS = ("tm", "tsrc", "tline", "tcoach", "tcoord", "tuse")
 PLAYER_BLOCKS = ("cqb", "cline", "cmates", "csched")
 
 

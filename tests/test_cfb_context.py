@@ -147,6 +147,36 @@ def test_a_team_block_reaches_each_player_through_his_team(tmp_path, small):
     assert order["ctx_tline_line_yards_adj_l1"].is_monotonic_increasing
 
 
+def test_how_a_program_uses_each_position(tmp_path, small):
+    """CFBM-1f: the share of a program's carries and targets that goes to each position group, and how the work is
+    spread inside a group, from the plays themselves."""
+    from cfb.research.groups import context as C
+    ctx, x = _group(_tables(tmp_path))
+    b = store.season_block(ctx, "tuse", 2023)
+    ev = C.player_events(ctx, 2023)
+    team = "Alpha"
+    for opp, groups in C.USE.items():
+        d = ev[(ev["opp"] == opp) & (ev["offense"] == team)]
+        if not len(d):
+            continue
+        shares = [b.loc[team, f"tuse_{opp}_{pg.lower()}_share"] for pg in groups]
+        assert sum(shares) <= 1 + 1e-9                                       # the groups named are part of the whole
+        for pg, share in zip(groups, shares, strict=True):
+            g = d[d["pg"] == pg]
+            assert share == pytest.approx(len(g) / len(d))
+            if len(g):
+                top = g.groupby("player_id").size().max() / len(g)
+                assert b.loc[team, f"tuse_{opp}_{pg.lower()}_top"] == pytest.approx(top)
+                assert b.loc[team, f"tuse_{opp}_{pg.lower()}_hhi"] <= top + 1e-9      # one player holding it all: both are 1
+            else:
+                assert np.isnan(b.loc[team, f"tuse_{opp}_{pg.lower()}_top"]) and b.loc[team, f"tuse_{opp}_{pg.lower()}_players"] == 0
+    assert not [c for c in b.columns if "_dropback_rb_" in c or "_target_qb_" in c]      # pairs outside the map are left out
+    # It reaches a player through his team, like every team block.
+    col = next(c for c in x.columns if c.startswith("ctx_tuse_") and c.endswith("_share_l1"))
+    mates = [f"1{j}" for j in range(6)]
+    assert x.loc[mates, col].nunique() == 1
+
+
 def test_the_head_coach(tmp_path, small):
     _, may = _group(_tables(tmp_path))
     a, d = "10", "40"
