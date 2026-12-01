@@ -14,6 +14,7 @@ before it, as any other target's do; its outcomes are not read anywhere (the loa
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import time
 
@@ -30,6 +31,7 @@ SKILL = ("QB", "RB", "WR", "TE")
 EARLY = "02-01"                     # the profile's decision date; the full matrix is as of May 1 (store.Ctx.decision)
 # Tables of the target season that a May 1 decision may read: what is filed or signed before the season.
 OF_THE_TARGET = ("players_portal_{t}", "players_recruits_{t}", "extra_recruits_juco_{t}")
+# The head coaches and coordinators tables hold every season in one file: they stay, and the loader's dates do the work.
 
 
 def targets() -> list[int]:
@@ -56,19 +58,39 @@ def describe(x: pd.DataFrame, t: int) -> dict:
             "names": sorted(c["feature"])}
 
 
+def warm(ctx: store.Ctx, last: int) -> None:
+    """Every block of every season through `last`, one season at a time, letting go of each season's large inputs
+    before the next. Left to the groups, a block is made for all seasons before the next block starts, which holds
+    every season's plays at once when the cache is empty. With a full cache this only reads the files."""
+    store.load_groups()
+    for s in range(store.first_season(), last + 1):
+        for name in store.BLOCKS:
+            store.season_block(ctx, name, s)
+        ctx.release(before=s + 1)
+        gc.collect()
+
+
 def build_all() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     ctx = store.Ctx()
+    warm(ctx, targets()[-1] - 1)
     res = {}
     for t in targets():
         t0 = time.time()
         x = store.build(t, ctx)
         x.to_parquet(OUT / f"features_{t}.parquet")
-        # The profile decides on February 1: only the group that reads the decision date itself differs on that day.
+        # The profile decides on February 1: only the groups that read the decision date itself differ on that day.
         early = store.Ctx(loader=ctx.loader, decision=EARLY, _memo=ctx._memo)
-        store.build(t, early, groups=["who"]).to_parquet(OUT / f"features_{t}_who_{EARLY.replace('-', '')}.parquet")
+        dated = sorted(n for n, g in store.GROUPS.items() if g.dated)
+        store.build(t, early, groups=dated).to_parquet(OUT / f"features_{t}_dated_{EARLY.replace('-', '')}.parquet")
+        (OUT / f"features_{t}_who_{EARLY.replace('-', '')}.parquet").unlink(missing_ok=True)          # the file's name before CFBM-1d
         res[str(t)] = describe(x, t)
         print(f"{t}: {x.shape[0]:,} rows x {res[str(t)]['features']:,} features ({time.time() - t0:.0f}s)", flush=True)
+        # Memory: a finished matrix is not held while the next is put together, and the large season inputs go once no
+        # later target reads them (units() looks three seasons back, so target t + 1 starts at t - 2).
+        del x
+        ctx.release(before=t - 2)
+        gc.collect()
     names = sorted({n for r in res.values() for n in r["names"]})
     for r in res.values():
         r["missing_names"] = len(set(names) - set(r.pop("names")))

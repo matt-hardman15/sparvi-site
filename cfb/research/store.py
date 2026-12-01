@@ -18,6 +18,9 @@ A block is indexed by player, or by team (`@block(name, index="team")`): a team 
 in a season, and a group gives it to a player through the team he was on, or to a destination. A block may use the
 helpers of another group's module; its cache key follows them.
 
+A group that reads the decision date itself (portal entries, the draft, signing classes, a coach's hiring) is
+registered `dated`: its columns are built again for every decision date a model uses.
+
 A group is a function registered with @group; `build(t)` returns the wide matrix for the registered groups, and
 `catalog()` describes every column (group, block, statistic, lag) for the report and the search's group switches.
 Adding a group is adding a module under cfb/research/groups/ and importing it in GROUP_MODULES.
@@ -40,7 +43,8 @@ from sparvi.config import RAW, ROOT, cfb
 
 CACHE = RAW / "cfb" / "research" / "blocks"
 LAGS = (1, 2, 3)
-GROUP_MODULES = ("cfb.research.groups.own", "cfb.research.groups.who", "cfb.research.groups.source", "cfb.research.groups.context")
+GROUP_MODULES = ("cfb.research.groups.own", "cfb.research.groups.who", "cfb.research.groups.source", "cfb.research.groups.context",
+                 "cfb.research.groups.destination")
 GROUPS_PACKAGE = "cfb.research.groups."
 POS_GROUP = {"QB": "QB", "RB": "RB", "FB": "RB", "WR": "WR", "TE": "TE",
              "OL": "OL", "OT": "OL", "G": "OL", "C": "OL", "DL": "DL", "DE": "DL", "DT": "DL", "NT": "DL", "EDGE": "DL",
@@ -57,6 +61,22 @@ def first_season() -> int:
     return cfb().first_season
 
 
+RELEASE_OVER = 32 * 2**20          # Ctx.release keeps anything smaller: small tables cost more to remake than to hold
+
+
+def _nbytes(v) -> int:
+    """Roughly the memory a memo entry holds (frames and series, alone or in a tuple, list or dict)."""
+    if isinstance(v, pd.DataFrame):
+        return int(v.memory_usage(deep=True).sum())
+    if isinstance(v, pd.Series):
+        return int(v.memory_usage(deep=True))
+    if isinstance(v, dict):
+        return sum(_nbytes(x) for x in v.values())
+    if isinstance(v, (tuple, list)):
+        return sum(_nbytes(x) for x in v)
+    return 0
+
+
 @dataclass
 class Ctx:
     """What a block or group may use: the loader, and season inputs shared between blocks (read once)."""
@@ -69,6 +89,15 @@ class Ctx:
         if key not in self._memo:
             self._memo[key] = make()
         return self._memo[key]
+
+    def release(self, before: int, over: int = RELEASE_OVER) -> int:
+        """Forget the large season inputs of seasons before `before` (anything over `over` bytes; blocks stay). The
+        memo only saves work, so a build after this returns what it would have; returns how many were dropped."""
+        drop = [k for k, v in self._memo.items()
+                if k[0] != "block" and len(k) > 1 and isinstance(k[1], int) and k[1] < before and _nbytes(v) > over]
+        for k in drop:
+            del self._memo[k]
+        return len(drop)
 
     def load(self, table: str, s: int, columns: list[str] | None = None) -> pd.DataFrame:
         """A season table as of that season's block date; an empty frame when this machine does not hold it."""
@@ -148,6 +177,7 @@ class Group:
     name: str
     fn: Callable[[Ctx, int], pd.DataFrame]          # (ctx, target season) -> wide frame indexed by player_id
     doc: str
+    dated: bool = False                             # reads the decision date itself: its columns differ from one date to another
 
 
 BLOCKS: dict[str, Block] = {}
@@ -206,9 +236,9 @@ def block(name: str, index: str = "player_id"):
     return deco
 
 
-def group(name: str):
+def group(name: str, dated: bool = False):
     def deco(fn):
-        GROUPS[name] = Group(name, fn, (fn.__doc__ or "").strip())
+        GROUPS[name] = Group(name, fn, (fn.__doc__ or "").strip(), dated)
         return fn
     return deco
 

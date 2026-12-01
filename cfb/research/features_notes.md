@@ -40,9 +40,8 @@ totals are the exception: a player who appeared in a game and has no line in a c
 - **Size is the source's current value.** No player's height or weight differs between two rosters, so the store
   cannot say what he weighed then. Weight gained since signing comes from the recruiting row.
 - **Portal stars and ratings, and recruiting ratings, are final values**, as Phase 0 found.
-- **A decision date matters for one group.** `who` reads the day itself: the full matrix is as of May 1 (after the
-  spring window and the draft), and a second file holds `who` as of February 1 for the profile, with no draft columns
-  and no spring entries.
+- **A decision date matters for the groups that read the day itself** (`who`, `home`, `dst`): the full matrix is as of
+  May 1 (after the spring window and the draft), and a second file holds those groups as of February 1 for the profile.
 
 **Left out of `who` on purpose:** the portal's destination (the source overwrites it; it belongs to the destination
 group with that caveat), the portal's eligibility field (its "Withdrawn" value records what happened later), and
@@ -64,11 +63,38 @@ played, his place among teammates, the defenses he faced.
   field. It holds the source's line yards, stuff rate and power success by game (the source's pass and rush detail by
   player exists for 2025 only), sacks, hurries and tackles for loss from the opponents' box scores (kept from 2016),
   and the linemen on the roster.
-- **Head coaches only.** The source has no coordinators. A coach's record before a season starts in the first season
-  held, so early seasons undercount it (`tcoach_hc_no_record_before`).
+- **Coaches.** The source has head coaches only. Offensive coordinators come from Wikipedia's team-season pages
+  (2016 on; CC BY-SA 4.0), which are today's revision of a page about a past season: a row is served only once its
+  season is over, so the store knows who coordinated a finished season and never who will coordinate the coming one.
+  Some team-seasons have no coordinator on their page (`tcoord_known`). A coach's or coordinator's record before a season
+  starts in the first season held, so early seasons undercount it.
 - **The source's team tables are for FBS teams**, apart from its SRS (FBS and FCS on one scale), records and talent.
   A talent or expected-wins figure of zero is the source having none, and is left missing.
 - **Finished seasons only.** What the coming season looks like at his team on the decision date (the next head coach,
-  departures, arrivals) is the destination group's.
+  departures, arrivals) is in the groups below.
 
-**Next group** (row CFBM-1d): the destination.
+**The coming season (`home`, `dst`).** Both groups are read on the decision date and nothing in them is a finished
+season's block: who is back at a program, who has left, who is arriving, who will coach it. `home` is the player's own
+team; `dst` is the program his portal entry names, and `destination.pair` returns the same columns for any player and
+program, which is what the fit model needs (it scores every program for an entrant).
+
+- **"Back" is a statement about three public facts, not a forecast.** A player is counted as back unless he entered
+  the portal by the date, was drafted (known from May 1), or is out of eligibility by the store's own estimate. A
+  player who entered and later withdrew is counted as gone; one who leaves for a reason no table records is counted
+  as back. The share of last season's work behind each of the three is its own column.
+- **The destination is the one the source shows now.** The portal table keeps one destination an entry and overwrites
+  it, undated. An entry filed by the decision date is read with its current destination even if he chose after the
+  date. That is hindsight in every `dst_` column and in the transfers counted as arriving (`*_room_in*`); Phase 0
+  measured its size. It cannot be repaired for past windows. A few entries name the program the player was already
+  at (`dst_same_team`): a withdrawal, recorded after the fact.
+- **A coming head coach is known from his hiring date** (a coach who stays, from December 1). His row exists only if
+  he went on to coach that season, so a coach in place on the date who left before the first game is missing on the
+  date. The count of games he coached that season is in the same row and is never read.
+- **What earlier moves came to** (`dst_rec_*`, `dst_move_*`) uses moves into seasons before the target only: a move
+  is an outcome of its own season. A move is a player on a different team than the season before, from rosters and
+  box scores, not from the portal table, so it reaches back before the portal's first window.
+- **The level of a program is last season's.** Its level in the target season is public only in part on the date.
+- **Before the 2021 window there are no portal entries**, so `dst` is empty for target seasons before 2021 and `home`
+  counts no one as gone to the portal.
+- **Two decision dates.** The full matrix is as of May 1. A second file a target season holds every group that reads
+  the date (`who`, `home`, `dst`) as of February 1, for the profile: no draft, no spring entries, no signing class.
