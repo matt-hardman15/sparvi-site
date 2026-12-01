@@ -61,6 +61,22 @@ def first_season() -> int:
     return cfb().first_season
 
 
+RELEASE_OVER = 32 * 2**20          # Ctx.release keeps anything smaller: small tables cost more to remake than to hold
+
+
+def _nbytes(v) -> int:
+    """Roughly the memory a memo entry holds (frames and series, alone or in a tuple, list or dict)."""
+    if isinstance(v, pd.DataFrame):
+        return int(v.memory_usage(deep=True).sum())
+    if isinstance(v, pd.Series):
+        return int(v.memory_usage(deep=True))
+    if isinstance(v, dict):
+        return sum(_nbytes(x) for x in v.values())
+    if isinstance(v, (tuple, list)):
+        return sum(_nbytes(x) for x in v)
+    return 0
+
+
 @dataclass
 class Ctx:
     """What a block or group may use: the loader, and season inputs shared between blocks (read once)."""
@@ -73,6 +89,15 @@ class Ctx:
         if key not in self._memo:
             self._memo[key] = make()
         return self._memo[key]
+
+    def release(self, before: int, over: int = RELEASE_OVER) -> int:
+        """Forget the large season inputs of seasons before `before` (anything over `over` bytes; blocks stay). The
+        memo only saves work, so a build after this returns what it would have; returns how many were dropped."""
+        drop = [k for k, v in self._memo.items()
+                if k[0] != "block" and len(k) > 1 and isinstance(k[1], int) and k[1] < before and _nbytes(v) > over]
+        for k in drop:
+            del self._memo[k]
+        return len(drop)
 
     def load(self, table: str, s: int, columns: list[str] | None = None) -> pd.DataFrame:
         """A season table as of that season's block date; an empty frame when this machine does not hold it."""

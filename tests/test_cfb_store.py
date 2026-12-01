@@ -257,6 +257,20 @@ def test_the_catalog_holds_names_and_shares_only(tmp_path, first_2022):
     assert set(d["by_block"][0]) == {"group", "block", "suffix", "n", "filled", "filled_skill"}
 
 
+def test_forgetting_season_inputs_changes_no_feature(tmp_path, first_2022):
+    tables = _league(tmp_path, (2022, 2023))
+    ctx = _ctx(tables)
+    x = store.build(2024, ctx)
+    held = set(ctx._memo)
+    assert ctx.release(before=2024, over=0) > 0
+    gone = held - set(ctx._memo)
+    assert ("box", 2023) in gone and ("box", 2022) in gone
+    assert not any(k[0] == "block" for k in gone)                        # blocks stay: they are what the inputs were for
+    assert ctx.release(before=2024) == 0 and store.Ctx().release(before=2024) == 0
+    pd.testing.assert_frame_equal(store.build(2024, ctx), x)
+    pd.testing.assert_frame_equal(store.build(2024, _ctx(tables)), x)
+
+
 def test_every_situation_has_its_split_columns(tmp_path, first_2022):
     """A situation whose label does not match the data would leave no column and no error (the Group of Five split
     did, until a test for the next group caught the label)."""
