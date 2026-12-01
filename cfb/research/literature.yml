@@ -441,18 +441,55 @@ sources:
     changes: Nothing directly. Consistent with position mattering; our models are already fit by position group.
 
   - key: cole
-    cite: 'Cole, Pearman & Khanna (2026), "Big Fish or Little Pond?" (transferring and performance in Division I men''s basketball)'
-    where: Journal of Issues in Intercollegiate Athletics 19(1), article 15
-    read: abstract
-    read_note: The repository refused an automated download of the paper; not worked around.
+    cite: 'Cole, Pearman & Khanna (2026), "Big Fish or Little Pond? National Evidence on the Relationship Between Transferring and Athletic Performance Within Division I Men''s College Basketball"'
+    where: Journal of Issues in Intercollegiate Athletics 19(1), article 15 (open access; downloaded by Matt, the repository refuses a script)
+    read: part
+    read_note: Data and methods, results with all five tables, the robustness checks and the limitations. The literature review and the appendix tables were not read.
     topic: transfers
-    data: As the abstract states, all Division I men's basketball athletes, 2018-19 to 2023-24.
+    data: >-
+      Every Division I men's basketball player, 2018-19 to 2023-24: 33,562 player-seasons, 14,581 players, 7,582
+      player-seasons after a transfer. Rosters include players who never appeared in a game. Transfers between
+      Division I programs only.
     found: >-
-      As the abstract states: transferring goes with improved performance for players who underperformed relative to
-      their teammates before the move and decreased performance for those who overperformed.
-    strength: none
-    strength_note: Abstract only; method, sample size and the handling of regression to the mean are unknown.
-    changes: Its predictor is standing relative to teammates before the move, which our competition block measures. Worth a full read if Matt downloads it by hand.
+      Regressions of points, minutes and starts on having transferred, with player, team and year fixed effects and
+      class year. Over everyone the association is small and negative (-0.45 points a game). Split by standing before
+      the move it is large and opposite in sign: players who had scored below their team's average gain about 2.0
+      points, 4.6 minutes and 5.3 starts; players who had scored above it lose about 1.9 points, 4.1 minutes and 5.2
+      starts. The same from high-major and other conferences, and when standing is defined by minutes. The transfer
+      rate rose from 13.7% to 29.3% over the period.
+    strength: moderate
+    strength_note: The whole population with player fixed effects and robustness checks. But the split is on the same kind of number as the outcome, the paper does not discuss regression to the mean, and it does not say where a player moved to, so the pattern cannot be separated from a player's numbers drifting back toward his team's average.
+    changes: >-
+      The largest sample behind Matt's point: a player who led his old team gives up role after a move and a player
+      who sat gains it, whatever level he came from. Old share must not be carried to the new team (list 2), and
+      standing relative to teammates before the move belongs with standing in the destination room (list 1). It also
+      sets a trap for our own reports: part of this pattern is regression to the mean, so any before-and-after
+      comparison of ours must be made against a projection, not against last season.
+
+  - key: dohrn
+    cite: 'Dohrn & Lopez (2022), "NCAA Transfer Portal: Examining Quarterback Transfer Outcomes in College Football"'
+    where: Journal of Issues in Intercollegiate Athletics 15(1), article 22 (open access; downloaded by Matt, the repository refuses a script)
+    read: part
+    read_note: Method, results with all five tables, and the discussion of the hypotheses. The literature review, implications and limitations sections were not read.
+    topic: transfers
+    data: >-
+      124 Division I quarterbacks who transferred between the 2018 and 2019 seasons (those who left Division I or
+      did not end up transferring are excluded), and the quarterbacks who stayed at the same schools; 238 cases in
+      the regression.
+    found: >-
+      Each step down the depth chart raised the odds of transferring by 66.7%; pass attempts, distance from home and
+      a coaching change did not predict it. Quarterbacks moved to lower-ranked programs (59% came from the five major
+      conferences and 31% were in one afterwards) and to a better place on the depth chart: 13 had been starters
+      before and 31 were after. Their passing totals rose more in percentage terms than stayers' (attempts up 119.1%
+      against 21.9%) from a far lower base (43 attempts against 147). Neither the programs that lost a quarterback
+      nor those that gained one changed in ranking or winning percentage.
+    strength: weak
+    strength_note: One window, 124 players, totals not rates, no control for who chooses to move. The authors say themselves that the rise cannot be separated from playing time or development.
+    changes: >-
+      The only football study found of what follows a move at one position, and it is about role: quarterbacks leave
+      because of where they stand and go where they will stand higher. That supports predicting the new role from
+      the destination's room, and using depth-chart standing as the driver of who enters the portal when that target
+      opens. It measures volume only, so it says nothing about how well they played.
 
   - key: corr
     cite: 'Corr, Johnson & Paule-Koba (2026), "College Football Free Agency"'
@@ -1148,7 +1185,7 @@ supported:
       level-translated record against each returning and arriving player at the position, the rank that gives him,
       and the gap to the player ahead. The destination group counts who had more work than he did; it does not
       translate levels first.
-    sources: [soccer_transfer, hoopvision, iu_sii]
+    sources: [soccer_transfer, hoopvision, iu_sii, cole, dohrn]
     freeze: 'yes'
     hours: 6
   - name: how each program uses the position
@@ -1247,8 +1284,9 @@ doubtful:
     evidence: >-
       Matt's point, and the reading agrees. In basketball 82% of players who moved up lost minutes and 80% lost usage.
       In soccer a model that assumes a moved player continues as before is beaten by 49% in squared error by one that
-      knows the destination. Share persists for a player who stays; across a move it is set by who he joins.
-    sources: [hoopvision, soccer_transfer, iu_sii]
+      knows the destination. Across all of Division I men's basketball, players who had scored above their
+      team's average lost about 4 minutes a game after a transfer and players below it gained about 4.6. Share persists for a player who stays; across a move it is set by who he joins.
+    sources: [hoopvision, soccer_transfer, iu_sii, cole, dohrn]
     proposal: Keep old share as an input (it says who he was). Predict the new role from his standing in the destination room and how that program uses the position (list 1).
   - what: A deep network over the whole store
     evidence: On medium-sized tables tree models stay ahead, and uninformative features hurt networks most; in a low-signal ranking problem with 900 predictors, shallow models beat deep ones.
@@ -1307,12 +1345,6 @@ unanswerable:
 
 # ---- named and not read -------------------------------------------------------------------------------------------------
 not_read:
-  - what: 'Dohrn & Lopez (2022), "NCAA Transfer Portal: Examining Quarterback Transfer Outcomes in College Football", Journal of Issues in Intercollegiate Athletics 15(1)'
-    why: Open access, but the repository refused an automated download. Known only through another paper's description, which is not repeated here as a finding.
-    matters: The only study found of football transfer outcomes at one position. Worth a download by hand.
-  - what: 'Cole, Pearman & Khanna (2026), the same journal 19(1)'
-    why: The same refusal. Abstract read (in the table).
-    matters: Its predictor is the one our competition block measures.
   - what: 'Adler, Berry & Doherty (2012), Social Science Quarterly'
     why: Paywalled.
     matters: The matched study of coach replacement in FBS football.
@@ -1379,28 +1411,31 @@ for_matt:
       and is not expected to carry across a move, least of all up a level, where the best player on a lower-level team
       may become a role player. The reading says the same, so the new role is predicted from the destination and old
       share is only an input.
-  - title: The profile's gate (needs a decision)
+  - title: The profile's gate (decided Dec 1)
     text: >-
-      The profile's registered gate is the mover test, written for a rating that describes last season. A profile
-      aimed at next season needs a gate that scores next season. Proposed, for Matt to accept or change: among players
-      with a minimum of opportunities next season, the rating's rank correlation with next season's opponent-adjusted
-      play must beat last season's raw number and the three-season weighted mean, each by a paired edge whose 90%
-      interval is above zero, with movers and stayers reported separately and the mover test kept as a reported
-      secondary. Nothing is amended until Matt says so. One limit to know: "among players who had the opportunities"
-      scores how well he plays if he plays; whether he plays is the role stage and is scored on its own.
+      Matt accepted the proposal. Among players with the feature minimum in both seasons, the rating's rank
+      correlation with next season's opponent-adjusted play must beat last season's raw number and a fixed
+      three-season weighted mean, each by a paired edge whose 90% interval is above zero; movers and stayers are
+      reported separately and the mover test stays as a reported secondary. It is registered as a dated amendment to
+      the profile's card in its own row (CFBM-G2), not here. For the record, the earlier registered test already
+      scored next season's play, for players who changed teams only; the change is every player, rank correlation,
+      and the second baseline. The limit stands: it scores how well he plays if he plays, and whether he plays is
+      the role stage.
   - title: What the fit score means
     text: >-
       The selection paper says a model trained on moves that happened predicts for pairs like those that happen. It is
       not the effect of a program on a player. The board ranks landing spots by relative fit; its copy should not read
       as "he would do better there". A wording change for the board row (CFBM-4), not a model change.
-  - title: Source terms
+  - title: Source terms (decided Dec 1)
     text: >-
-      Everything was read from pages served to an ordinary request; nothing was bought, and a refusal was never
-      worked around. The pages' terms of use were not each read. If "any source whose terms you have not read" covers
-      reading an article, and not only taking data from a source, say so and the rows from commercial sites come out
-      until their terms are read. No data was taken from any of them.
-  - title: Papers a person could fetch
-    text: Two open-access papers that the repository refuses to serve to a script are named in the last section. Both bear on transfers.
+      Matt left this to a recommendation, which is: the rule about a source's terms applies to taking data from it,
+      not to reading a public article. So the rows stay. What does not change: everything was read from pages served
+      to an ordinary request, nothing was bought, no data was taken from any of them, and a refusal is never worked
+      around.
+  - title: The two papers the repository refuses to a script
+    text: >-
+      Tried again on Dec 1 with two different clients; both were refused, and no other free copy was found. Matt
+      downloaded both by hand and they are now rows in the table, read from the papers themselves.
 
 # ---- CFBM-N: what the register would cost --------------------------------------------------------------------------------
 novel:
