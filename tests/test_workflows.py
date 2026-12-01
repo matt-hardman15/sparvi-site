@@ -23,6 +23,10 @@ def test_the_cfb_research_workflow_lets_only_aggregates_out():
                      "uv run python scripts/dev_results.py emit cfb/research/output/novel_exam.json review/cfb-models/novel.md"]
     saved = [s["with"]["path"] for s in steps if "cache/save" in str(s.get("uses"))]
     assert saved == ["data/raw/cfb/research/blocks"]
+    # Blocks are reused only on the same model of processor (two processors round a matrix solve differently, and the
+    # leak rebuild compares exactly).
+    keys = [s["with"]["key"] for s in steps if "cache" in str(s.get("uses")) and "research/blocks" in str(s["with"].get("path"))]
+    assert len(keys) == 2 and all("steps.cpu.outputs.id" in k for k in keys)
     assert "git push" not in text and "git commit" not in text and "to_string" not in text and ".head(" not in text
 
 

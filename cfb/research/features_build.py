@@ -160,6 +160,12 @@ def invariance(t: int) -> None:
             per = bad.sum(axis=0)
             order = np.argsort(-per)
             print(f"  {int((per > 0).sum())} numeric columns differ, on up to {int(per.max())} rows:")
+            one_sided = int((np.isnan(a) != np.isnan(b)).sum())
+            with np.errstate(invalid="ignore"):
+                rel = np.nanmax(np.where(bad & ~np.isnan(a) & ~np.isnan(b), np.abs(a - b) / np.maximum(np.abs(a), 1e-300), 0.0))
+            if not one_sided and rel < 1e-9:
+                print(f"  every difference is rounding (largest relative gap {rel:.2g}; no value missing on one side only): the "
+                      "blocks behind the saved matrix were made on another machine, not from other data. Rebuild both on one.")
             for j in order[:40]:
                 if per[j]:
                     gap = np.nanmax(np.abs(a[bad[:, j], j] - b[bad[:, j], j])) if np.isfinite(a[bad[:, j], j] - b[bad[:, j], j]).any() else float("nan")

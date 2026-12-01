@@ -125,14 +125,21 @@ jobs:
           EOF
 
       # Blocks made by an earlier run (row-level, private): each run saves its own copy and the next starts from the
-      # most recent one. A block is reused only when the code that makes it is unchanged (its key is in its file name).
+      # most recent one. A block is reused only when the code that makes it is unchanged (its key is in its file name)
+      # and only on the same model of processor: two processors round the last bit of a matrix solve differently, and
+      # the leak rebuild compares a matrix with its rebuild exactly (found Dec 1 2026: a build that reused another
+      # machine's blocks differed from its own rebuild in the seventeenth digit of 710 columns).
+      - name: Processor
+        id: cpu
+        run: echo "id=$(grep -m1 'model name' /proc/cpuinfo | sha1sum | cut -c1-12)" >> "$GITHUB_OUTPUT"
+
       - name: Restore earlier blocks
         if: inputs.task != 'inventory'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: data/raw/cfb/research/blocks
-          key: cfb-research-blocks-none
-          restore-keys: cfb-research-blocks-
+          key: cfb-research-blocks-${{ steps.cpu.outputs.id }}-none
+          restore-keys: cfb-research-blocks-${{ steps.cpu.outputs.id }}-
 
       - name: Build every feature matrix
         if: inputs.task != 'inventory'
@@ -143,7 +150,7 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: data/raw/cfb/research/blocks
-          key: cfb-research-blocks-${{ github.run_id }}-${{ github.run_attempt }}
+          key: cfb-research-blocks-${{ steps.cpu.outputs.id }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Rebuild the named seasons with later data removed
         if: inputs.task == 'features'
