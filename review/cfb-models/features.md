@@ -4,7 +4,7 @@
 
 A row is a player and a target season: what was public about him on the decision date for that season. The store reads through the research loader, which refuses any date after 2026-08-01, so no feature of any target season, the vault season included, can hold an outcome of the vault season.
 
-**5,838 features** across 10 target seasons (2017 to 2026).
+**6,014 features** across 10 target seasons (2017 to 2026).
 
 ## Groups and blocks
 
@@ -35,6 +35,7 @@ A row is a player and a target season: what was public about him on the decision
 | `tline` | The line: the source's line numbers by game, raw and adjusted for the fronts faced; pressure allowed; the linemen. |
 | `tm` | The offense and the defense from the plays, raw and opponent-adjusted; shares, rooms, style, drives, schedule. |
 | `tsrc` | The source's team tables: advanced statistics, predicted points, statistics per game, ratings, record, class. |
+| `tuse` | How the program spreads each kind of opportunity over position groups, and over the players inside a group. |
 | `usage` | The source's usage rates. |
 | `vol` | Game-to-game spread of efficiency and yards. |
 | `wepa` | The source's opponent-adjusted value by kind, with its plays. |
@@ -45,16 +46,16 @@ Rows are every player with a roster row or a box-score line in the three seasons
 
 | Target season | Rows | Skill, rostered | Features | Not yet available | Always empty |
 |---|---|---|---|---|---|
-| 2017 | 29,580 | 5,803 | 4,725 | 1,113 | 14 |
-| 2018 | 30,267 | 5,734 | 4,789 | 1,049 | 5 |
-| 2019 | 30,649 | 5,736 | 4,837 | 1,001 | 2 |
-| 2020 | 31,696 | 5,953 | 4,837 | 1,001 | 3 |
-| 2021 | 30,935 | 5,297 | 5,826 | 12 | 13 |
-| 2022 | 29,949 | 5,825 | 5,808 | 30 | 14 |
-| 2023 | 40,719 | 9,498 | 5,796 | 42 | 12 |
-| 2024 | 43,160 | 7,474 | 5,790 | 48 | 11 |
-| 2025 | 44,067 | 7,556 | 5,790 | 48 | 10 |
-| 2026 | 44,515 | 9,224 | 5,802 | 36 | 10 |
+| 2017 | 29,580 | 5,803 | 4,809 | 1,205 | 14 |
+| 2018 | 30,267 | 5,734 | 4,873 | 1,141 | 5 |
+| 2019 | 30,649 | 5,736 | 4,921 | 1,093 | 2 |
+| 2020 | 31,696 | 5,953 | 4,921 | 1,093 | 3 |
+| 2021 | 30,935 | 5,297 | 6,002 | 12 | 14 |
+| 2022 | 29,949 | 5,825 | 5,984 | 30 | 14 |
+| 2023 | 40,719 | 9,498 | 5,972 | 42 | 12 |
+| 2024 | 43,160 | 7,474 | 5,966 | 48 | 11 |
+| 2025 | 44,067 | 7,556 | 5,966 | 48 | 10 |
+| 2026 | 44,515 | 9,224 | 5,978 | 36 | 10 |
 
 "Not yet available" counts features that exist for some other target season and not this one (a third season back before enough seasons are held; a statistic the source began carrying later).
 
@@ -65,7 +66,7 @@ Share filled: the mean, over the block's features, of the share of rows that hol
 | Block | Columns for | Features | Filled, all rows | Filled, skill and rostered |
 |---|---|---|---|---|
 | `(as of the decision date)` | other | 2 | 28.4% | 47.4% |
-| `(as of the decision date)` | other | 129 | 5.4% | 10.0% |
+| `(as of the decision date)` | other | 165 | 4.8% | 10.1% |
 | `(as of the decision date)` | other | 79 | 22.7% | 45.6% |
 | `(as of the decision date)` | other | 55 | 72.5% | 74.3% |
 | `(as of the decision date)` | seasons played | 1 | 5.8% | 8.8% |
@@ -147,6 +148,10 @@ Share filled: the mean, over the block's features, of the share of rows that hol
 | `tsrc` | last season | 212 | 36.2% | 53.9% |
 | `tsrc` | two seasons back | 212 | 36.5% | 38.3% |
 | `tsrc` | three seasons back | 212 | 35.8% | 26.9% |
+| `tuse` | other | 56 | 7.0% | 11.0% |
+| `tuse` | last season | 28 | 66.7% | 99.4% |
+| `tuse` | two seasons back | 28 | 50.5% | 56.6% |
+| `tuse` | three seasons back | 28 | 49.0% | 37.7% |
 | `usage` | last season | 8 | 12.5% | 60.1% |
 | `usage` | two seasons back | 8 | 9.9% | 32.6% |
 | `usage` | three seasons back | 8 | 10.4% | 22.4% |
@@ -159,7 +164,7 @@ Share filled: the mean, over the block's features, of the share of rows that hol
 | `wepa` | two seasons back | 6 | 0.6% | 1.8% |
 | `wepa` | three seasons back | 6 | 0.7% | 1.2% |
 
-Features per block: `(as of the decision date)` 270, `box` 375, `cline` 126, `cmates` 255, `cqb` 57, `csched` 72, `games` 47, `gppa` 68, `ppa` 50, `prof` 915, `role` 186, `split` 864, `stats` 162, `succ` 18, `tcoach` 50, `tcoord` 35, `tline` 267, `tm` 739, `tsrc` 1,060, `usage` 27, `vol` 141, `wepa` 18.
+Features per block: `(as of the decision date)` 306, `box` 375, `cline` 126, `cmates` 255, `cqb` 57, `csched` 72, `games` 47, `gppa` 68, `ppa` 50, `prof` 915, `role` 186, `split` 864, `stats` 162, `succ` 18, `tcoach` 50, `tcoord` 35, `tline` 267, `tm` 739, `tsrc` 1,060, `tuse` 140, `usage` 27, `vol` 141, `wepa` 18.
 
 ## Invariance on the real data
 
@@ -167,8 +172,8 @@ The matrix for a target season, rebuilt from scratch with every table of that se
 
 | Target season | Rows | Features | Later tables removed | Reads | Later rows overwritten | Identical |
 |---|---|---|---|---|---|---|
-| 2022 | 29,949 | 5,808 | 253 | 253 | 8,114 | yes |
-| 2026 | 44,515 | 5,802 | 42 | 337 | 1,559 | yes |
+| 2022 | 29,949 | 5,984 | 206 | 264 | 9,260 | yes |
+| 2026 | 44,515 | 5,978 | 31 | 355 | 1,559 | yes |
 
 ## How it is built, and what it does not do yet
 
@@ -270,3 +275,35 @@ program, which is what the fit model needs (it scores every program for an entra
   counts no one as gone to the portal.
 - **Two decision dates.** The full matrix is as of May 1. A second file a target season holds every group that reads
   the date (`who`, `home`, `dst`) as of February 1, for the profile: no draft, no spring entries, no signing class.
+
+**What the reading added (CFBM-1f).** Four things the published work supports and the store lacked
+(`review/cfb-models/literature.md`, list 1). Share of the work is not expected to carry from one team to the next
+(Matt, Dec 1): a player's old share is an input, and his new role is read from the destination.
+
+- **How a program uses each position** (`tuse`): the share of its carries, targets and dropbacks that goes to each
+  position group, and how the work is spread among the players in a group. A team block, so it reaches a player
+  through his team in each of the last three seasons (`ctx_tuse_*`) and through the program he is moving to, with the
+  difference from his own (`dst_tuse_*`, `dst_tuse_*_diff`). Pairs that mean nothing (a quarterback's targets) are
+  left out.
+- **Level translation** (`dst_trn_*`): what the move is expected to do to his share and to his efficiency. One fit
+  per position group over every player with two consecutive seasons, stayers and movers together: how much of last
+  season carries over, the gain from another season on a roster, what a move costs at the same level, and one
+  strength per level from movers in both directions. A level pair few have crossed is pulled toward no effect, and
+  each translated number has a standard error (`_level_se`) and the count of movers behind it (`_n`). Two windows
+  (`w5`: moves into the last five seasons; `all`), and a form on the source's SRS in place of the classes (`srs`).
+  Fitted on moves into seasons before the target only. The earlier `dst_move_*` columns are the plain average of
+  movers' changes, which is too harsh on players who move up after a good year; they stay as inputs.
+- **His standing in the program's room** (`dst_room_trn_*`): his translated share against what each returning
+  player there would hold if nothing changed and what each other arrival is expected to bring, by the same fit: his
+  rank, the work expected ahead of him, the gap to the top, and his share of the room's total. The arrivals are the
+  portal entries filed by the date, with the destination the source shows now (the same hindsight as the rest of
+  `dst`).
+- **The coach he would play for**: whether the program's coming head coach was his head coach last season
+  (`dst_coach_followed`) or at any earlier team of his (`dst_coach_known_before`); whether the coming head coach was
+  an offensive coordinator last season (`dst_next_coach_was_oc`, by name against the coordinators' table); and the
+  program's SRS over the five seasons before, with last season's distance from it (`dst_prog_srs_*`).
+- **Not built here:** translation of explosive plays and turnovers (the fit holds share and efficiency), and the
+  program effect against a destination-blind projection, which uses outcomes and is built inside the search.
+- **Built on a runner.** From this group on, the matrices are built by the `dev-cfb` workflow, not on the laptop. Its
+  first job was to rebuild the catalog of the groups before this one: every name and every share filled matched the
+  laptop's.
