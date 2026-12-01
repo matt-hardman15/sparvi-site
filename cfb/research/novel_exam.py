@@ -1,6 +1,7 @@
 """Each entry of the register examined alone (CFBM-N): does it add to a strong simple model for its target?
 
     python -m cfb.research.novel_exam            # needs the feature matrices; writes the aggregate result and the report
+    python -m cfb.research.novel_exam --report   # the report again from the committed result (no data needed)
 
 For every entry and every model the entry names, on development seasons only (outcome seasons DEV; never the vault):
 
@@ -247,6 +248,13 @@ def report(res: dict) -> str:
           "- These seasons have been looked at before (they are the champions' registered folds), so this is a screen, "
           "not a test. The sealed 2026 season is the test.",
           "- An entry examined alone can fail here and still help a model that has its interactions, and the reverse.",
+          "- The simple model for the projection knows nothing about where a player is going. An entry that carries the "
+          "destination can gain there from that alone, not from its own idea. The fit rows, where the simple model already "
+          "holds the destination and the level translation, are the fair test of such an entry.",
+          "- With tens of thousands of rows the shuffled copies cluster tightly around zero, so the bar is low and a gain "
+          "can clear it while being small. Read the size of an edge against the simple model's own correlation, in the "
+          "table.",
+          "- A negative edge with an interval below zero means the entry made the simple model worse out of sample.",
           "- The destination entries carry the hindsight of the destination group: the program named is the one the source "
           "shows now.",
           f"- {res['null_draws']} shuffles and {res['bootstrap']} resamples a try; seed {res['seed']}.", ""]
@@ -254,6 +262,11 @@ def report(res: dict) -> str:
 
 
 def main() -> None:
+    import sys
+    if "--report" in sys.argv:
+        DOC.write_text(report(json.loads(OUT.read_text(encoding="utf-8"))), encoding="utf-8", newline="\n")
+        print(f"wrote {DOC.relative_to(ROOT)} from {OUT.relative_to(ROOT)}")
+        return
     res = run()
     OUT.write_text(json.dumps(res, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     DOC.write_text(report(res), encoding="utf-8", newline="\n")
