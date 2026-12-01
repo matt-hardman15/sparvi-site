@@ -119,6 +119,12 @@ backtest:
   gate_decided: 'Matt, 2026-11-15: strict in every position group (QB, RB, WR, TE): against each of carry and share-only,
     the 90% interval of the correlation edge (bootstrap by player) must be above zero. A position that fails ships
     experimental.'
+  candidate_must_beat_champion: true
+  candidate_rule: 'G-CAND (Matt, 2026-11-30; PLAN-cfb-models, Phase 0 decision 3): when this block names a `candidate`,
+    its module also returns the published version''s prediction for the same rows as `champion`, listed in `baselines`
+    and in `pass_gate.beats_baseline`. The candidate passes only if it clears the registered baselines as the champion
+    had to and its paired edge over the champion has a 90% interval above zero. A candidate that ties the champion
+    is a tie. The runner refuses a candidate block that leaves the champion out. No candidate is named yet.'
   too_good_r: 0.9
   not_applicable:
     label_permutation: 'Structural model (Matt, 2026-11-16): its skill comes from roster composition (who is on

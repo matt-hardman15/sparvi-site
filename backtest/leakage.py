@@ -62,19 +62,20 @@ def label_permutation(mod, fold, seed: int = 1, n_boot: int = 1000, spec: dict |
     pred = mod.predict(mod.fit(loader, fold, permute_seed=seed), loader, fold)
     df = pred.merge(mod.outcome(loader, fold), on="entity_id").reset_index(drop=True)
     metric = (spec or {}).get("primary_metric", "pearson_r")
-    if metric != "pearson_r" and int((spec or {}).get("permutation_seeds", 1)) > 1:
+    corr = metric in metrics.CORRELATIONS
+    if not corr and int((spec or {}).get("permutation_seeds", 1)) > 1:
         return _permutation_mean_loss(mod, fold, loader, df, metric, spec, seed, n_boot)
-    if metric != "pearson_r":
+    if not corr:
         null = spec["null_baseline"]
         p = metrics.paired_bootstrap(df, metric, "point", null, "y", spec.get("block"), n=n_boot, seed=seed)
         lo, hi = p["ci90"]
         return {"passed": lo <= 0 <= hi, "edge_over": null, "est": p["est"], "ci90": [lo, hi], "n": int(len(df))}
     seeds = int((spec or {}).get("permutation_seeds", 1))
     if seeds > 1:
-        return _permutation_mean(mod, fold, loader, df, seed, seeds)
+        return _permutation_mean(mod, fold, loader, df, seed, seeds, metric)
     rng = np.random.default_rng(seed)
-    r = metrics.pearson(df["point"], df["y"])
-    draws = [metrics.pearson(*(df.loc[idx, c] for c in ("point", "y"))) for idx in
+    r = metrics.score(metric, df["point"], df["y"])
+    draws = [metrics.score(metric, *(df.loc[idx, c] for c in ("point", "y"))) for idx in
              (rng.integers(0, len(df), len(df)) for _ in range(n_boot))]
     lo, hi = float(np.percentile(draws, 5)), float(np.percentile(draws, 95))
     return {"passed": lo <= 0 <= hi, "r": r, "ci90": [lo, hi], "n": int(len(df))}
@@ -127,17 +128,17 @@ def _permutation_mean_loss(mod, fold, loader, first: pd.DataFrame, metric: str, 
             "seeds": seeds, "per_seed": per_seed, "n": int(len(first))}
 
 
-def _permutation_mean(mod, fold, loader, first: pd.DataFrame, seed: int, seeds: int) -> dict:
+def _permutation_mean(mod, fold, loader, first: pd.DataFrame, seed: int, seeds: int, metric: str = "pearson_r") -> dict:
     """Shuffled-label correlation over `seeds` permutations (the spec's `permutation_seeds`; Matt 2026-11-15). One
     permutation of a model whose rows cluster by player (the profile: ~7 features per player) swings far more than a
     bootstrap of that permutation shows, so a single seed fails often with nothing wrong. A leak shows in every seed:
     pass when the 90% interval of the mean across seeds (t, seeds - 1 df) includes zero."""
     from scipy import stats
-    rs = [metrics.pearson(first["point"], first["y"])]
+    rs = [metrics.score(metric, first["point"], first["y"])]
     for k in range(1, seeds):
         pred = mod.predict(mod.fit(loader, fold, permute_seed=seed + k), loader, fold)
         df = pred.merge(mod.outcome(loader, fold), on="entity_id")
-        rs.append(metrics.pearson(df["point"], df["y"]))
+        rs.append(metrics.score(metric, df["point"], df["y"]))
     m, sd = float(np.mean(rs)), float(np.std(rs, ddof=1))
     half = float(stats.t.ppf(0.95, seeds - 1)) * sd / np.sqrt(seeds)
     lo, hi = m - half, m + half
@@ -171,9 +172,9 @@ def run_all(name: str, mod, spec: dict, fold, scored: pd.DataFrame, clean: pd.Da
     out = {"future_poisoning": future_poisoning(mod, fold, clean),
            "label_permutation": not_applicable("label_permutation", na) or label_permutation(mod, fold, spec=spec)}
     metric = spec.get("primary_metric", "pearson_r")
-    if metric == "pearson_r":
+    if metric in metrics.CORRELATIONS:
         ceiling = spec.get("too_good_r", 0.9)
-        r = metrics.pearson(scored["point"], scored["y"])
+        r = metrics.score(metric, scored["point"], scored["y"])
         out["too_good"] = {"passed": abs(r) < ceiling, "r": r, "ceiling": ceiling}
     else:   # too good = beyond the spec's bound in the metric's better direction (above it, or below it for errors)
         bound = spec["too_good"]

@@ -1,0 +1,93 @@
+"""CFBM-G (Matt's gate decisions of Nov 30 2026): the rank-correlation metric, the candidate rule, and the three
+cards' blocks as amended. Made-up rows only."""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+import pytest
+import yaml
+from scipy import stats
+
+from backtest import metrics, runner
+from sparvi.config import ROOT
+
+CARDS = {n: yaml.safe_load((ROOT / "models" / "cfb" / n / "card.yml").read_text(encoding="utf-8"))["backtest"]
+         for n in ("system_fit", "player_projection", "player_profile")}
+
+
+def test_rank_correlation_matches_the_textbook_one_with_ties():
+    rng = np.random.default_rng(0)
+    x, y = rng.integers(0, 6, 200).astype(float), rng.normal(size=200)
+    assert metrics.score("spearman_r", x, y) == pytest.approx(stats.spearmanr(x, y).statistic, abs=1e-12)
+    assert metrics.score("spearman_r", x, x ** 3) == pytest.approx(1.0)           # only the order counts
+    assert metrics.higher_is_better("spearman_r") and "spearman_r" in metrics.CORRELATIONS
+
+
+def test_a_paired_edge_in_rank_correlation_has_the_right_sign_and_interval():
+    rng = np.random.default_rng(1)
+    y = rng.normal(size=400)
+    df = pd.DataFrame({"y": y, "good": y + rng.normal(scale=0.5, size=400), "weak": y + rng.normal(scale=3.0, size=400),
+                       "player": np.arange(400) // 2})
+    p = metrics.paired_bootstrap(df, "spearman_r", "good", "weak", "y", "player", n=300, seed=7)
+    assert p["est"] > 0 and p["ci90"][0] > 0 and p["blocks"] == 200
+
+
+def test_a_candidate_block_must_name_the_champion():
+    strict = {"candidate_must_beat_champion": True, "candidate": "2.0.0", "baselines": ["carry", "champion"],
+              "pass_gate": {"beats_baseline": ["carry", "champion"], "ci_excludes_zero": True}}
+    runner.check_candidate(strict)
+    runner.check_candidate({k: v for k, v in strict.items() if k != "candidate"} | {"baselines": ["carry"]})      # no candidate: no rule
+    for broken in ({**strict, "baselines": ["carry"]},
+                   {**strict, "pass_gate": {"beats_baseline": ["carry"], "ci_excludes_zero": True}},
+                   {**strict, "pass_gate": {"beats_baseline": "champion"}}):
+        with pytest.raises(ValueError, match="G-CAND"):
+            runner.check_candidate(broken)
+
+
+def test_the_three_player_cards_carry_the_candidate_rule():
+    for name, b in CARDS.items():
+        assert b["candidate_must_beat_champion"] is True and "G-CAND" in b["candidate_rule"], name
+        assert "candidate" not in b, f"{name}: no candidate is registered before the freeze is decided with Matt"
+
+
+def test_the_fit_gate_is_rank_correlation_against_four_baselines():
+    b = CARDS["system_fit"]
+    assert b["primary_metric"] == "spearman_r"
+    want = ["transfer_rating", "raw_production", "profile_only", "share_before"]
+    assert b["baselines"] == want and b["pass_gate"]["beats_baseline"] == want and b["pass_gate"]["ci_excludes_zero"] is True
+    assert b["amended"].startswith("2026-11-30") and "G-FIT" in b["amended"]
+    assert (b["splits"]["first_test"], b["splits"]["last_test"]) == (2021, 2024)        # the registered windows, unchanged
+    assert b["preregistered_at"] == "2026-11-15"
+
+
+def test_the_other_two_gates_are_unchanged():
+    assert CARDS["player_profile"]["primary_metric"] == "pearson_r" and CARDS["player_profile"]["pass_gate"]["beats_baseline"] == "last_season"
+    assert "G-PROFILE" in CARDS["player_profile"]["amended"]
+    p = CARDS["player_projection"]
+    assert p["primary_metric"] == "pearson_r" and p["pass_gate"].get("each_segment") and "amended" not in p
+
+
+def test_recall_at_10_is_still_reported_by_the_fit_module():
+    mod = runner.load_module(CARDS["system_fit"]["module"])
+    df = pd.DataFrame({"success2": [True, True, False, False], "point": [0.9, 0.2, 0.4, 0.1],
+                       "transfer_rating": [3.0, 4.0, 3.0, 2.0], "raw_production": [900.0, 0.0, 400.0, 10.0],
+                       "profile_only": [1.0, -1.0, 0.5, 0.0], "share_before": [0.5, 0.0, 0.2, 0.0],
+                       "fit_credit": [1.0, 0.5, 0.0, 0.0], "transfer_rating_credit": [0.5, 0.5, 1.0, 0.0],
+                       "raw_production_credit": [1.0, 0.0, 1.0, 0.0], "profile_only_credit": [1.0, 0.0, 1.0, 0.0],
+                       "random_credit": [0.1] * 4, "fit_credit25": [1.0, 1.0, 1.0, 0.0], "random_credit25": [0.25] * 4})
+    s = mod.secondary(df)
+    assert s["signees"] == 4 and s["successes"] == 2
+    assert s["recall_at_10"] == {"fit": 0.75, "transfer_rating": 0.5, "raw_production": 0.5, "profile_only": 0.5, "random": 0.1}
+    assert s["recall_at_25"]["fit"] == 1.0 and s["auc_two_year_success"]["fit"] == 0.75
+
+
+def test_the_profiles_wider_test_takes_its_games_from_the_plays():
+    from cfb.profile.validate import AllGames
+
+    class Inner:
+        def load(self, table, as_of, columns=None):
+            return {"plays_2023": pd.DataFrame({"gameId": [1, 1, 2, 9]}), "players_roster_2023": pd.DataFrame({"id": ["a"]})}[table]
+
+    L = AllGames(Inner())
+    assert sorted(L.load("games_2023", "2024-02-01", columns=["id"])["id"]) == [1, 2, 9]      # 9: a game the games table lacks
+    assert L.load("players_roster_2023", "2024-02-01")["id"].tolist() == ["a"]

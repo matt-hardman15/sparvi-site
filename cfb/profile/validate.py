@@ -9,6 +9,8 @@ raw files. The backtest workflow's run is the official one for the gate; this is
     by_feature   per feature: n, r adjusted, r raw (movers and all)
     split_half   odd vs. even games within a season: mean over features of r(half A, half B), adjusted vs raw
     opponent     player-game values vs. the opponent's allowed level in that stat: mean |r| over features, raw vs adjusted
+    movers_with_fcs   the movers test with FCS-only games included (G-PROFILE, Nov 30 2026), for the outcome seasons whose
+                 earlier season has them (FIRST_FCS_OUTCOME on), and `movers_fbs_same_seasons` beside it
 
     python cfb/profile/validate.py
 """
@@ -27,6 +29,22 @@ from sparvi.config import ROOT
 
 OUT = ROOT / "cfb" / "profile" / "output"
 BOOT, SEED = 2000, 7
+FIRST_FCS_OUTCOME = 2023          # the plays table holds FCS-only games from 2022: the first outcome season with them in both years
+
+
+class AllGames:
+    """A loader for the registered module in which a season's games are every game its plays table holds, FCS-only
+    games included (the module keeps the plays of the games in the games table, which lists FBS teams' games). Each
+    play is still served by the date it became public."""
+
+    def __init__(self, inner):
+        self.inner = inner
+
+    def load(self, table: str, as_of, columns: list[str] | None = None) -> pd.DataFrame:
+        if table.startswith("games_"):
+            ids = self.inner.load("plays_" + table.split("_", 1)[1], as_of, columns=["gameId"])["gameId"].unique()
+            return pd.DataFrame({"id": ids})
+        return self.inner.load(table, as_of, columns)
 
 
 def _mod():
@@ -117,6 +135,17 @@ def main() -> None:
     res = {"seasons": {"first": folds[0].test_season, "last": folds[-1].test_season},
            "movers": compare(m, "y", rng), "all": compare(d, "y", rng), "raw_target": compare(m, "y_raw", rng),
            "by_feature": {"movers": by_feature(m, "y"), "all": by_feature(d, "y")}}
+    # G-PROFILE: the same movers test with FCS-only games included, and the registered one on the same seasons.
+    wide = []
+    for fold in [f for f in folds if f.test_season >= FIRST_FCS_OUTCOME]:
+        L = AllGames(Loader())
+        pred = mod.predict(mod.fit(L, fold), L, fold)
+        pr = mod.pairs(L, fold)
+        wide.append(pred.merge(pr[["entity_id", "adj", "mover"]].rename(columns={"adj": "y"}), on="entity_id").assign(season=fold.test_season))
+    w = pd.concat(wide, ignore_index=True)
+    same = m[m["season"] >= FIRST_FCS_OUTCOME]
+    res["movers_with_fcs"] = compare(w[w["mover"]], "y", np.random.default_rng(SEED)) | {"first_outcome_season": FIRST_FCS_OUTCOME}
+    res["movers_fbs_same_seasons"] = compare(same, "y", np.random.default_rng(SEED))
     loader, last = Loader(), folds[-1]
     res["split_half"] = split_half(mod, loader, last.test_season - 1, last.decision_date)
     res["opponent"] = opponent(mod, loader, last.test_season - 1, last.decision_date)

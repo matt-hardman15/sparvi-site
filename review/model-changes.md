@@ -2,6 +2,28 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-11-30 · CFB player models: three gate decisions registered (CFBM-G). No model changed
+Matt's decisions of Nov 30 on Phase 0 of the player models program (PLAN-cfb-models), each a dated `amended` or rule
+in the card's block. No version, published number or page changes; every champion keeps its status.
+
+- **G-FIT (`cfb_system_fit`).** The primary metric changes from recall at 10 over successful transfers to the rank
+  correlation of the score with a signee's year-one share of the team's work, with his share before the move as a
+  fourth baseline. The registered windows (2021-2024), decision dates, training rule and block are unchanged. Reason:
+  the recall gate could not detect an edge under about half the model's skill (Phase 0, section 5). Dry run of the
+  amended block on the laptop (not the official run): rank correlation 0.336 on 1,671 signees; edges +0.084 over the
+  transfer rating (90% interval +0.034 to +0.133), +0.006 over profile only (-0.030 to +0.040), -0.102 under raw
+  production (-0.141 to -0.062), -0.108 under share before (-0.148 to -0.067). The champion fails the amended gate,
+  as Phase 0 said it would, and stays experimental. Recall at 10 is reported on every run and the card's published
+  recall numbers are read from the same report as before (values unchanged). The label-permutation test is now the
+  mean rank correlation of shuffled-label models over five seeds (passes).
+- **G-CAND (all three player cards).** A block that names a candidate must list the champion's prediction as a
+  baseline and in the gate; the runner refuses one that does not. No candidate is registered.
+- **G-PROFILE (`cfb_player_profile`).** One secondary added: the movers test with FCS games included, for outcome
+  seasons 2023 on. Result: adjusted r 0.236 against raw 0.190 on 5,514 rows, edge +0.045 (90% interval +0.031 to
+  +0.059); on FBS games alone for the same seasons the edge is +0.009 (-0.007 to +0.025). A secondary, read after
+  the registered folds had been seen: it does not change the profile's gate or its experimental status. Every other
+  value in `cfb/profile/output/validation.json` is unchanged.
+
 ## 2026-11-30 · CFB system fit 1.1.10 → 1.1.11 (patch: announced transfers on the board; PORTAL-ANNOUNCED)
 **Why.** The 2027 board had no players, and won't from CFBD until the window opens, while players are announcing now
 (Matt, Nov 30). `cfb/portal/board.py` is in the card's code list, so the change needs a version.

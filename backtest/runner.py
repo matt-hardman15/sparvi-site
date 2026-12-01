@@ -153,9 +153,25 @@ def tested_version(m) -> str:
     return str(m.card.get("backtest", {}).get("candidate", m.version))
 
 
+def check_candidate(spec: dict) -> None:
+    """G-CAND (Matt, Nov 30 2026): where a block sets `candidate_must_beat_champion`, a candidate is judged against
+    the champion as well as the registered baselines. The block must list `champion` (the published version's
+    prediction for the same rows, supplied by the candidate's module) among its baselines and in the gate, and the
+    gate must be the strict one. A block without a candidate is not affected."""
+    if not spec.get("candidate") or not spec.get("candidate_must_beat_champion"):
+        return
+    g = spec.get("pass_gate") or {}
+    beats = g.get("beats_baseline") or []
+    beats = beats if isinstance(beats, list) else [beats]
+    if "champion" not in spec.get("baselines", []) or "champion" not in beats or not g.get("ci_excludes_zero"):
+        raise ValueError("this block tests a candidate under G-CAND: `champion` must be in baselines and in "
+                         "pass_gate.beats_baseline, with ci_excludes_zero")
+
+
 def run(name: str, fast: bool = False, loader: Loader | None = None, write: bool = True, leakage: bool = True) -> dict:
     m = registry.get(name)
     spec = m.card["backtest"]
+    check_candidate(spec)
     mod = load_module(spec["module"])
     loader = loader or Loader()
     frames, audits, preds = [], [], {}

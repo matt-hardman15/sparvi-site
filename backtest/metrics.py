@@ -13,6 +13,12 @@ def pearson(x, y) -> float:
     return float(pd.Series(np.asarray(x, float)).corr(pd.Series(np.asarray(y, float))))
 
 
+def spearman(x, y) -> float:
+    """Rank correlation: Pearson on the ranks, ties sharing their average rank. Ranks are taken within the rows given,
+    so a bootstrap draw is re-ranked."""
+    return float(pd.Series(np.asarray(x, float)).rank().corr(pd.Series(np.asarray(y, float)).rank()))
+
+
 def mae(pred, y) -> float:
     return float(np.mean(np.abs(np.asarray(y, float) - np.asarray(pred, float))))
 
@@ -62,7 +68,8 @@ def ece_noise(p, q: float = 0.9, draws: int = 2000, seed: int = 7, bins: int = 1
     return {"q": q, "draws": draws, "bar": float(np.quantile(sims, q)), "median": float(np.median(sims))}
 
 
-METRICS = {"pearson_r": (pearson, True), "mae": (mae, False), "rmse": (rmse, False), "recall": (recall, True),
+CORRELATIONS = ("pearson_r", "spearman_r")       # judged against zero in the leakage tests, like each other
+METRICS = {"pearson_r": (pearson, True), "spearman_r": (spearman, True), "mae": (mae, False), "rmse": (rmse, False), "recall": (recall, True),
            "brier": (brier, False), "log_loss": (log_loss, False), "ece": (ece, False)}
 
 
