@@ -322,6 +322,22 @@ jobs:
           path: data/raw/batter_heights.parquet
           key: baseball-heights-${{ github.run_id }}
 
+      # Fits a backtest module keeps so an unchanged model is not trained again (LOC-BT-STORE: Location+'s candidate is
+      # about 70 minutes a fit). Fitted models are private, like the raw data: the repository's cache, never an artifact.
+      # A module reuses a fit only under a key made from everything the fit reads, so this cannot change a result.
+      - name: Restore stored backtest fits
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: data/raw/backtest_fits/${{ matrix.model }}
+          key: backtest-fits-${{ matrix.model }}-none
+          restore-keys: backtest-fits-${{ matrix.model }}-
+
+      - name: Note the fits held before the run
+        run: |
+          mkdir -p "data/raw/backtest_fits/${{ matrix.model }}"
+          ls "data/raw/backtest_fits/${{ matrix.model }}" | sort > "$RUNNER_TEMP/fits_before.txt"
+          touch "$RUNNER_TEMP/fits_marker"
+
       - name: Fast backtest (pull request)
         if: ${{ github.event_name == 'pull_request' }}
         run: mkdir -p out && uv run python -m backtest.ci --fast --only "${{ matrix.model }}" --rows "out/result.json"
@@ -342,6 +358,26 @@ jobs:
             git diff -U0 -- backtest/runs/runs.jsonl | grep '^+[^+]' | cut -c2- > out/runs.jsonl || true
           fi
           ls -R out | head -40
+
+      # Keep the fits this run used (a module touches a stored fit when it reuses it) and drop the rest; save a new
+      # cache entry only when the run fitted something that was not already held.
+      - name: Fits to keep
+        id: fits
+        if: ${{ !cancelled() }}
+        run: |
+          d="data/raw/backtest_fits/${{ matrix.model }}"
+          find "$d" -type f ! -newer "$RUNNER_TEMP/fits_marker" -delete
+          ls "$d" | sort > "$RUNNER_TEMP/fits_after.txt"
+          new=$(comm -13 "$RUNNER_TEMP/fits_before.txt" "$RUNNER_TEMP/fits_after.txt" | wc -l)
+          echo "kept $(wc -l < "$RUNNER_TEMP/fits_after.txt") fits, $new of them new ($(du -sh "$d" | cut -f1))"
+          echo "new=$new" >> "$GITHUB_OUTPUT"
+
+      - name: Save the stored backtest fits
+        if: ${{ !cancelled() && steps.fits.outputs.new != '' && steps.fits.outputs.new != '0' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: data/raw/backtest_fits/${{ matrix.model }}
+          key: backtest-fits-${{ matrix.model }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: ${{ !cancelled() }}
