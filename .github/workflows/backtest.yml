@@ -75,7 +75,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         if: steps.gate.outputs.run == 'true'
         with:
-          fetch-depth: ${{ github.event_name == 'push' && 0 || 1 }}    # a push compares with the commit before it
+          # A push compares with the commit before it, so it needs the history. The values are text on purpose: in an
+          # expression, choosing between the numbers 0 and 1 with "and" and "or" gives 1 every time, because 0 counts as false. That mistake made every merge
+          # to main backtest every model until Dec 1 2026.
+          fetch-depth: ${{ github.event_name == 'push' && '0' || '1' }}
 
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
         if: steps.gate.outputs.run == 'true'

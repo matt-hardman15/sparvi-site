@@ -97,3 +97,16 @@ def test_backtests_run_one_job_a_model_and_one_job_decides():
     # Third-party steps are pinned to a commit.
     uses = [s["uses"] for j in jobs.values() for s in j["steps"] if "uses" in s]
     assert uses and all("@" in u and len(u.split("@")[1].split()[0]) == 40 for u in uses)
+
+
+def test_a_merge_to_main_can_see_what_it_changed():
+    """The selection on a push compares with the commit before it, which needs the history. `cond && 0 || 1` is always
+    1 in a workflow expression (0 counts as false): until Dec 1 2026 that left a push without history, and every merge
+    backtested every model. No workflow may choose between numbers that way."""
+    import re
+    wf = yaml.safe_load((ROOT / ".github/workflows/backtest.yml").read_text(encoding="utf-8"))
+    depth = next(s["with"]["fetch-depth"] for s in wf["jobs"]["select"]["steps"] if "fetch-depth" in (s.get("with") or {}))
+    assert depth == "${{ github.event_name == 'push' && '0' || '1' }}"
+    for f in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+        assert not re.search(r"&&\s*(0|false|''|\"\")\s*\|\|", f.read_text(encoding="utf-8")), f.name
+
