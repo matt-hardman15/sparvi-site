@@ -57,3 +57,20 @@ def test_backtest_gets_the_history_season_from_cache_before_r2():
     assert "ingest.baseball.history restore" in r2["run"]
     names = list(steps)
     assert names.index("Restore the history season (R2 snapshots)") < names.index("Pull missing batter heights (MLB Stats API)")
+
+
+def test_the_cfb_research_workflow_lets_only_aggregates_out():
+    """dev-cfb (CFBM-2b): run by hand, read-only, no artifact (a public repository's artifacts are public); the only
+    files it prints are the catalog and its report; row-level blocks go to the repository's cache and nowhere else."""
+    text = (ROOT / ".github/workflows/dev-cfb.yml").read_text(encoding="utf-8")
+    wf = yaml.safe_load(text)
+    assert list(wf[True]) == ["workflow_dispatch"] and wf["permissions"] == {"contents": "read"}       # `on` parses as True
+    steps = wf["jobs"]["develop"]["steps"]
+    uses = [s["uses"] for s in steps if "uses" in s]
+    assert not [u for u in uses if "upload-artifact" in u] and all(len(u.split("@")[1].split()[0]) == 40 for u in uses)
+    emits = [s["run"] for s in steps if "dev_results.py emit" in str(s.get("run"))]
+    assert emits == ["uv run python scripts/dev_results.py emit cfb/research/output/features.json review/cfb-models/features.md"]
+    saved = [s["with"]["path"] for s in steps if "cache/save" in str(s.get("uses"))]
+    assert saved == ["data/raw/cfb/research/blocks"]
+    assert "git push" not in text and "git commit" not in text and "to_string" not in text and ".head(" not in text
+

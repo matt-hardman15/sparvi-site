@@ -8,8 +8,8 @@ them into the job log in pieces, and reads them back out of a finished run's log
     python scripts/dev_results.py fetch RUN_ID [--into DIR]     # locally (needs `gh`): write them under DIR
 
 `fetch` writes under `dev_results/<run id>/` by default, so a result never silently replaces a file in the working
-tree: compare, then copy. Only files named baseball/<project>/output/development*.json are accepted in either
-direction. Nothing here touches raw or pitch-level data: the workflow's caches hold those and they are never printed.
+tree: compare, then copy. Only aggregate result files are accepted in either direction (ALLOWED): a baseball
+development result, or the CFB research catalog and its report (the `dev-cfb` workflow). Nothing here touches raw or pitch-level data: the workflow's caches hold those and they are never printed.
 """
 from __future__ import annotations
 
@@ -25,7 +25,10 @@ from sparvi.config import ROOT
 
 MARK = "DEV-RESULT"
 CHUNK = 3000
-ALLOWED = re.compile(r"^baseball/[a-z0-9_]+/output/development[a-z0-9_]*\.json$")
+# Aggregate result files only: a baseball development result, or the CFB research catalog and the report written from
+# it (dev-cfb). Row-level files (matrices, blocks, fits, raw data) match none of these.
+ALLOWED = re.compile(r"^(baseball/[a-z0-9_]+/output/development[a-z0-9_]*\.json|cfb/research/output/[a-z0-9_]+\.json"
+                     r"|review/cfb-models/[a-z0-9_]+\.md)$")
 LINE = re.compile(rf"{MARK} (\S+) (\d+)/(\d+) ([A-Za-z0-9+/=]+)\s*$")
 
 
