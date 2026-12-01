@@ -22,7 +22,8 @@ POS = ["QB", "RB", "WR", "WR", "TE", "LB"]
 
 def _season(d: Path, s: int, rng: np.random.Generator) -> dict[str, Table]:
     teams = list(TEAMS)
-    ros = pd.DataFrame([{"season": s, "id": f"{i}{j}", "team": t, "position": POS[j], "firstName": "a", "lastName": "b"}
+    ros = pd.DataFrame([{"season": s, "id": f"{i}{j}", "team": t, "position": POS[j], "firstName": "a", "lastName": "b",
+                         "height": 70.0 + j, "weight": 200.0, "recruitIds": None}
                         for i, t in enumerate(teams, 1) for j in range(len(POS))])
     games, plays, who, box = [], [], [], []
     gid = s * 100
@@ -250,8 +251,8 @@ def test_the_catalog_holds_names_and_shares_only(tmp_path, first_2022):
     x = store.build(2024, _ctx(_league(tmp_path, (2022, 2023))))
     d = FB.describe(x, 2024)
     assert d["rows"] == 24 and d["skill_rows"] == 20 and d["features"] == x.shape[1] - 4
-    assert {r["block"] for r in d["by_block"]} == {"prof", "box", "games", "role", "vol", "split"}
-    assert all(n.startswith("own_") for n in d["names"])
+    assert {r["block"] for r in d["by_block"] if r["group"] == "own"} == {"prof", "box", "games", "role", "vol", "split"}
+    assert {n.split("_")[0] for n in d["names"]} == {"own", "who"}          # the made-up league has none of the source's tables
     assert set(d) == {"rows", "features", "skill_rows", "positions", "empty_features", "by_block", "names"}     # nothing by player
     assert set(d["by_block"][0]) == {"group", "block", "suffix", "n", "filled", "filled_skill"}
 
