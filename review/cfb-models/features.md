@@ -4,11 +4,13 @@
 
 A row is a player and a target season: what was public about him on the decision date for that season. The store reads through the research loader, which refuses any date after 2026-08-01, so no feature of any target season, the vault season included, can hold an outcome of the vault season.
 
-**4,751 features** across 10 target seasons (2017 to 2026).
+**5,838 features** across 10 target seasons (2017 to 2026).
 
 ## Groups and blocks
 
 - **ctx**: The context he produced in for the three seasons before t: his team, line, coach, quarterback and competition.
+- **dst**: The program his portal entry names, as known on the decision date: the opening, its last season, the move.
+- **home**: The coming season at his own team as known on the decision date: who is back, who is leaving, who is arriving.
 - **own**: The player's own record: the three seasons before t, with trend, best season and career.
 - **src**: The source's own season numbers for the three seasons before t, with a trend for the headline ones.
 - **who**: Size, career path, eligibility, recruiting, portal entry and the draft, as known on the decision date.
@@ -29,6 +31,7 @@ A row is a player and a target season: what was public about him on the decision
 | `stats` | The season statistics table, every category and statistic. |
 | `succ` | The source's success rates with their plays. |
 | `tcoach` | The head coach that season: seasons at the program, a first season, a change during it, his record before. |
+| `tcoord` | The offensive coordinator that season: seasons at the program, a new one, where he coordinated before. |
 | `tline` | The line: the source's line numbers by game, raw and adjusted for the fronts faced; pressure allowed; the linemen. |
 | `tm` | The offense and the defense from the plays, raw and opponent-adjusted; shares, rooms, style, drives, schedule. |
 | `tsrc` | The source's team tables: advanced statistics, predicted points, statistics per game, ratings, record, class. |
@@ -42,16 +45,16 @@ Rows are every player with a roster row or a box-score line in the three seasons
 
 | Target season | Rows | Skill, rostered | Features | Not yet available | Always empty |
 |---|---|---|---|---|---|
-| 2017 | 29,580 | 5,803 | 4,646 | 105 | 13 |
-| 2018 | 30,267 | 5,734 | 4,703 | 48 | 4 |
-| 2019 | 30,649 | 5,736 | 4,744 | 7 | 1 |
-| 2020 | 31,696 | 5,953 | 4,744 | 7 | 3 |
-| 2021 | 30,935 | 5,297 | 4,745 | 6 | 7 |
-| 2022 | 29,949 | 5,825 | 4,721 | 30 | 8 |
-| 2023 | 40,719 | 9,498 | 4,709 | 42 | 8 |
-| 2024 | 43,160 | 7,474 | 4,703 | 48 | 7 |
-| 2025 | 44,067 | 7,556 | 4,703 | 48 | 6 |
-| 2026 | 44,515 | 9,224 | 4,715 | 36 | 6 |
+| 2017 | 29,580 | 5,803 | 4,725 | 1,113 | 14 |
+| 2018 | 30,267 | 5,734 | 4,789 | 1,049 | 5 |
+| 2019 | 30,649 | 5,736 | 4,837 | 1,001 | 2 |
+| 2020 | 31,696 | 5,953 | 4,837 | 1,001 | 3 |
+| 2021 | 30,935 | 5,297 | 5,826 | 12 | 13 |
+| 2022 | 29,949 | 5,825 | 5,808 | 30 | 14 |
+| 2023 | 40,719 | 9,498 | 5,796 | 42 | 12 |
+| 2024 | 43,160 | 7,474 | 5,790 | 48 | 11 |
+| 2025 | 44,067 | 7,556 | 5,790 | 48 | 10 |
+| 2026 | 44,515 | 9,224 | 5,802 | 36 | 10 |
 
 "Not yet available" counts features that exist for some other target season and not this one (a third season back before enough seasons are held; a statistic the source began carrying later).
 
@@ -62,7 +65,11 @@ Share filled: the mean, over the block's features, of the share of rows that hol
 | Block | Columns for | Features | Filled, all rows | Filled, skill and rostered |
 |---|---|---|---|---|
 | `(as of the decision date)` | other | 2 | 28.4% | 47.4% |
+| `(as of the decision date)` | other | 129 | 5.4% | 10.0% |
+| `(as of the decision date)` | other | 79 | 22.7% | 45.6% |
 | `(as of the decision date)` | other | 55 | 72.5% | 74.3% |
+| `(as of the decision date)` | seasons played | 1 | 5.8% | 8.8% |
+| `(as of the decision date)` | seasons played | 1 | 32.5% | 48.3% |
 | `(as of the decision date)` | seasons played | 3 | 100.0% | 100.0% |
 | `box` | best season | 45 | 55.9% | 61.8% |
 | `box` | career | 39 | 63.0% | 68.1% |
@@ -117,17 +124,26 @@ Share filled: the mean, over the block's features, of the share of rows that hol
 | `succ` | last season | 6 | 8.0% | 34.2% |
 | `succ` | two seasons back | 6 | 7.5% | 22.4% |
 | `succ` | three seasons back | 6 | 6.8% | 13.6% |
+| `tcoach` | other | 19 | 5.1% | 7.9% |
 | `tcoach` | last season | 10 | 32.6% | 48.5% |
 | `tcoach` | two seasons back | 10 | 35.0% | 36.6% |
 | `tcoach` | three seasons back | 10 | 34.0% | 25.4% |
+| `tcoach` | seasons played | 1 | 5.2% | 8.0% |
+| `tcoord` | other | 14 | 4.9% | 7.6% |
+| `tcoord` | last season | 7 | 32.0% | 47.7% |
+| `tcoord` | two seasons back | 7 | 33.3% | 34.8% |
+| `tcoord` | three seasons back | 7 | 32.8% | 24.8% |
+| `tline` | other | 106 | 7.0% | 10.9% |
 | `tline` | last season | 53 | 65.6% | 97.9% |
 | `tline` | two seasons back | 53 | 48.7% | 54.0% |
 | `tline` | three seasons back | 53 | 47.2% | 36.1% |
 | `tline` | trend | 2 | 32.7% | 53.4% |
+| `tm` | other | 292 | 7.1% | 11.0% |
 | `tm` | last season | 146 | 67.0% | 99.7% |
 | `tm` | two seasons back | 146 | 50.7% | 56.6% |
 | `tm` | three seasons back | 146 | 49.1% | 37.8% |
 | `tm` | trend | 9 | 34.0% | 56.7% |
+| `tsrc` | other | 424 | 5.6% | 8.7% |
 | `tsrc` | last season | 212 | 36.2% | 53.9% |
 | `tsrc` | two seasons back | 212 | 36.5% | 38.3% |
 | `tsrc` | three seasons back | 212 | 35.8% | 26.9% |
@@ -143,7 +159,7 @@ Share filled: the mean, over the block's features, of the share of rows that hol
 | `wepa` | two seasons back | 6 | 0.6% | 1.8% |
 | `wepa` | three seasons back | 6 | 0.7% | 1.2% |
 
-Features per block: `(as of the decision date)` 60, `box` 375, `cline` 126, `cmates` 255, `cqb` 57, `csched` 72, `games` 47, `gppa` 68, `ppa` 50, `prof` 915, `role` 186, `split` 864, `stats` 162, `succ` 18, `tcoach` 30, `tline` 161, `tm` 447, `tsrc` 636, `usage` 27, `vol` 141, `wepa` 18.
+Features per block: `(as of the decision date)` 270, `box` 375, `cline` 126, `cmates` 255, `cqb` 57, `csched` 72, `games` 47, `gppa` 68, `ppa` 50, `prof` 915, `role` 186, `split` 864, `stats` 162, `succ` 18, `tcoach` 50, `tcoord` 35, `tline` 267, `tm` 739, `tsrc` 1,060, `usage` 27, `vol` 141, `wepa` 18.
 
 ## Invariance on the real data
 
@@ -151,8 +167,8 @@ The matrix for a target season, rebuilt from scratch with every table of that se
 
 | Target season | Rows | Features | Later tables removed | Reads | Later rows overwritten | Identical |
 |---|---|---|---|---|---|---|
-| 2022 | 29,949 | 4,721 | 253 | 220 | 4,745 | yes |
-| 2026 | 44,515 | 4,715 | 42 | 293 | 1,074 | yes |
+| 2022 | 29,949 | 5,808 | 253 | 253 | 8,114 | yes |
+| 2026 | 44,515 | 5,802 | 42 | 337 | 1,559 | yes |
 
 ## How it is built, and what it does not do yet
 
@@ -196,9 +212,8 @@ totals are the exception: a player who appeared in a game and has no line in a c
 - **Size is the source's current value.** No player's height or weight differs between two rosters, so the store
   cannot say what he weighed then. Weight gained since signing comes from the recruiting row.
 - **Portal stars and ratings, and recruiting ratings, are final values**, as Phase 0 found.
-- **A decision date matters for one group.** `who` reads the day itself: the full matrix is as of May 1 (after the
-  spring window and the draft), and a second file holds `who` as of February 1 for the profile, with no draft columns
-  and no spring entries.
+- **A decision date matters for the groups that read the day itself** (`who`, `home`, `dst`): the full matrix is as of
+  May 1 (after the spring window and the draft), and a second file holds those groups as of February 1 for the profile.
 
 **Left out of `who` on purpose:** the portal's destination (the source overwrites it; it belongs to the destination
 group with that caveat), the portal's eligibility field (its "Withdrawn" value records what happened later), and
@@ -220,11 +235,38 @@ played, his place among teammates, the defenses he faced.
   field. It holds the source's line yards, stuff rate and power success by game (the source's pass and rush detail by
   player exists for 2025 only), sacks, hurries and tackles for loss from the opponents' box scores (kept from 2016),
   and the linemen on the roster.
-- **Head coaches only.** The source has no coordinators. A coach's record before a season starts in the first season
-  held, so early seasons undercount it (`tcoach_hc_no_record_before`).
+- **Coaches.** The source has head coaches only. Offensive coordinators come from Wikipedia's team-season pages
+  (2016 on; CC BY-SA 4.0), which are today's revision of a page about a past season: a row is served only once its
+  season is over, so the store knows who coordinated a finished season and never who will coordinate the coming one.
+  Some team-seasons have no coordinator on their page (`tcoord_known`). A coach's or coordinator's record before a season
+  starts in the first season held, so early seasons undercount it.
 - **The source's team tables are for FBS teams**, apart from its SRS (FBS and FCS on one scale), records and talent.
   A talent or expected-wins figure of zero is the source having none, and is left missing.
 - **Finished seasons only.** What the coming season looks like at his team on the decision date (the next head coach,
-  departures, arrivals) is the destination group's.
+  departures, arrivals) is in the groups below.
 
-**Next group** (row CFBM-1d): the destination.
+**The coming season (`home`, `dst`).** Both groups are read on the decision date and nothing in them is a finished
+season's block: who is back at a program, who has left, who is arriving, who will coach it. `home` is the player's own
+team; `dst` is the program his portal entry names, and `destination.pair` returns the same columns for any player and
+program, which is what the fit model needs (it scores every program for an entrant).
+
+- **"Back" is a statement about three public facts, not a forecast.** A player is counted as back unless he entered
+  the portal by the date, was drafted (known from May 1), or is out of eligibility by the store's own estimate. A
+  player who entered and later withdrew is counted as gone; one who leaves for a reason no table records is counted
+  as back. The share of last season's work behind each of the three is its own column.
+- **The destination is the one the source shows now.** The portal table keeps one destination an entry and overwrites
+  it, undated. An entry filed by the decision date is read with its current destination even if he chose after the
+  date. That is hindsight in every `dst_` column and in the transfers counted as arriving (`*_room_in*`); Phase 0
+  measured its size. It cannot be repaired for past windows. A few entries name the program the player was already
+  at (`dst_same_team`): a withdrawal, recorded after the fact.
+- **A coming head coach is known from his hiring date** (a coach who stays, from December 1). His row exists only if
+  he went on to coach that season, so a coach in place on the date who left before the first game is missing on the
+  date. The count of games he coached that season is in the same row and is never read.
+- **What earlier moves came to** (`dst_rec_*`, `dst_move_*`) uses moves into seasons before the target only: a move
+  is an outcome of its own season. A move is a player on a different team than the season before, from rosters and
+  box scores, not from the portal table, so it reaches back before the portal's first window.
+- **The level of a program is last season's.** Its level in the target season is public only in part on the date.
+- **Before the 2021 window there are no portal entries**, so `dst` is empty for target seasons before 2021 and `home`
+  counts no one as gone to the portal.
+- **Two decision dates.** The full matrix is as of May 1. A second file a target season holds every group that reads
+  the date (`who`, `home`, `dst`) as of February 1, for the profile: no draft, no spring entries, no signing class.
