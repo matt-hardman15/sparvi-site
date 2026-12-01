@@ -120,3 +120,10 @@ def test_the_audit_runs_end_to_end_and_writes_only_aggregates(tmp_path, small, m
     assert not any(team in text for team in ("Alpha", "Bravo", "Charlie", "Delta"))
     md = R.report(res)
     assert "## By block" in md and "## Redundancy" in md and "| `role` |" in md
+
+
+def test_the_committed_report_is_the_committed_result_laid_out():
+    res = json.loads(R.OUT.read_text(encoding="utf-8"))
+    assert R.DOC.read_text(encoding="utf-8") == R.report(res)
+    assert max(res["split_seasons"] + res["stability_seasons"]) < 2026 and res["redundancy"]["target"] <= 2026
+    assert set(res["columns"][0]) == {"block", "column", "group", "splittable", "reliability", "n_split", "stability", "n_stability"}
