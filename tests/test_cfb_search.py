@@ -173,3 +173,20 @@ def test_a_search_in_pieces_is_the_search():
     with pytest.raises(ValueError, match="not of one search"):
         S.combine([pieces["1"], other], pieces["shuffled"])
 
+
+def test_the_design_matrix_filled_in_place_is_the_stacked_one():
+    """Sized first and filled a column at a time (the stacked build held it twice and ran the runners out of memory,
+    Dec 2 2026): the same columns, in the same order, with the same values."""
+    rng = np.random.default_rng(4)
+    d = pd.DataFrame(rng.normal(size=(90, 4)), columns=list("abcd"))
+    d.loc[rng.random(90) < 0.3, "b"] = np.nan
+    d["c"] = np.nan
+    d["segment"] = np.repeat(["x", "y", "z"], 30)
+    train, test = d.iloc[:60], d.iloc[60:]
+    A, B, names = S._design(train, test, ["a", "b", "c", "d"], True)
+    assert names == ["a", "b", "b__missing", "d", "segment__y"]                   # c is never known; z is not in training
+    med = float(np.nanmedian(train["b"]))
+    want = np.column_stack([train["a"], train["b"].fillna(med), train["b"].isna().astype(float), train["d"], (train["segment"] == "y").astype(float)])
+    assert np.array_equal(A, want) and B.shape == (30, 5) and not np.isnan(B).any() and A.flags["C_CONTIGUOUS"]
+    assert S._design(train, test, ["c"], False)[0].shape == (60, 0)
+

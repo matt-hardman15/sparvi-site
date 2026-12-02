@@ -101,29 +101,37 @@ def draw(p: Problem, seed: int, number: int) -> dict:
 
 def _design(train: pd.DataFrame, test: pd.DataFrame, cols: list[str], dummies: bool) -> tuple[np.ndarray, np.ndarray, list[str]]:
     """Inputs as numbers: a missing value filled with the training median and flagged; with `dummies`, the position
-    group as indicator columns. Nothing here reads the test rows' outcomes or their distribution."""
-    a, b, names = [], [], []
+    group as indicator columns. Nothing here reads the test rows' outcomes or their distribution.
+
+    The matrix is sized first and filled a column at a time, so it exists once: built as a list of columns and then
+    stacked it existed twice, and the share and stay searches (53,073 rows, several thousand columns) ran their
+    16 GB runners out of memory (Dec 2 2026)."""
+    kept = []                                                                  # (column, has a missing training value)
     for c in cols:
+        miss = np.isnan(train[c].to_numpy(float))
+        if not miss.all():
+            kept.append((c, bool(miss.any())))
+    segs = sorted(train["segment"].unique())[1:] if dummies else []
+    k = sum(1 + flag for _, flag in kept) + len(segs)
+    if not k:
+        return np.zeros((len(train), 0)), np.zeros((len(test), 0)), []
+    A, B, names, j = np.empty((len(train), k)), np.empty((len(test), k)), [], 0
+    for c, flag in kept:
         tr, te = train[c].to_numpy(float), test[c].to_numpy(float)
         miss_tr, miss_te = np.isnan(tr), np.isnan(te)
-        if miss_tr.all():
-            continue
         med = float(np.nanmedian(tr))
-        a.append(np.where(miss_tr, med, tr))
-        b.append(np.where(miss_te, med, te))
+        A[:, j], B[:, j] = np.where(miss_tr, med, tr), np.where(miss_te, med, te)
         names.append(c)
-        if miss_tr.any():
-            a.append(miss_tr.astype(float))
-            b.append(miss_te.astype(float))
+        j += 1
+        if flag:
+            A[:, j], B[:, j] = miss_tr, miss_te
             names.append(c + "__missing")
-    if dummies:
-        for s in sorted(train["segment"].unique())[1:]:
-            a.append((train["segment"] == s).to_numpy(float))
-            b.append((test["segment"] == s).to_numpy(float))
-            names.append(f"segment__{s}")
-    if not a:
-        return np.zeros((len(train), 0)), np.zeros((len(test), 0)), []
-    return np.column_stack(a), np.column_stack(b), names
+            j += 1
+    for s in segs:
+        A[:, j], B[:, j] = (train["segment"] == s).to_numpy(), (test["segment"] == s).to_numpy()
+        names.append(f"segment__{s}")
+        j += 1
+    return A, B, names
 
 
 def _fit_predict(trial: dict, train: pd.DataFrame, test: pd.DataFrame, cols: list[str], test_season: int, dummies: bool) -> np.ndarray:
@@ -137,14 +145,30 @@ def _fit_predict(trial: dict, train: pd.DataFrame, test: pd.DataFrame, cols: lis
     if trial["family"] == "ridge":
         mu, sd = A.mean(axis=0), A.std(axis=0)
         ok = sd > 0
-        A, B = (A[:, ok] - mu[ok]) / sd[ok], (B[:, ok] - mu[ok]) / sd[ok]
+        # The selection is kept even when every column passes: it sets the matrix's memory layout, and the products
+        # below give other last digits on another layout. The scaling is then done in place, on this call's own copy.
+        A, B = A[:, ok], B[:, ok]
+        for M in (A, B):
+            M -= mu[ok]
+            M /= sd[ok]
         ym = np.average(y, weights=w)
-        Aw = A * w[:, None]
+        Aw = A * w[:, None]                    # a copy even when every weight is one: A.T @ A takes another routine, and other last digits
         beta = np.linalg.solve(A.T @ Aw + trial["params"]["alpha"] * np.eye(A.shape[1]), Aw.T @ (y - ym))
         return ym + B @ beta
     m = lgb.LGBMRegressor(**GBM_FIXED, **trial["params"], subsample_freq=1, random_state=trial["seed"] * 100003 + trial["number"])
     m.fit(A, y, sample_weight=w)
     return m.predict(B)
+
+
+def _peak() -> str:
+    """The most memory this process has held, for the log (Linux and macOS; nothing elsewhere)."""
+    try:
+        import resource
+        import sys
+    except ImportError:
+        return ""
+    kb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 if sys.platform == "darwin" else 1)
+    return f", peak {kb / 1e6:.1f} GB"
 
 
 def predicted_seasons(p: Problem, rows: pd.DataFrame) -> list[int]:
@@ -162,7 +186,8 @@ def walk_forward(p: Problem, trial: dict, rows: pd.DataFrame | None = None) -> p
     out = []
     seasons = predicted_seasons(p, rows)
     for s in seasons:
-        train, test = rows[(rows["season"] < s) & (rows["season"] >= p.first_train)], rows[rows["season"] == s]
+        used = rows[["season", "segment", "y", *cols]]                           # only the trial's columns are copied
+        train, test = used[(used["season"] < s) & (used["season"] >= p.first_train)], used[used["season"] == s]
         if trial["segmented"]:
             for seg, te in test.groupby("segment"):
                 tr = train[train["segment"] == seg]
@@ -266,7 +291,7 @@ def run(p: Problem, n_trials: int, seed: int, rows: pd.DataFrame | None = None, 
         trials.append({**t, "score_by_season": {str(s): (None if np.isnan(v) else round(v, 4)) for s, v in by_season[n].items()}})
         if log:
             log(f"{p.name} seed {seed} trial {n}: {t['family']} {len(t['groups'])} groups, mean {np.nanmean(list(by_season[n].values())):.4f}, "
-                f"{time.monotonic() - started:.0f} s so far")
+                f"{time.monotonic() - started:.0f} s so far{_peak()}")
     chosen, parts = {}, []
     for t in p.test_seasons:
         chosen[t] = select(p, by_season, t)
