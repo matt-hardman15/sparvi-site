@@ -51,6 +51,9 @@ SEASON = targets.VAULT
 CARD = {"profile": "player_profile", "fit": "system_fit", "share": "player_projection", "stay": "player_projection"}
 MODEL = {"profile": "cfb_player_profile", "fit": "cfb_system_fit", "projection": "cfb_player_projection"}
 RECORD = "vault/cfbm/openings/{season}_{which}.json"
+RESULT = "vault/cfbm/openings/{season}_{which}_result.json"        # the aggregate file of a finished opening, stored once
+RESUME = "vault/cfbm/openings/{season}_{which}_resume_{n}.json"    # one per resumed attempt, with its reason
+MIN_REASON = 20                                                    # characters: a resume says what happened
 FIT_MIN_COVERAGE = 0.80            # registered in the fit candidate's entry (Dec 2 2026)
 # A candidate judged under its card: the column of the card's rows that is the frozen file's segment, and the least
 # share of the card's rows that must have a frozen prediction.
@@ -125,8 +128,52 @@ def record_opening(bucket, season: int, which: str, as_of: pd.Timestamp, entries
     try:
         bucket.put_new(key, (json.dumps(rec, sort_keys=True) + "\n").encode("utf-8"))
     except SnapshotExists:
-        raise AlreadyOpened(f"{key} exists: season {season} has had its {which} opening, and it has exactly one") from None
+        done = bucket.get(RESULT.format(season=season, which=which)) is not None
+        raise AlreadyOpened(f"{key} exists: season {season} has had its {which} opening, and it has exactly one"
+                            + ("" if done else " (it has no result on record: an opening that died is resumed with --resume and a reason)")) from None
     return {**rec, "object": key}
+
+
+def resume_opening(bucket, season: int, which: str, as_of: pd.Timestamp, entries: dict[str, dict], reason: str) -> dict:
+    """An opening that was recorded and died before its result (a lost runner, an error in the scoring code) is run
+    again under the same record (VAULT-RESUME, Matt, Dec 2 2026). Allowed only while no result is stored, with the same
+    frozen files and the same date as the record; each resumed attempt is written to the bucket with its reason, its
+    commit and its run, never over another, and travels in the result. The frozen files and the date fix the score,
+    so a resumed opening reads what the first attempt would have; what the record cannot show is whether anyone saw a
+    partial log first, which is why the reason is required and kept."""
+    first = bucket.get(RECORD.format(season=season, which=which))
+    if first is None:
+        raise AlreadyOpened(f"season {season} has no {which} opening on record: there is nothing to resume")
+    if bucket.get(RESULT.format(season=season, which=which)) is not None:
+        raise AlreadyOpened(f"season {season}'s {which} opening has its result on record: it is read with --recover, not opened again")
+    rec = json.loads(first)
+    now = {p: e["frozen"]["sha256"] for p, e in sorted(entries.items())}
+    if rec["frozen"] != now or rec["as_of"] != str(pd.Timestamp(as_of).date()):
+        raise AlreadyOpened(f"the opening on record is for {rec['as_of']} and its own frozen files; a resume keeps both (asked: {pd.Timestamp(as_of).date()})")
+    if len(reason.strip()) < MIN_REASON:
+        raise AlreadyOpened(f"a resume states what happened to the first attempt, in at least {MIN_REASON} characters")
+    from ingest.common.snapshots import SnapshotExists
+    earlier, n = [], 1
+    while (b := bucket.get(RESUME.format(season=season, which=which, n=n))) is not None:
+        earlier.append(json.loads(b))
+        n += 1
+    att = {"n": n, "reason": reason.strip(), "code": os.environ.get("GITHUB_SHA", ""), "run": os.environ.get("GITHUB_RUN_ID", ""),
+           "first_code": rec.get("code", ""), "first_run": rec.get("run", "")}
+    try:
+        bucket.put_new(RESUME.format(season=season, which=which, n=n), (json.dumps(att, sort_keys=True) + "\n").encode("utf-8"))
+    except SnapshotExists:
+        raise AlreadyOpened(f"resume {n} of season {season}'s {which} opening was recorded by another run just now") from None
+    return {**rec, "object": RECORD.format(season=season, which=which), "resumed": [*earlier, att]}
+
+
+def store_result(bucket, season: int, which: str, data: bytes) -> str:
+    """The finished opening's aggregate file, stored once: from here the opening has its result and cannot be resumed.
+    A runner lost after this point loses nothing (`--recover` writes the stored file out again)."""
+    key = RESULT.format(season=season, which=which)
+    bucket.put_new(key, data)
+    if bucket.get(key) != data:
+        raise RuntimeError(f"{key} did not read back as written")
+    return key
 
 
 # ---- 4: the published versions, by their own registered tests ------------------------------------------------------------
@@ -328,6 +375,8 @@ def main() -> int:
     ap.add_argument("--games-through", help="the opening is refused unless finished games on file reach this date (US Eastern)")
     ap.add_argument("--rescore", action="store_true", help="the registered second score, after the final")
     ap.add_argument("--rehearse", action="store_true", help="the early-against-final comparison on the season before the sealed one")
+    ap.add_argument("--resume", default="", help="an opening on record died before its result: run it again, with what happened (kept on record)")
+    ap.add_argument("--recover", action="store_true", help="write out the stored result of a finished opening; nothing is read or scored")
     a = ap.parse_args()
     as_of = pd.Timestamp(a.as_of)
     OUT.mkdir(parents=True, exist_ok=True)
@@ -344,6 +393,14 @@ def main() -> int:
     bucket = store_from_env()
     if bucket is None:
         raise SystemExit("no bucket: the frozen files cannot be checked")
+    path = OUT / f"vault_{SEASON}_{which}.json"
+    if a.recover:
+        data = bucket.get(RESULT.format(season=SEASON, which=which))
+        if data is None:
+            raise SystemExit(f"season {SEASON}'s {which} opening has no result on record")
+        path.write_bytes(data)
+        print(f"wrote {path.relative_to(ROOT)} from the stored result; nothing was read or scored")
+        return 0
     if not a.games_through:
         raise SystemExit("--games-through is required: the date of the last game the opening must hold")
     held = games_on_file(SEASON, as_of)
@@ -352,12 +409,13 @@ def main() -> int:
     entries = registered()
     files = {p: frozen_file(e, bucket) for p, e in entries.items()}
     print(f"{len(files)} frozen files fetched and their hashes hold: {', '.join(sorted(files))}; games on file to {held['last']}", flush=True)
-    rec = record_opening(bucket, SEASON, which, as_of, entries)
+    rec = resume_opening(bucket, SEASON, which, as_of, entries, a.resume) if a.resume else record_opening(bucket, SEASON, which, as_of, entries)
     res = {"opening": {**rec, "games": held}, **score(SEASON, as_of, entries, files, log=lambda s: print(s, flush=True))}
     clean = _plain(res)
-    path = OUT / f"vault_{SEASON}_{which}.json"
-    path.write_text(json.dumps(clean, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
-    print(f"wrote {path.relative_to(ROOT)}")
+    data = (json.dumps(clean, indent=1, sort_keys=True) + "\n").encode("utf-8")
+    key = store_result(bucket, SEASON, which, data)
+    path.write_bytes(data)
+    print(f"wrote {path.relative_to(ROOT)}; the same file is stored as {key}")
     return 0
 
 

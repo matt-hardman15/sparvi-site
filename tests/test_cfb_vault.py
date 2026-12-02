@@ -11,7 +11,7 @@ from cfb.research import search as S
 from cfb.research import store, targets
 from cfb.research import vault as V
 from cfb.research.loader import SEAL, ResearchLoader, VaultSealed
-from ingest.common.snapshots import LocalStore
+from ingest.common.snapshots import LocalStore, SnapshotExists
 
 
 def _frozen(n=400, seed=0) -> tuple[pd.DataFrame, pd.Series]:
@@ -141,3 +141,37 @@ def test_a_dress_rehearsal_reads_a_file_as_the_opening_does_and_never_the_sealed
     with pytest.raises(ValueError, match="finished season"):
         V.dress("share", back, targets.VAULT, pd.Timestamp("2026-12-07"), entry=_entry("share", b"x"))
     assert set(V.UNDER_CARD) | set(V.COMPONENT) == set(V.CARD)                           # every candidate has one path
+
+
+def test_an_opening_that_died_is_resumed_on_record_and_a_finished_one_never(tmp_path):
+    """VAULT-RESUME: a resume needs an opening on record with no result, the same frozen files and date, and a reason;
+    every attempt is kept; once the result is stored the opening is over."""
+    bucket = LocalStore(tmp_path / "b")
+    d, _ = _frozen()
+    entries = {"share": _entry("share", S.frozen_bytes(d))}
+    day, why = pd.Timestamp("2026-12-07"), "the runner was lost during GitHub's outage, before any score was printed"
+    with pytest.raises(V.AlreadyOpened, match="nothing to resume"):
+        V.resume_opening(bucket, 2026, "first", day, entries, why)
+    first = V.record_opening(bucket, 2026, "first", day, entries)
+    with pytest.raises(V.AlreadyOpened, match="resumed with --resume"):          # a second plain opening is still refused
+        V.record_opening(bucket, 2026, "first", day, entries)
+    with pytest.raises(V.AlreadyOpened, match="at least"):
+        V.resume_opening(bucket, 2026, "first", day, entries, "it broke")
+    with pytest.raises(V.AlreadyOpened, match="keeps both"):                     # another date
+        V.resume_opening(bucket, 2026, "first", pd.Timestamp("2026-12-09"), entries, why)
+    other = {"share": _entry("share", S.frozen_bytes(d.assign(prediction=d["prediction"] + 1)))}
+    with pytest.raises(V.AlreadyOpened, match="keeps both"):                     # other predictions
+        V.resume_opening(bucket, 2026, "first", day, other, why)
+    one = V.resume_opening(bucket, 2026, "first", day, entries, why)
+    two = V.resume_opening(bucket, 2026, "first", day, entries, why + " (again)")
+    assert one["frozen"] == first["frozen"] and one["object"] == first["object"] and [a["n"] for a in two["resumed"]] == [1, 2]
+    assert json.loads(bucket.get(V.RESUME.format(season=2026, which="first", n=1)))["reason"] == why
+    assert json.loads(bucket.get(first["object"])) == {k: v for k, v in first.items() if k != "object"}      # the first record is untouched
+    key = V.store_result(bucket, 2026, "first", b'{"published": {}}\n')
+    assert bucket.get(key) == b'{"published": {}}\n'
+    with pytest.raises(V.AlreadyOpened, match="--recover"):
+        V.resume_opening(bucket, 2026, "first", day, entries, why)
+    with pytest.raises(V.AlreadyOpened, match="exactly one$"):                 # finished: no hint of a resume
+        V.record_opening(bucket, 2026, "first", day, entries)
+    with pytest.raises(SnapshotExists):                                            # and its result is never replaced
+        V.store_result(bucket, 2026, "first", b"{}\n")
