@@ -75,7 +75,7 @@
    "tool": "Matchup tool",
    "name": "The margin's spread and home field are college-football-sized (spread 12 to 20 points, home 1 to 5)",
    "ok": true,
-   "detail": "spread 15.81, home 2.6225344785678466"
+   "detail": "spread 15.81, home 2.622534478567861"
   },
   {
    "tool": "Matchup tool",
@@ -141,7 +141,7 @@
    "tool": "Portal board",
    "name": "every similar player's level is Power, G5 or FCS, none is left out, and none is below the entrant's own level",
    "ok": true,
-   "detail": "1,389 similar players with a level"
+   "detail": "1,551 similar players with a level"
   },
   {
    "tool": "Portal board",
@@ -153,7 +153,7 @@
    "tool": "Portal board",
    "name": "player records match the board and the page registry",
    "ok": true,
-   "detail": "1,352 players in 1 window(s)"
+   "detail": "1,449 players in 2 window(s)"
   },
   {
    "tool": "Portal board",
