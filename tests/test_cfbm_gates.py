@@ -66,6 +66,7 @@ def test_the_other_two_gates_are_unchanged():
     assert prof["baselines"] == ["last_season", "three_season"] and prof["segment"] == "move"
     assert prof["pass_gate"]["ci_excludes_zero"] is True and "each_segment" not in prof["pass_gate"]
     assert "G-PROFILE-NEXT" in prof["amended"] and "G-PROFILE;" in prof["amended"]
+    assert prof["within"] == ["fold", "feature"] and "G-PROFILE-WITHIN" in prof["amended"]      # Matt, Dec 1 2026: inside a component
     p = CARDS["player_projection"]
     assert p["primary_metric"] == "pearson_r" and p["pass_gate"].get("each_segment") and "amended" not in p
 
@@ -110,3 +111,37 @@ def test_the_three_season_baseline_weighs_seasons_by_their_opportunities(monkeyp
     assert got.iloc[0] == pytest.approx((10 * mean + 5 * 40 * 2.0 + 4 * 20 * 1.0) / (10 + 5 * 40 + 4 * 20))
     assert got.iloc[1] == pytest.approx((10 * mean + 5 * 10 * 0.0) / (10 + 5 * 10))      # no earlier season: pulled to the mean
     assert mod.three_season([last]).iloc[0] == pytest.approx((10 * mean + 5 * 40 * 2.0) / (10 + 5 * 40))
+
+
+def test_a_metric_taken_within_cells_ignores_which_cell_runs_higher():
+    """G-PROFILE-WITHIN: inside a component a prediction is paid for telling players apart, and nothing for knowing
+    that one component runs higher than another."""
+    rng = np.random.default_rng(0)
+    parts = []
+    for fold in (2024, 2025):
+        for feature, shift in (("a", 0.0), ("b", 1.5), ("c", -1.0)):
+            n = 400
+            skill = rng.normal(size=n)
+            parts.append(pd.DataFrame({"fold": fold, "feature": feature, "entity_id": [f"{feature}{i}" for i in range(n)], "player": [f"p{i}" for i in range(n)],
+                                       "y": shift + skill + rng.normal(0, 1, n), "point": skill, "knows_cells": shift + 0.0 * skill,
+                                       "last_season": skill + rng.normal(0, 1.5, n)}))
+    df = pd.concat(parts, ignore_index=True)
+    df["knows_cells"] += 1e-9 * rng.normal(size=len(df))
+    within = ["fold", "feature"]
+    assert metrics.score(  "spearman_r", df["knows_cells"], df["y"]) > 0.4                      # pooled: paid for the cells alone
+    assert abs(metrics.score_in(df, "spearman_r", "knows_cells", "y", within)) < 0.05           # within: worth nothing
+    assert metrics.score_in(df, "spearman_r", "point", "y", within) == pytest.approx(0.69, abs=0.03)
+    assert metrics.score_in(df, "spearman_r", "point", "y", None) == metrics.score("spearman_r", df["point"], df["y"])
+    small = df[df["feature"] == "a"].head(10)
+    assert np.isnan(metrics.score_in(small, "spearman_r", "point", "y", within))                # too few rows in every cell
+    spec = {"primary_metric": "spearman_r", "block": "player", "baselines": ["last_season", "knows_cells"], "bootstrap": 60, "seed": 7,
+            "within": within}
+    ev = runner.evaluate(df, spec)
+    assert ev["within"] == within and ev["point"] == pytest.approx(metrics.score_in(df, "spearman_r", "point", "y", within))
+    assert ev["pooled"]["knows_cells"] > 0.4 and abs(ev["baselines"]["knows_cells"]["value"]) < 0.05
+    edge = ev["baselines"]["last_season"]["paired"]
+    assert edge["est"] > 0.15 and edge["ci90"][0] > 0
+    assert set(ev["by_fold"]) == {2024, 2025}
+    pooled = runner.evaluate(df, {k: v for k, v in spec.items() if k != "within"})
+    assert "within" not in pooled and pooled["point"] == pytest.approx(metrics.score("spearman_r", df["point"], df["y"]))
+

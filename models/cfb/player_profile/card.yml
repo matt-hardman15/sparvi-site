@@ -85,10 +85,15 @@ backtest:
       times 5, 4 and 3, and the feature''s minimum number of opportunities at the feature''s average is added (so a thin
       record is pulled toward average). Fixed when registered; no fold was used to choose the weights'
   primary_metric: spearman_r
-  metric_definition: 'Rank correlation of the season t-1 profile value with the season t opponent-adjusted value, over
-    player-feature pairs: Pearson on the ranks, ties sharing their average rank, re-ranked inside every bootstrap
-    draw. The correlation on players who changed teams (the primary until 2026-12-01) is reported by segment on every
-    run'
+  within:
+  - fold
+  - feature
+  metric_definition: 'Rank correlation of the season t-1 profile value with the season t opponent-adjusted value,
+    taken inside each component and season and averaged with each cell''s rows as its weight (a cell under 20 rows is
+    left out): Pearson on the ranks, ties sharing their average rank, re-ranked inside every bootstrap draw. It
+    rewards telling players apart inside a component, and nothing for knowing which component runs higher. The pooled
+    rank correlation over all player-feature pairs (the primary from 2026-12-01 until the second amendment of that
+    day) is reported beside it on every run, and the correlation on players who changed teams by segment'
   segment: move
   bootstrap: 2000
   seed: 7
@@ -107,7 +112,17 @@ backtest:
     and in `pass_gate.beats_baseline`. The candidate passes only if it clears the registered baselines as the champion
     had to and its paired edge over the champion has a 90% interval above zero. A candidate that ties the champion
     is a tie. The runner refuses a candidate block that leaves the champion out. No candidate is named yet.'
-  amended: '2026-12-01 (Matt, G-PROFILE-NEXT; PLAN-cfb-models, CFBM-R). Matt decided the profile answers "who will play
+  amended: '2026-12-01, second amendment (Matt, G-PROFILE-WITHIN; PLAN-cfb-models, CFBM-3a). The rank correlation is
+    taken within each component and season, not pooled over all player-feature pairs. Rows, baselines and strictness
+    are as amended earlier the same day. Reason: the first search on this problem scored +0.07 on outcomes shuffled
+    within component and season, where there is nothing about any player left to find. Components differ in their
+    average among players who qualify two seasons running, and the pooled measure pays a model for knowing it; of the
+    search''s pooled edge over the published profile (+0.051), about +0.015 was that. The profile ranks players
+    inside a component, so its test is taken there. Known when this was decided: the published profile scores 0.329
+    within component on outcome seasons 2022 to 2025 in the research build, against 0.277 for last season''s raw
+    value and 0.285 for the three-season mean, so it is expected to pass on seasons already seen; that is still not
+    independent evidence, and the experimental flag stays until the sealed season is scored. Earlier that day:
+    2026-12-01 (Matt, G-PROFILE-NEXT; PLAN-cfb-models, CFBM-R). Matt decided the profile answers "who will play
     well next year". Three things change and nothing else: the rows are every player with the feature minimum in both
     seasons, not only those who changed teams; the primary metric is the rank correlation, not Pearson''s r; and a
     second baseline is added, the three-season weighted mean, which the profile must also beat by a paired edge whose
