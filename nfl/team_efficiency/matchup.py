@@ -76,8 +76,10 @@ def site_data(res: dict, teams: list[dict]) -> tuple[dict, dict]:
     names = {t["id"]: t for t in teams}
     rows = sorted(({"id": t["id"], "name": names[t["id"]]["name"], "net": t["net"], "off": t["off"], "def": t["def"]} for t in res["teams"]),
                   key=lambda t: (-t["net"], t["id"]))
+    # Teams whose net rating reads the same share a rank (1, 2, 2, 4), as everywhere on the site. Numbered in order, two
+    # teams shown at +0.0033 were ranked 14 and 15 and the plausibility suite held back the week 12 refresh (Dec 2 2026).
     for i, t in enumerate(rows, 1):
-        t["rank"] = i
+        t["rank"] = rows[i - 2]["rank"] if i > 1 and rows[i - 2]["net"] == t["net"] else i
     line, fit = res["line"], res["fit"]
     spread = rows[0]["net"] - rows[-1]["net"]
     data = {"season": res["season"], "through_week": res["through_week"], "line": line, "teams": sorted(rows, key=lambda t: t["name"])}
