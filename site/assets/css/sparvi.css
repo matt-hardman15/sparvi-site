@@ -89,6 +89,9 @@ table.s-table td.heat { font-weight: 600; }
 .pbars .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; }
 .pbars .dot { position: absolute; top: 50%; width: 26px; height: 26px; margin-left: -13px; margin-top: -13px; border-radius: 50%; color: #fff; font-size: .72rem; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
 .pbars .val { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+/* Static bars (college football player pages): no dot, a longer label and the value beside the percentile. */
+.pbars.static { grid-template-columns: 13.5rem 1fr 8.5rem; }
+@media (max-width: 640px) { .pbars.static { grid-template-columns: 8.5rem 1fr 6.8rem; font-size: .8rem; } }
 .flag-list { border-left: 4px solid var(--good); background: #fff4ee; padding: .7rem 1rem; border-radius: 0 6px 6px 0; margin: 1rem 0; }
 .flag-list.none { border-left-color: var(--mid); background: var(--paper-2); color: var(--ink-2); }
 .flag-list ul { margin: 0; padding-left: 1.1rem; }

@@ -1,0 +1,100 @@
+"""CFB-PLAYER-PAGES: the portal board's player pages, on a synthetic board (no real player data)."""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "site" / "build"))
+import cfb_players as CP  # noqa: E402
+
+from cfb.portal import players as P  # noqa: E402
+
+
+def _player(**kw) -> dict:
+    p = {"id": "101", "name": "Sam O'Neal Jr.", "pos": "QB", "from": "Alpha State", "lvl": "G5", "ht": 76.0, "wt": 218.0, "exp": 3, "share": 0.912,
+         "epa": 0.231, "epa_pct": 81.0, "vor": 41.7, "yds": 2890.0, "tier": 2, "floor": True, "str": ["Success rate", "Sack rate"],
+         "sim": [{"name": "Pat Example", "team": "Beta Tech", "season": 2024}], "dest": None, "best": [["Beta Tech", 2410], ["Gamma", None]],
+         "entered": "2026-12-03", "st": "portal", "ann": None,
+         "seasons": [{"season": 2024, "team": "Alpha State", "lvl": "G5", "pass": {"att": 120, "cmp": 71, "yds": 804, "td": 5, "int": 4}, "pos": "QB",
+                      "share": 0.31, "plays": 141, "epa": -0.02, "epa_pct": 33.0, "vor": -3.1, "yds": 760},
+                     {"season": 2025, "team": "Alpha State", "lvl": "G5", "pass": {"att": 402, "cmp": 261, "yds": 3104, "td": 24, "int": 9},
+                      "rush": {"car": 61, "yds": 188, "td": 3}, "pos": "QB", "share": 0.912, "plays": 455, "epa": 0.231, "epa_pct": 81.0, "vor": 41.7,
+                      "yds": 2890}],
+         "profile": [{"id": "qb_epa", "label": "EPA per dropback", "n": 455, "value": 0.231, "pct": 81, "unit": "epa"},
+                     {"id": "qb_success", "label": "Success rate", "n": 455, "value": 0.4712, "pct": 77, "unit": "rate"},
+                     {"id": "qb_ypa", "label": "Yards per attempt", "n": 402, "value": 7.72, "pct": 64, "unit": "yards"},
+                     {"id": "qb_long", "label": "3rd/4th-and-long conversion", "n": 12, "value": 0.25, "pct": None, "unit": "rate"}]}
+    p.update(kw)
+    return p
+
+
+def _site(tmp_path: Path, players: list[dict]) -> Path:
+    data = tmp_path / "cfb"
+    (data / "portal").mkdir(parents=True)
+    (data / "teams.json").write_text(json.dumps([{"id": "Alpha State", "slug": "alpha-state"}, {"id": "Beta Tech", "slug": "beta-tech"}]), encoding="utf-8")
+    (data / "portal" / "index.json").write_text(json.dumps({"windows": [{"window": 2027, "as_of": "2026-12-04", "opens": "2027-01"}]}), encoding="utf-8")
+    head = {"as_of": "2026-12-04", "model": "cfb_system_fit 9.9.9", "model_state": "experimental", "proj_model": "cfb_player_projection 9.9.9",
+            "proj_state": "experimental", "tier_rules": {"1": "one", "2": "Group of Five starter", "3": "three", "4": "four"}}
+    (data / "portal" / "board_2027.json").write_text(json.dumps({**head, "players": []}), encoding="utf-8")
+    (data / "portal" / "players_2027.json").write_text(json.dumps({"window": 2027, "as_of": "2026-12-04", "players": players}), encoding="utf-8")
+    return data
+
+
+def _numbers(text: str) -> set[str]:
+    return set(re.findall(r"\d[\d,]*\.?\d*", text.replace("−", "-")))
+
+
+def test_every_number_in_a_summary_is_in_the_pages_tables(tmp_path):
+    players = [_player(), _player(id="102", name="Lee Catch", pos="WR", ann="2026-11-30", entered="2026-12-02", floor=False, epa_pct=None,
+                                  seasons=[{"season": 2025, "team": "Beta Tech", "lvl": "Power", "rec": {"rec": 9, "yds": 131, "td": 1}, "pos": "WR",
+                                            "share": 0.041, "plays": 14, "epa": 0.61, "epa_pct": None, "vor": 0.4, "yds": 131}], profile=[], best=[],
+                                  sim=[], str=[], dest="Alpha State", **{"from": "Beta Tech", "lvl": "Power"})]
+    pages = {p["path"]: p for p in CP.build(_site(tmp_path, players))}
+    assert set(pages) == {"cfb/players/sam-o-neal-jr-101", "cfb/players/lee-catch-102", "cfb/players"}
+    for p in players:
+        page = pages[f"cfb/players/{CP.path_for(p)}"]
+        body = page["body"]
+        summary = re.search(r'<p class="page-summary">(.*?)</p>', body, re.S).group(1)
+        tables = "".join(re.findall(r"<table.*?</table>", body, re.S))
+        text = re.sub(r"<[^>]+>", " ", tables)
+        said = _numbers(re.sub(r"&[a-z#0-9]+;", " ", summary))
+        missing = {n for n in said if n not in _numbers(text) and n.rstrip(".") not in _numbers(text)}
+        assert not missing, (p["name"], missing, summary)
+        assert len(page["title"]) <= CP.TITLE_BUDGET and 120 <= len(page["desc"]) <= 155, (page["title"], len(page["desc"]))
+        assert body.count("<a href=\"/") >= 3 and "CollegeFootballData.com" in body
+    q, w = pages["cfb/players/sam-o-neal-jr-101"], pages["cfb/players/lee-catch-102"]
+    assert not q["noindex"] and w["noindex"]                                   # under the backup minimum: a page, not indexed
+    assert "81st percentile of quarterbacks" in q["body"] and "too few plays for a percentile" in w["body"]
+    assert "experimental" in q["body"] and "cfb_system_fit 9.9.9" in q["body"]   # the labels and versions travel with the projection
+    assert '<a href="/cfb/teams/beta-tech/">Beta Tech</a>' in q["body"] and "Gamma" in q["body"]      # a program with no page is plain text
+    assert "3rd/4th-and-long" not in q["body"]                                 # no percentile: not among the bars
+    assert "entered the transfer portal on December 2, 2026 and has committed to Alpha State" in w["body"]
+    assert "November 30, 2026" in w["body"]                                    # the day he announced, in the table
+    said = CP.status_sentence(_player(st="announced", ann="2026-11-30", entered=None))
+    assert said == "He said on November 30, 2026 that he will transfer and is not in the portal yet."
+    assert "Sam O&#x27;Neal Jr." in pages["cfb/players"]["body"] and pages["cfb/players"]["body"].count("<li>") == 2
+
+
+def test_the_newest_window_is_a_players_page_and_paths_never_change(tmp_path):
+    data = _site(tmp_path, [_player()])
+    idx = json.loads((data / "portal" / "index.json").read_text(encoding="utf-8"))
+    idx["windows"].append({"window": 2026, "as_of": "2026-05-01", "opens": "2026-01"})
+    (data / "portal" / "index.json").write_text(json.dumps(idx), encoding="utf-8")
+    (data / "portal" / "board_2026.json").write_text((data / "portal" / "board_2027.json").read_text(encoding="utf-8"), encoding="utf-8")
+    old = [_player(tier=4), _player(id="77", name="Old Timer")]
+    (data / "portal" / "players_2026.json").write_text(json.dumps({"window": 2026, "as_of": "2026-05-01", "players": old}), encoding="utf-8")
+    players, _ = CP.load(data)
+    assert [(p["id"], p["window"], p["tier"]) for p in players] == [("101", 2027, 2), ("77", 2026, 2)]      # 101 from the newer board (2026 has him at tier 4)
+    # The registry: the first path is kept, a new name adds one, and nobody is ever dropped.
+    reg_file = data / "player_urls.json"
+    assert P.register_urls(reg_file, [_player()]) == {"101": ["sam-o-neal-jr-101"]}
+    reg = P.register_urls(reg_file, [_player(name="Samuel O'Neal"), _player(id="77", name="Old Timer")])
+    assert reg == {"101": ["sam-o-neal-jr-101", "samuel-o-neal-101"], "77": ["old-timer-77"]}
+    assert P.register_urls(reg_file, []) == reg
+    page = next(p for p in CP.build(data) if p["h1"] == "Sam O'Neal Jr.")
+    assert page["path"] == "cfb/players/samuel-o-neal-101"                      # the registry's current path, not one made up here
+    for name in ("Sam O'Neal Jr.", "José Núñez", "D'Andre St. John III", "  "):
+        assert CP.slug(name) == P.slug(name)

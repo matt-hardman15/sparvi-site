@@ -23,6 +23,7 @@ from backtest.gate import require_passing
 from cfb.fit import labels as LB
 from cfb.fit import model as M
 from cfb.portal import board as B
+from cfb.portal import players as P
 from ingest.cfb.players import seasons
 from sparvi import registry
 from sparvi.config import ROOT, cfb
@@ -75,7 +76,8 @@ def player_rows(pl: pd.DataFrame) -> list[dict]:
 def export(t: int, as_of: pd.Timestamp) -> dict:
     st = require_passing(MODEL)
     pst = require_passing(PROJ_MODEL)
-    res = B.build(t, as_of)
+    L = B.UpcomingLoader(t)                      # kept: the player records read the seasons the build already loaded
+    res = B.build(t, as_of, loader=L)
     stamp = registry.stamp(MODEL)
     head = {"window": t, "as_of": str(as_of.date()), "model": stamp["label"], "model_state": st["state"],
             "model_reason": st.get("reason"), "proj_model": registry.stamp(PROJ_MODEL)["label"], "proj_state": pst["state"],
@@ -83,8 +85,12 @@ def export(t: int, as_of: pd.Timestamp) -> dict:
             "announced": int((res["players"]["status"] == "announced").sum()), "opens": opens(t),
             "membership_from": res.get("membership_from")}
     OUT.mkdir(parents=True, exist_ok=True)
-    write_json(OUT / f"board_{t}.json", {**head, "tier_rules": {str(k): v for k, v in B.TIER_RULES.items()},
-                                          "players": player_rows(res["players"])})
+    rows = player_rows(res["players"])
+    write_json(OUT / f"board_{t}.json", {**head, "tier_rules": {str(k): v for k, v in B.TIER_RULES.items()}, "players": rows})
+    # One record a player for his page (CFB-PLAYER-PAGES), and his page's path, which never changes once given.
+    recs = P.records(L, t, as_of, rows)
+    write_json(OUT / f"players_{t}.json", {"window": t, "as_of": str(as_of.date()), "players": recs})
+    P.register_urls(OUT.parent / "player_urls.json", recs)
     numbers = {"horizon_years": B.HORIZON_YEARS, "strengths_n": B.N_STRENGTHS, "similar_seasons": B.SIMILAR_SEASONS, "last_cohort": B.LAST_COHORT,
                "backup_min": dict(LB.BACKUP_MIN)}
     write_json(OUT / f"programs_{t}.json", {**head, "top": B.TOP_FIT, "numbers": numbers, "programs": res["programs"]})
