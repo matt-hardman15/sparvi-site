@@ -249,6 +249,19 @@ def portal(suite: Suite) -> None:
             odd.append(f"{w['window']}: {len(ann)} players still only 'announced' as of {w['as_of']}, after the window")
     suite.check(PORTAL, "announced players have a date, no filing and no destination, and the counts agree", not odd,
                 odd[0] if odd else ", ".join(f"{w['window']}: {w.get('announced', 0)} announced" for w in idx))
+    # Similar players (BOARD-READ): a level is Power, G5 or FCS, and a board that states levels states one for every
+    # similar player it names with a team (a board written before levels were added has none).
+    lv, n_lv = [], 0
+    for w in idx:
+        sims = [(p["name"], s) for p in suite.load(f"site/data/cfb/portal/board_{w['window']}.json")["players"] for s in p.get("sim", [])]
+        stated = [s for _, s in sims if s.get("lvl") is not None]
+        n_lv += len(stated)
+        for name, s in sims:
+            if (s.get("lvl") is not None and s["lvl"] not in ("Power", "G5", "FCS")) or (stated and s.get("team") and s.get("lvl") is None):
+                lv.append(f"{w['window']}: {name}'s similar player {s.get('name')} ({s.get('team')} {s.get('season')}) has level {s.get('lvl')}")
+                break
+    suite.check(PORTAL, "every similar player's level is Power, G5 or FCS, and none is left out where levels are stated", not lv,
+                lv[0] if lv else f"{n_lv:,} similar players with a level")
     suite.check(PORTAL, "a window with no entrants is labeled with when it opens", not unopened,
                 unopened[0] if unopened else ", ".join(f"{w['window']} opens {w['opens']}" for w in idx if w["players"] == 0) or "every window has entrants")
 

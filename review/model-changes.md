@@ -23,6 +23,14 @@ here is a search of several hours.
 entry's `frozen` field is filled by the freeze (the sha256 of its predictions file) before the vault opens, on games
 through the conference championships, and the same files are scored again after the January 25, 2027 final.
 
+## 2026-12-02 · CFB system fit 1.1.14 → 1.1.15 (patch: similar players carry their level)
+
+- **What changed:** `cfb/portal/board.py` adds to each similar player the level his team played at that season
+  (`labels.tier`: Power, Group of Five or FCS). The board and the player pages show it (BOARD-READ: an SEC starter's
+  similar players could be FCS names with nothing saying so). Which players are similar is unchanged.
+- **Why a version:** `board.py` is in the card's code list. No fit, projection, list or ledger record changes.
+- **Metrics:** unchanged (the fit model and its inputs are untouched).
+
 ## 2026-12-02 · CFB system fit 1.1.13 → 1.1.14 (patch: the ledger's lists follow the site's own-program rule)
 **Why.** 1.1.13 left a player out of his own program's lists on the site only. The ledger's lists, which began on
 Dec 2, were built two ways: from the site's build on a day with no announced-only players, and from a separate build

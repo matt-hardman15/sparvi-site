@@ -16,7 +16,7 @@ from cfb.portal import players as P  # noqa: E402
 def _player(**kw) -> dict:
     p = {"id": "101", "name": "Sam O'Neal Jr.", "pos": "QB", "from": "Alpha State", "lvl": "G5", "ht": 76.0, "wt": 218.0, "exp": 3, "share": 0.912,
          "epa": 0.231, "epa_pct": 81.0, "vor": 41.7, "yds": 2890.0, "tier": 2, "floor": True, "str": ["Success rate", "Sack rate"],
-         "sim": [{"name": "Pat Example", "team": "Beta Tech", "season": 2024}], "dest": None, "best": [["Beta Tech", 2410], ["Gamma", None]],
+         "sim": [{"name": "Pat Example", "team": "Beta Tech", "season": 2024, "lvl": "FCS"}, {"name": "Old File", "team": "Gamma", "season": 2023}], "dest": None, "best": [["Beta Tech", 2410], ["Gamma", None]],
          "entered": "2026-12-03", "st": "portal", "ann": None,
          "seasons": [{"season": 2024, "team": "Alpha State", "lvl": "G5", "pass": {"att": 120, "cmp": 71, "yds": 804, "td": 5, "int": 4}, "pos": "QB",
                       "share": 0.31, "plays": 141, "epa": -0.02, "epa_pct": 33.0, "vor": -3.1, "yds": 760},
@@ -70,6 +70,7 @@ def test_every_number_in_a_summary_is_in_the_pages_tables(tmp_path):
     assert "81st percentile of quarterbacks" in q["body"] and "too few plays for a percentile" in w["body"]
     assert "experimental" in q["body"] and "cfb_system_fit 9.9.9" in q["body"]   # the labels and versions travel with the projection
     assert '<a href="/cfb/teams/beta-tech/">Beta Tech</a>' in q["body"] and "Gamma" in q["body"]      # a program with no page is plain text
+    assert "Beta Tech 2024, FCS)" in q["body"] and "(Gamma 2023)" in q["body"]     # a similar player's level; an older file has none
     assert "3rd/4th-and-long" not in q["body"]                                 # no percentile: not among the bars
     assert "entered the transfer portal on December 2, 2026 and has committed to Alpha State" in w["body"]
     assert "November 30, 2026" in w["body"]                                    # the day he announced, in the table

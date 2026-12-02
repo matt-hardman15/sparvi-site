@@ -1,7 +1,7 @@
 {
  "sport": "cfb",
  "ok": true,
- "n_checks": 26,
+ "n_checks": 27,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -136,6 +136,12 @@
    "name": "announced players have a date, no filing and no destination, and the counts agree",
    "ok": true,
    "detail": "2027: 11 announced, 2026: 0 announced"
+  },
+  {
+   "tool": "Portal board",
+   "name": "every similar player's level is Power, G5 or FCS, and none is left out where levels are stated",
+   "ok": true,
+   "detail": "1,389 similar players with a level"
   },
   {
    "tool": "Portal board",
