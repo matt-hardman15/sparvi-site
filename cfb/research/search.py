@@ -17,6 +17,13 @@ season comes from choices that never saw that season, and so that the luck in th
                the probability that the search overfit (Bailey et al.: is the trial that is best on half the blocks
                above the median on the other half?)
 
+Two measures of a prediction. `pooled` is the rank correlation over all rows of a season: it rewards knowing which
+segment (position group, or profile component) runs higher as well as which player does. `within` is the rank
+correlation inside each segment and season, averaged by rows: it rewards only telling players apart. A problem says
+which one ranks its trials (`rank_by`); both are reported for the result and every baseline. The shuffled-outcome run
+moves outcomes among players of the same season and segment, so `within` must come back near zero on it, while
+`pooled` keeps whatever the segments' own averages give away (found on the first profile search, Dec 1 2026: +0.07).
+
 What leaves a run is one line a trial (its choices and its score by season) and the summaries. Predictions are
 row-level and stay where they were made.
 """
@@ -58,11 +65,25 @@ class Problem:
     test_seasons: tuple[int, ...]
     first_train: int
     space: dict = field(default_factory=lambda: SPACE)
+    rank_by: str = "pooled"            # the measure trials are ranked on: "pooled" or "within"
 
 
 def spearman(a: np.ndarray, b: np.ndarray) -> float:
     ra, rb = pd.Series(a).rank().to_numpy(), pd.Series(b).rank().to_numpy()
     return float(np.corrcoef(ra, rb)[0, 1]) if ra.std() > 0 and rb.std() > 0 else float("nan")
+
+
+def within(rows: pd.DataFrame, pred: np.ndarray, min_rows: int = 20) -> float:
+    """Rank correlation inside each season and segment, averaged with each cell's rows as its weight. `rows` and `pred`
+    are aligned; a cell under `min_rows`, or with no spread, is left out."""
+    y, total, n = rows["y"].to_numpy(float), 0.0, 0
+    for idx in rows.groupby(["season", "segment"]).indices.values():
+        if len(idx) < min_rows:
+            continue
+        r = spearman(pred[idx], y[idx])
+        if not np.isnan(r):
+            total, n = total + r * len(idx), n + len(idx)
+    return total / n if n else float("nan")
 
 
 def draw(p: Problem, seed: int, number: int) -> dict:
@@ -151,9 +172,12 @@ def walk_forward(p: Problem, trial: dict, rows: pd.DataFrame | None = None) -> p
     return pd.concat(out).reindex(rows.index[rows["season"].isin(seasons)])
 
 
-def scores(rows: pd.DataFrame, pred: pd.Series) -> dict[int, float]:
-    """A prediction's rank correlation with the outcome, season by season."""
+def scores(rows: pd.DataFrame, pred: pd.Series, by: str = "pooled") -> dict[int, float]:
+    """A prediction's rank correlation with the outcome, season by season: over the season's rows (`pooled`) or inside
+    each segment (`within`)."""
     d = rows.loc[pred.index]
+    if by == "within":
+        return {int(s): within(g, pred[g.index].to_numpy()) for s, g in d.groupby("season")}
     return {int(s): spearman(pred[g.index].to_numpy(), g["y"].to_numpy()) for s, g in d.groupby("season")}
 
 
@@ -168,16 +192,21 @@ def select(p: Problem, by_season: dict[int, dict[int, float]], t: int, inner: in
     return ranked[:keep]
 
 
-def paired(rows: pd.DataFrame, a: np.ndarray, b: np.ndarray, rng: np.random.Generator, boot: int = BOOT) -> dict:
-    """The edge of prediction a over prediction b in rank correlation with the outcome, players resampled."""
+def paired(rows: pd.DataFrame, a: np.ndarray, b: np.ndarray, rng: np.random.Generator, boot: int = BOOT, by: str = "pooled") -> dict:
+    """The edge of prediction a over prediction b in rank correlation with the outcome (`pooled` or `within`), players
+    resampled."""
+    rows = rows.reset_index(drop=True)
     y = rows["y"].to_numpy(float)
+    measure = (lambda idx, v: within(rows.iloc[idx], v[idx])) if by == "within" else (lambda idx, v: spearman(v[idx], y[idx]))
     codes, n = pd.factorize(rows["entity"])[0], rows["entity"].nunique()
     members = [np.flatnonzero(codes == k) for k in range(n)]
     draws = np.empty(boot)
     for i in range(boot):
         pick = np.concatenate([members[k] for k in rng.integers(0, n, n)])
-        draws[i] = spearman(a[pick], y[pick]) - spearman(b[pick], y[pick])
-    return {"est": round(spearman(a, y) - spearman(b, y), 4), "ci90": [round(float(np.nanquantile(draws, 0.05)), 4), round(float(np.nanquantile(draws, 0.95)), 4)]}
+        draws[i] = measure(pick, a) - measure(pick, b)
+    everything = np.arange(len(rows))
+    return {"est": round(measure(everything, a) - measure(everything, b), 4),
+            "ci90": [round(float(np.nanquantile(draws, 0.05)), 4), round(float(np.nanquantile(draws, 0.95)), 4)]}
 
 
 def overfit_probability(by_block: pd.DataFrame, max_blocks: int = 16) -> dict:
@@ -212,7 +241,7 @@ def run(p: Problem, n_trials: int, seed: int, rows: pd.DataFrame | None = None, 
     for n in range(n_trials):
         t = draw(p, seed, n)
         preds[n] = walk_forward(p, t, rows)
-        by_season[n] = scores(rows, preds[n])
+        by_season[n] = scores(rows, preds[n], p.rank_by)
         trials.append({**t, "score_by_season": {str(s): (None if np.isnan(v) else round(v, 4)) for s, v in by_season[n].items()}})
         if log:
             log(f"{p.name} seed {seed} trial {n}: {t['family']} {'+'.join(t['groups'])} mean {np.nanmean(list(by_season[n].values())):.4f}")
@@ -225,15 +254,20 @@ def run(p: Problem, n_trials: int, seed: int, rows: pd.DataFrame | None = None, 
     test = rows.loc[final.index]
     rng = np.random.default_rng(seed)
     f = final.to_numpy()
+    yt = test["y"].to_numpy(float)
     res = {"problem": p.name, "space": p.space["name"], "seed": seed, "trials": n_trials, "test_seasons": list(p.test_seasons),
-           "rows": int(len(test)), "players": int(test["entity"].nunique()), "selected": {str(t): c for t, c in chosen.items()},
-           "selected_r": round(spearman(f, test["y"].to_numpy(float)), 4),
-           "by_season": {str(s): round(v, 4) for s, v in scores(rows, final).items()},
-           "baselines": {b: {"r": round(spearman(test[b].to_numpy(float), test["y"].to_numpy(float)), 4), "edge": paired(test, f, test[b].to_numpy(float), rng)}
-                         for b in p.baselines}}
+           "rank_by": p.rank_by, "rows": int(len(test)), "players": int(test["entity"].nunique()),
+           "selected": {str(t): c for t, c in chosen.items()},
+           "selected_r": round(spearman(f, yt), 4), "selected_within": round(within(test, f), 4),
+           "by_season": {str(s): round(v, 4) for s, v in scores(rows, final, p.rank_by).items()}, "baselines": {}}
+    for b in p.baselines:
+        v = test[b].to_numpy(float)
+        res["baselines"][b] = {"r": round(spearman(v, yt), 4), "within": round(within(test, v), 4), "edge": paired(test, f, v, rng),
+                               "edge_within": paired(test, f, v, rng, boot=max(BOOT // 4, 50), by="within")}
     # The best single trial by its test-season scores: what a search that peeked would have reported.
     peek = max(by_season, key=lambda n: np.nanmean([by_season[n].get(t, np.nan) for t in p.test_seasons]))
-    res["best_trial_in_hindsight_r"] = round(spearman(preds[peek].reindex(final.index).to_numpy(), test["y"].to_numpy(float)), 4)
+    hind = preds[peek].reindex(final.index).to_numpy()
+    res["best_trial_in_hindsight_r"] = round(within(test, hind) if p.rank_by == "within" else spearman(hind, yt), 4)
     blocks = {}
     for n in preds:
         d = rows.loc[preds[n].index].assign(pred=preds[n])
@@ -258,13 +292,16 @@ def search(p: Problem, n_trials: int, seeds: tuple[int, ...], log=None) -> dict:
     record; the others say how much of its result is the luck of which trials were drawn."""
     runs = [run(p, n_trials, s, log=log) for s in seeds]
     null = run(p, n_trials, seeds[0], rows=shuffled(p.rows, seeds[0]))
-    rs = [r["summary"]["selected_r"] for r in runs]
+    key = "selected_within" if p.rank_by == "within" else "selected_r"
+    rs = [r["summary"][key] for r in runs]
     main = runs[0]["summary"]
     out = {"summary": main, "trials": runs[0]["trials"],
-           "seeds": {"seeds": list(seeds), "selected_r": rs, "spread": round(float(max(rs) - min(rs)), 4)},
-           "shuffled": {"selected_r": null["summary"]["selected_r"], "best_trial_in_hindsight_r": null["summary"]["best_trial_in_hindsight_r"]},
+           "seeds": {"seeds": list(seeds), "measure": p.rank_by, "selected_r": rs, "spread": round(float(max(rs) - min(rs)), 4)},
+           "shuffled": {"selected_r": null["summary"]["selected_r"], "selected_within": null["summary"]["selected_within"],
+                        "best_trial_in_hindsight_r": null["summary"]["best_trial_in_hindsight_r"]},
            "_predictions": runs[0]["_predictions"]}
     # A win smaller than the spread between seeds is a tie.
     for v in main["baselines"].values():
-        v["clear"] = bool(v["edge"]["ci90"][0] > 0 and v["edge"]["est"] > out["seeds"]["spread"])
+        e = v["edge_within"] if p.rank_by == "within" else v["edge"]
+        v["clear"] = bool(e["ci90"][0] > 0 and e["est"] > out["seeds"]["spread"])
     return out

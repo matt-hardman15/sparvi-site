@@ -57,23 +57,27 @@ def report(res: dict) -> str:
          f"seasons before it. For each test season the trials are ranked on the {d['inner']} seasons before it and the best "
          f"{d['keep']} are averaged, so no test season's result comes from a choice that saw it.", "",
          "## The result", "",
-         f"On test seasons {m['test_seasons'][0]} to {m['test_seasons'][-1]} ({m['rows']:,} rows, {m['players']:,} players), the selected "
-         f"procedure's rank correlation with the outcome is **{m['selected_r']:.3f}**.", "",
-         "| Against | Its rank correlation | Edge of the search | 90% interval | Clear of the seed spread |", "|---|---|---|---|---|"]
+         f"Trials are ranked on the **{'within-segment' if m['rank_by'] == 'within' else 'pooled'}** measure. On test seasons "
+         f"{m['test_seasons'][0]} to {m['test_seasons'][-1]} ({m['rows']:,} rows, {m['players']:,} players), the selected procedure's "
+         f"rank correlation with the outcome is **{m['selected_within']:.3f} within segment** (telling players apart inside a "
+         f"segment and season) and {m['selected_r']:.3f} pooled (which also rewards knowing which segment runs higher).", "",
+         "| Against | Within segment | Edge | 90% interval | Pooled | Edge | 90% interval | Clear of the seed spread |",
+         "|---|---|---|---|---|---|---|---|"]
     for b, v in m["baselines"].items():
-        L.append(f"| `{b}` | {v['r']:.3f} | {v['edge']['est']:+.4f} | {v['edge']['ci90'][0]:+.4f} to {v['edge']['ci90'][1]:+.4f} | "
-                 f"{'yes' if v.get('clear') else 'no'} |")
-    L += ["", "By test season: " + ", ".join(f"{s} {r:.3f}" for s, r in m["by_season"].items()) + ".", "",
+        L.append(f"| `{b}` | {v['within']:.3f} | {v['edge_within']['est']:+.4f} | {v['edge_within']['ci90'][0]:+.4f} to "
+                 f"{v['edge_within']['ci90'][1]:+.4f} | {v['r']:.3f} | {v['edge']['est']:+.4f} | {v['edge']['ci90'][0]:+.4f} to "
+                 f"{v['edge']['ci90'][1]:+.4f} | {'yes' if v.get('clear') else 'no'} |")
+    L += ["", "By test season, on the ranking measure: " + ", ".join(f"{s} {r:.3f}" for s, r in m["by_season"].items()) + ".", "",
           "## How much of that is luck", "",
           f"- **Other seeds.** The same search with other trials drawn: {', '.join(f'{r:.3f}' for r in res['seeds']['selected_r'])} "
-          f"(seeds {', '.join(str(s) for s in res['seeds']['seeds'])}). The spread is {res['seeds']['spread']:.4f}; an edge smaller "
-          "than that is a tie.",
+          f"(seeds {', '.join(str(s) for s in res['seeds']['seeds'])}; the ranking measure). The spread is {res['seeds']['spread']:.4f}; "
+          "an edge smaller than that is a tie.",
           f"- **Shuffled outcomes.** The whole procedure on outcomes moved among players of the same season and segment finds "
-          f"{res['shuffled']['selected_r']:+.3f} (its best trial in hindsight {res['shuffled']['best_trial_in_hindsight_r']:+.3f}). "
-          "That is what it reports when there is nothing to find.",
-          f"- **Peeking.** The best single trial chosen with the test seasons in view scores {m['best_trial_in_hindsight_r']:.3f}. "
-          f"The gap to the selected procedure ({m['best_trial_in_hindsight_r'] - m['selected_r']:+.3f}) is what choosing blind costs, "
-          "or what peeking would have overstated.",
+          f"**{res['shuffled']['selected_within']:+.3f} within segment** and {res['shuffled']['selected_r']:+.3f} pooled. Within "
+          "segment there is nothing left to find, so that figure should be near zero; the pooled one keeps whatever the "
+          "segments' own averages give away, which is why it is not the measure to rank on where it is far from zero.",
+          f"- **Peeking.** The best single trial chosen with the test seasons in view scores {m['best_trial_in_hindsight_r']:.3f} on "
+          "the ranking measure; the selected procedure, chosen blind, is above.",
           "- **Probability the search overfit.** " + (
               f"{m['overfit']['pbo']:.2f} over {m['overfit']['splits']:,} ways of splitting {m['overfit']['blocks']} blocks in half "
               f"({m['overfit']['trials']} trials): how often the trial that is best on one half is below the median on the other. "
@@ -112,8 +116,9 @@ def main() -> None:
     out.write_text(json.dumps(clean, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     doc.write_text(report(clean), encoding="utf-8", newline="\n")
     m = res["summary"]
-    print(f"wrote {out.relative_to(ROOT)} and {doc.relative_to(ROOT)}: selected {m['selected_r']:.4f}; "
-          + "; ".join(f"{b} {v['r']:.4f} edge {v['edge']['est']:+.4f}" for b, v in m["baselines"].items()))
+    print(f"wrote {out.relative_to(ROOT)} and {doc.relative_to(ROOT)}: selected within {m['selected_within']:.4f} pooled {m['selected_r']:.4f}; "
+          + "; ".join(f"{b} within {v['within']:.4f} edge {v['edge_within']['est']:+.4f}" for b, v in m["baselines"].items())
+          + f"; shuffled within {res['shuffled']['selected_within']:+.4f}")
 
 
 if __name__ == "__main__":

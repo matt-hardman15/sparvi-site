@@ -153,4 +153,8 @@ def build(ctx: store.Ctx | None = None, last_outcome: int = TEST[-1], with_matri
         if have:
             groups[g] = have
     return Problem(name="profile", rows=rows, groups=groups, baselines=["champion", "last_season", "three_season"],
-                   test_seasons=tuple(t for t in TEST if t <= last_outcome), first_train=FIRST_OUTCOME)
+                   test_seasons=tuple(t for t in TEST if t <= last_outcome), first_train=FIRST_OUTCOME,
+                   # The profile ranks players inside a component, so its trials are ranked on that. Ranked on the pooled
+                   # measure, a model is paid for knowing that some components run higher among players who qualify
+                   # twice, which says nothing about any player (the first search, Dec 1 2026).
+                   rank_by="within")

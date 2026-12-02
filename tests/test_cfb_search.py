@@ -104,3 +104,33 @@ def test_shuffling_keeps_each_seasons_and_positions_outcomes():
     b = sh.groupby(["season", "segment"])["y"].apply(lambda v: sorted(v))
     assert all(np.allclose(x, y) for x, y in zip(a, b, strict=True))             # the same outcomes, other players
     assert sh.drop(columns="y").equals(p.rows.drop(columns="y"))
+
+
+def test_within_segment_is_blind_to_which_segment_runs_higher():
+    """The first profile search (Dec 1 2026) found +0.07 on shuffled outcomes: components differ in their average among
+    players who qualify twice, and the pooled measure pays a model for knowing it. Ranked within segment, it cannot."""
+    rng = np.random.default_rng(0)
+    parts = []
+    for t in SEASONS:
+        for seg, shift in (("a", 0.0), ("b", 0.8), ("c", -0.6)):
+            n = 300
+            last = rng.normal(size=n)
+            parts.append(pd.DataFrame({"season": t, "entity": [f"{seg}{i}" for i in range(n)], "segment": seg, "last": last,
+                                       "y": shift + 0.4 * last + rng.normal(0, 1, n), "continues": last}))
+    rows = pd.concat(parts, ignore_index=True)
+    # A prediction that knows only the segments: paid by the pooled measure, worth nothing within.
+    seg_only = rows["segment"].map({"a": 0.0, "b": 0.8, "c": -0.6}).to_numpy()
+    noise = seg_only + 1e-6 * rng.normal(size=len(rows))
+    assert S.spearman(noise, rows["y"].to_numpy()) > 0.25 and abs(S.within(rows, noise)) < 0.03
+    assert S.within(rows, rows["last"].to_numpy()) == pytest.approx(0.36, abs=0.04)
+    for by, pooled_null in (("pooled", True), ("within", False)):
+        p = S.Problem("segments", rows, {"core": ["last"]}, ["continues"], test_seasons=(2023, 2024, 2025), first_train=2018, rank_by=by)
+        out = S.search(p, n_trials=6, seeds=(1, 2))
+        assert out["summary"]["rank_by"] == by and out["seeds"]["measure"] == by
+        assert abs(out["shuffled"]["selected_within"]) < 0.04                       # nothing to find inside a segment
+        if pooled_null:
+            assert out["shuffled"]["selected_r"] > 0.15                             # the pooled measure still finds the segments
+        e = out["summary"]["baselines"]["continues"]
+        assert set(e) >= {"r", "within", "edge", "edge_within", "clear"} and abs(e["edge_within"]["est"]) < 0.03
+        assert not e["clear"] or by == "pooled"                                     # within a segment the search adds nothing here
+
