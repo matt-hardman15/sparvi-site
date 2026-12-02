@@ -43,7 +43,9 @@ def test_site_data_is_utf8_json():
 
 def test_site_data_within_budget():
     import gzip
-    files = [p for p in DATA.rglob("*.json")]
+    # The portal board's player records are read by the page generator and not published (player_pages.py removes them
+    # from the output; each player's numbers are in his page), so a visitor never downloads them.
+    files = [p for p in DATA.rglob("*.json") if not (p.parent.name == "portal" and p.name.startswith("players_"))]
     gz = {p: len(gzip.compress(p.read_bytes(), 6)) for p in files}
     sports = {p.relative_to(DATA).parts[0] for p in files}
     assert sports <= set(GZ_BUDGET_MB), f"no data budget for {sorted(sports - set(GZ_BUDGET_MB))}"
@@ -743,7 +745,7 @@ def act_cfb_player(p):
     assert p.locator("table.s-table").count() >= 3 and p.locator("table.s-table a[href*='/cfb/teams/']").count() >= 3
     assert p.locator(".pbars.static .track").count() >= 8 and p.locator("script[src*='plot']").count() == 0
     assert "experimental" in p.text_content("main") and "CollegeFootballData.com" in p.text_content("main")
-    assert p.locator("a[href*='/cfb/tools/portal-board.html']").count() >= 1 and p.locator("a[href='/cfb/players/']").count() >= 1
+    assert p.locator("a[href*='/cfb/tools/portal-board.html']").count() >= 1 and p.get_by_role("link", name="All portal players").count() == 1
 
 
 def act_cfb_portal(p):
