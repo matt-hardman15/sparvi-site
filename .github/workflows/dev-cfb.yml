@@ -54,6 +54,7 @@ on:
           - reliability
           - search
           - freeze
+          - rehearse
       seasons:
         description: "features: target seasons to rebuild with later data removed (years, space-separated)"
         type: string
@@ -76,7 +77,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: dev-cfb-${{ github.ref }}-${{ inputs.task }}-${{ (inputs.task == 'search' || inputs.task == 'freeze') && inputs.problem || 'one' }}
+  group: dev-cfb-${{ github.ref }}-${{ inputs.task }}-${{ (inputs.task == 'search' || inputs.task == 'freeze' || inputs.task == 'rehearse') && inputs.problem || 'one' }}
   cancel-in-progress: true
 
 jobs:
@@ -247,6 +248,16 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: uv run python -m cfb.research.freeze "$PROBLEM" --trials "$TRIALS" --seed 1
+
+      # The freeze's rehearsal alone: the last finished season frozen as if sealed, then scored; the sealed season's rows
+      # built and checked. Nothing is predicted for the sealed season and nothing is stored.
+      - name: Rehearse the freeze
+        if: inputs.task == 'rehearse'
+        run: uv run python -m cfb.research.freeze "$PROBLEM" --trials "$TRIALS" --seed 1 --rehearse
+
+      - name: Record of the rehearsal (aggregate file only)
+        if: inputs.task == 'rehearse'
+        run: uv run python scripts/dev_results.py emit "cfb/research/output/rehearsal_$PROBLEM.json"
 
       - name: Record of the freeze (aggregate file only)
         if: inputs.task == 'freeze'

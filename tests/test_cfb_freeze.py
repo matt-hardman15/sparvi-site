@@ -77,6 +77,12 @@ def test_the_rehearsal_scores_the_last_finished_season_and_stops_on_other_rows(t
     f = res["freeze"]
     assert f["season"] == 2026 and f["ranked_on"] == [2024, 2025] and f["trained_on"] == [2018, 2025] and f["rows"] == len(vault)
     assert len(res["sha256"]) == 64 and "_predictions" not in res and not any(isinstance(v, pd.DataFrame) for v in res.values())
+    # The rehearsal alone: the same rehearsal, the sealed rows checked, nothing predicted for them and nothing stored.
+    only = F.rehearsal_only("toy", p, blind25, vault, 8, 1, log=lambda s: None)
+    assert only["rehearsal"] == res["rehearsal"] and only["sealed_rows"] == len(vault) and only["sealed_season"] == 2026
+    assert "sha256" not in only and "freeze" not in only and sorted(x.name for x in (tmp_path / "p").iterdir()) == [f"toy_{res['sha256'][:16]}.csv"]
+    with pytest.raises(ValueError, match="carry outcomes"):
+        F.rehearsal_only("toy", p, blind25, vault.assign(y=1.0), 8, 1, log=lambda s: None)
     # Rows that are not the problem's rows for the season: fewer, or (where they must match exactly) more.
     with pytest.raises(F.RehearsalFailed, match="missing"):
         F.rehearse(p, blind25.iloc[5:], 4, 1, exact_rows=True)

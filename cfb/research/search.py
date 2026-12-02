@@ -376,6 +376,23 @@ def combine(runs: list[dict], null: dict) -> dict:
     return out
 
 
+def check_frozen_rows(p: Problem, vault: pd.DataFrame) -> int:
+    """What a freeze requires of the rows it is given: no outcome, one season after every season of the problem, the
+    problem's columns, no player and segment twice. Returns the season."""
+    if "y" in vault.columns and vault["y"].notna().any():
+        raise ValueError(f"{p.name}: the rows to freeze carry outcomes; a freeze is written before any is read")
+    seasons = [int(x) for x in vault["season"].unique()]
+    if len(seasons) != 1 or seasons[0] <= int(p.rows["season"].max()):
+        raise ValueError(f"{p.name}: the rows to freeze must be one season after every season of the problem, not {seasons}")
+    need = ["entity", "segment", *p.baselines, *[c for cols in p.groups.values() for c in cols]]
+    missing = [c for c in need if c not in vault.columns]
+    if missing:
+        raise ValueError(f"{p.name}: the rows to freeze lack columns the problem uses: {missing[:8]}")
+    if vault.duplicated(["entity", "segment"]).any():
+        raise ValueError(f"{p.name}: a player and segment appears twice in the rows to freeze")
+    return seasons[0]
+
+
 def freeze(p: Problem, vault: pd.DataFrame, n_trials: int, seed: int, log=None) -> dict:
     """The search's procedure applied to a season whose outcomes nobody has read (CFBM-V). `vault` holds that season's
     rows: the same columns as `p.rows`, every outcome missing. The trials are the search's own (same space, seed and
@@ -383,18 +400,7 @@ def freeze(p: Problem, vault: pd.DataFrame, n_trials: int, seed: int, log=None) 
     season and averaged. Nothing here can read a vault outcome, because there is none in the rows: a frame that
     carries one is refused. Returns the summary (counts and trial numbers) and, under "_predictions", one row a player
     and segment: the prediction and each baseline's value (row-level: the caller stores it privately)."""
-    if "y" in vault.columns and vault["y"].notna().any():
-        raise ValueError(f"{p.name}: the rows to freeze carry outcomes; a freeze is written before any is read")
-    seasons = [int(x) for x in vault["season"].unique()]
-    if len(seasons) != 1 or seasons[0] <= int(p.rows["season"].max()):
-        raise ValueError(f"{p.name}: the rows to freeze must be one season after every season of the problem, not {seasons}")
-    v = seasons[0]
-    need = ["entity", "segment", *p.baselines, *[c for cols in p.groups.values() for c in cols]]
-    missing = [c for c in need if c not in vault.columns]
-    if missing:
-        raise ValueError(f"{p.name}: the rows to freeze lack columns the problem uses: {missing[:8]}")
-    if vault.duplicated(["entity", "segment"]).any():
-        raise ValueError(f"{p.name}: a player and segment appears twice in the rows to freeze")
+    v = check_frozen_rows(p, vault)
     rows = pd.concat([p.rows, vault.assign(y=np.nan)], ignore_index=True)
     q = dataclasses.replace(p, rows=rows, test_seasons=(v,))
     known = rows[rows["season"] < v]

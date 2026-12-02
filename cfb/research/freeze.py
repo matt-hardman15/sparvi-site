@@ -1,6 +1,8 @@
 """Freeze a search's procedure on the sealed season (CFBM-V): its predictions written and hashed before any outcome is read.
 
     python -m cfb.research.freeze profile --trials 60 --seed 1        # needs the raw tables and the matrices (a runner)
+    python -m cfb.research.freeze profile --trials 60 --rehearse      # steps 1 and 2, and the sealed season's rows checked:
+                                                                      # nothing predicted for it, nothing stored
 
 What it does, in order:
 
@@ -99,6 +101,17 @@ def keep(name: str, data: bytes, store, private=PRIVATE, log=print) -> dict:
     return {"sha256": sha, "object": obj}
 
 
+def rehearsal_only(name: str, p: S.Problem, blind_last: pd.DataFrame, vault: pd.DataFrame, n_trials: int, seed: int, log=print) -> dict:
+    """The rehearsal, and the sealed season's rows checked the way a freeze checks them (the season, the columns, no
+    outcome, no row twice). Nothing is predicted for the sealed season and nothing is stored."""
+    reh = rehearse(p, blind_last, n_trials, seed, exact_rows=name != "profile", log=None)
+    log(f"{name}: rehearsal on {reh['season']}: within {reh['within']:.4f} pooled {reh['pooled']:.4f} on {reh['rows_scored']:,} rows")
+    S.check_frozen_rows(p, vault)
+    return {"problem": name, "rehearsal": reh, "sealed_rows": int(len(vault)), "sealed_season": int(vault["season"].iloc[0]),
+            "sealed_by_segment": {str(k): int(v) for k, v in vault["segment"].value_counts().sort_index().items()},
+            "code": os.environ.get("GITHUB_SHA", ""), "search_of_record": f"cfb/research/output/search_{name}.json"}
+
+
 def run(name: str, p: S.Problem, blind_last: pd.DataFrame, vault: pd.DataFrame, n_trials: int, seed: int, store, private=PRIVATE,
         log=print) -> dict:
     reh = rehearse(p, blind_last, n_trials, seed, exact_rows=name != "profile", log=None)
@@ -115,6 +128,7 @@ def main() -> int:
     ap.add_argument("problem")
     ap.add_argument("--trials", type=int, required=True)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--rehearse", action="store_true", help="the rehearsal and a check of the sealed season's rows; nothing frozen")
     a = ap.parse_args()
     from cfb.research import search_run
     from ingest.common.snapshots import store_from_env
@@ -122,6 +136,12 @@ def main() -> int:
     last = int(p.rows["season"].max())
     if last + 1 != targets.VAULT:
         raise SystemExit(f"the problem's last season is {last}; the sealed season is {targets.VAULT}")
+    if a.rehearse:
+        res = rehearsal_only(a.problem, p, rows_without_outcomes(a.problem, last), rows_without_outcomes(a.problem, targets.VAULT), a.trials, a.seed)
+        out = OUT / f"rehearsal_{a.problem}.json"
+        out.write_text(json.dumps(res, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+        print(f"wrote {out.relative_to(ROOT)}: {res['sealed_rows']:,} rows of season {res['sealed_season']} ready, nothing frozen")
+        return 0
     store = store_from_env()
     if store is None and os.environ.get("GITHUB_ACTIONS"):
         raise SystemExit("no bucket: a freeze on a runner must store its file")
