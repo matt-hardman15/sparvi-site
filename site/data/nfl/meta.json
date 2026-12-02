@@ -220,10 +220,11 @@
    8,
    9,
    10,
-   11
+   11,
+   12
   ]
  },
- "last_week": 11,
+ "last_week": 12,
  "trailing_weeks": 4,
  "defs": {
   "explosive_pass_yds": 20,
@@ -240,9 +241,9 @@
  "adjustment": {
   "lambda": 3200,
   "n_games": 2160,
-  "mae_adjusted": 10.478181422139954,
-  "mae_raw": 10.47155015597792,
-  "mae_ridge": 10.378931726105161,
+  "mae_adjusted": 10.471925561799438,
+  "mae_raw": 10.466042760018738,
+  "mae_ridge": 10.371606129601922,
   "mae_home_only": 11.104256894732336,
   "seasons": [
    2016,
@@ -260,20 +261,20 @@
    300,
    800
   ],
-  "schedule_skill": 0.1216,
+  "schedule_skill": 0.1222,
   "correction": {
    "season": 2026,
-   "week": 11,
-   "off_max": 0.0121,
-   "off_sd": 0.0054,
-   "def_max": 0.0371,
-   "def_sd": 0.0147,
-   "off_raw_sd": 0.0852,
-   "def_raw_sd": 0.067
+   "week": 12,
+   "off_max": 0.0159,
+   "off_sd": 0.0058,
+   "def_max": 0.0343,
+   "def_sd": 0.0133,
+   "off_raw_sd": 0.0824,
+   "def_raw_sd": 0.0626
   },
   "simulation_recovered": {
    "full_season": 0.727,
-   "through_week": 0.63
+   "through_week": 0.638
   }
  }
 }

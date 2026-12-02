@@ -954,7 +954,7 @@
   {
    "name": "pbp_2026: row count",
    "ok": true,
-   "detail": "31,236 rows (last accepted 28,467)"
+   "detail": "31,236 rows (last accepted 31,236)"
   },
   {
    "name": "pbp_2026: one row per game_id + play_id",
@@ -1009,7 +1009,7 @@
   {
    "name": "pbp_state_2026: row count",
    "ok": true,
-   "detail": "31,236 rows (last accepted 28,467)"
+   "detail": "31,236 rows (last accepted 31,236)"
   },
   {
    "name": "pbp_state_2026: one row per game_id + play_id",
