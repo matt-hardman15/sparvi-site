@@ -1,0 +1,1883 @@
+{
+ "problem": {
+  "baselines": [
+   "continues",
+   "three_season",
+   "translated"
+  ],
+  "first_train": 2018,
+  "groups": {
+   "core": 3,
+   "ctx": 2,
+   "ctx_cline": 126,
+   "ctx_cmates": 255,
+   "ctx_cqb": 57,
+   "ctx_csched": 72,
+   "ctx_tcoach": 30,
+   "ctx_tcoord": 21,
+   "ctx_tline": 161,
+   "ctx_tm": 447,
+   "ctx_tsrc": 636,
+   "ctx_tuse": 84,
+   "dst": 1074,
+   "home": 80,
+   "nov": 19,
+   "own_box": 375,
+   "own_games": 47,
+   "own_prof": 951,
+   "own_role": 186,
+   "own_split": 864,
+   "own_vol": 141,
+   "src_gppa": 68,
+   "src_ppa": 50,
+   "src_stats": 162,
+   "src_succ": 18,
+   "src_usage": 27,
+   "src_wepa": 14,
+   "who": 58
+  },
+  "inner": 2,
+  "keep": 3,
+  "players": 22581,
+  "rows": 53073,
+  "seasons": [
+   2018,
+   2025
+  ],
+  "segments": 4,
+  "space": {
+   "family": [
+    "ridge",
+    "gbm"
+   ],
+   "gbm": {
+    "colsample_bytree": [
+     0.3,
+     0.6,
+     1.0
+    ],
+    "learning_rate": [
+     0.02,
+     0.05,
+     0.1
+    ],
+    "min_child_samples": [
+     20,
+     50,
+     100
+    ],
+    "n_estimators": [
+     100,
+     200,
+     400
+    ],
+    "num_leaves": [
+     4,
+     8,
+     16,
+     31
+    ],
+    "reg_lambda": [
+     0.0,
+     1.0,
+     10.0
+    ],
+    "subsample": [
+     0.7,
+     1.0
+    ]
+   },
+   "group_in": 0.6,
+   "half_life": [
+    null,
+    2.0,
+    4.0
+   ],
+   "name": "v1",
+   "ridge": {
+    "alpha": [
+     0.1,
+     1.0,
+     10.0,
+     100.0,
+     1000.0
+    ]
+   },
+   "segmented": [
+    false,
+    true
+   ]
+  }
+ },
+ "seeds": {
+  "measure": "within",
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "selected_r": [
+   0.548,
+   0.5552,
+   0.5527
+  ],
+  "spread": 0.0072
+ },
+ "shuffled": {
+  "best_trial_in_hindsight_r": 0.0091,
+  "selected_r": 0.0942,
+  "selected_within": -0.0026
+ },
+ "summary": {
+  "baselines": {
+   "continues": {
+    "clear": true,
+    "edge": {
+     "ci90": [
+      0.0578,
+      0.0714
+     ],
+     "est": 0.0647
+    },
+    "edge_within": {
+     "ci90": [
+      0.1175,
+      0.1286
+     ],
+     "est": 0.1231
+    },
+    "r": 0.4368,
+    "within": 0.4249
+   },
+   "three_season": {
+    "clear": true,
+    "edge": {
+     "ci90": [
+      0.0641,
+      0.0763
+     ],
+     "est": 0.0701
+    },
+    "edge_within": {
+     "ci90": [
+      0.1268,
+      0.138
+     ],
+     "est": 0.133
+    },
+    "r": 0.4314,
+    "within": 0.415
+   },
+   "translated": {
+    "clear": true,
+    "edge": {
+     "ci90": [
+      0.0381,
+      0.0508
+     ],
+     "est": 0.0445
+    },
+    "edge_within": {
+     "ci90": [
+      0.1014,
+      0.1132
+     ],
+     "est": 0.1076
+    },
+    "r": 0.457,
+    "within": 0.4405
+   }
+  },
+  "best_trial_in_hindsight_r": 0.5488,
+  "by_season": {
+   "2022": 0.5719,
+   "2023": 0.5019,
+   "2024": 0.5733,
+   "2025": 0.5626
+  },
+  "overfit": {
+   "blocks": 16,
+   "pbo": 0.0,
+   "splits": 12870,
+   "trials": 40
+  },
+  "players": 15294,
+  "problem": "share",
+  "rank_by": "within",
+  "rows": 30353,
+  "seed": 1,
+  "selected": {
+   "2022": [
+    2,
+    25,
+    14
+   ],
+   "2023": [
+    2,
+    25,
+    14
+   ],
+   "2024": [
+    2,
+    1,
+    21
+   ],
+   "2025": [
+    2,
+    17,
+    21
+   ]
+  },
+  "selected_r": 0.5015,
+  "selected_within": 0.548,
+  "space": "v1",
+  "test_seasons": [
+   2022,
+   2023,
+   2024,
+   2025
+  ],
+  "trials": 40
+ },
+ "trials": [
+  {
+   "family": "ridge",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cmates",
+    "ctx_cqb",
+    "ctx_tcoach",
+    "ctx_tcoord",
+    "ctx_tline",
+    "ctx_tsrc",
+    "ctx_tuse",
+    "home",
+    "nov",
+    "own_box",
+    "own_games",
+    "own_prof",
+    "own_role",
+    "own_vol",
+    "src_gppa",
+    "src_usage",
+    "src_wepa",
+    "who"
+   ],
+   "half_life": 4.0,
+   "number": 0,
+   "params": {
+    "alpha": 1000.0
+   },
+   "score_by_season": {
+    "2020": 0.2551,
+    "2021": 0.5305,
+    "2022": 0.4354,
+    "2023": 0.4374,
+    "2024": 0.5236,
+    "2025": 0.4838
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  },
+  {
+   "family": "gbm",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cline",
+    "ctx_cqb",
+    "ctx_csched",
+    "ctx_tcoach",
+    "ctx_tm",
+    "ctx_tsrc",
+    "ctx_tuse",
+    "dst",
+    "home",
+    "nov",
+    "own_role",
+    "own_split",
+    "own_vol",
+    "src_ppa",
+    "src_usage",
+    "src_wepa",
+    "who"
+   ],
+   "half_life": 2.0,
+   "number": 1,
+   "params": {
+    "colsample_bytree": 0.6,
+    "learning_rate": 0.05,
+    "min_child_samples": 100,
+    "n_estimators": 400,
+    "num_leaves": 8,
+    "reg_lambda": 0.0,
+    "subsample": 1.0
+   },
+   "score_by_season": {
+    "2020": 0.4192,
+    "2021": 0.5823,
+    "2022": 0.5497,
+    "2023": 0.5263,
+    "2024": 0.5584,
+    "2025": 0.5345
+   },
+   "seed": 1,
+   "segmented": false,
+   "space": "v1"
+  },
+  {
+   "family": "gbm",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cline",
+    "ctx_cqb",
+    "ctx_csched",
+    "ctx_tline",
+    "ctx_tm",
+    "dst",
+    "home",
+    "nov",
+    "own_box",
+    "own_prof",
+    "own_role",
+    "own_vol",
+    "src_gppa",
+    "src_succ",
+    "who"
+   ],
+   "half_life": 4.0,
+   "number": 2,
+   "params": {
+    "colsample_bytree": 0.6,
+    "learning_rate": 0.02,
+    "min_child_samples": 50,
+    "n_estimators": 200,
+    "num_leaves": 31,
+    "reg_lambda": 1.0,
+    "subsample": 1.0
+   },
+   "score_by_season": {
+    "2020": 0.4457,
+    "2021": 0.6201,
+    "2022": 0.5614,
+    "2023": 0.5444,
+    "2024": 0.5606,
+    "2025": 0.533
+   },
+   "seed": 1,
+   "segmented": false,
+   "space": "v1"
+  },
+  {
+   "family": "ridge",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cqb",
+    "ctx_csched",
+    "ctx_tcoach",
+    "ctx_tcoord",
+    "ctx_tline",
+    "ctx_tuse",
+    "dst",
+    "home",
+    "own_box",
+    "own_games",
+    "own_prof",
+    "own_split",
+    "own_vol",
+    "src_gppa",
+    "src_ppa",
+    "src_stats",
+    "src_succ",
+    "src_wepa"
+   ],
+   "half_life": 4.0,
+   "number": 3,
+   "params": {
+    "alpha": 0.1
+   },
+   "score_by_season": {
+    "2020": 0.1957,
+    "2021": 0.2231,
+    "2022": 0.2572,
+    "2023": 0.3025,
+    "2024": 0.3469,
+    "2025": 0.2931
+   },
+   "seed": 1,
+   "segmented": false,
+   "space": "v1"
+  },
+  {
+   "family": "gbm",
+   "groups": [
+    "core",
+    "ctx_cline",
+    "ctx_csched",
+    "ctx_tcoach",
+    "ctx_tcoord",
+    "ctx_tline",
+    "ctx_tm",
+    "dst",
+    "home",
+    "nov",
+    "own_box",
+    "own_prof",
+    "own_role",
+    "own_split",
+    "own_vol",
+    "src_ppa",
+    "src_wepa"
+   ],
+   "half_life": 2.0,
+   "number": 4,
+   "params": {
+    "colsample_bytree": 1.0,
+    "learning_rate": 0.05,
+    "min_child_samples": 20,
+    "n_estimators": 200,
+    "num_leaves": 31,
+    "reg_lambda": 10.0,
+    "subsample": 1.0
+   },
+   "score_by_season": {
+    "2020": 0.3878,
+    "2021": 0.5889,
+    "2022": 0.4976,
+    "2023": 0.5025,
+    "2024": 0.5137,
+    "2025": 0.4885
+   },
+   "seed": 1,
+   "segmented": false,
+   "space": "v1"
+  },
+  {
+   "family": "gbm",
+   "groups": [
+    "core",
+    "ctx_cline",
+    "ctx_cmates",
+    "ctx_cqb",
+    "ctx_csched",
+    "ctx_tuse",
+    "nov",
+    "own_games",
+    "own_split",
+    "own_vol",
+    "src_gppa",
+    "src_ppa",
+    "src_stats",
+    "src_succ"
+   ],
+   "half_life": 2.0,
+   "number": 5,
+   "params": {
+    "colsample_bytree": 1.0,
+    "learning_rate": 0.02,
+    "min_child_samples": 20,
+    "n_estimators": 200,
+    "num_leaves": 31,
+    "reg_lambda": 10.0,
+    "subsample": 1.0
+   },
+   "score_by_season": {
+    "2020": 0.4065,
+    "2021": 0.5923,
+    "2022": 0.528,
+    "2023": 0.5156,
+    "2024": 0.5244,
+    "2025": 0.4936
+   },
+   "seed": 1,
+   "segmented": false,
+   "space": "v1"
+  },
+  {
+   "family": "gbm",
+   "groups": [
+    "core",
+    "ctx_cqb",
+    "ctx_csched",
+    "ctx_tcoach",
+    "ctx_tcoord",
+    "ctx_tline",
+    "ctx_tm",
+    "ctx_tuse",
+    "dst",
+    "home",
+    "own_box",
+    "own_games",
+    "own_role",
+    "own_split",
+    "src_gppa",
+    "src_ppa",
+    "src_succ",
+    "src_usage",
+    "src_wepa",
+    "who"
+   ],
+   "half_life": 2.0,
+   "number": 6,
+   "params": {
+    "colsample_bytree": 1.0,
+    "learning_rate": 0.1,
+    "min_child_samples": 20,
+    "n_estimators": 200,
+    "num_leaves": 31,
+    "reg_lambda": 10.0,
+    "subsample": 0.7
+   },
+   "score_by_season": {
+    "2020": 0.4314,
+    "2021": 0.5742,
+    "2022": 0.5312,
+    "2023": 0.5242,
+    "2024": 0.5531,
+    "2025": 0.5395
+   },
+   "seed": 1,
+   "segmented": false,
+   "space": "v1"
+  },
+  {
+   "family": "gbm",
+   "groups": [
+    "core",
+    "ctx_cline",
+    "ctx_cqb",
+    "ctx_csched",
+    "ctx_tcoach",
+    "ctx_tline",
+    "ctx_tuse",
+    "home",
+    "nov",
+    "own_box",
+    "own_prof",
+    "own_role",
+    "own_vol",
+    "src_gppa",
+    "src_stats",
+    "src_usage",
+    "src_wepa"
+   ],
+   "half_life": 2.0,
+   "number": 7,
+   "params": {
+    "colsample_bytree": 0.6,
+    "learning_rate": 0.02,
+    "min_child_samples": 50,
+    "n_estimators": 100,
+    "num_leaves": 31,
+    "reg_lambda": 10.0,
+    "subsample": 0.7
+   },
+   "score_by_season": {
+    "2020": 0.3886,
+    "2021": 0.6002,
+    "2022": 0.496,
+    "2023": 0.5052,
+    "2024": 0.4958,
+    "2025": 0.4486
+   },
+   "seed": 1,
+   "segmented": false,
+   "space": "v1"
+  },
+  {
+   "family": "ridge",
+   "groups": [
+    "core",
+    "ctx_cline",
+    "ctx_tline",
+    "ctx_tm",
+    "ctx_tuse",
+    "dst",
+    "nov",
+    "own_box",
+    "own_vol",
+    "src_gppa",
+    "src_stats",
+    "who"
+   ],
+   "half_life": 4.0,
+   "number": 8,
+   "params": {
+    "alpha": 1000.0
+   },
+   "score_by_season": {
+    "2020": 0.3921,
+    "2021": 0.5225,
+    "2022": 0.4606,
+    "2023": 0.4408,
+    "2024": 0.494,
+    "2025": 0.4624
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  },
+  {
+   "family": "ridge",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cline",
+    "ctx_cmates",
+    "ctx_tcoord",
+    "ctx_tline",
+    "ctx_tm",
+    "ctx_tuse",
+    "nov",
+    "own_box",
+    "own_games",
+    "own_role",
+    "own_vol",
+    "src_ppa",
+    "src_stats",
+    "src_succ",
+    "src_usage",
+    "who"
+   ],
+   "half_life": 4.0,
+   "number": 9,
+   "params": {
+    "alpha": 10.0
+   },
+   "score_by_season": {
+    "2020": 0.2615,
+    "2021": 0.3499,
+    "2022": 0.3623,
+    "2023": 0.292,
+    "2024": 0.413,
+    "2025": 0.3929
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  },
+  {
+   "family": "ridge",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cline",
+    "ctx_cmates",
+    "ctx_cqb",
+    "ctx_tcoach",
+    "ctx_tcoord",
+    "ctx_tsrc",
+    "nov",
+    "own_box",
+    "own_role",
+    "own_split",
+    "own_vol",
+    "src_gppa",
+    "src_ppa",
+    "src_stats",
+    "src_succ",
+    "src_usage",
+    "who"
+   ],
+   "half_life": null,
+   "number": 10,
+   "params": {
+    "alpha": 0.1
+   },
+   "score_by_season": {
+    "2020": 0.1139,
+    "2021": 0.1652,
+    "2022": 0.1767,
+    "2023": 0.2598,
+    "2024": 0.2545,
+    "2025": 0.3143
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  },
+  {
+   "family": "gbm",
+   "groups": [
+    "core",
+    "ctx_cqb",
+    "ctx_tcoach",
+    "ctx_tline",
+    "ctx_tuse",
+    "dst",
+    "home",
+    "nov",
+    "own_box",
+    "own_games",
+    "own_prof",
+    "own_split",
+    "own_vol",
+    "src_gppa",
+    "src_stats",
+    "src_wepa",
+    "who"
+   ],
+   "half_life": 4.0,
+   "number": 11,
+   "params": {
+    "colsample_bytree": 0.6,
+    "learning_rate": 0.05,
+    "min_child_samples": 100,
+    "n_estimators": 200,
+    "num_leaves": 16,
+    "reg_lambda": 1.0,
+    "subsample": 0.7
+   },
+   "score_by_season": {
+    "2020": 0.4208,
+    "2021": 0.6063,
+    "2022": 0.5437,
+    "2023": 0.5208,
+    "2024": 0.5569,
+    "2025": 0.5321
+   },
+   "seed": 1,
+   "segmented": false,
+   "space": "v1"
+  },
+  {
+   "family": "gbm",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cline",
+    "ctx_cqb",
+    "ctx_csched",
+    "ctx_tcoach",
+    "ctx_tline",
+    "ctx_tm",
+    "ctx_tsrc",
+    "ctx_tuse",
+    "own_box",
+    "own_prof",
+    "own_split",
+    "src_gppa",
+    "src_stats",
+    "src_usage",
+    "who"
+   ],
+   "half_life": 4.0,
+   "number": 12,
+   "params": {
+    "colsample_bytree": 0.6,
+    "learning_rate": 0.05,
+    "min_child_samples": 20,
+    "n_estimators": 100,
+    "num_leaves": 31,
+    "reg_lambda": 1.0,
+    "subsample": 1.0
+   },
+   "score_by_season": {
+    "2020": 0.4433,
+    "2021": 0.5859,
+    "2022": 0.5322,
+    "2023": 0.4826,
+    "2024": 0.5637,
+    "2025": 0.5421
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  },
+  {
+   "family": "ridge",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cline",
+    "ctx_cmates",
+    "ctx_csched",
+    "ctx_tcoach",
+    "ctx_tcoord",
+    "ctx_tline",
+    "ctx_tm",
+    "ctx_tsrc",
+    "home",
+    "nov",
+    "own_games",
+    "own_role",
+    "own_vol",
+    "src_succ",
+    "src_usage",
+    "src_wepa",
+    "who"
+   ],
+   "half_life": null,
+   "number": 13,
+   "params": {
+    "alpha": 1000.0
+   },
+   "score_by_season": {
+    "2020": 0.3762,
+    "2021": 0.4863,
+    "2022": 0.4959,
+    "2023": 0.4109,
+    "2024": 0.5174,
+    "2025": 0.4786
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  },
+  {
+   "family": "gbm",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cqb",
+    "ctx_tcoach",
+    "ctx_tcoord",
+    "ctx_tuse",
+    "dst",
+    "own_box",
+    "own_prof",
+    "src_ppa",
+    "src_stats",
+    "src_usage",
+    "who"
+   ],
+   "half_life": 4.0,
+   "number": 14,
+   "params": {
+    "colsample_bytree": 1.0,
+    "learning_rate": 0.05,
+    "min_child_samples": 20,
+    "n_estimators": 200,
+    "num_leaves": 16,
+    "reg_lambda": 1.0,
+    "subsample": 0.7
+   },
+   "score_by_season": {
+    "2020": 0.4451,
+    "2021": 0.6033,
+    "2022": 0.5535,
+    "2023": 0.4981,
+    "2024": 0.5716,
+    "2025": 0.5478
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  },
+  {
+   "family": "ridge",
+   "groups": [
+    "core",
+    "ctx_tcoach",
+    "ctx_tline",
+    "ctx_tm",
+    "dst",
+    "home",
+    "own_box",
+    "own_vol",
+    "src_stats",
+    "src_succ",
+    "src_usage"
+   ],
+   "half_life": null,
+   "number": 15,
+   "params": {
+    "alpha": 100.0
+   },
+   "score_by_season": {
+    "2020": 0.3143,
+    "2021": 0.4567,
+    "2022": 0.3664,
+    "2023": 0.3221,
+    "2024": 0.3944,
+    "2025": 0.3881
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  },
+  {
+   "family": "gbm",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cline",
+    "ctx_cmates",
+    "ctx_cqb",
+    "ctx_tcoach",
+    "ctx_tcoord",
+    "ctx_tsrc",
+    "home",
+    "nov",
+    "own_box",
+    "own_prof",
+    "own_role",
+    "own_split",
+    "own_vol",
+    "src_ppa",
+    "src_stats",
+    "src_succ",
+    "src_usage",
+    "src_wepa"
+   ],
+   "half_life": 2.0,
+   "number": 16,
+   "params": {
+    "colsample_bytree": 0.6,
+    "learning_rate": 0.02,
+    "min_child_samples": 20,
+    "n_estimators": 400,
+    "num_leaves": 31,
+    "reg_lambda": 0.0,
+    "subsample": 0.7
+   },
+   "score_by_season": {
+    "2020": 0.4039,
+    "2021": 0.4753,
+    "2022": 0.5154,
+    "2023": 0.5051,
+    "2024": 0.5228,
+    "2025": 0.4985
+   },
+   "seed": 1,
+   "segmented": false,
+   "space": "v1"
+  },
+  {
+   "family": "gbm",
+   "groups": [
+    "core",
+    "ctx_cline",
+    "ctx_cmates",
+    "ctx_tcoord",
+    "ctx_tm",
+    "ctx_tuse",
+    "dst",
+    "home",
+    "nov",
+    "own_box",
+    "own_split",
+    "src_ppa",
+    "who"
+   ],
+   "half_life": 2.0,
+   "number": 17,
+   "params": {
+    "colsample_bytree": 0.3,
+    "learning_rate": 0.05,
+    "min_child_samples": 50,
+    "n_estimators": 400,
+    "num_leaves": 31,
+    "reg_lambda": 10.0,
+    "subsample": 1.0
+   },
+   "score_by_season": {
+    "2020": 0.4324,
+    "2021": 0.5813,
+    "2022": 0.5254,
+    "2023": 0.5317,
+    "2024": 0.5727,
+    "2025": 0.5615
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  },
+  {
+   "family": "ridge",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cqb",
+    "ctx_tcoach",
+    "ctx_tuse",
+    "dst",
+    "home",
+    "nov",
+    "own_box",
+    "own_games",
+    "own_role",
+    "own_split",
+    "own_vol",
+    "src_ppa",
+    "src_stats",
+    "src_succ",
+    "who"
+   ],
+   "half_life": 2.0,
+   "number": 18,
+   "params": {
+    "alpha": 10.0
+   },
+   "score_by_season": {
+    "2020": 0.3032,
+    "2021": 0.4998,
+    "2022": 0.3652,
+    "2023": 0.3194,
+    "2024": 0.3684,
+    "2025": 0.3644
+   },
+   "seed": 1,
+   "segmented": false,
+   "space": "v1"
+  },
+  {
+   "family": "ridge",
+   "groups": [
+    "core",
+    "ctx_cline",
+    "ctx_cmates",
+    "ctx_cqb",
+    "ctx_csched",
+    "ctx_tcoord",
+    "ctx_tline",
+    "ctx_tm",
+    "ctx_tuse",
+    "home",
+    "nov",
+    "own_role",
+    "own_split",
+    "own_vol",
+    "src_gppa",
+    "src_ppa",
+    "src_usage",
+    "src_wepa"
+   ],
+   "half_life": null,
+   "number": 19,
+   "params": {
+    "alpha": 1000.0
+   },
+   "score_by_season": {
+    "2020": 0.269,
+    "2021": 0.4419,
+    "2022": 0.377,
+    "2023": 0.3305,
+    "2024": 0.408,
+    "2025": 0.3792
+   },
+   "seed": 1,
+   "segmented": false,
+   "space": "v1"
+  },
+  {
+   "family": "ridge",
+   "groups": [
+    "core",
+    "ctx_cqb",
+    "ctx_csched",
+    "ctx_tcoach",
+    "ctx_tcoord",
+    "ctx_tline",
+    "ctx_tm",
+    "ctx_tsrc",
+    "ctx_tuse",
+    "dst",
+    "home",
+    "own_box",
+    "own_games",
+    "own_prof",
+    "own_split",
+    "src_gppa",
+    "src_stats",
+    "src_succ",
+    "who"
+   ],
+   "half_life": 4.0,
+   "number": 20,
+   "params": {
+    "alpha": 1.0
+   },
+   "score_by_season": {
+    "2020": 0.0631,
+    "2021": 0.3243,
+    "2022": 0.2099,
+    "2023": 0.2117,
+    "2024": 0.1449,
+    "2025": 0.1928
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  },
+  {
+   "family": "gbm",
+   "groups": [
+    "core",
+    "ctx_cline",
+    "ctx_cmates",
+    "ctx_cqb",
+    "ctx_csched",
+    "ctx_tline",
+    "ctx_tm",
+    "ctx_tsrc",
+    "ctx_tuse",
+    "own_box",
+    "own_role",
+    "src_gppa",
+    "src_ppa",
+    "src_stats",
+    "src_succ",
+    "src_usage",
+    "who"
+   ],
+   "half_life": 4.0,
+   "number": 21,
+   "params": {
+    "colsample_bytree": 0.6,
+    "learning_rate": 0.05,
+    "min_child_samples": 100,
+    "n_estimators": 200,
+    "num_leaves": 8,
+    "reg_lambda": 1.0,
+    "subsample": 0.7
+   },
+   "score_by_season": {
+    "2020": 0.4352,
+    "2021": 0.5723,
+    "2022": 0.5397,
+    "2023": 0.5308,
+    "2024": 0.559,
+    "2025": 0.5416
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  },
+  {
+   "family": "ridge",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cmates",
+    "ctx_cqb",
+    "ctx_tcoach",
+    "ctx_tcoord",
+    "ctx_tline",
+    "ctx_tm",
+    "dst",
+    "nov",
+    "own_box",
+    "own_games",
+    "own_prof",
+    "own_role",
+    "own_vol",
+    "src_ppa",
+    "src_stats",
+    "src_wepa"
+   ],
+   "half_life": null,
+   "number": 22,
+   "params": {
+    "alpha": 1000.0
+   },
+   "score_by_season": {
+    "2020": 0.2965,
+    "2021": 0.4118,
+    "2022": 0.409,
+    "2023": 0.3177,
+    "2024": 0.4041,
+    "2025": 0.3478
+   },
+   "seed": 1,
+   "segmented": false,
+   "space": "v1"
+  },
+  {
+   "family": "ridge",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cline",
+    "ctx_cmates",
+    "ctx_cqb",
+    "ctx_tcoach",
+    "ctx_tm",
+    "ctx_tsrc",
+    "home",
+    "own_box",
+    "own_games",
+    "own_prof",
+    "own_role",
+    "own_vol",
+    "src_gppa",
+    "src_ppa",
+    "src_stats",
+    "src_usage",
+    "src_wepa"
+   ],
+   "half_life": 4.0,
+   "number": 23,
+   "params": {
+    "alpha": 100.0
+   },
+   "score_by_season": {
+    "2020": 0.1767,
+    "2021": 0.2301,
+    "2022": 0.3387,
+    "2023": 0.3459,
+    "2024": 0.4003,
+    "2025": 0.3798
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  },
+  {
+   "family": "ridge",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cline",
+    "ctx_cmates",
+    "ctx_csched",
+    "ctx_tm",
+    "dst",
+    "own_prof",
+    "own_role",
+    "own_split",
+    "own_vol",
+    "src_stats",
+    "src_wepa"
+   ],
+   "half_life": 4.0,
+   "number": 24,
+   "params": {
+    "alpha": 0.1
+   },
+   "score_by_season": {
+    "2020": 0.1908,
+    "2021": 0.108,
+    "2022": 0.2823,
+    "2023": 0.2227,
+    "2024": 0.2822,
+    "2025": 0.2808
+   },
+   "seed": 1,
+   "segmented": false,
+   "space": "v1"
+  },
+  {
+   "family": "gbm",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cline",
+    "ctx_csched",
+    "ctx_tcoach",
+    "ctx_tcoord",
+    "ctx_tline",
+    "dst",
+    "own_box",
+    "own_games",
+    "src_stats",
+    "src_succ",
+    "src_wepa",
+    "who"
+   ],
+   "half_life": 2.0,
+   "number": 25,
+   "params": {
+    "colsample_bytree": 0.6,
+    "learning_rate": 0.05,
+    "min_child_samples": 100,
+    "n_estimators": 100,
+    "num_leaves": 31,
+    "reg_lambda": 0.0,
+    "subsample": 1.0
+   },
+   "score_by_season": {
+    "2020": 0.4412,
+    "2021": 0.6126,
+    "2022": 0.5585,
+    "2023": 0.4258,
+    "2024": 0.5561,
+    "2025": 0.5378
+   },
+   "seed": 1,
+   "segmented": false,
+   "space": "v1"
+  },
+  {
+   "family": "gbm",
+   "groups": [
+    "core",
+    "ctx_cline",
+    "ctx_cmates",
+    "ctx_cqb",
+    "ctx_csched",
+    "ctx_tcoach",
+    "ctx_tcoord",
+    "ctx_tm",
+    "ctx_tsrc",
+    "ctx_tuse",
+    "home",
+    "own_box",
+    "own_games",
+    "own_prof",
+    "own_vol",
+    "src_stats",
+    "src_succ",
+    "src_usage",
+    "src_wepa"
+   ],
+   "half_life": 4.0,
+   "number": 26,
+   "params": {
+    "colsample_bytree": 0.6,
+    "learning_rate": 0.02,
+    "min_child_samples": 50,
+    "n_estimators": 400,
+    "num_leaves": 4,
+    "reg_lambda": 10.0,
+    "subsample": 1.0
+   },
+   "score_by_season": {
+    "2020": 0.3728,
+    "2021": 0.5467,
+    "2022": 0.4956,
+    "2023": 0.5011,
+    "2024": 0.4936,
+    "2025": 0.4642
+   },
+   "seed": 1,
+   "segmented": false,
+   "space": "v1"
+  },
+  {
+   "family": "gbm",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cline",
+    "ctx_cqb",
+    "ctx_csched",
+    "ctx_tcoach",
+    "ctx_tcoord",
+    "ctx_tm",
+    "ctx_tsrc",
+    "dst",
+    "nov",
+    "own_prof",
+    "own_vol",
+    "src_stats",
+    "src_succ",
+    "src_wepa",
+    "who"
+   ],
+   "half_life": null,
+   "number": 27,
+   "params": {
+    "colsample_bytree": 0.6,
+    "learning_rate": 0.02,
+    "min_child_samples": 100,
+    "n_estimators": 100,
+    "num_leaves": 8,
+    "reg_lambda": 0.0,
+    "subsample": 0.7
+   },
+   "score_by_season": {
+    "2020": 0.429,
+    "2021": 0.5984,
+    "2022": 0.5357,
+    "2023": 0.5183,
+    "2024": 0.5476,
+    "2025": 0.5202
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  },
+  {
+   "family": "gbm",
+   "groups": [
+    "core",
+    "ctx_cmates",
+    "ctx_cqb",
+    "ctx_tcoach",
+    "ctx_tsrc",
+    "ctx_tuse",
+    "nov",
+    "own_box",
+    "own_games",
+    "own_prof",
+    "own_role",
+    "own_split",
+    "own_vol",
+    "src_gppa",
+    "src_wepa"
+   ],
+   "half_life": 4.0,
+   "number": 28,
+   "params": {
+    "colsample_bytree": 0.6,
+    "learning_rate": 0.1,
+    "min_child_samples": 100,
+    "n_estimators": 200,
+    "num_leaves": 31,
+    "reg_lambda": 10.0,
+    "subsample": 1.0
+   },
+   "score_by_season": {
+    "2020": 0.4014,
+    "2021": 0.4921,
+    "2022": 0.4882,
+    "2023": 0.4609,
+    "2024": 0.5123,
+    "2025": 0.4997
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  },
+  {
+   "family": "ridge",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cline",
+    "ctx_cmates",
+    "ctx_cqb",
+    "ctx_tline",
+    "nov",
+    "own_prof",
+    "own_role",
+    "own_split",
+    "src_gppa",
+    "src_stats",
+    "src_usage",
+    "who"
+   ],
+   "half_life": null,
+   "number": 29,
+   "params": {
+    "alpha": 0.1
+   },
+   "score_by_season": {
+    "2020": 0.0873,
+    "2021": 0.2373,
+    "2022": 0.0594,
+    "2023": 0.2861,
+    "2024": 0.2139,
+    "2025": 0.3368
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  },
+  {
+   "family": "ridge",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cline",
+    "ctx_cmates",
+    "ctx_csched",
+    "ctx_tcoach",
+    "ctx_tcoord",
+    "ctx_tm",
+    "ctx_tsrc",
+    "ctx_tuse",
+    "home",
+    "own_box",
+    "own_games",
+    "own_prof",
+    "own_vol",
+    "src_gppa",
+    "src_wepa"
+   ],
+   "half_life": null,
+   "number": 30,
+   "params": {
+    "alpha": 0.1
+   },
+   "score_by_season": {
+    "2020": 0.066,
+    "2021": -0.0118,
+    "2022": 0.0308,
+    "2023": 0.1357,
+    "2024": 0.1579,
+    "2025": 0.2534
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  },
+  {
+   "family": "gbm",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cline",
+    "ctx_cmates",
+    "ctx_tcoach",
+    "ctx_tcoord",
+    "ctx_tline",
+    "ctx_tm",
+    "dst",
+    "nov",
+    "own_box",
+    "own_games",
+    "own_role",
+    "src_ppa",
+    "src_stats",
+    "src_usage",
+    "src_wepa",
+    "who"
+   ],
+   "half_life": 4.0,
+   "number": 31,
+   "params": {
+    "colsample_bytree": 0.6,
+    "learning_rate": 0.1,
+    "min_child_samples": 100,
+    "n_estimators": 400,
+    "num_leaves": 8,
+    "reg_lambda": 0.0,
+    "subsample": 0.7
+   },
+   "score_by_season": {
+    "2020": 0.4101,
+    "2021": 0.5763,
+    "2022": 0.5212,
+    "2023": 0.4878,
+    "2024": 0.5406,
+    "2025": 0.5215
+   },
+   "seed": 1,
+   "segmented": false,
+   "space": "v1"
+  },
+  {
+   "family": "gbm",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cqb",
+    "ctx_tcoach",
+    "ctx_tcoord",
+    "ctx_tline",
+    "ctx_tm",
+    "ctx_tuse",
+    "dst",
+    "own_box",
+    "own_prof",
+    "own_role",
+    "own_vol",
+    "src_gppa",
+    "src_ppa",
+    "src_succ",
+    "src_usage",
+    "src_wepa"
+   ],
+   "half_life": 2.0,
+   "number": 32,
+   "params": {
+    "colsample_bytree": 0.6,
+    "learning_rate": 0.1,
+    "min_child_samples": 100,
+    "n_estimators": 400,
+    "num_leaves": 4,
+    "reg_lambda": 1.0,
+    "subsample": 1.0
+   },
+   "score_by_season": {
+    "2020": 0.345,
+    "2021": 0.5507,
+    "2022": 0.4781,
+    "2023": 0.4742,
+    "2024": 0.4897,
+    "2025": 0.4347
+   },
+   "seed": 1,
+   "segmented": false,
+   "space": "v1"
+  },
+  {
+   "family": "ridge",
+   "groups": [
+    "core",
+    "ctx_cqb",
+    "ctx_csched",
+    "ctx_tcoach",
+    "ctx_tcoord",
+    "ctx_tline",
+    "ctx_tsrc",
+    "home",
+    "nov",
+    "own_prof",
+    "own_role",
+    "own_split",
+    "own_vol",
+    "src_gppa",
+    "src_ppa",
+    "src_stats",
+    "src_usage",
+    "src_wepa"
+   ],
+   "half_life": 2.0,
+   "number": 33,
+   "params": {
+    "alpha": 1.0
+   },
+   "score_by_season": {
+    "2020": 0.1891,
+    "2021": 0.2761,
+    "2022": 0.1704,
+    "2023": 0.2552,
+    "2024": 0.2257,
+    "2025": 0.2799
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  },
+  {
+   "family": "ridge",
+   "groups": [
+    "core",
+    "ctx_cline",
+    "ctx_cmates",
+    "ctx_cqb",
+    "ctx_csched",
+    "ctx_tcoach",
+    "ctx_tcoord",
+    "ctx_tline",
+    "ctx_tm",
+    "ctx_tuse",
+    "dst",
+    "nov",
+    "own_box",
+    "own_games",
+    "own_prof",
+    "own_role",
+    "own_split",
+    "own_vol",
+    "src_gppa",
+    "src_ppa",
+    "src_stats",
+    "src_succ",
+    "src_usage",
+    "src_wepa",
+    "who"
+   ],
+   "half_life": 4.0,
+   "number": 34,
+   "params": {
+    "alpha": 10.0
+   },
+   "score_by_season": {
+    "2020": 0.2351,
+    "2021": 0.3491,
+    "2022": 0.2911,
+    "2023": 0.2554,
+    "2024": 0.2648,
+    "2025": 0.2692
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  },
+  {
+   "family": "ridge",
+   "groups": [
+    "core",
+    "ctx_csched",
+    "ctx_tcoach",
+    "ctx_tcoord",
+    "ctx_tm",
+    "ctx_tsrc",
+    "ctx_tuse",
+    "dst",
+    "home",
+    "nov",
+    "own_box",
+    "own_games",
+    "own_prof",
+    "own_split",
+    "src_stats",
+    "src_succ",
+    "src_usage",
+    "src_wepa",
+    "who"
+   ],
+   "half_life": 4.0,
+   "number": 35,
+   "params": {
+    "alpha": 0.1
+   },
+   "score_by_season": {
+    "2020": 0.0805,
+    "2021": 0.2668,
+    "2022": 0.1912,
+    "2023": 0.21,
+    "2024": 0.1038,
+    "2025": 0.1902
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  },
+  {
+   "family": "ridge",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cmates",
+    "ctx_cqb",
+    "ctx_csched",
+    "ctx_tline",
+    "ctx_tm",
+    "dst",
+    "own_box",
+    "own_prof",
+    "own_role",
+    "own_vol",
+    "src_gppa",
+    "src_stats",
+    "src_succ",
+    "src_wepa",
+    "who"
+   ],
+   "half_life": 4.0,
+   "number": 36,
+   "params": {
+    "alpha": 10.0
+   },
+   "score_by_season": {
+    "2020": 0.1578,
+    "2021": 0.1935,
+    "2022": 0.3009,
+    "2023": 0.3204,
+    "2024": 0.3263,
+    "2025": 0.3356
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  },
+  {
+   "family": "ridge",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cline",
+    "ctx_cqb",
+    "ctx_tcoach",
+    "ctx_tm",
+    "ctx_tsrc",
+    "home",
+    "own_split",
+    "src_gppa",
+    "src_stats",
+    "src_succ",
+    "src_usage",
+    "src_wepa",
+    "who"
+   ],
+   "half_life": null,
+   "number": 37,
+   "params": {
+    "alpha": 100.0
+   },
+   "score_by_season": {
+    "2020": 0.2786,
+    "2021": 0.376,
+    "2022": 0.3514,
+    "2023": 0.3328,
+    "2024": 0.4007,
+    "2025": 0.3739
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  },
+  {
+   "family": "ridge",
+   "groups": [
+    "core",
+    "ctx_cqb",
+    "ctx_tcoord",
+    "dst",
+    "home",
+    "nov",
+    "own_box",
+    "own_games",
+    "own_role",
+    "own_split",
+    "own_vol",
+    "src_gppa",
+    "src_ppa",
+    "src_stats",
+    "src_succ",
+    "src_usage",
+    "src_wepa"
+   ],
+   "half_life": 2.0,
+   "number": 38,
+   "params": {
+    "alpha": 10.0
+   },
+   "score_by_season": {
+    "2020": 0.2699,
+    "2021": 0.5007,
+    "2022": 0.3568,
+    "2023": 0.317,
+    "2024": 0.3506,
+    "2025": 0.3583
+   },
+   "seed": 1,
+   "segmented": false,
+   "space": "v1"
+  },
+  {
+   "family": "gbm",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cmates",
+    "ctx_cqb",
+    "ctx_csched",
+    "ctx_tcoord",
+    "ctx_tline",
+    "ctx_tm",
+    "dst",
+    "own_prof",
+    "own_role",
+    "own_split",
+    "own_vol",
+    "src_gppa",
+    "src_ppa",
+    "src_stats",
+    "src_succ",
+    "who"
+   ],
+   "half_life": 4.0,
+   "number": 39,
+   "params": {
+    "colsample_bytree": 1.0,
+    "learning_rate": 0.05,
+    "min_child_samples": 50,
+    "n_estimators": 200,
+    "num_leaves": 31,
+    "reg_lambda": 0.0,
+    "subsample": 0.7
+   },
+   "score_by_season": {
+    "2020": 0.4183,
+    "2021": 0.5726,
+    "2022": 0.5161,
+    "2023": 0.5233,
+    "2024": 0.5623,
+    "2025": 0.5513
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  }
+ ]
+}
