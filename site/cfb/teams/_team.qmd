@@ -17,6 +17,7 @@
   <div id="games"><div class="loading">Loading…</div></div>
   <p class="caption" id="gcap"></p>
 </div>
+<div id="team-portal"></div>
 <script>
 (async () => {
   const S = Sparvi, f = S.fmt, U = S.urlState;

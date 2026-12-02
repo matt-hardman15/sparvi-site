@@ -785,6 +785,10 @@ def act_cfb_index(p):
 
 def act_cfb_team(p):
     assert len(p.locator("#quarto-content p").first.text_content()) > 40, "the summary paragraph renders without JS"
+    # The portal slot (CFB-PLAYER-PAGES): once on the page; filled only when the open window has this team's players.
+    assert p.locator("#team-portal").count() == 1
+    if p.locator("#team-portal li").count():
+        assert p.locator("#team-portal li a[href^='/cfb/players/']").count() == p.locator("#team-portal li").count()
     tiles = p.locator(".stat-row .stat").all_text_contents()
     assert len(tiles) == 5 and re.search(r"\d+–\d+", tiles[0]) and "of" in tiles[1], tiles
     for host in ("#power", "#off", "#def"):

@@ -99,3 +99,24 @@ def test_the_newest_window_is_a_players_page_and_paths_never_change(tmp_path):
     assert page["path"] == "cfb/players/samuel-o-neal-101"                      # the registry's current path, not one made up here
     for name in ("Sam O'Neal Jr.", "José Núñez", "D'Andre St. John III", "  "):
         assert CP.slug(name) == P.slug(name)
+
+
+def test_a_team_page_lists_who_is_leaving_and_who_has_committed_there(tmp_path):
+    """The block player_pages.py writes into a rendered team page: the newest window with entrants, and only it."""
+    lee = _player(id="102", name="Lee Catch", pos="WR", dest="Alpha State", **{"from": "Beta Tech"})
+    data = _site(tmp_path, [_player(), lee])
+    idx = data / "portal" / "index.json"
+    idx.write_text(json.dumps({"windows": [{"window": 2027, "as_of": "2026-12-04", "opens": "2027-01", "players": 2}]}), encoding="utf-8")
+    (data / "portal" / "programs_2027.json").write_text(json.dumps({"programs": [{"team": "Alpha State"}]}), encoding="utf-8")
+    b = CP.team_sections(data)
+    assert set(b) == {"alpha-state", "beta-tech"}
+    a, t = b["alpha-state"], b["beta-tech"]
+    assert "January 2027 window" in a and "Leaving (1)" in a and "Committed here (1)" in a and "December 4, 2026" in a
+    assert '<a href="/cfb/players/lee-catch-102/">Lee Catch</a> <span class="muted">WR, from <a href="/cfb/teams/beta-tech/">Beta Tech</a>' in a
+    assert "portal-board.html?prog=Alpha%20State" in a and "?prog=" not in t      # Beta Tech is not a program on the board
+    assert "Leaving (1)" in t and "Committed here" not in t and 'to <a href="/cfb/teams/alpha-state/">Alpha State</a>' in t
+    assert a.count('id="team-portal"') == 1                                   # the block takes the slot's id
+    # A newer window with entrants but no records yet: last window's players are not shown as in the portal now.
+    idx.write_text(json.dumps({"windows": [{"window": 2028, "as_of": "2027-12-04", "opens": "2028-01", "players": 5},
+                                           {"window": 2027, "as_of": "2026-12-04", "opens": "2027-01", "players": 2}]}), encoding="utf-8")
+    assert CP.team_sections(data) == {}

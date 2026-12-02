@@ -22,6 +22,7 @@ import json
 import re
 import unicodedata
 from pathlib import Path
+from urllib.parse import quote
 
 import jsonld
 
@@ -280,6 +281,53 @@ def load(data: Path) -> tuple[list[dict], dict[str, dict]]:
                 seen.add(p["id"])
                 players.append({**p, "window": t})
     return players, heads
+
+
+TEAM_SLOT = '<div id="team-portal"></div>'          # in site/cfb/teams/_team.qmd; player_pages.py fills it after render
+
+
+def team_sections(data: Path) -> dict[str, str]:
+    """Team page slug -> its block for the newest portal window that has entrants: the quarterbacks, running backs,
+    receivers and tight ends leaving the program and those committed to it, each linked to his page. A team with
+    neither has no block. Written into the rendered team page, so it is as fresh as the board at every deploy."""
+    players, heads = load(data)
+    idx = data / "portal" / "index.json"
+    if not players or not idx.exists():
+        return {}
+    open_ = [w["window"] for w in json.loads(idx.read_text(encoding="utf-8"))["windows"] if w.get("players")]
+    if not open_ or max(open_) not in heads:           # the newest window with entrants has no records yet: an older
+        return {}                                      # window's players are not "in the portal" on a team's page
+    t = max(open_)
+    head = heads[t]
+    reg = json.loads((data / "player_urls.json").read_text(encoding="utf-8")) if (data / "player_urls.json").exists() else {}
+    slugs = {x["id"]: x["slug"] for x in json.loads((data / "teams.json").read_text(encoding="utf-8"))}
+    pf = data / "portal" / f"programs_{t}.json"
+    programs = {x["team"] for x in json.loads(pf.read_text(encoding="utf-8"))["programs"]} if pf.exists() else set()
+    now = sorted((p for p in players if p["window"] == t), key=lambda p: (list(POS).index(p["pos"]), p["name"]))
+
+    def link(p: dict, other: str | None, word: str) -> str:
+        where = ""
+        if other:
+            where = f', {word} {f"""<a href="/cfb/teams/{slugs[other]}/">{e(other)}</a>""" if other in slugs else e(other)}'
+        return f'<li><a href="/{PREFIX}{(reg.get(p["id"]) or [path_for(p)])[-1]}/">{e(p["name"])}</a> <span class="muted">{e(p["pos"])}{where}</span></li>'
+
+    out = {}
+    for team, s in slugs.items():
+        leaving = [p for p in now if p["from"] == team]
+        arriving = [p for p in now if p.get("dest") == team]
+        if not leaving and not arriving:
+            continue
+        parts = [f'<div class="explorer" id="team-portal"><h3>Transfer portal, {e(window_label(head["opens"]))}</h3>']
+        if leaving:
+            parts.append(f'<p><strong>Leaving ({len(leaving)})</strong></p><ul class="team-index">' + "".join(link(p, p.get("dest"), "to") for p in leaving) + "</ul>")
+        if arriving:
+            parts.append(f'<p><strong>Committed here ({len(arriving)})</strong></p><ul class="team-index">' + "".join(link(p, p["from"], "from") for p in arriving) + "</ul>")
+        board = (f' <a href="/cfb/tools/portal-board.html?prog={quote(team)}">{e(team)} on the portal board</a>: its openings and the entrants who fit it.'
+                 if team in programs else ' <a href="/cfb/tools/portal-board.html">Transfer portal board</a>.')
+        parts.append(f'<p class="caption">Quarterbacks, running backs, receivers and tight ends only, in the portal or announced, as of {e(long_day(head["as_of"]))}.'
+                     f'{board}</p></div>')
+        out[s] = "".join(parts)
+    return out
 
 
 def build(data: Path) -> list[dict]:

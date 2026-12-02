@@ -422,6 +422,17 @@ def main() -> int:
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             + "".join(f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{d}</lastmod>\n  </url>\n" for u, d in cfb_entries)
             + "</urlset>\n", encoding="utf-8", newline="\n")
+        # Each team page's portal block (leaving, committed here), in the slot _team.qmd leaves for it.
+        blocks = cp.team_sections(cfb)
+        filled = 0
+        for f in sorted((OUT / "cfb" / "teams").glob("*/index.html")):
+            page = f.read_text(encoding="utf-8")
+            if cp.TEAM_SLOT in page and f.parent.name in blocks:
+                f.write_text(page.replace(cp.TEAM_SLOT, blocks[f.parent.name], 1), encoding="utf-8", newline="\n")
+                filled += 1
+        if filled != len(blocks):
+            raise SystemExit(f"player_pages: {len(blocks)} team pages have portal players but {filled} had the slot for them")
+        print(f"player_pages: {filled} college football team pages list their portal players")
         for f in (OUT / "data" / "cfb" / "portal").glob("players_*.json"):
             f.unlink()
         print(f"player_pages: {len(cfb_pages)} college football player pages ({len(cfb_entries)} indexed)")
