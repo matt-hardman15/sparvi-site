@@ -73,7 +73,8 @@ def strengths(prof: pd.DataFrame, n: int = N_STRENGTHS) -> dict[str, list[str]]:
 
 def similar(loader, t: int, as_of, ids: pd.Series, groups: pd.Series, rosters: dict) -> dict[str, list[dict]]:
     """For each entrant with a qualified season t-1: the N_SIMILAR nearest player-seasons at his position group over
-    the last SIMILAR_SEASONS seasons (type features + size + efficiency composite, standardized), himself excluded."""
+    the last SIMILAR_SEASONS seasons (type features + size + efficiency composite, standardized), himself excluded.
+    Each carries the level his team played at that season: the nearest season to a Power starter's can be an FCS one."""
     seasons = range(t - SIMILAR_SEASONS, t)
     data = {s: M.season(loader, s, as_of) for s in seasons}
     prof = pd.concat([data[s]["prof"] for s in seasons], ignore_index=True)
@@ -99,7 +100,8 @@ def similar(loader, t: int, as_of, ids: pd.Series, groups: pd.Series, rosters: d
                 s, q = idx[k]
                 r = names.loc[(s, q)] if (s, q) in names.index else None
                 near.append({"name": None if r is None else f"{r['firstName']} {r['lastName']}".strip(),
-                             "team": None if r is None else r["team"], "season": int(s)})
+                             "team": None if r is None else r["team"], "season": int(s),
+                             "lvl": None if r is None or not isinstance(r["team"], str) else LB.tier(r["team"], int(s), data[s]["conf"])})
             out[p] = near
     return out
 
