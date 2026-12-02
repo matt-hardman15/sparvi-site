@@ -1,0 +1,322 @@
+"""VAULT-1: the one reading of the sealed season (2026), and nothing else in the repository reads it.
+
+    python -m cfb.research.vault --as-of 2026-12-07 --games-through 2026-12-05   # the opening: an Actions run on main
+    python -m cfb.research.vault --as-of 2027-02-01 --games-through 2027-01-25 --rescore     # the registered second score
+    python -m cfb.research.vault --as-of 2025-12-08 --rehearse                   # the same code on 2025, which is not sealed
+
+What an opening does, in this order, and it stops at the first step that does not hold:
+
+1. Reads the registered candidates from the three cards (`backtest.vault.candidates`). Every one must carry the sha256
+   of its frozen predictions.
+2. Fetches each frozen file from the private bucket and checks its hash. No outcome has been read yet.
+   The games on file must reach `--games-through` (the last conference championship; the final for the rescore):
+   a runner whose data stops short of it would spend the one opening on part of the season.
+3. Writes the opening's record to the bucket, where an object is never overwritten: a second opening is refused. (The
+   rescore after the final has its own record and needs the first to exist.)
+4. Scores the published versions on the sealed season with their own registered tests: the card's module, fold 2026,
+   outcomes as of the opening date, `backtest.runner`'s own evaluation and gate.
+5. Scores each candidate against its registered gate from its frozen file:
+   - profile and fit, under their cards: the frozen prediction takes the place of the published version's in the
+     card's own rows, and the published version becomes a baseline (G-CAND). The share of the card's rows that have
+     a frozen prediction is checked before anything is scored.
+   - share and stay, the component tests: the research outcomes of the season, read through a loader whose seal is
+     this opening's date.
+6. Writes `cfb/research/output/vault_<season>_<first|final>.json`: aggregates only.
+
+Read before the season is finished, a season's rows are served by the date each became public: games played by the
+opening date, September rosters. Season-total tables the source dates at the season's end (box-score season lines) are
+not served yet, so "was on a team" rests on rosters and play-by-play at the first score and on the full rule at the
+rescore. The rehearsal measures what that changes on 2025.
+"""
+from __future__ import annotations
+
+import argparse
+import dataclasses
+import io
+import json
+import os
+from contextlib import contextmanager
+
+import numpy as np
+import pandas as pd
+import yaml
+
+from cfb.research import search as S
+from cfb.research import store, targets
+from cfb.research.loader import ResearchLoader
+from sparvi.config import ROOT
+
+OUT = ROOT / "cfb" / "research" / "output"
+SEASON = targets.VAULT
+CARD = {"profile": "player_profile", "fit": "system_fit", "share": "player_projection", "stay": "player_projection"}
+MODEL = {"profile": "cfb_player_profile", "fit": "cfb_system_fit", "projection": "cfb_player_projection"}
+RECORD = "vault/cfbm/openings/{season}_{which}.json"
+FIT_MIN_COVERAGE = 0.80            # registered in the fit candidate's entry (Dec 2 2026)
+BOOT, SEED = 2000, 7               # the cards' bootstrap and seed
+
+
+class NotFrozen(RuntimeError):
+    pass
+
+
+class AlreadyOpened(RuntimeError):
+    pass
+
+
+# ---- 1 and 2: the registered candidates and their frozen files ---------------------------------------------------------
+def registered(root=ROOT) -> dict[str, dict]:
+    """problem -> its registered entry, from the cards. Every entry must name its frozen file."""
+    out = {}
+    for problem, card in CARD.items():
+        block = yaml.safe_load((root / f"models/cfb/{card}/card.yml").read_text(encoding="utf-8"))["backtest"]
+        entry = next((c for c in block["vault"].get("candidates", []) if c["problem"] == problem), None)
+        if entry is None:
+            raise NotFrozen(f"{problem}: no candidate is registered in models/cfb/{card}/card.yml")
+        f = entry.get("frozen")
+        if not isinstance(f, dict) or len(str(f.get("sha256", ""))) != 64 or not f.get("object"):
+            raise NotFrozen(f"{problem}: the candidate has no frozen file in its block; nothing is opened before every candidate has one")
+        out[problem] = entry
+    return out
+
+
+def frozen_file(entry: dict, bucket) -> pd.DataFrame:
+    """A candidate's predictions, as stored: the bytes must hash to what its block registered."""
+    f = entry["frozen"]
+    data = bucket.get(f["object"])
+    if data is None:
+        raise NotFrozen(f"{entry['problem']}: {f['object']} is not in the bucket")
+    if S.sha256(data) != f["sha256"]:
+        raise NotFrozen(f"{entry['problem']}: {f['object']} does not hash to the sha256 registered in the card")
+    d = pd.read_csv(io.BytesIO(data), dtype={"entity": str, "segment": str})
+    if d.duplicated(["entity", "segment"]).any() or d["prediction"].isna().any() or (f.get("rows") is not None and len(d) != f["rows"]):
+        raise NotFrozen(f"{entry['problem']}: the stored file is not the registered predictions (rows, duplicates or a missing value)")
+    return d
+
+
+def games_on_file(season: int, as_of: pd.Timestamp) -> dict:
+    """How far the season's finished games on this machine run, by kickoff date (US Eastern), among games that kicked
+    off before `as_of`. Schedule facts only: no score and no player is read."""
+    g = pd.read_parquet(ROOT / "data" / "raw" / "cfb" / f"games_{season}.parquet", columns=["startDate", "completed"])
+    when = pd.to_datetime(g["startDate"], utc=True)
+    done = when[g["completed"].fillna(False).to_numpy(bool) & (when.dt.tz_localize(None) < pd.Timestamp(as_of)).to_numpy()]
+    if done.empty:
+        return {"completed_games": 0, "last": None}
+    return {"completed_games": int(len(done)), "last": str(done.max().tz_convert("America/New_York").date())}
+
+
+# ---- 3: the record --------------------------------------------------------------------------------------------------
+def record_opening(bucket, season: int, which: str, as_of: pd.Timestamp, entries: dict[str, dict]) -> dict:
+    """Write the opening's record, never over one that exists. `which` is "first" or "final"; the final needs the first."""
+    key = RECORD.format(season=season, which=which)
+    if which == "final" and bucket.get(RECORD.format(season=season, which="first")) is None:
+        raise AlreadyOpened(f"season {season} has no first opening on record; the rescore comes after it")
+    rec = {"season": season, "which": which, "as_of": str(as_of.date()), "code": os.environ.get("GITHUB_SHA", ""),
+           "run": os.environ.get("GITHUB_RUN_ID", ""), "frozen": {p: e["frozen"]["sha256"] for p, e in sorted(entries.items())}}
+    from ingest.common.snapshots import SnapshotExists
+    try:
+        bucket.put_new(key, (json.dumps(rec, sort_keys=True) + "\n").encode("utf-8"))
+    except SnapshotExists:
+        raise AlreadyOpened(f"{key} exists: season {season} has had its {which} opening, and it has exactly one") from None
+    return {**rec, "object": key}
+
+
+# ---- 4: the published versions, by their own registered tests ------------------------------------------------------------
+def champion(model: str, season: int, as_of: pd.Timestamp, loader=None) -> tuple[pd.DataFrame, dict, dict]:
+    """(scored rows, the card's block, the timestamp audit) for the published version on `season`: the card's module on
+    the one fold, outcomes as of `as_of`. Row-level: the caller keeps only what `evaluate` makes of it."""
+    from backtest import runner
+    from backtest.asof import Loader
+    from backtest.splits import season_folds
+    from sparvi import registry
+    spec = registry.get(model).card["backtest"]
+    s = spec["splits"]
+    fold = season_folds(season, season, s.get("train_window"), s.get("decision", "03-01"), s.get("predictor_lag", 1), s.get("train_until"),
+                        s.get("resolve"), s.get("first_train"))[0]
+    fold = dataclasses.replace(fold, resolve_after=pd.Timestamp(as_of))
+    mod = runner.load_module(spec["module"])
+    loader = loader or Loader()
+    pred, audit = runner.fold_predictions(mod, loader, fold)
+    if model == MODEL["fit"]:
+        df = pred.merge(fit_year_one(loader, season), on="entity_id", how="inner").assign(fold=season)
+    else:
+        df = runner.score_fold(mod, loader, fold, pred)
+    return df, spec, {k: str(v) if isinstance(v, pd.Timestamp) else v for k, v in audit.items()}
+
+
+def fit_year_one(loader, t: int) -> pd.DataFrame:
+    """The fit card's registered outcome for window t, from season t alone: a signee's year-one share of the destination's
+    work. The card's module reads it together with the two-year label, which needs season t + 1; on the sealed season
+    there is no such season yet, and the primary metric uses year one only."""
+    from cfb.fit import model as M
+    lab = M.cohort_labels(loader, t, t, M.done(t))
+    lab = lab[lab["prev_id"].notna()].copy()
+    conf_t = M.season(loader, t, M.done(t))["conf"]
+    lab = lab[lab["team_to"].isin(set(conf_t))]
+    lab["entity_id"] = str(t) + "|" + lab["prev_id"].astype(str) + "|" + lab["team_to"]
+    return pd.DataFrame({"entity_id": lab["entity_id"], "y": lab["share"].fillna(0.0).astype(float)}).drop_duplicates("entity_id")
+
+
+def judged(df: pd.DataFrame, spec: dict) -> dict:
+    from backtest import runner
+    ev = runner.evaluate(df, spec)
+    return {"evaluation": ev, "gate": runner.gate_all(ev, spec["pass_gate"])}
+
+
+# ---- 5a: a candidate under its card ------------------------------------------------------------------------------------
+def under_card(df: pd.DataFrame, spec: dict, entry: dict, frozen: pd.DataFrame, key: pd.Series, min_coverage: float) -> dict:
+    """The candidate judged by the card's own test on the card's rows: `key` gives each scored row's key in the frozen
+    file ("entity|segment"). The published version's prediction becomes the baseline `champion`. Coverage (the share
+    of the card's rows that have a frozen prediction) is settled before any score is computed."""
+    have = frozen.assign(_k=frozen["entity"] + "|" + frozen["segment"]).set_index("_k")["prediction"]
+    cand = key.map(have)
+    coverage = float(cand.notna().mean()) if len(df) else 0.0
+    out = {"rows_in_the_cards_test": int(len(df)), "rows_with_a_frozen_prediction": int(cand.notna().sum()), "coverage": round(coverage, 4),
+           "min_coverage": min_coverage}
+    if coverage < min_coverage:
+        return {**out, "run": False, "passed": False, "reason": f"coverage {coverage:.1%} is under {min_coverage:.0%}: reported as not run"}
+    d = df[cand.notna().to_numpy()].assign(champion=lambda x: x["point"])
+    d["point"] = cand[cand.notna()].to_numpy(float)
+    gate = {k: v for k, v in entry["pass_gate"].items() if k in ("beats_baseline", "min_skill", "ci_excludes_zero", "each_segment")}
+    spec2 = {**spec, "baselines": list(entry["baselines"]), "pass_gate": gate}
+    res = judged(d.reset_index(drop=True), spec2)
+    return {**out, "run": True, "passed": bool(res["gate"]["passed"]), **res}
+
+
+# ---- 5b: the component tests ------------------------------------------------------------------------------------------
+@contextmanager
+def opened(season: int, as_of: pd.Timestamp):
+    """A research context that may read `season` as of `as_of`: the loader's seal is this date, the season's blocks are
+    read as of it and kept apart from the finished seasons' cache, and the outcomes module accepts the season. Outside
+    this block everything is sealed as before."""
+    loader = ResearchLoader()
+    loader.seal = pd.Timestamp(as_of)
+    store.EARLY_BLOCK[season] = pd.Timestamp(as_of)
+    cache = None if store.CACHE is None else store.CACHE.parent / f"{store.CACHE.name}_opened_{pd.Timestamp(as_of).date()}"
+    try:
+        yield store.Ctx(loader=loader, cache_dir=cache, vault_open=True)
+    finally:
+        store.EARLY_BLOCK.pop(season, None)
+
+
+def component(entry: dict, frozen: pd.DataFrame, y: pd.Series, season: int) -> dict:
+    """A component test: rank correlation within position group, the candidate against each registered baseline, players
+    resampled. `y` is the outcome by player; a player with none is not scored."""
+    rows = frozen.assign(y=frozen["entity"].map(y), season=season)
+    rows = rows[rows["y"].notna()].reset_index(drop=True)
+    if rows.empty:
+        return {"rows_frozen": int(len(frozen)), "rows_scored": 0, "baselines": {}, "passed": False}
+    f = rows["prediction"].to_numpy(float)
+    rng = np.random.default_rng(SEED)
+    out = {"rows_frozen": int(len(frozen)), "rows_scored": int(len(rows)), "within": round(S.within(rows, f), 4), "pooled": round(S.spearman(f, rows["y"].to_numpy(float)), 4),
+           "baselines": {}}
+    for b in entry["baselines"]:
+        v = rows[b].to_numpy(float)
+        out["baselines"][b] = {"within": round(S.within(rows, v), 4), "edge": S.paired(rows, f, v, rng, boot=BOOT, by="within")}
+    out["passed"] = bool(len(rows)) and all(x["edge"]["ci90"][0] > 0 for x in out["baselines"].values())
+    return out
+
+
+# ---- the whole reading ---------------------------------------------------------------------------------------------------
+def score(season: int, as_of: pd.Timestamp, entries: dict[str, dict], files: dict[str, pd.DataFrame], log=print) -> dict:
+    out: dict = {"published": {}, "candidates": {}}
+    frames = {}
+    for name, model in MODEL.items():
+        df, spec, audit = champion(model, season, as_of)
+        frames[name] = (df, spec)
+        out["published"][model] = {**judged(df, spec), "timestamps": audit, "rows": int(len(df))}
+        log(f"{model}: {out['published'][model]['evaluation']['point']:.4f} on {len(df):,} rows; gate {'passed' if out['published'][model]['gate']['passed'] else 'not passed'}")
+    df, spec = frames["profile"]
+    out["candidates"]["profile"] = under_card(df, spec, entries["profile"], files["profile"], df["player"].astype(str) + "|" + df["feature"].astype(str), 0.99)
+    df, spec = frames["fit"]
+    out["candidates"]["fit"] = under_card(df, spec, entries["fit"], files["fit"], df["player"].astype(str) + "|" + df["group"].astype(str), FIT_MIN_COVERAGE)
+    with opened(season, as_of) as ctx:
+        store.load_groups()
+        y = targets.outcomes(ctx, season)
+    for name, col in (("share", "y_share"), ("stay", "y_stay")):
+        out["candidates"][name] = component(entries[name], files[name], y[col], season)
+    for name, c in out["candidates"].items():
+        log(f"candidate {name}: {'passed' if c['passed'] else 'not passed'}")
+    return out
+
+
+def rehearse(season: int, as_of: pd.Timestamp, log=print) -> dict:
+    """The component path on a season that is not sealed: its outcomes read early (as of `as_of`) against its outcomes
+    read finished, so the first score's shortfall is known before the vault's. Nothing is frozen, fetched or recorded."""
+    if season >= SEASON:
+        raise ValueError(f"a rehearsal is for a finished season, not {season}")
+    store.load_groups()
+    final = targets.outcomes(store.Ctx(), season)
+    with opened(season, as_of) as ctx:
+        ctx.vault_open = False                      # the season is not sealed: the ordinary rule serves it
+        early = targets.outcomes(ctx, season)
+    out = {"season": season, "as_of": str(as_of.date()), "players": int(len(final)), "published": {}, "games": games_on_file(season, as_of)}
+    # The published versions through the same code the opening uses, on a fold whose registered result is on file.
+    for model in MODEL.values():
+        df, spec, _ = champion(model, season, as_of)
+        ev = judged(df, spec)["evaluation"]
+        out["published"][model] = {"rows": int(len(df)), "point": ev["point"], "baselines": {b: v["value"] for b, v in ev["baselines"].items()}}
+        log(f"{model} on {season}: {ev['point']:.4f} on {len(df):,} rows")
+    for col in ("y_share", "y_stay", "y_share_dst"):
+        a, b = early[col].reindex(final.index), final[col]
+        both = a.notna() & b.notna()
+        out[col] = {"scored_early": int(a.notna().sum()), "scored_final": int(b.notna().sum()),
+                    "rank_correlation_early_with_final": round(S.spearman(a[both].to_numpy(float), b[both].to_numpy(float)), 4),
+                    "equal": round(float((a[both] == b[both]).mean()), 4)}
+        log(f"{season} {col}: early with final {out[col]['rank_correlation_early_with_final']}, {out[col]['scored_early']:,} of {out[col]['scored_final']:,} scored")
+    return out
+
+
+def _plain(o):
+    """JSON-ready: no NaN (a browser's parser rejects it), numbers as Python's own."""
+    if isinstance(o, dict):
+        return {str(k): _plain(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_plain(v) for v in o]
+    if isinstance(o, (np.floating, float)):
+        return None if np.isnan(o) else float(o)
+    if isinstance(o, (np.integer, np.bool_)):
+        return o.item()
+    return o if isinstance(o, (str, int, bool)) or o is None else str(o)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--as-of", required=True)
+    ap.add_argument("--games-through", help="the opening is refused unless finished games on file reach this date (US Eastern)")
+    ap.add_argument("--rescore", action="store_true", help="the registered second score, after the final")
+    ap.add_argument("--rehearse", action="store_true", help="the early-against-final comparison on the season before the sealed one")
+    a = ap.parse_args()
+    as_of = pd.Timestamp(a.as_of)
+    OUT.mkdir(parents=True, exist_ok=True)
+    if a.rehearse:
+        res = rehearse(SEASON - 1, as_of)
+        (OUT / f"vault_rehearsal_{SEASON - 1}.json").write_text(json.dumps(_plain(res), indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+        return 0
+    if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("GITHUB_REF") != "refs/heads/main":
+        raise SystemExit("the vault is opened by an Actions run on main, with the private bucket")
+    which = "final" if a.rescore else "first"
+    if a.rescore and as_of < store.block_date(SEASON):
+        raise SystemExit(f"the rescore is read on or after {store.block_date(SEASON).date()}, when the season is finished")
+    from ingest.common.snapshots import store_from_env
+    bucket = store_from_env()
+    if bucket is None:
+        raise SystemExit("no bucket: the frozen files cannot be checked")
+    if not a.games_through:
+        raise SystemExit("--games-through is required: the date of the last game the opening must hold")
+    held = games_on_file(SEASON, as_of)
+    if held["last"] is None or held["last"] < a.games_through:
+        raise SystemExit(f"finished games on file run to {held['last']}, not to {a.games_through}: nothing is opened on part of the season")
+    entries = registered()
+    files = {p: frozen_file(e, bucket) for p, e in entries.items()}
+    print(f"{len(files)} frozen files fetched and their hashes hold: {', '.join(sorted(files))}; games on file to {held['last']}", flush=True)
+    rec = record_opening(bucket, SEASON, which, as_of, entries)
+    res = {"opening": {**rec, "games": held}, **score(SEASON, as_of, entries, files, log=lambda s: print(s, flush=True))}
+    clean = _plain(res)
+    path = OUT / f"vault_{SEASON}_{which}.json"
+    path.write_text(json.dumps(clean, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    print(f"wrote {path.relative_to(ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

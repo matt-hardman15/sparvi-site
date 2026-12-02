@@ -40,7 +40,7 @@ class VaultOutcome(RuntimeError):
 
 
 def outcomes(ctx: Ctx, t: int) -> pd.DataFrame:
-    if t >= VAULT:
+    if t > VAULT or (t == VAULT and not ctx.vault_open):
         raise VaultOutcome(f"season {t} is sealed: its outcomes are read once, at VAULT-1")
     u = units(ctx, t)
     u = u[u["group"].isin(D.OPP_OF)]

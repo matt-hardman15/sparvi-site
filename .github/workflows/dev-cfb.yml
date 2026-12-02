@@ -55,6 +55,8 @@ on:
           - search
           - freeze
           - rehearse
+          - vault-rehearse
+          - vault
       seasons:
         description: "features: target seasons to rebuild with later data removed (years, space-separated)"
         type: string
@@ -72,6 +74,14 @@ on:
         description: "search, freeze: trials a seed (digits only; a freeze uses the search of record's number)"
         type: string
         default: "60"
+      as_of:
+        description: "vault, vault-rehearse: the date the season is read as of (YYYY-MM-DD)"
+        type: string
+        default: ""
+      games_through:
+        description: "vault: finished games on file must reach this date (YYYY-MM-DD), or nothing is opened"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -94,11 +104,16 @@ jobs:
       SEASONS: ${{ inputs.seasons }}
       PROBLEM: ${{ inputs.problem }}
       TRIALS: ${{ inputs.trials }}
+      AS_OF: ${{ inputs.as_of }}
+      GAMES_THROUGH: ${{ inputs.games_through }}
     steps:
       - name: Check the arguments
         run: |
           if ! printf '%s\n' "$SEASONS" | grep -qE '^[0-9 ]*$'; then echo "seasons may hold only years and spaces"; exit 1; fi
           if ! printf '%s' "$TRIALS" | grep -qE '^[0-9]{1,4}$'; then echo "trials is a number"; exit 1; fi
+          for d in "$AS_OF" "$GAMES_THROUGH"; do
+            if ! printf '%s' "$d" | grep -qE '^([0-9]{4}-[0-9]{2}-[0-9]{2})?$'; then echo "a date is YYYY-MM-DD"; exit 1; fi
+          done
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
@@ -262,3 +277,29 @@ jobs:
       - name: Record of the freeze (aggregate file only)
         if: inputs.task == 'freeze'
         run: uv run python scripts/dev_results.py emit "cfb/research/output/freeze_$PROBLEM.json"
+
+      # VAULT-1 (cfb/research/vault.py). The rehearsal runs the opening's code on the last finished season: its outcomes
+      # read early against read finished, and the published versions on a fold whose registered result is on file.
+      - name: Rehearse the vault opening on the last finished season
+        if: inputs.task == 'vault-rehearse'
+        run: uv run python -m cfb.research.vault --as-of "$AS_OF" --rehearse
+
+      - name: Record of the vault rehearsal (aggregate file only)
+        if: inputs.task == 'vault-rehearse'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/vault_rehearsal_2025.json
+
+      # The one reading of the sealed season. The module refuses anywhere but an Actions run on main, before every
+      # candidate has its frozen file's hash in its card, when a stored file does not hash to it, when the games on file
+      # stop short, and when the season has been opened before.
+      - name: Open the vault
+        if: inputs.task == 'vault'
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m cfb.research.vault --as-of "$AS_OF" --games-through "$GAMES_THROUGH"
+
+      - name: Record of the opening (aggregate file only)
+        if: inputs.task == 'vault'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/vault_2026_first.json

@@ -1,0 +1,131 @@
+"""VAULT-1: the opening's own rules, on made-up predictions (no outcome of any real season is read here)."""
+from __future__ import annotations
+
+import json
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from cfb.research import search as S
+from cfb.research import store, targets
+from cfb.research import vault as V
+from cfb.research.loader import SEAL, ResearchLoader, VaultSealed
+from ingest.common.snapshots import LocalStore
+
+
+def _frozen(n=400, seed=0) -> tuple[pd.DataFrame, pd.Series]:
+    rng = np.random.default_rng(seed)
+    seg = np.repeat(["QB", "RB", "WR", "TE"], n // 4)
+    truth = rng.normal(size=n)
+    d = pd.DataFrame({"entity": [f"p{i}" for i in range(n)], "segment": seg, "weak": truth * 0.2 + rng.normal(size=n),
+                      "prediction": truth * 0.9 + rng.normal(size=n) * 0.5})
+    return d, pd.Series(truth + rng.normal(size=n) * 0.3, index=d["entity"])
+
+
+def _entry(problem, data: bytes | None, baselines=("weak",)) -> dict:
+    e = {"problem": problem, "baselines": list(baselines), "pass_gate": {"beats_baseline": list(baselines), "min_skill": 0.0, "ci_excludes_zero": True}}
+    e["frozen"] = "not yet" if data is None else {"sha256": S.sha256(data), "object": f"vault/cfbm/{problem}/{S.sha256(data)}.csv"}
+    return e
+
+
+def test_nothing_opens_until_every_candidate_has_a_frozen_file():
+    """The cards as committed before the freeze: registered, not frozen. From the day the hashes are in, this test reads
+    the same cards and requires all four."""
+    import yaml
+    cards = {p: yaml.safe_load((V.ROOT / f"models/cfb/{c}/card.yml").read_text(encoding="utf-8"))["backtest"]["vault"] for p, c in V.CARD.items()}
+    frozen = [isinstance(next(x for x in v["candidates"] if x["problem"] == p).get("frozen"), dict) for p, v in cards.items()]
+    if all(frozen):
+        assert set(V.registered()) == set(V.CARD)
+    else:
+        assert all(v["accesses"] == 0 for v in cards.values())
+        with pytest.raises(V.NotFrozen, match="no frozen file"):
+            V.registered()
+
+
+def test_a_stored_file_must_hash_to_what_the_card_registered(tmp_path):
+    d, _ = _frozen()
+    data = S.frozen_bytes(d)
+    bucket = LocalStore(tmp_path / "b")
+    e = _entry("share", data)
+    with pytest.raises(V.NotFrozen, match="not in the bucket"):
+        V.frozen_file(e, bucket)
+    bucket.put_new(e["frozen"]["object"], data)
+    got = V.frozen_file(e, bucket)
+    assert len(got) == len(d) and pd.api.types.is_string_dtype(got["entity"]) and set(got["entity"]) == set(d["entity"])
+    back = got.set_index("entity")["prediction"].reindex(d["entity"]).to_numpy()
+    assert np.allclose(back, d["prediction"].to_numpy(), rtol=1e-9)                # ten significant digits are kept
+    other = S.frozen_bytes(d.assign(prediction=d["prediction"] + 1e-6))
+    bad = {**e, "frozen": {**e["frozen"], "object": "vault/cfbm/share/other.csv"}}
+    bucket.put_new(bad["frozen"]["object"], other)
+    with pytest.raises(V.NotFrozen, match="does not hash"):
+        V.frozen_file(bad, bucket)
+    with pytest.raises(V.NotFrozen, match="rows"):
+        V.frozen_file({**e, "frozen": {**e["frozen"], "rows": len(d) + 1}}, bucket)
+
+
+def test_a_season_is_opened_once_and_rescored_once(tmp_path):
+    bucket = LocalStore(tmp_path / "b")
+    d, _ = _frozen()
+    entries = {"share": _entry("share", S.frozen_bytes(d))}
+    with pytest.raises(V.AlreadyOpened, match="no first opening"):
+        V.record_opening(bucket, 2026, "final", pd.Timestamp("2027-02-01"), entries)
+    rec = V.record_opening(bucket, 2026, "first", pd.Timestamp("2026-12-07"), entries)
+    assert json.loads(bucket.get(rec["object"]))["frozen"] == {"share": entries["share"]["frozen"]["sha256"]}
+    with pytest.raises(V.AlreadyOpened, match="exactly one"):
+        V.record_opening(bucket, 2026, "first", pd.Timestamp("2026-12-08"), entries)
+    V.record_opening(bucket, 2026, "final", pd.Timestamp("2027-02-01"), entries)
+    with pytest.raises(V.AlreadyOpened):
+        V.record_opening(bucket, 2026, "final", pd.Timestamp("2027-02-02"), entries)
+
+
+def test_a_component_passes_only_when_it_beats_every_baseline():
+    d, y = _frozen()
+    good = V.component(_entry("share", b"x"), d, y, 2026)
+    assert good["passed"] and good["rows_scored"] == len(d) and good["baselines"]["weak"]["edge"]["ci90"][0] > 0
+    assert good["within"] == round(S.within(d.assign(y=d["entity"].map(y), season=2026), d["prediction"].to_numpy()), 4)
+    # A baseline as good as the candidate: no pass. A player with no outcome is not scored.
+    tie = V.component(_entry("share", b"x", baselines=("weak", "same")), d.assign(same=d["prediction"]), y, 2026)
+    assert not tie["passed"] and tie["baselines"]["same"]["edge"]["est"] == 0.0
+    fewer = V.component(_entry("share", b"x"), d, y.iloc[:300], 2026)
+    assert fewer["rows_scored"] == 300 and fewer["rows_frozen"] == len(d)
+    assert not V.component(_entry("share", b"x"), d, y.iloc[:0], 2026)["passed"]
+
+
+def test_a_candidate_under_its_card_takes_the_published_versions_place():
+    d, y = _frozen()
+    rng = np.random.default_rng(3)
+    df = pd.DataFrame({"entity_id": d["entity"], "player": d["entity"], "group": d["segment"], "fold": 2026, "y": d["entity"].map(y).to_numpy(),
+                       "point": rng.normal(size=len(d)), "weak": d["weak"]})                  # the published version here is noise
+    spec = {"primary_metric": "spearman_r", "block": "player", "baselines": ["weak"], "bootstrap": 200, "seed": 7,
+            "pass_gate": {"beats_baseline": ["weak"], "min_skill": 0.0, "ci_excludes_zero": True}}
+    entry = _entry("fit", b"x", baselines=("weak", "champion"))
+    key = df["player"] + "|" + df["group"]
+    res = V.under_card(df, spec, entry, d, key, 0.8)
+    assert res["run"] and res["passed"] and res["coverage"] == 1.0
+    assert set(res["evaluation"]["baselines"]) == {"weak", "champion"} and res["evaluation"]["point"] > 0.5
+    assert abs(res["evaluation"]["baselines"]["champion"]["value"]) < 0.2                   # the published version, now a baseline
+    # Under the registered coverage the test is reported as not run, and nothing is scored.
+    thin = V.under_card(df, spec, entry, d.iloc[:200], key, 0.8)
+    assert not thin["run"] and not thin["passed"] and thin["coverage"] == 0.5 and "evaluation" not in thin
+    assert V.under_card(df, spec, entry, d.iloc[:360], key, 0.8)["run"]
+
+
+def test_the_seal_is_lifted_only_inside_an_opening():
+    L = ResearchLoader()
+    assert L.seal == SEAL and store.EARLY_BLOCK == {}
+    with pytest.raises(VaultSealed):
+        L.load("plays_2026", "2026-12-07")
+    assert store.block_date(2026) == pd.Timestamp("2027-02-01")
+    with pytest.raises(targets.VaultOutcome):
+        targets.outcomes(store.Ctx(), targets.VAULT)
+    with V.opened(2026, pd.Timestamp("2026-12-07")) as ctx:
+        assert ctx.vault_open and ctx.loader.seal == pd.Timestamp("2026-12-07") and store.block_date(2026) == pd.Timestamp("2026-12-07")
+        assert store.block_date(2025) == pd.Timestamp("2026-02-01") and ctx.cache_dir != store.CACHE
+        with pytest.raises(VaultSealed):
+            ctx.loader.load("plays_2026", "2026-12-08")                       # not a day past the opening
+    assert store.EARLY_BLOCK == {} and store.block_date(2026) == pd.Timestamp("2027-02-01") and ResearchLoader().seal == SEAL
+    with pytest.raises(targets.VaultOutcome):
+        targets.outcomes(store.Ctx(vault_open=True), targets.VAULT + 1)       # a later season is never opened by this
+    with pytest.raises(ValueError, match="finished season"):
+        V.rehearse(2026, pd.Timestamp("2026-12-07"))
