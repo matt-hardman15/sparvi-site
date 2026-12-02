@@ -1,0 +1,71 @@
+{
+ "bytes": 460555,
+ "code": "7fdd49c77fce866f594f145316620c115a6c6764",
+ "freeze": {
+  "baselines": [
+   "continues",
+   "three_season",
+   "translated"
+  ],
+  "players": 9224,
+  "problem": "share",
+  "rank_by": "within",
+  "ranked_on": [
+   2024,
+   2025
+  ],
+  "rows": 9224,
+  "season": 2026,
+  "seed": 1,
+  "segments": 4,
+  "selected": [
+   17,
+   14,
+   39
+  ],
+  "selected_score_on_ranking_seasons": {
+   "14": 0.5597,
+   "17": 0.5671,
+   "39": 0.5554
+  },
+  "space": "v1",
+  "trained_on": [
+   2018,
+   2025
+  ],
+  "trials": 40
+ },
+ "object": "vault/cfbm/share/dfc2f3b946393d8fae8c16d33236a312db4d51deabf21931c7ad70a3a7122077.csv",
+ "problem": "share",
+ "rehearsal": {
+  "baselines": {
+   "continues": {
+    "pooled": 0.3725,
+    "within": 0.3595
+   },
+   "three_season": {
+    "pooled": 0.367,
+    "within": 0.3467
+   },
+   "translated": {
+    "pooled": 0.4002,
+    "within": 0.3814
+   }
+  },
+  "inputs_absent_from_the_season": 48,
+  "inputs_compared": 6028,
+  "pooled": 0.5134,
+  "rows_frozen": 7556,
+  "rows_scored": 7556,
+  "season": 2025,
+  "selected": [
+   17,
+   2,
+   21
+  ],
+  "within": 0.5631
+ },
+ "sealed_inputs_absent": 36,
+ "search_of_record": "cfb/research/output/search_share.json",
+ "sha256": "dfc2f3b946393d8fae8c16d33236a312db4d51deabf21931c7ad70a3a7122077"
+}

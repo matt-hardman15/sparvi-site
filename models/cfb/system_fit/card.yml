@@ -255,8 +255,15 @@ backtest:
           rows_scored: 1002
           inputs_compared: 6017
           sealed_rows_ready: 1047
-      frozen: 'not yet: the sha256 of the predictions file, its object in the private bucket, its row count and
-        the commit that wrote it are added here by the freeze, before any 2026 outcome is read'
+      frozen:
+        sha256: 29ed12a060ad2352f6dbea6e1383ceb3f079c19c99e7f4c99549da9c6d1856e8
+        object: vault/cfbm/fit/29ed12a060ad2352f6dbea6e1383ceb3f079c19c99e7f4c99549da9c6d1856e8.csv
+        rows: 1047
+        bytes: 63487
+        frozen_at: '2026-12-02'
+        code: 7fdd49c77fce866f594f145316620c115a6c6764
+        run: '46921174706'
+        record: cfb/research/output/freeze_fit.json
       caution: On the development seasons the candidate's pooled edge over its best simple baseline was small, and
         its score on shuffled outcomes was further from zero than the other searches' (see `development`). The Phase
         0 power analysis found that one window cannot confirm a fit candidate. A fail here would be an honest result.

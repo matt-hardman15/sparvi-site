@@ -220,8 +220,15 @@ backtest:
           rows_scored: 7556
           inputs_compared: 6028
           sealed_rows_ready: 9224
-      frozen: 'not yet: the sha256 of the predictions file, its object in the private bucket, its row count and
-        the commit that wrote it are added here by the freeze, before any 2026 outcome is read'
+      frozen:
+        sha256: dfc2f3b946393d8fae8c16d33236a312db4d51deabf21931c7ad70a3a7122077
+        object: vault/cfbm/share/dfc2f3b946393d8fae8c16d33236a312db4d51deabf21931c7ad70a3a7122077.csv
+        rows: 9224
+        bytes: 460555
+        frozen_at: '2026-12-02'
+        code: 7fdd49c77fce866f594f145316620c115a6c6764
+        run: '46921165801'
+        record: cfb/research/output/freeze_share.json
     - name: search_stay_v1
       chosen: Matt, 2026-12-02
       role: 'a component, not a candidate for the published projection: it predicts whether a player is on the same
@@ -289,8 +296,15 @@ backtest:
           rows_scored: 7556
           inputs_compared: 4933
           sealed_rows_ready: 9224
-      frozen: 'not yet: the sha256 of the predictions file, its object in the private bucket, its row count and
-        the commit that wrote it are added here by the freeze, before any 2026 outcome is read'
+      frozen:
+        sha256: 64fb2d70296bf82f24717ec8e2c8d1b94f716d3d799ba315985853250cd49f7b
+        object: vault/cfbm/stay/64fb2d70296bf82f24717ec8e2c8d1b94f716d3d799ba315985853250cd49f7b.csv
+        rows: 9224
+        bytes: 259351
+        frozen_at: '2026-12-02'
+        code: 7fdd49c77fce866f594f145316620c115a6c6764
+        run: '46921183452'
+        record: cfb/research/output/freeze_stay.json
     candidates_registered: '2026-12-02 (Matt; CFBM-V). Two component tests are registered under `vault.candidates`:
       the share search and the stay search (review/cfb-models/search_share.md, search_stay.md). Each has its own
       target, baselines and gate, decided by Matt on Dec 2; neither is a candidate for the published projection,
