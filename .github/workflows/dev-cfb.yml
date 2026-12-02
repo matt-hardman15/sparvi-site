@@ -84,6 +84,10 @@ on:
         description: "vault: finished games on file must reach this date (YYYY-MM-DD), or nothing is opened"
         type: string
         default: ""
+      rescore:
+        description: "vault, vault-recover: the registered second score, on the finished season (after the January final)"
+        type: boolean
+        default: false
       resume:
         description: "vault: only when an opening on record died before its result, and Matt said to resume: what happened (kept on record)"
         type: string
@@ -113,6 +117,8 @@ jobs:
       AS_OF: ${{ inputs.as_of }}
       GAMES_THROUGH: ${{ inputs.games_through }}
       RESUME: ${{ inputs.resume }}
+      RESCORE: ${{ inputs.rescore && '--rescore' || '' }}
+      WHICH: ${{ inputs.rescore && 'final' || 'first' }}
     steps:
       - name: Check the arguments
         run: |
@@ -315,7 +321,7 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        run: uv run python -m cfb.research.vault --as-of "$AS_OF" --games-through "$GAMES_THROUGH" --resume "$RESUME"
+        run: uv run python -m cfb.research.vault --as-of "$AS_OF" --games-through "$GAMES_THROUGH" --resume "$RESUME" $RESCORE
 
       # A finished opening's stored result, written out again (a runner lost after scoring). Reads and scores nothing.
       - name: Recover a finished opening's result
@@ -325,8 +331,8 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        run: uv run python -m cfb.research.vault --as-of "$AS_OF" --recover
+        run: uv run python -m cfb.research.vault --as-of "$AS_OF" --recover $RESCORE
 
       - name: Record of the opening (aggregate file only)
         if: inputs.task == 'vault' || inputs.task == 'vault-recover'
-        run: uv run python scripts/dev_results.py emit cfb/research/output/vault_2026_first.json
+        run: uv run python scripts/dev_results.py emit "cfb/research/output/vault_2026_$WHICH.json"
