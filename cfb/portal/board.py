@@ -255,13 +255,13 @@ def entrant_frame(L, t: int, as_of, e: pd.DataFrame) -> pd.DataFrame:
     return pl
 
 
-def build(t: int, as_of, loader: Loader | None = None, announced: bool = True, own_program: bool | None = None) -> dict:
+def build(t: int, as_of, loader: Loader | None = None, announced: bool = True, own_program: bool = False) -> dict:
     """announced=False builds the board from CFBD's entries alone (the ledger's lists: freeze.py).
 
-    own_program=False (the site's board; the default with `announced`) leaves a player out of the lists of the program
-    he is leaving and that program out of his best landing spots (BOARD-OWN-TEAM, Dec 2 2026: Minnesota's quarterback
-    list ranked the quarterback leaving Minnesota). The ledger's lists are built as they were when their record began."""
-    own_program = (not announced) if own_program is None else own_program
+    A player is left out of the lists of the program he is leaving, and that program out of his best landing spots
+    (BOARD-OWN-TEAM, Dec 2 2026: Minnesota's quarterback list ranked the quarterback leaving Minnesota). The ledger's
+    lists follow the same rule from Dec 3 2026 (Matt, Dec 2): on its first day, Dec 2, they could still name a player
+    at his own program. own_program=True builds the lists as they were before."""
     as_of = pd.Timestamp(as_of)
     L = M.live(loader or UpcomingLoader(t, announced=announced))
     fitted = M.fit_fold(L, t, as_of, last_cohort=LAST_COHORT, dims_last=DIMS_LAST)
