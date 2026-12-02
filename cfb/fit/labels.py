@@ -92,10 +92,16 @@ def role_and_output(profile: pd.DataFrame, season: int, conf: dict[str, str], pl
 def value_over_replacement(out: pd.DataFrame) -> pd.DataFrame:
     """Replacement level (Matt, Nov 15): per position and competition level, the volume-weighted average opponent-
     adjusted EPA per play of backups (didn't win the role, at least BACKUP_MIN opportunities): what the next man up
-    produces. vor_rate = his shrunk adjusted EPA per play minus that; vor = vor_rate x his volume (EPA plays)."""
+    produces. vor_rate = his shrunk adjusted EPA per play minus that; vor = vor_rate x his volume (EPA plays).
+
+    Since Dec 2 2026 (Matt, BOARD-VOR) the backups' average is taken on their shrunk values, the same values the player
+    is measured on. Until then it was taken on the unshrunk ones, so a regressed player was compared with an
+    unregressed level: of Power-conference starters at or above their position's median, 2021-2025, 69% of running
+    backs, 88% of receivers and no tight end were above replacement (85%, 95% and 66% on shrunk values; quarterbacks
+    99% either way)."""
     mins = out["group"].map(BACKUP_MIN)
-    b = out[~out["won_role"] & (out["volume"] >= mins) & out["epa_adj"].notna()]
-    rep = b.groupby(["group", "tier"]).apply(lambda x: float(np.average(x["epa_adj"], weights=x["volume"])), include_groups=False)
+    b = out[~out["won_role"] & (out["volume"] >= mins) & out["epa_shrunk"].notna()]
+    rep = b.groupby(["group", "tier"]).apply(lambda x: float(np.average(x["epa_shrunk"], weights=x["volume"])), include_groups=False)
     out["replacement"] = [rep.get((g, t), np.nan) for g, t in zip(out["group"], out["tier"], strict=True)]
     out["vor_rate"] = out["epa_shrunk"] - out["replacement"]
     out["vor"] = (out["vor_rate"] * out["volume"]).fillna(0.0)

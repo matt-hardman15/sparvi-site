@@ -2,6 +2,34 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-02 · CFB system fit 1.1.11 → 1.1.12; CFB player projection 1.2.2 → 1.2.3 (patch: replacement level; BOARD-VOR)
+**Why.** Reading the live portal board as a recruiting coordinator would (Dec 2), value over replacement read low for
+Power-conference players. The number is a player's shrunk (regressed) adjusted EPA per play, minus the average of
+backups at his position and level, times his plays; the backups' average was taken on their unshrunk values. A regressed
+player was being compared with an unregressed level. Matt approved the change on Dec 2. `cfb/fit/labels.py` is in both
+cards' code lists, so each needs a version.
+
+**What changed.** `labels.value_over_replacement` takes the backups' volume-weighted average on their shrunk values, the
+same values the player is measured on. Checked on seasons 2021-2025 only, with a stand-in for "backup" (outside his
+team's top one, three or two by volume at QB/RB, WR, TE, with the backup minimum): among Power-conference starters at
+or above their position's median, the share above replacement goes from 69% to 85% at running back, 88% to 95% at
+receiver and 0% to 66% at tight end; quarterbacks are 99% either way. Among Group of Five starters at or above the
+median it is 100% before and after. The board page's wording says both numbers are regressed the same way.
+
+**Not changed.** Either model: neither reads value over replacement or the replacement level (they are carried in the
+outcomes table for the board and for reports). The registered metrics of 1.1.12 and 1.2.3 are the same records as
+1.1.11 and 1.2.2. The board's market tier 1 rule reads the sign of value over replacement for former four- and
+five-star recruits, so a few players' tiers can move with the next board refresh.
+
+**Not explained by this.** On the 2027 board (2026 statistics) a Power-conference starting quarterback at the 70th
+percentile reads slightly below replacement. Quarterbacks are unaffected by this change in 2021-2025, so the cause is
+the 2026 replacement level itself, which has not been examined: no 2026 row is read by hand before the freeze
+(VAULT-EARLY). The level rests on about 25 to 35 backups a level at quarterback and moved between 0.15 and 0.21 across
+2019-2025 (stand-in definition). Row BOARD-VOR stays open for it.
+
+**Record.** Registered on the laptop. 1.2.3: 4 of its 87 training-data hashes differ from 1.2.2's, all current-season
+files that change with every pull. 1.1.12: none of its 86 differ from 1.1.11's.
+
 ## 2026-12-01 · CFB player profile: the gate is judged within component (CFBM-G3). No model changed
 Matt's decision of Dec 1, after the first search on the profile (PLAN-cfb-models, CFBM-3a). A second dated `amended`
 in the card's block the same day; no version, and no published value of the profile changes.
