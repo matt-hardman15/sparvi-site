@@ -56,6 +56,7 @@ on:
           - freeze
           - rehearse
           - vault-rehearse
+          - vault-dress
           - vault
       seasons:
         description: "features: target seasons to rebuild with later data removed (years, space-separated)"
@@ -87,7 +88,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: dev-cfb-${{ github.ref }}-${{ inputs.task }}-${{ (inputs.task == 'search' || inputs.task == 'freeze' || inputs.task == 'rehearse') && inputs.problem || 'one' }}
+  group: dev-cfb-${{ github.ref }}-${{ inputs.task }}-${{ (inputs.task == 'search' || inputs.task == 'freeze' || inputs.task == 'rehearse' || inputs.task == 'vault-dress') && inputs.problem || 'one' }}
   cancel-in-progress: true
 
 jobs:
@@ -287,6 +288,16 @@ jobs:
       - name: Record of the vault rehearsal (aggregate file only)
         if: inputs.task == 'vault-rehearse'
         run: uv run python scripts/dev_results.py emit cfb/research/output/vault_rehearsal_2025.json
+
+      # VAULT-DRESS: the last finished season frozen as if sealed, then put through the opening's own scoring code (the
+      # card's rows for the profile and the fit, the component test for share and stay). Nothing is stored or opened.
+      - name: Dress-rehearse a candidate through the opening's scoring
+        if: inputs.task == 'vault-dress'
+        run: uv run python -m cfb.research.freeze "$PROBLEM" --trials "$TRIALS" --seed 1 --dress --as-of "$AS_OF"
+
+      - name: Record of the dress rehearsal (aggregate file only)
+        if: inputs.task == 'vault-dress'
+        run: uv run python scripts/dev_results.py emit "cfb/research/output/dress_$PROBLEM.json"
 
       # The one reading of the sealed season. The module refuses anywhere but an Actions run on main, before every
       # candidate has its frozen file's hash in its card, when a stored file does not hash to it, when the games on file

@@ -129,3 +129,15 @@ def test_the_seal_is_lifted_only_inside_an_opening():
         targets.outcomes(store.Ctx(vault_open=True), targets.VAULT + 1)       # a later season is never opened by this
     with pytest.raises(ValueError, match="finished season"):
         V.rehearse(2026, pd.Timestamp("2026-12-07"))
+
+
+def test_a_dress_rehearsal_reads_a_file_as_the_opening_does_and_never_the_sealed_season():
+    """VAULT-DRESS: the bytes a freeze would store are parsed by the opening's own reader, and the sealed season is refused."""
+    d, _ = _frozen()
+    back = V.parsed(S.frozen_bytes(d), "share", rows=len(d))
+    assert list(back["entity"]) == sorted(d["entity"]) and back["entity"].map(type).eq(str).all()
+    with pytest.raises(V.NotFrozen):
+        V.parsed(S.frozen_bytes(pd.concat([d, d.iloc[:1]])), "share")                    # a row twice
+    with pytest.raises(ValueError, match="finished season"):
+        V.dress("share", back, targets.VAULT, pd.Timestamp("2026-12-07"), entry=_entry("share", b"x"))
+    assert set(V.UNDER_CARD) | set(V.COMPONENT) == set(V.CARD)                           # every candidate has one path
