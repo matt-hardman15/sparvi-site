@@ -71,6 +71,11 @@ def long_day(iso: str) -> str:
     return f"{d:%B} {d.day}, {d.year}"
 
 
+def similar_level(x: dict) -> str:
+    """', FCS' after a similar player's team and season: the level that team played at then (absent in older files)."""
+    return f", {e(LEVEL.get(x['lvl'], x['lvl']))}" if x.get("lvl") else ""
+
+
 def window_label(opens: str) -> str:
     y, m = opens.split("-")
     return f"{datetime.date(int(y), int(m), 1):%B} {y} window"
@@ -227,7 +232,7 @@ def body(p: dict, head: dict, team_link, player_link) -> str:
     if p.get("sim"):
         out += ["<h2>Similar players</h2>",
                 "<p>The nearest player-seasons at his position by playing style: " +
-                "; ".join(f"{player_link(x)} ({e(x['team'])} {x['season']})" for x in p["sim"]) + ".</p>"]
+                "; ".join(f"{player_link(x)} ({e(x['team'])} {x['season']}{similar_level(x)})" for x in p["sim"]) + ".</p>"]
     if p.get("best"):
         projected = any(y is not None for _, y in p["best"])
         rows = [[team_link(t), "—" if y is None else f"{y:,}"] if projected else [team_link(t)] for t, y in p["best"]]

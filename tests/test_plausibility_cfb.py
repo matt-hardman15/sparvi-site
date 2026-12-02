@@ -198,6 +198,28 @@ def test_player_record_problems_fail(root):
     assert "player season lines are in order and within what a season can hold" in failed(root)
 
 
+def test_similar_player_level_problems_fail(root):
+    """BOARD-READ: a similar player's level is one of the three, and a board that states levels states every one."""
+    name = "every similar player's level is Power, G5 or FCS, and none is left out where levels are stated"
+    wins = json.loads((root / "site/data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"]
+    win = next(w["window"] for w in wins if w["players"])
+    rel = f"site/data/cfb/portal/board_{win}.json"
+    assert name not in failed(root)
+
+    def both(d):
+        a, b = [s for p in d["players"] for s in p["sim"] if s.get("team")][:2]
+        a["lvl"], b["lvl"] = "Power", "NFL"
+    edit(root, rel, both)
+    assert name in failed(root)
+
+    def one(d):
+        a, b = [s for p in d["players"] for s in p["sim"] if s.get("team")][:2]
+        a["lvl"] = "Power"
+        b.pop("lvl", None)
+    edit(root, rel, one)
+    assert name in failed(root)
+
+
 def test_announced_player_problems_fail(root):
     name = "announced players have a date, no filing and no destination, and the counts agree"
     assert name not in failed(root)
