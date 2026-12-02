@@ -77,7 +77,7 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
     { key: "epa", label: "Adj EPA/play", heat: "pct", heatVal: r => r.epa_pct, fmt: (v, r) => (v == null || r.epa_pct == null ? "—" : f.signed(v, 3)),
       sortVal: r => (r.epa_pct == null ? -9 : r.epa ?? -9),
       title: "Opponent-adjusted EPA per play on his opportunities; shown only with enough plays to rank him (color = percentile at his position)" },
-    { key: "vor", label: "Value over repl.", fmt: v => f.signed(v, 1), title: "(His shrunk adjusted EPA/play minus the average of backups at his level) x his plays" },
+    { key: "vor", label: "Value over repl.", fmt: v => f.signed(v, 1), title: "(His regressed adjusted EPA/play minus the regressed average of backups at his level) x his plays" },
     { key: "yds", label: "Yards", fmt: f.int, title: "Passing yards on dropbacks (QB), rushing yards (RB), receiving yards (WR/TE)" },
     { key: "tier", label: "Tier", fmt: f.int, desc: false, title: "Market tier from public proxies (see the rules below), not NIL dollars" },
     { key: "str", label: "Strengths", align: "l", sortVal: r => r.str.length, html: r => esc(r.str.join(", ")) || "—" },
@@ -179,7 +179,7 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
 
 ## How to read it
 
-**Value over replacement** compares each player with what his team would get from its next man up: the average opponent-adjusted EPA per play of backups at his position and competition level that season, weighted by how often they played. A positive number means he was better than a typical backup at his level; a big one usually means he was good *and* played a lot.
+**Value over replacement** compares each player with what his team would get from its next man up: the average opponent-adjusted EPA per play of backups at his position and competition level that season, weighted by how often they played. Both his number and the backups' are regressed toward the position's average the same way, more for players with fewer plays. A positive number means he was better than a typical backup at his level; a big one usually means he was good *and* played a lot.
 
 **Market tiers** are rough price levels from public information only. Sparvi doesn't know what anyone is paid. The rules:
 
