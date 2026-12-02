@@ -35,7 +35,7 @@
   "lines_2023": 3072,
   "lines_2024": 3172,
   "lines_2025": 3289,
-  "lines_2026": 2453,
+  "lines_2026": 2462,
   "play_players_2014": 171229,
   "play_players_2015": 173083,
   "play_players_2016": 171319,
@@ -133,7 +133,7 @@
   "rankings_2023": 975,
   "rankings_2024": 1001,
   "rankings_2025": 1000,
-  "rankings_2026": 801,
+  "rankings_2026": 826,
   "recruits_2014": 3772,
   "recruits_2015": 3516,
   "recruits_2016": 4452,
@@ -2143,7 +2143,7 @@
   {
    "name": "rankings_2026: row count",
    "ok": true,
-   "detail": "801 rows (last accepted 801)"
+   "detail": "826 rows (last accepted 801)"
   },
   {
    "name": "rankings_2026: one row per season + seasonType + week + poll + school",
@@ -2168,7 +2168,7 @@
   {
    "name": "lines_2026: row count",
    "ok": true,
-   "detail": "2,453 rows (last accepted 2,453)"
+   "detail": "2,462 rows (last accepted 2,453)"
   },
   {
    "name": "lines_2026: one row per game_id + provider",
@@ -5013,7 +5013,7 @@
   {
    "name": "portal_2027: row count",
    "ok": true,
-   "detail": "375 rows"
+   "detail": "375 rows (last accepted 375)"
   },
   {
    "name": "portal_2027: one row per firstName + lastName + origin + transferDate",
@@ -5043,7 +5043,7 @@
   {
    "name": "announced_2027: row count",
    "ok": true,
-   "detail": "51 rows (last accepted 31)"
+   "detail": "51 rows (last accepted 51)"
   },
   {
    "name": "announced_2027: one row per source + source_id",
