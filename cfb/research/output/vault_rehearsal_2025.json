@@ -1,0 +1,55 @@
+{
+ "as_of": "2025-12-08",
+ "games": {
+  "completed_games": 887,
+  "last": "2025-12-06"
+ },
+ "players": 13585,
+ "published": {
+  "cfb_player_profile": {
+   "baselines": {
+    "last_season": 0.24029289247313967,
+    "three_season": 0.2640873272339419
+   },
+   "point": 0.2936264517798178,
+   "rows": 4187
+  },
+  "cfb_player_projection": {
+   "baselines": {
+    "carry": 0.4871909617413741,
+    "share_only": 0.47500886708280105
+   },
+   "point": 0.43401902529462916,
+   "rows": 5545
+  },
+  "cfb_system_fit": {
+   "baselines": {
+    "profile_only": 0.3231583650296521,
+    "raw_production": 0.38979293593437575,
+    "share_before": 0.39337517939441646,
+    "transfer_rating": 0.2094215613259109
+   },
+   "point": 0.3190494392369211,
+   "rows": 762
+  }
+ },
+ "season": 2025,
+ "y_share": {
+  "equal": 0.9005,
+  "rank_correlation_early_with_final": 0.9966,
+  "scored_early": 13585,
+  "scored_final": 13585
+ },
+ "y_share_dst": {
+  "equal": 0.6357,
+  "rank_correlation_early_with_final": 0.9982,
+  "scored_early": 1002,
+  "scored_final": 1002
+ },
+ "y_stay": {
+  "equal": 1.0,
+  "rank_correlation_early_with_final": 1.0,
+  "scored_early": 7556,
+  "scored_final": 7556
+ }
+}

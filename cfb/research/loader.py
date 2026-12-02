@@ -39,6 +39,10 @@ class NotAResearchTable(RuntimeError):
 
 
 class ResearchLoader(Loader):
+    # The last date this loader serves. Every loader is sealed at SEAL; the one made by cfb/research/vault.py for the
+    # registered opening sets its own to the opening's date (VAULT-1), and no other code sets it.
+    seal = SEAL
+
     def __post_init__(self):
         super().__post_init__()
         if self.source != "raw":
@@ -67,8 +71,8 @@ class ResearchLoader(Loader):
 
     def load(self, table: str, as_of, columns: list[str] | None = None) -> pd.DataFrame:
         as_of = pd.Timestamp(as_of)
-        if as_of > SEAL:
-            raise VaultSealed(f"{table} asked as of {as_of.date()}: nothing after {SEAL.date()} is read before VAULT-1")
+        if as_of > self.seal:
+            raise VaultSealed(f"{table} asked as of {as_of.date()}: nothing after {self.seal.date()} is read before VAULT-1")
         if table.startswith(REFUSED):
             raise NotAResearchTable(f"{table} is never a feature")
         df, avail = self._dated(table)

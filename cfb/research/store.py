@@ -51,10 +51,15 @@ POS_GROUP = {"QB": "QB", "RB": "RB", "FB": "RB", "WR": "WR", "TE": "TE",
              "LB": "LB", "DB": "DB", "S": "DB", "CB": "DB", "PK": "ST", "P": "ST", "LS": "ST"}
 
 
+# A season read before it is finished: season -> the date its block is read as of. Empty except inside the registered
+# vault opening (cfb/research/vault.py), which reads the sealed season through the conference championships.
+EARLY_BLOCK: dict[int, pd.Timestamp] = {}
+
+
 def block_date(s: int) -> pd.Timestamp:
     """The date a finished season's block is read as of: February 1 after it (bowls and the playoff are over, and
     end-of-season tables are public from January 31)."""
-    return pd.Timestamp(s + 1, 2, 1)
+    return EARLY_BLOCK.get(s, pd.Timestamp(s + 1, 2, 1))
 
 
 def first_season() -> int:
@@ -83,6 +88,7 @@ class Ctx:
     loader: ResearchLoader = field(default_factory=ResearchLoader)
     cache_dir: Path | None = CACHE
     decision: str = "05-01"            # month and day of the decision in the target season (May 1: after the spring window)
+    vault_open: bool = False           # only the context cfb/research/vault.py makes for the registered opening sets this
     _memo: dict = field(default_factory=dict)
 
     def memo(self, key, make: Callable):
