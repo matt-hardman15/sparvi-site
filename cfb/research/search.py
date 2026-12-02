@@ -376,13 +376,14 @@ def combine(runs: list[dict], null: dict) -> dict:
     return out
 
 
-def check_frozen_rows(p: Problem, vault: pd.DataFrame) -> int:
+def check_frozen_rows(p: Problem, vault: pd.DataFrame, before: int | None = None) -> int:
     """What a freeze requires of the rows it is given: no outcome, one season after every season of the problem, the
     problem's columns, no player and segment twice. Returns the season."""
     if "y" in vault.columns and vault["y"].notna().any():
         raise ValueError(f"{p.name}: the rows to freeze carry outcomes; a freeze is written before any is read")
     seasons = [int(x) for x in vault["season"].unique()]
-    if len(seasons) != 1 or seasons[0] <= int(p.rows["season"].max()):
+    last = int(p.rows["season"].max()) if before is None else before - 1
+    if len(seasons) != 1 or seasons[0] <= last:
         raise ValueError(f"{p.name}: the rows to freeze must be one season after every season of the problem, not {seasons}")
     need = ["entity", "segment", *p.baselines, *[c for cols in p.groups.values() for c in cols]]
     missing = [c for c in need if c not in vault.columns]
@@ -393,24 +394,36 @@ def check_frozen_rows(p: Problem, vault: pd.DataFrame) -> int:
     return seasons[0]
 
 
-def freeze(p: Problem, vault: pd.DataFrame, n_trials: int, seed: int, log=None) -> dict:
+def freeze(p: Problem, vault: pd.DataFrame, n_trials: int, seed: int, log=None, before: int | None = None) -> dict:
     """The search's procedure applied to a season whose outcomes nobody has read (CFBM-V). `vault` holds that season's
     rows: the same columns as `p.rows`, every outcome missing. The trials are the search's own (same space, seed and
     numbers); they are ranked on the INNER seasons before the vault season, the best KEEP are fitted on every earlier
     season and averaged. Nothing here can read a vault outcome, because there is none in the rows: a frame that
     carries one is refused. Returns the summary (counts and trial numbers) and, under "_predictions", one row a player
-    and segment: the prediction and each baseline's value (row-level: the caller stores it privately)."""
-    v = check_frozen_rows(p, vault)
-    rows = pd.concat([p.rows, vault.assign(y=np.nan)], ignore_index=True)
+    and segment: the prediction and each baseline's value (row-level: the caller stores it privately).
+
+    With `before` (a rehearsal), the problem is cut to the seasons before that one first: no row of that season or a
+    later one in `p.rows` is used, only `vault`'s. The table is held twice here (the problem's and the one with the
+    frozen rows appended), not once more for each step: the share rehearsal ran a 16 GB runner out of memory."""
+    if before is not None:
+        if len(vault) and int(vault["season"].iloc[0]) != before:
+            raise ValueError(f"{p.name}: a rehearsal on {before} freezes that season's rows")
+        p = dataclasses.replace(p, test_seasons=tuple(t for t in p.test_seasons if t < before))
+    v = check_frozen_rows(p, vault, before)
+    earlier = p.rows if before is None else p.rows[p.rows["season"] < before]
+    n_known = len(earlier)
+    rows = pd.concat([earlier, vault.assign(y=np.nan)], ignore_index=True)
+    del earlier
     q = dataclasses.replace(p, rows=rows, test_seasons=(v,))
-    known = rows[rows["season"] < v]
+    known = rows.iloc[:n_known]                                # the seasons before v, by position: no copy of the table
+    if not (known["season"] < v).all():
+        raise ValueError(f"{p.name}: a row of season {v} or later is among the rows to learn from")
     check(dataclasses.replace(q, rows=known, test_seasons=(v - 1,)), known)
     by_season, preds = {}, {}
     for n in range(n_trials):
         t = draw(p, seed, n)
         pred = walk_forward(q, t, rows)
-        before = pred[pred.index.isin(known.index)]
-        by_season[n] = scores(known, before, p.rank_by)
+        by_season[n] = scores(known, pred[pred.index.isin(known.index)], p.rank_by)
         preds[n] = pred[~pred.index.isin(known.index)]
         if log:
             log(f"{p.name} freeze seed {seed} trial {n}: {t['family']} {'+'.join(t['groups'])} mean {np.nanmean(list(by_season[n].values())):.4f}")

@@ -24,7 +24,6 @@ The sealed season is scored once, later, by reading the stored file back, checki
 from __future__ import annotations
 
 import argparse
-import dataclasses
 import json
 import os
 
@@ -76,9 +75,7 @@ def rehearse(p: S.Problem, blind: pd.DataFrame, n_trials: int, seed: int, exact_
     if not want <= have or (exact_rows and have != want):
         raise RehearsalFailed(f"{p.name}: season {last} built without outcomes has {len(have):,} rows, the problem holds {len(want):,} "
                               f"({len(want - have):,} missing, {len(have - want):,} extra): the rule for which rows a season holds is not the problem's")
-    earlier = dataclasses.replace(p, rows=p.rows[p.rows["season"] < last].reset_index(drop=True),
-                                  test_seasons=tuple(t for t in p.test_seasons if t < last))
-    fz = S.freeze(earlier, blind.drop(columns=["y"], errors="ignore"), n_trials, seed, log=log)
+    fz = S.freeze(p, blind.drop(columns=["y"], errors="ignore"), n_trials, seed, log=log, before=last)
     pred = fz["_predictions"].assign(_k=lambda d: d["entity"].astype(str) + "|" + d["segment"].astype(str)).set_index("_k")
     scored = held.assign(_k=held["entity"].astype(str) + "|" + held["segment"].astype(str)).set_index("_k")
     f = pred["prediction"].reindex(scored.index).to_numpy(float)
