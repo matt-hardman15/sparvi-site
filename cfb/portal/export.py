@@ -86,11 +86,12 @@ def export(t: int, as_of: pd.Timestamp) -> dict:
             "membership_from": res.get("membership_from")}
     OUT.mkdir(parents=True, exist_ok=True)
     rows = player_rows(res["players"])
+    # His page's path (CFB-PLAYER-PAGES): given once and never changed (the registry only grows). The board links to it.
+    reg = P.register_urls(OUT.parent / "player_urls.json", rows)
+    rows = [{**r, "url": reg[r["id"]][-1]} for r in rows]
     write_json(OUT / f"board_{t}.json", {**head, "tier_rules": {str(k): v for k, v in B.TIER_RULES.items()}, "players": rows})
-    # One record a player for his page (CFB-PLAYER-PAGES), and his page's path, which never changes once given.
-    recs = P.records(L, t, as_of, rows)
-    write_json(OUT / f"players_{t}.json", {"window": t, "as_of": str(as_of.date()), "players": recs})
-    P.register_urls(OUT.parent / "player_urls.json", recs)
+    # One record a player for his page: the board's row with his seasons and last season's profile.
+    write_json(OUT / f"players_{t}.json", {"window": t, "as_of": str(as_of.date()), "players": P.records(L, t, as_of, rows)})
     numbers = {"horizon_years": B.HORIZON_YEARS, "strengths_n": B.N_STRENGTHS, "similar_seasons": B.SIMILAR_SEASONS, "last_cohort": B.LAST_COHORT,
                "backup_min": dict(LB.BACKUP_MIN)}
     write_json(OUT / f"programs_{t}.json", {**head, "top": B.TOP_FIT, "numbers": numbers, "programs": res["programs"]})

@@ -5,7 +5,7 @@ description: "Quarterbacks, running backs, receivers and tight ends in the trans
 page-layout: full
 ---
 
-Every quarterback, running back, wide receiver and tight end in the transfer portal, and before a window opens the ones who have said they will transfer, with what each did last season: his share of the team's work, his **opponent-adjusted EPA per play**, and his **value over replacement** (how much better he was than his level's backups, times how often he had the ball). Pick a **program** to see its offense in plain words, how much of last season's work at each position is leaving, and an **experimental** fit list. Team pages: [all FBS teams](/cfb/), [team ratings](/cfb/tools/team-ratings.html).
+Every quarterback, running back, wide receiver and tight end in the transfer portal, and before a window opens the ones who have said they will transfer, with what each did last season: his share of the team's work, his **opponent-adjusted EPA per play**, and his **value over replacement** (how much better he was than his level's backups, times how often he had the ball). Pick a **program** to see its offense in plain words, how much of last season's work at each position is leaving, and an **experimental** fit list. Every player has [a page of his own](/cfb/players/) with his seasons and profile. Team pages: [all FBS teams](/cfb/), [team ratings](/cfb/tools/team-ratings.html).
 
 ```{=html}
 <div class="explorer">
@@ -65,7 +65,7 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
   }
 
   const baseCols = [
-    { key: "name", label: "Player", align: "l", sortVal: r => r.name, html: r => `<strong>${esc(r.name)}</strong>` },
+    { key: "name", label: "Player", align: "l", sortVal: r => r.name, html: r => r.url ? `<strong><a href="/cfb/players/${esc(r.url)}/">${esc(r.name)}</a></strong>` : `<strong>${esc(r.name)}</strong>` },
     { key: "from", label: "From", align: "l", sortVal: r => r.from, html: r => team(r.from) },
     { key: "st", label: "Status", align: "l", sortVal: r => r.ann ?? r.entered ?? "", fmt: (v, r) => statusText(r),
       title: "Announced: he has said he will transfer and no portal record has him yet. In the portal: a portal record has him, with the date it was filed" },

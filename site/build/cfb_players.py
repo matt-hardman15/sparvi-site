@@ -166,10 +166,11 @@ def season_table(p: dict, team_link) -> str:
            lambda s: [num((s.get("rec") or {}).get("rec")), num((s.get("rec") or {}).get("yds")), num((s.get("rec") or {}).get("td")),
                       num((s.get("rush") or {}).get("yds")), num((s.get("rush") or {}).get("td"))])
     cols, cells = box.get(pos, rec)
-    head = ["Season", "Team", "Level", *cols, f"Share of {WORK[pos]}", "Adj. EPA/play", "Percentile", "Value over repl."]
+    head = ["Season", "Team", *cols, "Share", "Adj. EPA/play", "Pctile", "VOR"]
     rows = []
     for s in reversed(p["seasons"]):
-        rows.append([str(s["season"]), team_link(s.get("team")), e(LEVEL.get(s.get("lvl"), s.get("lvl") or "—")), *cells(s),
+        lvl = f' <span class="muted">{e(LEVEL.get(s.get("lvl"), s.get("lvl")))}</span>' if s.get("lvl") else ""
+        rows.append([str(s["season"]), team_link(s.get("team")) + lvl, *cells(s),
                      "—" if s.get("share") is None else f"{100 * s['share']:.1f}%", "—" if s.get("epa") is None else sgn(s["epa"]),
                      "—" if s.get("epa_pct") is None else ordinal(int(s["epa_pct"])), "—" if s.get("vor") is None else sgn(s["vor"], 1)])
     return _table(head, rows)
@@ -206,13 +207,15 @@ def body(p: dict, head: dict, team_link, player_link) -> str:
     if p.get("entered"):
         facts.append(["Entered the portal", e(long_day(p["entered"]))])
     facts.append(["Destination", team_link(p["dest"]) if p.get("dest") else "Not committed"])
-    facts.append(["Market tier", f'{p["tier"]} of 4 <span class="muted">{e(head["tier_rules"].get(str(p["tier"]), ""))}</span>'])
-    out += ["<h2>At a glance</h2>", _table(["", ""], facts)]
+    facts.append(["Market tier", f'{p["tier"]} of 4'])
+    out += ["<h2>At a glance</h2>", _table(["", ""], facts),
+            '<p class="note">Market tiers are rough price levels from public information only; Sparvi doesn&#x27;t know what anyone is paid. '
+            f'Tier {p["tier"]}: {e(head["tier_rules"].get(str(p["tier"]), ""))}.</p>']
     if p["seasons"]:
         out += ["<h2>Season by season</h2>", season_table(p, team_link),
-                f'<p class="note">Box-score lines are the source\'s season totals. Share is of his team\'s whole season. Adjusted EPA per play '
+                f'<p class="note">Box-score lines are the source\'s season totals. Share is his share of his team\'s {WORK[p["pos"]]} over its whole season. Adjusted EPA per play '
                 f"is corrected for the defenses he faced; the percentile ranks him among {many} with enough plays, and higher is always better. "
-                "Value over replacement is his regressed adjusted EPA per play minus the regressed average of backups at his level, times his "
+                "Value over replacement (VOR) is his regressed adjusted EPA per play minus the regressed average of backups at his level, times his "
                 f"plays. As of {e(long_day(head['as_of']))}.</p>"]
     bars = profile_bars(p)
     if bars and s:
@@ -226,9 +229,12 @@ def body(p: dict, head: dict, team_link, player_link) -> str:
                 "<p>The nearest player-seasons at his position by playing style: " +
                 "; ".join(f"{player_link(x)} ({e(x['team'])} {x['season']})" for x in p["sim"]) + ".</p>"]
     if p.get("best"):
-        rows = [[team_link(t), "—" if y is None else f"{y:,}"] for t, y in p["best"]]
-        out += ["<h2>Best landing spots</h2>",
-                _table(["Program", "Projected yards there next season"], rows, left=1),
+        projected = any(y is not None for _, y in p["best"])
+        rows = [[team_link(t), "—" if y is None else f"{y:,}"] if projected else [team_link(t)] for t, y in p["best"]]
+        out += ["<h2>Best landing spots</h2>"]
+        if p.get("dest"):
+            out.append(f"<p>He has committed to {team_link(p['dest'])}. These are the programs the fit model ranked highest for him.</p>")
+        out += [_table(["Program", "Projected yards there next season"] if projected else ["Program"], rows, left=1),
                 '<p class="note">Experimental. The programs where he fits the system better than a typical entrant at his position does, best '
                 "fit first, among programs with an opening that sign transfers; never the program he is leaving. Projected yards are shown "
                 f"for players who reached last season's backup minimum. Fit: {e(head['model'])} ({e(head['model_state'])}). "

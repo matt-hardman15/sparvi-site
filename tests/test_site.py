@@ -731,6 +731,21 @@ def act_cfb_article(p):
     assert "the bowls" in p.text_content("#scap")
 
 
+def act_cfb_players_index(p):
+    """CFB-PLAYER-PAGES: every board player by the program he played for, each linked to his page."""
+    assert p.locator("ul.team-index > li").count() >= 1000 and p.locator("ul.team-index a[href*='/cfb/players/']").count() >= 1000
+    assert p.locator("a[href*='/cfb/tools/portal-board.html']").count() >= 1
+
+
+def act_cfb_player(p):
+    """CFB-PLAYER-PAGES: a player page is plain HTML: summary, seasons, percentile bars, landing spots; no chart library."""
+    assert "Drew Mestemaker" in p.locator("h1").text_content() and "quarterback from North Texas" in p.text_content(".page-summary")
+    assert p.locator("table.s-table").count() >= 3 and p.locator("table.s-table a[href*='/cfb/teams/']").count() >= 3
+    assert p.locator(".pbars.static .track").count() >= 8 and p.locator("script[src*='plot']").count() == 0
+    assert "experimental" in p.text_content("main") and "CollegeFootballData.com" in p.text_content("main")
+    assert p.locator("a[href*='/cfb/tools/portal-board.html']").count() >= 1 and p.locator("a[href='/cfb/players/']").count() >= 1
+
+
 def act_cfb_portal(p):
     """SC-3a: position tabs, filters, search, best landing spots, and a program's projected-yards and fit lists."""
     assert rows(p, "#t") == 25 and "Value over repl." in p.text_content("#t thead")
@@ -915,6 +930,8 @@ PAGES = [
     ("cfb-ranked-vs-good", "/cfb/ranked-vs-good/", act_cfb_article),
     ("cfb-what-a-loss-costs", "/cfb/what-a-loss-costs/", act_cfb_loss_cost),
     ("cfb-coaching-changes", "/cfb/coaching-changes/", act_cfb_carousel),
+    ("cfb-players", "/cfb/players/", act_cfb_players_index),
+    ("cfb-player", "/cfb/players/drew-mestemaker-5219834/", act_cfb_player),
     ("cbb", "/cbb/", act_cbb_hub),
     ("cbb-team-ratings", "/cbb/tools/team-ratings.html", act_cbb_ratings),
     ("cbb-matchup", "/cbb/tools/matchup.html", act_cbb_matchup),
