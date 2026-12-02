@@ -9,6 +9,7 @@ name: dev-cfb
 #   gh workflow run dev-cfb.yml --ref <branch> -f task=novel
 #   gh workflow run dev-cfb.yml --ref <branch> -f task=reliability
 #   gh workflow run dev-cfb.yml --ref <branch> -f task=search -f problem=profile -f trials=60
+#   gh workflow run dev-cfb.yml --ref <branch> -f task=freeze -f problem=profile -f trials=60
 #   python scripts/dev_results.py fetch <run id>        # afterwards: the result files, under dev_results/<run id>/
 #   python -m cfb.research.search_run <problem> --combine dev_results/<run id>/cfb/research/output     # a search's pieces
 #
@@ -23,11 +24,17 @@ name: dev-cfb
 #               things a group of features holds; one line a column and position group
 #   search      every feature matrix, then a search (cfb/research/search.py) on the problem named: trials drawn from the
 #               written space, nested selection, the same on shuffled outcomes and under other seeds; one line a trial
+#   freeze      every feature matrix, then the search's procedure frozen on the sealed season (cfb/research/freeze.py):
+#               a rehearsal on the last finished season first, then the sealed season's rows built without outcomes,
+#               predicted, written to the private bucket (never over an existing object) and hashed. No outcome of the
+#               sealed season is read: the module that makes outcomes refuses that season, and so does the loader.
 # What leaves the job: the catalog (cfb/research/output/features.json: column names and the share of rows filled)
 # and the report written from it (review/cfb-models/features.md); for `novel`, the examination's result
 # (cfb/research/output/novel_exam.json: one line a try) and its report (review/cfb-models/novel.md); for
 # `reliability`, cfb/research/output/reliability.json and review/cfb-models/reliability.md; for `search`,
-# cfb/research/output/search_<problem>.json and review/cfb-models/search_<problem>.md. All are printed
+# cfb/research/output/search_<problem>.json and review/cfb-models/search_<problem>.md; for `freeze`,
+# cfb/research/output/freeze_<problem>.json (counts, trial numbers, the rehearsal's scores and the sha256 of the
+# frozen file; the file itself goes only to the private bucket). All are printed
 # into the log by scripts/dev_results.py: the same files a pull request commits. The matrices, the blocks and the raw data are row-level and private:
 # they stay on the runner and in the repository's caches, never printed, never uploaded as an artifact (artifacts of
 # a public repository are public). The research loader refuses any read dated after the vault's seal, here as on the
@@ -46,12 +53,13 @@ on:
           - novel
           - reliability
           - search
+          - freeze
       seasons:
         description: "features: target seasons to rebuild with later data removed (years, space-separated)"
         type: string
         default: "2022 2026"
       problem:
-        description: "search: which problem"
+        description: "search, freeze: which problem"
         type: choice
         default: profile
         options:
@@ -60,7 +68,7 @@ on:
           - fit
           - stay
       trials:
-        description: "search: trials a seed (digits only)"
+        description: "search, freeze: trials a seed (digits only; a freeze uses the search of record's number)"
         type: string
         default: "60"
 
@@ -68,7 +76,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: dev-cfb-${{ github.ref }}-${{ inputs.task }}-${{ inputs.task == 'search' && inputs.problem || 'one' }}
+  group: dev-cfb-${{ github.ref }}-${{ inputs.task }}-${{ (inputs.task == 'search' || inputs.task == 'freeze') && inputs.problem || 'one' }}
   cancel-in-progress: true
 
 jobs:
@@ -229,3 +237,17 @@ jobs:
         env:
           PART: ${{ matrix.part }}
         run: uv run python scripts/dev_results.py emit "cfb/research/output/search_${PROBLEM}_part_${PART}.json"
+
+      # The sealed season's rows are built without outcomes and predicted; the file goes to the private bucket only.
+      - name: Freeze the procedure on the sealed season
+        if: inputs.task == 'freeze'
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m cfb.research.freeze "$PROBLEM" --trials "$TRIALS" --seed 1
+
+      - name: Record of the freeze (aggregate file only)
+        if: inputs.task == 'freeze'
+        run: uv run python scripts/dev_results.py emit "cfb/research/output/freeze_$PROBLEM.json"

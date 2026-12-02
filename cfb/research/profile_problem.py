@@ -129,6 +129,18 @@ def rows_for(ctx: store.Ctx, t: int, long: dict[int, pd.DataFrame], matrix: pd.D
     return r
 
 
+def vault_rows(season: int, ctx: store.Ctx | None = None, with_matrix: bool = True) -> pd.DataFrame:
+    """The profile's rows for a season, built without reading anything of that season: every player and component with
+    the minimum in the season before. For the freeze; the outcome column is empty."""
+    store.load_groups()
+    ctx = ctx or store.Ctx()
+    long = {s: season_long(ctx, s) for s in range(max(season - 3, store.first_season()), season)}
+    m = pd.read_parquet(FB.OUT / f"features_{season}.parquet") if with_matrix else None
+    r = rows_for(ctx, season, long, m)
+    r["entity"], r["segment"] = r["player_id"], r["component"]
+    return r.reset_index(drop=True)
+
+
 def build(ctx: store.Ctx | None = None, last_outcome: int = TEST[-1], with_matrix: bool = True) -> Problem:
     """The problem on finished seasons through `last_outcome` (never the vault season: the loader refuses its block)."""
     store.load_groups()

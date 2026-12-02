@@ -29,6 +29,8 @@ row-level and stay where they were made.
 """
 from __future__ import annotations
 
+import dataclasses
+import hashlib
 import itertools
 import time
 from dataclasses import dataclass, field
@@ -372,3 +374,61 @@ def combine(runs: list[dict], null: dict) -> dict:
         e = v["edge_within"] if rank_by == "within" else v["edge"]
         v["clear"] = bool(e["ci90"][0] > 0 and e["est"] > out["seeds"]["spread"])
     return out
+
+
+def freeze(p: Problem, vault: pd.DataFrame, n_trials: int, seed: int, log=None) -> dict:
+    """The search's procedure applied to a season whose outcomes nobody has read (CFBM-V). `vault` holds that season's
+    rows: the same columns as `p.rows`, every outcome missing. The trials are the search's own (same space, seed and
+    numbers); they are ranked on the INNER seasons before the vault season, the best KEEP are fitted on every earlier
+    season and averaged. Nothing here can read a vault outcome, because there is none in the rows: a frame that
+    carries one is refused. Returns the summary (counts and trial numbers) and, under "_predictions", one row a player
+    and segment: the prediction and each baseline's value (row-level: the caller stores it privately)."""
+    if "y" in vault.columns and vault["y"].notna().any():
+        raise ValueError(f"{p.name}: the rows to freeze carry outcomes; a freeze is written before any is read")
+    seasons = [int(x) for x in vault["season"].unique()]
+    if len(seasons) != 1 or seasons[0] <= int(p.rows["season"].max()):
+        raise ValueError(f"{p.name}: the rows to freeze must be one season after every season of the problem, not {seasons}")
+    v = seasons[0]
+    need = ["entity", "segment", *p.baselines, *[c for cols in p.groups.values() for c in cols]]
+    missing = [c for c in need if c not in vault.columns]
+    if missing:
+        raise ValueError(f"{p.name}: the rows to freeze lack columns the problem uses: {missing[:8]}")
+    if vault.duplicated(["entity", "segment"]).any():
+        raise ValueError(f"{p.name}: a player and segment appears twice in the rows to freeze")
+    rows = pd.concat([p.rows, vault.assign(y=np.nan)], ignore_index=True)
+    q = dataclasses.replace(p, rows=rows, test_seasons=(v,))
+    known = rows[rows["season"] < v]
+    check(dataclasses.replace(q, rows=known, test_seasons=(v - 1,)), known)
+    by_season, preds = {}, {}
+    for n in range(n_trials):
+        t = draw(p, seed, n)
+        pred = walk_forward(q, t, rows)
+        before = pred[pred.index.isin(known.index)]
+        by_season[n] = scores(known, before, p.rank_by)
+        preds[n] = pred[~pred.index.isin(known.index)]
+        if log:
+            log(f"{p.name} freeze seed {seed} trial {n}: {t['family']} {'+'.join(t['groups'])} mean {np.nanmean(list(by_season[n].values())):.4f}")
+    chosen = select(q, by_season, v)
+    idx = rows.index[rows["season"] == v]
+    final = pd.concat([preds[n].reindex(idx) for n in chosen], axis=1).mean(axis=1)
+    if final.isna().any():
+        raise ValueError(f"{p.name}: {int(final.isna().sum())} rows of season {v} have no prediction")
+    out = rows.loc[idx, ["entity", "segment", *p.baselines]].assign(prediction=final.to_numpy()).reset_index(drop=True)
+    ranked_on = sorted({s for sc in by_season.values() for s in sc if v - INNER <= s < v})
+    summary = {"problem": p.name, "space": p.space["name"], "seed": seed, "trials": n_trials, "season": v, "rank_by": p.rank_by,
+               "rows": int(len(out)), "players": int(out["entity"].nunique()), "segments": int(out["segment"].nunique()),
+               "trained_on": [int(known["season"].min()), int(known["season"].max())], "ranked_on": ranked_on, "selected": chosen,
+               "selected_score_on_ranking_seasons": {str(n): round(float(np.nanmean([by_season[n].get(s, np.nan) for s in ranked_on])), 4) for n in chosen},
+               "baselines": list(p.baselines)}
+    return {"summary": summary, "_predictions": out}
+
+
+def frozen_bytes(pred: pd.DataFrame) -> bytes:
+    """The file of record for a freeze: its rows in a fixed order and number format, so the same predictions always give
+    the same bytes. The hash registered in a card is the sha256 of these bytes."""
+    d = pred.assign(_e=pred["entity"].astype(str), _s=pred["segment"].astype(str)).sort_values(["_e", "_s"]).drop(columns=["_e", "_s"])
+    return d.to_csv(index=False, float_format="%.10g", lineterminator="\n").encode("utf-8")
+
+
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
