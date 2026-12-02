@@ -86,8 +86,8 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
     { key: "dest", label: "Destination", align: "l", sortVal: r => r.dest ?? "", html: r => (r.dest ? team(r.dest) : "—") },
     { key: "best", label: "Best landing spots", align: "l", sortVal: r => (r.best[0] || [null, null])[1] ?? -1,
       title: "Programs where he fits the system better than a typical entrant at his position does, among programs with an opening there that take transfers; his projected yards beside each",
-      html: r => r.best.slice(0, 3).map(([t, y]) => y == null ? esc(t) : `${esc(t)} ${f.int(y)}`).join(" · ") || "—",
-      title: "The FBS programs where he projects the most yards next season (experimental projection): his share of each program's room x its volume x his efficiency" },
+      html: r => r.best.slice(0, 3).map(([t, y]) => y == null ? esc(t) : `${esc(t)} (${f.int(y)} yds)`).join(" · ") || "—",
+      title: "The FBS programs where he fits the system better than a typical entrant at his position does, best fit first, among programs with an opening that sign transfers. In brackets: his projected yards there next season (experimental), not what the order is based on" },
   ];
   const yds = r => `${f.int(r.proj)} <span class="muted">(${f.int(r.lo)}–${f.int(r.hi)})</span>`;
 

@@ -105,6 +105,19 @@ def test_best_spots_rank_by_relative_fit_not_program_wide_scores():
     assert "Closed" not in {s[0] for v in B.best_spots(b, avail, intake, {}).values() for s in v}   # below-median opening
 
 
+def test_best_spots_leave_out_the_program_he_is_leaving():
+    """BOARD-OWN-TEAM: 47 of the 1,352 players on the 2026 board had their own team among their spots."""
+    import pandas as pd
+    b = _fit_board()
+    avail = pd.Series({(t, "WR"): .5 for t in ("Easy", "X", "Y", "Closed")})
+    intake = pd.Series({"Easy": 10, "X": 10, "Y": 10, "Closed": 10})
+    assert B.best_spots(b, avail, intake, {}, n=1)["A"] == [["X", None]]
+    best = B.best_spots(b, avail, intake, {}, n=1, leaving={"A": "X", "B": "Easy"})
+    assert best["A"][0][0] != "X" and best["B"] == [["Y", None]]
+    assert "X" not in {s[0] for s in B.best_spots(b, avail, intake, {}, leaving={"A": "X"})["A"]}
+    assert "X" in {s[0] for s in B.best_spots(b, avail, intake, {}, leaving={"A": "X"})["B"]}
+
+
 def test_best_spots_skip_programs_that_dont_take_transfers():
     import pandas as pd
     b = _fit_board()
