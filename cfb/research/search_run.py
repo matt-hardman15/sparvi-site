@@ -28,6 +28,9 @@ def problem(name: str) -> S.Problem:
     if name == "profile":
         from cfb.research import profile_problem
         return profile_problem.build()
+    from cfb.research import matrix_problems
+    if name in matrix_problems.BUILDERS:
+        return matrix_problems.build(name)
     raise SystemExit(f"no search problem named {name}")
 
 

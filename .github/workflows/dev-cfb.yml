@@ -55,6 +55,9 @@ on:
         default: profile
         options:
           - profile
+          - share
+          - fit
+          - stay
       trials:
         description: "search: trials a seed (digits only)"
         type: string

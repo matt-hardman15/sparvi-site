@@ -47,7 +47,8 @@ def test_a_season_is_predicted_from_earlier_seasons_only():
         later = p.rows.copy()
         later.loc[later["season"] >= 2024, "y"] = 99.0                          # outcomes of 2024 and 2025 changed
         again = S.walk_forward(p, trial, later)
-        early = (p.rows["season"] <= 2024) & (p.rows["season"] > 2018)
+        assert sorted(p.rows.loc[base.index, "season"].unique()) == [2021, 2022, 2023, 2024, 2025]   # the test seasons and the two before
+        early = (p.rows["season"] <= 2024) & (p.rows["season"] >= 2021)
         assert np.allclose(base[early[early].index], again[early[early].index])  # 2024's own prediction included
         assert not np.allclose(base[p.rows.index[p.rows["season"] == 2025]], again[p.rows.index[p.rows["season"] == 2025]])
 

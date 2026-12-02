@@ -125,13 +125,21 @@ def _fit_predict(trial: dict, train: pd.DataFrame, test: pd.DataFrame, cols: lis
     return m.predict(B)
 
 
+def predicted_seasons(p: Problem, rows: pd.DataFrame) -> list[int]:
+    """The seasons a trial predicts: the test seasons and the INNER seasons before the first of them, on which trials
+    are ranked. Earlier seasons are only ever trained on, so predicting them would be work nothing reads."""
+    first = max(p.first_train + 1, min(p.test_seasons) - INNER)
+    return sorted(int(x) for x in rows["season"].unique() if x >= first)
+
+
 def walk_forward(p: Problem, trial: dict, rows: pd.DataFrame | None = None) -> pd.Series:
-    """The trial's prediction for every row of every season after the first training season, each season from the
-    seasons before it. Rows are `p.rows` unless given (the shuffled-outcome run passes its own)."""
+    """The trial's prediction for every row of every predicted season, each season from the seasons before it. Rows
+    are `p.rows` unless given (the shuffled-outcome run passes its own)."""
     rows = p.rows if rows is None else rows
     cols = [c for g in trial["groups"] for c in p.groups[g]]
     out = []
-    for s in sorted(x for x in rows["season"].unique() if x > p.first_train):
+    seasons = predicted_seasons(p, rows)
+    for s in seasons:
         train, test = rows[(rows["season"] < s) & (rows["season"] >= p.first_train)], rows[rows["season"] == s]
         if trial["segmented"]:
             for seg, te in test.groupby("segment"):
@@ -140,7 +148,7 @@ def walk_forward(p: Problem, trial: dict, rows: pd.DataFrame | None = None) -> p
                 out.append(pd.Series(pred, index=te.index))
         else:
             out.append(pd.Series(_fit_predict(trial, train, test, cols, s, True), index=test.index))
-    return pd.concat(out).reindex(rows.index[rows["season"] > p.first_train])
+    return pd.concat(out).reindex(rows.index[rows["season"].isin(seasons)])
 
 
 def scores(rows: pd.DataFrame, pred: pd.Series) -> dict[int, float]:
