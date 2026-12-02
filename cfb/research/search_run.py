@@ -2,6 +2,8 @@
 
     python -m cfb.research.search_run profile --trials 60 --seeds 1 2 3     # needs the raw tables and the matrices
     python -m cfb.research.search_run profile --report                       # the report again from the committed result
+    python -m cfb.research.search_run share --trials 40 --part 2             # one piece: a seed's run, or `--part shuffled`
+    python -m cfb.research.search_run share --combine DIR                    # the result and report from the pieces in DIR
 
 Writes cfb/research/output/search_<problem>.json (the summary, the spread between seeds, the shuffled-outcome run and
 one line a trial) and review/cfb-models/search_<problem>.md. No prediction and no row is written.
@@ -103,14 +105,40 @@ def main() -> None:
     ap.add_argument("--trials", type=int, default=60)
     ap.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3])
     ap.add_argument("--report", action="store_true")
+    ap.add_argument("--part", help="run one piece: a seed's number, or 'shuffled'")
+    ap.add_argument("--combine", help="a folder holding the pieces search_<problem>_part_*.json")
     a = ap.parse_args()
     out, doc = OUT / f"search_{a.problem}.json", DOCS / f"search_{a.problem}.md"
+    if a.combine:
+        from pathlib import Path
+        pieces = {f.stem.rsplit("_part_", 1)[1]: json.loads(f.read_text(encoding="utf-8")) for f in sorted(Path(a.combine).glob(f"search_{a.problem}_part_*.json"))}
+        if "shuffled" not in pieces or len(pieces) < 2:
+            raise SystemExit(f"need a piece a seed and the shuffled one; found {sorted(pieces)}")
+        seeds = sorted((k for k in pieces if k != "shuffled"), key=int)
+        if len({json.dumps(v["problem"], sort_keys=True) for v in pieces.values()}) != 1:
+            raise SystemExit("the pieces were not run on the same problem")
+        res = S.combine([pieces[k] for k in seeds], pieces["shuffled"])
+        res["problem"] = pieces[seeds[0]]["problem"]
+        out.write_text(json.dumps(res, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+        doc.write_text(report(res), encoding="utf-8", newline="\n")
+        print(f"wrote {out.relative_to(ROOT)} and {doc.relative_to(ROOT)} from pieces {', '.join(seeds)} and shuffled")
+        return
     if a.report:
         doc.write_text(report(json.loads(out.read_text(encoding="utf-8"))), encoding="utf-8", newline="\n")
         print(f"wrote {doc.relative_to(ROOT)} from {out.relative_to(ROOT)}")
         return
     p = problem(a.problem)
     print(f"{p.name}: {len(p.rows):,} rows, groups {', '.join(f'{g} {len(c)}' for g, c in p.groups.items())}", flush=True)
+    if a.part:
+        if a.part != "shuffled" and not a.part.isdigit():
+            raise SystemExit("--part is a seed's number or 'shuffled'")
+        res = S.part(p, a.trials, a.part, log=lambda s: print(s, flush=True))
+        res["problem"] = describe(p)
+        clean = json.loads(json.dumps(res, default=lambda o: None if isinstance(o, float) and np.isnan(o) else o))
+        piece = OUT / f"search_{a.problem}_part_{a.part}.json"
+        piece.write_text(json.dumps(clean, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+        print(f"wrote {piece.relative_to(ROOT)}")
+        return
     res = S.search(p, a.trials, tuple(a.seeds), log=lambda s: print(s, flush=True))
     res.pop("_predictions")
     res["problem"] = describe(p)

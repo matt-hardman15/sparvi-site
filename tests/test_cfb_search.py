@@ -134,3 +134,59 @@ def test_within_segment_is_blind_to_which_segment_runs_higher():
         assert set(e) >= {"r", "within", "edge", "edge_within", "clear"} and abs(e["edge_within"]["est"]) < 0.03
         assert not e["clear"] or by == "pooled"                                     # within a segment the search adds nothing here
 
+
+def test_a_problem_that_cannot_be_searched_is_refused_before_any_trial():
+    """The first fit search ran every trial and then failed at selection: its first test season had no season before
+    it to rank trials on. That is checked first now."""
+    import dataclasses
+    p = _problem(n=120)
+    S.check(p, p.rows)
+    calls = []
+    orig = S.walk_forward
+    try:
+        S.walk_forward = lambda *a, **k: calls.append(1) or orig(*a, **k)
+        for bad, word in ((dataclasses.replace(p, first_train=2022), "rank trials"), (dataclasses.replace(p, test_seasons=(2023, 2031)), "no rows"),
+                          (dataclasses.replace(p, baselines=["nope"]), "not in the rows"),
+                          (dataclasses.replace(p, groups={**p.groups, "oops": ["y"]}), "listed as an input"),
+                          (dataclasses.replace(p, groups={**p.groups, "oops": ["continues"]}), "listed as an input")):
+            with pytest.raises(ValueError, match=word):
+                S.run(bad, 2, 1)
+    finally:
+        S.walk_forward = orig
+    assert not calls                                                             # refused before a single trial was fitted
+
+
+def test_a_search_in_pieces_is_the_search():
+    """CFBM-2b: one job a seed and one for the shuffled outcomes give the figures one process gives."""
+    import json
+    p = _problem(n=120)
+    whole = S.search(p, 5, (1, 2))
+    whole.pop("_predictions")
+    pieces = {w: json.loads(json.dumps(S.part(p, 5, w))) for w in ("1", "2", "shuffled")}
+    assert all("_predictions" not in v for v in pieces.values())
+    again = S.combine([pieces["1"], pieces["2"]], pieces["shuffled"])
+    assert json.loads(json.dumps(again)) == json.loads(json.dumps(whole))
+    with pytest.raises(ValueError, match="seeds"):
+        S.combine([pieces["2"], pieces["1"]], pieces["shuffled"])                # the shuffled run belongs to the first seed
+    other = json.loads(json.dumps(pieces["2"]))
+    other["summary"]["trials"] = 6
+    with pytest.raises(ValueError, match="not of one search"):
+        S.combine([pieces["1"], other], pieces["shuffled"])
+
+
+def test_the_design_matrix_filled_in_place_is_the_stacked_one():
+    """Sized first and filled a column at a time (the stacked build held it twice and ran the runners out of memory,
+    Dec 2 2026): the same columns, in the same order, with the same values."""
+    rng = np.random.default_rng(4)
+    d = pd.DataFrame(rng.normal(size=(90, 4)), columns=list("abcd"))
+    d.loc[rng.random(90) < 0.3, "b"] = np.nan
+    d["c"] = np.nan
+    d["segment"] = np.repeat(["x", "y", "z"], 30)
+    train, test = d.iloc[:60], d.iloc[60:]
+    A, B, names = S._design(train, test, ["a", "b", "c", "d"], True)
+    assert names == ["a", "b", "b__missing", "d", "segment__y"]                   # c is never known; z is not in training
+    med = float(np.nanmedian(train["b"]))
+    want = np.column_stack([train["a"], train["b"].fillna(med), train["b"].isna().astype(float), train["d"], (train["segment"] == "y").astype(float)])
+    assert np.array_equal(A, want) and B.shape == (30, 5) and not np.isnan(B).any() and A.flags["C_CONTIGUOUS"]
+    assert S._design(train, test, ["c"], False)[0].shape == (60, 0)
+
