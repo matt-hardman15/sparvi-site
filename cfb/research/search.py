@@ -1,0 +1,307 @@
+"""The search harness (CFBM-2a): many candidate models tried without fooling ourselves.
+
+A search is a way to find a model that looks good by luck. This harness is built so that the number it reports for a
+season comes from choices that never saw that season, and so that the luck in the choosing is measured, not assumed away.
+
+  problem      rows (a unit and an outcome season), their outcome, the feature groups a trial may use, the baselines
+               every search must beat, and the rows' position group (segment) and player (entity)
+  space        the fixed, written-down list of choices a trial is drawn from: model family, which feature groups, how
+               older seasons are weighted, one model or one per position group, and the family's own settings
+  trial        a draw from the space, a function of (seed, number) alone: any trial can be made again from its number
+  walk-forward each trial predicts every season s from the seasons before s. One pass gives its prediction for every row
+  selection    for season t, trials are ranked on their scores in the INNER seasons before t and the best KEEP are
+               averaged. The prediction for t therefore comes from a choice that never saw t. The candidate is this
+               procedure, never a model picked by hand
+  the checks   the whole procedure run on outcomes shuffled within season and position (what it finds when there is
+               nothing to find); rerun under other seeds (a win smaller than the spread between seeds is a tie); and
+               the probability that the search overfit (Bailey et al.: is the trial that is best on half the blocks
+               above the median on the other half?)
+
+Two measures of a prediction. `pooled` is the rank correlation over all rows of a season: it rewards knowing which
+segment (position group, or profile component) runs higher as well as which player does. `within` is the rank
+correlation inside each segment and season, averaged by rows: it rewards only telling players apart. A problem says
+which one ranks its trials (`rank_by`); both are reported for the result and every baseline. The shuffled-outcome run
+moves outcomes among players of the same season and segment, so `within` must come back near zero on it, while
+`pooled` keeps whatever the segments' own averages give away (found on the first profile search, Dec 1 2026: +0.07).
+
+What leaves a run is one line a trial (its choices and its score by season) and the summaries. Predictions are
+row-level and stay where they were made.
+"""
+from __future__ import annotations
+
+import itertools
+from dataclasses import dataclass, field
+
+import lightgbm as lgb
+import numpy as np
+import pandas as pd
+
+INNER = 2                  # seasons before t on which trials are ranked for t
+KEEP = 3                   # the best trials averaged
+BOOT = 1000
+GBM_FIXED = dict(objective="regression", verbosity=-1, deterministic=True, force_row_wise=True, num_threads=4)
+
+# The space. A trial draws one value for every line that applies to its family. Written before any search ran; a change
+# is a new space with its own name, never an edit to one that trials were drawn from.
+SPACE = {
+    "name": "v1",
+    "family": ["ridge", "gbm"],
+    "segmented": [False, True],                    # one model with position dummies, or one model per position group
+    "half_life": [None, 2.0, 4.0],                 # training rows weighted by 0.5 ** (seasons before the test season / half-life)
+    "group_in": 0.6,                               # each optional feature group enters with this chance
+    "ridge": {"alpha": [0.1, 1.0, 10.0, 100.0, 1000.0]},
+    "gbm": {"num_leaves": [4, 8, 16, 31], "learning_rate": [0.02, 0.05, 0.1], "n_estimators": [100, 200, 400],
+            "min_child_samples": [20, 50, 100], "subsample": [0.7, 1.0], "colsample_bytree": [0.3, 0.6, 1.0],
+            "reg_lambda": [0.0, 1.0, 10.0]},
+}
+
+
+@dataclass
+class Problem:
+    name: str
+    rows: pd.DataFrame                 # columns: season, entity, segment, y, every feature column, every baseline column
+    groups: dict[str, list[str]]       # feature group -> its columns; the group "core" is in every trial
+    baselines: list[str]               # columns of `rows` holding each baseline's prediction
+    test_seasons: tuple[int, ...]
+    first_train: int
+    space: dict = field(default_factory=lambda: SPACE)
+    rank_by: str = "pooled"            # the measure trials are ranked on: "pooled" or "within"
+
+
+def spearman(a: np.ndarray, b: np.ndarray) -> float:
+    ra, rb = pd.Series(a).rank().to_numpy(), pd.Series(b).rank().to_numpy()
+    return float(np.corrcoef(ra, rb)[0, 1]) if ra.std() > 0 and rb.std() > 0 else float("nan")
+
+
+def within(rows: pd.DataFrame, pred: np.ndarray, min_rows: int = 20) -> float:
+    """Rank correlation inside each season and segment, averaged with each cell's rows as its weight. `rows` and `pred`
+    are aligned; a cell under `min_rows`, or with no spread, is left out."""
+    y, total, n = rows["y"].to_numpy(float), 0.0, 0
+    for idx in rows.groupby(["season", "segment"]).indices.values():
+        if len(idx) < min_rows:
+            continue
+        r = spearman(pred[idx], y[idx])
+        if not np.isnan(r):
+            total, n = total + r * len(idx), n + len(idx)
+    return total / n if n else float("nan")
+
+
+def draw(p: Problem, seed: int, number: int) -> dict:
+    """Trial `number` of the search with this seed: a function of the two numbers and the space alone."""
+    sp, rng = p.space, np.random.default_rng([seed, number])
+    pick = lambda options: options[int(rng.integers(len(options)))]          # noqa: E731
+    t = {"number": number, "seed": seed, "space": sp["name"], "family": pick(sp["family"]), "segmented": pick(sp["segmented"]),
+         "half_life": pick(sp["half_life"])}
+    optional = sorted(g for g in p.groups if g != "core")
+    t["groups"] = ["core"] + [g for g in optional if rng.random() < sp["group_in"]]
+    t["params"] = {k: pick(v) for k, v in sorted(sp[t["family"]].items())}
+    return t
+
+
+def _design(train: pd.DataFrame, test: pd.DataFrame, cols: list[str], dummies: bool) -> tuple[np.ndarray, np.ndarray, list[str]]:
+    """Inputs as numbers: a missing value filled with the training median and flagged; with `dummies`, the position
+    group as indicator columns. Nothing here reads the test rows' outcomes or their distribution."""
+    a, b, names = [], [], []
+    for c in cols:
+        tr, te = train[c].to_numpy(float), test[c].to_numpy(float)
+        miss_tr, miss_te = np.isnan(tr), np.isnan(te)
+        if miss_tr.all():
+            continue
+        med = float(np.nanmedian(tr))
+        a.append(np.where(miss_tr, med, tr))
+        b.append(np.where(miss_te, med, te))
+        names.append(c)
+        if miss_tr.any():
+            a.append(miss_tr.astype(float))
+            b.append(miss_te.astype(float))
+            names.append(c + "__missing")
+    if dummies:
+        for s in sorted(train["segment"].unique())[1:]:
+            a.append((train["segment"] == s).to_numpy(float))
+            b.append((test["segment"] == s).to_numpy(float))
+            names.append(f"segment__{s}")
+    if not a:
+        return np.zeros((len(train), 0)), np.zeros((len(test), 0)), []
+    return np.column_stack(a), np.column_stack(b), names
+
+
+def _fit_predict(trial: dict, train: pd.DataFrame, test: pd.DataFrame, cols: list[str], test_season: int, dummies: bool) -> np.ndarray:
+    A, B, _ = _design(train, test, cols, dummies)
+    y = train["y"].to_numpy(float)
+    w = np.ones(len(train))
+    if trial["half_life"]:
+        w = 0.5 ** ((test_season - train["season"].to_numpy(float)) / trial["half_life"])
+    if A.shape[1] == 0:
+        return np.full(len(test), np.average(y, weights=w))
+    if trial["family"] == "ridge":
+        mu, sd = A.mean(axis=0), A.std(axis=0)
+        ok = sd > 0
+        A, B = (A[:, ok] - mu[ok]) / sd[ok], (B[:, ok] - mu[ok]) / sd[ok]
+        ym = np.average(y, weights=w)
+        Aw = A * w[:, None]
+        beta = np.linalg.solve(A.T @ Aw + trial["params"]["alpha"] * np.eye(A.shape[1]), Aw.T @ (y - ym))
+        return ym + B @ beta
+    m = lgb.LGBMRegressor(**GBM_FIXED, **trial["params"], subsample_freq=1, random_state=trial["seed"] * 100003 + trial["number"])
+    m.fit(A, y, sample_weight=w)
+    return m.predict(B)
+
+
+def predicted_seasons(p: Problem, rows: pd.DataFrame) -> list[int]:
+    """The seasons a trial predicts: the test seasons and the INNER seasons before the first of them, on which trials
+    are ranked. Earlier seasons are only ever trained on, so predicting them would be work nothing reads."""
+    first = max(p.first_train + 1, min(p.test_seasons) - INNER)
+    return sorted(int(x) for x in rows["season"].unique() if x >= first)
+
+
+def walk_forward(p: Problem, trial: dict, rows: pd.DataFrame | None = None) -> pd.Series:
+    """The trial's prediction for every row of every predicted season, each season from the seasons before it. Rows
+    are `p.rows` unless given (the shuffled-outcome run passes its own)."""
+    rows = p.rows if rows is None else rows
+    cols = [c for g in trial["groups"] for c in p.groups[g]]
+    out = []
+    seasons = predicted_seasons(p, rows)
+    for s in seasons:
+        train, test = rows[(rows["season"] < s) & (rows["season"] >= p.first_train)], rows[rows["season"] == s]
+        if trial["segmented"]:
+            for seg, te in test.groupby("segment"):
+                tr = train[train["segment"] == seg]
+                pred = _fit_predict(trial, tr, te, cols, s, False) if len(tr) >= 30 else np.full(len(te), train["y"].mean())
+                out.append(pd.Series(pred, index=te.index))
+        else:
+            out.append(pd.Series(_fit_predict(trial, train, test, cols, s, True), index=test.index))
+    return pd.concat(out).reindex(rows.index[rows["season"].isin(seasons)])
+
+
+def scores(rows: pd.DataFrame, pred: pd.Series, by: str = "pooled") -> dict[int, float]:
+    """A prediction's rank correlation with the outcome, season by season: over the season's rows (`pooled`) or inside
+    each segment (`within`)."""
+    d = rows.loc[pred.index]
+    if by == "within":
+        return {int(s): within(g, pred[g.index].to_numpy()) for s, g in d.groupby("season")}
+    return {int(s): spearman(pred[g.index].to_numpy(), g["y"].to_numpy()) for s, g in d.groupby("season")}
+
+
+def select(p: Problem, by_season: dict[int, dict[int, float]], t: int, inner: int = INNER, keep: int = KEEP) -> list[int]:
+    """The trials chosen for season t: the best `keep` by mean score over the `inner` seasons before t. Only scores of
+    seasons before t are read. Ties and missing scores go by trial number, so the choice is repeatable."""
+    seasons = [s for s in range(t - inner, t) if s > p.first_train]
+    if not seasons:
+        raise ValueError(f"season {t} has no earlier season to rank trials on")
+    mean = {n: np.nanmean([sc.get(s, np.nan) for s in seasons]) for n, sc in by_season.items()}
+    ranked = sorted(mean, key=lambda n: (-(mean[n] if not np.isnan(mean[n]) else -np.inf), n))
+    return ranked[:keep]
+
+
+def paired(rows: pd.DataFrame, a: np.ndarray, b: np.ndarray, rng: np.random.Generator, boot: int = BOOT, by: str = "pooled") -> dict:
+    """The edge of prediction a over prediction b in rank correlation with the outcome (`pooled` or `within`), players
+    resampled."""
+    rows = rows.reset_index(drop=True)
+    y = rows["y"].to_numpy(float)
+    measure = (lambda idx, v: within(rows.iloc[idx], v[idx])) if by == "within" else (lambda idx, v: spearman(v[idx], y[idx]))
+    codes, n = pd.factorize(rows["entity"])[0], rows["entity"].nunique()
+    members = [np.flatnonzero(codes == k) for k in range(n)]
+    draws = np.empty(boot)
+    for i in range(boot):
+        pick = np.concatenate([members[k] for k in rng.integers(0, n, n)])
+        draws[i] = measure(pick, a) - measure(pick, b)
+    everything = np.arange(len(rows))
+    return {"est": round(measure(everything, a) - measure(everything, b), 4),
+            "ci90": [round(float(np.nanquantile(draws, 0.05)), 4), round(float(np.nanquantile(draws, 0.95)), 4)]}
+
+
+def overfit_probability(by_block: pd.DataFrame, max_blocks: int = 16) -> dict:
+    """The probability the search overfit (combinatorially symmetric cross-validation): over every way of splitting
+    the blocks in half, how often the trial that is best on one half is below the median of all trials on the other.
+    `by_block`: trials in rows, blocks (a season and position group) in columns, a score in each cell."""
+    m = by_block.dropna(axis=1, how="any")
+    if m.shape[1] > max_blocks:
+        m = m.iloc[:, -max_blocks:]
+    if m.shape[1] % 2:
+        m = m.iloc[:, 1:]
+    k, v = m.shape[1], m.to_numpy(float)
+    if k < 4 or len(m) < 4:
+        return {"blocks": int(k), "trials": int(len(m)), "pbo": None}
+    below = total = 0
+    for inside in itertools.combinations(range(k), k // 2):
+        outside = [j for j in range(k) if j not in inside]
+        best = int(np.argmax(v[:, inside].mean(axis=1)))
+        oos = v[:, outside].mean(axis=1)
+        rank = (oos < oos[best]).sum() + 0.5 * ((oos == oos[best]).sum() - 1)          # trials it beats out of sample
+        below += (rank + 0.5) / len(oos) < 0.5
+        total += 1
+    return {"blocks": int(k), "trials": int(len(m)), "splits": total, "pbo": round(below / total, 3)}
+
+
+def run(p: Problem, n_trials: int, seed: int, rows: pd.DataFrame | None = None, log=None) -> dict:
+    """One search: `n_trials` trials, the nested selection for every test season, and the result against the baselines.
+    Returns the summary (aggregates) and, under "_predictions", the selected prediction for the test rows (row-level: the
+    caller keeps it out of anything that is written)."""
+    rows = p.rows if rows is None else rows
+    trials, preds, by_season = [], {}, {}
+    for n in range(n_trials):
+        t = draw(p, seed, n)
+        preds[n] = walk_forward(p, t, rows)
+        by_season[n] = scores(rows, preds[n], p.rank_by)
+        trials.append({**t, "score_by_season": {str(s): (None if np.isnan(v) else round(v, 4)) for s, v in by_season[n].items()}})
+        if log:
+            log(f"{p.name} seed {seed} trial {n}: {t['family']} {'+'.join(t['groups'])} mean {np.nanmean(list(by_season[n].values())):.4f}")
+    chosen, parts = {}, []
+    for t in p.test_seasons:
+        chosen[t] = select(p, by_season, t)
+        idx = rows.index[rows["season"] == t]
+        parts.append(pd.concat([preds[n].reindex(idx) for n in chosen[t]], axis=1).mean(axis=1))
+    final = pd.concat(parts)
+    test = rows.loc[final.index]
+    rng = np.random.default_rng(seed)
+    f = final.to_numpy()
+    yt = test["y"].to_numpy(float)
+    res = {"problem": p.name, "space": p.space["name"], "seed": seed, "trials": n_trials, "test_seasons": list(p.test_seasons),
+           "rank_by": p.rank_by, "rows": int(len(test)), "players": int(test["entity"].nunique()),
+           "selected": {str(t): c for t, c in chosen.items()},
+           "selected_r": round(spearman(f, yt), 4), "selected_within": round(within(test, f), 4),
+           "by_season": {str(s): round(v, 4) for s, v in scores(rows, final, p.rank_by).items()}, "baselines": {}}
+    for b in p.baselines:
+        v = test[b].to_numpy(float)
+        res["baselines"][b] = {"r": round(spearman(v, yt), 4), "within": round(within(test, v), 4), "edge": paired(test, f, v, rng),
+                               "edge_within": paired(test, f, v, rng, boot=max(BOOT // 4, 50), by="within")}
+    # The best single trial by its test-season scores: what a search that peeked would have reported.
+    peek = max(by_season, key=lambda n: np.nanmean([by_season[n].get(t, np.nan) for t in p.test_seasons]))
+    hind = preds[peek].reindex(final.index).to_numpy()
+    res["best_trial_in_hindsight_r"] = round(within(test, hind) if p.rank_by == "within" else spearman(hind, yt), 4)
+    blocks = {}
+    for n in preds:
+        d = rows.loc[preds[n].index].assign(pred=preds[n])
+        d = d[d["season"].isin(p.test_seasons) | d["season"].isin([t - k for t in p.test_seasons for k in range(1, INNER + 1)])]
+        blocks[n] = {f"{int(s)}:{g}": spearman(x["pred"].to_numpy(), x["y"].to_numpy()) for (s, g), x in d.groupby(["season", "segment"]) if len(x) >= 30}
+    res["overfit"] = overfit_probability(pd.DataFrame(blocks).T)
+    return {"summary": res, "trials": trials, "_predictions": final}
+
+
+def shuffled(rows: pd.DataFrame, seed: int) -> pd.DataFrame:
+    """The same rows with outcomes moved among players of the same season and position group."""
+    rng, r = np.random.default_rng(seed), rows.copy()
+    y = r["y"].to_numpy(float).copy()
+    for _, idx in r.groupby(["season", "segment"]).indices.items():
+        y[idx] = y[rng.permutation(idx)]
+    r["y"] = y
+    return r
+
+
+def search(p: Problem, n_trials: int, seeds: tuple[int, ...], log=None) -> dict:
+    """The search under every seed, and the whole procedure once on shuffled outcomes. The first seed is the search of
+    record; the others say how much of its result is the luck of which trials were drawn."""
+    runs = [run(p, n_trials, s, log=log) for s in seeds]
+    null = run(p, n_trials, seeds[0], rows=shuffled(p.rows, seeds[0]))
+    key = "selected_within" if p.rank_by == "within" else "selected_r"
+    rs = [r["summary"][key] for r in runs]
+    main = runs[0]["summary"]
+    out = {"summary": main, "trials": runs[0]["trials"],
+           "seeds": {"seeds": list(seeds), "measure": p.rank_by, "selected_r": rs, "spread": round(float(max(rs) - min(rs)), 4)},
+           "shuffled": {"selected_r": null["summary"]["selected_r"], "selected_within": null["summary"]["selected_within"],
+                        "best_trial_in_hindsight_r": null["summary"]["best_trial_in_hindsight_r"]},
+           "_predictions": runs[0]["_predictions"]}
+    # A win smaller than the spread between seeds is a tie.
+    for v in main["baselines"].values():
+        e = v["edge_within"] if p.rank_by == "within" else v["edge"]
+        v["clear"] = bool(e["ci90"][0] > 0 and e["est"] > out["seeds"]["spread"])
+    return out
