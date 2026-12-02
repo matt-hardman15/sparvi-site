@@ -1,0 +1,105 @@
+"""CFBM-2a: the search harness. Made-up rows only."""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from cfb.research import search as S
+
+SEASONS = (2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025)
+
+
+def _problem(seed=0, n=500, signal=True) -> S.Problem:
+    rng = np.random.default_rng(seed)
+    parts = []
+    for t in SEASONS:
+        last = rng.normal(size=n)
+        hidden = rng.normal(size=n)                                             # in the "context" group, not in "core"
+        junk = rng.normal(size=(n, 6))
+        y = 0.5 * last + (0.7 * hidden if signal else 0.0) + rng.normal(0, 1.0, n)
+        d = pd.DataFrame({"season": t, "entity": [f"p{i}" for i in range(n)], "segment": rng.choice(["QB", "RB", "WR", "TE"], n),
+                          "y": y, "last": last, "ctx_a": hidden + rng.normal(0, 0.3, n), "ctx_b": np.where(rng.random(n) < 0.2, np.nan, hidden)})
+        for j in range(6):
+            d[f"junk_{j}"] = junk[:, j]
+        d["continues"] = last                                                   # the baseline: he continues as before
+        parts.append(d)
+    rows = pd.concat(parts, ignore_index=True)
+    return S.Problem(name="toy", rows=rows, groups={"core": ["last"], "context": ["ctx_a", "ctx_b"], "junk": [f"junk_{j}" for j in range(6)]},
+                     baselines=["continues"], test_seasons=(2023, 2024, 2025), first_train=2018)
+
+
+def test_a_trial_is_a_function_of_its_seed_and_number():
+    p = _problem()
+    assert S.draw(p, 7, 3) == S.draw(p, 7, 3)
+    drawn = [S.draw(p, 7, n) for n in range(60)]
+    assert len({str(t) for t in drawn}) > 40                                    # trials differ
+    assert all("core" in t["groups"] and set(t["groups"]) <= set(p.groups) for t in drawn)
+    assert {t["family"] for t in drawn} == {"ridge", "gbm"} and S.draw(p, 8, 3) != S.draw(p, 7, 3)
+    for t in drawn:
+        assert set(t["params"]) == set(S.SPACE[t["family"]]) and t["space"] == "v1"
+
+
+def test_a_season_is_predicted_from_earlier_seasons_only():
+    p = _problem(n=300)
+    for trial in (S.draw(p, 1, n) for n in range(4)):
+        base = S.walk_forward(p, trial)
+        later = p.rows.copy()
+        later.loc[later["season"] >= 2024, "y"] = 99.0                          # outcomes of 2024 and 2025 changed
+        again = S.walk_forward(p, trial, later)
+        early = (p.rows["season"] <= 2024) & (p.rows["season"] > 2018)
+        assert np.allclose(base[early[early].index], again[early[early].index])  # 2024's own prediction included
+        assert not np.allclose(base[p.rows.index[p.rows["season"] == 2025]], again[p.rows.index[p.rows["season"] == 2025]])
+
+
+def test_the_choice_for_a_season_reads_only_the_seasons_before_it():
+    p = _problem()
+    by = {0: {2021: 0.1, 2022: 0.1, 2023: 0.9}, 1: {2021: 0.3, 2022: 0.2, 2023: 0.0}, 2: {2021: 0.2, 2022: 0.2, 2023: 0.0},
+          3: {2021: 0.0, 2022: 0.0, 2023: 0.5}, 4: {2021: 0.25, 2022: float("nan"), 2023: 0.1}}
+    assert S.select(p, by, 2023) == [1, 4, 2]                                    # trial 0 is best on 2023 itself and is not chosen for it
+    assert S.select(p, by, 2024, inner=1, keep=1) == [0]
+    with pytest.raises(ValueError):
+        S.select(p, by, 2019)
+
+
+def test_the_search_finds_a_real_signal_and_nothing_in_shuffled_outcomes():
+    p = _problem()
+    out = S.search(p, n_trials=14, seeds=(1, 2), log=None)
+    m = out["summary"]
+    assert m["rows"] == 1500 and set(m["selected"]) == {"2023", "2024", "2025"} and all(len(v) == S.KEEP for v in m["selected"].values())
+    edge = m["baselines"]["continues"]
+    assert edge["edge"]["est"] > 0.1 and edge["edge"]["ci90"][0] > 0 and edge["clear"]      # the context group holds a real signal
+    assert m["selected_r"] <= m["best_trial_in_hindsight_r"] + 0.02                         # choosing blind does not beat peeking
+    assert abs(out["shuffled"]["selected_r"]) < 0.08                                        # nothing to find, nothing found
+    assert out["seeds"]["spread"] < 0.08 and len(out["seeds"]["selected_r"]) == 2
+    # What is written holds no row: a line a trial, with its choices and its score by season.
+    assert len(out["trials"]) == 14 and set(out["trials"][0]) == {"number", "seed", "space", "family", "segmented", "half_life", "groups", "params", "score_by_season"}
+    assert "_predictions" in out and len(out["_predictions"]) == 1500
+
+
+def test_with_no_signal_the_search_does_not_claim_one():
+    p = _problem(seed=3, signal=False)
+    out = S.search(p, n_trials=10, seeds=(1, 2))
+    edge = out["summary"]["baselines"]["continues"]
+    assert not edge["clear"] and edge["edge"]["est"] < 0.03
+
+
+def test_the_probability_of_overfitting():
+    rng = np.random.default_rng(0)
+    noise = pd.DataFrame(rng.normal(size=(40, 8)))                               # forty trials that are all luck
+    assert 0.3 < S.overfit_probability(noise)["pbo"] < 0.7                       # the best in sample is a coin flip out of sample
+    real = noise * 0.05
+    real.iloc[7] += 1.0                                                          # one trial truly better everywhere
+    r = S.overfit_probability(real)
+    assert r["pbo"] == 0.0 and r["splits"] == 70 and r["blocks"] == 8
+    assert S.overfit_probability(noise.iloc[:, :2])["pbo"] is None                # too few blocks to say
+
+
+def test_shuffling_keeps_each_seasons_and_positions_outcomes():
+    p = _problem(n=200)
+    sh = S.shuffled(p.rows, 5)
+    assert not np.allclose(sh["y"], p.rows["y"])
+    a = p.rows.groupby(["season", "segment"])["y"].apply(lambda v: sorted(v))
+    b = sh.groupby(["season", "segment"])["y"].apply(lambda v: sorted(v))
+    assert all(np.allclose(x, y) for x, y in zip(a, b, strict=True))             # the same outcomes, other players
+    assert sh.drop(columns="y").equals(p.rows.drop(columns="y"))
