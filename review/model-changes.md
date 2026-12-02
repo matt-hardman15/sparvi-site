@@ -2,6 +2,27 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-02 · CFB player models: four vault candidates registered (CFBM-V; no version changes)
+**What.** Matt chose the candidates for the 2026 vault on Dec 2. Each is a search's procedure, not a hand-picked model:
+the trials of space v1 under seed 1, ranked on the two seasons before and the best three averaged. They are written in
+each card under `backtest.vault.candidates`, with the search of record, the rehearsal and the gate:
+
+- **Profile** (`search_profile_v1`): a candidate for the published profile under the card's test as amended on Dec 1;
+  it must beat last season's value, the three-season mean and the published profile.
+- **Fit** (`search_fit_v1`): a candidate for the published fit model under the card as it stands (pooled rank
+  correlation among signees) against the card's four baselines and the published model. Its edge over three of those
+  baselines and over the published model was not computed on the development seasons.
+- **Share and stay** (`search_share_v1`, `search_stay_v1`), in the projection's card: component tests with their own
+  targets and gates (strict against every baseline, within position group). Neither is a candidate for the published
+  projection, whose registered test is unchanged.
+
+**Why under `vault.candidates` and not `candidate:`.** That key makes the weekly backtest refit the candidate, which
+here is a search of several hours.
+
+**Not changed.** No published version, no registered gate, no primary metric. No 2026 outcome has been read: each
+entry's `frozen` field is filled by the freeze (the sha256 of its predictions file) before the vault opens, on games
+through the conference championships, and the same files are scored again after the January 25, 2027 final.
+
 ## 2026-12-02 · CFB system fit 1.1.13 → 1.1.14 (patch: the ledger's lists follow the site's own-program rule)
 **Why.** 1.1.13 left a player out of his own program's lists on the site only. The ledger's lists, which began on
 Dec 2, were built two ways: from the site's build on a day with no announced-only players, and from a separate build

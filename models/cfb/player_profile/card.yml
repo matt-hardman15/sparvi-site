@@ -61,8 +61,8 @@ published_in: []
 backtest:
   preregistered_at: '2026-11-14'
   module: models/cfb/player_profile/backtest.py
-  target: 'For every opponent-adjusted feature: the season-t opponent-adjusted value, standardized within feature, of
-    every player with the feature minimum in seasons t-1 and t, whether he changed teams or not. Until 2026-12-01
+  target: 'For every opponent-adjusted feature: the season-t opponent-adjusted value, standardized within feature,
+    of every player with the feature minimum in seasons t-1 and t, whether he changed teams or not. Until 2026-12-01
     the rows were the players who changed teams only (see amended)'
   decision_dates: February 1 of the outcome season (after the bowls and the January portal window)
   splits:
@@ -82,18 +82,18 @@ backtest:
   baseline_definitions:
     last_season: his raw value in season t-1
     three_season: 'the weighted mean of his raw values in seasons t-1, t-2 and t-3: a season counts by its opportunities
-      times 5, 4 and 3, and the feature''s minimum number of opportunities at the feature''s average is added (so a thin
-      record is pulled toward average). Fixed when registered; no fold was used to choose the weights'
+      times 5, 4 and 3, and the feature''s minimum number of opportunities at the feature''s average is added (so
+      a thin record is pulled toward average). Fixed when registered; no fold was used to choose the weights'
   primary_metric: spearman_r
   within:
   - fold
   - feature
   metric_definition: 'Rank correlation of the season t-1 profile value with the season t opponent-adjusted value,
-    taken inside each component and season and averaged with each cell''s rows as its weight (a cell under 20 rows is
-    left out): Pearson on the ranks, ties sharing their average rank, re-ranked inside every bootstrap draw. It
-    rewards telling players apart inside a component, and nothing for knowing which component runs higher. The pooled
-    rank correlation over all player-feature pairs (the primary from 2026-12-01 until the second amendment of that
-    day) is reported beside it on every run, and the correlation on players who changed teams by segment'
+    taken inside each component and season and averaged with each cell''s rows as its weight (a cell under 20 rows
+    is left out): Pearson on the ranks, ties sharing their average rank, re-ranked inside every bootstrap draw.
+    It rewards telling players apart inside a component, and nothing for knowing which component runs higher. The
+    pooled rank correlation over all player-feature pairs (the primary from 2026-12-01 until the second amendment
+    of that day) is reported beside it on every run, and the correlation on players who changed teams by segment'
   segment: move
   bootstrap: 2000
   seed: 7
@@ -112,45 +112,129 @@ backtest:
     and in `pass_gate.beats_baseline`. The candidate passes only if it clears the registered baselines as the champion
     had to and its paired edge over the champion has a 90% interval above zero. A candidate that ties the champion
     is a tie. The runner refuses a candidate block that leaves the champion out. No candidate is named yet.'
-  amended: '2026-12-01, second amendment (Matt, G-PROFILE-WITHIN; PLAN-cfb-models, CFBM-3a). The rank correlation is
-    taken within each component and season, not pooled over all player-feature pairs. Rows, baselines and strictness
+  amended: '2026-12-01, second amendment (Matt, G-PROFILE-WITHIN; PLAN-cfb-models, CFBM-3a). The rank correlation
+    is taken within each component and season, not pooled over all player-feature pairs. Rows, baselines and strictness
     are as amended earlier the same day. Reason: the first search on this problem scored +0.07 on outcomes shuffled
     within component and season, where there is nothing about any player left to find. Components differ in their
-    average among players who qualify two seasons running, and the pooled measure pays a model for knowing it; of the
-    search''s pooled edge over the published profile (+0.051), about +0.015 was that. The profile ranks players
+    average among players who qualify two seasons running, and the pooled measure pays a model for knowing it; of
+    the search''s pooled edge over the published profile (+0.051), about +0.015 was that. The profile ranks players
     inside a component, so its test is taken there. Known when this was decided: the published profile scores 0.329
     within component on outcome seasons 2022 to 2025 in the research build, against 0.277 for last season''s raw
-    value and 0.285 for the three-season mean, so it is expected to pass on seasons already seen; that is still not
-    independent evidence, and the experimental flag stays until the sealed season is scored. Earlier that day:
+    value and 0.285 for the three-season mean, so it is expected to pass on seasons already seen; that is still
+    not independent evidence, and the experimental flag stays until the sealed season is scored. Earlier that day:
     2026-12-01 (Matt, G-PROFILE-NEXT; PLAN-cfb-models, CFBM-R). Matt decided the profile answers "who will play
-    well next year". Three things change and nothing else: the rows are every player with the feature minimum in both
-    seasons, not only those who changed teams; the primary metric is the rank correlation, not Pearson''s r; and a
-    second baseline is added, the three-season weighted mean, which the profile must also beat by a paired edge whose
-    90% interval is above zero. Movers and stayers are reported separately on every run and the mover test stays in
-    cfb/profile/validate.py as a reported secondary. The limit, stated: the rows are players who had the opportunities
-    next season, so this scores how well he plays if he plays; whether he plays is not scored here. Reason: the test
-    registered on 2026-11-14 asked whether a description of last season carries over a move, which is one case of
-    the question the profile is now for. Not independent evidence: the comparison on every player had been reported
-    as a secondary of this block since 2026-11-15, so it was known when the gate was amended that the profile leads
-    last season''s raw value on these seasons. A pass on them says the profile meets the new question''s bar on seasons
-    already seen; the sealed 2026 season is the first clean test of it. The profile therefore keeps its experimental
-    flag until the vault is scored. Earlier: 2026-11-30 (Matt, G-PROFILE; PLAN-cfb-models, Phase 0 decision 3). One secondary is added and nothing else
-    changes: the movers test with FCS games included, for the outcome seasons whose earlier season has them (the plays
-    table holds FCS-only games from 2022, so outcome seasons 2023 on), beside the same seasons on FBS games only.
-    Reason: the registered test reads FBS games alone, so a move from FCS to FBS is almost absent from it, and Phase
-    0 found opponent adjustment helps least for movers who change level. The gate and its rows are as pre-registered.'
+    well next year". Three things change and nothing else: the rows are every player with the feature minimum in
+    both seasons, not only those who changed teams; the primary metric is the rank correlation, not Pearson''s r;
+    and a second baseline is added, the three-season weighted mean, which the profile must also beat by a paired
+    edge whose 90% interval is above zero. Movers and stayers are reported separately on every run and the mover
+    test stays in cfb/profile/validate.py as a reported secondary. The limit, stated: the rows are players who had
+    the opportunities next season, so this scores how well he plays if he plays; whether he plays is not scored
+    here. Reason: the test registered on 2026-11-14 asked whether a description of last season carries over a move,
+    which is one case of the question the profile is now for. Not independent evidence: the comparison on every
+    player had been reported as a secondary of this block since 2026-11-15, so it was known when the gate was amended
+    that the profile leads last season''s raw value on these seasons. A pass on them says the profile meets the
+    new question''s bar on seasons already seen; the sealed 2026 season is the first clean test of it. The profile
+    therefore keeps its experimental flag until the vault is scored. Earlier: 2026-11-30 (Matt, G-PROFILE; PLAN-cfb-models,
+    Phase 0 decision 3). One secondary is added and nothing else changes: the movers test with FCS games included,
+    for the outcome seasons whose earlier season has them (the plays table holds FCS-only games from 2022, so outcome
+    seasons 2023 on), beside the same seasons on FBS games only. Reason: the registered test reads FBS games alone,
+    so a move from FCS to FBS is almost absent from it, and Phase 0 found opponent adjustment helps least for movers
+    who change level. The gate and its rows are as pre-registered.
+
+
+    2026-12-02 (Matt; CFBM-V). A vault candidate is registered under `vault.candidates`: the profile search''s procedure
+    (review/cfb-models/search_profile.md). The registered target, rows, metric, baselines and strictness are unchanged;
+    it is listed there and not under `candidate:` because that key makes the weekly backtest refit the whole search.'
   secondary: 'Reported, not gating: the movers test with FCS games included (from the 2023 outcome season; added
-    2026-11-30); the same test on every player (stayers and movers); per-feature results; raw
-    target instead of adjusted; split-half reliability (odd vs. even games), adjusted vs. raw; correlation of player-game
-    values with the opponent''s allowed level, raw vs. adjusted (closer to zero is better).'
+    2026-11-30); the same test on every player (stayers and movers); per-feature results; raw target instead of
+    adjusted; split-half reliability (odd vs. even games), adjusted vs. raw; correlation of player-game values with
+    the opponent''s allowed level, raw vs. adjusted (closer to zero is better).'
   reproduction: Exact on the same machine (deterministic sparse solves). Official runs happen in CI.
   vault:
     seasons:
     - 2026
-    note: Season 2026 outcomes are sealed; scored once after the season completes (January 2027).
+    note: Season 2026 outcomes are sealed. They are read once, on December 7 or 8, 2026, after every candidate below
+      has its frozen file's hash in this block (Matt, 2026-12-01, VAULT-EARLY; first set for January 2027).
     accesses: 0
-experimental: 'its test was amended on 2026-12-01 to ask who will play well next season, after the test seasons had
-  been seen. On those seasons it passes the amended test, which is not independent evidence; under the test registered
-  first (do components carry over when a player changes teams?) it tied raw. The sealed 2026 season is the clean test.
-  Secondary: more reliable within a season and nearly independent of opponent strength; team context (line, teammates,
-  scheme) is the next layer (PROFILE-CONTEXT)'
+    candidates:
+    - name: search_profile_v1
+      chosen: Matt, 2026-12-02
+      role: 'candidate for the published profile (G-CAND: it must also beat the published version)'
+      procedure: 'The search''s procedure at t = 2026 (cfb/research/search.py `freeze`): the 60 trials of space
+        v1 under seed 1 are fitted on seasons before 2026 and ranked on 2024 and 2025 by rank correlation within
+        component; the best 3 are fitted on every earlier season and their predictions averaged. Nothing was chosen
+        by hand after the search of record.'
+      problem: profile
+      space: v1
+      trials: 60
+      seed: 1
+      target: 'This block''s target: the season-2026 opponent-adjusted value, standardized within feature'
+      rows: 'Frozen: every player and feature with the feature minimum in 2025. Scored: those that also reach the
+        minimum in 2026 (this block''s row rule; which rows are scored depends on 2026 playing time only, never
+        on the prediction).'
+      outcome_window: Season 2026 through the conference championship games (the vault opens December 7 or 8, 2026;
+        Matt, VAULT-EARLY). Bowls and the playoff are not in the first score; the same frozen file is scored again
+        on the full season after the January 25, 2027 final, and both scores are reported. The first score decides
+        the gate.
+      metric: 'This block''s primary metric: rank correlation within component and season, averaged by rows (`within:
+        [fold, feature]`), on the one fold 2026.'
+      baselines:
+      - last_season
+      - three_season
+      - champion
+      pass_gate:
+        beats_baseline:
+        - last_season
+        - three_season
+        - champion
+        min_skill: 0.0
+        ci_excludes_zero: true
+        rule: for each baseline named, the 90% interval of the candidate's edge (players resampled) is above zero
+      development:
+        search_of_record: cfb/research/output/search_profile.json
+        report: review/cfb-models/search_profile.md
+        trials: 60
+        seed: 1
+        space: v1
+        test_seasons:
+        - 2022
+        - 2023
+        - 2024
+        - 2025
+        selected_within: 0.3652
+        selected_pooled: 0.3813
+        against:
+          champion:
+            within: 0.3291
+            edge_within: 0.0361
+            ci90:
+            - 0.0252
+            - 0.0445
+          last_season:
+            within: 0.2765
+            edge_within: 0.0887
+            ci90:
+            - 0.0748
+            - 0.1014
+          three_season:
+            within: 0.2855
+            edge_within: 0.0798
+            ci90:
+            - 0.0687
+            - 0.091
+        between_seeds: 0.0019
+        shuffled_outcomes_within: -0.0041
+        rehearsal:
+          record: cfb/research/output/rehearsal_profile.json
+          season: 2025
+          within: 0.4043
+          rows_scored: 7608
+          inputs_compared: 36
+          sealed_rows_ready: 20852
+      frozen: 'not yet: the sha256 of the predictions file, its object in the private bucket, its row count and
+        the commit that wrote it are added here by the freeze, before any 2026 outcome is read'
+experimental: 'its test was amended on 2026-12-01 to ask who will play well next season, after the test seasons
+  had been seen. On those seasons it passes the amended test, which is not independent evidence; under the test
+  registered first (do components carry over when a player changes teams?) it tied raw. The sealed 2026 season is
+  the clean test. Secondary: more reliable within a season and nearly independent of opponent strength; team context
+  (line, teammates, scheme) is the next layer (PROFILE-CONTEXT)'

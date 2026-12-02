@@ -144,7 +144,13 @@ backtest:
     null of 2026-11-15 (needed because every linear ranker beats a uniform board on recall) is no longer used; the
     test is the mean rank correlation of shuffled-label models over permutation_seeds seeds, whose 90% interval
     must include zero. G-CAND, decided the same day: a candidate''s block names the champion''s score as one more
-    baseline (`champion`) in `baselines` and in `pass_gate.beats_baseline`.'
+    baseline (`champion`) in `baselines` and in `pass_gate.beats_baseline`.
+
+
+    2026-12-02 (Matt; CFBM-V). A vault candidate is registered under `vault.candidates`: the fit search''s procedure
+    (review/cfb-models/search_fit.md), judged by this block as it stands (pooled rank correlation, the four baselines
+    and the published version). It is listed there and not under `candidate:` because that key makes the weekly
+    backtest refit the whole search.'
   permutation_seeds: 5
   too_good_r: 0.9
   candidate_must_beat_champion: true
@@ -165,9 +171,99 @@ backtest:
   vault:
     seasons:
     - 2026
-    note: 'Season 2026 outcomes are sealed: the 2025 window''s second year and the 2026 window''s first, scored
-      once after the season completes (January 2027).'
+    note: Season 2026 outcomes are sealed. They are read once, on December 7 or 8, 2026, after every candidate below
+      has its frozen file's hash in this block (Matt, 2026-12-01, VAULT-EARLY; first set for January 2027).
     accesses: 0
+    candidates:
+    - name: search_fit_v1
+      chosen: Matt, 2026-12-02
+      role: 'candidate for the published fit model (G-CAND: it must also beat the published version)'
+      procedure: 'The search''s procedure at t = 2026 (cfb/research/search.py `freeze`): the 40 trials of space
+        v1 under seed 1 are fitted on seasons before 2026 and ranked on 2024 and 2025 by rank correlation within
+        position group; the best 3 are fitted on every earlier season and their predictions averaged. Nothing was
+        chosen by hand after the search of record.'
+      problem: fit
+      space: v1
+      trials: 40
+      seed: 1
+      target: 'This block''s target: his share of the destination''s work at his position in 2026 (year one), 0
+        if he did not play there'
+      rows: 'Frozen: every player whose portal entry for the 2026 season, filed by the decision date, names an FBS
+        program. Scored: the rows of this block''s own rule for the 2026 window (transfers to an FBS program who
+        were on that program''s board) that have a frozen prediction. The share of this block''s rows with a frozen
+        prediction is reported; under 80% the test is reported as not run and nothing passes.'
+      outcome_window: Season 2026 through the conference championship games (the vault opens December 7 or 8, 2026;
+        Matt, VAULT-EARLY). Bowls and the playoff are not in the first score; the same frozen file is scored again
+        on the full season after the January 25, 2027 final, and both scores are reported. The first score decides
+        the gate.
+      metric: 'This block''s primary metric as it stands: rank correlation pooled over signees. The within-position-group
+        figure, which the search ranked its trials on, is reported beside it and does not gate (Matt, 2026-12-02:
+        no gate change).'
+      baselines:
+      - transfer_rating
+      - raw_production
+      - profile_only
+      - share_before
+      - champion
+      pass_gate:
+        beats_baseline:
+        - transfer_rating
+        - raw_production
+        - profile_only
+        - share_before
+        - champion
+        min_skill: 0.0
+        ci_excludes_zero: true
+        rule: for each baseline named, the 90% interval of the candidate's edge (players resampled) is above zero
+      development:
+        search_of_record: cfb/research/output/search_fit.json
+        report: review/cfb-models/search_fit.md
+        trials: 40
+        seed: 1
+        space: v1
+        test_seasons:
+        - 2023
+        - 2024
+        - 2025
+        selected_within: 0.4549
+        selected_pooled: 0.4797
+        against:
+          room:
+            within: 0.4072
+            edge_within: 0.0477
+            ci90:
+            - 0.0168
+            - 0.0731
+          share_before:
+            within: 0.4005
+            edge_within: 0.0543
+            ci90:
+            - 0.03
+            - 0.0753
+          translated:
+            within: 0.4015
+            edge_within: 0.0534
+            ci90:
+            - 0.0275
+            - 0.0804
+        between_seeds: 0.0144
+        shuffled_outcomes_within: -0.0275
+        rehearsal:
+          record: cfb/research/output/rehearsal_fit.json
+          season: 2025
+          within: 0.4442
+          rows_scored: 1002
+          inputs_compared: 6017
+          sealed_rows_ready: 1047
+      frozen: 'not yet: the sha256 of the predictions file, its object in the private bucket, its row count and
+        the commit that wrote it are added here by the freeze, before any 2026 outcome is read'
+      caution: On the development seasons the candidate's pooled edge over its best simple baseline was small, and
+        its score on shuffled outcomes was further from zero than the other searches' (see `development`). The Phase
+        0 power analysis found that one window cannot confirm a fit candidate. A fail here would be an honest result.
+      not_measured_in_development: The search compared the candidate with its own baselines (`room`, `share_before`,
+        `translated`). Its edge over this block's `transfer_rating`, `raw_production`, `profile_only` and over the
+        published version was not computed on the development seasons, so the gate statistic against those four
+        is first seen on 2026.
 experimental: 'its pre-registered test (2021-2024 portal windows, 311 successful transfers) tied every baseline:
   recall at 10 0.148 vs. transfer rating 0.142, raw production 0.153, profile only 0.151 (random 0.045); edges -0.005
   to +0.005, each 90% interval spanning zero. The system and fit terms add nothing detectable over ranking players
