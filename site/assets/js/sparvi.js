@@ -344,6 +344,9 @@
   // CFB team pages: /cfb/teams/<slug>/, one per team in /data/cfb/teams.json (t = that file's entry).
   S.cfbTeamHref = (t, qs = "") => `/cfb/teams/${t.slug}/${qs ? "?" + qs : ""}`;
   S.cfbTeamLink = (t, label, qs = "") => (t ? `<a href="${S.cfbTeamHref(t, qs)}">${label ?? t.name}</a>` : (label ?? ""));
+  // CFB player pages: /cfb/players/<path>/, the path a board row carries as `url` (CFB-PLAYER-PAGES). No path, no link.
+  S.cfbPlayerHref = (path) => `/cfb/players/${path}/`;
+  S.cfbPlayerLink = (path, label) => (path ? `<a href="${S.cfbPlayerHref(path)}">${label}</a>` : label);
   // College basketball team pages: /cbb/teams/<slug>/, one per team in /data/cbb/teams.json.
   S.cbbTeamHref = (slug) => `/cbb/teams/${slug}/`;
   S.cbbTeamLink = (slug, label) => (slug ? `<a href="${S.cbbTeamHref(slug)}">${label}</a>` : label);

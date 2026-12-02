@@ -91,7 +91,7 @@ jobs:
           git config user.email "sparvi-bot@users.noreply.github.com"
           # The data checks rewrite the status file; it changes whenever the set of checks does. Left unstaged it
           # stops the rebase below (the first run after PORTAL-ANNOUNCED added checks failed this way, Nov 30 2026).
-          git add site/data/cfb/portal site/data/status/cfb.json site/data/status/cfb_plausibility.json
+          git add site/data/cfb/portal site/data/cfb/player_urls.json site/data/status/cfb.json site/data/status/cfb_plausibility.json
           if ! git diff --cached --quiet; then git commit -m "Portal board refresh $(date -u +%Y-%m-%d)"; fi
           git add forecasts
           if ! git diff --cached --quiet; then git commit -m "Ledger: portal board lists $(date -u +%Y-%m-%d)"; fi

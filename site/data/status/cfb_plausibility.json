@@ -1,7 +1,7 @@
 {
  "sport": "cfb",
  "ok": true,
- "n_checks": 23,
+ "n_checks": 26,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -142,6 +142,24 @@
    "name": "a window with no entrants is labeled with when it opens",
    "ok": true,
    "detail": "every window has entrants"
+  },
+  {
+   "tool": "Portal board",
+   "name": "player records match the board and the page registry",
+   "ok": true,
+   "detail": "1,352 players in 1 window(s)"
+  },
+  {
+   "tool": "Portal board",
+   "name": "no player has the program he is leaving among his landing spots",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "tool": "Portal board",
+   "name": "player season lines are in order and within what a season can hold",
+   "ok": true,
+   "detail": ""
   }
  ]
 }

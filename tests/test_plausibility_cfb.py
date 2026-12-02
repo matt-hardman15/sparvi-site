@@ -174,6 +174,30 @@ def test_portal_window_problems_fail(root):
     assert "entrant counts match the boards, and shares and percentiles are in range" in failed(root)
 
 
+def test_player_record_problems_fail(root):
+    """CFB-PLAYER-PAGES: the records behind the player pages."""
+    wins = json.loads((root / "site/data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"]
+    win = next(w["window"] for w in wins if (root / f"site/data/cfb/portal/players_{w['window']}.json").exists())
+    rel = f"site/data/cfb/portal/players_{win}.json"
+    assert not {n for n in failed(root) if "player" in n and "record" in n}
+    edit(root, rel, lambda d: d["players"][0].update(url="somebody-else-1"))
+    assert "player records match the board and the page registry" in failed(root)
+    edit(root, rel, lambda d: d["players"].pop())
+    assert "player records match the board and the page registry" in failed(root)
+
+    def own(d):
+        p = next(x for x in d["players"] if x["best"])
+        p["best"][0][0] = p["from"]
+    edit(root, rel, own)
+    assert "no player has the program he is leaving among his landing spots" in failed(root)
+
+    def line(d):
+        p = next(x for x in d["players"] if any(s.get("pass") for s in x["seasons"]))
+        next(s for s in p["seasons"] if s.get("pass"))["pass"].update(cmp=900, att=400)
+    edit(root, rel, line)
+    assert "player season lines are in order and within what a season can hold" in failed(root)
+
+
 def test_announced_player_problems_fail(root):
     name = "announced players have a date, no filing and no destination, and the counts agree"
     assert name not in failed(root)

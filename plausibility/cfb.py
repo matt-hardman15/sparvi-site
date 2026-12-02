@@ -253,6 +253,44 @@ def portal(suite: Suite) -> None:
                 unopened[0] if unopened else ", ".join(f"{w['window']} opens {w['opens']}" for w in idx if w["players"] == 0) or "every window has entrants")
 
 
+def portal_players(suite: Suite) -> None:
+    """The records behind the player pages (CFB-PLAYER-PAGES), for every window that has them: the board's players and
+    no others, each with the page path the registry holds; nobody listed at the program he is leaving; season lines a
+    football season could produce."""
+    idx = suite.load("site/data/cfb/portal/index.json")["windows"]
+    have = [w["window"] for w in idx if suite.path(f"site/data/cfb/portal/players_{w['window']}.json").exists()]
+    who, own, lines, n = [], [], [], 0
+    reg = suite.load("site/data/cfb/player_urls.json") if suite.path("site/data/cfb/player_urls.json").exists() else {}
+    for t in have:
+        b = suite.load(f"site/data/cfb/portal/board_{t}.json")["players"]
+        recs = suite.load(f"site/data/cfb/portal/players_{t}.json")["players"]
+        if [r["id"] for r in recs] != [r["id"] for r in b]:
+            who.append(f"{t}: {len(recs):,} records for {len(b):,} board players")
+        for r in recs:
+            n += 1
+            if reg.get(r["id"], [None])[-1] != r.get("url") or not r.get("url"):
+                who.append(f"{t}: {r['name']} has path {r.get('url')}, the registry {reg.get(r['id'])}")
+            if r["from"] in [x[0] for x in r.get("best", [])]:
+                own.append(f"{t}: {r['name']} has {r['from']}, the program he is leaving, among his landing spots")
+            seasons = [x["season"] for x in r["seasons"]]
+            if seasons != sorted(set(seasons)) or any(x >= t for x in seasons):
+                lines.append(f"{t}: {r['name']} has seasons {seasons}")
+            for x in r["seasons"]:
+                ps, ru, rc = x.get("pass") or {}, x.get("rush") or {}, x.get("rec") or {}
+                # Single-season FBS records: about 6,000 passing yards, 2,600 rushing, 2,100 receiving.
+                if (ps.get("cmp", 0) > ps.get("att", 0) or ps.get("yds", 0) > 6500 or ru.get("yds", 0) > 3000 or rc.get("yds", 0) > 2500
+                        or (x.get("share") is not None and not 0 <= x["share"] <= 1)
+                        or (x.get("epa_pct") is not None and not 0 <= x["epa_pct"] <= 100)):
+                    lines.append(f"{t}: {r['name']} {x['season']}: {ps} {ru} {rc} share {x.get('share')}")
+    if not have:
+        suite.check(PORTAL, "player records match the board and the page registry", True, "no window has player records yet")
+        return
+    suite.check(PORTAL, "player records match the board and the page registry", not who,
+                who[0] if who else f"{n:,} players in {len(have)} window(s)")
+    suite.check(PORTAL, "no player has the program he is leaving among his landing spots", not own, own[0] if own else "")
+    suite.check(PORTAL, "player season lines are in order and within what a season can hold", not lines, lines[0] if lines else "")
+
+
 def matchup_tool(suite: Suite) -> None:
     meta = suite.load("site/data/cfb/meta.json")
     pm = meta.get("power_model", {})
@@ -276,3 +314,4 @@ def run(suite: Suite) -> None:
     game_logs(suite)
     pbp(suite)
     portal(suite)
+    portal_players(suite)

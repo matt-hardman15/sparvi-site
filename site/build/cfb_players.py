@@ -1,0 +1,333 @@
+"""Static college football player pages (CFB-PLAYER-PAGES; PLAN-seo S2). Called by player_pages.py, which owns the shell.
+
+- /cfb/players/<slug>-<id>/: one page for every player on the transfer portal board: who he is and where he stands in
+  the portal, his seasons (box-score lines, share of his team's work, opponent-adjusted efficiency), last season's
+  percentile profile, similar players, and the programs he fits best with his projected yards there. Plain HTML: the
+  page has no charts and loads no chart library.
+- /cfb/players/: every player with a page, by the program he played for.
+
+Reads site/data/cfb/portal/players_<window>.json (cfb/portal/players.py) and the board's own files. A player on two
+windows' boards gets his page from the newer one. Paths come from site/data/cfb/player_urls.json, which only grows
+(the export adds to it), so a published URL never changes. A player under last season's backup minimum keeps a page
+(the board links to every player) but it is noindex and left out of the sitemap.
+
+Summaries are built by rule; tests/test_cfb_player_pages.py checks that every number in one is on the page. Standard
+library only (Quarto post-render).
+"""
+from __future__ import annotations
+
+import datetime
+import html
+import json
+import re
+import unicodedata
+from pathlib import Path
+
+import jsonld
+
+PREFIX = "cfb/players/"
+TITLE_BUDGET = 60 - len(" – Sparvi")
+POS = {"QB": ("quarterback", "quarterbacks"), "RB": ("running back", "running backs"), "WR": ("wide receiver", "wide receivers"),
+       "TE": ("tight end", "tight ends")}
+WORK = {"QB": "dropbacks", "RB": "carries", "WR": "targets", "TE": "targets"}
+LEVEL = {"Power": "Power conference", "G5": "Group of Five", "FCS": "FCS"}
+BLUE, GRAY, ORANGE = "#2a78d6", "#9a9b9f", "#eb6834"         # worse, average, better (the site's diverging scale)
+
+
+def e(x) -> str:
+    return html.escape(str(x), quote=True)
+
+
+def slug(name: str) -> str:
+    s = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode("ascii").lower()
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-") or "player"
+
+
+def path_for(p: dict) -> str:
+    """The path a player gets the first time he has a page (the registry keeps it after that)."""
+    return f"{slug(p['name'])}-{p['id']}"
+
+
+def sgn(v: float, d: int = 3) -> str:
+    return f"{v:+.{d}f}".replace("-", "−")
+
+
+def ordinal(n: int) -> str:
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+def num(v) -> str:
+    return "—" if v is None else f"{v:,}"
+
+
+def height(inches) -> str | None:
+    if not inches:
+        return None
+    return f"{int(inches) // 12}'{int(inches) % 12}\""
+
+
+def long_day(iso: str) -> str:
+    d = datetime.date.fromisoformat(iso[:10])
+    return f"{d:%B} {d.day}, {d.year}"
+
+
+def window_label(opens: str) -> str:
+    y, m = opens.split("-")
+    return f"{datetime.date(int(y), int(m), 1):%B} {y} window"
+
+
+def value(c: dict) -> str:
+    v = c["value"]
+    if c["unit"] == "epa":
+        return sgn(v)
+    if c["unit"] == "yards":
+        return f"{v:.2f}" if abs(v) < 3 else f"{v:.1f}"
+    return f"{100 * v:.1f}%"
+
+
+def band(pct: int) -> str:
+    return BLUE if pct < 35 else ORANGE if pct > 65 else GRAY
+
+
+def _table(head: list[str], rows: list[list[str]], left: int = 2) -> str:
+    th = "".join(f"<th{' class=l' if i < left else ''}>{e(h)}</th>" for i, h in enumerate(head))
+    tr = "".join("<tr>" + "".join(f"<td{' class=l' if i < left else ''}>{c}</td>" for i, c in enumerate(r)) + "</tr>" for r in rows)
+    return f'<div class="s-table-wrap"><table class="s-table static"><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>'
+
+
+def last_season(p: dict) -> dict | None:
+    """The newest season line that has his plays (the season the board's numbers are from)."""
+    lines = [s for s in p["seasons"] if s.get("plays")]
+    return lines[-1] if lines else None
+
+
+def status_sentence(p: dict) -> str:
+    if p["st"] == "announced":
+        return f"He said on {long_day(p['ann'])} that he will transfer and is not in the portal yet." if p.get("ann") else \
+            "He has said he will transfer and is not in the portal yet."
+    when = f" on {long_day(p['entered'])}" if p.get("entered") else ""
+    if p.get("dest"):
+        return f"He entered the transfer portal{when} and has committed to {p['dest']}."
+    return f"He entered the transfer portal{when}."
+
+
+def summary(p: dict) -> str:
+    """By rule: who he is, where he stands in the portal, what he did last season, how efficient he was."""
+    one, many = POS[p["pos"]]
+    size = ", ".join(x for x in (height(p.get("ht")), f"{int(p['wt'])} pounds" if p.get("wt") else None) if x)
+    out = [f"{p['name']} is a {one} from {p['from']} ({LEVEL.get(p['lvl'], p['lvl'])}){', ' + size if size else ''}.", status_sentence(p)]
+    s = last_season(p)
+    if s:
+        line = {"QB": s.get("pass"), "RB": s.get("rush"), "WR": s.get("rec"), "TE": s.get("rec")}[p["pos"]]
+        did = None
+        if line and p["pos"] == "QB":
+            did = f"passed for {line.get('yds', 0):,} yards and {line.get('td', 0)} touchdowns with {line.get('int', 0)} interceptions"
+        elif line and p["pos"] == "RB":
+            did = f"ran {line.get('car', 0):,} times for {line.get('yds', 0):,} yards and {line.get('td', 0)} touchdowns"
+        elif line:
+            did = f"caught {line.get('rec', 0):,} passes for {line.get('yds', 0):,} yards and {line.get('td', 0)} touchdowns"
+        share = f"took {100 * s['share']:.1f}% of {s['team']}'s {WORK[p['pos']]}" if s.get("share") is not None and s.get("team") else None
+        bits = " and ".join(x for x in (share, did) if x)
+        if bits:
+            out.append(f"In {s['season']} he {bits}.")
+        if s.get("epa") is not None and s.get("epa_pct") is not None:
+            out.append(f"His opponent-adjusted EPA per play was {sgn(s['epa'])}, at the {ordinal(int(s['epa_pct']))} percentile of {many}.")
+        elif s.get("epa") is not None:
+            out.append(f"His opponent-adjusted EPA per play was {sgn(s['epa'])}, on too few plays for a percentile.")
+    else:
+        out.append("He has no plays on record in the seasons shown.")
+    return " ".join(out)
+
+
+def titles(p: dict, dup: bool) -> tuple[str, str]:
+    one, _ = POS[p["pos"]]
+    who = f"{p['name']} ({p['from']})" if dup else p["name"]
+    opts = [f"{who}, {p['from']} {p['pos']}: transfer portal profile", f"{who} transfer portal profile and stats",
+            f"{who} transfer portal profile", f"{who}: transfer portal", who]
+    title = next((x for x in opts if len(x) <= TITLE_BUDGET), opts[-1][:TITLE_BUDGET])
+    descs = [f"{p['name']}, {p['from']} {one}, in the transfer portal: season-by-season stats, opponent-adjusted efficiency, percentile profile, similar players and best-fit programs.",
+             f"{p['name']}, {p['from']} {one}, in the transfer portal: season stats, opponent-adjusted efficiency, percentile profile, similar players and best fits.",
+             f"{p['name']}, {p['from']} {one}: transfer portal status, season stats, opponent-adjusted efficiency, percentile profile and best-fit programs.",
+             f"{p['name']} ({p['pos']}) in the transfer portal: season-by-season stats, opponent-adjusted efficiency, percentile profile, similar players and best fits.",
+             f"{p['name']} ({p['pos']}): transfer portal status, stats by season, adjusted efficiency, percentile profile, similar players and best-fit programs."]
+    return title, next((x for x in descs if 120 <= len(x) <= 155), descs[-1][:155])
+
+
+def season_table(p: dict, team_link) -> str:
+    pos = p["pos"]
+    box = {"QB": (["Cmp–Att", "Pass yds", "Pass TD", "INT", "Rush yds", "Rush TD"],
+                  lambda s: [f"{s['pass'].get('cmp', 0)}–{s['pass'].get('att', 0)}" if s.get("pass") else "—", num((s.get("pass") or {}).get("yds")),
+                             num((s.get("pass") or {}).get("td")), num((s.get("pass") or {}).get("int")), num((s.get("rush") or {}).get("yds")),
+                             num((s.get("rush") or {}).get("td"))]),
+           "RB": (["Carries", "Rush yds", "Rush TD", "Catches", "Rec yds", "Rec TD"],
+                  lambda s: [num((s.get("rush") or {}).get("car")), num((s.get("rush") or {}).get("yds")), num((s.get("rush") or {}).get("td")),
+                             num((s.get("rec") or {}).get("rec")), num((s.get("rec") or {}).get("yds")), num((s.get("rec") or {}).get("td"))])}
+    rec = (["Catches", "Rec yds", "Rec TD", "Rush yds", "Rush TD"],
+           lambda s: [num((s.get("rec") or {}).get("rec")), num((s.get("rec") or {}).get("yds")), num((s.get("rec") or {}).get("td")),
+                      num((s.get("rush") or {}).get("yds")), num((s.get("rush") or {}).get("td"))])
+    cols, cells = box.get(pos, rec)
+    head = ["Season", "Team", *cols, "Share", "Adj. EPA/play", "Pctile", "VOR"]
+    rows = []
+    for s in reversed(p["seasons"]):
+        lvl = f' <span class="muted">{e(LEVEL.get(s.get("lvl"), s.get("lvl")))}</span>' if s.get("lvl") else ""
+        rows.append([str(s["season"]), team_link(s.get("team")) + lvl, *cells(s),
+                     "—" if s.get("share") is None else f"{100 * s['share']:.1f}%", "—" if s.get("epa") is None else sgn(s["epa"]),
+                     "—" if s.get("epa_pct") is None else ordinal(int(s["epa_pct"])), "—" if s.get("vor") is None else sgn(s["vor"], 1)])
+    return _table(head, rows)
+
+
+def profile_bars(p: dict) -> str:
+    """Last season's components with a percentile, as static bars (the stylesheet's .pbars, no script)."""
+    comps = [c for c in p["profile"] if c.get("pct") is not None]
+    if not comps:
+        return ""
+    cells = "".join(
+        f'<div class="lab">{e(c["label"])}</div>'
+        f'<div class="track"><div class="fill" style="width:{int(c["pct"])}%;background:{band(int(c["pct"]))}"></div></div>'
+        f'<div class="val">{ordinal(int(c["pct"]))} · {e(value(c))}</div>' for c in comps)
+    return f'<div class="pbars static">{cells}</div>'
+
+
+def body(p: dict, head: dict, team_link, player_link) -> str:
+    one, many = POS[p["pos"]]
+    s = last_season(p)
+    out = [f'<p class="kicker">{e(one.capitalize())} · Transfer portal, {e(window_label(head["opens"]))}</p>',
+           f'<p class="page-summary">{e(summary(p))}</p>',
+           '<p class="note"><a href="/cfb/tools/portal-board.html">Transfer portal board</a> · <a href="/cfb/players/">All portal players</a> · '
+           '<a href="/cfb/tools/portal-board.html#method">How these numbers are made</a></p>']
+    facts = [["From", team_link(p["from"]) + f' <span class="muted">{e(LEVEL.get(p["lvl"], p["lvl"]))}</span>'],
+             ["Position", e(one.capitalize())]]
+    if height(p.get("ht")) or p.get("wt"):
+        facts.append(["Size", e(" / ".join(x for x in (height(p.get("ht")), f"{int(p['wt'])} lb" if p.get("wt") else None) if x))])
+    if p.get("exp") is not None:
+        facts.append(["Seasons of college football", str(int(p["exp"]))])
+    facts.append(["Portal status", e("Said he will transfer; not in the portal yet" if p["st"] == "announced" else "In the transfer portal")])
+    if p.get("ann"):
+        facts.append(["Announced", e(long_day(p["ann"]))])
+    if p.get("entered"):
+        facts.append(["Entered the portal", e(long_day(p["entered"]))])
+    facts.append(["Destination", team_link(p["dest"]) if p.get("dest") else "Not committed"])
+    facts.append(["Market tier", f'{p["tier"]} of 4'])
+    out += ["<h2>At a glance</h2>", _table(["", ""], facts),
+            '<p class="note">Market tiers are rough price levels from public information only; Sparvi doesn&#x27;t know what anyone is paid. '
+            f'Tier {p["tier"]}: {e(head["tier_rules"].get(str(p["tier"]), ""))}.</p>']
+    if p["seasons"]:
+        out += ["<h2>Season by season</h2>", season_table(p, team_link),
+                f'<p class="note">Box-score lines are the source\'s season totals. Share is his share of his team\'s {WORK[p["pos"]]} over its whole season. Adjusted EPA per play '
+                f"is corrected for the defenses he faced; the percentile ranks him among {many} with enough plays, and higher is always better. "
+                "Value over replacement (VOR) is his regressed adjusted EPA per play minus the regressed average of backups at his level, times his "
+                f"plays. As of {e(long_day(head['as_of']))}.</p>"]
+    bars = profile_bars(p)
+    if bars and s:
+        out += [f"<h2>{s['season']} profile</h2>",
+                f'<p class="note">Percentile among {many} for each part of his game he had enough plays for (orange better, blue worse), '
+                "then the value. Rates and yards are adjusted for opponents where that applies.</p>", bars]
+    if p.get("str"):
+        out += ["<h2>Strengths</h2>", "<p>His highest-percentile components: " + e(", ".join(p["str"])) + ".</p>"]
+    if p.get("sim"):
+        out += ["<h2>Similar players</h2>",
+                "<p>The nearest player-seasons at his position by playing style: " +
+                "; ".join(f"{player_link(x)} ({e(x['team'])} {x['season']})" for x in p["sim"]) + ".</p>"]
+    if p.get("best"):
+        projected = any(y is not None for _, y in p["best"])
+        rows = [[team_link(t), "—" if y is None else f"{y:,}"] if projected else [team_link(t)] for t, y in p["best"]]
+        out += ["<h2>Best landing spots</h2>"]
+        if p.get("dest"):
+            out.append(f"<p>He has committed to {team_link(p['dest'])}. These are the programs the fit model ranked highest for him.</p>")
+        out += [_table(["Program", "Projected yards there next season"] if projected else ["Program"], rows, left=1),
+                '<p class="note">Experimental. The programs where he fits the system better than a typical entrant at his position does, best '
+                "fit first, among programs with an opening that sign transfers; never the program he is leaving. Projected yards are shown "
+                f"for players who reached last season's backup minimum. Fit: {e(head['model'])} ({e(head['model_state'])}). "
+                f"Projection: {e(head['proj_model'])} ({e(head['proj_state'])}).</p>"]
+    out.append('<p class="note">What this can\'t tell you: nothing here knows about health, makeup, academics or money, and the numbers '
+               "describe what he did in the offense he played in, against the opponents he faced. Statistics are per player and season; "
+               'no recruiting ratings are shown. Data provided by <a href="https://collegefootballdata.com">CollegeFootballData.com</a>.</p>')
+    return "\n".join(out)
+
+
+def og(p: dict) -> dict:
+    s = last_season(p)
+    stats = []
+    if s and s.get("epa") is not None:
+        stats.append(("Adj. EPA/play", sgn(s["epa"])))
+    if s and s.get("epa_pct") is not None:
+        stats.append(("Percentile", ordinal(int(s["epa_pct"]))))
+    return {"title": p["name"], "kicker": "College football · Transfer portal", "sub": f"{p['from']} · {POS[p['pos']][0].capitalize()}",
+            "stats": stats}
+
+
+def load(data: Path) -> tuple[list[dict], dict[str, dict]]:
+    """(players, head by window): each player once, from the newest window whose board he is on."""
+    portal = data / "portal"
+    idx = portal / "index.json"
+    if not idx.exists():
+        return [], {}
+    wins = {w["window"]: w for w in json.loads(idx.read_text(encoding="utf-8"))["windows"]}
+    players, heads, seen = [], {}, set()
+    for t in sorted(wins, reverse=True):
+        f, b = portal / f"players_{t}.json", portal / f"board_{t}.json"
+        if not f.exists() or not b.exists():
+            continue
+        board = json.loads(b.read_text(encoding="utf-8"))
+        heads[t] = {**{k: board[k] for k in ("as_of", "model", "model_state", "proj_model", "proj_state", "tier_rules")}, "opens": wins[t]["opens"]}
+        for p in json.loads(f.read_text(encoding="utf-8"))["players"]:
+            if p["id"] not in seen:
+                seen.add(p["id"])
+                players.append({**p, "window": t})
+    return players, heads
+
+
+def build(data: Path) -> list[dict]:
+    """Every player page as {path, title, h1, desc, body, ld, og, noindex}, plus the index (path 'cfb/players')."""
+    players, heads = load(data)
+    if not players:
+        return []
+    reg = json.loads((data / "player_urls.json").read_text(encoding="utf-8")) if (data / "player_urls.json").exists() else {}
+    paths = {p["id"]: (reg.get(p["id"]) or [path_for(p)])[-1] for p in players}
+    slugs = {t["id"]: t["slug"] for t in json.loads((data / "teams.json").read_text(encoding="utf-8"))}
+    by_key = {(p["name"], p["from"]): p["id"] for p in players}
+    names: dict[str, int] = {}
+    for p in players:
+        names[p["name"]] = names.get(p["name"], 0) + 1
+
+    def team_link(team: str | None) -> str:
+        if not team:
+            return "—"
+        return f'<a href="/cfb/teams/{slugs[team]}/">{e(team)}</a>' if team in slugs else e(team)
+
+    def player_link(x: dict) -> str:
+        pid = by_key.get((x["name"], x["team"]))
+        return f'<a href="/{PREFIX}{paths[pid]}/">{e(x["name"])}</a>' if pid else e(x["name"])
+
+    pages = []
+    for p in players:
+        head = heads[p["window"]]
+        title, desc = titles(p, names[p["name"]] > 1)
+        u = f"{jsonld.BASE}{PREFIX}{paths[p['id']]}/"
+        person = jsonld.profile_page(u, p["name"], [])
+        person["mainEntity"]["affiliation"] = [{"@type": "SportsTeam", "name": p["from"], "sport": "American football"}]
+        pages.append({"path": f"{PREFIX}{paths[p['id']]}", "title": title, "h1": p["name"], "desc": desc, "noindex": not p.get("floor"),
+                      "body": body(p, head, team_link, player_link), "og": og(p),
+                      "ld": {"@graph": [person, jsonld.breadcrumbs([("College football", f"{jsonld.BASE}cfb/"), ("Players", f"{jsonld.BASE}{PREFIX}"),
+                                                                    (p["name"], u)])]}})
+    by_team: dict[str, list[dict]] = {}
+    for p in players:
+        by_team.setdefault(p["from"], []).append(p)
+    blocks = "".join(
+        f"<h2>{team_link(team)}</h2><ul class=\"team-index\">" + "".join(
+            f'<li><a href="/{PREFIX}{paths[p["id"]]}/">{e(p["name"])}</a> <span class="muted">{e(p["pos"])}'
+            f'{" · to " + e(p["dest"]) if p.get("dest") else ""}</span></li>'
+            for p in sorted(ps, key=lambda p: (p["pos"], p["name"]))) + "</ul>"
+        for team, ps in sorted(by_team.items()))
+    newest = heads[max(heads)]
+    pages.append({"path": PREFIX.rstrip("/"), "title": "College football transfer portal players", "h1": "Transfer portal players",
+                  "desc": "Every quarterback, running back, receiver and tight end on the transfer portal board, by the program he played for, "
+                          "with a page of stats and fit for each.",
+                  "og": {"title": "Transfer portal players", "kicker": "College football",
+                         "sub": f"{len(players):,} quarterbacks, running backs, receivers and tight ends, by program."},
+                  "noindex": False,
+                  "body": f'<p>{len(players):,} quarterbacks, running backs, receivers and tight ends who are on the '
+                          f'<a href="/cfb/tools/portal-board.html">transfer portal board</a>, listed under the program each played for, as of '
+                          f'{e(long_day(newest["as_of"]))}. Each has a page with his seasons, his percentile profile, similar players and the '
+                          'programs he fits best. Team pages: <a href="/cfb/teams/">all FBS teams</a>.</p>' + blocks})
+    return pages
