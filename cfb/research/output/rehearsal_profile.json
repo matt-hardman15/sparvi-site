@@ -1,0 +1,71 @@
+{
+ "code": "d04452ef58df3dc5ad117a7302d21c1b8e95d291",
+ "problem": "profile",
+ "rehearsal": {
+  "baselines": {
+   "champion": {
+    "pooled": 0.3178,
+    "within": 0.318
+   },
+   "last_season": {
+    "pooled": 0.2434,
+    "within": 0.241
+   },
+   "three_season": {
+    "pooled": 0.257,
+    "within": 0.2562
+   }
+  },
+  "inputs_absent_from_the_season": 0,
+  "inputs_compared": 36,
+  "pooled": 0.4221,
+  "rows_frozen": 16867,
+  "rows_scored": 7608,
+  "season": 2025,
+  "selected": [
+   13,
+   0,
+   46
+  ],
+  "within": 0.4043
+ },
+ "sealed_by_segment": {
+  "qb_comp": 302,
+  "qb_early": 331,
+  "qb_epa": 306,
+  "qb_explosive": 302,
+  "qb_int": 302,
+  "qb_long": 311,
+  "qb_redzone": 203,
+  "qb_rush_epa": 264,
+  "qb_rush_explosive": 265,
+  "qb_sack": 307,
+  "qb_success": 307,
+  "qb_td": 302,
+  "qb_third": 309,
+  "qb_ypa": 302,
+  "rb_epa": 603,
+  "rb_rec_epa": 309,
+  "rb_rec_yptp": 747,
+  "rb_run10": 603,
+  "rb_run20": 603,
+  "rb_short": 174,
+  "rb_stuff": 603,
+  "rb_success": 603,
+  "rb_ypc": 603,
+  "rec_catch": 1086,
+  "rec_epa": 1083,
+  "rec_epa_tp": 1765,
+  "rec_explosive": 1086,
+  "rec_success": 1086,
+  "rec_td": 1086,
+  "rec_third": 739,
+  "rec_ypr": 1109,
+  "rec_ypt": 1086,
+  "rec_yptp": 1765
+ },
+ "sealed_inputs_absent": 0,
+ "sealed_rows": 20852,
+ "sealed_season": 2026,
+ "search_of_record": "cfb/research/output/search_profile.json"
+}
