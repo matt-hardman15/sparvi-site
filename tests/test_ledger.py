@@ -38,6 +38,10 @@ def repo(tmp_path):
 
 
 def test_writer_refuses_the_real_ledger_outside_actions(monkeypatch):
+    # The real ledger must be left exactly as it is. Until Dec 2 2026 this required that `forecasts/cfb` did not exist,
+    # which stopped being true the day the portal board's first lists were recorded.
+    state = lambda: {f.relative_to(ledger.LEDGER).as_posix(): f.read_bytes() for f in sorted(ledger.LEDGER.rglob("*")) if f.is_file()}   # noqa: E731
+    before = state()
     for k in ("GITHUB_ACTIONS", "GITHUB_REF", "GITHUB_EVENT_NAME"):
         monkeypatch.delenv(k, raising=False)
     with pytest.raises(NotActions):
@@ -48,7 +52,7 @@ def test_writer_refuses_the_real_ledger_outside_actions(monkeypatch):
     monkeypatch.setenv("GITHUB_EVENT_NAME", "pull_request")
     with pytest.raises(NotActions):
         ledger.append_resolutions("cfb", 2027, [{"forecast_id": "x", "status": "void", "void_reason": "r"}])
-    assert not (ledger.LEDGER / "cfb").exists()
+    assert state() == before
 
 
 def test_writer_stamps_time_sha_and_gate_state(tmp_path):
