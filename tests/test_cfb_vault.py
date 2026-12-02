@@ -131,6 +131,18 @@ def test_the_seal_is_lifted_only_inside_an_opening():
         V.rehearse(2026, pd.Timestamp("2026-12-07"))
 
 
+def test_a_dress_rehearsal_reads_a_file_as_the_opening_does_and_never_the_sealed_season():
+    """VAULT-DRESS: the bytes a freeze would store are parsed by the opening's own reader, and the sealed season is refused."""
+    d, _ = _frozen()
+    back = V.parsed(S.frozen_bytes(d), "share", rows=len(d))
+    assert list(back["entity"]) == sorted(d["entity"]) and back["entity"].map(type).eq(str).all()
+    with pytest.raises(V.NotFrozen):
+        V.parsed(S.frozen_bytes(pd.concat([d, d.iloc[:1]])), "share")                    # a row twice
+    with pytest.raises(ValueError, match="finished season"):
+        V.dress("share", back, targets.VAULT, pd.Timestamp("2026-12-07"), entry=_entry("share", b"x"))
+    assert set(V.UNDER_CARD) | set(V.COMPONENT) == set(V.CARD)                           # every candidate has one path
+
+
 def test_an_opening_that_died_is_resumed_on_record_and_a_finished_one_never(tmp_path):
     """VAULT-RESUME: a resume needs an opening on record with no result, the same frozen files and date, and a reason;
     every attempt is kept; once the result is stored the opening is over."""
@@ -163,3 +175,33 @@ def test_an_opening_that_died_is_resumed_on_record_and_a_finished_one_never(tmp_
         V.record_opening(bucket, 2026, "first", day, entries)
     with pytest.raises(SnapshotExists):                                            # and its result is never replaced
         V.store_result(bucket, 2026, "first", b"{}\n")
+
+
+def test_the_report_is_written_from_the_aggregate_file_alone_and_says_not_run_and_resumed():
+    """The report's shape was fixed before the opening: the same tables whatever the result."""
+    from cfb.research import vault_report as R
+    d, y = _frozen()
+    rng = np.random.default_rng(3)
+    df = pd.DataFrame({"entity_id": d["entity"], "player": d["entity"], "group": d["segment"], "feature": d["segment"], "fold": 2026,
+                       "y": d["entity"].map(y).to_numpy(), "point": rng.normal(size=len(d)), "weak": d["weak"]})
+    spec = {"primary_metric": "spearman_r", "block": "player", "baselines": ["weak"], "bootstrap": 200, "seed": 7,
+            "pass_gate": {"beats_baseline": ["weak"], "min_skill": 0.0, "ci_excludes_zero": True}}
+    under = lambda name, frozen: V.candidate_under_card(name, df, spec, _entry(name, b"x", baselines=("weak", "champion")), frozen)      # noqa: E731
+    pub = V.judged(df, spec)
+    res = {"opening": {"season": 2026, "which": "first", "as_of": "2026-12-07", "code": "abcdef0123", "run": "1", "frozen": {"share": "f" * 64},
+                       "games": {"completed_games": 880, "last": "2026-12-05"},
+                       "resumed": [{"n": 1, "reason": "the runner was lost before any score", "code": "1234567890", "run": "2", "first_code": "abcdef0123", "first_run": "1"}]},
+           "published": {"cfb_system_fit": {**pub, "rows": len(df), "timestamps": {}}},
+           "candidates": {"profile": under("profile", d), "fit": under("fit", d.iloc[:200]),
+                          "share": V.component(_entry("share", b"x"), d, y, 2026), "stay": V.component(_entry("stay", b"x"), d, y.iloc[:0], 2026)}}
+    text = R.report(json.loads(json.dumps(V._plain(res))), "cfb/research/output/vault_2026_first.json")
+    assert "the 2026 vault, first score" in text and "880 finished games on file, the last on 2026-12-05" in text
+    assert "**This opening was resumed.**" in text and "the runner was lost before any score" in text
+    table = [ln for ln in text.split("\n") if ln.startswith("| `")]
+    by = {ln.split("`")[1]: ln for ln in table[:4]}
+    assert "**passed**" in by["profile"] and "**not run**" in by["fit"] and "**passed**" in by["share"] and "**not passed**" in by["stay"]
+    assert f"{res['candidates']['share']['within']:.4f}" in by["share"] and "over `weak`" in by["share"]
+    assert "coverage 50.0%; the registered minimum is 80%" in text and "0 of 400 frozen rows have an outcome" in text
+    assert "| `cfb_system_fit` | 400 |" in text and f"| `share` | `{'f' * 64}` |" in text
+    plain = {**res, "opening": {k: v for k, v in res["opening"].items() if k != "resumed"}}
+    assert "resumed" not in R.report(json.loads(json.dumps(V._plain(plain))), "x.json")

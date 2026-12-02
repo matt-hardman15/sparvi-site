@@ -63,7 +63,7 @@ def aligned(p: S.Problem, season_rows: pd.DataFrame) -> tuple[pd.DataFrame, int]
     return pd.concat([season_rows, pd.DataFrame(np.nan, index=season_rows.index, columns=absent)], axis=1), len(absent)
 
 
-def rehearse(p: S.Problem, blind: pd.DataFrame, n_trials: int, seed: int, exact_rows: bool, log=None) -> dict:
+def rehearse(p: S.Problem, blind: pd.DataFrame, n_trials: int, seed: int, exact_rows: bool, log=None, keep_predictions: bool = False) -> dict:
     """Freeze the last finished season as if it were sealed, then score it. `blind` is that season's rows built without
     its outcomes. With `exact_rows`, they must be the problem's rows for the season exactly; otherwise (the profile,
     where a row needs the minimum in the outcome season too) they must contain them."""
@@ -95,6 +95,31 @@ def rehearse(p: S.Problem, blind: pd.DataFrame, n_trials: int, seed: int, exact_
         if not np.allclose(v, pred[b].reindex(scored.index).to_numpy(float), equal_nan=True):
             raise RehearsalFailed(f"{p.name}: baseline {b} for season {last} differs when the season is built without outcomes")
         out["baselines"][b] = {"pooled": round(S.spearman(v, y), 4), "within": round(S.within(rows, v), 4)}
+    if keep_predictions:
+        out["_predictions"] = fz["_predictions"]            # row-level: the dress rehearsal's input, never written to a record
+    return out
+
+
+def dress(name: str, p: S.Problem, blind_last: pd.DataFrame, n_trials: int, seed: int, as_of: pd.Timestamp, log=print) -> dict:
+    """VAULT-DRESS: the last finished season frozen as if sealed, serialized as a freeze serializes it, read back as the
+    opening reads a stored file, and scored by the opening's own code (cfb/research/vault.py `dress`). For share and
+    stay the opening's score on finished outcomes is compared with the rehearsal's own score of the same predictions:
+    the same players and the same number, or the opening's outcomes do not join the file the way the search's did."""
+    from cfb.research import vault as V
+    reh = rehearse(p, blind_last, n_trials, seed, exact_rows=name != "profile", log=None, keep_predictions=True)
+    data = S.frozen_bytes(reh.pop("_predictions"))
+    opening = V.dress(name, V.parsed(data, name), reh["season"], as_of, log=log)
+    out = {"problem": name, "season": reh["season"], "as_of": str(pd.Timestamp(as_of).date()), "bytes": len(data), "rehearsal": reh,
+           "opening": opening, "code": os.environ.get("GITHUB_SHA", "")}
+    if opening["path"] == "component":
+        fin = opening["finished"]
+        out["agrees_with_rehearsal"] = {
+            "rows": fin["rows_scored"] == reh["rows_scored"], "within": fin.get("within") == reh["within"],
+            "baselines": all(fin["baselines"].get(b, {}).get("within") == v["within"] for b, v in reh["baselines"].items())}
+        out["ok"] = bool(opening["ok"]) and all(out["agrees_with_rehearsal"].values())
+    else:
+        out["ok"] = bool(opening["ok"])
+    log(f"{name}: dress rehearsal {'holds' if out['ok'] else 'DOES NOT HOLD'}")
     return out
 
 
@@ -148,6 +173,8 @@ def main() -> int:
     ap.add_argument("--trials", type=int, required=True)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--rehearse", action="store_true", help="the rehearsal and a check of the sealed season's rows; nothing frozen")
+    ap.add_argument("--dress", action="store_true", help="the last finished season frozen as if sealed and put through the opening's scoring; nothing stored")
+    ap.add_argument("--as-of", help="--dress: the date the finished season's outcomes are also read as of (the opening's early reading)")
     a = ap.parse_args()
     from cfb.research import search_run
     from ingest.common.snapshots import store_from_env
@@ -155,6 +182,15 @@ def main() -> int:
     last = int(p.rows["season"].max())
     if last + 1 != targets.VAULT:
         raise SystemExit(f"the problem's last season is {last}; the sealed season is {targets.VAULT}")
+    if a.dress:
+        if not a.as_of:
+            raise SystemExit("--dress needs --as-of")
+        res = dress(a.problem, p, rows_without_outcomes(a.problem, last), a.trials, a.seed, pd.Timestamp(a.as_of))
+        out = OUT / f"dress_{a.problem}.json"
+        from cfb.research.vault import _plain
+        out.write_text(json.dumps(_plain(res), indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+        print(f"wrote {out.relative_to(ROOT)}: nothing stored, nothing opened")
+        return 0
     if a.rehearse:
         res = rehearsal_only(a.problem, p, rows_without_outcomes(a.problem, last), rows_without_outcomes(a.problem, targets.VAULT), a.trials, a.seed)
         out = OUT / f"rehearsal_{a.problem}.json"

@@ -55,6 +55,10 @@ RESULT = "vault/cfbm/openings/{season}_{which}_result.json"        # the aggrega
 RESUME = "vault/cfbm/openings/{season}_{which}_resume_{n}.json"    # one per resumed attempt, with its reason
 MIN_REASON = 20                                                    # characters: a resume says what happened
 FIT_MIN_COVERAGE = 0.80            # registered in the fit candidate's entry (Dec 2 2026)
+# A candidate judged under its card: the column of the card's rows that is the frozen file's segment, and the least
+# share of the card's rows that must have a frozen prediction.
+UNDER_CARD = {"profile": ("feature", 0.99), "fit": ("group", FIT_MIN_COVERAGE)}
+COMPONENT = {"share": "y_share", "stay": "y_stay"}
 BOOT, SEED = 2000, 7               # the cards' bootstrap and seed
 
 
@@ -90,9 +94,14 @@ def frozen_file(entry: dict, bucket) -> pd.DataFrame:
         raise NotFrozen(f"{entry['problem']}: {f['object']} is not in the bucket")
     if S.sha256(data) != f["sha256"]:
         raise NotFrozen(f"{entry['problem']}: {f['object']} does not hash to the sha256 registered in the card")
+    return parsed(data, entry["problem"], f.get("rows"))
+
+
+def parsed(data: bytes, problem: str, rows: int | None = None) -> pd.DataFrame:
+    """A frozen file's bytes as the opening reads them: one prediction per entity and segment, none missing."""
     d = pd.read_csv(io.BytesIO(data), dtype={"entity": str, "segment": str})
-    if d.duplicated(["entity", "segment"]).any() or d["prediction"].isna().any() or (f.get("rows") is not None and len(d) != f["rows"]):
-        raise NotFrozen(f"{entry['problem']}: the stored file is not the registered predictions (rows, duplicates or a missing value)")
+    if d.duplicated(["entity", "segment"]).any() or d["prediction"].isna().any() or (rows is not None and len(d) != rows):
+        raise NotFrozen(f"{problem}: the stored file is not the registered predictions (rows, duplicates or a missing value)")
     return d
 
 
@@ -263,6 +272,41 @@ def component(entry: dict, frozen: pd.DataFrame, y: pd.Series, season: int) -> d
     return out
 
 
+def candidate_under_card(name: str, df: pd.DataFrame, spec: dict, entry: dict, frozen: pd.DataFrame) -> dict:
+    """`under_card` with the problem's own key and minimum: the one way the opening and its dress rehearsal call it."""
+    segment, least = UNDER_CARD[name]
+    return under_card(df, spec, entry, frozen, df["player"].astype(str) + "|" + df[segment].astype(str), least)
+
+
+# ---- the dress rehearsal: one candidate through the opening's scoring, on a finished season ---------------------------------
+def dress(name: str, frozen: pd.DataFrame, season: int, as_of: pd.Timestamp, entry: dict | None = None, log=print) -> dict:
+    """VAULT-DRESS. `frozen` is a finished season's predictions made as if it were sealed (the freeze's rehearsal), read
+    back from the bytes a freeze would store. The candidate goes through exactly what `score` does with a real file:
+    the card's rows and test for the profile and the fit, the component test for share and stay (its outcomes read
+    as of `as_of` and read finished). The opening spends its one reading on this code, so a key that does not join or
+    a baseline the file lacks has to show here. Nothing is fetched, recorded or opened."""
+    if season >= SEASON:
+        raise ValueError(f"a dress rehearsal is for a finished season, not {season}")
+    entry = entry or registered()[name]
+    if name in UNDER_CARD:
+        df, spec, _ = champion(MODEL[name], season, as_of)
+        res = candidate_under_card(name, df, spec, entry, frozen)
+        log(f"{name} on {season}: {res['rows_with_a_frozen_prediction']:,} of {res['rows_in_the_cards_test']:,} card rows have a frozen prediction "
+            f"(coverage {res['coverage']:.1%}, minimum {res['min_coverage']:.0%}); {'scored' if res['run'] else 'NOT RUN'}")
+        return {"path": "under_card", "ok": bool(res["run"]), **res}
+    store.load_groups()
+    final = targets.outcomes(store.Ctx(), season)
+    with opened(season, as_of) as ctx:
+        ctx.vault_open = False                      # the season is not sealed: the ordinary rule serves it
+        early = targets.outcomes(ctx, season)
+    col = COMPONENT[name]
+    out = {"path": "component", "early": component(entry, frozen, early[col], season), "finished": component(entry, frozen, final[col], season)}
+    out["ok"] = bool(out["early"]["rows_scored"]) and bool(out["finished"]["rows_scored"])
+    log(f"{name} on {season}: {out['finished']['rows_scored']:,} of {out['finished']['rows_frozen']:,} frozen rows scored finished, "
+        f"{out['early']['rows_scored']:,} early; within {out['finished'].get('within')} finished, {out['early'].get('within')} early")
+    return out
+
+
 # ---- the whole reading ---------------------------------------------------------------------------------------------------
 def score(season: int, as_of: pd.Timestamp, entries: dict[str, dict], files: dict[str, pd.DataFrame], log=print) -> dict:
     out: dict = {"published": {}, "candidates": {}}
@@ -272,14 +316,13 @@ def score(season: int, as_of: pd.Timestamp, entries: dict[str, dict], files: dic
         frames[name] = (df, spec)
         out["published"][model] = {**judged(df, spec), "timestamps": audit, "rows": int(len(df))}
         log(f"{model}: {out['published'][model]['evaluation']['point']:.4f} on {len(df):,} rows; gate {'passed' if out['published'][model]['gate']['passed'] else 'not passed'}")
-    df, spec = frames["profile"]
-    out["candidates"]["profile"] = under_card(df, spec, entries["profile"], files["profile"], df["player"].astype(str) + "|" + df["feature"].astype(str), 0.99)
-    df, spec = frames["fit"]
-    out["candidates"]["fit"] = under_card(df, spec, entries["fit"], files["fit"], df["player"].astype(str) + "|" + df["group"].astype(str), FIT_MIN_COVERAGE)
+    for name in UNDER_CARD:
+        df, spec = frames[name]
+        out["candidates"][name] = candidate_under_card(name, df, spec, entries[name], files[name])
     with opened(season, as_of) as ctx:
         store.load_groups()
         y = targets.outcomes(ctx, season)
-    for name, col in (("share", "y_share"), ("stay", "y_stay")):
+    for name, col in COMPONENT.items():
         out["candidates"][name] = component(entries[name], files[name], y[col], season)
     for name, c in out["candidates"].items():
         log(f"candidate {name}: {'passed' if c['passed'] else 'not passed'}")
