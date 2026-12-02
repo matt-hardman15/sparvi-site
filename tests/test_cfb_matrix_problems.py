@@ -55,7 +55,13 @@ def test_the_three_problems_have_their_rows_their_baselines_and_their_groups():
     assert not [c for cols in share.groups.values() for c in cols if c.startswith("y_") or c in ("season", "entity", "segment")]
     # fit: only players whose entry names a program, from the first window on.
     assert fit.rows["y_share_dst"].notna().all() and fit.rows["season"].min() == M.FIT_FIRST and fit.first_train == M.FIT_FIRST
-    assert fit.baselines == ["share_before", "translated", "room"] and fit.test_seasons == (2022, 2023, 2024, 2025)
+    assert fit.baselines == ["share_before", "translated", "room"] and fit.test_seasons == (2023, 2024, 2025)
+    # No baseline and no outcome is an input, and every problem passes the harness's own check before a trial runs.
+    for p in (share, fit, stay):
+        cols = [c for g in p.groups.values() for c in g]
+        assert not set(cols) & (set(p.baselines) | {"y"}) and not [c for c in cols if c.startswith("y_")]
+        S.check(p, p.rows)
+        assert p.rank_by == "within"
     assert len(fit.rows) < len(share.rows) / 3
     # stay: nothing that knows a destination is an input.
     cols = [c for g in stay.groups.values() for c in g]

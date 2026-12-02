@@ -10,6 +10,7 @@ name: dev-cfb
 #   gh workflow run dev-cfb.yml --ref <branch> -f task=reliability
 #   gh workflow run dev-cfb.yml --ref <branch> -f task=search -f problem=profile -f trials=60
 #   python scripts/dev_results.py fetch <run id>        # afterwards: the result files, under dev_results/<run id>/
+#   python -m cfb.research.search_run <problem> --combine dev_results/<run id>/cfb/research/output     # a search's pieces
 #
 # Run by hand only, from a branch (the code comes from that branch). It commits nothing and publishes nothing.
 #   inventory   which research tables this runner's copy of the raw data holds, by family (names and counts only)
@@ -67,12 +68,18 @@ permissions:
   contents: read
 
 concurrency:
-  group: dev-cfb-${{ github.ref }}-${{ inputs.task }}
+  group: dev-cfb-${{ github.ref }}-${{ inputs.task }}-${{ inputs.task == 'search' && inputs.problem || 'one' }}
   cancel-in-progress: true
 
 jobs:
   develop:
     runs-on: ubuntu-24.04
+    # A search runs as four jobs side by side: one a seed, and the whole procedure on shuffled outcomes. Each writes one
+    # piece (aggregates only); `search_run --combine` makes the result from the fetched pieces.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(inputs.task == 'search' && '["1", "2", "3", "shuffled"]' || '["all"]') }}
     timeout-minutes: 350    # the runner limit is 6 hours; blocks are kept as they are made, so a rerun resumes
     env:
       SEASONS: ${{ inputs.seasons }}
@@ -213,8 +220,12 @@ jobs:
       # Development seasons only: a problem is built from finished seasons, and the loader refuses the vault season's.
       - name: Run the search
         if: inputs.task == 'search'
-        run: uv run python -m cfb.research.search_run "$PROBLEM" --trials "$TRIALS" --seeds 1 2 3
+        env:
+          PART: ${{ matrix.part }}
+        run: uv run python -m cfb.research.search_run "$PROBLEM" --trials "$TRIALS" --part "$PART"
 
       - name: Results of the search (aggregate files only)
         if: inputs.task == 'search'
-        run: uv run python scripts/dev_results.py emit "cfb/research/output/search_$PROBLEM.json" "review/cfb-models/search_$PROBLEM.md"
+        env:
+          PART: ${{ matrix.part }}
+        run: uv run python scripts/dev_results.py emit "cfb/research/output/search_${PROBLEM}_part_${PART}.json"

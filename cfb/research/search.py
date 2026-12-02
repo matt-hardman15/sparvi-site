@@ -30,6 +30,7 @@ row-level and stay where they were made.
 from __future__ import annotations
 
 import itertools
+import time
 from dataclasses import dataclass, field
 
 import lightgbm as lgb
@@ -100,29 +101,37 @@ def draw(p: Problem, seed: int, number: int) -> dict:
 
 def _design(train: pd.DataFrame, test: pd.DataFrame, cols: list[str], dummies: bool) -> tuple[np.ndarray, np.ndarray, list[str]]:
     """Inputs as numbers: a missing value filled with the training median and flagged; with `dummies`, the position
-    group as indicator columns. Nothing here reads the test rows' outcomes or their distribution."""
-    a, b, names = [], [], []
+    group as indicator columns. Nothing here reads the test rows' outcomes or their distribution.
+
+    The matrix is sized first and filled a column at a time, so it exists once: built as a list of columns and then
+    stacked it existed twice, and the share and stay searches (53,073 rows, several thousand columns) ran their
+    16 GB runners out of memory (Dec 2 2026)."""
+    kept = []                                                                  # (column, has a missing training value)
     for c in cols:
+        miss = np.isnan(train[c].to_numpy(float))
+        if not miss.all():
+            kept.append((c, bool(miss.any())))
+    segs = sorted(train["segment"].unique())[1:] if dummies else []
+    k = sum(1 + flag for _, flag in kept) + len(segs)
+    if not k:
+        return np.zeros((len(train), 0)), np.zeros((len(test), 0)), []
+    A, B, names, j = np.empty((len(train), k)), np.empty((len(test), k)), [], 0
+    for c, flag in kept:
         tr, te = train[c].to_numpy(float), test[c].to_numpy(float)
         miss_tr, miss_te = np.isnan(tr), np.isnan(te)
-        if miss_tr.all():
-            continue
         med = float(np.nanmedian(tr))
-        a.append(np.where(miss_tr, med, tr))
-        b.append(np.where(miss_te, med, te))
+        A[:, j], B[:, j] = np.where(miss_tr, med, tr), np.where(miss_te, med, te)
         names.append(c)
-        if miss_tr.any():
-            a.append(miss_tr.astype(float))
-            b.append(miss_te.astype(float))
+        j += 1
+        if flag:
+            A[:, j], B[:, j] = miss_tr, miss_te
             names.append(c + "__missing")
-    if dummies:
-        for s in sorted(train["segment"].unique())[1:]:
-            a.append((train["segment"] == s).to_numpy(float))
-            b.append((test["segment"] == s).to_numpy(float))
-            names.append(f"segment__{s}")
-    if not a:
-        return np.zeros((len(train), 0)), np.zeros((len(test), 0)), []
-    return np.column_stack(a), np.column_stack(b), names
+            j += 1
+    for s in segs:
+        A[:, j], B[:, j] = (train["segment"] == s).to_numpy(), (test["segment"] == s).to_numpy()
+        names.append(f"segment__{s}")
+        j += 1
+    return A, B, names
 
 
 def _fit_predict(trial: dict, train: pd.DataFrame, test: pd.DataFrame, cols: list[str], test_season: int, dummies: bool) -> np.ndarray:
@@ -136,14 +145,30 @@ def _fit_predict(trial: dict, train: pd.DataFrame, test: pd.DataFrame, cols: lis
     if trial["family"] == "ridge":
         mu, sd = A.mean(axis=0), A.std(axis=0)
         ok = sd > 0
-        A, B = (A[:, ok] - mu[ok]) / sd[ok], (B[:, ok] - mu[ok]) / sd[ok]
+        # The selection is kept even when every column passes: it sets the matrix's memory layout, and the products
+        # below give other last digits on another layout. The scaling is then done in place, on this call's own copy.
+        A, B = A[:, ok], B[:, ok]
+        for M in (A, B):
+            M -= mu[ok]
+            M /= sd[ok]
         ym = np.average(y, weights=w)
-        Aw = A * w[:, None]
+        Aw = A * w[:, None]                    # a copy even when every weight is one: A.T @ A takes another routine, and other last digits
         beta = np.linalg.solve(A.T @ Aw + trial["params"]["alpha"] * np.eye(A.shape[1]), Aw.T @ (y - ym))
         return ym + B @ beta
     m = lgb.LGBMRegressor(**GBM_FIXED, **trial["params"], subsample_freq=1, random_state=trial["seed"] * 100003 + trial["number"])
     m.fit(A, y, sample_weight=w)
     return m.predict(B)
+
+
+def _peak() -> str:
+    """The most memory this process has held, for the log (Linux and macOS; nothing elsewhere)."""
+    try:
+        import resource
+        import sys
+    except ImportError:
+        return ""
+    kb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 if sys.platform == "darwin" else 1)
+    return f", peak {kb / 1e6:.1f} GB"
 
 
 def predicted_seasons(p: Problem, rows: pd.DataFrame) -> list[int]:
@@ -161,7 +186,8 @@ def walk_forward(p: Problem, trial: dict, rows: pd.DataFrame | None = None) -> p
     out = []
     seasons = predicted_seasons(p, rows)
     for s in seasons:
-        train, test = rows[(rows["season"] < s) & (rows["season"] >= p.first_train)], rows[rows["season"] == s]
+        used = rows[["season", "segment", "y", *cols]]                           # only the trial's columns are copied
+        train, test = used[(used["season"] < s) & (used["season"] >= p.first_train)], used[used["season"] == s]
         if trial["segmented"]:
             for seg, te in test.groupby("segment"):
                 tr = train[train["segment"] == seg]
@@ -184,7 +210,7 @@ def scores(rows: pd.DataFrame, pred: pd.Series, by: str = "pooled") -> dict[int,
 def select(p: Problem, by_season: dict[int, dict[int, float]], t: int, inner: int = INNER, keep: int = KEEP) -> list[int]:
     """The trials chosen for season t: the best `keep` by mean score over the `inner` seasons before t. Only scores of
     seasons before t are read. Ties and missing scores go by trial number, so the choice is repeatable."""
-    seasons = [s for s in range(t - inner, t) if s > p.first_train]
+    seasons = [s for s in range(t - inner, t) if s > p.first_train and any(s in sc for sc in by_season.values())]
     if not seasons:
         raise ValueError(f"season {t} has no earlier season to rank trials on")
     mean = {n: np.nanmean([sc.get(s, np.nan) for s in seasons]) for n, sc in by_season.items()}
@@ -232,19 +258,40 @@ def overfit_probability(by_block: pd.DataFrame, max_blocks: int = 16) -> dict:
     return {"blocks": int(k), "trials": int(len(m)), "splits": total, "pbo": round(below / total, 3)}
 
 
+def check(p: Problem, rows: pd.DataFrame) -> None:
+    """A problem that cannot be searched is refused before any trial runs: every test season needs rows, a season to
+    train on before its ranking seasons, and at least one predicted season before it to rank trials on."""
+    have, predicted = set(int(x) for x in rows["season"].unique()), set(predicted_seasons(p, rows))
+    for t in p.test_seasons:
+        if t not in have:
+            raise ValueError(f"{p.name}: no rows for test season {t}")
+        if not [s for s in range(t - INNER, t) if s in predicted]:
+            raise ValueError(f"{p.name}: test season {t} has no predicted season before it to rank trials on "
+                             f"(first training season {p.first_train}); start the test seasons later")
+    unknown = [b for b in p.baselines if b not in rows.columns] + [c for cols in p.groups.values() for c in cols if c not in rows.columns]
+    if unknown:
+        raise ValueError(f"{p.name}: columns named and not in the rows: {unknown[:8]}")
+    leaked = [c for cols in p.groups.values() for c in cols if c in ("y", *p.baselines) or c.startswith("y_")]
+    if leaked:
+        raise ValueError(f"{p.name}: an outcome or a baseline is listed as an input: {leaked[:8]}")
+
+
 def run(p: Problem, n_trials: int, seed: int, rows: pd.DataFrame | None = None, log=None) -> dict:
     """One search: `n_trials` trials, the nested selection for every test season, and the result against the baselines.
     Returns the summary (aggregates) and, under "_predictions", the selected prediction for the test rows (row-level: the
     caller keeps it out of anything that is written)."""
     rows = p.rows if rows is None else rows
+    check(p, rows)
     trials, preds, by_season = [], {}, {}
+    started = time.monotonic()
     for n in range(n_trials):
         t = draw(p, seed, n)
         preds[n] = walk_forward(p, t, rows)
         by_season[n] = scores(rows, preds[n], p.rank_by)
         trials.append({**t, "score_by_season": {str(s): (None if np.isnan(v) else round(v, 4)) for s, v in by_season[n].items()}})
         if log:
-            log(f"{p.name} seed {seed} trial {n}: {t['family']} {'+'.join(t['groups'])} mean {np.nanmean(list(by_season[n].values())):.4f}")
+            log(f"{p.name} seed {seed} trial {n}: {t['family']} {len(t['groups'])} groups, mean {np.nanmean(list(by_season[n].values())):.4f}, "
+                f"{time.monotonic() - started:.0f} s so far{_peak()}")
     chosen, parts = {}, []
     for t in p.test_seasons:
         chosen[t] = select(p, by_season, t)
@@ -292,16 +339,36 @@ def search(p: Problem, n_trials: int, seeds: tuple[int, ...], log=None) -> dict:
     record; the others say how much of its result is the luck of which trials were drawn."""
     runs = [run(p, n_trials, s, log=log) for s in seeds]
     null = run(p, n_trials, seeds[0], rows=shuffled(p.rows, seeds[0]))
-    key = "selected_within" if p.rank_by == "within" else "selected_r"
-    rs = [r["summary"][key] for r in runs]
+    out = combine(runs, null)
+    out["_predictions"] = runs[0]["_predictions"]
+    return out
+
+
+def part(p: Problem, n_trials: int, which: str, first_seed: int = 1, log=None) -> dict:
+    """One piece of a search, so the pieces can run side by side: `which` is a seed's number, or "shuffled" (the whole
+    procedure on shuffled outcomes, under the first seed). Aggregates only: the predictions are dropped here."""
+    r = run(p, n_trials, first_seed, rows=shuffled(p.rows, first_seed), log=log) if which == "shuffled" else run(p, n_trials, int(which), log=log)
+    return {"part": which, "summary": r["summary"], "trials": r["trials"]}
+
+
+def combine(runs: list[dict], null: dict) -> dict:
+    """A search's result from its pieces: the runs under each seed (the first is the search of record) and the run on
+    shuffled outcomes. The same figures whether the pieces ran in one process or in several."""
     main = runs[0]["summary"]
+    rank_by = main["rank_by"]
+    if len({(r["summary"]["problem"], r["summary"]["trials"], r["summary"]["rows"], r["summary"]["rank_by"]) for r in [*runs, null]}) != 1:
+        raise ValueError("the pieces are not of one search: problem, trials, rows or measure differ")
+    seeds = [r["summary"]["seed"] for r in runs]
+    if len(set(seeds)) != len(seeds) or null["summary"]["seed"] != seeds[0]:
+        raise ValueError(f"the pieces' seeds are {seeds} and the shuffled run's is {null['summary']['seed']}")
+    key = "selected_within" if rank_by == "within" else "selected_r"
+    rs = [r["summary"][key] for r in runs]
     out = {"summary": main, "trials": runs[0]["trials"],
-           "seeds": {"seeds": list(seeds), "measure": p.rank_by, "selected_r": rs, "spread": round(float(max(rs) - min(rs)), 4)},
+           "seeds": {"seeds": seeds, "measure": rank_by, "selected_r": rs, "spread": round(float(max(rs) - min(rs)), 4)},
            "shuffled": {"selected_r": null["summary"]["selected_r"], "selected_within": null["summary"]["selected_within"],
-                        "best_trial_in_hindsight_r": null["summary"]["best_trial_in_hindsight_r"]},
-           "_predictions": runs[0]["_predictions"]}
+                        "best_trial_in_hindsight_r": null["summary"]["best_trial_in_hindsight_r"]}}
     # A win smaller than the spread between seeds is a tie.
     for v in main["baselines"].values():
-        e = v["edge_within"] if p.rank_by == "within" else v["edge"]
+        e = v["edge_within"] if rank_by == "within" else v["edge"]
         v["clear"] = bool(e["ci90"][0] > 0 and e["est"] > out["seeds"]["spread"])
     return out
