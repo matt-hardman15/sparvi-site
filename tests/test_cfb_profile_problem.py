@@ -97,3 +97,16 @@ def test_the_search_runs_on_the_profile_problem_and_reports_only_aggregates(tmp_
     import json
     text = json.dumps(res, default=str)
     assert "p17" not in text and "_predictions" not in text                         # no player, no prediction
+
+
+def test_every_committed_search_report_is_its_result_laid_out():
+    import json
+    found = sorted(search_run.OUT.glob("search_*.json"))
+    assert found
+    for f in found:
+        res = json.loads(f.read_text(encoding="utf-8"))
+        doc = search_run.DOCS / (f.stem + ".md")
+        assert doc.read_text(encoding="utf-8") == search_run.report(res), f.name
+        assert max(res["summary"]["test_seasons"]) < 2026 and "_predictions" not in res
+        # The check that the procedure finds nothing where there is nothing: inside a segment, shuffled outcomes give about zero.
+        assert abs(res["shuffled"]["selected_within"]) < 0.02, f.name

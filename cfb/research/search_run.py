@@ -50,6 +50,7 @@ def report(res: dict) -> str:
     fam = Counter(by_number[n]["family"] for n in picked)
     grp = Counter(g for n in picked for g in by_number[n]["groups"] if g != "core")
     seg = Counter("a model a segment" if by_number[n]["segmented"] else "one model" for n in picked)
+    chosen_blind = m["selected_within"] if m["rank_by"] == "within" else m["selected_r"]
     L = [f"# CFB player models: the {name} search", "",
          f"*Written by `python -m cfb.research.search_run {name}` from `cfb/research/output/search_{name}.json`. Aggregates only.*", "",
          f"**{m['trials']} trials** drawn from space `{m['space']}` (seed {m['seed']}), on {d['rows']:,} rows ({d['players']:,} players, "
@@ -77,7 +78,8 @@ def report(res: dict) -> str:
           "segment there is nothing left to find, so that figure should be near zero; the pooled one keeps whatever the "
           "segments' own averages give away, which is why it is not the measure to rank on where it is far from zero.",
           f"- **Peeking.** The best single trial chosen with the test seasons in view scores {m['best_trial_in_hindsight_r']:.3f} on "
-          "the ranking measure; the selected procedure, chosen blind, is above.",
+          f"the ranking measure, against {chosen_blind:.3f} for the selected procedure, chosen blind. The gap "
+          f"({m['best_trial_in_hindsight_r'] - chosen_blind:+.3f}) is what peeking would have overstated.",
           "- **Probability the search overfit.** " + (
               f"{m['overfit']['pbo']:.2f} over {m['overfit']['splits']:,} ways of splitting {m['overfit']['blocks']} blocks in half "
               f"({m['overfit']['trials']} trials): how often the trial that is best on one half is below the median on the other. "
