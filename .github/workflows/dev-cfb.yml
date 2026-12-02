@@ -8,6 +8,7 @@ name: dev-cfb
 #   gh workflow run dev-cfb.yml --ref <branch> -f task=features -f seasons="2022 2026"
 #   gh workflow run dev-cfb.yml --ref <branch> -f task=novel
 #   gh workflow run dev-cfb.yml --ref <branch> -f task=reliability
+#   gh workflow run dev-cfb.yml --ref <branch> -f task=search -f problem=profile -f trials=60
 #   python scripts/dev_results.py fetch <run id>        # afterwards: the result files, under dev_results/<run id>/
 #
 # Run by hand only, from a branch (the code comes from that branch). It commits nothing and publishes nothing.
@@ -19,10 +20,13 @@ name: dev-cfb
 #   reliability every feature matrix, then the audit of every block's columns (cfb/research/reliability.py): each block
 #               made from each half of a season's games, each season against the one before, and how many independent
 #               things a group of features holds; one line a column and position group
+#   search      every feature matrix, then a search (cfb/research/search.py) on the problem named: trials drawn from the
+#               written space, nested selection, the same on shuffled outcomes and under other seeds; one line a trial
 # What leaves the job: the catalog (cfb/research/output/features.json: column names and the share of rows filled)
 # and the report written from it (review/cfb-models/features.md); for `novel`, the examination's result
 # (cfb/research/output/novel_exam.json: one line a try) and its report (review/cfb-models/novel.md); for
-# `reliability`, cfb/research/output/reliability.json and review/cfb-models/reliability.md. All are printed
+# `reliability`, cfb/research/output/reliability.json and review/cfb-models/reliability.md; for `search`,
+# cfb/research/output/search_<problem>.json and review/cfb-models/search_<problem>.md. All are printed
 # into the log by scripts/dev_results.py: the same files a pull request commits. The matrices, the blocks and the raw data are row-level and private:
 # they stay on the runner and in the repository's caches, never printed, never uploaded as an artifact (artifacts of
 # a public repository are public). The research loader refuses any read dated after the vault's seal, here as on the
@@ -40,10 +44,21 @@ on:
           - features
           - novel
           - reliability
+          - search
       seasons:
         description: "features: target seasons to rebuild with later data removed (years, space-separated)"
         type: string
         default: "2022 2026"
+      problem:
+        description: "search: which problem"
+        type: choice
+        default: profile
+        options:
+          - profile
+      trials:
+        description: "search: trials a seed (digits only)"
+        type: string
+        default: "60"
 
 permissions:
   contents: read
@@ -58,10 +73,13 @@ jobs:
     timeout-minutes: 350    # the runner limit is 6 hours; blocks are kept as they are made, so a rerun resumes
     env:
       SEASONS: ${{ inputs.seasons }}
+      PROBLEM: ${{ inputs.problem }}
+      TRIALS: ${{ inputs.trials }}
     steps:
       - name: Check the arguments
         run: |
           if ! printf '%s\n' "$SEASONS" | grep -qE '^[0-9 ]*$'; then echo "seasons may hold only years and spaces"; exit 1; fi
+          if ! printf '%s' "$TRIALS" | grep -qE '^[0-9]{1,4}$'; then echo "trials is a number"; exit 1; fi
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
@@ -188,3 +206,12 @@ jobs:
       - name: Results of the audit (aggregate files only)
         if: inputs.task == 'reliability'
         run: uv run python scripts/dev_results.py emit cfb/research/output/reliability.json review/cfb-models/reliability.md
+
+      # Development seasons only: a problem is built from finished seasons, and the loader refuses the vault season's.
+      - name: Run the search
+        if: inputs.task == 'search'
+        run: uv run python -m cfb.research.search_run "$PROBLEM" --trials "$TRIALS" --seeds 1 2 3
+
+      - name: Results of the search (aggregate files only)
+        if: inputs.task == 'search'
+        run: uv run python scripts/dev_results.py emit "cfb/research/output/search_$PROBLEM.json" "review/cfb-models/search_$PROBLEM.md"
