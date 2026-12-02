@@ -200,7 +200,7 @@ def test_player_record_problems_fail(root):
 
 def test_similar_player_level_problems_fail(root):
     """BOARD-READ: a similar player's level is one of the three, and a board that states levels states every one."""
-    name = "every similar player's level is Power, G5 or FCS, and none is left out where levels are stated"
+    name = "every similar player's level is Power, G5 or FCS, none is left out, and none is below the entrant's own level"
     wins = json.loads((root / "site/data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"]
     win = next(w["window"] for w in wins if w["players"])
     rel = f"site/data/cfb/portal/board_{win}.json"
@@ -217,6 +217,12 @@ def test_similar_player_level_problems_fail(root):
         a["lvl"] = "Power"
         b.pop("lvl", None)
     edit(root, rel, one)
+    assert name in failed(root)
+
+    def below(d):                                   # the 2026 board is under the rule: a Power entrant with an FCS season
+        p = next(x for x in d["players"] if x["lvl"] == "Power" and x["sim"])
+        p["sim"][0]["lvl"] = "FCS"
+    edit(root, "site/data/cfb/portal/board_2026.json", below)
     assert name in failed(root)
 
 

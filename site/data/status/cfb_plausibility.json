@@ -139,7 +139,7 @@
   },
   {
    "tool": "Portal board",
-   "name": "every similar player's level is Power, G5 or FCS, and none is left out where levels are stated",
+   "name": "every similar player's level is Power, G5 or FCS, none is left out, and none is below the entrant's own level",
    "ok": true,
    "detail": "1,389 similar players with a level"
   },

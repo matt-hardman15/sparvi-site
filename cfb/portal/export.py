@@ -83,7 +83,7 @@ def export(t: int, as_of: pd.Timestamp) -> dict:
             "model_reason": st.get("reason"), "proj_model": registry.stamp(PROJ_MODEL)["label"], "proj_state": pst["state"],
             "proj_reason": pst.get("reason"), "entrants": int(len(res["players"])),
             "announced": int((res["players"]["status"] == "announced").sum()), "opens": opens(t),
-            "membership_from": res.get("membership_from")}
+            "membership_from": res.get("membership_from"), "similar_from": B.SIMILAR_FROM}
     OUT.mkdir(parents=True, exist_ok=True)
     rows = player_rows(res["players"])
     # His page's path (CFB-PLAYER-PAGES): given once and never changed (the registry only grows). The board links to it.

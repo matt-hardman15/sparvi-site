@@ -231,7 +231,7 @@ def body(p: dict, head: dict, team_link, player_link) -> str:
         out += ["<h2>Strengths</h2>", "<p>His highest-percentile components: " + e(", ".join(p["str"])) + ".</p>"]
     if p.get("sim"):
         out += ["<h2>Similar players</h2>",
-                "<p>The nearest player-seasons at his position by playing style: " +
+                "<p>The nearest player-seasons at his position by playing style, from his own level or above: " +
                 "; ".join(f"{player_link(x)} ({e(x['team'])} {x['season']}{similar_level(x)})" for x in p["sim"]) + ".</p>"]
     if p.get("best"):
         projected = any(y is not None for _, y in p["best"])
