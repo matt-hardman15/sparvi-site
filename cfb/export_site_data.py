@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 
 from backtest.gate import require_passing
+from cfb.title_loss.games import by_schedule as title_games_by_schedule
 from football.common.filters import CFB_GARBAGE_MARGIN
 from sparvi.config import RAW, ROOT, cfb
 from sparvi.io import SchemaError, StaleProse, write_json, write_numbers
@@ -320,10 +321,9 @@ if not all(b["fell_out"] < 0.05 for b in LC["by_rank"] if b["hi"] <= LC["top"]):
 # ---- CFB-TITLE: what a conference title game loss costs (cfb/title_loss; article site/cfb/title-game-loss/) ---------------
 TL = json.loads((ROOT / "cfb" / "title_loss" / "output" / "results.json").read_text(encoding="utf-8"))
 # This season's conference championship games with both teams' committee and power ranks before the games, and
-# the committee's final rank once it exists. No predictions and no lines. CFBD names the games in `notes` once the
-# matchups are set; until then the list is empty.
-tl_notes = cur_games["notes"].fillna("") if "notes" in cur_games else pd.Series("", index=cur_games.index)
-tl_cur = cur_games[(cur_games["seasonType"] == "regular") & tl_notes.str.contains("Championship")]
+# the committee's final rank once it exists. No predictions and no lines. The games are found from the schedule
+# (cfb/title_loss/games.py: this season's file has no game notes); until they are scheduled the list is empty.
+tl_cur = title_games_by_schedule(cur_games)
 cfp_all = ranks[(ranks["season"] == CFG.season) & (ranks["poll"] == POLLS["cfp"])]
 tl_games, tl_rank_week, tl_final = [], None, False
 if len(tl_cur) and len(cfp_now):

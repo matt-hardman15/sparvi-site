@@ -51,23 +51,24 @@ A top-12 team that lost its conference championship game fell {{< meta cfb.tl_dr
     host.replaceChildren(S.el("p", { class: "muted" }, `The ${L.season} conference championship matchups are not in the data yet.`));
   } else {
     const side = (x) => x.cfp == null ? `${link(x.team)}` : `<strong>${x.cfp}</strong> ${link(x.team)}`;
-    const cost = (x) => x.cfp == null ? "" : `${x.team} ${f.num(x.loss_drop, 1)}`;
-    const after = (g) => [g.away, g.home].filter(x => x.cfp != null).map(x => `${x.team} ${x.cfp} → ${x.after ?? "unranked"}`).join(" · ");
+    // Two numbers a game, in the game's order, so the table fits the column; a dash is a team the committee had not ranked.
+    const pair = (g, fn) => [g.away, g.home].every(x => x.cfp == null) ? "" : [g.away, g.home].map(x => x.cfp == null ? "—" : fn(x)).join(" vs ");
     const rows = L.games.map(g => ({ ...g, matchup: `${side(g.away)} vs ${side(g.home)}`,
       ranks: `${g.away.power ?? "—"} vs ${g.home.power ?? "—"}`,
-      cost: [g.away, g.home].map(cost).filter(Boolean).join(" · "), result: g.winner ?? "", after: L.final ? after(g) : "" }));
+      cost: pair(g, x => f.num(x.loss_drop, 1)), result: g.winner ?? "",
+      after: L.final ? pair(g, x => `${x.cfp} → ${x.after ?? "out"}`) : "" }));
     const cols = [
       { key: "date", label: "Date", align: "l", fmt: d => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }) },
       { key: "conference", label: "Conference", align: "l" },
       { key: "matchup", label: "Game", align: "l", html: r => r.matchup, sortVal: r => Math.min(r.home.cfp ?? 99, r.away.cfp ?? 99) },
       { key: "ranks", label: "Power ranks", align: "l", html: r => r.ranks, sortVal: r => Math.min(r.home.power ?? 999, r.away.power ?? 999), title: "Each team's power rating rank among all FBS teams before the game, in the same order as the game" },
-      { key: "cost", label: "Spots a title game loss has cost", align: "l", html: r => r.cost, sortVal: r => r.cost, title: "Average fall in the committee's final ranking for title-game losers ranked in the same band" },
+      { key: "cost", label: "Cost of a loss", align: "l", html: r => r.cost, sortVal: r => r.cost, title: "Spots: the average fall in the committee's final ranking for title-game losers ranked in the same band, in the same order as the game" },
     ];
     if (rows.some(r => r.result)) cols.push({ key: "result", label: "Winner", align: "l" });
-    if (L.final) cols.push({ key: "after", label: "Committee rank, before → final", align: "l" });
+    if (L.final) cols.push({ key: "after", label: "Rank, before → final", align: "l", title: "Committee rank before the games and in the final ranking, in the same order as the game; out = not in the final ranking" });
     S.table(host, cols, { sortKey: "matchup", desc: false, pageSize: 30 }).update(rows);
     document.getElementById("gcap").textContent = `The ${L.season} conference championship games, by best-ranked team. Bold numbers are ranks in the committee's ranking before the games (week ${L.rank_week}); `
-      + `power ranks are among all FBS teams, in the same order as the game. The cost column is the average fall in the final ranking for title-game losers from the same band (1–4, 5–8, 9–12, 13–25), ${L.seasons[0]}–${L.seasons[1]}. `
+      + `power ranks are among all FBS teams. Every pair of numbers is in the same order as the game, and a dash is a team the committee had not ranked. The cost of a loss is the average fall, in spots, in the final ranking for title-game losers from the same band (1–4, 5–8, 9–12, 13–25), ${L.seasons[0]}–${L.seasons[1]}. `
       + `Kickoff dates are US Eastern. No predictions here: just what the past says a loss has cost.`;
   }
 

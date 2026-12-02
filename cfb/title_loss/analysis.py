@@ -29,6 +29,7 @@ import pandas as pd
 
 from cfb.loss_cost.analysis import BANDS, OUT_RANK, TOP
 from cfb.loss_cost.analysis import rows as regular_rows
+from cfb.title_loss.games import by_schedule
 from sparvi.config import RAW, ROOT, cfb
 
 CFG = cfb()
@@ -50,6 +51,10 @@ def title_games(season: int, games: pd.DataFrame) -> pd.DataFrame:
     g = games[(games["seasonType"] == "regular") & games["completed"].astype(bool)]
     if season >= NOTES_FROM:
         t = g[g["notes"].fillna("").str.contains("Championship")]
+        # The current season's file has no notes, so the page's table finds its games from the schedule (games.py).
+        # That rule must give exactly the named games wherever the names exist.
+        if set(by_schedule(games)["id"]) != set(t["id"]):
+            raise ValueError(f"{season}: the schedule rule (cfb/title_loss/games.py) does not give the named title games")
     else:
         listed = pd.read_csv(HERE / "title_games.csv")
         listed = listed[listed["season"] == season]
