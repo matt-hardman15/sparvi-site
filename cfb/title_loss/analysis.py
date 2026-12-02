@@ -99,7 +99,7 @@ def field(season: int, ranks: pd.Series, champions: list[str]) -> set[str]:
 
 
 def rows() -> tuple[pd.DataFrame, pd.DataFrame, dict[int, int]]:
-    """Ranked title-game teams; ranked teams that did not play one but left the field; each season's title week."""
+    """Ranked title-game teams; teams that did not play one but left or entered the field; each season's title week."""
     ranks = pd.concat([pd.read_parquet(RAW / "cfb" / f"rankings_{s}.parquet") for s in SEASONS], ignore_index=True)
     ranks = ranks[ranks["poll"] == POLL]
     power = pd.read_csv(ROOT / "cfb" / "adjusted_ratings" / "output" / "power_team_week.csv").set_index(["season", "week", "team"])["rank"]
@@ -129,7 +129,9 @@ def rows() -> tuple[pd.DataFrame, pd.DataFrame, dict[int, int]]:
                             "opp_rank0": None if opp not in r0.index else int(r0[opp]),
                             "power0": int(p0), "power1": int(p1), "field0": team in f0, "field1": team in f1})
         for team in sorted(f0 - f1 - played, key=lambda x: r0[x]):
-            idle.append({"season": season, "team": team, "rank0": int(r0[team]), "rank1": rk(r1, team)})
+            idle.append({"season": season, "team": team, "rank0": int(r0[team]), "rank1": rk(r1, team), "out": True})
+        for team in sorted(f1 - f0 - played, key=lambda x: r1[x]):
+            idle.append({"season": season, "team": team, "rank0": rk(r0, team), "rank1": int(r1[team]), "out": False})
     d = pd.DataFrame(out)
     d["fell_out"] = d["rank1"].isna()
     d["drop"] = d["rank1"].fillna(OUT_RANK) - d["rank0"]
@@ -164,6 +166,8 @@ def main() -> None:
     top_band = top["rank0"].map(band).to_numpy()
     n_bands = len(BANDS)
     mix = np.bincount(top_band, minlength=n_bands) / len(top)
+    top_k, reg_k = top[top["opp_rank0"].notna()], reg_top[reg_top["opp_ranked"]]
+    mix_k = np.bincount(top_k["rank0"].map(band), minlength=n_bands) / len(top_k)
 
     rng = np.random.default_rng(SEED)
     bs = []
@@ -176,7 +180,13 @@ def main() -> None:
             continue
         t_c, t_p = tb["drop"].mean(), tb["power_drop"].mean()
         r_c, r_p = standardized(rb, m, "drop"), standardized(rb, m, "power_drop")
-        bs.append((t_c, t_p, r_c, t_c - r_c, t_c - t_p, (t_c - r_c) - (t_p - r_p)))
+        # The same comparison among losses to a ranked opponent only (a title game is nearly always one).
+        tk, rk_ = tb[tb["opp_rank0"].notna()], rb[rb["opp_ranked"]]
+        mk = np.bincount(tk["rank0"].map(band), minlength=n_bands) / max(len(tk), 1)
+        if len(tk) == 0 or any(w > 0 and not (rk_["band"] == k).any() for k, w in enumerate(mk)):
+            continue
+        bs.append((t_c, t_p, r_c, t_c - r_c, t_c - t_p, (t_c - r_c) - (t_p - r_p),
+                   tk["drop"].mean() - standardized(rk_, mk, "drop")))
     bs = np.array(bs)
     ci = lambda k: [round(float(v), 2) for v in np.percentile(bs[:, k], [5, 95])]  # noqa: E731
 
@@ -205,7 +215,17 @@ def main() -> None:
         "title_minus_regular": round(float(top["drop"].mean()) - standardized(reg_top, mix, "drop"), 2),
         "title_minus_regular_ci90": ci(3),
         "committee_minus_power": round(float(top["drop"].mean() - top["power_drop"].mean()), 2),
-        "committee_minus_power_ci90": ci(4), "gap_vs_regular_ci90": ci(5),
+        "committee_minus_power_ci90": ci(4),
+        # How much more the committee's gap (title game against regular season) is than the power rating's own gap.
+        "gap_beyond_power": round(float((top["drop"].mean() - standardized(reg_top, mix, "drop"))
+                                        - (top["power_drop"].mean() - standardized(reg_top, mix, "power_drop"))), 2),
+        "gap_beyond_power_ci90": ci(5),
+        "ranked_opp": {"title": summary(top_k), "regular_n": int(len(reg_k)),
+                       "regular_drop": round(standardized(reg_k, mix_k, "drop"), 2),
+                       "title_minus_regular": round(float(top_k["drop"].mean()) - standardized(reg_k, mix_k, "drop"), 2),
+                       "title_minus_regular_ci90": ci(6)},
+        "largest": max(({"season": int(r.season), "team": r.team, "rank0": int(r.rank0), "rank1": int(r.rank1), "drop": int(r.drop)}
+                        for r in top.itertuples()), key=lambda c: (c["drop"], -c["season"])),
         "close": summary(top[-top["margin"] <= 7]), "big": summary(top[-top["margin"] >= 15]),
         "by_rank": by_rank,
         "field": {
@@ -215,7 +235,8 @@ def main() -> None:
             "stayed": [case(r) for r in in_before[in_before["field1"]].sort_values(["season", "rank0"]).itertuples()],
             "entered": [{"season": int(r.season), "team": r.team, "rank0": int(r.rank0), "rank1": int(r.rank1)}
                         for r in winners[~winners["field0"] & winners["field1"]].sort_values(["season", "rank0"]).itertuples()],
-            "idle_out": idle.to_dict("records"),
+            "idle_out": idle[idle["out"]].drop(columns="out").to_dict("records"),
+            "idle_in": idle[~idle["out"]].drop(columns="out").to_dict("records"),
         },
         "points": points,
     }
@@ -225,10 +246,11 @@ def main() -> None:
     print("top-12 losers", res["top_loser"], res["top_loser_drop_ci90"], "winners", res["top_winner"])
     print("regular (same band mix)", res["regular_top"], "title - regular", res["title_minus_regular"], res["title_minus_regular_ci90"])
     print("committee - power", res["committee_minus_power"], res["committee_minus_power_ci90"], "close", res["close"], "big", res["big"])
+    print("gap beyond power", res["gap_beyond_power"], res["gap_beyond_power_ci90"], "ranked opp", res["ranked_opp"], "largest", res["largest"])
     for r in by_rank:
         print(r)
     print("field", res["field"]["four"], res["field"]["twelve"])
-    for k in ("exits", "stayed", "entered", "idle_out"):
+    for k in ("exits", "stayed", "entered", "idle_out", "idle_in"):
         print(k, [(c["season"], c["team"], c["rank0"], c["rank1"]) for c in res["field"][k]])
 
 

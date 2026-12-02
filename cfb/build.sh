@@ -18,8 +18,10 @@ python -m cfb.qa.pbp_integrity          # the per-game play-by-play decisions, f
 python cfb/adjusted_ratings/adjusted.py
 python cfb/adjusted_ratings/polls.py
 python cfb/carousel/analysis.py
+python -m cfb.title_loss.analysis
 python cfb/export_site_data.py
 python cfb/thumb.py
 python cfb/carousel/thumb.py
+python -m cfb.title_loss.thumb
 python cfb/team_pages.py
 python cfb/portal/export.py

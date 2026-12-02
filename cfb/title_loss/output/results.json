@@ -53,10 +53,34 @@
   -0.5,
   1.28
  ],
- "gap_vs_regular_ci90": [
+ "gap_beyond_power": -1.66,
+ "gap_beyond_power_ci90": [
   -2.71,
   -0.68
  ],
+ "ranked_opp": {
+  "title": {
+   "n": 32,
+   "drop": 2.12,
+   "drop_median": 2.0,
+   "power_drop": 1.69,
+   "fell_out": 0.0
+  },
+  "regular_n": 68,
+  "regular_drop": 4.87,
+  "title_minus_regular": -2.75,
+  "title_minus_regular_ci90": [
+   -3.39,
+   -2.02
+  ]
+ },
+ "largest": {
+  "season": 2019,
+  "team": "Utah",
+  "rank0": 5,
+  "rank1": 11,
+  "drop": 6
+ },
  "close": {
   "n": 16,
   "drop": 1.75,
@@ -404,6 +428,26 @@
     "team": "Notre Dame",
     "rank0": 10,
     "rank1": 11
+   }
+  ],
+  "idle_in": [
+   {
+    "season": 2017,
+    "team": "Alabama",
+    "rank0": 5,
+    "rank1": 4
+   },
+   {
+    "season": 2022,
+    "team": "Ohio State",
+    "rank0": 5,
+    "rank1": 4
+   },
+   {
+    "season": 2025,
+    "team": "Miami",
+    "rank0": 12,
+    "rank1": 10
    }
   ]
  },
