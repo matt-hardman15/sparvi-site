@@ -815,6 +815,17 @@ def act_cfb_loss_cost(p):
     assert ticks() == before, "both views share one y scale"
 
 
+def act_cfb_title_loss(p):
+    assert "spots" in p.text_content(".finding")
+    assert p.locator("#scatter svg circle").count() >= 100
+    assert rows(p, "#games") >= 1 or "not in the data yet" in p.text_content("#games")
+    assert rows(p, "#field") >= 10 and "Fell out" in p.text_content("#field")
+    ticks = lambda: p.eval_on_selector_all("#scatter svg [aria-label='y-axis tick label'] text", "e => e.map(t => t.textContent).join('|')")  # noqa: E731
+    before = ticks()
+    seg(p, "#c", "Power rating"); assert query(p)["view"] == "power" and "power rating" in p.text_content("#scap")
+    assert ticks() == before, "both views share one y scale"
+
+
 def act_cfb_carousel(p):
     """CFB-CAROUSEL: the scatter and table follow the filters; the in-progress table lists this season's new coaches."""
     assert "points per game" in p.text_content(".finding")
@@ -931,6 +942,7 @@ PAGES = [
     ("cfb-portal-coming-window", "/cfb/tools/portal-board.html?win=2027", act_cfb_portal_coming),
     ("cfb-ranked-vs-good", "/cfb/ranked-vs-good/", act_cfb_article),
     ("cfb-what-a-loss-costs", "/cfb/what-a-loss-costs/", act_cfb_loss_cost),
+    ("cfb-title-game-loss", "/cfb/title-game-loss/", act_cfb_title_loss),
     ("cfb-coaching-changes", "/cfb/coaching-changes/", act_cfb_carousel),
     ("cfb-players", "/cfb/players/", act_cfb_players_index),
     ("cfb-player", "/cfb/players/drew-mestemaker-5219834/", act_cfb_player),

@@ -1,0 +1,168 @@
+---
+title: "A title game loss costs less than a regular-season loss"
+pagetitle: "What a conference title game loss costs in the CFP"
+description: "Teams that lose a conference championship game fall less than half as far in the CFP committee's final ranking as teams that lose in the regular season."
+date: 2026-12-02
+categories: [College football, CFP]
+image: thumb.png
+card-key: cfb.tl_drop
+card-prefix: ""
+card-suffix: " spots"
+card-label: "lost by a top-12 team after a title game loss"
+---
+
+::: {.finding}
+A top-12 team that lost its conference championship game fell {{< meta cfb.tl_drop >}} spots on average in the College Football Playoff committee's final ranking (90% interval {{< meta cfb.tl_drop_ci >}}; {{< meta cfb.tl_n >}} teams, {{< meta cfb.tl_first_season >}}–{{< meta cfb.tl_last_season >}}). A regular-season loss cost teams from the same ranks {{< meta cfb.tl_reg_drop >}}. Since the field grew to 12 teams in {{< meta cfb.tl_twelve_from >}}, no title-game loser ranked in the top 12 has lost its place in it.
+:::
+
+::: {.so-what}
+- **A team well inside the field is very likely still in it after a loss on Saturday.** No top-12 team has fallen more than {{< meta cfb.tl_max_drop >}} spots after losing a title game, and the average is {{< meta cfb.tl_drop >}}.
+- **The teams at risk are the ones at the edge that are not playing.** In each 12-team season so far, a team that did not play that weekend lost its at-large place ({{< meta cfb.tl_idle >}}).
+- **This is a short record.** The 12-team field dates only to {{< meta cfb.tl_twelve_from >}}. Under the four-team field a small fall was often enough: {{< meta cfb.tl_four_out >}} of the {{< meta cfb.tl_four_in >}} top-four teams that lost a title game fell out.
+:::
+
+## This season's title games
+
+```{=html}
+<div class="explorer">
+  <div id="games"><div class="loading">Loading…</div></div>
+  <p class="caption" id="gcap"></p>
+</div>
+```
+
+## Every ranked team in a title game since {{< meta cfb.tl_first_season >}}
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c"></div>
+  <div id="scatter" class="plot-host"></div>
+  <p class="caption" id="scap"></p>
+</div>
+<script>
+(async () => {
+  const S = Sparvi, f = S.fmt, U = S.urlState;
+  const [L, teamList] = await Promise.all([S.load("/data/cfb/title_loss.json"), S.load("/data/cfb/teams.json")]);
+  const teams = new Map(teamList.map(t => [t.id, t]));
+  const link = (name) => S.cfbTeamLink(teams.get(name), name);
+
+  // This season's title games: ranks before, what a loss has cost a team ranked there, and the final rank once it exists.
+  const host = document.getElementById("games");
+  if (!L.games.length) {
+    host.replaceChildren(S.el("p", { class: "muted" }, `The ${L.season} conference championship matchups are not in the data yet.`));
+  } else {
+    const side = (x) => x.cfp == null ? `${link(x.team)}` : `<strong>${x.cfp}</strong> ${link(x.team)}`;
+    const cost = (x) => x.cfp == null ? "" : `${x.team} ${f.num(x.loss_drop, 1)}`;
+    const after = (g) => [g.away, g.home].filter(x => x.cfp != null).map(x => `${x.team} ${x.cfp} → ${x.after ?? "unranked"}`).join(" · ");
+    const rows = L.games.map(g => ({ ...g, matchup: `${side(g.away)} vs ${side(g.home)}`,
+      ranks: `${g.away.power ?? "—"} vs ${g.home.power ?? "—"}`,
+      cost: [g.away, g.home].map(cost).filter(Boolean).join(" · "), result: g.winner ?? "", after: L.final ? after(g) : "" }));
+    const cols = [
+      { key: "date", label: "Date", align: "l", fmt: d => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }) },
+      { key: "conference", label: "Conference", align: "l" },
+      { key: "matchup", label: "Game", align: "l", html: r => r.matchup, sortVal: r => Math.min(r.home.cfp ?? 99, r.away.cfp ?? 99) },
+      { key: "ranks", label: "Power ranks", align: "l", html: r => r.ranks, sortVal: r => Math.min(r.home.power ?? 999, r.away.power ?? 999), title: "Each team's power rating rank among all FBS teams before the game, in the same order as the game" },
+      { key: "cost", label: "Spots a title game loss has cost", align: "l", html: r => r.cost, sortVal: r => r.cost, title: "Average fall in the committee's final ranking for title-game losers ranked in the same band" },
+    ];
+    if (rows.some(r => r.result)) cols.push({ key: "result", label: "Winner", align: "l" });
+    if (L.final) cols.push({ key: "after", label: "Committee rank, before → final", align: "l" });
+    S.table(host, cols, { sortKey: "matchup", desc: false, pageSize: 30 }).update(rows);
+    document.getElementById("gcap").textContent = `The ${L.season} conference championship games, by best-ranked team. Bold numbers are ranks in the committee's ranking before the games (week ${L.rank_week}); `
+      + `power ranks are among all FBS teams, in the same order as the game. The cost column is the average fall in the final ranking for title-game losers from the same band (1–4, 5–8, 9–12, 13–25), ${L.seasons[0]}–${L.seasons[1]}. `
+      + `Kickoff dates are US Eastern. No predictions here: just what the past says a loss has cost.`;
+  }
+
+  // Every ranked title-game team: rank before the game against spots moved, committee or power rating.
+  const DEF = { view: "cfp" };
+  const st = { view: U.get("view") === "power" ? "power" : DEF.view };
+  const c = document.getElementById("c"), sc = document.getElementById("scatter");
+  const VIEWS = { cfp: "Committee ranking", power: "Power rating" };
+  const LOSS = "#2a78d6", WIN = "#eb6834", REG = "#0f5257";
+  // One y range for both views, so the toggle shows the difference instead of rescaling it away.
+  const yDom = S.stableDomain(L.points.flatMap(p => [p.drop, p.power_drop]).concat([0]), { q: [0.01, 0.99] });
+  const pin = v => Math.max(yDom[0], Math.min(yDom[1], v));
+  function controls() {
+    c.replaceChildren(S.el("label", {}, "Spots moved in", S.seg(Object.entries(VIEWS), st.view, v => { st.view = v; draw(); })));
+  }
+  function draw() {
+    const key = st.view === "cfp" ? "drop" : "power_drop";
+    const data = L.points.map(p => ({ ...p, v: pin(p[key]), _off: pin(p[key]) !== p[key] }));
+    // What a regular-season loss cost teams in each rank band: a step across the band.
+    const reg = L.by_rank.flatMap(b => { const v = st.view === "cfp" ? b.regular.drop : b.regular.power_drop;
+      return [{ x: b.lo - 0.5, v, g: b.lo }, { x: b.hi + 0.5, v, g: b.lo }]; });
+    S.plot(sc, w => Plot.plot({ ...S.plotDefaults(w), height: Math.min(460, Math.max(340, w * 0.55)), grid: true, clip: true,
+      x: { label: "Committee rank before the title game", labelAnchor: "center", domain: [0.5, 25.5], ticks: [1, 4, 8, 12, 16, 20, 25] },
+      y: { label: `↑ Spots dropped in the ${st.view === "cfp" ? "committee's final ranking" : "power rating"}`, domain: yDom },
+      marks: [
+        Plot.ruleY([0], { stroke: "#8a8b8f" }),
+        Plot.line(reg, { x: "x", y: "v", z: "g", stroke: REG, strokeWidth: 2.5 }),
+        Plot.dot(data, { x: "rank0", y: "v", r: 4, fill: d => d.won ? WIN : LOSS, fillOpacity: 0.6, stroke: d => d._off || d.rank1 == null ? "#16181d" : "none" }),
+        Plot.tip(data, Plot.pointer({ x: "rank0", y: "v", title: d => `${d.team} (#${d.rank0}) ${d.won ? "beat" : "lost to"} ${d.opp} by ${Math.abs(d.margin)}, ${d.season} ${d.conference}\n`
+          + `Committee: ${d.rank0} → ${d.rank1 ?? "unranked"} · power rating: ${d.power0} → ${d.power1}` })),
+      ] }));
+    document.getElementById("scap").textContent = `Each dot is a ranked team that played a conference championship game, ${L.seasons[0]}–${L.seasons[1]}: blue lost, orange won. `
+      + `It is placed by the team's committee rank before the game and by how many spots it moved in the ${st.view === "cfp" ? "committee's final ranking" : "power rating (among all FBS teams) over the same week"}; above zero is a fall. `
+      + `The teal lines are the average fall after a regular-season loss for teams in the same rank band. Look for how few blue dots reach them in the committee view. An outlined dot fell out of the ranking or sits beyond the scale. Hover a dot for the game.`;
+    U.set({ view: st.view }, DEF);
+  }
+  controls(); draw();
+
+  // The losers that were inside the playoff field before the game: who stayed and who fell out.
+  const cases = [...L.field.exits.map(x => ({ ...x, out: true })), ...L.field.stayed.map(x => ({ ...x, out: false }))];
+  S.table(document.getElementById("field"), [
+    { key: "season", label: "Season", align: "l" },
+    { key: "team", label: "Team", align: "l", html: r => link(r.team) },
+    { key: "opp", label: "Lost to", align: "l", html: r => `${link(r.opp)} by ${r.lost_by}`, sortVal: r => r.lost_by },
+    { key: "rank0", label: "Rank before" },
+    { key: "rank1", label: "Final rank", fmt: v => v ?? "unranked" },
+    { key: "fmtField", label: "Field", align: "l", html: r => `${r.season >= L.twelve_from ? "12 teams" : "4 teams"}`, sortVal: r => r.season },
+    { key: "out", label: "Result", align: "l", html: r => r.out ? `<span style="color:#2a78d6">Fell out</span>` : "Stayed in", sortVal: r => r.out ? 1 : 0 },
+  ], { sortKey: "season", desc: true, pageSize: 30 }).update(cases);
+})();
+</script>
+```
+
+## Why the fall is smaller
+
+Part of it is the opponent. A title game is nearly always against another ranked team, and the committee is easier on a loss to a ranked team than to an unranked one ([what a loss costs](/cfb/what-a-loss-costs/)). But the gap survives that comparison. Regular-season losses to a ranked opponent cost top-12 teams {{< meta cfb.tl_ro_reg_drop >}} spots ({{< meta cfb.tl_ro_reg_n >}} losses, weighted to the same ranks), still {{< meta cfb.tl_ro_gap >}} more than a title game loss (90% interval {{< meta cfb.tl_ro_gap_ci >}}).
+
+Part of it is that the loser may simply not have played badly. The [power rating](/cfb/tools/team-ratings.html), which ignores the result and reads only how well a team played, moved the same title-game losers {{< meta cfb.tl_power_drop >}} spots, against {{< meta cfb.tl_reg_power >}} after a regular-season loss. On title-game losers the committee and the power rating are not measurably different. The committee's own gap between the two kinds of loss is still larger than the power rating's, by {{< meta cfb.tl_gap_power >}} spots ({{< meta cfb.tl_gap_power_ci >}}).
+
+The rest can't be separated here. Few teams play on championship weekend, so fewer teams behind the loser have a win to move up on. And the committee may be reluctant to drop a team for playing an extra game that a team ranked behind it did not have to play. The data are consistent with both.
+
+The margin still counts for something. A title game lost by 7 points or fewer cost {{< meta cfb.tl_close_drop >}} spots ({{< meta cfb.tl_close_n >}} teams); one lost by 15 or more cost {{< meta cfb.tl_big_drop >}} ({{< meta cfb.tl_big_n >}} teams). Winners moved up {{< meta cfb.tl_win_rise >}} spots on average ({{< meta cfb.tl_win_n >}} top-12 winners): most were already near the top.
+
+## Who stayed in the field and who fell out
+
+```{=html}
+<div class="explorer">
+  <div id="field"><div class="loading">Loading…</div></div>
+  <p class="caption">Every title-game loser that was inside the playoff field before its game. The field is the top four before {{< meta cfb.tl_twelve_from >}}. From then on it is the five highest-ranked conference champions and the next seven teams; before the games, the higher-ranked team in each title game is treated as the champion.</p>
+</div>
+```
+
+Under the four-team field, losing a title game from inside the top four usually ended a season: {{< meta cfb.tl_four_out >}} of {{< meta cfb.tl_four_in >}} such teams fell out. The falls were not large. Most were one or two spots, and at the edge of a four-team field that was enough.
+
+The 12-team field changed the arithmetic, not the committee's habit. Of the {{< meta cfb.tl_twelve_in >}} title-game losers that were in the field before their games, {{< meta cfb.tl_twelve_stayed >}} stayed in. The exception was {{< meta cfb.tl_twelve_exit >}}: ranked {{< meta cfb.tl_twelve_exit_rank >}}, it was in the field only as its conference's presumed champion, and the loss took the automatic bid with it. A team in that position on Saturday is playing for its place. A team ranked well inside the field is mostly playing for its seed.
+
+The at-large places that did change hands came from teams that were idle ({{< meta cfb.tl_idle >}}). One went to a conference champion from lower in the ranking, which took an automatic bid; the other went to a team that also sat out and that the committee moved ahead. That is what a team just inside the cut line has to worry about this weekend: not its own result, because it has none, but an upset in someone else's title game or a late change of mind.
+
+Teams ranked 13th to 25th follow the same pattern. Title-game losers there fell {{< meta cfb.tl_low_drop >}} spots and dropped out of the ranking {{< meta cfb.tl_low_fell_out >}} of the time ({{< meta cfb.tl_low_n >}} teams); after a regular-season loss, teams in that band dropped out {{< meta cfb.tl_reg_low_fell_out >}} of the time.
+
+<details class="method" id="method">
+<summary>Method, data, and limits</summary>
+
+**Data.** The committee's rankings and game results from [CollegeFootballData.com](https://collegefootballdata.com), {{< meta cfb.tl_first_season >}}–{{< meta cfb.tl_last_season >}} (completed seasons only). The power rating is Sparvi's, through each week ([how it's built](/learn/cfb-power-rating/)).
+
+**The sample.** Every team in the committee's last ranking before championship weekend that played a conference championship game: {{< meta cfb.tl_n_games >}} games with at least one ranked team, {{< meta cfb.tl_n_losers >}} ranked losers and {{< meta cfb.tl_n_winners >}} ranked winners. The source names title games from 2022 on; earlier ones come from a list in the repository, and each listed game must be found in the results in championship week or the analysis stops. The fall is the final rank minus the rank before; a team that left the ranking counts as 26th, a lower bound. The main sample is the {{< meta cfb.tl_n >}} losers ranked in the top 12, none of which left the ranking. The source lists two teams at fifth in the 2023 final ranking and none at sixth; Georgia is set to sixth, where the committee had it.
+
+**The comparison.** Regular-season losses are the ones in [What a loss costs](/cfb/what-a-loss-costs/) (a ranked team with exactly one game between consecutive rankings), leaving out championship week: {{< meta cfb.tl_reg_n >}} losses by top-12 teams. Their average is weighted to the title-game losers' mix of rank bands (1–4, 5–8, 9–12), so the two groups are compared from the same ranks. Intervals come from 2,000 bootstrap resamples of both groups.
+
+**The field.** From {{< meta cfb.tl_twelve_from >}} on, the field implied by a ranking is the five highest-ranked conference champions plus the seven highest-ranked other teams. Before the games nobody is a champion yet, so the higher-ranked team in each title game is treated as one. This reproduces both 12-team fields from the final rankings.
+
+**What it can't tell you.** {{< meta cfb.tl_n >}} teams is a small sample, and the 12-team field dates only to {{< meta cfb.tl_twelve_from >}}; the counts of who stayed and who fell out are a record, not a rate. A team's fall depends on what the teams around it did, and on championship weekend most of them did nothing, which by itself limits how far anyone moves. That can't be separated from a choice by the committee not to penalize the extra game. Rank bands are coarse: a team ranked ninth and one ranked twelfth are compared with the same regular-season average. And nothing here says what the committee should do.
+
+Code: [`cfb/title_loss/`](https://github.com/matt-hardman15/sparvi-site/tree/main/cfb/title_loss) · Data provided by CollegeFootballData.com. Sparvi is not affiliated with the NCAA, the College Football Playoff, any conference, or any school.
+
+**Model version.** [{{< meta models.cfb_power_rating >}}](https://github.com/matt-hardman15/sparvi-site/tree/main/models/cfb/power_rating/card.yml) ({{< meta models.cfb_power_rating_status >}}).
+
+</details>
