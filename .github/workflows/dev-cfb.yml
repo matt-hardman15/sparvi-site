@@ -67,7 +67,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: dev-cfb-${{ github.ref }}-${{ inputs.task }}
+  group: dev-cfb-${{ github.ref }}-${{ inputs.task }}-${{ inputs.task == 'search' && inputs.problem || 'one' }}
   cancel-in-progress: true
 
 jobs:

@@ -134,3 +134,24 @@ def test_within_segment_is_blind_to_which_segment_runs_higher():
         assert set(e) >= {"r", "within", "edge", "edge_within", "clear"} and abs(e["edge_within"]["est"]) < 0.03
         assert not e["clear"] or by == "pooled"                                     # within a segment the search adds nothing here
 
+
+def test_a_problem_that_cannot_be_searched_is_refused_before_any_trial():
+    """The first fit search ran every trial and then failed at selection: its first test season had no season before
+    it to rank trials on. That is checked first now."""
+    import dataclasses
+    p = _problem(n=120)
+    S.check(p, p.rows)
+    calls = []
+    orig = S.walk_forward
+    try:
+        S.walk_forward = lambda *a, **k: calls.append(1) or orig(*a, **k)
+        for bad, word in ((dataclasses.replace(p, first_train=2022), "rank trials"), (dataclasses.replace(p, test_seasons=(2023, 2031)), "no rows"),
+                          (dataclasses.replace(p, baselines=["nope"]), "not in the rows"),
+                          (dataclasses.replace(p, groups={**p.groups, "oops": ["y"]}), "listed as an input"),
+                          (dataclasses.replace(p, groups={**p.groups, "oops": ["continues"]}), "listed as an input")):
+            with pytest.raises(ValueError, match=word):
+                S.run(bad, 2, 1)
+    finally:
+        S.walk_forward = orig
+    assert not calls                                                             # refused before a single trial was fitted
+

@@ -184,7 +184,7 @@ def scores(rows: pd.DataFrame, pred: pd.Series, by: str = "pooled") -> dict[int,
 def select(p: Problem, by_season: dict[int, dict[int, float]], t: int, inner: int = INNER, keep: int = KEEP) -> list[int]:
     """The trials chosen for season t: the best `keep` by mean score over the `inner` seasons before t. Only scores of
     seasons before t are read. Ties and missing scores go by trial number, so the choice is repeatable."""
-    seasons = [s for s in range(t - inner, t) if s > p.first_train]
+    seasons = [s for s in range(t - inner, t) if s > p.first_train and any(s in sc for sc in by_season.values())]
     if not seasons:
         raise ValueError(f"season {t} has no earlier season to rank trials on")
     mean = {n: np.nanmean([sc.get(s, np.nan) for s in seasons]) for n, sc in by_season.items()}
@@ -232,11 +232,30 @@ def overfit_probability(by_block: pd.DataFrame, max_blocks: int = 16) -> dict:
     return {"blocks": int(k), "trials": int(len(m)), "splits": total, "pbo": round(below / total, 3)}
 
 
+def check(p: Problem, rows: pd.DataFrame) -> None:
+    """A problem that cannot be searched is refused before any trial runs: every test season needs rows, a season to
+    train on before its ranking seasons, and at least one predicted season before it to rank trials on."""
+    have, predicted = set(int(x) for x in rows["season"].unique()), set(predicted_seasons(p, rows))
+    for t in p.test_seasons:
+        if t not in have:
+            raise ValueError(f"{p.name}: no rows for test season {t}")
+        if not [s for s in range(t - INNER, t) if s in predicted]:
+            raise ValueError(f"{p.name}: test season {t} has no predicted season before it to rank trials on "
+                             f"(first training season {p.first_train}); start the test seasons later")
+    unknown = [b for b in p.baselines if b not in rows.columns] + [c for cols in p.groups.values() for c in cols if c not in rows.columns]
+    if unknown:
+        raise ValueError(f"{p.name}: columns named and not in the rows: {unknown[:8]}")
+    leaked = [c for cols in p.groups.values() for c in cols if c in ("y", *p.baselines) or c.startswith("y_")]
+    if leaked:
+        raise ValueError(f"{p.name}: an outcome or a baseline is listed as an input: {leaked[:8]}")
+
+
 def run(p: Problem, n_trials: int, seed: int, rows: pd.DataFrame | None = None, log=None) -> dict:
     """One search: `n_trials` trials, the nested selection for every test season, and the result against the baselines.
     Returns the summary (aggregates) and, under "_predictions", the selected prediction for the test rows (row-level: the
     caller keeps it out of anything that is written)."""
     rows = p.rows if rows is None else rows
+    check(p, rows)
     trials, preds, by_season = [], {}, {}
     for n in range(n_trials):
         t = draw(p, seed, n)
