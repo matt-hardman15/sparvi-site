@@ -71,10 +71,17 @@ def strengths(prof: pd.DataFrame, n: int = N_STRENGTHS) -> dict[str, list[str]]:
     return q.groupby("player_id")["feature"].agg(lambda s: [FEATS[f]["label"] for f in s]).to_dict()
 
 
-def similar(loader, t: int, as_of, ids: pd.Series, groups: pd.Series, rosters: dict) -> dict[str, list[dict]]:
+LEVEL_ORDER = {"FCS": 0, "G5": 1, "Power": 2}
+SIMILAR_FROM = "own level or above"          # written to the board file; the plausibility suite holds a board to it
+
+
+def similar(loader, t: int, as_of, ids: pd.Series, groups: pd.Series, rosters: dict, levels: pd.Series) -> dict[str, list[dict]]:
     """For each entrant with a qualified season t-1: the N_SIMILAR nearest player-seasons at his position group over
     the last SIMILAR_SEASONS seasons (type features + size + efficiency composite, standardized), himself excluded.
-    Each carries the level his team played at that season: the nearest season to a Power starter's can be an FCS one."""
+    The seasons come from his own level or above (BOARD-SIMILAR-LEVEL, Matt, Dec 2 2026): FCS seasons are over two fifths
+    of the pool, so at any level a Power entrant's nearest were FCS seasons 40% of the time; limited to Power they are a
+    median 17% farther from him and still well under half the typical distance. An FCS entrant's come from any level.
+    Each carries the level his team played at that season."""
     seasons = range(t - SIMILAR_SEASONS, t)
     data = {s: M.season(loader, s, as_of) for s in seasons}
     prof = pd.concat([data[s]["prof"] for s in seasons], ignore_index=True)
@@ -90,13 +97,17 @@ def similar(loader, t: int, as_of, ids: pd.Series, groups: pd.Series, rosters: d
         m = m.join(eff.rename("eff")).fillna({"eff": 0.0})
         Z = T.standardize(m, m).to_numpy()
         idx = m.index
-        mine = [p for p, gg in zip(ids, groups, strict=True) if gg == g and (t - 1, p) in idx]
-        for p in mine:
+        lvl = np.array([LEVEL_ORDER[LB.tier(names.at[k, "team"], k[0], data[k[0]]["conf"])]
+                        if k in names.index and isinstance(names.at[k, "team"], str) else -1 for k in idx])
+        mine = [(p, lv) for p, gg, lv in zip(ids, groups, levels, strict=True) if gg == g and (t - 1, p) in idx]
+        for p, own in mine:
             i = idx.get_loc((t - 1, p))
             d = np.linalg.norm(Z - Z[i], axis=1)
             d[[k for k, (s, q) in enumerate(idx) if q == p]] = np.inf
+            if LEVEL_ORDER.get(own, 0) > 0:
+                d[lvl < LEVEL_ORDER[own]] = np.inf                      # a season below his level, or at none known
             near = []
-            for k in np.argsort(d, kind="stable")[:N_SIMILAR]:
+            for k in [k for k in np.argsort(d, kind="stable")[:N_SIMILAR] if np.isfinite(d[k])]:
                 s, q = idx[k]
                 r = names.loc[(s, q)] if (s, q) in names.index else None
                 near.append({"name": None if r is None else f"{r['firstName']} {r['lastName']}".strip(),
@@ -250,7 +261,7 @@ def entrant_frame(L, t: int, as_of, e: pd.DataFrame) -> pd.DataFrame:
     pl["tier"] = [market_tier(r) for r in pl.itertuples()]
     st = strengths(prev["prof"])
     pl["strengths"] = [st.get(p, []) for p in pid]
-    sim = similar(L, t, as_of, pid, pl["group"], rosters)
+    sim = similar(L, t, as_of, pid, pl["group"], rosters, pl["level"])
     pl["similar"] = [sim.get(p, []) for p in pid]
     pl["yards"] = pid.map(prev["yards"]).fillna(0.0)
     pl["floor"] = pl["volume"] >= pl["group"].map(LB.BACKUP_MIN)        # reached last season's backup minimum

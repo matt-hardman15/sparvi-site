@@ -23,6 +23,17 @@ here is a search of several hours.
 entry's `frozen` field is filled by the freeze (the sha256 of its predictions file) before the vault opens, on games
 through the conference championships, and the same files are scored again after the January 25, 2027 final.
 
+## 2026-12-02 · CFB system fit 1.1.15 → 1.1.16 (patch: similar players come from the entrant's own level or above)
+
+- **What changed:** `board.similar` takes an entrant's nearest player-seasons from his own level or above (Power from
+  Power; Group of Five from Group of Five or Power; FCS from any). Matt's decision, Dec 2 (BOARD-SIMILAR-LEVEL).
+- **Evidence (last January's board, seasons 2023-2025):** FCS seasons are 2,261 of the pool's 5,121, so at any level a
+  Power entrant's similar players were FCS seasons 151 times in 375. Limited to his level or above, the three nearest
+  are a median 17% farther for Power entrants (41% at the 90th percentile; 0.42 of the typical distance against 0.35)
+  and 5% for Group of Five entrants.
+- **Why a version:** `board.py` is in the card's code list. No fit, projection, list or ledger record changes.
+- **Metrics:** unchanged.
+
 ## 2026-12-02 · CFB system fit 1.1.14 → 1.1.15 (patch: similar players carry their level)
 
 - **What changed:** `cfb/portal/board.py` adds to each similar player the level his team played at that season
