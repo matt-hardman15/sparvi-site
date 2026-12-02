@@ -1,0 +1,38 @@
+{
+ "code": "d04452ef58df3dc5ad117a7302d21c1b8e95d291",
+ "problem": "stay",
+ "rehearsal": {
+  "baselines": {
+   "eligibility": {
+    "pooled": 0.2036,
+    "within": 0.2107
+   },
+   "no_entry": {
+    "pooled": 0.4018,
+    "within": 0.3999
+   }
+  },
+  "inputs_absent_from_the_season": 48,
+  "inputs_compared": 4933,
+  "pooled": 0.6053,
+  "rows_frozen": 7556,
+  "rows_scored": 7556,
+  "season": 2025,
+  "selected": [
+   26,
+   1,
+   7
+  ],
+  "within": 0.604
+ },
+ "sealed_by_segment": {
+  "QB": 1373,
+  "RB": 2081,
+  "TE": 1813,
+  "WR": 3957
+ },
+ "sealed_inputs_absent": 36,
+ "sealed_rows": 9224,
+ "sealed_season": 2026,
+ "search_of_record": "cfb/research/output/search_stay.json"
+}

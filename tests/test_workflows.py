@@ -22,7 +22,9 @@ def test_the_cfb_research_workflow_lets_only_aggregates_out():
     assert emits == ["uv run python scripts/dev_results.py emit cfb/research/output/features.json review/cfb-models/features.md",
                      "uv run python scripts/dev_results.py emit cfb/research/output/novel_exam.json review/cfb-models/novel.md",
                      "uv run python scripts/dev_results.py emit cfb/research/output/reliability.json review/cfb-models/reliability.md",
-                     'uv run python scripts/dev_results.py emit "cfb/research/output/search_${PROBLEM}_part_${PART}.json"']
+                     'uv run python scripts/dev_results.py emit "cfb/research/output/search_${PROBLEM}_part_${PART}.json"',
+                     'uv run python scripts/dev_results.py emit "cfb/research/output/rehearsal_$PROBLEM.json"',
+                     'uv run python scripts/dev_results.py emit "cfb/research/output/freeze_$PROBLEM.json"']
     saved = [s["with"]["path"] for s in steps if "cache/save" in str(s.get("uses"))]
     assert saved == ["data/raw/cfb/research/blocks"]
     # Blocks are reused only on the same model of processor (two processors round a matrix solve differently, and the

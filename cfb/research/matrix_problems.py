@@ -28,6 +28,8 @@ import pandas as pd
 
 from cfb.research import features_build as FB
 from cfb.research import store, targets
+from cfb.research.groups import context as C
+from cfb.research.groups import destination as D
 from cfb.research.search import Problem
 
 FIRST_OUTCOME = 2018
@@ -60,8 +62,11 @@ def by_kind(x: pd.DataFrame, template: str) -> np.ndarray:
     return v
 
 
-def season_frame(ctx: store.Ctx, t: int) -> pd.DataFrame:
-    """Outcome season t: the matrix's rows for the skill positions, the derived core columns and the outcomes."""
+def season_frame(ctx: store.Ctx, t: int, with_outcomes: bool = True) -> pd.DataFrame:
+    """Outcome season t: the matrix's rows for the skill positions, the derived core columns and the outcomes. Without
+    outcomes (the season to freeze: nothing of it is read but what was known before it), the `y_` columns are absent.
+    `m_last` and `m_dst` say which rows a problem holds, from what is known before the season: he was on a team's roster
+    last season; his portal entry names a destination."""
     x = pd.read_parquet(FB.OUT / f"features_{t}.parquet")
     x = x[x["group"].isin(KIND)]
     feats = [c for c in x.columns if c not in META]
@@ -74,7 +79,13 @@ def season_frame(ctx: store.Ctx, t: int) -> pd.DataFrame:
     have = ~np.isnan(s)
     d["share_three"] = np.nansum(s * w, axis=1) / np.where(have.any(axis=1), (have * w).sum(axis=1), 1.0)
     d["on_team_last_season"] = (x["last_season"] == t - 1).to_numpy(float)
-    d = pd.concat([d, targets.outcomes(ctx, t).reindex(x.index)], axis=1)
+    before = C.team_in(ctx, t - 1)
+    d["m_last"] = pd.Series(x.index.map(before), index=x.index, dtype=object).notna().to_numpy(float)
+    e = D.entries(ctx, t)
+    e = e[e["player_id"].notna() & e["destination"].notna()]
+    d["m_dst"] = x.index.isin(e["player_id"]).astype(float)
+    if with_outcomes:
+        d = pd.concat([d, targets.outcomes(ctx, t).reindex(x.index)], axis=1)
     return d.assign(season=t, entity=x.index.to_numpy(), segment=x["group"].to_numpy())
 
 
@@ -90,7 +101,8 @@ def frames(last_outcome: int = TEST[-1], first: int = FIRST_OUTCOME) -> pd.DataF
 
 def groups(d: pd.DataFrame, core: list[str], leave_out: tuple[str, ...] = (), baselines: tuple[str, ...] = ()) -> dict[str, list[str]]:
     blocks = set(store.BLOCKS)
-    skip = set(core) | set(baselines) | {"y", "season", "entity", "segment", "on_team_last_season", "share_l1", "share_l2", "share_l3", "share_three"}
+    skip = set(core) | set(baselines) | {"y", "season", "entity", "segment", "on_team_last_season", "share_l1", "share_l2", "share_l3", "share_three",
+                                         "m_last", "m_dst"}
     out: dict[str, list[str]] = {"core": list(core)}
     for c in d.columns:
         if c in skip or c.startswith("y_") or not re.match(r"^[a-z]+_", c):
@@ -102,11 +114,45 @@ def groups(d: pd.DataFrame, core: list[str], leave_out: tuple[str, ...] = (), ba
     return out
 
 
+def _share_cols(r: pd.DataFrame) -> pd.DataFrame:
+    r["continues"], r["three_season"] = r["share_l1"], r["share_three"]
+    r["translated"] = r["dst_trn_share_w5_expected"].astype(float).fillna(r["share_l1"]) if "dst_trn_share_w5_expected" in r.columns else r["share_l1"]
+    return r
+
+
+def _fit_cols(r: pd.DataFrame) -> pd.DataFrame:
+    r["share_before"] = r["share_l1"]
+    r["translated"] = r["dst_trn_share_w5_expected"].astype(float).fillna(r["share_l1"])
+    r["room"] = r["dst_room_trn_norm_share"].astype(float).fillna(r["translated"])
+    return r
+
+
+def _stay_cols(r: pd.DataFrame, elig_median: float | None = None) -> pd.DataFrame:
+    r["no_entry"] = 1.0 - r["who_portal_in"].astype(float).fillna(0.0)
+    e = r["who_elig_left"].astype(float)
+    r["eligibility"] = e.fillna(e.median() if elig_median is None else elig_median)
+    return r
+
+
+# Which rows of a season each problem holds, from what is known before the season. For a finished season this is the
+# same set as "the outcome exists" (the freeze job checks that on the last finished season before it writes anything).
+MEMBER = {"share": lambda d: d["on_team_last_season"] == 1,
+          "fit": lambda d: (d["m_dst"] == 1) & (d["season"] >= FIT_FIRST),
+          "stay": lambda d: (d["on_team_last_season"] == 1) & (d["m_last"] == 1)}
+COLS = {"share": _share_cols, "fit": _fit_cols, "stay": _stay_cols}
+
+
+def vault_rows(name: str, season: int, ctx: store.Ctx | None = None) -> pd.DataFrame:
+    """The rows of `name` for a season, built without reading any of its outcomes: for the freeze."""
+    store.load_groups()
+    d = season_frame(ctx or store.Ctx(), season, with_outcomes=False)
+    return COLS[name](d[MEMBER[name](d)].reset_index(drop=True))
+
+
 def share(d: pd.DataFrame) -> Problem:
     r = d[(d["on_team_last_season"] == 1) & d["y_share"].notna()].reset_index(drop=True)
     r["y"] = r["y_share"]
-    r["continues"], r["three_season"] = r["share_l1"], r["share_three"]
-    r["translated"] = r["dst_trn_share_w5_expected"].astype(float).fillna(r["share_l1"]) if "dst_trn_share_w5_expected" in r.columns else r["share_l1"]
+    r = _share_cols(r)
     base = ["continues", "three_season", "translated"]
     return Problem("share", r, groups(r, ["share_l1", "share_l2", "share_l3"], baselines=tuple(base)), base,
                    test_seasons=tuple(t for t in TEST if t <= r["season"].max()), first_train=FIRST_OUTCOME, rank_by=RANK_BY)
@@ -115,9 +161,7 @@ def share(d: pd.DataFrame) -> Problem:
 def fit(d: pd.DataFrame) -> Problem:
     r = d[d["y_share_dst"].notna() & (d["season"] >= FIT_FIRST)].reset_index(drop=True)
     r["y"] = r["y_share_dst"]
-    r["share_before"] = r["share_l1"]
-    r["translated"] = r["dst_trn_share_w5_expected"].astype(float).fillna(r["share_l1"])
-    r["room"] = r["dst_room_trn_norm_share"].astype(float).fillna(r["translated"])
+    r = _fit_cols(r)
     base = ["share_before", "translated", "room"]
     # The first window is only ever trained on, and the second is the first that can be predicted; trials for a test
     # season are ranked on a predicted season before it, so the first test season is the third window.
@@ -128,8 +172,7 @@ def fit(d: pd.DataFrame) -> Problem:
 def stay(d: pd.DataFrame) -> Problem:
     r = d[d["y_stay"].notna() & (d["on_team_last_season"] == 1)].reset_index(drop=True)
     r["y"] = r["y_stay"]
-    r["no_entry"] = 1.0 - r["who_portal_in"].astype(float).fillna(0.0)
-    r["eligibility"] = r["who_elig_left"].astype(float).fillna(r["who_elig_left"].astype(float).median())
+    r = _stay_cols(r)
     # A destination is known only for a player who has entered, and the source shows it in hindsight: the destination
     # group and the new signals that read it would hand the model the answer.
     base = ["no_entry", "eligibility"]
