@@ -38,6 +38,15 @@ def test_site_data_ranks_teams_and_names_them():
     assert N["mu_week"] == "5" and N["mu_seasons"] == "2016–2025"
 
 
+def test_teams_with_the_same_net_rating_share_a_rank():
+    """Two teams at +0.0033 were ranked 14 and 15, and the suite's rank test stopped the week 12 refresh (Dec 2 2026)."""
+    res = {"season": 2026, "through_week": 12, "line": {"home_points": 1.9, "points_per_net": 240.0, "margin_sd": 13.3},
+           "fit": {"seasons": [2025], "games": 10, "mae_in_sample": 10.0, "mae_out_of_sample": 10.4, "mae_home_only": 11.1},
+           "teams": [{"id": i, "net": n, "off": n, "def": 0.0} for i, n in (("A", 0.1), ("B", 0.0033), ("C", 0.0033), ("D", -0.05))]}
+    data, _ = site_data(res, [{"id": i, "name": f"Team {i}"} for i in "ABCD"])
+    assert {t["id"]: t["rank"] for t in data["teams"]} == {"A": 1, "B": 2, "C": 2, "D": 4}
+
+
 def test_committed_matchup_file_passes_and_doctored_copies_fail(tmp_path):
     d = json.loads((DATA / "matchup.json").read_text(encoding="utf-8"))
     assert len(d["teams"]) == 32 and d["through_week"] == json.loads((DATA / "meta.json").read_text(encoding="utf-8"))["last_week"]
