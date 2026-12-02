@@ -231,8 +231,15 @@ backtest:
           rows_scored: 7608
           inputs_compared: 36
           sealed_rows_ready: 20852
-      frozen: 'not yet: the sha256 of the predictions file, its object in the private bucket, its row count and
-        the commit that wrote it are added here by the freeze, before any 2026 outcome is read'
+      frozen:
+        sha256: 406226b755ea553a75ce226ece91e903f54a89d2d12bb44bd76e5d84cf0af895
+        object: vault/cfbm/profile/406226b755ea553a75ce226ece91e903f54a89d2d12bb44bd76e5d84cf0af895.csv
+        rows: 20852
+        bytes: 1476414
+        frozen_at: '2026-12-02'
+        code: 7fdd49c77fce866f594f145316620c115a6c6764
+        run: '46921158559'
+        record: cfb/research/output/freeze_profile.json
 experimental: 'its test was amended on 2026-12-01 to ask who will play well next season, after the test seasons
   had been seen. On those seasons it passes the amended test, which is not independent evidence; under the test
   registered first (do components carry over when a player changes teams?) it tied raw. The sealed 2026 season is
