@@ -131,6 +131,7 @@ def rows_for(ctx: store.Ctx, t: int, long: dict[int, pd.DataFrame], matrix: pd.D
 
 def build(ctx: store.Ctx | None = None, last_outcome: int = TEST[-1], with_matrix: bool = True) -> Problem:
     """The problem on finished seasons through `last_outcome` (never the vault season: the loader refuses its block)."""
+    store.load_groups()
     ctx = ctx or store.Ctx()
     seasons = range(max(FIRST_OUTCOME - 3, store.first_season()), last_outcome + 1)
     long = {}
