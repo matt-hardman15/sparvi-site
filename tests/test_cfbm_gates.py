@@ -145,3 +145,34 @@ def test_a_metric_taken_within_cells_ignores_which_cell_runs_higher():
     pooled = runner.evaluate(df, {k: v for k, v in spec.items() if k != "within"})
     assert "within" not in pooled and pooled["point"] == pytest.approx(metrics.score("spearman_r", df["point"], df["y"]))
 
+
+def test_vault_candidates_are_registered_with_a_strict_gate_and_nothing_is_open():
+    """CFBM-V (Matt, Dec 2 2026): the four procedures frozen for the 2026 vault. Each names its search of record, its
+    rehearsal and a strict gate over every baseline it lists; the vault has not been read; the projection's own
+    registered test is not amended by its two component tests."""
+    import json
+
+    import yaml
+    want = {"player_profile": ["search_profile_v1"], "system_fit": ["search_fit_v1"], "player_projection": ["search_share_v1", "search_stay_v1"]}
+    for model, names in want.items():
+        block = yaml.safe_load((ROOT / f"models/cfb/{model}/card.yml").read_text(encoding="utf-8"))["backtest"]
+        vault = block["vault"]
+        assert vault["seasons"] == [2026] and [c["name"] for c in vault["candidates"]] == names
+        for c in vault["candidates"]:
+            gate = c["pass_gate"]
+            assert gate["beats_baseline"] == c["baselines"] and gate["ci_excludes_zero"] is True and gate["min_skill"] == 0.0
+            assert c["chosen"] == "Matt, 2026-12-02" and c["space"] == "v1" and c["seed"] == 1
+            assert "December 7 or 8, 2026" in c["outcome_window"] and "January 25, 2027" in c["outcome_window"]
+            d = c["development"]
+            search = json.loads((ROOT / d["search_of_record"]).read_text(encoding="utf-8"))["summary"]
+            assert (search["trials"], search["seed"], search["space"]) == (c["trials"], c["seed"], c["space"])
+            assert round(search["selected_within"], 4) == d["selected_within"]
+            reh = json.loads((ROOT / d["rehearsal"]["record"]).read_text(encoding="utf-8"))
+            assert reh["rehearsal"]["within"] == d["rehearsal"]["within"] and reh["sealed_rows"] == d["rehearsal"]["sealed_rows_ready"]
+            # Opened or not, the two go together: a hash in the block before any access is counted.
+            assert vault["accesses"] == 0 or isinstance(c["frozen"], dict) and len(c["frozen"]["sha256"]) == 64
+    fit = yaml.safe_load((ROOT / "models/cfb/system_fit/card.yml").read_text(encoding="utf-8"))["backtest"]
+    assert fit["vault"]["candidates"][0]["baselines"] == [*fit["baselines"], "champion"] and fit["primary_metric"] == "spearman_r"
+    proj = yaml.safe_load((ROOT / "models/cfb/player_projection/card.yml").read_text(encoding="utf-8"))["backtest"]
+    assert "amended" not in proj and proj["pass_gate"]["beats_baseline"] == ["carry", "share_only"]
+
