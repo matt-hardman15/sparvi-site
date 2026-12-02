@@ -36,6 +36,11 @@ FIT_FIRST = 2021                       # the first window with portal entries
 KIND = {"QB": "dropback", "RB": "carry", "WR": "target", "TE": "target"}
 META = ("last_season", "last_team", "position", "group")
 SHARE_WEIGHTS = (5.0, 4.0, 3.0)
+# Trials are ranked inside a position group. The first fit search, ranked on the pooled measure, scored +0.25 pooled on
+# outcomes shuffled within season and position group (and -0.04 within): position groups differ in share (one
+# quarterback takes most of the dropbacks, a receiver a fraction of the targets), and the pooled measure pays a model
+# for knowing a player's position.
+RANK_BY = "within"
 
 
 def group_of(col: str, blocks: set[str]) -> str:
@@ -104,7 +109,7 @@ def share(d: pd.DataFrame) -> Problem:
     r["translated"] = r["dst_trn_share_w5_expected"].astype(float).fillna(r["share_l1"]) if "dst_trn_share_w5_expected" in r.columns else r["share_l1"]
     base = ["continues", "three_season", "translated"]
     return Problem("share", r, groups(r, ["share_l1", "share_l2", "share_l3"], baselines=tuple(base)), base,
-                   test_seasons=tuple(t for t in TEST if t <= r["season"].max()), first_train=FIRST_OUTCOME)
+                   test_seasons=tuple(t for t in TEST if t <= r["season"].max()), first_train=FIRST_OUTCOME, rank_by=RANK_BY)
 
 
 def fit(d: pd.DataFrame) -> Problem:
@@ -117,7 +122,7 @@ def fit(d: pd.DataFrame) -> Problem:
     # The first window is only ever trained on, and the second is the first that can be predicted; trials for a test
     # season are ranked on a predicted season before it, so the first test season is the third window.
     return Problem("fit", r, groups(r, ["share_l1", "dst_trn_share_w5_expected", "dst_room_trn_norm_share", "dst_class_change"], baselines=tuple(base)),
-                   base, test_seasons=tuple(t for t in TEST if t >= FIT_FIRST + 2 and t <= r["season"].max()), first_train=FIT_FIRST)
+                   base, test_seasons=tuple(t for t in TEST if t >= FIT_FIRST + 2 and t <= r["season"].max()), first_train=FIT_FIRST, rank_by=RANK_BY)
 
 
 def stay(d: pd.DataFrame) -> Problem:
@@ -129,7 +134,7 @@ def stay(d: pd.DataFrame) -> Problem:
     # group and the new signals that read it would hand the model the answer.
     base = ["no_entry", "eligibility"]
     return Problem("stay", r, groups(r, ["share_l1", "who_portal_in", "who_elig_left", "who_roster_seasons"], leave_out=("dst", "nov"), baselines=tuple(base)),
-                   base, test_seasons=tuple(t for t in TEST if t <= r["season"].max()), first_train=FIRST_OUTCOME)
+                   base, test_seasons=tuple(t for t in TEST if t <= r["season"].max()), first_train=FIRST_OUTCOME, rank_by=RANK_BY)
 
 
 BUILDERS = {"share": share, "fit": fit, "stay": stay}

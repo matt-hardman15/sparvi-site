@@ -61,6 +61,7 @@ def test_the_three_problems_have_their_rows_their_baselines_and_their_groups():
         cols = [c for g in p.groups.values() for c in g]
         assert not set(cols) & (set(p.baselines) | {"y"}) and not [c for c in cols if c.startswith("y_")]
         S.check(p, p.rows)
+        assert p.rank_by == "within"
     assert len(fit.rows) < len(share.rows) / 3
     # stay: nothing that knows a destination is an input.
     cols = [c for g in stay.groups.values() for c in g]
