@@ -52,12 +52,25 @@ def rows_without_outcomes(name: str, season: int) -> pd.DataFrame:
     return matrix_problems.vault_rows(name, season)
 
 
+def aligned(p: S.Problem, season_rows: pd.DataFrame) -> tuple[pd.DataFrame, int]:
+    """A season built on its own has no column for an input that no player of that season has (the problem's table gets
+    such a column from other seasons, all-missing in this one). Those columns are added, all-missing; the rehearsal
+    then requires every input of the last finished season to equal what the problem holds, which is the proof that
+    all-missing is right. Returns the rows and how many columns were added. A baseline is never added: it must exist."""
+    inputs = [c for cols in p.groups.values() for c in cols]
+    absent = [c for c in inputs if c not in season_rows.columns]
+    if not absent:
+        return season_rows, 0
+    return pd.concat([season_rows, pd.DataFrame(np.nan, index=season_rows.index, columns=absent)], axis=1), len(absent)
+
+
 def rehearse(p: S.Problem, blind: pd.DataFrame, n_trials: int, seed: int, exact_rows: bool, log=None) -> dict:
     """Freeze the last finished season as if it were sealed, then score it. `blind` is that season's rows built without
     its outcomes. With `exact_rows`, they must be the problem's rows for the season exactly; otherwise (the profile,
     where a row needs the minimum in the outcome season too) they must contain them."""
     last = int(p.rows["season"].max())
     held = p.rows[p.rows["season"] == last]
+    blind, added = aligned(p, blind)
     key = lambda d: set(zip(d["entity"].astype(str), d["segment"].astype(str), strict=True))      # noqa: E731
     have, want = key(blind), key(held)
     if not want <= have or (exact_rows and have != want):
@@ -69,9 +82,16 @@ def rehearse(p: S.Problem, blind: pd.DataFrame, n_trials: int, seed: int, exact_
     pred = fz["_predictions"].assign(_k=lambda d: d["entity"].astype(str) + "|" + d["segment"].astype(str)).set_index("_k")
     scored = held.assign(_k=held["entity"].astype(str) + "|" + held["segment"].astype(str)).set_index("_k")
     f = pred["prediction"].reindex(scored.index).to_numpy(float)
+    # Every input of the season, built without its outcomes, is the value the problem holds for the same player.
+    inputs = [c for cols in p.groups.values() for c in cols]
+    mine = blind.assign(_k=blind["entity"].astype(str) + "|" + blind["segment"].astype(str)).set_index("_k")[inputs].reindex(scored.index)
+    differ = [c for c in inputs if not np.allclose(mine[c].to_numpy(float), scored[c].to_numpy(float), equal_nan=True)]
+    if differ:
+        raise RehearsalFailed(f"{p.name}: {len(differ):,} inputs of season {last} differ when the season is built without outcomes, e.g. {differ[:5]}")
     y = scored["y"].to_numpy(float)
     rows = scored.reset_index(drop=True)
     out = {"season": last, "rows_frozen": int(len(pred)), "rows_scored": int(len(scored)), "selected": fz["summary"]["selected"],
+           "inputs_compared": len(inputs), "inputs_absent_from_the_season": added,
            "pooled": round(S.spearman(f, y), 4), "within": round(S.within(rows, f), 4), "baselines": {}}
     for b in p.baselines:
         v = scored[b].to_numpy(float)
@@ -106,8 +126,9 @@ def rehearsal_only(name: str, p: S.Problem, blind_last: pd.DataFrame, vault: pd.
     outcome, no row twice). Nothing is predicted for the sealed season and nothing is stored."""
     reh = rehearse(p, blind_last, n_trials, seed, exact_rows=name != "profile", log=None)
     log(f"{name}: rehearsal on {reh['season']}: within {reh['within']:.4f} pooled {reh['pooled']:.4f} on {reh['rows_scored']:,} rows")
+    vault, added = aligned(p, vault)
     S.check_frozen_rows(p, vault)
-    return {"problem": name, "rehearsal": reh, "sealed_rows": int(len(vault)), "sealed_season": int(vault["season"].iloc[0]),
+    return {"problem": name, "rehearsal": reh, "sealed_rows": int(len(vault)), "sealed_inputs_absent": added, "sealed_season": int(vault["season"].iloc[0]),
             "sealed_by_segment": {str(k): int(v) for k, v in vault["segment"].value_counts().sort_index().items()},
             "code": os.environ.get("GITHUB_SHA", ""), "search_of_record": f"cfb/research/output/search_{name}.json"}
 
@@ -116,10 +137,11 @@ def run(name: str, p: S.Problem, blind_last: pd.DataFrame, vault: pd.DataFrame, 
         log=print) -> dict:
     reh = rehearse(p, blind_last, n_trials, seed, exact_rows=name != "profile", log=None)
     log(f"{name}: rehearsal on {reh['season']}: within {reh['within']:.4f} pooled {reh['pooled']:.4f} on {reh['rows_scored']:,} rows")
+    vault, added = aligned(p, vault)
     fz = S.freeze(p, vault, n_trials, seed, log=None)
     data = S.frozen_bytes(fz["_predictions"])
     rec = keep(name, data, store, private, log)
-    return {"problem": name, "freeze": fz["summary"], "rehearsal": reh, **rec, "bytes": len(data),
+    return {"problem": name, "freeze": fz["summary"], "rehearsal": reh, **rec, "bytes": len(data), "sealed_inputs_absent": added,
             "code": os.environ.get("GITHUB_SHA", ""), "search_of_record": f"cfb/research/output/search_{name}.json"}
 
 

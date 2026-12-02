@@ -90,6 +90,28 @@ def test_the_rehearsal_scores_the_last_finished_season_and_stops_on_other_rows(t
     with pytest.raises(F.RehearsalFailed, match="extra"):
         F.rehearse(p, extra, 4, 1, exact_rows=True)
     F.rehearse(p, extra, 4, 1, exact_rows=False)                                  # the profile's case: frozen rows contain the scored ones
+    with pytest.raises(F.RehearsalFailed, match="inputs of season 2025 differ"):
+        F.rehearse(p, blind25.assign(other=blind25["other"] + 1e-3), 4, 1, exact_rows=True)
     with pytest.raises(F.RehearsalFailed, match="baseline"):
         F.rehearse(p, blind25.assign(continues=0.0), 4, 1, exact_rows=True)
     assert dataclasses.is_dataclass(p)
+
+
+def test_an_input_no_player_of_the_season_has_is_all_missing_for_it():
+    """A season built alone has no column for such an input (the share, fit and stay rehearsals stopped on that, Dec 2
+    2026). It is added all-missing, and the rehearsal requires that to be what the problem holds."""
+    rows = _rows()
+    rows["rare"] = np.where(rows["season"] < 2025, rows["other"] * 0.5, np.nan)
+    p = S.Problem("toy", rows, {"core": ["last"], "more": ["other"], "thin": ["rare"]}, ["continues"], test_seasons=(2022, 2023, 2024, 2025),
+                  first_train=2018, rank_by="within")
+    blind25 = rows[rows["season"] == 2025].drop(columns=["y", "rare"]).reset_index(drop=True)
+    reh = F.rehearse(p, blind25, 6, 1, exact_rows=True)
+    assert reh["inputs_absent_from_the_season"] == 1 and reh["inputs_compared"] == 3
+    assert reh["within"] == S.run(p, 6, 1)["summary"]["by_season"]["2025"]
+    # Absent from the season's build but present in the problem's rows for it: not all-missing, so the rehearsal stops.
+    q = dataclasses.replace(p, rows=rows.assign(rare=rows["other"] * 0.5))
+    with pytest.raises(F.RehearsalFailed, match="differ"):
+        F.rehearse(q, blind25, 6, 1, exact_rows=True)
+    with pytest.raises(ValueError, match="lack columns"):
+        F.rehearsal_only("toy", p, blind25, blind25.assign(season=2026).drop(columns=["continues"]), 6, 1, log=lambda s: None)
+
