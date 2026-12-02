@@ -134,14 +134,18 @@ def transfer_intake(L, t: int, as_of) -> pd.Series:
     return pd.concat(n).value_counts() if n else pd.Series(dtype=int)
 
 
-def best_spots(b: pd.DataFrame, avail: pd.Series, intake: pd.Series, proj_at: dict, n: int = N_BEST) -> dict[str, list]:
+def best_spots(b: pd.DataFrame, avail: pd.Series, intake: pd.Series, proj_at: dict, n: int = N_BEST,
+               leaving: dict[str, str] | None = None) -> dict[str, list]:
     """Per entrant: up to n programs by relative fit, among those with at least the median open share at his position
-    and MIN_INTAKE transfers signed; each [program, his projected yards there or None]."""
+    and MIN_INTAKE transfers signed; each [program, his projected yards there or None]. `leaving` (player -> the
+    program he is leaving) keeps that program out of his spots (BOARD-OWN-TEAM)."""
     x = b[["player", "team", "group"]].copy()
     x["rel"] = relative_fit(b).to_numpy()
     x["open"] = [avail.get((tm, g), 0.0) for tm, g in zip(x["team"], x["group"], strict=True)]
     med = x.drop_duplicates(["team", "group"]).groupby("group")["open"].median()
     keep = (x["open"] >= x["group"].map(med)) & (x["team"].map(intake).fillna(0) >= MIN_INTAKE)
+    if leaving:
+        keep &= x["player"].map(leaving) != x["team"]
     top = x[keep].sort_values(["player", "rel", "team"], ascending=[True, False, True], kind="stable").groupby("player").head(n)
     return {p: [[tm, proj_at.get((tm, p))] for tm in d["team"]] for p, d in top.groupby("player")}
 
@@ -251,8 +255,13 @@ def entrant_frame(L, t: int, as_of, e: pd.DataFrame) -> pd.DataFrame:
     return pl
 
 
-def build(t: int, as_of, loader: Loader | None = None, announced: bool = True) -> dict:
-    """announced=False builds the board from CFBD's entries alone (the ledger's lists: freeze.py)."""
+def build(t: int, as_of, loader: Loader | None = None, announced: bool = True, own_program: bool = False) -> dict:
+    """announced=False builds the board from CFBD's entries alone (the ledger's lists: freeze.py).
+
+    A player is left out of the lists of the program he is leaving, and that program out of his best landing spots
+    (BOARD-OWN-TEAM, Dec 2 2026: Minnesota's quarterback list ranked the quarterback leaving Minnesota). The ledger's
+    lists follow the same rule from Dec 3 2026 (Matt, Dec 2): on its first day, Dec 2, they could still name a player
+    at his own program. own_program=True builds the lists as they were before."""
     as_of = pd.Timestamp(as_of)
     L = M.live(loader or UpcomingLoader(t, announced=announced))
     fitted = M.fit_fold(L, t, as_of, last_cohort=LAST_COHORT, dims_last=DIMS_LAST)
@@ -291,13 +300,15 @@ def build(t: int, as_of, loader: Loader | None = None, announced: bool = True) -
         wf = pit.whatif(L, t, as_of, proven[["player_id", "group", "team_from"]], sorted(conf_t), last_train=PROJ_LAST_TRAIN)
         wf = wf[wf["category"] == wf["pos"].map(PROJ_CATEGORY)].sort_values(["team", "pos", "proj"], ascending=[True, True, False],
                                                                              kind="stable")
+    leaving = {} if own_program else dict(zip(pl["player_id"], pl["team_from"], strict=True))
     proj_lists = {(tm, g): [[k, round(float(p)), round(float(lo)), round(float(hi)), round(float(sh), 3)]
-                            for k, p, lo, hi, sh in zip(d["key"], d["proj"], d["lo80"], d["hi80"], d["share"], strict=True)][:TOP_FIT]
+                            for k, p, lo, hi, sh in zip(d["key"], d["proj"], d["lo80"], d["hi80"], d["share"], strict=True)
+                            if leaving.get(k) != tm][:TOP_FIT]
                   for (tm, g), d in wf.groupby(["team", "pos"])}
     # His projection at every program (shown beside the fit list and his best landing spots), and his best landing
     # spots: by relative fit among programs with an opening that take transfers (best_spots).
     proj_at = {(tm, k): round(float(p)) for tm, k, p in zip(wf["team"], wf["key"], wf["proj"], strict=True)}
-    best = best_spots(b, avail, transfer_intake(L, t, as_of), proj_at)
+    best = best_spots(b, avail, transfer_intake(L, t, as_of), proj_at, leaving=leaving)
     pl["best"] = [best.get(p, []) for p in pl["player_id"]]
     programs = []
     for team in sorted(conf_t):
@@ -311,6 +322,7 @@ def build(t: int, as_of, loader: Loader | None = None, announced: bool = True) -
                                 for g in ("QB", "RB", "WR", "TE")},
                 "fit": {}, "fit_floor": {}, "proj": {g: proj_lists.get((team, g), []) for g in ("QB", "RB", "WR", "TE")}}
         bt = b[b["team"] == team]
+        bt = bt[(bt["player"].map(leaving) != team).to_numpy()] if leaving else bt
         for g in ("QB", "RB", "WR", "TE"):
             ranked = bt[bt["group"] == g].sort_values("p", ascending=False, kind="stable")
             for name, cand in (("fit", ranked), ("fit_floor", ranked[ranked["player"].isin(floor_ids)])):

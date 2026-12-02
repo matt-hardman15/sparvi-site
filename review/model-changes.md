@@ -2,6 +2,36 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-02 · CFB system fit 1.1.13 → 1.1.14 (patch: the ledger's lists follow the site's own-program rule)
+**Why.** 1.1.13 left a player out of his own program's lists on the site only. The ledger's lists, which began on
+Dec 2, were built two ways: from the site's build on a day with no announced-only players, and from a separate build
+that still listed a player at his own program on other days. Matt, Dec 2: the ledger matches the site.
+
+**What changed.** `board.build` leaves a player out of the lists of the program he is leaving whoever calls it. The
+ledger is append-only: the lines written on Dec 2 stay, and a list that named a player at his own program is recorded
+again without him the next day, as any changed list is.
+
+**Not changed.** The fit model, its training rows and its scores; the registered metrics are the same record as
+1.1.13.
+
+**Record.** Registered on the laptop.
+
+## 2026-12-02 · CFB system fit 1.1.12 → 1.1.13 (patch: a program's lists leave out its own departing players; BOARD-OWN-TEAM)
+**Why.** On the live board, Minnesota's quarterback list ranked the quarterback who is leaving Minnesota, and a
+player's best landing spots could include his own team (47 of the 1,352 players on the 2026 board, found Nov 30).
+`cfb/portal/board.py` is in the card's code list, so the change needs a version.
+
+**What changed.** On the site's board (`build(announced=True)`, the default), a player is left out of the fit and
+projected-yards lists of the program he is leaving, and that program is left out of his best landing spots. On the
+page, the yards beside a landing spot are labeled, and the column's note says the spots are ordered by fit (it still
+said by projected yards).
+
+**Not changed.** The fit model, its training rows and its scores; the registered metrics are the same record as
+1.1.12. The ledger's lists (`build(announced=False)`) are built as they were when their record began on Dec 2: whether
+they should also leave out a player's own program is a question for Matt, since it changes what is recorded.
+
+**Record.** Registered on the laptop. The committed board files change at the next portal board refresh.
+
 ## 2026-12-02 · CFB system fit 1.1.11 → 1.1.12; CFB player projection 1.2.2 → 1.2.3 (patch: replacement level; BOARD-VOR)
 **Why.** Reading the live portal board as a recruiting coordinator would (Dec 2), value over replacement read low for
 Power-conference players. The number is a player's shrunk (regressed) adjusted EPA per play, minus the average of
