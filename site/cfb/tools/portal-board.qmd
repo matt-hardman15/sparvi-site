@@ -34,10 +34,8 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
   const OPP = { QB: "dropbacks", RB: "carries", WR: "targets", TE: "targets" };
   const c = document.getElementById("c"), c2 = document.getElementById("c2"), prog = document.getElementById("prog");
   const team = name => teams.has(name) ? S.cfbTeamLink(teams.get(name), esc(name)) : esc(name);
-  // His own page (CFB-PLAYER-PAGES), once a board refresh has given him a path. The address is put together here, not
-  // written as one string, so the link checker does not read the template as a page.
-  const PLAYERS = "/cfb/" + "players/";
-  const player = r => r.url ? '<a href="' + PLAYERS + esc(r.url) + '/">' + esc(r.name) + "</a>" : esc(r.name);
+  // His own page (CFB-PLAYER-PAGES), once a board refresh has given him a path.
+  const player = r => S.cfbPlayerLink(r.url, esc(r.name));
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   // Status (PORTAL-ANNOUNCED): a player who has said he will transfer is listed before any portal record has him.
   const day = d => (d ? `${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)} ${+d.slice(8, 10)}` : "");
