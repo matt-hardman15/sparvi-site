@@ -86,7 +86,15 @@ def test_the_register_of_new_signals_keeps_its_rules():
     from cfb.research import novel
     entries = novel.load()
     c = novel.counts(entries)
-    assert c["entries"] == len(entries) >= 10 and c["examined"] == 0 and c["columns"] >= c["entries"]
+    assert c["entries"] == len(entries) >= 10 and c["examined"] <= c["entries"] and c["columns"] >= c["entries"]
+    # What the register says was examined is what the committed examination holds, and its report is the result laid out.
+    import json
+
+    from cfb.research import novel_exam
+    res = json.loads(novel_exam.OUT.read_text(encoding="utf-8"))
+    assert {t["entry"] for t in res["tries"]} == {e["name"] for e in entries if e.get("examined")}
+    assert res["tries_made"] == sum(1 for t in res["tries"] if "edge" in t) and not set(res["dev_seasons"]) & {2026, 2027}
+    assert novel_exam.DOC.read_text(encoding="utf-8") == novel_exam.report(res)
     read = {s["key"] for s in yaml.safe_load((ROOT / "cfb" / "research" / "literature.yml").read_text(encoding="utf-8"))["sources"]}
     assert all(set(e["prompted_by"]) <= read for e in entries)
 
@@ -95,8 +103,10 @@ def test_the_register_of_new_signals_keeps_its_rules():
     first = entries[0]["name"]
     edited = text.replace(entries[0]["definition"].split()[0], "Changed", 1)
     assert novel.unchanged_since(text, edited) == [first]                              # an edit is seen
-    done = text.replace(f"  - name: {first}\n", f"  - name: {first}\n    examined: 2027-01-02\n", 1)
-    assert novel.unchanged_since(text, done) == [] and novel.counts(novel.load(done))["examined"] == 1
+    # Recording that an entry was examined is the one change allowed to it.
+    undone = text.replace("    examined: 2026-12-01\n", "", 1)
+    assert novel.unchanged_since(undone, text) == [] and novel.unchanged_since(text, undone) == []
+    assert novel.counts(novel.load(undone))["examined"] == c["examined"] - 1
     for bad in (text.replace(f"- name: {entries[1]['name']}", f"- name: {first}", 1),       # a name twice
                 text.replace("    models: [fit, projection]", "    models: [fit, luck]", 1)):
         with pytest.raises(ValueError):

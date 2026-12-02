@@ -156,12 +156,16 @@ def test_home_and_dst_do_not_change_when_later_data_does(tmp_path, small):
         _, x = _build(clean, day)
         _, y = _build(later, day, poison=scramble)
         pd.testing.assert_frame_equal(x, y)
+        # The register's signals (CFBM-N) are held to the same test, on both days.
+        cx, cy = _ctx(clean), _ctx(later, poison=scramble)
+        cx.decision = cy.decision = day
+        pd.testing.assert_frame_equal(store.build(2024, cx, groups=["nov"]), store.build(2024, cy, groups=["nov"]))
     assert x.loc["13", "home_room_class"] == 6                 # the made-up class lists everyone as a receiver
 
 
 def test_groups_that_read_the_day_say_so():
     store.load_groups()
-    assert {n for n, g in store.GROUPS.items() if g.dated} == {"who", "home", "dst"}
+    assert {n for n, g in store.GROUPS.items() if g.dated} == {"who", "home", "dst", "nov"}
 
 
 def _moves(rng, n_stay=4000, n_move=1500, power=-0.10, g5=-0.04, moved=-0.02, b=0.6):
@@ -205,4 +209,56 @@ def test_level_translation_recovers_a_known_gap_where_the_average_of_movers_does
     assert T.fit_rows(d.head(40), "share", "class") is None
     # The continuous form reads the same data as a slope per rating point.
     assert T.fit_rows(d, "share", "srs")["beta"]["srs"] == pytest.approx(-0.005, abs=0.002)
+
+
+def test_the_register_and_its_features_name_the_same_columns(tmp_path, small):
+    """CFBM-N: every column the register promises is built, and nothing is built that the register does not hold."""
+    from cfb.research import novel as register
+    from cfb.research.groups import novel as N
+    ctx = _ctx(_tables(tmp_path))
+    x = store.build(2024, ctx, groups=["nov"])
+    built = {c for c in x.columns if c.startswith("nov_")}
+    promised = {"nov_" + c for e in register.load() for c in e["columns"]}
+    assert built == promised
+    b = N.base(ctx, 2024)
+    # blocked_behind: the efficiency of the teammate in his room with the most work, or of the next one for the leader.
+    got = N.blocked_behind(b)
+    for (_team, _pg), g in b.groupby(["team", "pg"]):
+        g = g.sort_values(["n"], ascending=False, kind="stable")
+        if len(g) >= 2 and g["n"].iloc[0] > g["n"].iloc[1]:
+            lead, nxt = g.index[0], g.index[1]
+            a, e = got.loc[nxt, "blocked_behind_eff"], g.loc[lead, "eff"]
+            assert (np.isnan(a) and np.isnan(e)) or a == pytest.approx(e)
+            a, e = got.loc[lead, "blocked_behind_eff"], g.loc[nxt, "eff"]
+            assert (np.isnan(a) and np.isnan(e)) or a == pytest.approx(e)
+    # draft_eligible_starter: three seasons since his first roster, half his team's work, at an FBS program.
+    d = N.draft_way_out(2024, b)
+    want = ((2024 - b["first_season"] >= 3) & (b["share"] >= 0.5) & b["cls"].isin(["g5", "power"])).astype(float)
+    assert (d["draft_eligible_starter"] == want).all()
+    # rating_vs_production is a difference of two percentiles within a position group.
+    r = N.rating_vs_production(b)["rating_minus_share_pct"].dropna()
+    assert ((r > -1) & (r < 1)).all()
+
+
+def test_record_decay_weighs_recent_seasons_by_the_half_life(tmp_path, small, monkeypatch):
+    from cfb.research.groups import novel as N
+    ctx = _ctx(_tables(tmp_path))
+    u = D._units(ctx, 2024)
+    who = u[u["group"] == "RB"].index[0]
+    col, ncol = D.EFF["carry"], N.EFF_N["carry"]
+    hist = {2022: pd.DataFrame({col: [1.0], ncol: [100.0]}, index=[who]), 2023: pd.DataFrame({col: [3.0], ncol: [50.0]}, index=[who])}
+    monkeypatch.setattr(N, "history", lambda ctx, name, t: hist)
+    got = N.record_decay(ctx, 2024).loc[who]
+    for k, h in N.HALF_LIVES.items():
+        w22, w23 = 100.0 * 0.5 ** (1 / h), 50.0                                 # last season at full weight per opportunity
+        assert got[f"eff_halflife_{k}"] == pytest.approx((w22 * 1.0 + w23 * 3.0) / (w22 + w23))
+    assert got["eff_halflife_0_5"] > got["eff_halflife_4"]                       # a short half-life leans on last season
+
+
+def test_the_new_signals_build_for_a_season_with_no_portal_entries(tmp_path, small):
+    """Before the 2021 window there are no entries: the group still builds, and what needs an entry is missing."""
+    tables = {k: v for k, v in _tables(tmp_path).items() if not k.startswith("players_portal_")}
+    x = store.build(2024, _ctx(tables), groups=["nov"])
+    assert len(x) and x["nov_days_entry_after_new_coach"].isna().all() and x["nov_dst_rivals_n"].isna().all()
+    assert x["nov_draft_eligible_starter"].notna().any() and x["nov_eff_halflife_1"].notna().any()
 

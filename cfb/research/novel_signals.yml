@@ -28,6 +28,7 @@
 entries:
   - name: blocked_behind
     written: 2026-12-01
+    examined: 2026-12-01
     models: [fit, projection]
     reason: >-
       Phase 0 found that a third of successful transfers held under 5% of their old team's work and no ranker finds
@@ -43,6 +44,7 @@ entries:
 
   - name: outranked_those_ahead
     written: 2026-12-01
+    examined: 2026-12-01
     models: [fit, projection]
     reason: >-
       Who was ahead of him matters as well as how many. Sitting behind players the recruiting services rated above him
@@ -58,6 +60,7 @@ entries:
 
   - name: rating_vs_production
     written: 2026-12-01
+    examined: 2026-12-01
     models: [fit, projection, profile]
     reason: >-
       Two views of the same player. Where the recruiting rating and the record disagree, the size and direction of
@@ -72,6 +75,7 @@ entries:
 
   - name: big_fish
     written: 2026-12-01
+    examined: 2026-12-01
     models: [fit, projection]
     reason: >-
       Matt, Dec 1: a player who was by far the best at his position on a lower-level team should be expected to lose
@@ -85,6 +89,7 @@ entries:
 
   - name: traits_that_travel
     written: 2026-12-01
+    examined: 2026-12-01
     models: [fit, projection]
     reason: >-
       Numbers that depend little on role or on the opponent should survive a level change better than shares do. In
@@ -99,6 +104,7 @@ entries:
 
   - name: crowded_destination
     written: 2026-12-01
+    examined: 2026-12-01
     models: [fit, projection]
     reason: >-
       A program that takes several transfers at one position in one window leaves less work for each. The store counts
@@ -113,6 +119,7 @@ entries:
 
   - name: program_transfer_habit
     written: 2026-12-01
+    examined: 2026-12-01
     models: [fit]
     reason: >-
       Some staffs play first-year transfers and some make them wait. That is a preference of the staff, separate from
@@ -127,6 +134,7 @@ entries:
 
   - name: record_decay
     written: 2026-12-01
+    examined: 2026-12-01
     models: [profile, projection]
     reason: >-
       How fast a record goes stale may differ by position and by kind of number. Fixed lags treat last season and the
@@ -143,6 +151,7 @@ entries:
 
   - name: entered_after_coach_change
     written: 2026-12-01
+    examined: 2026-12-01
     models: [fit, projection]
     reason: >-
       A player who enters the portal after his head coach is replaced did not choose to leave in the same sense as one
@@ -157,6 +166,7 @@ entries:
 
   - name: draft_eligible_starter
     written: 2026-12-01
+    examined: 2026-12-01
     models: [stay]
     reason: >-
       The stay rate knows only experience, and the eligibility rule change broke the 2025 fold. Whether a player comes
