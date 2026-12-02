@@ -164,7 +164,17 @@ def test_season_to_date_tables_are_not_refused(tmp_path):
     from ingest.snapshot import cfb_player_tables
     kinds = {t.name.rsplit("_", 1)[0]: t.restated for t in cfb_player_tables()}
     assert all(kinds[k] for k in ("players_stats", "players_usage", "players_ppa", "players_wepa"))
-    assert not kinds["players_roster"] and not kinds["players_recruits"], "tables that should hold still keep the guard"
+    assert not kinds["players_roster"], "tables that should hold still keep the guard"
+
+
+def test_a_recruiting_class_keeps_the_guard_once_it_is_final():
+    """SNAP-RECRUITS: the source re-ranks a class that is still being recruited in one sweep (the 2027 class on Dec 2
+    2026: 2,370 of 2,942 rows), which had it refused. Only a class still being pulled is exempt."""
+    from ingest.cfb.players import recruits_done, seasons
+    from ingest.snapshot import cfb_player_tables
+    restated = {t.name: t.restated for t in cfb_player_tables() if t.name.startswith("players_recruits_")}
+    assert restated == {f"players_recruits_{s}": not recruits_done(s) for s in seasons()["recruits"]}
+    assert not all(restated.values()) and any(restated.values()), "finished classes keep the guard; the coming class does not"
 
 
 def test_games_not_yet_played_are_left_out_of_the_guard(tmp_path):

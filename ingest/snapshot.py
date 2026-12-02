@@ -107,7 +107,7 @@ def _portal_available(df: pd.DataFrame, ingested: pd.Timestamp) -> pd.Series:
 
 
 def cfb_player_tables() -> list[Table]:
-    from ingest.cfb.players import OUT, seasons
+    from ingest.cfb.players import OUT, recruits_done, seasons
     ss = seasons()
     t = []
     for s in ss["season"]:
@@ -126,7 +126,13 @@ def cfb_player_tables() -> list[Table]:
     # Announcements ahead of the window (PORTAL-ANNOUNCED): each status is recorded when first seen. The coming window only.
     nxt = ss["portal"][-1]
     t += [Table(f"players_announced_{nxt}", OUT / f"announced_{nxt}.parquet", ("source", "source_id"))]
-    t += [Table(f"players_recruits_{s}", OUT / f"recruits_{s}.parquet", ("id",), _by(pd.Timestamp(s, 2, 15))) for s in ss["recruits"]]
+    # A class that is still being recruited is re-ranked by the source in one sweep (the 2027 class on Dec 2 2026, the
+    # start of the signing period: 2,370 of 2,942 rows, mostly rankings shifted by newly ranked players), so the
+    # mass-update guard is off until the class is final. It had the table refused in the weekly refresh, and it would
+    # have stopped the daily portal run, whose snapshot step is not allowed to fail (SNAP-RECRUITS). A finished class is
+    # not pulled again and keeps the guard.
+    t += [Table(f"players_recruits_{s}", OUT / f"recruits_{s}.parquet", ("id",), _by(pd.Timestamp(s, 2, 15)),
+                restated=not recruits_done(s)) for s in ss["recruits"]]
     return t
 
 
