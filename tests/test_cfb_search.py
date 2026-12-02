@@ -155,3 +155,21 @@ def test_a_problem_that_cannot_be_searched_is_refused_before_any_trial():
         S.walk_forward = orig
     assert not calls                                                             # refused before a single trial was fitted
 
+
+def test_a_search_in_pieces_is_the_search():
+    """CFBM-2b: one job a seed and one for the shuffled outcomes give the figures one process gives."""
+    import json
+    p = _problem(n=120)
+    whole = S.search(p, 5, (1, 2))
+    whole.pop("_predictions")
+    pieces = {w: json.loads(json.dumps(S.part(p, 5, w))) for w in ("1", "2", "shuffled")}
+    assert all("_predictions" not in v for v in pieces.values())
+    again = S.combine([pieces["1"], pieces["2"]], pieces["shuffled"])
+    assert json.loads(json.dumps(again)) == json.loads(json.dumps(whole))
+    with pytest.raises(ValueError, match="seeds"):
+        S.combine([pieces["2"], pieces["1"]], pieces["shuffled"])                # the shuffled run belongs to the first seed
+    other = json.loads(json.dumps(pieces["2"]))
+    other["summary"]["trials"] = 6
+    with pytest.raises(ValueError, match="not of one search"):
+        S.combine([pieces["1"], other], pieces["shuffled"])
+

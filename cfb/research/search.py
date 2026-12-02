@@ -30,6 +30,7 @@ row-level and stay where they were made.
 from __future__ import annotations
 
 import itertools
+import time
 from dataclasses import dataclass, field
 
 import lightgbm as lgb
@@ -257,13 +258,15 @@ def run(p: Problem, n_trials: int, seed: int, rows: pd.DataFrame | None = None, 
     rows = p.rows if rows is None else rows
     check(p, rows)
     trials, preds, by_season = [], {}, {}
+    started = time.monotonic()
     for n in range(n_trials):
         t = draw(p, seed, n)
         preds[n] = walk_forward(p, t, rows)
         by_season[n] = scores(rows, preds[n], p.rank_by)
         trials.append({**t, "score_by_season": {str(s): (None if np.isnan(v) else round(v, 4)) for s, v in by_season[n].items()}})
         if log:
-            log(f"{p.name} seed {seed} trial {n}: {t['family']} {'+'.join(t['groups'])} mean {np.nanmean(list(by_season[n].values())):.4f}")
+            log(f"{p.name} seed {seed} trial {n}: {t['family']} {len(t['groups'])} groups, mean {np.nanmean(list(by_season[n].values())):.4f}, "
+                f"{time.monotonic() - started:.0f} s so far")
     chosen, parts = {}, []
     for t in p.test_seasons:
         chosen[t] = select(p, by_season, t)
@@ -311,16 +314,36 @@ def search(p: Problem, n_trials: int, seeds: tuple[int, ...], log=None) -> dict:
     record; the others say how much of its result is the luck of which trials were drawn."""
     runs = [run(p, n_trials, s, log=log) for s in seeds]
     null = run(p, n_trials, seeds[0], rows=shuffled(p.rows, seeds[0]))
-    key = "selected_within" if p.rank_by == "within" else "selected_r"
-    rs = [r["summary"][key] for r in runs]
+    out = combine(runs, null)
+    out["_predictions"] = runs[0]["_predictions"]
+    return out
+
+
+def part(p: Problem, n_trials: int, which: str, first_seed: int = 1, log=None) -> dict:
+    """One piece of a search, so the pieces can run side by side: `which` is a seed's number, or "shuffled" (the whole
+    procedure on shuffled outcomes, under the first seed). Aggregates only: the predictions are dropped here."""
+    r = run(p, n_trials, first_seed, rows=shuffled(p.rows, first_seed), log=log) if which == "shuffled" else run(p, n_trials, int(which), log=log)
+    return {"part": which, "summary": r["summary"], "trials": r["trials"]}
+
+
+def combine(runs: list[dict], null: dict) -> dict:
+    """A search's result from its pieces: the runs under each seed (the first is the search of record) and the run on
+    shuffled outcomes. The same figures whether the pieces ran in one process or in several."""
     main = runs[0]["summary"]
+    rank_by = main["rank_by"]
+    if len({(r["summary"]["problem"], r["summary"]["trials"], r["summary"]["rows"], r["summary"]["rank_by"]) for r in [*runs, null]}) != 1:
+        raise ValueError("the pieces are not of one search: problem, trials, rows or measure differ")
+    seeds = [r["summary"]["seed"] for r in runs]
+    if len(set(seeds)) != len(seeds) or null["summary"]["seed"] != seeds[0]:
+        raise ValueError(f"the pieces' seeds are {seeds} and the shuffled run's is {null['summary']['seed']}")
+    key = "selected_within" if rank_by == "within" else "selected_r"
+    rs = [r["summary"][key] for r in runs]
     out = {"summary": main, "trials": runs[0]["trials"],
-           "seeds": {"seeds": list(seeds), "measure": p.rank_by, "selected_r": rs, "spread": round(float(max(rs) - min(rs)), 4)},
+           "seeds": {"seeds": seeds, "measure": rank_by, "selected_r": rs, "spread": round(float(max(rs) - min(rs)), 4)},
            "shuffled": {"selected_r": null["summary"]["selected_r"], "selected_within": null["summary"]["selected_within"],
-                        "best_trial_in_hindsight_r": null["summary"]["best_trial_in_hindsight_r"]},
-           "_predictions": runs[0]["_predictions"]}
+                        "best_trial_in_hindsight_r": null["summary"]["best_trial_in_hindsight_r"]}}
     # A win smaller than the spread between seeds is a tie.
     for v in main["baselines"].values():
-        e = v["edge_within"] if p.rank_by == "within" else v["edge"]
+        e = v["edge_within"] if rank_by == "within" else v["edge"]
         v["clear"] = bool(e["ci90"][0] > 0 and e["est"] > out["seeds"]["spread"])
     return out
