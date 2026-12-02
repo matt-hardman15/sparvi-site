@@ -132,3 +132,21 @@ def test_stored_backtest_fits_stay_in_the_cache_and_out_of_the_artifact():
     upload = next(s for s in steps if "upload-artifact" in str(s.get("uses")))
     assert upload["with"]["path"] == "out/"
 
+
+def test_batter_heights_are_saved_whenever_the_pull_adds_one():
+    """Saved only on a cold cache, the Nov 13 file was restored for good and 444 batters were asked of the source every
+    run: the one live read in Location+'s training frame, and the likely reason its stored fits were fitted again on
+    unchanged code (Dec 2 2026)."""
+    import yaml
+    wf = yaml.safe_load((ROOT / ".github/workflows/backtest.yml").read_text(encoding="utf-8"))
+    steps = wf["jobs"]["run"]["steps"]
+    names = [s.get("name") for s in steps]
+    order = [names.index(n) for n in ("Restore batter heights", "Note the heights on file", "Pull missing batter heights (MLB Stats API)",
+                                      "Note the heights after the pull", "Save batter heights")]
+    assert order == sorted(order)
+    save = steps[names.index("Save batter heights")]
+    assert "steps.heights_before.outputs.sha != steps.heights_after.outputs.sha" in save["if"] and "cache-matched-key" not in save["if"]
+    assert save["with"]["key"] == "baseball-heights-${{ github.run_id }}-${{ matrix.model }}"
+    restore = steps[names.index("Restore batter heights")]
+    assert restore["with"]["restore-keys"] == "baseball-heights-"
+

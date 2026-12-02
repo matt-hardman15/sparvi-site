@@ -2,6 +2,24 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-01 · CFB player profile: the gate is judged within component (CFBM-G3). No model changed
+Matt's decision of Dec 1, after the first search on the profile (PLAN-cfb-models, CFBM-3a). A second dated `amended`
+in the card's block the same day; no version, and no published value of the profile changes.
+
+- **G-PROFILE-WITHIN (`cfb_player_profile`).** The rank correlation is taken inside each component and season and
+  averaged by rows, not pooled over all player-feature pairs (`within: [fold, feature]` in the block; the runner
+  reports the pooled figure beside it). Rows, the two baselines and the strictness are unchanged.
+- **Why.** The first profile search scored +0.07 on outcomes shuffled within component and season, where nothing
+  about any player is left to find: components differ in their average among players who qualify two seasons
+  running, and the pooled measure pays a model for knowing it. Of the search's pooled edge over the published profile
+  (+0.051), about +0.015 was that. The profile ranks players inside a component, so its test is taken there.
+- **What was known when it was decided.** In the research build, on outcome seasons 2022 to 2025, the published
+  profile scores 0.329 within component against 0.277 for last season's raw value and 0.285 for the three-season
+  mean. So it is expected to pass, on seasons already seen; that is not independent evidence, and the profile keeps
+  its `experimental` flag until the sealed 2026 season is scored.
+- **In the harness.** `backtest.metrics.score_in` and a `within` argument to the paired bootstrap; `runner.evaluate`
+  reads the block's `within`. A block without it is scored exactly as before (every other model).
+
 ## 2026-12-01 · CFB player profile: the gate asks who will play well next season (CFBM-G2). No model changed
 Matt's decision of Dec 1 (PLAN-cfb-models, CFBM-R): the profile answers "who will play well next year". A dated
 `amended` in the card's block; no version, and no published value of the profile changes.

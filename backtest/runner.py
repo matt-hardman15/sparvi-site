@@ -66,15 +66,21 @@ def run_fold(mod, loader: Loader, fold) -> tuple[pd.DataFrame, dict]:
 
 def evaluate(df: pd.DataFrame, spec: dict, segments: bool = True) -> dict:
     """The primary metric and each baseline's paired comparison; with the spec's `segment` (a prediction column, e.g.
-    position group), the same per segment under "segments"."""
+    position group), the same per segment under "segments". With the spec's `within` (columns of the scored rows, e.g.
+    the fold and the profile component), the metric is taken inside each cell and averaged by rows (metrics.score_in),
+    for the point, every baseline and the paired comparisons; the pooled figure is reported beside it."""
     metric = spec["primary_metric"]
     block = spec.get("block", "entity_id")
-    out = {"metric": metric, "n": int(len(df)), "point": metrics.score(metric, df["point"], df["y"]), "baselines": {},
-           "by_fold": {int(f): metrics.score(metric, g["point"], g["y"]) for f, g in df.groupby("fold")}}
+    within = spec.get("within")
+    out = {"metric": metric, "n": int(len(df)), "point": metrics.score_in(df, metric, "point", "y", within), "baselines": {},
+           "by_fold": {int(f): metrics.score_in(g, metric, "point", "y", within) for f, g in df.groupby("fold")}}
+    if within:
+        out["within"] = list(within)
+        out["pooled"] = {"point": metrics.score(metric, df["point"], df["y"]), **{b: metrics.score(metric, df[b], df["y"]) for b in spec["baselines"]}}
     for b in spec["baselines"]:
-        out["baselines"][b] = {"value": metrics.score(metric, df[b], df["y"]),
+        out["baselines"][b] = {"value": metrics.score_in(df, metric, b, "y", within),
                                "paired": metrics.paired_bootstrap(df.reset_index(drop=True), metric, "point", b, "y", block,
-                                                                  n=spec.get("bootstrap", 2000), seed=spec.get("seed", 7))}
+                                                                  n=spec.get("bootstrap", 2000), seed=spec.get("seed", 7), within=within)}
     # Pre-registered either way: reported beside the gate (Location+: `report_partial_given`), or the gate itself
     # (Pitching+: `pass_gate.partial_given`).
     given = {x for x in (spec.get("report_partial_given"), (spec.get("pass_gate") or {}).get("partial_given")) if x}

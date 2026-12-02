@@ -311,16 +311,31 @@ jobs:
           key: baseball-heights-${{ github.run_id }}
           restore-keys: baseball-heights-
 
+      - name: Note the heights on file
+        if: ${{ matrix.sport == 'baseball' }}
+        id: heights_before
+        run: echo "sha=$(sha256sum data/raw/batter_heights.parquet 2>/dev/null | cut -c1-64)" >> "$GITHUB_OUTPUT"
+
       - name: Pull missing batter heights (MLB Stats API)
         if: ${{ matrix.sport == 'baseball' }}
         run: uv run python -c "from ingest.baseball.pull import pull_heights; pull_heights()"
 
+      - name: Note the heights after the pull
+        if: ${{ matrix.sport == 'baseball' }}
+        id: heights_after
+        run: echo "sha=$(sha256sum data/raw/batter_heights.parquet 2>/dev/null | cut -c1-64)" >> "$GITHUB_OUTPUT"
+
+      # Saved whenever the pull added a batter. Until Dec 2 2026 it was saved only when no cache had been restored, so
+      # the file of Nov 13 was restored every run and the same 444 batters were asked of the source every run. That
+      # is the one live read in Location+'s training frame, and the likely reason the keys of its stored fits
+      # (LOC-BT-STORE) changed between two runs on the same code and caches, so they were fitted again (2 h 22 min on
+      # sparvi-site #174). Not proven: the two frames were not kept to compare.
       - name: Save batter heights
-        if: ${{ matrix.sport == 'baseball' && steps.heights.outputs.cache-matched-key == '' }}
+        if: ${{ matrix.sport == 'baseball' && steps.heights_before.outputs.sha != steps.heights_after.outputs.sha }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: data/raw/batter_heights.parquet
-          key: baseball-heights-${{ github.run_id }}
+          key: baseball-heights-${{ github.run_id }}-${{ matrix.model }}
 
       # Fits a backtest module keeps so an unchanged model is not trained again (LOC-BT-STORE: Location+'s candidate is
       # about 70 minutes a fit). Fitted models are private, like the raw data: the repository's cache, never an artifact.

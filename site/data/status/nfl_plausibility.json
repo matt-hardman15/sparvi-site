@@ -69,7 +69,7 @@
    "tool": "Team pages and game logs",
    "name": "no team's offense or defense is credited in a game it didn't play",
    "ok": true,
-   "detail": "363,999 plays, each between its game's two teams"
+   "detail": "366,015 plays, each between its game's two teams"
   },
   {
    "tool": "Fourth-down decisions",
