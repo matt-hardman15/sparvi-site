@@ -8,45 +8,81 @@
  "published": {
   "cfb_player_profile": {
    "baselines": {
-    "last_season": 0.24183082649155146,
+    "last_season": 0.24183082649155144,
     "three_season": 0.2652645954635133
    },
-   "point": 0.2944435334994808,
+   "point": 0.2944435334994809,
    "rows": 4178
   },
   "cfb_player_projection": {
    "baselines": {
-    "carry": 0.48719096174137466,
-    "share_only": 0.4750088670828014
+    "carry": 0.4871909617413741,
+    "share_only": 0.47500886708280105
    },
-   "point": 0.43394716010127715,
+   "point": 0.43401902529462905,
    "rows": 5545
   },
   "cfb_system_fit": {
    "baselines": {
-    "profile_only": 0.32315836502965206,
-    "raw_production": 0.38979293593437586,
+    "profile_only": 0.3231583650296521,
+    "raw_production": 0.38979293593437575,
     "share_before": 0.39337517939441646,
-    "transfer_rating": 0.20942156132591086
+    "transfer_rating": 0.2094215613259109
    },
-   "point": 0.31904943923692114,
+   "point": 0.3190494392369211,
    "rows": 762
   }
  },
  "season": 2025,
  "y_share": {
+  "as_opened": {
+   "early_positive_here_zero": 0,
+   "equal_to_early": 0.7731,
+   "mean": 0.0424,
+   "mean_early_same_players": 0.0425,
+   "not_scored_here_but_scored_early": 0,
+   "players_in_the_reading": 13585,
+   "rank_correlation_with_early": 0.9999,
+   "rank_correlation_with_final": 0.9965,
+   "scored": 13585,
+   "scored_in_both": 13585
+  },
   "equal": 0.8913,
   "rank_correlation_early_with_final": 0.9965,
   "scored_early": 13585,
   "scored_final": 13585
  },
  "y_share_dst": {
+  "as_opened": {
+   "early_positive_here_zero": 0,
+   "equal_to_early": 0.3393,
+   "mean": 0.1298,
+   "mean_early_same_players": 0.1303,
+   "not_scored_here_but_scored_early": 0,
+   "players_in_the_reading": 13585,
+   "rank_correlation_with_early": 0.9993,
+   "rank_correlation_with_final": 0.9974,
+   "scored": 1002,
+   "scored_in_both": 1002
+  },
   "equal": 0.6198,
   "rank_correlation_early_with_final": 0.9979,
   "scored_early": 1002,
   "scored_final": 1002
  },
  "y_stay": {
+  "as_opened": {
+   "early_positive_here_zero": 1,
+   "equal_to_early": 0.9997,
+   "mean": 0.5102,
+   "mean_early_same_players": 0.5102,
+   "not_scored_here_but_scored_early": 0,
+   "players_in_the_reading": 13585,
+   "rank_correlation_with_early": 0.9995,
+   "rank_correlation_with_final": 0.9995,
+   "scored": 7556,
+   "scored_in_both": 7556
+  },
   "equal": 1.0,
   "rank_correlation_early_with_final": 1.0,
   "scored_early": 7556,

@@ -32,8 +32,25 @@ Each reading is its own run: the candidates are fitted again on the runner it ge
 | Model | Rows, 2025-12-03 | Score | Rows, 2025-12-08 | Score |
 |---|---|---|---|---|
 | `cfb_player_profile` | 4,178 | 0.2944 | 4,187 | 0.2936 |
-| `cfb_player_projection` | 5,545 | 0.4339 | 5,545 | 0.4340 |
+| `cfb_player_projection` | 5,545 | 0.4340 | 5,545 | 0.4340 |
 | `cfb_system_fit` | 762 | 0.3190 | 762 | 0.3190 |
+
+## The same season read as the 2026 opening held it
+
+The research pull (box scores by game, FCS games and rosters, game- and team-level tables) never requests a season while it is sealed, so the 2026 opening held none of its tables for 2026. The readings above held them for 2025. Here the 2025-12-03 reading is made once more with 2025's research tables hidden, and set against the reading that had them.
+
+| Outcome | Players scored | Same value as with the tables | Rank correlation with that reading | Rank correlation with the finished season |
+|---|---|---|---|---|
+| Share of the team's work | 13,585 | 77.31% | 0.9999 | 0.9965 |
+| Stayed with his team | 7,556 | 99.97% | 0.9995 | 0.9995 |
+| Share at the destination (transfers) | 1,002 | 33.93% | 0.9993 | 0.9974 |
+
+| Candidate | Score with the tables | Score without them | Lowest edge's low end without them | Result without them |
+|---|---|---|---|---|
+| `share` | 0.5636 | 0.5628 | +0.1678 (`translated`) | passed |
+| `stay` | 0.6040 | 0.6041 | +0.1907 (`no_entry`) | passed |
+
+The profile and the fit are scored through their cards' own modules, which read none of these tables. The registered rescore after the final reads 2026 with them (pulled on December 3, 2026, after the opening).
 
 ## How to read this
 

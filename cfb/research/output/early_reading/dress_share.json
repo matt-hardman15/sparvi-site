@@ -6,9 +6,48 @@
  },
  "as_of": "2025-12-03",
  "bytes": 391946,
- "code": "972ceae372b01702bfdd0411aef46f1ae16f509b",
+ "code": "cc731f9734fd600428e0207e3a62b162683d1eea",
  "ok": true,
  "opening": {
+  "as_opened": {
+   "baselines": {
+    "continues": {
+     "edge": {
+      "ci90": [
+       0.1898,
+       0.2138
+      ],
+      "est": 0.2017
+     },
+     "within": 0.3611
+    },
+    "three_season": {
+     "edge": {
+      "ci90": [
+       0.2026,
+       0.2262
+      ],
+      "est": 0.2145
+     },
+     "within": 0.3483
+    },
+    "translated": {
+     "edge": {
+      "ci90": [
+       0.1678,
+       0.192
+      ],
+      "est": 0.18
+     },
+     "within": 0.3829
+    }
+   },
+   "passed": true,
+   "pooled": 0.5113,
+   "rows_frozen": 7556,
+   "rows_scored": 7556,
+   "within": 0.5628
+  },
   "early": {
    "baselines": {
     "continues": {
