@@ -214,6 +214,9 @@ def pbp(suite: Suite) -> None:
         con.close()
 
 
+VALUE_MAX = 400        # index points: four average starters' production in one player
+
+
 def portal(suite: Suite) -> None:
     idx = suite.load("site/data/cfb/portal/index.json")["windows"]
     years = [w["window"] for w in idx]
@@ -284,6 +287,29 @@ def portal(suite: Suite) -> None:
                 break
     suite.check(PORTAL, "seasons left is the eligibility clock minus seasons in college, only in windows under the rule", not el,
                 el[0] if el else f"{n_el:,} players with an estimate")
+    # Value index (BOARD-VALUE): only on a board that states its scale, only for players who reached the backup minimum
+    # (the others have no projection); the range holds the index; nobody is several starters at once (VALUE_MAX: the
+    # best season on record is about three times an average starter's); and the index over seasons left is the
+    # index times the discounted count of his seasons left.
+    vb, n_v = [], 0
+    for w in idx:
+        b = suite.load(f"site/data/cfb/portal/board_{w['window']}.json")
+        v = b.get("value")
+        if v and not (all(v["ref"].get(g, 0) > 0 for g in ("QB", "RB", "WR", "TE")) and 0 < v.get("discount", 0) <= 1 and v["ref"]["QB"] > v["ref"]["RB"] > v["ref"]["TE"]):
+            vb.append(f"{w['window']}: the value scale is {v}")
+        for p in b["players"]:
+            has = "val" in p
+            n_v += has
+            if has and not (v and p.get("floor") and 0 <= p["val_lo"] <= p["val"] <= p["val_hi"] <= VALUE_MAX):
+                vb.append(f"{w['window']}: {p['name']} has value index {p['val']} ({p.get('val_lo')} to {p.get('val_hi')}), backup minimum {p.get('floor')}")
+                break
+            if "val_all" in p:
+                want = round(p["val"] * sum(v["discount"] ** k for k in range(p["left"]))) if has and v and "left" in p else None
+                if want is None or abs(p["val_all"] - want) > 1:
+                    vb.append(f"{w['window']}: {p['name']} has {p['val_all']} over {p.get('left')} seasons left from an index of {p.get('val')} (expected {want})")
+                    break
+    suite.check(PORTAL, "the value index is on a stated scale, inside its range, and its total over seasons left adds up", not vb,
+                vb[0] if vb else f"{n_v:,} players with an index")
     suite.check(PORTAL, "a window with no entrants is labeled with when it opens", not unopened,
                 unopened[0] if unopened else ", ".join(f"{w['window']} opens {w['opens']}" for w in idx if w["players"] == 0) or "every window has entrants")
 

@@ -235,8 +235,9 @@ def body(p: dict, head: dict, team_link, player_link, path: str | None = None) -
     out += ["<h2>At a glance</h2>", _table(["", ""], facts),
             '<p class="note">Market tiers are rough price levels from public information only; Sparvi doesn&#x27;t know what anyone is paid. '
             f'Tier {p["tier"]}: {e(head["tier_rules"].get(str(p["tier"]), ""))}.'
-            + (" The value index is experimental: his projected production next season at a program with an opening, on a scale where "
-               "100 is an average FBS starter at his position, with the projection&#x27;s 80% range. It is not a price." if p.get("val") is not None else "")
+            + (" The value index is experimental: the production a program with an opening should expect from him next season, from "
+               "his last two seasons adjusted for level of competition and his projection, on a scale where 100 is an average FBS starter "
+               "at his position, with an 80% range. It measures production only and is not a price." if p.get("val") is not None else "")
             + "</p>"]
     if p["seasons"]:
         out += ["<h2>Season by season</h2>", season_table(p, team_link),

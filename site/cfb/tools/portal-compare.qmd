@@ -44,26 +44,30 @@ Put two or three players from the [transfer portal board](/cfb/tools/portal-boar
   let board, programs, missing = [], shown = [];
   // Asking prices (BOARD-VALUE): typed by the reader, kept only in this page's memory. Never saved, sent, or put in
   // the address. One player's price per index point is applied to the others at his position.
-  const ask = new Map();
+  const ask = new Map(), adj = new Map();
+  // A staff's own adjustment for what the index can't see (leadership, makeup, health...): a percent on his index.
+  const own = r => (r.val == null ? null : r.val * (1 + (adj.get(r.url) ?? 0) / 100));
   const money = (x, to = 1) => `$${f.int(Math.round(x / to) * to)}`;
   function prices() {
     const by = new Map(shown.map(r => [r.url, r]));
-    host.querySelectorAll("[data-ppp]").forEach(el => { const r = by.get(el.dataset.ppp), a = ask.get(r.url); el.textContent = a != null && r.val ? money(a / r.val) : "—"; });
+    host.querySelectorAll("[data-own]").forEach(el => { const r = by.get(el.dataset.own); el.textContent = r.val == null ? "—" : f.int(Math.round(own(r))); });
+    host.querySelectorAll("[data-ppp]").forEach(el => { const r = by.get(el.dataset.ppp), a = ask.get(r.url); el.textContent = a != null && own(r) ? money(a / own(r)) : "—"; });
     host.querySelectorAll("[data-rate]").forEach(el => {
       const [a, b] = el.dataset.rate.split("|"), ref = by.get(a), r = by.get(b), price = ask.get(a);
       if (price == null) el.textContent = "—";
       else if (a === b) el.textContent = `${money(price)} (his asking price)`;
-      else if (!ref.val) el.textContent = `${ref.name} has no index`;
+      else if (!own(ref)) el.textContent = `${ref.name} has no index`;
       else if (r.val == null) el.textContent = "No index";
       else if (r.pos !== ref.pos) el.textContent = "A different position";
-      else el.innerHTML = `${money(price * r.val / ref.val, 100)} <span class="muted">(${money(price * r.val_lo / ref.val, 100)}–${money(price * r.val_hi / ref.val, 100)})</span>`;
+      else { const k = (1 + (adj.get(r.url) ?? 0) / 100) / own(ref); el.innerHTML = `${money(price * r.val * k, 100)} <span class="muted">(${money(price * r.val_lo * k, 100)}–${money(price * r.val_hi * k, 100)})</span>`; }
     });
   }
   host.addEventListener("input", ev => {
-    const box = ev.target.closest("input[data-ask]");
+    const box = ev.target.closest("input[data-ask], input[data-adj]");
     if (!box) return;
     const v = box.value === "" ? null : +box.value;
-    if (v != null && isFinite(v) && v >= 0) ask.set(box.dataset.ask, v); else ask.delete(box.dataset.ask);
+    if (box.dataset.adj) { if (v != null && isFinite(v) && v > -100) adj.set(box.dataset.adj, v); else adj.delete(box.dataset.adj); }
+    else if (v != null && isFinite(v) && v >= 0) ask.set(box.dataset.ask, v); else ask.delete(box.dataset.ask);
     prices();
   });
 
@@ -173,10 +177,15 @@ Put two or three players from the [transfer portal board](/cfb/tools/portal-boar
     const valued = P.some(r => r.val != null);
     if (valued) sections.push(["Value index and asking price (experimental)", [
       row("Value index (80% range)", r => (r.val == null ? "No index: too few plays to project" : `${f.int(r.val)} <span class="muted">(${f.int(r.val_lo)}–${f.int(r.val_hi)})</span>`),
-        "Value index, experimental: his projected production next season at a program with an opening, on a scale where 100 is an average FBS starter at his position, with the projection's 80% range. Not a price. Compare within a position only"),
+        "Value index, experimental: the production a program with an opening should expect from him next season, from his last two seasons adjusted for level of competition and his projection, on a scale where 100 is an average FBS starter at his position, with an 80% range. Production only, not a price. Compare within a position only"),
+      ...(P.some(r => r.val_all != null) ? [row("Over his seasons left", r => (r.val_all == null ? null : f.int(r.val_all)),
+        "The index times his estimated seasons left, each later season counted for less. An assumption, not a tested forecast")] : []),
+      row("Your adjustment, percent", r => (r.val == null ? null : `<input type="number" class="ask" step="5" min="-99" inputmode="numeric" placeholder="0" data-adj="${esc(r.url)}" aria-label="Your adjustment for ${esc(r.name)}, percent"${adj.has(r.url) ? ` value="${adj.get(r.url)}"` : ""}>`),
+        "What the index can't see: leadership, makeup, health, fit in the room. Type a percent up or down and the rows below use your number. It stays on this page"),
+      row("Index with your adjustment", r => `<span data-own="${esc(r.url)}">—</span>`),
       row("Asking price, per season", r => `<input type="number" class="ask" min="0" step="1000" inputmode="numeric" placeholder="$" data-ask="${esc(r.url)}" aria-label="Asking price for ${esc(r.name)}"${ask.has(r.url) ? ` value="${ask.get(r.url)}"` : ""}>`,
         "Type what a player is asking for. It stays on this page: it is not saved, sent, or added to the address"),
-      row("Price per index point", r => `<span data-ppp="${esc(r.url)}">—</span>`, "His asking price divided by his value index"),
+      row("Price per index point", r => `<span data-ppp="${esc(r.url)}">—</span>`, "His asking price divided by his index with your adjustment"),
       ...P.map(ref => row(`At ${ref.name}'s price per point`, r => `<span data-rate="${esc(ref.url)}|${esc(r.url)}">—</span>`,
         `What each player would cost at the price per index point ${ref.name} is asking, with the range his index's range gives. Same position only`)),
     ]]);
@@ -272,7 +281,7 @@ Put two or three players from the [transfer portal board](/cfb/tools/portal-boar
 
 Each column is one player, and each row is the same thing for all of them. **At a glance** is who he is and where he stands in the portal. **Last season with plays** is his most recent season on the field: his box-score line, his share of his team's work, his opponent-adjusted EPA per play and where that ranks at his position, and his value over replacement. **Profile** breaks his game into parts and gives his percentile at his position for each, with the value behind it; higher is always better, and a part he had too few plays for is left blank. **Strengths, similar players and fit** are the same lists his own page shows.
 
-**Value index and asking price** appears once the board carries the index. The index is each player's projected production next season at a program with an opening, on a scale where 100 is an average FBS starter at his position, with the projection's 80% range; the [board](/cfb/tools/portal-board.html) states the scale and how the index did on past windows. Type what one player is asking for and the rows below it show his price per index point and what the others would cost at that same rate, with the range each one's index gives. That is arithmetic on the index, not a valuation: nobody's pay is public, the index covers next season only, and it does not compare positions. An asking price you type stays on the page. It is not saved, not sent anywhere and not added to the address, so a link to the comparison never carries it.
+**Value index and asking price** appears once the board carries the index. The index is the production a program with an opening should expect from a player next season, from his last two seasons adjusted for level of competition and his projection, on a scale where 100 is an average FBS starter at his position, with an 80% range; the [board](/cfb/tools/portal-board.html) states the scale and how the model did on past windows. It measures production and nothing else. What it can't see (leadership, makeup, health, how he fits the room) is yours to add: type a percent up or down under **your adjustment** and the rows below use your number. Then type what one player is asking for, and the page shows his price per index point and what the others at his position would cost at that same rate, with the range each one's index gives. That is arithmetic on the index, not a valuation: nobody's pay is public, and the index does not compare positions. What you type stays on the page. It is not saved, not sent anywhere and not added to the address, so a link to the comparison never carries it.
 
 Pick a **program** and a block is added for it: each player's projected yards there next season with an 80% range, his projected share of the work at his position, where the fit model ranks him for that program, and how close his old offense was to that one. A program's lists hold its top entrants at each position, so a player can be outside them, and they never include a player the program is losing.
 

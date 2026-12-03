@@ -92,7 +92,7 @@ def test_every_number_in_a_summary_is_in_the_pages_tables(tmp_path):
     with_val = CP.body({**players[0], "val": 104, "val_lo": 61, "val_hi": 152}, {"as_of": "2026-12-04", "opens": "2027-01", "model": "m", "model_state": "experimental",
                                                                                        "proj_model": "p", "proj_state": "experimental", "tier_rules": {"2": "x"}},
                        lambda t: t or "", lambda x: x["name"])
-    assert ">Value index</td>" in with_val and "104 <span class=\"muted\">(61–152)</span>" in with_val and "It is not a price" in with_val
+    assert ">Value index</td>" in with_val and "104 <span class=\"muted\">(61–152)</span>" in with_val and "is not a price" in with_val
     assert "Value index" not in pages[f"cfb/players/{CP.path_for(players[0])}"]["body"]
     assert CP.data_block({**players[0], "name": "A </script><b>"}, {"as_of": "2026-12-02", "opens": "2027-01"}, lambda x: None).count("</script>") == 1
 

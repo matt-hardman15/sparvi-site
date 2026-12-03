@@ -829,12 +829,19 @@ def act_cfb_compare(p):
     idx = json.loads((DATA / "cfb" / "portal" / "index.json").read_text(encoding="utf-8"))["windows"]
     newest = json.loads((DATA / "cfb" / "portal" / f"board_{next(w['window'] for w in idx if w['players'])}.json").read_text(encoding="utf-8"))
     if newest.get("value"):
-        assert "Value index and asking price" in text and p.locator("#t input.ask").count() == 2
-        p.locator("#t input.ask").first.fill("400000"); wait(p, 200)
+        assert "Value index and asking price" in text and p.locator("#t input[data-ask]").count() == 2
+        p.locator("#t input[data-ask]").first.fill("400000"); wait(p, 200)
         rate = p.locator("#t [data-rate]").all_text_contents()
         assert "$400,000 (his asking price)" in rate and sum(x.startswith("$") and "(" in x for x in rate) == 2
         assert p.locator("#t [data-ppp]").first.text_content().startswith("$") and "400000" not in p.url
-        p.locator("#t input.ask").first.fill(""); wait(p, 200)
+        # A staff's own adjustment moves his index and the price the same asking rate gives him; it too stays on the page.
+        before = p.locator("#t [data-rate]").all_text_contents()
+        base = int(p.locator("#t [data-own]").nth(1).text_content().replace(",", ""))
+        p.locator("#t input[data-adj]").nth(1).fill("50"); wait(p, 200)
+        assert abs(int(p.locator("#t [data-own]").nth(1).text_content().replace(",", "")) - 1.5 * base) <= 1
+        assert p.locator("#t [data-rate]").all_text_contents() != before and "adj" not in p.url
+        p.locator("#t input[data-adj]").nth(1).fill("")
+        p.locator("#t input[data-ask]").first.fill(""); wait(p, 200)
         assert set(p.locator("#t [data-rate]").all_text_contents()) == {"—"}
     else:
         assert p.locator("#t input.ask").count() == 0 and "asking price" not in text
