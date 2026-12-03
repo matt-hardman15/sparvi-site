@@ -266,6 +266,24 @@ def portal(suite: Suite) -> None:
                 break
     suite.check(PORTAL, "every similar player's level is Power, G5 or FCS, none is left out, and none is below the entrant's own level", not lv,
                 lv[0] if lv else f"{n_lv:,} similar players with a level")
+    # Seasons left (BOARD-EXPORT): an estimate from seasons in college, so it is the rule's years minus `exp`, never
+    # below zero, on every row of a window under the five-year rule and on none before it.
+    el, n_el = [], 0
+    for w in idx:
+        b = suite.load(f"site/data/cfb/portal/board_{w['window']}.json")
+        num = suite.load(f"site/data/cfb/portal/programs_{w['window']}.json")["numbers"]
+        years, first = num.get("elig_years"), num.get("elig_from")
+        if not (isinstance(years, int) and isinstance(first, int)):
+            el.append(f"{w['window']}: the eligibility rule is not stated (years {years}, from {first})")
+            continue
+        for p in b["players"]:
+            want = max(0, years - p["exp"]) if w["window"] >= first else None
+            n_el += want is not None
+            if p.get("left") != want or ("left" in p) != (want is not None):
+                el.append(f"{w['window']}: {p['name']} has {p.get('left')} seasons left after {p['exp']} in college (expected {want})")
+                break
+    suite.check(PORTAL, "seasons left is the eligibility clock minus seasons in college, only in windows under the rule", not el,
+                el[0] if el else f"{n_el:,} players with an estimate")
     suite.check(PORTAL, "a window with no entrants is labeled with when it opens", not unopened,
                 unopened[0] if unopened else ", ".join(f"{w['window']} opens {w['opens']}" for w in idx if w["players"] == 0) or "every window has entrants")
 

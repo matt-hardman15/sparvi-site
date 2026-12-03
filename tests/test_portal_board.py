@@ -155,3 +155,16 @@ def test_leave_rates_fall_back_when_a_cell_is_thin():
     assert r[("WR", 4)] == 0.0                         # 100 rows: its own rate
     assert r[("QB", 4)] == r[("*", 4)] == 10 / 110     # 10 rows: the pooled rate
     assert M.UNDERCLASS == 3                           # underclassmen not in the portal count as returning (Matt, Nov 17)
+
+
+def test_seasons_left_is_the_clock_minus_seasons_in_college():
+    """BOARD-EXPORT: an estimate under the five-year rule, never negative, and absent for a window before the rule."""
+    from cfb.portal import export as E
+    assert [E.seasons_left(x, E.ELIGIBILITY_FROM) for x in (1, 2, 5, 6)] == [4, 3, 0, 0]
+    assert E.seasons_left(2, E.ELIGIBILITY_FROM - 1) is None and E.seasons_left(float("nan"), E.ELIGIBILITY_FROM) is None
+    pl = pd.DataFrame({"player_id": ["1"], "name": ["A B"], "group": ["QB"], "team_from": ["X"], "level": ["G5"], "height": [74.0],
+                       "weight": [210.0], "exp": [3], "share": [0.5], "epa_adj": [0.1], "epa_pct": [60.0], "vor": [1.0], "yards": [900.0],
+                       "tier": [2], "floor": [True], "strengths": [[]], "similar": [[]], "destination": [None], "best": [[]],
+                       "transferDate": [None], "unfiled": [False], "status": ["portal"], "announced": [None]})
+    new, old = E.player_rows(pl, E.ELIGIBILITY_FROM)[0], E.player_rows(pl, E.ELIGIBILITY_FROM - 1)[0]
+    assert new["left"] == E.ELIGIBILITY_YEARS - 3 and list(new)[list(new).index("exp") + 1] == "left" and "left" not in old

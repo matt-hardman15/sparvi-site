@@ -41,6 +41,21 @@ def opens(t: int) -> str:
     return f"{t}-{PORTAL_OPENS_MONTH:02d}"
 MODEL = "cfb_system_fit"
 PROJ_MODEL = "cfb_player_projection"
+# Seasons left (BOARD-EXPORT, Dec 2 2026). No source field says how much eligibility a player has left: CFBD's roster
+# class year is a default for most rows and its portal `eligibility` says only whether he can play right away. Under
+# Division I's rule of June 23 2026 a player has five years from first enrolling to play, with no redshirt or
+# hardship year added; players already enrolled get the better of that and the old four-seasons-in-five-years rule,
+# which ran on the same five-year clock. So the estimate is five minus the seasons since he first enrolled (`exp`).
+# It is an estimate: `exp` comes from his recruiting class or roster seasons, so junior-college and prep years can be
+# missed, and a mission, military service or pregnancy pauses the clock. Shown from the first window under the rule.
+# Here and not in board.py: it is a display field, and board.py is the fit model's code (a change there is a version).
+ELIGIBILITY_YEARS = 5
+ELIGIBILITY_FROM = 2027
+
+
+def seasons_left(exp, t: int) -> int | None:
+    """Estimated seasons a player can still play, from season t on; None for a window before the five-year rule."""
+    return None if t < ELIGIBILITY_FROM or exp is None or pd.isna(exp) else max(0, ELIGIBILITY_YEARS - int(exp))
 
 
 def windows(today: pd.Timestamp, require_entries: bool = False) -> list[tuple[int, pd.Timestamp]]:
@@ -60,11 +75,14 @@ def _r(v, d):
     return None if v is None or pd.isna(v) else round(float(v), d)
 
 
-def player_rows(pl: pd.DataFrame) -> list[dict]:
+def player_rows(pl: pd.DataFrame, t: int) -> list[dict]:
+    """One row a player. `left` (estimated seasons left, seasons_left) is written only for a window under the
+    five-year rule; an older window's rows have no such key."""
     rows = []
     for r in pl.sort_values(["group", "vor", "player_id"], ascending=[True, False, True]).itertuples():
         rows.append({"id": r.player_id, "name": r.name, "pos": r.group, "from": r.team_from, "lvl": r.level,
-                     "ht": _r(r.height, 0), "wt": _r(r.weight, 0), "exp": int(r.exp), "share": _r(r.share, 3),
+                     "ht": _r(r.height, 0), "wt": _r(r.weight, 0), "exp": int(r.exp),
+                     **({} if seasons_left(r.exp, t) is None else {"left": seasons_left(r.exp, t)}), "share": _r(r.share, 3),
                      "epa": _r(r.epa_adj, 3), "epa_pct": _r(r.epa_pct, 0), "vor": _r(r.vor, 1), "yds": _r(r.yards, 0),
                      "tier": int(r.tier), "floor": bool(r.floor), "str": list(r.strengths), "sim": list(r.similar),
                      "dest": None if pd.isna(r.destination) else r.destination, "best": list(r.best),
@@ -85,7 +103,7 @@ def export(t: int, as_of: pd.Timestamp) -> dict:
             "announced": int((res["players"]["status"] == "announced").sum()), "opens": opens(t),
             "membership_from": res.get("membership_from"), "similar_from": B.SIMILAR_FROM}
     OUT.mkdir(parents=True, exist_ok=True)
-    rows = player_rows(res["players"])
+    rows = player_rows(res["players"], t)
     # His page's path (CFB-PLAYER-PAGES): given once and never changed (the registry only grows). The board links to it.
     reg = P.register_urls(OUT.parent / "player_urls.json", rows)
     rows = [{**r, "url": reg[r["id"]][-1]} for r in rows]
@@ -93,7 +111,7 @@ def export(t: int, as_of: pd.Timestamp) -> dict:
     # One record a player for his page: the board's row with his seasons and last season's profile.
     write_json(OUT / f"players_{t}.json", {"window": t, "as_of": str(as_of.date()), "players": P.records(L, t, as_of, rows)})
     numbers = {"horizon_years": B.HORIZON_YEARS, "strengths_n": B.N_STRENGTHS, "similar_seasons": B.SIMILAR_SEASONS, "last_cohort": B.LAST_COHORT,
-               "backup_min": dict(LB.BACKUP_MIN)}
+               "backup_min": dict(LB.BACKUP_MIN), "elig_years": ELIGIBILITY_YEARS, "elig_from": ELIGIBILITY_FROM}
     write_json(OUT / f"programs_{t}.json", {**head, "top": B.TOP_FIT, "numbers": numbers, "programs": res["programs"]})
     return {"window": t, "as_of": str(as_of.date()), "players": int(len(res["players"])), "announced": head["announced"],
             "opens": opens(t), "result": res}

@@ -226,6 +226,26 @@ def test_similar_player_level_problems_fail(root):
     assert name in failed(root)
 
 
+def test_seasons_left_problems_fail(root):
+    """BOARD-EXPORT: the estimate follows from seasons in college, and a window before the rule has none."""
+    name = "seasons left is the eligibility clock minus seasons in college, only in windows under the rule"
+    wins = json.loads((root / "site/data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"]
+    assert name not in failed(root)
+    new = next(w["window"] for w in wins if w["window"] >= 2027 and w["players"])
+
+    def more(d):
+        d["players"][0]["left"] += 1
+    edit(root, f"site/data/cfb/portal/board_{new}.json", more)
+    assert name in failed(root)
+    edit(root, f"site/data/cfb/portal/board_{new}.json", lambda d: d["players"][0].update(left=d["players"][0]["left"] - 1))
+    assert name not in failed(root)
+    edit(root, f"site/data/cfb/portal/board_{new}.json", lambda d: d["players"][-1].pop("left"))
+    assert name in failed(root)
+    edit(root, f"site/data/cfb/portal/board_{new}.json", lambda d: d["players"][-1].update(left=max(0, 5 - d["players"][-1]["exp"])))
+    edit(root, "site/data/cfb/portal/board_2026.json", lambda d: d["players"][0].update(left=2))   # before the rule
+    assert name in failed(root)
+
+
 def test_announced_player_problems_fail(root):
     name = "announced players have a date, no filing and no destination, and the counts agree"
     assert name not in failed(root)
