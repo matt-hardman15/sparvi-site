@@ -33,9 +33,10 @@ def test_requests_skip_the_future_except_the_schedule_and_cache_only_finished_wi
     assert pd.Timestamp(games[-1][0]["startDateRange"]) > now, "the months still to come are pulled for the schedule"
     # Nothing else is asked for before it can exist: box scores, lines and player lines only up to now.
     assert all(pd.Timestamp(prm["startDateRange"]) <= now for t, _, prm, _ in r if "startDateRange" in prm and t != "games")
-    assert len([1 for t, _, _, _ in r if t == "team_games"]) == len([1 for t, _, _, _ in r if t == "lines"]) == 2
-    weekly = [done for t, _, _, done in r if t == "player_games"]
-    assert len(weekly) == 7 and weekly[:5] == [True] * 5 and weekly[-1] is False
+    assert len([1 for t, _, _, _ in r if t == "lines"]) == 2
+    for box in ("team_games", "player_games"):      # both box scores by week: a row is a game x team (the cap test below)
+        weekly = [done for t, _, _, done in r if t == box]
+        assert len(weekly) == 7 and weekly[:5] == [True] * 5 and weekly[-1] is False
     assert not any(done for t, _, _, done in r if t.startswith("ratings")), "ratings are overwritten at the source: always pulled"
 
 
@@ -67,6 +68,20 @@ def test_a_window_at_the_api_cap_stops_the_pull(monkeypatch, tmp_path):
     monkeypatch.setattr(pull, "OUT", tmp_path)
     with pytest.raises(RuntimeError, match="cap"):
         pull.pull(Fake())
+
+
+def test_the_cap_counts_rows_and_team_box_scores_are_pulled_by_week(monkeypatch, tmp_path):
+    """A team box response has two rows a game, and the API stops at 3,000 rows: 1,500 games, fewer than a month has.
+    Counting games let a cut-off month through (Dec 2026: 1,500 of November's 1,628 games)."""
+    class Fake:
+        def get(self, ep, prm, done):
+            return [{"gameId": i // 2, "teamId": i} for i in range(pull.CAPS[ep])] if ep == "/games/teams" else []
+    monkeypatch.setattr(pull, "OUT", tmp_path)
+    with pytest.raises(RuntimeError, match="/games/teams .* 3000 rows"):
+        pull.pull(Fake())
+    for s in (None, cbb().history_seasons[0]):
+        box = [prm for t, _, prm, _ in pull.requests_for(season=s) if t in ("team_games", "player_games")]
+        assert box and all((pd.Timestamp(p["endDateRange"]) - pd.Timestamp(p["startDateRange"])).days <= 7 for p in box)
 
 
 def test_snapshot_tables_match_the_contract():
