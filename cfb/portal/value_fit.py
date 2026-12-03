@@ -18,6 +18,19 @@ REGISTERED before any fit was run (committed Dec 2 2026; Matt approved the basis
   Known     these four windows were already looked at once (version 1's check), which is why the clean test is
             2026. Players who land at an FCS school are outside the rows (the play-by-play covers FBS games).
 
+RESULT AND DECISION (Dec 2 2026). Neither model passed at every position: receivers did (B's edge 90% interval 0.033
+to 0.165); quarterbacks (-0.016 to 0.109), running backs (-0.001 to 0.169) and tight ends (-0.117 to 0.095) did
+not clear zero. The projection added nothing to the history (A scored at or below B). By the rule above nothing
+would ship. Matt decided the same day to ship model B as experimental, labeled with exactly this result, because
+it is never worse than last season's yards and its level adjustment lets players from different levels be set
+side by side. SHIPPED records that decision; the model, rows, check and gate are unchanged, and `passes` in the
+output still says what the gate said.
+
+The discount for later seasons was first the share of all the rows' players still on their program's roster a
+season later (0.36 of 651). That counted players who had simply run out of eligibility, which `val_all` already
+handles by multiplying by seasons left. It is now the share among players who had a season to stay for (at most
+STAY_MAX_EXP seasons played when they entered): amended Dec 2 2026, before any index was published.
+
 Written to cfb/portal/output/value_fit.json (aggregates and weights only): the check, the chosen model's weights
 fitted on all four windows, the 80% range (10th and 90th percentile of held-out errors by position and third of
 the prediction), and the discount for later seasons (the share of the 2022-2024 windows' transfers still on the
@@ -36,6 +49,8 @@ from cfb.portal.value_rows import OUT as ROWS
 from sparvi.io import write_json
 
 VERSION = "1.0.0"
+SHIPPED = "B"                          # Matt, Dec 2 2026: experimental, though the registered gate was not met
+STAY_MAX_EXP = 3                       # two or more seasons left by the five-year clock
 BOOT, SEED = 2000, 7
 
 
@@ -99,10 +114,14 @@ def main() -> None:
     preds = {k: held_out(d, V.COLS[k]) for k in ("A", "B")}
     res = check(d, preds, rng)
     passes = {k: all(res[g][k]["passes"] for g in V.POSITIONS) for k in ("A", "B")}
-    chosen = "A" if passes["A"] else "B" if passes["B"] else None
-    stay = d.loc[d["stayed"].notna(), "stayed"].astype(bool)
+    by_gate = "A" if passes["A"] else "B" if passes["B"] else None
+    chosen = by_gate or SHIPPED
+    stay = d.loc[d["stayed"].notna() & (d["exp"] <= STAY_MAX_EXP), "stayed"].astype(bool)
     out = {"version": VERSION, "windows": sorted(int(t) for t in d["window"].unique()), "rows": int(len(d)), "boot": BOOT, "seed": SEED,
-           "check": res, "passes": passes, "chosen": chosen,
+           "check": res, "passes": passes, "chosen_by_gate": by_gate, "chosen": chosen,
+           "shipped_as": "passed" if by_gate else "experimental (Matt, Dec 2 2026): the registered gate was not met at every position",
+           "discount_all": round(float(d.loc[d["stayed"].notna(), "stayed"].astype(bool).mean()), 2),
+           "edge_min": min(res[g][chosen]["edge"] for g in V.POSITIONS), "positions_passing": [g for g in V.POSITIONS if res[g][chosen]["passes"]],
            "discount": round(float(stay.mean()), 2), "discount_n": int(len(stay)),
            "note": "leave-one-window-out on the 2022-2025 windows; the projection for window t is trained on seasons before t; season 2026 is not read"}
     for k in ("A", "B"):

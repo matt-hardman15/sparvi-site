@@ -11,17 +11,22 @@ Per row (window t, his position's category of yards):
   vor          last season's value over replacement (a baseline)
   actual       his yards in season t (a new id at his new school is followed through the rosters)
   stayed       for windows through LAST_STAY: whether he was on the same program's roster the season after (t+1)
+  exp          seasons of college football through t-1 (the board's `exp`): who still had a season to stay for
 
 Season 2026 outcomes are never read: windows stop at 2025, and `stayed` is filled only where the next roster is 2025
 or earlier.
 
     python -m cfb.portal.value_rows
+    python -m cfb.portal.value_rows --exp-only     # add `exp` to a file built before it had the column
 """
 from __future__ import annotations
+
+import sys
 
 import pandas as pd
 
 from backtest.asof import Loader
+from cfb.fit import data as D
 from cfb.fit import labels as LB
 from cfb.fit import model as M
 from cfb.portal import board as B
@@ -73,7 +78,7 @@ def window(L, t: int) -> pd.DataFrame:
                      "lvl1": int(y1.loc[(r.player_id, pool), "level"]) if a else pit.LEVEL[r.level],
                      "y2": float(y2.loc[(r.player_id, pool), "yards"]) if b else 0.0, "has2": bool(b),
                      "dest_lvl": pit.LEVEL[LB.tier(r.destination, t, conf_t)],
-                     "proj": float(w["proj"]), "lo": float(w["lo80"]), "hi": float(w["hi80"]), "vor": float(r.vor),
+                     "proj": float(w["proj"]), "lo": float(w["lo80"]), "hi": float(w["hi80"]), "vor": float(r.vor), "exp": int(r.exp),
                      "actual": float(actual.get((now, pool), 0.0)),
                      "stayed": None if nxt is None else bool((now, r.destination) in nxt)})
     d = pd.DataFrame(rows)
@@ -82,8 +87,25 @@ def window(L, t: int) -> pd.DataFrame:
     return d
 
 
+def exp_only(L) -> None:
+    """Add `exp` to an existing file: the same count the board uses (cfb.fit.data.experience), from the rosters and
+    recruiting classes alone, so the windows' projections are not run again."""
+    d = pd.read_parquet(OUT)
+    out = []
+    for t, x in d.groupby("window"):
+        as_of = pd.Timestamp(f"{t}-05-01")
+        rosters = {s: L.load(f"players_roster_{s}", as_of) for s in range(M.FIRST_SEASON, t)}
+        e = D.experience(t - 1, rosters, M.recruits(L, t - 1, as_of))
+        out.append(x.assign(exp=x["player_id"].map(e).fillna(1).astype(int)))
+    d = pd.concat(out).sort_index()
+    d.to_parquet(OUT, index=False)
+    print("exp:", d["exp"].value_counts().sort_index().to_dict())
+
+
 def main() -> None:
     L = Loader()
+    if "--exp-only" in sys.argv:
+        return exp_only(L)
     d = pd.concat([window(L, t) for t in WINDOWS], ignore_index=True)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     d.to_parquet(OUT, index=False)

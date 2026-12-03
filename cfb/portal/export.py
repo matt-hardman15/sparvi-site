@@ -42,6 +42,7 @@ def opens(t: int) -> str:
     return f"{t}-{PORTAL_OPENS_MONTH:02d}"
 MODEL = "cfb_system_fit"
 PROJ_MODEL = "cfb_player_projection"
+VALUE_MODEL = "cfb_player_value"
 # Seasons left (BOARD-EXPORT, Dec 2 2026). No source field says how much eligibility a player has left: CFBD's roster
 # class year is a default for most rows and its portal `eligibility` says only whether he can play right away. Under
 # Division I's rule of June 23 2026 a player has five years from first enrolling to play, with no redshirt or
@@ -92,7 +93,7 @@ def value_check() -> dict | None:
 def player_rows(pl: pd.DataFrame, t: int, value: pd.DataFrame | None = None) -> list[dict]:
     """One row a player. `left` (estimated seasons left, seasons_left) is written only for a window under the
     five-year rule; an older window's rows have no such key. `val`, `val_lo`, `val_hi` (the value index and its range,
-    cfb/portal/value.py) are written for the players `value` has: those with a projection; `val_all` (the index over
+    cfb/portal/value.py) are written for the players `value` has: those over the backup minimum; `val_all` (the index over
     his seasons left, later seasons discounted) where he also has `left`."""
     rows = []
     val = {} if value is None else {k: {c: int(v) for c, v in r.items()} for k, r in value.to_dict("index").items()}
@@ -128,11 +129,12 @@ def export(t: int, as_of: pd.Timestamp) -> dict:
             "announced": int((res["players"]["status"] == "announced").sum()), "opens": opens(t),
             "membership_from": res.get("membership_from"), "similar_from": B.SIMILAR_FROM}
     OUT.mkdir(parents=True, exist_ok=True)
-    # The value index (BOARD-VALUE): the projection at programs with an opening, on a scale where 100 is an average FBS
-    # starter at the position. The same loader the build used, so the projection is not fitted twice.
+    # The value index (BOARD-VALUE, cfb_player_value): his history adjusted for level, at programs with an opening, on
+    # a scale where 100 is an average FBS starter at the position. The same loader the build used.
     value, vhead = V.for_board(L, t, as_of, res["players"], res["programs"], B.PROJ_LAST_TRAIN)
     if vhead:
-        head["value"] = vhead
+        vst = require_passing(VALUE_MODEL)
+        head["value"] = {**vhead, "label": registry.stamp(VALUE_MODEL)["label"], "state": vst["state"], "reason": vst.get("reason")}
     rows = player_rows(res["players"], t, value)
     # His page's path (CFB-PLAYER-PAGES): given once and never changed (the registry only grows). The board links to it.
     reg = P.register_urls(OUT.parent / "player_urls.json", rows)

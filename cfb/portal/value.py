@@ -4,14 +4,15 @@ an entrant next season, on a scale where 100 is an average FBS starter at his po
 Version 1 (Dec 2 2026) was the projection alone (cfb_player_projection at programs with an opening). Checked on the
 2022-2025 windows it ordered entrants by next-season yards worse than last season's raw yards at every position
 (rank correlation QB 0.17 vs 0.38, RB 0.09 vs 0.25, WR 0.09 vs 0.24, TE 0.21 vs 0.43; each edge's 90% interval below
-zero), so it was not shipped. Version 2 (Matt, Dec 2) blends his history with the projection:
+zero), so it was not shipped. Version 2 (Matt, Dec 2) is built on his history, adjusted for level. Two forms were
+registered: A with the projection as a fourth term, B without it. B is the one shipped (the projection added nothing):
 
-    yards = b0 + b1 * y1 + b2 * y2 + b3 * y1 * d1 + b4 * proj        (one set of weights a position, floor at zero)
+    yards = b0 + b1 * y1 + b2 * y2 + b3 * y1 * d1  [+ b4 * proj in A]  (one set of weights a position, floor at zero)
 
   y1, y2   his yards in the category in his last season and the one before (0 when he has none)
   d1       the level he would move to minus the level he played at last season (FCS 0, Group of Five 1, Power 2):
            the y1 * d1 term is the adjustment for level of competition
-  proj     the projection's yards for him at that program
+  proj     the projection's yards for him at that program (model A only)
 
 The weights, the range and the registration of how they were chosen are cfb/portal/value_fit.py and its output
 (cfb/portal/output/value_fit.json). Until that file holds weights there is no index.
@@ -25,7 +26,7 @@ season later. That discount is a stated assumption, not a tested forecast.
 
 What it is not. Not dollars: nobody's pay is public. Production only: nothing here measures leadership, makeup,
 health, academics, blocking or film, which is why the comparison page lets a staff apply its own adjustment. Within
-a position only. A player under last season's backup minimum has no projection and so no index.
+a position only. A player under last season's backup minimum has no index: the weights were fitted on players over it.
 
 Not in a model card's code list that already exists: board.py and pit.py are not changed here.
 """
@@ -174,8 +175,12 @@ def for_board(L, t: int, as_of, players: pd.DataFrame, programs: list[dict], las
     if proven.empty:
         return empty, head
     teams = sorted(p["team"] for p in programs)
-    wf = pit.whatif(L, t, as_of, proven[["player_id", "group", "team_from"]], teams, last_train=last_train)
-    w = wf[wf["category"] == wf["pos"].map(CATEGORY)][["team", "key", "pos", "proj"]].reset_index(drop=True)
+    if "proj" in COLS[f["chosen"]]:
+        wf = pit.whatif(L, t, as_of, proven[["player_id", "group", "team_from"]], teams, last_train=last_train)
+        w = wf[wf["category"] == wf["pos"].map(CATEGORY)][["team", "key", "pos", "proj"]].reset_index(drop=True)
+    else:                                              # history alone: every entrant at every program, no projection needed
+        w = pd.DataFrame({"team": np.tile(teams, len(proven)), "key": np.repeat(proven["player_id"].to_numpy(), len(teams)),
+                          "pos": np.repeat(proven["group"].to_numpy(), len(teams))})
     h = history(L, t, proven["player_id"], proven["group"], proven["level"])
     conf_t = dict(zip(*[L.load(f"teams_{t}", as_of, columns=["school", "conference"])[c] for c in ("school", "conference")], strict=True))
     lvl = {tm: pit.LEVEL[LB.tier(tm, t, conf_t)] for tm in teams}

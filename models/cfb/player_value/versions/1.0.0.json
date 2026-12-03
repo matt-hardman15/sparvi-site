@@ -1,0 +1,45 @@
+{
+  "model": "cfb_player_value",
+  "version": "1.0.0",
+  "status": "champion",
+  "registered": "2026-12-02",
+  "note": "New: portal value index, experimental (BOARD-VALUE)",
+  "code_hash": "7349da7e3359c1a17e4ecd0a0cdf10f6411d57d5c5e4535451791368afb23164",
+  "code_files": {
+    "cfb/portal/value.py": "4b40428e6e40eba66568f2bd4b24257debf1198056d2995c2e38dcc7f73a3229",
+    "cfb/portal/value_fit.py": "8609a4ccb8a00fec34d2dc316eff2f375b9336393c3aafee39a465d4479a84e2",
+    "cfb/portal/value_rows.py": "17e64f9cc9305dae556a591eace925e3b9f44f83845123f4b2cf4cd1c7ea4015"
+  },
+  "training_data": "not hashed (raw data not present)",
+  "artifacts": {
+    "cfb/portal/output/value_fit.json": "083a4c56aa813b76b3907d8ce1c8550be89453fbfa64640a460adcc3ed25cae5"
+  },
+  "eval": {
+    "set": "Portal entrants of the 2022-2025 windows who reached the backup minimum and landed at an FBS program, as of May 1 of the window; each window scored by weights fitted on the other three (leave one window out). Spearman rank correlation between the held-out prediction and his yards the next season, per position.",
+    "set_keys": {
+      "windows": [
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "rows": 1005,
+      "n_wr": 461
+    },
+    "primary": "edge_min",
+    "higher_is_better": true
+  },
+  "metrics": {
+    "rho_qb": 0.438,
+    "rho_rb": 0.283,
+    "rho_wr": 0.309,
+    "rho_te": 0.458,
+    "rho_qb_last_yards": 0.391,
+    "rho_rb_last_yards": 0.2,
+    "rho_wr_last_yards": 0.206,
+    "rho_te_last_yards": 0.471,
+    "edge_wr": 0.103,
+    "edge_min": -0.013,
+    "discount": 0.53
+  }
+}

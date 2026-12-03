@@ -1,0 +1,76 @@
+# Model card (PLAN-scout A2). Change `code` files only with a new version: python -m sparvi.registry --help
+name: cfb_player_value
+title: CFB portal value index
+sport: cfb
+status: champion
+version: 1.0.0
+owner: Matt
+spec: 'For a transfer-portal entrant at quarterback, running back, wide receiver or tight end who reached last season''s
+  backup minimum: the yards a program with an opening should expect from him next season (passing for a quarterback,
+  rushing for a running back, receiving for a receiver or tight end), from his last two seasons and the change in
+  level of competition, shown as an index where 100 is an average FBS starter at his position (BOARD-VALUE). Production
+  only: nothing in it measures leadership, makeup, health, academics, blocking or film. Not a price.'
+target: His yards in his position's category in the season after he transfers, among entrants who landed at an FBS
+  program
+method: 'Least squares, one set of weights a position: yards = b0 + b1 * (last season''s yards) + b2 * (the season
+  before''s) + b3 * (last season''s yards x the level he moves to minus the level he played at; FCS 0, Group of
+  Five 1, Power 2), floored at zero. For the board, the model is worked out at every FBS program with at least the
+  median opening at his position, never the one he is leaving, and the median is divided by the mean yards of FBS
+  starters at the position (each team''s leading passer, leading running back, top three wide receivers, leading
+  tight end) over seasons t-3 and t-2. The 80% range is the 10th and 90th percentile of held-out errors by position
+  and third of the prediction. The index over seasons left multiplies by 1 + d + d^2 ... over his estimated seasons
+  left, d being the share of past transfers with a season to stay for who were on the same roster a season later:
+  an assumption, not a tested forecast.'
+history: New (BOARD-VALUE, Dec 2 2026). A first form, the player projection alone at programs with an opening, ordered
+  the 2022-2025 windows' entrants worse than last season's yards at every position (rank correlation QB 0.17 vs
+  0.38, RB 0.09 vs 0.25, WR 0.09 vs 0.24, TE 0.21 vs 0.43) and was not shipped. The form, rows, check and gate of
+  this one were written down before any fit (cfb/portal/value_fit.py). A variant with the projection as a fourth
+  term scored at or below this one at every position, so the projection is not in it.
+code:
+- cfb/portal/value.py
+- cfb/portal/value_fit.py
+- cfb/portal/value_rows.py
+training_data:
+- data/raw/cfb/plays_*.parquet
+- data/raw/cfb/teams_*.parquet
+- data/raw/cfb/players/play_players_*.parquet
+- data/raw/cfb/players/roster_*.parquet
+- data/raw/cfb/players/portal_*.parquet
+- data/raw/cfb/players/recruits_*.parquet
+artifacts:
+- cfb/portal/output/value_fit.json
+validation:
+  file: cfb/portal/output/value_fit.json
+  metrics:
+    rho_qb: check.QB.B.rho
+    rho_rb: check.RB.B.rho
+    rho_wr: check.WR.B.rho
+    rho_te: check.TE.B.rho
+    rho_qb_last_yards: check.QB.rho_last_yards
+    rho_rb_last_yards: check.RB.rho_last_yards
+    rho_wr_last_yards: check.WR.rho_last_yards
+    rho_te_last_yards: check.TE.rho_last_yards
+    edge_wr: check.WR.B.edge
+    edge_min: edge_min
+    discount: discount
+eval:
+  set: Portal entrants of the 2022-2025 windows who reached the backup minimum and landed at an FBS program, as
+    of May 1 of the window; each window scored by weights fitted on the other three (leave one window out). Spearman
+    rank correlation between the held-out prediction and his yards the next season, per position.
+  set_keys:
+    windows: windows
+    rows: rows
+    n_wr: check.WR.n
+  primary: edge_min
+  higher_is_better: true
+live_window:
+  unit: portal windows
+  min: 1
+published_in:
+- site/cfb/tools/portal-board.qmd
+- site/cfb/tools/portal-compare.qmd
+experimental: its registered check (2022-2025 portal windows, 1,005 players, each window scored by weights fitted
+  on the others) was to beat last season's yards at every position with a 90% interval above zero, and it did so
+  only for wide receivers (rank correlation 0.31 vs. 0.21); for quarterbacks (0.44 vs. 0.39), running backs (0.28
+  vs. 0.20) and tight ends (0.46 vs. 0.47) the difference is not distinguishable from zero. Shipped on Matt's decision
+  (Dec 2 2026); the 2026 window is its clean test

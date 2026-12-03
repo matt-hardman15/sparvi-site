@@ -111,9 +111,16 @@
   "A": false,
   "B": false
  },
- "chosen": null,
- "discount": 0.36,
- "discount_n": 651,
+ "chosen_by_gate": null,
+ "chosen": "B",
+ "shipped_as": "experimental (Matt, Dec 2 2026): the registered gate was not met at every position",
+ "discount_all": 0.36,
+ "edge_min": -0.013,
+ "positions_passing": [
+  "WR"
+ ],
+ "discount": 0.53,
+ "discount_n": 374,
  "note": "leave-one-window-out on the 2022-2025 windows; the projection for window t is trained on seasons before t; season 2026 is not read",
  "weights_A": {
   "QB": {
@@ -170,5 +177,103 @@
    "y2": 0.26455,
    "y1_d1": 0.05831
   }
+ },
+ "weights": {
+  "QB": {
+   "intercept": 240.98642,
+   "y1": 0.55168,
+   "y2": 0.19906,
+   "y1_d1": -0.15591
+  },
+  "RB": {
+   "intercept": 169.64609,
+   "y1": 0.46419,
+   "y2": 0.08677,
+   "y1_d1": -0.20057
+  },
+  "WR": {
+   "intercept": 125.7619,
+   "y1": 0.51052,
+   "y2": 0.11092,
+   "y1_d1": -0.20657
+  },
+  "TE": {
+   "intercept": -17.78161,
+   "y1": 0.52427,
+   "y2": 0.26455,
+   "y1_d1": 0.05831
+  }
+ },
+ "resid": {
+  "QB": {
+   "cuts": [
+    961.5,
+    1525.8
+   ],
+   "lo": [
+    -789.5,
+    -1330.4,
+    -1532.3
+   ],
+   "hi": [
+    1645.1,
+    1625.6,
+    1320.0
+   ]
+  },
+  "RB": {
+   "cuts": [
+    327.3,
+    423.8
+   ],
+   "lo": [
+    -270.7,
+    -349.6,
+    -454.6
+   ],
+   "hi": [
+    473.6,
+    444.1,
+    430.0
+   ]
+  },
+  "WR": {
+   "cuts": [
+    274.3,
+    360.2
+   ],
+   "lo": [
+    -247.9,
+    -294.9,
+    -366.0
+   ],
+   "hi": [
+    332.7,
+    424.9,
+    409.9
+   ]
+  },
+  "TE": {
+   "cuts": [
+    135.9,
+    208.1
+   ],
+   "lo": [
+    -88.6,
+    -151.7,
+    -185.4
+   ],
+   "hi": [
+    104.6,
+    241.7,
+    155.6
+   ]
+  }
+ },
+ "coverage80": {
+  "QB": 0.795,
+  "RB": 0.78,
+  "WR": 0.79,
+  "TE": 0.795
  }
 }
