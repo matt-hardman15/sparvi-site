@@ -205,3 +205,15 @@ def test_the_report_is_written_from_the_aggregate_file_alone_and_says_not_run_an
     assert "| `cfb_system_fit` | 400 |" in text and f"| `share` | `{'f' * 64}` |" in text
     plain = {**res, "opening": {k: v for k, v in res["opening"].items() if k != "resumed"}}
     assert "resumed" not in R.report(json.loads(json.dumps(V._plain(plain))), "x.json")
+
+
+def test_a_season_can_be_read_as_the_opening_held_it(tmp_path):
+    """The 2026 opening held none of the research pull's tables for 2026. The loader that hides them for a rehearsed
+    season says so for that season's `extra_` tables only, and never serves one by another route."""
+    L = V.WithoutResearchPull()
+    L.season = 2025
+    assert L._hidden("extra_box_players_2025") and L._hidden("extra_roster_fcs_2025")
+    assert not L._hidden("extra_box_players_2024") and not L._hidden("players_roster_2025") and not L._hidden("coordinators")
+    assert not L.has("extra_box_players_2025")
+    with pytest.raises(KeyError, match="hidden"):
+        L.load("extra_box_players_2025", "2025-12-03")
