@@ -62,6 +62,7 @@ on:
           - refit-rehearse
           - refit
           - serve-early
+          - serve-levels
           - serve
       seasons:
         description: "features: target seasons to rebuild with later data removed (years, space-separated)"
@@ -389,6 +390,14 @@ jobs:
       - name: Record of the early serving (aggregate file only)
         if: inputs.task == 'serve-early'
         run: uv run python scripts/dev_results.py emit cfb/research/output/serve_early_fit.json
+
+      - name: The served fit across levels, on the last finished season
+        if: inputs.task == 'serve-levels'
+        run: uv run python -m cfb.research.serve --levels
+
+      - name: Record of the levels check (aggregate file only)
+        if: inputs.task == 'serve-levels'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/serve_levels_fit.json
 
       # The served model of a refit on record: refused anywhere but an Actions run on main, without the refit's record,
       # and by the refit's own gate. The model goes to the private bucket only.

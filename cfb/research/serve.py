@@ -390,14 +390,92 @@ def early(dates: list[pd.Timestamp], log=print) -> dict:
     return out
 
 
+LEVEL_NAMES = {0.0: "lower", 1.0: "fcs", 2.0: "g5", 3.0: "power"}
+
+
+def levels(log=print) -> dict:
+    """Does the served fit make sense across levels? (Matt, Dec 3 2026: the published board projected a Power starter
+    moving down to a third of an open Group of Five room and a weak FCS quarterback to more than half.) On the last
+    finished season, with the model fitted on the seasons before it:
+
+    1. the players who signed, by the level they left and the level they joined: what the fit predicted, what they
+       got, and what last season's share alone would have said;
+    2. every entrant put at every Group of Five program (the board's question): among players who held a starter's
+       share last season, the fit's prediction by the level they come from, and who tops those boards.
+    Aggregates only. Reads nothing of the sealed season."""
+    from cfb.research import matrix_problems as MP
+    from cfb.research import store, targets
+    from cfb.research.groups import context as C
+    from cfb.research.groups import destination as D
+    from cfb.research.groups import own
+    v = targets.VAULT - 1
+    selected = [int(n) for n in json.loads((OUT / "rehearsal_fit.json").read_text(encoding="utf-8"))["rehearsal"]["selected"]]
+    store.load_groups()
+    ctx = store.Ctx()
+    p = MP.fit(MP.frames(v, ctx=ctx))
+    held = p.rows[p.rows["season"] == v].reset_index(drop=True)
+    model = fitted(dataclasses.replace(p, rows=p.rows[p.rows["season"] < v]), selected, 1, v)
+    held = held.assign(pred=apply(model, held), frm=held["dst_class_from"].map(LEVEL_NAMES), to=held["dst_class_to"].map(LEVEL_NAMES))
+    floor = {pg: own.STARTER[o][0] for pg, o in D.OPP_OF.items()}
+    held["starter"] = held["share_l1"] >= held["segment"].map(floor)
+    out = {"season": v, "selected": selected, "rows": int(len(held)), "starter_floor": floor, "signees": [], "boards": {}}
+
+    def cell(g: pd.DataFrame) -> dict:
+        r = {"n": int(len(g)), "predicted": round(float(g["pred"].mean()), 4), "actual": round(float(g["y"].mean()), 4),
+             "share_before": round(float(g["share_l1"].mean()), 4), "translated": round(float(g["translated"].mean()), 4)}
+        if len(g) >= 20:
+            r["rank_correlation_predicted"] = round(S.spearman(g["pred"].to_numpy(float), g["y"].to_numpy(float)), 4)
+            r["rank_correlation_share_before"] = round(S.spearman(g["share_l1"].to_numpy(float), g["y"].to_numpy(float)), 4)
+        return r
+    for who, d in (("all", held), ("starters", held[held["starter"]])):
+        for (frm, to), g in d.groupby(["frm", "to"]):
+            if len(g) >= 10:
+                out["signees"].append({"who": who, "position": "all", "from": frm, "to": to, **cell(g)})
+        for (seg, frm, to), g in d.groupby(["segment", "frm", "to"]):
+            if len(g) >= 10:
+                out["signees"].append({"who": who, "position": seg, "from": frm, "to": to, **cell(g)})
+    # The board's question: every entrant at every Group of Five program.
+    cls = D._class(C.levels(ctx, v - 1))
+    g5 = sorted(t for t, c in cls.items() if c == "g5")
+    frame = MP.season_frame(ctx, v, with_outcomes=False)
+    e = D.entries(ctx, v)
+    e = e[e["player_id"].notna() & e["player_id"].isin(frame.index)].drop_duplicates("player_id", keep="last")
+    ids = e["player_id"].to_numpy()
+    pairs = pd.DataFrame({"player_id": np.repeat(ids, len(g5)), "team": np.tile(g5, len(ids))})
+    sc = score_pairs(model, ctx, v, frame, pairs, keep=("share_l1", "dst_class_from"))
+    sc["frm"] = sc["dst_class_from"].map(LEVEL_NAMES)
+    sc["starter"] = sc["share_l1"] >= sc["segment"].map(floor)
+    home = D.standing(ctx, v)["team"]
+    sc = sc[sc["player_id"].map(home).to_numpy() != sc["team"].to_numpy()]            # never at the program he is leaving
+    log(f"season {v}: {len(ids):,} entrants at {len(g5)} Group of Five programs, {len(sc):,} pairs")
+    for seg, d in sc.groupby("segment"):
+        st = d[d["starter"]]
+        by = st.groupby("frm").agg(players=("player_id", "nunique"), predicted=("prediction", "mean"), share_before=("share_l1", "mean"))
+        top = d.sort_values(["team", "prediction", "player_id"], ascending=[True, False, True], kind="stable").groupby("team")
+        first, five = top.head(1), top.head(5)
+        out["boards"][seg] = {
+            "entrants": int(d["player_id"].nunique()), "programs": int(d["team"].nunique()),
+            "starters_by_origin": {k: {"players": int(r.players), "predicted": round(float(r.predicted), 4), "share_before": round(float(r.share_before), 4)}
+                                   for k, r in by.iterrows()},
+            "entrants_by_origin": {str(k): int(n) for k, n in d.drop_duplicates("player_id")["frm"].value_counts(dropna=False).items()},
+            "top_of_board_by_origin": {str(k): round(float(n), 4) for k, n in first["frm"].value_counts(normalize=True, dropna=False).items()},
+            "top_five_by_origin": {str(k): round(float(n), 4) for k, n in five["frm"].value_counts(normalize=True, dropna=False).items()},
+            "top_of_board_held_a_starters_share": round(float(first["starter"].mean()), 4)}
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("problem", nargs="?")
+    ap.add_argument("--levels", action="store_true", help="the served fit across levels on the last finished season (aggregates)")
     ap.add_argument("--early", help="dates (YYYY-MM-DD, comma-separated) in the last finished window: the fit served on each, scored")
     a = ap.parse_args()
     from cfb.research import refit as R
     from cfb.research import vault as V
-    if a.early:
+    if a.levels:
+        res = levels()
+        out = OUT / "serve_levels_fit.json"
+    elif a.early:
         res = early([pd.Timestamp(d) for d in a.early.split(",")])
         out = OUT / "serve_early_fit.json"
     else:
