@@ -77,6 +77,24 @@ def test_every_number_in_a_summary_is_in_the_pages_tables(tmp_path):
     said = CP.status_sentence(_player(st="announced", ann="2026-11-30", entered=None))
     assert said == "He said on November 30, 2026 that he will transfer and is not in the portal yet."
     assert "Sam O&#x27;Neal Jr." in pages["cfb/players"]["body"] and pages["cfb/players"]["body"].count("<li>") == 2
+    # BOARD-COMPARE: each page links to the comparison with its own path and carries its record as data: the row, the
+    # seasons, only the profile components the page shows, and nothing that could close the block early.
+    for p in players:
+        path = CP.path_for(p)
+        b = pages[f"cfb/players/{path}"]["body"]
+        assert f'href="/cfb/tools/portal-compare.html?p={path}"' in b and b.count('id="player-data"') == 1
+        raw = re.search(r'<script type="application/json" id="player-data">(.*?)</script>', b, re.S).group(1)
+        rec = json.loads(raw)
+        assert "<" not in raw and rec["id"] == p["id"] and rec["name"] == p["name"] and rec["seasons"] == p["seasons"]
+        assert rec["as_of"] and rec["opens"] and all(c["pct"] is not None for c in rec["profile"])
+        assert [c["id"] for c in rec["profile"]] == [c["id"] for c in p["profile"] if c.get("pct") is not None]
+    # BOARD-VALUE: a player with an index shows it with its range and what it is; one without shows nothing of it.
+    with_val = CP.body({**players[0], "val": 104, "val_lo": 61, "val_hi": 152}, {"as_of": "2026-12-04", "opens": "2027-01", "model": "m", "model_state": "experimental",
+                                                                                       "proj_model": "p", "proj_state": "experimental", "tier_rules": {"2": "x"}},
+                       lambda t: t or "", lambda x: x["name"])
+    assert ">Value index</td>" in with_val and "104 <span class=\"muted\">(61–152)</span>" in with_val and "is not a price" in with_val
+    assert "Value index" not in pages[f"cfb/players/{CP.path_for(players[0])}"]["body"]
+    assert CP.data_block({**players[0], "name": "A </script><b>"}, {"as_of": "2026-12-02", "opens": "2027-01"}, lambda x: None).count("</script>") == 1
 
 
 def test_the_newest_window_is_a_players_page_and_paths_never_change(tmp_path):

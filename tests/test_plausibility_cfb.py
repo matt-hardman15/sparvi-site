@@ -226,6 +226,50 @@ def test_similar_player_level_problems_fail(root):
     assert name in failed(root)
 
 
+def test_seasons_left_problems_fail(root):
+    """BOARD-EXPORT: the estimate follows from seasons in college, and a window before the rule has none."""
+    name = "seasons left is the eligibility clock minus seasons in college, only in windows under the rule"
+    wins = json.loads((root / "site/data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"]
+    assert name not in failed(root)
+    new = next(w["window"] for w in wins if w["window"] >= 2027 and w["players"])
+
+    def more(d):
+        d["players"][0]["left"] += 1
+    edit(root, f"site/data/cfb/portal/board_{new}.json", more)
+    assert name in failed(root)
+    edit(root, f"site/data/cfb/portal/board_{new}.json", lambda d: d["players"][0].update(left=d["players"][0]["left"] - 1))
+    assert name not in failed(root)
+    edit(root, f"site/data/cfb/portal/board_{new}.json", lambda d: d["players"][-1].pop("left"))
+    assert name in failed(root)
+    edit(root, f"site/data/cfb/portal/board_{new}.json", lambda d: d["players"][-1].update(left=max(0, 5 - d["players"][-1]["exp"])))
+    edit(root, "site/data/cfb/portal/board_2026.json", lambda d: d["players"][0].update(left=2))   # before the rule
+    assert name in failed(root)
+
+
+def test_value_index_problems_fail(root):
+    """BOARD-VALUE: an index needs a stated scale, a player over the backup minimum, a range that holds it, and a total
+    over seasons left that adds up. The committed board may not carry the index yet, so one is written into the copy."""
+    name = "the value index is on a stated scale, inside its range, and its total over seasons left adds up"
+    rel = "site/data/cfb/portal/board_2027.json"
+    assert name not in failed(root)
+
+    def good(d):
+        d["value"] = {"ref": {"QB": 2700, "RB": 900, "WR": 650, "TE": 400}, "seasons": [2024, 2025], "starters": {}, "model": "A", "version": "1.0.0", "discount": 0.5}
+        for p in d["players"]:
+            for k in ("val", "val_lo", "val_hi", "val_all"):
+                p.pop(k, None)
+        p = next(x for x in d["players"] if x["floor"] and x["left"] == 2)
+        p.update(val=80, val_lo=40, val_hi=130, val_all=120)
+    edit(root, rel, good)
+    assert name not in failed(root)
+    pick = lambda d: next(x for x in d["players"] if "val" in x)  # noqa: E731
+    for doctor in (lambda d: pick(d).update(val_hi=70), lambda d: pick(d).update(val_all=200), lambda d: pick(d).update(floor=False),
+                   lambda d: pick(d).update(val=900, val_hi=950, val_all=1350), lambda d: d.pop("value"), lambda d: d["value"]["ref"].update(RB=0)):
+        edit(root, rel, good)
+        edit(root, rel, doctor)
+        assert name in failed(root)
+
+
 def test_announced_player_problems_fail(root):
     name = "announced players have a date, no filing and no destination, and the counts agree"
     assert name not in failed(root)

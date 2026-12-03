@@ -3,7 +3,8 @@
 - /cfb/players/<slug>-<id>/: one page for every player on the transfer portal board: who he is and where he stands in
   the portal, his seasons (box-score lines, share of his team's work, opponent-adjusted efficiency), last season's
   percentile profile, similar players, and the programs he fits best with his projected yards there. Plain HTML: the
-  page has no charts and loads no chart library.
+  page has no charts and loads no chart library. Each page also carries its record as data (data_block), which the
+  comparison tool reads (BOARD-COMPARE): what the page shows and no more, so no second copy is published.
 - /cfb/players/: every player with a page, by the program he played for.
 
 Reads site/data/cfb/portal/players_<window>.json (cfb/portal/players.py) and the board's own files. A player on two
@@ -194,13 +195,28 @@ def profile_bars(p: dict) -> str:
     return f'<div class="pbars static">{cells}</div>'
 
 
-def body(p: dict, head: dict, team_link, player_link) -> str:
+COMPARE = "/cfb/tools/portal-compare.html"
+
+
+def data_block(p: dict, head: dict, sim_path) -> str:
+    """His record as data inside his page, for the comparison tool: the board's row, his seasons, the profile
+    components the page shows (those with a percentile), each similar player's page path where he has one, and the
+    board's date. `<` is escaped so no value can close the block."""
+    rec = {**p, "profile": [c for c in p["profile"] if c.get("pct") is not None],
+           "sim": [{**x, **({"url": sim_path(x)} if sim_path(x) else {})} for x in p.get("sim") or []],
+           "as_of": head["as_of"], "opens": head["opens"]}
+    return ('<script type="application/json" id="player-data">'
+            + json.dumps(rec, ensure_ascii=False, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c") + "</script>")
+
+
+def body(p: dict, head: dict, team_link, player_link, path: str | None = None) -> str:
     one, many = POS[p["pos"]]
     s = last_season(p)
     out = [f'<p class="kicker">{e(one.capitalize())} · Transfer portal, {e(window_label(head["opens"]))}</p>',
            f'<p class="page-summary">{e(summary(p))}</p>',
            '<p class="note"><a href="/cfb/tools/portal-board.html">Transfer portal board</a> · <a href="/cfb/players/">All portal players</a> · '
-           '<a href="/cfb/tools/portal-board.html#method">How these numbers are made</a></p>']
+           + (f'<a href="{COMPARE}?p={quote(path)}">Compare with other players</a> · ' if path else "")
+           + '<a href="/cfb/tools/portal-board.html#method">How these numbers are made</a></p>']
     facts = [["From", team_link(p["from"]) + f' <span class="muted">{e(LEVEL.get(p["lvl"], p["lvl"]))}</span>'],
              ["Position", e(one.capitalize())]]
     if height(p.get("ht")) or p.get("wt"):
@@ -214,9 +230,15 @@ def body(p: dict, head: dict, team_link, player_link) -> str:
         facts.append(["Entered the portal", e(long_day(p["entered"]))])
     facts.append(["Destination", team_link(p["dest"]) if p.get("dest") else "Not committed"])
     facts.append(["Market tier", f'{p["tier"]} of 4'])
+    if p.get("val") is not None:
+        facts.append(["Value index", f'{p["val"]:,} <span class="muted">({p["val_lo"]:,}–{p["val_hi"]:,})</span>'])
     out += ["<h2>At a glance</h2>", _table(["", ""], facts),
             '<p class="note">Market tiers are rough price levels from public information only; Sparvi doesn&#x27;t know what anyone is paid. '
-            f'Tier {p["tier"]}: {e(head["tier_rules"].get(str(p["tier"]), ""))}.</p>']
+            f'Tier {p["tier"]}: {e(head["tier_rules"].get(str(p["tier"]), ""))}.'
+            + (" The value index is experimental: the production a program with an opening should expect from him next season, from "
+               "his last two seasons adjusted for level of competition, on a scale where 100 is an average FBS starter "
+               "at his position, with an 80% range. It measures production only and is not a price." if p.get("val") is not None else "")
+            + "</p>"]
     if p["seasons"]:
         out += ["<h2>Season by season</h2>", season_table(p, team_link),
                 f'<p class="note">Box-score lines are the source\'s season totals. Share is his share of his team\'s {WORK[p["pos"]]} over its whole season. Adjusted EPA per play '
@@ -352,6 +374,10 @@ def build(data: Path) -> list[dict]:
         pid = by_key.get((x["name"], x["team"]))
         return f'<a href="/{PREFIX}{paths[pid]}/">{e(x["name"])}</a>' if pid else e(x["name"])
 
+    def sim_path(x: dict) -> str | None:
+        pid = by_key.get((x["name"], x["team"]))
+        return paths[pid] if pid else None
+
     pages = []
     for p in players:
         head = heads[p["window"]]
@@ -360,7 +386,7 @@ def build(data: Path) -> list[dict]:
         person = jsonld.profile_page(u, p["name"], [])
         person["mainEntity"]["affiliation"] = [{"@type": "SportsTeam", "name": p["from"], "sport": "American football"}]
         pages.append({"path": f"{PREFIX}{paths[p['id']]}", "title": title, "h1": p["name"], "desc": desc, "noindex": not p.get("floor"),
-                      "body": body(p, head, team_link, player_link), "og": og(p),
+                      "body": body(p, head, team_link, player_link, paths[p["id"]]) + "\n" + data_block(p, head, sim_path), "og": og(p),
                       "ld": {"@graph": [person, jsonld.breadcrumbs([("College football", f"{jsonld.BASE}cfb/"), ("Players", f"{jsonld.BASE}{PREFIX}"),
                                                                     (p["name"], u)])]}})
     by_team: dict[str, list[dict]] = {}

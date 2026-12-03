@@ -2,6 +2,64 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-03 · CFB player models: the 2026 vault opened, first score (VAULT-1; no version changes yet)
+**What.** The sealed 2026 season was read once, on Matt's go, as of December 3 (891 finished games, the last on
+November 28; run 47038874761 at `bcbaeae1`). Each candidate's stored file hashed to what its card registered before
+anything was scored. Report: `review/cfb-models/vault_2026_first.md`, written from
+`cfb/research/output/vault_2026_first.json`.
+
+**Result.** All four candidates passed: the low end of the 90% interval of the edge is above zero against every
+registered baseline.
+
+| Candidate | Rows | Score | Best baseline | Smallest edge (90% interval) |
+|---|---|---|---|---|
+| Profile | 4,763 | 0.3636 | published profile 0.2923 | +0.0713 (+0.0488 to +0.0930) |
+| Fit | 877 | 0.4513 | published fit 0.3669 | +0.0844 (+0.0234 to +0.1434) |
+| Share | 9,224 | 0.5459 | `translated` 0.3824 | +0.1635 (+0.1525 to +0.1744) |
+| Stay | 9,224 | 0.5973 | `no_entry` 0.3794 | +0.2179 (+0.2056 to +0.2294) |
+
+The published versions on the same season, by their own registered tests: the profile 0.2923 (its gate not passed),
+the projection 0.5063 against `carry` 0.5152 (not passed), the fit 0.3741 (passed).
+
+**What it does not change yet.** No published model changes with this entry. A pass is for the procedure: each is
+refitted with 2026 among the seasons it learns from (`cfb/research/refit.py`) and published under a plan of its own.
+One season, the regular season only; the same files are scored again on the finished season after the January 25,
+2027 final, and both scores are reported.
+
+## 2026-12-03 · CFB player models: the vault's first score amended to the regular season (VAULT-1; no version changes)
+**What.** Matt's decision of Dec 3, before any 2026 outcome was read: the vault's first score reads the 2026 regular
+season (games through November 28, read as of December 3), not the season through the conference championship games,
+and the vault opens on his go once the amendment is merged, not on December 7 or 8. It opens before the next pull of
+2026 data, so every outcome is read from the same games. Each of the four candidates' entries carries the amendment
+(`amended`) and keeps what it said before. The frozen files and their hashes, the rows, metrics, baselines, gates and
+the rescore on the finished season are unchanged.
+
+**Why.** The board goes to programs before the January window, and the refit and publication follow the opening.
+The days gained were judged worth more than the title games.
+
+**Measured first, on 2025.** The same code read that season before its title games (December 3, 2025) and after them
+(December 8, 2025): `review/cfb-models/early_reading.md`. Every candidate's gate result is the same at both dates
+(profile, share and stay pass; fit leads every baseline without clearing the strict gate), and scores differ in the
+third or fourth decimal. The season-long share outcome read before the title games has a rank correlation of 0.9965
+with the finished season's, against 0.9966 read after. The fit's rehearsal cannot show the difference: its outcome
+is read as held on the day, so the two readings of a finished season are the same reading.
+
+## 2026-12-02 · CFB portal value index 1.0.0 (new, experimental)
+**What.** New model `cfb_player_value` (BOARD-VALUE): for a portal entrant over the backup minimum, the yards a program with an
+opening should expect next season, from his last two seasons and the change in level of competition, shown as an index where 100
+is an average FBS starter at his position. Production only; not a price.
+
+**How it was chosen.** A first form, the player projection alone at programs with an opening, ordered the 2022-2025 windows'
+entrants worse than last season's yards at every position (rank correlation QB 0.17 vs 0.38, RB 0.09 vs 0.25, WR 0.09 vs 0.24,
+TE 0.21 vs 0.43) and was dropped. The second form's rows, check and gate were committed before any fit
+(`cfb/portal/value_fit.py`).
+
+**Results.** Leave one window out, 1,005 players; rank correlation with next-season yards, the model against last season's yards:
+QB 0.44 vs 0.39 (edge 90% interval -0.02 to 0.11), RB 0.28 vs 0.20 (0.00 to 0.17), WR 0.31 vs 0.21 (0.03 to 0.17), TE 0.46 vs
+0.47 (-0.12 to 0.10). The gate, a clear win at every position, was met only for receivers. A variant with the projection as a
+fourth term scored at or below this one at every position. Matt decided (Dec 2) to ship it as experimental with that result
+stated on the page. The 2026 window is its clean test. No other model changed.
+
 ## 2026-12-02 · NFL: the source revised its expected-points models (NFL-EPA-REVISED; no version changes)
 **What.** nflverse recomputed its expected-points and expected-pass models for every season (first seen in the Dec 2
 pull): EPA changed on about 85% of plays a season, by a median of about 0.07, and success flipped on about 3%. Same

@@ -3,6 +3,7 @@ public site data never carries recruiting-service ratings."""
 import json
 from types import SimpleNamespace
 
+import numpy as np
 import pandas as pd
 
 from cfb.portal import board as B
@@ -155,3 +156,54 @@ def test_leave_rates_fall_back_when_a_cell_is_thin():
     assert r[("WR", 4)] == 0.0                         # 100 rows: its own rate
     assert r[("QB", 4)] == r[("*", 4)] == 10 / 110     # 10 rows: the pooled rate
     assert M.UNDERCLASS == 3                           # underclassmen not in the portal count as returning (Matt, Nov 17)
+
+
+def test_seasons_left_is_the_clock_minus_seasons_in_college():
+    """BOARD-EXPORT: an estimate under the five-year rule, never negative, and absent for a window before the rule."""
+    from cfb.portal import export as E
+    assert [E.seasons_left(x, E.ELIGIBILITY_FROM) for x in (1, 2, 5, 6)] == [4, 3, 0, 0]
+    assert E.seasons_left(2, E.ELIGIBILITY_FROM - 1) is None and E.seasons_left(float("nan"), E.ELIGIBILITY_FROM) is None
+    pl = pd.DataFrame({"player_id": ["1"], "name": ["A B"], "group": ["QB"], "team_from": ["X"], "level": ["G5"], "height": [74.0],
+                       "weight": [210.0], "exp": [3], "share": [0.5], "epa_adj": [0.1], "epa_pct": [60.0], "vor": [1.0], "yards": [900.0],
+                       "tier": [2], "floor": [True], "strengths": [[]], "similar": [[]], "destination": [None], "best": [[]],
+                       "transferDate": [None], "unfiled": [False], "status": ["portal"], "announced": [None]})
+    new, old = E.player_rows(pl, E.ELIGIBILITY_FROM)[0], E.player_rows(pl, E.ELIGIBILITY_FROM - 1)[0]
+    assert new["left"] == E.ELIGIBILITY_YEARS - 3 and list(new)[list(new).index("exp") + 1] == "left" and "left" not in old
+
+def test_value_index_blends_history_and_projection_on_the_starters_scale():
+    """BOARD-VALUE, on made-up numbers: the reference is the mean of each team's starters; the model's yards are the
+    weighted sum with the level term and never below zero; a player's yards are the median over programs at or above
+    the position's median opening, never the program he is leaving; the index is 100 x yards / reference."""
+    from cfb.portal import value as V
+    p = pd.DataFrame({"player_id": list("abcdefgh"), "group": ["QB", "QB", "QB", "REC", "REC", "REC", "REC", "REC"],
+                      "team": ["A", "A", "B", "A", "A", "A", "A", "X"], "yards": [3000, 500, 2000, 900, 800, 700, 100, 5000]})
+    pos = pd.Series({"a": "QB", "b": "QB", "c": "QB", "d": "WR", "e": "WR", "f": "WR", "g": "WR", "h": "WR"})
+    ref = V.starter_yards(p, pos, {"A", "B"})                       # team X is not FBS; the backup and the fourth receiver don't count
+    assert ref["QB"] == 2500 and ref["WR"] == 800 and np.isnan(ref["RB"]) and np.isnan(ref["TE"])
+    wts = {"QB": {"intercept": 100.0, "y1": 0.5, "y2": 0.1, "y1_d1": -0.1, "proj": 0.2}}
+    rows = pd.DataFrame({"pos": ["QB"] * 3, "y1": [2000.0, 2000.0, 0.0], "y2": [1000.0, 1000.0, 0.0], "d1": [0, 1, 0], "proj": [1500.0, 1500.0, -900.0]})
+    assert V.predict(rows, wts, V.COLS["A"]).tolist() == [1500.0, 1300.0, 0.0]            # a step up in level costs 200; never below zero
+    assert V.predict(rows, {"QB": {k: v for k, v in wts["QB"].items() if k != "proj"}}, V.COLS["B"]).tolist() == [1200.0, 1000.0, 100.0]
+    lo, hi = V.band(np.array([100.0, 600.0, 2000.0]), pd.Series(["QB"] * 3), {"QB": {"cuts": [500, 1000], "lo": [-300, -400, -500], "hi": [300, 400, 500]}})
+    assert lo.tolist() == [0.0, 200.0, 1500.0] and hi.tolist() == [400.0, 1000.0, 2500.0]
+    w = pd.DataFrame({"team": ["A", "B", "C", "D", "A", "B", "C", "D"], "key": ["p"] * 4 + ["q"] * 4, "pos": ["QB"] * 8,
+                      "yards": [9000.0, 1000, 2000, 3000, 100, 200, 600, 400], "lo": [0.0, 0, 500, 1500, 0, 0, 0, 0], "hi": [9500.0] * 4 + [900.0] * 4})
+    open_share = {("A", "QB"): 0.9, ("B", "QB"): 0.5, ("C", "QB"): 0.5, ("D", "QB"): 0.1}     # the line is 0.5: A, B, C are open
+    v = V.typical(w, open_share, {"p": "A", "q": "Z"})
+    assert v.loc["p", ["yards", "lo", "programs"]].tolist() == [1500, 250, 2] and v.loc["q", ["yards", "programs"]].tolist() == [300, 3]     # the average, not the median (200)
+    i = V.index(v, {"QB": 2500.0})
+    assert i.loc["p"].tolist() == [60, 10, 380] and i.loc["q", "val"] == 12
+    assert V.index(v, {"QB": float("nan")}).empty and V.ref_seasons(2027) == [2024, 2025]
+    assert V.seasons_factor(1, 0.5) == 1 and V.seasons_factor(3, 0.5) == 1.75 and V.seasons_factor(0, 0.5) == 0
+    from cfb.portal import export as E
+    pl = pd.DataFrame({"player_id": ["p", "z"], "name": ["A B", "C D"], "group": ["QB", "QB"], "team_from": ["X", "Y"], "level": ["G5", "G5"],
+                       "height": [74.0, 74.0], "weight": [210.0, 210.0], "exp": [3, 3], "share": [0.5, 0.1], "epa_adj": [0.1, 0.1],
+                       "epa_pct": [60.0, None], "vor": [1.0, 0.5], "yards": [900.0, 50.0], "tier": [2, 4], "floor": [True, False],
+                       "strengths": [[], []], "similar": [[], []], "destination": [None, None], "best": [[], []], "transferDate": [None, None],
+                       "unfiled": [False, False], "status": ["portal", "portal"], "announced": [None, None]})
+    out = {r["id"]: r for r in E.player_rows(pl, 2027, i)}
+    assert (out["p"]["val"], out["p"]["val_lo"], out["p"]["val_hi"]) == (60, 10, 380) and type(out["p"]["val"]) is int and "val" not in out["z"]
+    f = V.fitted()
+    assert ("val_all" in out["p"]) == (f is not None) and "val_all" not in out["z"]
+    if f:                                                           # three seasons played: two left under the five-year clock
+        assert out["p"]["val_all"] == round(60 * (1 + f["discount"]))

@@ -676,6 +676,18 @@ def act_cfb_portal_coming(p):
     import json
     idx = json.loads((DATA / "cfb" / "portal" / "index.json").read_text(encoding="utf-8"))["windows"]
     w27 = next((w for w in idx if w["window"] == 2027), None)
+    if w27 and w27["players"]:
+        # BOARD-EXPORT: seasons left is shown for a window under the five-year rule, beside seasons played.
+        head = p.locator("#t thead th").all_text_contents()
+        assert "Left (est.)" in head and head.index("Left (est.)") == head.index("Yrs") + 1
+        left = p.locator(f"#t tbody tr td:nth-child({head.index('Left (est.)') + 1})").all_text_contents()
+        portal_tick_and_compare(p)
+        # BOARD-VALUE: the value column and the sentence that states its scale appear once the board's file has the index.
+        b27 = json.loads((DATA / "cfb" / "portal" / "board_2027.json").read_text(encoding="utf-8"))
+        assert ("Value index" in head) == bool(b27.get("value"))
+        note = p.text_content("#value-note")
+        assert ("The scale for this window: 100 is" in note) if b27.get("value") else ("before the index existed" in note)
+        assert left and all(x in list("01234") for x in left)
     if w27 and w27["players"] and w27.get("announced"):
         # PORTAL-ANNOUNCED: before the window opens, the players who have said they will transfer are listed.
         assert "have said they will transfer" in p.text_content("#tcap") and "Status" in p.text_content("#t thead")
@@ -774,12 +786,124 @@ def act_cfb_player(p):
     assert p.locator(".pbars.static .track").count() >= 8 and p.locator("script[src*='plot']").count() == 0
     assert "experimental" in p.text_content("main") and "CollegeFootballData.com" in p.text_content("main")
     assert p.locator("a[href*='/cfb/tools/portal-board.html']").count() >= 1 and p.get_by_role("link", name="All portal players").count() == 1
+    # BOARD-COMPARE: the page links to the comparison with itself chosen, and carries its record as data.
+    assert p.locator("a[href*='/cfb/tools/portal-compare.html?p=drew-mestemaker-']").count() == 1
+    assert json.loads(p.locator("#player-data").text_content())["name"] == "Drew Mestemaker"
+
+
+def portal_tick_and_compare(p):
+    """BOARD-COMPARE: ticking players on the board builds a link to them side by side; a fourth can't be ticked."""
+    boxes = p.locator("#t tbody input[data-cmp]")
+    assert boxes.count() >= 4 and "Tick two or three players" in p.text_content("#cmpbar")
+    boxes.nth(0).check(); assert "is ticked" in p.text_content("#cmpbar") and p.locator("#cmpbar a").count() == 0
+    boxes.nth(1).check(); boxes.nth(2).check()
+    paths = [boxes.nth(i).get_attribute("data-cmp") for i in range(3)]
+    href = p.locator("#cmpbar a").get_attribute("href")
+    assert href.startswith("/cfb/tools/portal-compare.html?win=") and href.endswith("p=" + ",".join(paths))
+    assert boxes.nth(3).is_disabled() and not boxes.nth(0).is_disabled()
+    boxes.nth(2).uncheck(); assert not boxes.nth(3).is_disabled() and p.locator("#cmpbar a").get_attribute("href").endswith("p=" + ",".join(paths[:2]))
+    p.locator("#cmpbar button", has_text="Clear").click()
+    assert p.locator("#t tbody input[data-cmp]:checked").count() == 0 and p.locator("#cmpbar a").count() == 0
+
+
+def compare_paths(n=2, pos="QB", window=None):
+    """Page paths of the first n players at a position on a window's board (the newest with players by default)."""
+    idx = json.loads((DATA / "cfb" / "portal" / "index.json").read_text(encoding="utf-8"))["windows"]
+    win = window or next(w["window"] for w in idx if w["players"])
+    rows = json.loads((DATA / "cfb" / "portal" / f"board_{win}.json").read_text(encoding="utf-8"))["players"]
+    return [r["url"] for r in rows if r["pos"] == pos and r.get("url")][:n]
+
+
+def act_cfb_compare(p):
+    """BOARD-COMPARE: with no players asked for, the two with the most value at the position; add, remove, a program's
+    rows, position tabs; the address keeps the players."""
+    cols = lambda: p.locator("#t table.cmp thead th").count() - 1  # noqa: E731
+    assert cols() == 2 and "p" not in query(p)
+    text = p.text_content("#t table.cmp")
+    for sec in ("At a glance", "Last season with plays", "Profile", "Strengths, similar players and fit", "Season by season"):
+        assert sec in text, sec
+    assert p.locator("#t table.cmp td[style*='background']").count() >= 8 and "experimental" in p.text_content("#tcap")
+    assert p.locator("#t table.cmp thead a[href^='/cfb/players/']").count() == 2
+    # BOARD-VALUE: with the index on the board, an asking price typed for one player prices the other at the same rate,
+    # and never reaches the address.
+    idx = json.loads((DATA / "cfb" / "portal" / "index.json").read_text(encoding="utf-8"))["windows"]
+    newest = json.loads((DATA / "cfb" / "portal" / f"board_{next(w['window'] for w in idx if w['players'])}.json").read_text(encoding="utf-8"))
+    if newest.get("value"):
+        assert "Value index and asking price" in text and p.locator("#t input[data-ask]").count() == 2
+        p.locator("#t input[data-ask]").first.fill("400000"); wait(p, 200)
+        rate = p.locator("#t [data-rate]").all_text_contents()
+        assert "$400,000 (his asking price)" in rate and sum(x.startswith("$") and "(" in x for x in rate) == 2
+        assert p.locator("#t [data-ppp]").first.text_content().startswith("$") and "400000" not in p.url
+        # A staff's own adjustment moves his index and the price the same asking rate gives him; it too stays on the page.
+        before = p.locator("#t [data-rate]").all_text_contents()
+        base = int(p.locator("#t [data-own]").nth(1).text_content().replace(",", ""))
+        p.locator("#t input[data-adj]").nth(1).fill("50"); wait(p, 200)
+        assert abs(int(p.locator("#t [data-own]").nth(1).text_content().replace(",", "")) - 1.5 * base) <= 1
+        assert p.locator("#t [data-rate]").all_text_contents() != before and "adj" not in p.url
+        p.locator("#t input[data-adj]").nth(1).fill("")
+        p.locator("#t input[data-ask]").first.fill(""); wait(p, 200)
+        assert set(p.locator("#t [data-rate]").all_text_contents()) == {"—"}
+    else:
+        assert p.locator("#t input.ask").count() == 0 and "asking price" not in text
+    third = nth_option(p, "#c2", "Add a player", 1)
+    select(p, "#c2", "Add a player", third); wait(p, 600)
+    assert cols() == 3 and query(p)["p"].split(",")[-1] == third and len(query(p)["p"].split(",")) == 3
+    assert p.locator("#c2 label", has_text="Add a player").locator("select").is_disabled()
+    p.locator("#t .cmp-x").first.click(); wait(p, 400)
+    assert cols() == 2 and len(query(p)["p"].split(",")) == 2
+    search(p, "#c2", "zzzz"); assert "Choose from 0 " in p.text_content("#c2")
+    search(p, "#c2", "")
+    select(p, "#c", "Program", "Ohio State"); wait(p, 400)
+    assert query(p)["prog"] == "Ohio State" and "At Ohio State (experimental)" in p.text_content("#t") and "Projected yards" in p.text_content("#t")
+    seg(p, "#c", "WR"); wait(p, 600)
+    assert query(p)["pos"] == "WR" and cols() == 2 and "WR" in p.locator("#t table.cmp thead").text_content()
+    p.emulate_media(media="print")
+    assert p.locator("#phead").is_visible() and not p.locator("#c").is_visible() and not p.locator("#t .cmp-x").first.is_visible()
+    p.emulate_media(media="screen")
+
+
+def act_cfb_compare_link(p):
+    """Arriving with players in the address (the board's link, or one sent to someone): those players, in that order,
+    with the window and position following them; a path with no page is dropped and said so."""
+    want = compare_paths(3, "RB", 2026)
+    names = p.locator("#t table.cmp thead th a").all_text_contents()
+    assert len(names) == 3 and [a.get_attribute("href") for a in p.locator("#t table.cmp thead th a").all()] == [f"/cfb/players/{x}/" for x in want]
+    assert p.locator("#c .seg button.on").text_content() == "RB" and query(p)["p"] == ",".join(want) and query(p)["win"] == "2026"
+    assert "carries" in p.text_content("#t table.cmp")
+
+
+def portal_download_and_print(p):
+    """BOARD-EXPORT: the download holds every row of the list in the table's order, not just the page; printing lays out
+    every row without the site's chrome or the controls, and the screen goes back to a page afterwards."""
+    import csv
+    import io
+    total = int(p.locator("#t .pager span").first.text_content().split(" rows")[0].replace(",", ""))
+    assert total > 25
+    with p.expect_download() as d:
+        p.locator("#t .pager button.t-csv").click()
+    assert re.fullmatch(r"sparvi-portal-2026-QB-\d{4}-\d\d-\d\d\.csv", d.value.suggested_filename)
+    text = open(d.value.path(), "rb").read().decode("utf-8-sig")
+    out = list(csv.reader(io.StringIO(text)))
+    assert out[0] == p.locator("#t thead th").all_text_contents()[1:] and len(out) == total + 1 and len({len(r) for r in out}) == 1
+    shown = [[c.strip() for c in tr.locator("td").all_text_contents()][1:] for tr in p.locator("#t tbody tr").all()[:3]]
+    assert [[c.lstrip("'").strip() for c in r] for r in out[1:4]] == [["" if c == "—" else c.replace(" · ", "; ") for c in r] for r in shown]
+    assert not any(c[:1] in ("=", "@") for r in out for c in r)
+    p.emulate_media(media="print")
+    p.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+    assert rows(p, "#t") == total and p.locator("#phead").is_visible() and "CollegeFootballData.com" in p.text_content("#phead")
+    for hidden in ("#quarto-header", "#c", "#c2", "#t .pager", "#tier-rules"):
+        assert not p.locator(hidden).is_visible(), hidden
+    p.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    p.emulate_media(media="screen")
+    assert rows(p, "#t") == 25 and p.locator("#c").is_visible() and not p.locator("#phead").is_visible()
 
 
 def act_cfb_portal(p):
     """SC-3a: position tabs, filters, search, best landing spots, and a program's projected-yards and fit lists."""
     assert rows(p, "#t") == 25 and "Value over repl." in p.text_content("#t thead")
     assert "quarterbacks in the" in p.text_content("#tcap")
+    assert "Left (est.)" not in p.text_content("#t thead")           # the 2026 window is before the five-year rule
+    portal_download_and_print(p)
     assert "Tier 1" in p.text_content("#tier-rules") and p.locator("[data-n]").first.text_content().strip()
     seg(p, "#c", "WR"); assert query(p)["pos"] == "WR" and "wide receivers" in p.text_content("#tcap")
     select(p, "#c2", "Level last season", "FCS"); assert query(p)["lvl"] == "FCS" and rows(p, "#t") >= 1
@@ -976,6 +1100,8 @@ PAGES = [
     ("cfb-what-a-loss-costs", "/cfb/what-a-loss-costs/", act_cfb_loss_cost),
     ("cfb-title-game-loss", "/cfb/title-game-loss/", act_cfb_title_loss),
     ("cfb-coaching-changes", "/cfb/coaching-changes/", act_cfb_carousel),
+    ("cfb-portal-compare", "/cfb/tools/portal-compare.html", act_cfb_compare),
+    ("cfb-portal-compare-link", lambda: "/cfb/tools/portal-compare.html?p=" + ",".join(compare_paths(3, "RB", 2026)), act_cfb_compare_link),
     ("cfb-players", "/cfb/players/", act_cfb_players_index),
     ("cfb-player", "/cfb/players/drew-mestemaker-5219834/", act_cfb_player),
     ("cbb", "/cbb/", act_cbb_hub),

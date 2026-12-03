@@ -1,0 +1,291 @@
+---
+title: "Compare transfer portal players"
+pagetitle: "Compare transfer portal players side by side"
+description: "Two or three transfer portal players side by side: size, seasons left, last season's adjusted production, percentile profile and best-fit programs."
+page-layout: full
+---
+
+::: {.no-print}
+Put two or three players from the [transfer portal board](/cfb/tools/portal-board.html) next to each other: who each is, what he did last season, where he ranks at his position in each part of his game, and where he fits. Pick a **program** to add what each is projected to do there. The address of the page keeps the players you chose, so a comparison can be sent as a link or printed. Every player also has [a page of his own](/cfb/players/); team pages: [all FBS teams](/cfb/).
+:::
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c"></div>
+  <div class="controls" id="c2"></div>
+  <p class="print-only caption" id="phead"></p>
+  <div id="t"><div class="loading">Loading…</div></div>
+  <div class="pager" id="tools"></div>
+  <p class="caption" id="tcap"></p>
+</div>
+<script>
+(async () => {
+  const S = Sparvi, f = S.fmt, U = S.urlState;
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  const MAX = 3;
+  const index = await S.load("/data/cfb/portal/index.json");
+  const teams = new Map((await S.load("/data/cfb/teams.json")).map(t => [t.id, t]));
+  const WINDOWS = index.windows.filter(w => w.players).map(w => String(w.window));
+  const POS = { QB: "Quarterbacks", RB: "Running backs", WR: "Wide receivers", TE: "Tight ends" };
+  const ONE = { QB: "quarterbacks", RB: "running backs", WR: "wide receivers", TE: "tight ends" };
+  const LVL = { Power: "Power", G5: "Group of Five", FCS: "FCS" };
+  const OPP = { QB: "dropbacks", RB: "carries", WR: "targets", TE: "targets" };
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const day = d => (d ? `${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)} ${+d.slice(8, 10)}` : "");
+  const winName = w => (w.opens ? `${MONTHS[+w.opens.slice(5, 7) - 1]} ${w.opens.slice(0, 4)} window` : `${w.window} season`);
+  const team = name => (name ? (teams.has(name) ? S.cfbTeamLink(teams.get(name), esc(name)) : esc(name)) : "—");
+  const ord = n => `${n}${n % 100 >= 10 && n % 100 <= 20 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th")}`;
+  const okPath = x => /^[a-z0-9-]+$/.test(x);            // a player's page path: the only thing taken from the address
+  const DEF = { win: WINDOWS[0], pos: "QB", p: "", prog: "" };
+  const st = { win: WINDOWS.includes(U.get("win")) ? U.get("win") : DEF.win, pos: Object.keys(POS).includes(U.get("pos")) ? U.get("pos") : DEF.pos,
+               paths: [...new Set((U.get("p") || "").split(",").filter(okPath))].slice(0, MAX), prog: U.get("prog") || DEF.prog, q: "" };
+  const asked = st.paths.length > 0;
+  const c = document.getElementById("c"), c2 = document.getElementById("c2"), host = document.getElementById("t");
+  let board, programs, missing = [], shown = [];
+  // Asking prices (BOARD-VALUE): typed by the reader, kept only in this page's memory. Never saved, sent, or put in
+  // the address. One player's price per index point is applied to the others at his position.
+  const ask = new Map(), adj = new Map();
+  // A staff's own adjustment for what the index can't see (leadership, makeup, health...): a percent on his index.
+  const own = r => (r.val == null ? null : r.val * (1 + (adj.get(r.url) ?? 0) / 100));
+  const money = (x, to = 1) => `$${f.int(Math.round(x / to) * to)}`;
+  function prices() {
+    const by = new Map(shown.map(r => [r.url, r]));
+    host.querySelectorAll("[data-own]").forEach(el => { const r = by.get(el.dataset.own); el.textContent = r.val == null ? "—" : f.int(Math.round(own(r))); });
+    host.querySelectorAll("[data-ppp]").forEach(el => { const r = by.get(el.dataset.ppp), a = ask.get(r.url); el.textContent = a != null && own(r) ? money(a / own(r)) : "—"; });
+    host.querySelectorAll("[data-rate]").forEach(el => {
+      const [a, b] = el.dataset.rate.split("|"), ref = by.get(a), r = by.get(b), price = ask.get(a);
+      if (price == null) el.textContent = "—";
+      else if (a === b) el.textContent = `${money(price)} (his asking price)`;
+      else if (!own(ref)) el.textContent = `${ref.name} has no index`;
+      else if (r.val == null) el.textContent = "No index";
+      else if (r.pos !== ref.pos) el.textContent = "A different position";
+      else { const k = (1 + (adj.get(r.url) ?? 0) / 100) / own(ref); el.innerHTML = `${money(price * r.val * k, 100)} <span class="muted">(${money(price * r.val_lo * k, 100)}–${money(price * r.val_hi * k, 100)})</span>`; }
+    });
+  }
+  host.addEventListener("input", ev => {
+    const box = ev.target.closest("input[data-ask], input[data-adj]");
+    if (!box) return;
+    const v = box.value === "" ? null : +box.value;
+    if (box.dataset.adj) { if (v != null && isFinite(v) && v > -100) adj.set(box.dataset.adj, v); else adj.delete(box.dataset.adj); }
+    else if (v != null && isFinite(v) && v >= 0) ask.set(box.dataset.ask, v); else ask.delete(box.dataset.ask);
+    prices();
+  });
+
+  // A player's record is carried by his own page (site/build/cfb_players.py): one small request a player, and the
+  // comparison shows exactly what his page shows.
+  const records = new Map();
+  async function record(path) {
+    if (!records.has(path)) {
+      let rec = null;
+      try {
+        const r = await fetch(S.cfbPlayerHref(path));
+        if (r.ok) {
+          const el = new DOMParser().parseFromString(await r.text(), "text/html").getElementById("player-data");
+          if (el) rec = JSON.parse(el.textContent);
+        }
+      } catch (e) { rec = null; }
+      records.set(path, rec);
+    }
+    return records.get(path);
+  }
+
+  async function load() {
+    [board, programs] = await Promise.all([S.load(`/data/cfb/portal/board_${st.win}.json`), S.load(`/data/cfb/portal/programs_${st.win}.json`)]);
+    if (st.prog && !programs.programs.some(p => p.team === st.prog)) st.prog = "";
+  }
+  // With no players asked for, the page opens on the two with the most value over replacement at the position.
+  const starters = () => board.players.filter(r => r.pos === st.pos && r.url).slice(0, 2).map(r => r.url);
+
+  // The search box is built once and narrows the "Add a player" list, which is rebuilt as players come and go.
+  const addHost = S.el("span", { style: "display:contents" });
+  c2.replaceChildren(S.search("Find a player", "Name or school", v => { st.q = v || ""; picker(); }), addHost);
+  function picker() {
+    const chosen = new Set(st.paths);
+    const pool = board.players.filter(r => r.pos === st.pos && r.url && !chosen.has(r.url)
+      && (!st.q || r.name.toLowerCase().includes(st.q) || (r.from || "").toLowerCase().includes(st.q)));
+    const full = st.paths.length >= MAX;
+    const add = S.select("Add a player", [["", full ? `${MAX} players is the most` : `Choose from ${pool.length.toLocaleString()} ${ONE[st.pos]}`],
+      ...pool.map(r => [r.url, `${r.name} (${r.from})`])], "", async v => { if (v && st.paths.length < MAX) { st.paths.push(v); picker(); await draw(); } });
+    if (full) add.querySelector("select").disabled = true;
+    addHost.replaceChildren(add);
+  }
+  function controls() {
+    c.replaceChildren(
+      S.select("Window", WINDOWS.map(w => { const x = index.windows.find(x => String(x.window) === w); return [w, `${winName(x)} (as of ${x.as_of})`]; }), st.win,
+        async v => { st.win = v; st.paths = []; await load(); st.paths = starters(); DEF.p = st.paths.join(","); controls(); await draw(); }),
+      S.el("label", {}, "Position", S.seg(Object.keys(POS).map(k => [k, k]), st.pos, async v => { st.pos = v; st.paths = starters(); DEF.p = st.paths.join(","); picker(); await draw(); })),
+      S.select("Program", [["", "No program"], ...programs.programs.map(p => [p.team, p.team])], st.prog, async v => { st.prog = v; await draw(); }));
+    picker();
+  }
+
+  const htwt = r => `${r.ht ? `${Math.floor(r.ht / 12)}'${r.ht % 12}"` : "—"} / ${r.wt ? `${r.wt} lb` : "—"}`;
+  const last = r => (r.seasons || []).filter(s => s.plays).slice(-1)[0] || null;
+  const line = (pos, s) => {
+    const ps = s.pass, ru = s.rush, rc = s.rec, n = v => f.int(v ?? 0);
+    if (pos === "QB") return ps ? `${n(ps.cmp)}–${n(ps.att)}, ${n(ps.yds)} yds, ${n(ps.td)} TD, ${n(ps.int)} INT` + (ru ? `; ${n(ru.yds)} rush yds` : "") : "—";
+    if (pos === "RB") return (ru ? `${n(ru.car)} carries, ${n(ru.yds)} yds, ${n(ru.td)} TD` : "—") + (rc ? `; ${n(rc.rec)} catches, ${n(rc.yds)} yds` : "");
+    return rc ? `${n(rc.rec)} catches, ${n(rc.yds)} yds, ${n(rc.td)} TD` : "—";
+  };
+  const value = x => (x.unit === "epa" ? f.signed(x.value, 3) : x.unit === "yards" ? (Math.abs(x.value) < 3 ? x.value.toFixed(2) : x.value.toFixed(1)) : `${(100 * x.value).toFixed(1)}%`);
+  const heat = (pct, text) => {
+    if (pct == null) return { html: text };
+    const bg = S.pctColor(pct);
+    return { html: text, style: `background:${bg};color:${S.textOn(bg)};font-weight:600` };
+  };
+  const cell = x => (x && typeof x === "object" ? x : { html: x == null || x === "" ? "—" : x });
+
+  async function draw() {
+    const got = await Promise.all(st.paths.map(record));
+    missing = st.paths.filter((p, i) => !got[i]);
+    st.paths = st.paths.filter((p, i) => got[i]);
+    const P = st.paths.map(p => records.get(p));
+    U.set({ win: st.win, pos: st.pos, p: st.paths.join(","), prog: st.prog }, DEF);
+    const w = index.windows.find(x => String(x.window) === st.win);
+    if (!P.length) {
+      host.replaceChildren(S.el("p", { class: "note" }, "No players chosen. Add one above, or tick players on the transfer portal board."));
+      document.getElementById("tcap").textContent = missing.length ? `No page was found for ${missing.join(", ")}.` : "";
+      return;
+    }
+    const sections = [];
+    const row = (label, fn, title) => ({ label, title, cells: P.map(r => cell(fn(r))) });
+    // Who he is.
+    const glance = [
+      row("From", r => `${team(r.from)} <span class="muted">${esc(LVL[r.lvl] ?? r.lvl)}</span>`),
+      row("Position", r => esc(r.pos)),
+      row("Height / weight", r => esc(htwt(r))),
+      row("Seasons played", r => (r.exp == null ? null : f.int(r.exp)), "Seasons of college football, including last season"),
+    ];
+    if (P.some(r => r.left != null)) glance.push(row("Seasons left (est.)", r => (r.left == null ? null : f.int(r.left)),
+      "An estimate from his seasons in college under Division I's eligibility clock; check it with the school"));
+    glance.push(
+      row("Portal status", r => esc(r.st === "announced" ? `Announced ${day(r.ann)}` : `In the portal${r.entered ? ` ${day(r.entered)}` : ""}`)),
+      row("Destination", r => (r.dest ? team(r.dest) : "Not committed")),
+      row("Market tier", r => `${r.tier} of ${Object.keys(board.tier_rules).length}`, "Rough price level from public information only, not NIL dollars"));
+    sections.push(["At a glance", glance]);
+    // Last season.
+    const L = P.map(last);
+    const lrow = (label, fn, title) => ({ label, title, cells: P.map((r, i) => cell(L[i] ? fn(L[i], r) : null)) });
+    sections.push(["Last season with plays", [
+      lrow("Season, team", (s) => `${s.season}, ${team(s.team)}${s.lvl ? ` <span class="muted">${esc(LVL[s.lvl] ?? s.lvl)}</span>` : ""}`),
+      lrow("Line", (s, r) => esc(line(r.pos, s))),
+      lrow("Share of his team's work", (s) => (s.share == null ? null : f.pct(s.share)), "Dropbacks for quarterbacks, carries for running backs, targets for receivers and tight ends"),
+      lrow("Adj. EPA per play", (s) => (s.epa == null ? null : heat(s.epa_pct, f.signed(s.epa, 3))), "Opponent-adjusted; the color is his percentile at his position"),
+      lrow("Percentile at his position", (s) => (s.epa_pct == null ? null : heat(s.epa_pct, ord(Math.round(s.epa_pct))))),
+      lrow("Value over replacement", (s) => (s.vor == null ? null : f.signed(s.vor, 1)), "His regressed adjusted EPA per play minus that of backups at his level, times his plays"),
+    ]]);
+    // The value index, and an asking price for any of them.
+    const valued = P.some(r => r.val != null);
+    if (valued) sections.push(["Value index and asking price (experimental)", [
+      row("Value index (80% range)", r => (r.val == null ? "No index: too few plays to project" : `${f.int(r.val)} <span class="muted">(${f.int(r.val_lo)}–${f.int(r.val_hi)})</span>`),
+        "Value index, experimental: the production a program with an opening should expect from him next season, from his last two seasons adjusted for level of competition, on a scale where 100 is an average FBS starter at his position, with an 80% range. Production only, not a price. Compare within a position only"),
+      ...(P.some(r => r.val_all != null) ? [row("Over his seasons left", r => (r.val_all == null ? null : f.int(r.val_all)),
+        "The index times his estimated seasons left, each later season counted for less. An assumption, not a tested forecast")] : []),
+      row("Your adjustment, percent", r => (r.val == null ? null : `<input type="number" class="ask" step="5" min="-99" inputmode="numeric" placeholder="0" data-adj="${esc(r.url)}" aria-label="Your adjustment for ${esc(r.name)}, percent"${adj.has(r.url) ? ` value="${adj.get(r.url)}"` : ""}>`),
+        "What the index can't see: leadership, makeup, health, fit in the room. Type a percent up or down and the rows below use your number. It stays on this page"),
+      row("Index with your adjustment", r => `<span data-own="${esc(r.url)}">—</span>`),
+      row("Asking price, per season", r => `<input type="number" class="ask" min="0" step="1000" inputmode="numeric" placeholder="$" data-ask="${esc(r.url)}" aria-label="Asking price for ${esc(r.name)}"${ask.has(r.url) ? ` value="${ask.get(r.url)}"` : ""}>`,
+        "Type what a player is asking for. It stays on this page: it is not saved, sent, or added to the address"),
+      row("Price per index point", r => `<span data-ppp="${esc(r.url)}">—</span>`, "His asking price divided by his index with your adjustment"),
+      ...P.map(ref => row(`At ${ref.name}'s price per point`, r => `<span data-rate="${esc(ref.url)}|${esc(r.url)}">—</span>`,
+        `What each player would cost at the price per index point ${ref.name} is asking, with the range his index's range gives. Same position only`)),
+    ]]);
+    // His profile: every component any of them has, in the first player's order.
+    const comps = [];
+    P.forEach(r => (r.profile || []).forEach(x => { if (x.pct != null && !comps.some(y => y.id === x.id)) comps.push(x); }));
+    if (comps.length) sections.push(["Profile: percentile at his position, then the value", comps.map(k => ({ label: k.label, cells: P.map(r => {
+      const x = (r.profile || []).find(y => y.id === k.id && y.pct != null);
+      return cell(x ? heat(x.pct, `${ord(Math.round(x.pct))} · ${esc(value(x))}`) : null);
+    }) }))]);
+    // At a program.
+    const G = st.prog ? programs.programs.find(p => p.team === st.prog) : null;
+    if (G) {
+      const here = (r, fn) => (String(r.window) !== st.win ? "Not on this window's board" : r.from === G.team ? "His current program" : fn(r));
+      const top = programs.top;
+      sections.push([`At ${G.team} (experimental)`, [
+        row("Projected yards (80% range)", r => here(r, r2 => { const x = ((G.proj || {})[r2.pos] || []).find(y => y[0] === r2.id); return x ? `${f.int(x[1])} <span class="muted">(${f.int(x[2])}–${f.int(x[3])})</span>` : (r2.floor ? `Outside its top ${top}` : "Too few plays to project"); }),
+          "His yards there next season: passing for quarterbacks, rushing for running backs, receiving for receivers and tight ends"),
+        row("Projected share", r => here(r, r2 => { const x = ((G.proj || {})[r2.pos] || []).find(y => y[0] === r2.id); return x ? f.pct(x[4]) : null; })),
+        row("Fit rank", r => here(r, r2 => { const i = ((G.fit || {})[r2.pos] || []).findIndex(y => y[0] === r2.id); return i < 0 ? `Outside its top ${top}` : f.int(i + 1); }),
+          "The experimental fit model's rank for him among entrants at his position; it tied simple rankings in its backtest"),
+        row("His old offense vs. this one", r => here(r, r2 => { const x = ((G.fit || {})[r2.pos] || []).find(y => y[0] === r2.id); return x ? esc(x[1] ?? "—") : null; })),
+      ]]);
+    }
+    sections.push(["Strengths, similar players and fit", [
+      row("Strengths", r => esc((r.str || []).join(", ")), "His highest-percentile components"),
+      row("Similar players", r => (r.sim || []).map(s => `${s.url ? S.cfbPlayerLink(s.url, esc(s.name)) : esc(s.name)} <span class="muted">(${esc(s.team)} ${s.season}${s.lvl ? ", " + esc(LVL[s.lvl] ?? s.lvl) : ""})</span>`).join("<br>"),
+        "The nearest player-seasons at his position by playing style, size and efficiency, from his own level or above"),
+      row("Best landing spots", r => (r.best || []).map(([t, y]) => `${team(t)}${y == null ? "" : ` <span class="muted">(${f.int(y)} yds)</span>`}`).join("<br>"),
+        "Programs where he fits the system better than a typical entrant at his position, among programs with an opening that take transfers; his projected yards there in brackets (experimental)"),
+    ]]);
+    // Season by season, newest first.
+    const years = [...new Set(P.flatMap(r => (r.seasons || []).map(s => s.season)))].sort((a, b) => b - a);
+    if (years.length) sections.push(["Season by season", years.map(y => ({ label: String(y), cells: P.map(r => {
+      const s = (r.seasons || []).find(x => x.season === y);
+      return cell(s ? `${team(s.team)}${s.lvl ? ` <span class="muted">${esc(LVL[s.lvl] ?? s.lvl)}</span>` : ""}<br>${esc(line(r.pos, s))}`
+        + (s.share == null ? "" : `<br><span class="muted">${f.pct(s.share)} of ${OPP[r.pos]}${s.epa == null ? "" : `, ${f.signed(s.epa, 3)} EPA/play`}</span>`) : null);
+    }) }))]);
+
+    const table = S.el("table", { class: "s-table static cmp" });
+    const head = S.el("tr", {}, S.el("th", { class: "l" }, ""), P.map((r, i) => {
+      const th = S.el("th", { class: "l" });
+      th.innerHTML = `<strong>${S.cfbPlayerLink(r.url, esc(r.name))}</strong><br><span class="muted">${esc(r.from)} · ${esc(r.pos)}</span> `;
+      th.append(S.el("button", { type: "button", class: "cmp-x no-print", title: `Remove ${r.name}`, "aria-label": `Remove ${r.name}`,
+        onclick: async () => { st.paths.splice(i, 1); picker(); await draw(); } }, "×"));
+      return th;
+    }));
+    const body = S.el("tbody", {});
+    sections.forEach(([name, rows]) => {
+      body.append(S.el("tr", { class: "cmp-sec" }, S.el("th", { class: "l", colspan: String(P.length + 1) }, name)));
+      rows.forEach(r => body.append(S.el("tr", {}, S.el("th", { class: "l", scope: "row", title: r.title || "" }, r.label), r.cells.map(x => {
+        const td = S.el("td", { class: "l", ...(x.style ? { style: x.style } : {}) });
+        td.innerHTML = x.html;
+        return td;
+      }))));
+    });
+    table.append(S.el("thead", {}, head), body);
+    host.replaceChildren(S.el("div", { class: "s-table-wrap" }, table));
+    shown = P;
+    prices();
+    const seasons = [...new Set(L.filter(Boolean).map(s => s.season))].sort();
+    const asOf = [...new Set(P.map(r => r.as_of))].sort().slice(-1)[0];
+    const limits = "Projections and fit are experimental. Nothing here covers health, character, academics or NIL cost.";
+    document.getElementById("phead").textContent = `Sparvi transfer portal comparison: ${P.map(r => `${r.name} (${r.from})`).join(", ")}, as of ${asOf}. `
+      + `sparvi.io/cfb/tools/portal-compare.html. ${limits} Data provided by CollegeFootballData.com.`;
+    document.getElementById("tcap").textContent = `${P.length} of up to ${MAX} players, as of ${asOf}`
+      + (seasons.length ? `; last-season statistics are from ${seasons.join(" and ")}` : "") + ". "
+      + "Color ranks a number among players at his position (orange better, blue worse); a dash means too few plays to rank. "
+      + (P.some(r => r.pos !== P[0].pos) ? "These players are at different positions: percentiles are within each one's own position. " : "")
+      + (G ? `The ${G.team} rows are for the ${winName(w)}. ` : "")
+      + (valued ? "The value index is not a price: an asking price you type is only spread over the others at his position by index point, and it stays on this page. " : "") + limits
+      + (missing.length ? ` No page was found for ${missing.join(", ")}.` : "");
+  }
+
+  await load();
+  if (asked) {
+    // Arriving with players in the address: the window and position follow the first of them.
+    const first = await record(st.paths[0]);
+    if (first) {
+      st.pos = first.pos;
+      if (WINDOWS.includes(String(first.window)) && String(first.window) !== st.win) { st.win = String(first.window); await load(); }
+    }
+  } else { st.paths = starters(); DEF.p = st.paths.join(","); }
+  document.getElementById("tools").replaceChildren(S.el("span", {}, ""),
+    S.el("span", {}, S.el("button", { type: "button", class: "t-print", onclick: () => window.print() }, "Print")));
+  controls(); await draw();
+})();
+</script>
+```
+
+::: {.no-print}
+## How to read it
+
+Each column is one player, and each row is the same thing for all of them. **At a glance** is who he is and where he stands in the portal. **Last season with plays** is his most recent season on the field: his box-score line, his share of his team's work, his opponent-adjusted EPA per play and where that ranks at his position, and his value over replacement. **Profile** breaks his game into parts and gives his percentile at his position for each, with the value behind it; higher is always better, and a part he had too few plays for is left blank. **Strengths, similar players and fit** are the same lists his own page shows.
+
+**Value index and asking price** appears once the board carries the index. The index is the production a program with an opening should expect from a player next season, from his last two seasons adjusted for level of competition, on a scale where 100 is an average FBS starter at his position, with an 80% range; the [board](/cfb/tools/portal-board.html) states the scale and how the model did on past windows. It measures production and nothing else. What it can't see (leadership, makeup, health, how he fits the room) is yours to add: type a percent up or down under **your adjustment** and the rows below use your number. Then type what one player is asking for, and the page shows his price per index point and what the others at his position would cost at that same rate, with the range each one's index gives. That is arithmetic on the index, not a valuation: nobody's pay is public, and the index does not compare positions. What you type stays on the page. It is not saved, not sent anywhere and not added to the address, so a link to the comparison never carries it.
+
+Pick a **program** and a block is added for it: each player's projected yards there next season with an 80% range, his projected share of the work at his position, where the fit model ranks him for that program, and how close his old offense was to that one. A program's lists hold its top entrants at each position, so a player can be outside them, and they never include a player the program is losing.
+
+All of it is the same data, the same models and the same limits as the [transfer portal board](/cfb/tools/portal-board.html), where the method is written out: the projections and the fit list are experimental, market tiers are rough levels from public information and not NIL dollars, and seasons left is an estimate. Nothing here knows about health, makeup, academics or money, and only quarterbacks, running backs, receivers and tight ends are covered. Players at different positions can be put side by side, but their percentiles are each within his own position.
+
+Data provided by [CollegeFootballData.com](https://collegefootballdata.com). Sparvi is not affiliated with the NCAA, any conference, or any school.
+:::

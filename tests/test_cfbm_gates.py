@@ -162,7 +162,10 @@ def test_vault_candidates_are_registered_with_a_strict_gate_and_nothing_is_open(
             gate = c["pass_gate"]
             assert gate["beats_baseline"] == c["baselines"] and gate["ci_excludes_zero"] is True and gate["min_skill"] == 0.0
             assert c["chosen"] == "Matt, 2026-12-02" and c["space"] == "v1" and c["seed"] == 1
-            assert "December 7 or 8, 2026" in c["outcome_window"] and "January 25, 2027" in c["outcome_window"]
+            # Amended 2026-12-03 (Matt): the first score reads the regular season. The entry keeps what it said before.
+            assert "read as of December 3, 2026" in c["outcome_window"] and "December 7 or 8, 2026" in c["outcome_window"]
+            assert "January 25, 2027" in c["outcome_window"] and c["amended"].startswith("2026-12-03 (Matt)")
+            assert "No 2026 outcome had been read" in c["amended"] and "early_reading.md" in c["amended"]
             d = c["development"]
             search = json.loads((ROOT / d["search_of_record"]).read_text(encoding="utf-8"))["summary"]
             assert (search["trials"], search["seed"], search["space"]) == (c["trials"], c["seed"], c["space"])
