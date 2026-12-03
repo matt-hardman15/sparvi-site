@@ -188,7 +188,7 @@ jobs:
               fam[re.sub(r"_\d{4}$", "", k)].append(int(m.group(1)) if m else None)
           print(f"RESEARCH-TABLES {len(tables)} tables, {len(fam)} families")
           research = [k for k in tables if k.startswith("extra_") or k == "coordinators"]
-          EXPECTED = 304
+          EXPECTED = 337
           print(f"RESEARCH-TABLES of the research pull: {len(research)} (expected {EXPECTED})")
           if len(research) < EXPECTED:
               raise SystemExit("research tables are missing on this runner: upload a fresh seed (ingest.cfb.seed upload-research)")
