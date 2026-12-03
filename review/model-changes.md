@@ -2,6 +2,48 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-02 · NFL: the source revised its expected-points models (NFL-EPA-REVISED; no version changes)
+**What.** nflverse recomputed its expected-points and expected-pass models for every season (first seen in the Dec 2
+pull): EPA changed on about 85% of plays a season, by a median of about 0.07, and success flipped on about 3%. Same
+plays, columns and types. The snapshots record the revision (mass-update override, Matt, Dec 2). No Sparvi code or
+setting changed, so no card gets a new version: `nfl_team_efficiency` stays 2.0.0 and the four fourth-down models stay
+where they are. The published NFL numbers moved with the Dec 2 refresh (commit `0a4adf1b`).
+
+**How far the published numbers moved.** Finished seasons only (2016 to 2025, 320 team-seasons), where the revision is
+the only change; end-of-season values without garbage time, before (`0a4adf1b^`) against after:
+
+| Published number | Correlation, before and after | Team-seasons moving 3+ places in their season |
+|---|---|---|
+| Offense EPA/play, opponent-adjusted | 0.9984 | 3 |
+| Defense EPA/play, opponent-adjusted | 0.9975 | 13 |
+| Rushing offense EPA/play, opponent-adjusted | 0.9936 | 25 |
+| Offense success rate | 0.9873 | 41 |
+| Defense success rate | 0.9743 | 87 |
+| Pass rate over expected | 0.9795 | 73 |
+| Early-down pass rate | unchanged | 0 |
+
+The headline ratings barely moved. Success rate and pass rate over expected moved more: success is a yes or no on each
+play's EPA, so a small shift flips plays near zero, and pass rate over expected rests on the source's expected-pass
+model, which was also refit. A past season's success-rate or pass-rate rank on the site can differ by a few places
+from what it showed before Dec 2.
+
+**Fourth-down models.** `nfl/fourth/data.py` reads game facts only (down, distance, field position, score, clock,
+results), none of the source's model columns, so their training data did not change. The backtests agree to every
+digit before (Dec 2, 12:25 UTC) and after (Dec 2, 23:01 UTC, run 46990441064): win probability Brier 0.15839 (baseline
+0.16984, passed), conversion ECE 0.01650 (passed), field goal ECE 0.01555 (not passed, as before), net punt MAE 6.5190
+(baseline 6.6042, passed). The fourth-down chart changed in 10 of its 945 cells with the Dec 2 refresh, which also
+added a week of games: six from go to toss-up, three from kick to toss-up, one from toss-up to kick, none between go
+and kick.
+
+**Team efficiency.** `nfl_team_efficiency` has no backtest on record (its card is marked experimental until its
+harness port), so there is no backtest before and after. The build chooses its penalties again on every refresh, and
+on the revised values it chose the same ones: 3200 for the forecast ratings and 300 and 800 for the schedule
+correction. Next-week margin error at that penalty was 10.379 points before and 10.372 after (the later figure also
+has one more week of games).
+
+**Frozen articles.** The Jacksonville and offense-or-defense articles' prose values did not change. Their explorers
+read the live data, so a chart there can show the revised values next to prose written on the earlier ones.
+
 ## 2026-12-02 · CFB player models: four vault candidates registered (CFBM-V; no version changes)
 **What.** Matt chose the candidates for the 2026 vault on Dec 2. Each is a search's procedure, not a hand-picked model:
 the trials of space v1 under seed 1, ranked on the two seasons before and the best three averaged. They are written in
