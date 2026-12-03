@@ -23,7 +23,13 @@ DATA = ROOT / "site" / "data"
 # What a visitor downloads (GitHub Pages serves gzip) and what each page loads, not raw bytes on disk.
 # Gzipped size of each sport's site/data folder (each sport has its own budget so adding a sport can't
 # quietly squeeze another; the site-wide hosting limit is checked by SEO-2's budget check).
-GZ_BUDGET_MB = {"baseball": 15, "nfl": 3, "cfb": 6, "cbb": 1, "status": 0.5, "models": 0.1}
+GZ_BUDGET_MB = {"baseball": 15, "nfl": 3, "cbb": 1, "status": 0.5, "models": 0.1}
+# College football is budgeted by part, not as one total (CFB-DATA-BUDGET, Dec 2 2026). Its folder holds one set of team files
+# a season and one set of portal files a window, so a single total fails with the calendar: on Dec 2 2026 it was 5.71 of 6 MB,
+# 4.84 of it thirteen seasons of team files (0.31 to 0.43 MB each, the largest 2025) and a new season adds about 0.4. A cap
+# on each part fails when a part grows, which is what the budget is for; a page loads one season or one window, and the
+# whole site's size is the hosting check's job (site/build/check_budget.py). Portal windows so far: 0.36 MB (2026, complete).
+CFB_GZ_MB = {"season": 0.5, "window": 0.5, "other": 0.2}
 LEAGUE_FILE_GZ_MB = 2      # each snapshot league file (plan target for the date slider)
 PLAYER_FILE_KB = 100       # each per-player file, raw
 
@@ -41,6 +47,26 @@ def test_site_data_is_utf8_json():
         json.loads(p.read_bytes().decode("utf-8"))  # raises on cp1252 bytes or bad JSON
 
 
+def cfb_parts(gz: dict) -> dict:
+    """{(part, year): gzipped bytes}: a season's team files, a portal window's files, and everything else. A new kind of
+    dated file must be named here before it counts as a season's (so it can't hide in a per-season allowance)."""
+    out: dict = {}
+    for p, v in gz.items():
+        m = re.fullmatch(r"(team_week|team_games)_(\d{4})(_last4)?\.json", p.name)
+        w = re.fullmatch(r"(board|programs)_(\d{4})\.json", p.name) if p.parent.name == "portal" else None
+        key = ("season", m.group(2)) if m and p.parent.name == "cfb" else ("window", w.group(2)) if w else ("other", "files")
+        out[key] = out.get(key, 0) + v
+    return out
+
+
+def test_cfb_budget_parts():
+    """The parts are told apart by name, and a dated file of an unknown kind counts against the small remainder."""
+    gz = {DATA / "cfb" / "team_week_2025.json": 3, DATA / "cfb" / "team_week_2025_last4.json": 2, DATA / "cfb" / "team_games_2025.json": 1,
+          DATA / "cfb" / "team_week_2026.json": 5, DATA / "cfb" / "portal" / "board_2027.json": 7, DATA / "cfb" / "portal" / "programs_2027.json": 1,
+          DATA / "cfb" / "meta.json": 1, DATA / "cfb" / "new_thing_2026.json": 4, DATA / "cfb" / "portal" / "index.json": 1}
+    assert cfb_parts(gz) == {("season", "2025"): 6, ("season", "2026"): 5, ("window", "2027"): 8, ("other", "files"): 6}
+
+
 def test_site_data_within_budget():
     import gzip
     # The portal board's player records are read by the page generator and not published (player_pages.py removes them
@@ -48,10 +74,12 @@ def test_site_data_within_budget():
     files = [p for p in DATA.rglob("*.json") if not (p.parent.name == "portal" and p.name.startswith("players_"))]
     gz = {p: len(gzip.compress(p.read_bytes(), 6)) for p in files}
     sports = {p.relative_to(DATA).parts[0] for p in files}
-    assert sports <= set(GZ_BUDGET_MB), f"no data budget for {sorted(sports - set(GZ_BUDGET_MB))}"
+    assert sports <= set(GZ_BUDGET_MB) | {"cfb"}, f"no data budget for {sorted(sports - set(GZ_BUDGET_MB))}"
     for sport, budget in GZ_BUDGET_MB.items():
         total = sum(v for p, v in gz.items() if p.relative_to(DATA).parts[0] == sport) / 1e6
         assert total < budget, f"site/data/{sport} is {total:.1f} MB gzipped (budget {budget} MB)"
+    for part, total in cfb_parts({p: v for p, v in gz.items() if p.relative_to(DATA).parts[0] == "cfb"}).items():
+        assert total / 1e6 < CFB_GZ_MB[part[0]], f"site/data/cfb {' '.join(part)} is {total / 1e6:.2f} MB gzipped (budget {CFB_GZ_MB[part[0]]} MB)"
     for p in DATA.glob("baseball/snapshots_*.json"):
         assert gz[p] / 1e6 < LEAGUE_FILE_GZ_MB, f"{p.name}: {gz[p] / 1e6:.2f} MB gzipped"
     big = [p.name for p in DATA.glob("baseball/players/*.json") if p.stat().st_size > PLAYER_FILE_KB * 1024]
