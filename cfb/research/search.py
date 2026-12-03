@@ -394,7 +394,8 @@ def check_frozen_rows(p: Problem, vault: pd.DataFrame, before: int | None = None
     return seasons[0]
 
 
-def freeze(p: Problem, vault: pd.DataFrame, n_trials: int, seed: int, log=None, before: int | None = None) -> dict:
+def freeze(p: Problem, vault: pd.DataFrame, n_trials: int, seed: int, log=None, before: int | None = None,
+           season: int | None = None) -> dict:
     """The search's procedure applied to a season whose outcomes nobody has read (CFBM-V). `vault` holds that season's
     rows: the same columns as `p.rows`, every outcome missing. The trials are the search's own (same space, seed and
     numbers); they are ranked on the INNER seasons before the vault season, the best KEEP are fitted on every earlier
@@ -404,15 +405,28 @@ def freeze(p: Problem, vault: pd.DataFrame, n_trials: int, seed: int, log=None, 
 
     With `before` (a rehearsal), the problem is cut to the seasons before that one first: no row of that season or a
     later one in `p.rows` is used, only `vault`'s. The table is held twice here (the problem's and the one with the
-    frozen rows appended), not once more for each step: the share rehearsal ran a 16 GB runner out of memory."""
+    frozen rows appended), not once more for each step: the share rehearsal ran a 16 GB runner out of memory.
+
+    `season` names the season when `vault` may hold no row at all (a refit of the fit in December: no portal entry of
+    the coming window names a program yet). The trials are still ranked and selected, which is what a served model
+    needs; there is nothing to predict. With rows, `season` must be theirs."""
     if before is not None:
         if len(vault) and int(vault["season"].iloc[0]) != before:
             raise ValueError(f"{p.name}: a rehearsal on {before} freezes that season's rows")
         p = dataclasses.replace(p, test_seasons=tuple(t for t in p.test_seasons if t < before))
-    v = check_frozen_rows(p, vault, before)
+    if season is not None and not len(vault):
+        last = int(p.rows["season"].max()) if before is None else before - 1
+        if season != last + 1:
+            raise ValueError(f"{p.name}: season {season} does not follow the problem's last season, {last}")
+        v = season
+    else:
+        v = check_frozen_rows(p, vault, before)
+        if season is not None and season != v:
+            raise ValueError(f"{p.name}: the rows to freeze are season {v}, not {season}")
     earlier = p.rows if before is None else p.rows[p.rows["season"] < before]
     n_known = len(earlier)
-    rows = pd.concat([earlier, vault.assign(y=np.nan)], ignore_index=True)
+    # With no row to freeze the table is the problem's own: appending an empty frame would only risk its column types.
+    rows = pd.concat([earlier, vault.assign(y=np.nan)], ignore_index=True) if len(vault) else earlier.reset_index(drop=True)
     del earlier
     q = dataclasses.replace(p, rows=rows, test_seasons=(v,))
     known = rows.iloc[:n_known]                                # the seasons before v, by position: no copy of the table
@@ -429,7 +443,7 @@ def freeze(p: Problem, vault: pd.DataFrame, n_trials: int, seed: int, log=None, 
             log(f"{p.name} freeze seed {seed} trial {n}: {t['family']} {'+'.join(t['groups'])} mean {np.nanmean(list(by_season[n].values())):.4f}")
     chosen = select(q, by_season, v)
     idx = rows.index[rows["season"] == v]
-    final = pd.concat([preds[n].reindex(idx) for n in chosen], axis=1).mean(axis=1)
+    final = pd.concat([preds[n].reindex(idx) for n in chosen], axis=1).mean(axis=1) if len(idx) else pd.Series(dtype=float, index=idx)
     if final.isna().any():
         raise ValueError(f"{p.name}: {int(final.isna().sum())} rows of season {v} have no prediction")
     out = rows.loc[idx, ["entity", "segment", *p.baselines]].assign(prediction=final.to_numpy()).reset_index(drop=True)

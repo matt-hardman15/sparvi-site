@@ -90,10 +90,10 @@ def seed_cache(cache: Path | None, last: int, source: Path | None = None) -> int
 
 
 @contextmanager
-def rolled(last: int, as_of: pd.Timestamp):
+def rolled(last: int, as_of: pd.Timestamp, loader=None):
     """A context in which season `last` has just been played (read as of `as_of`) and `last + 1` is decided today.
     For the sealed season this is the opening's own context, and the caller has passed the gate."""
-    with V.opened(last, pd.Timestamp(as_of)) as ctx:
+    with V.opened(last, pd.Timestamp(as_of), loader) as ctx:
         ctx.vault_open = last >= targets.VAULT
         ctx.today = pd.Timestamp(as_of)
         seed_cache(ctx.cache_dir, last)
@@ -109,6 +109,25 @@ def features(ctx: store.Ctx, v: int, folder: Path) -> Path:
     return folder
 
 
+def _features_job(last: int, as_of: pd.Timestamp, folder: Path, loader) -> None:
+    with rolled(last, as_of, loader) as ctx:
+        features(ctx, last + 1, folder)
+
+
+def features_apart(last: int, as_of: pd.Timestamp, folder: Path, loader=None) -> Path:
+    """`features` in a process of its own. Read in December, season `last` has no cached blocks: they are made from its
+    plays, which takes several gigabytes that a process does not hand back when it is done. Made in the process that
+    then runs the trials, they cost the share rehearsal its runner (Dec 3 2026, run 47119524155). The blocks and the
+    matrix are files, so the caller reads them back; nothing else crosses over."""
+    import multiprocessing as mp
+    job = mp.get_context("spawn").Process(target=_features_job, args=(last, pd.Timestamp(as_of), folder, loader))
+    job.start()
+    job.join()
+    if job.exitcode != 0:
+        raise RuntimeError(f"the feature build for season {last + 1} as of {pd.Timestamp(as_of).date()} ended with code {job.exitcode}")
+    return folder
+
+
 def problem_and_rows(name: str, ctx: store.Ctx, last: int, folder: Path) -> tuple[S.Problem, pd.DataFrame]:
     """The problem on outcome seasons through `last`, and season last + 1's rows without outcomes."""
     if name == "profile":
@@ -121,16 +140,15 @@ def problem_and_rows(name: str, ctx: store.Ctx, last: int, folder: Path) -> tupl
 
 
 # ---- 3: the run ------------------------------------------------------------------------------------------------------
-def roll(name: str, last: int, as_of: pd.Timestamp, n_trials: int, seed: int, log=print) -> dict:
-    """The registered procedure with `last` as its newest outcome season: {"summary", "_predictions"} as a freeze gives."""
+def prepared(name: str, last: int, as_of: pd.Timestamp) -> tuple[S.Problem, pd.DataFrame, int]:
+    """What a roll works on: the problem on outcome seasons through `last` read as of `as_of`, season last + 1's rows
+    without outcomes, and how many of the problem's inputs that season lacked (added, all-missing)."""
     as_of = pd.Timestamp(as_of)
     folder = PRIVATE / f"features_{last + 1}_as_of_{as_of.date()}"
-    # Memory: the context keeps every block it has read. What the matrix needed is let go before the problem is put
-    # together, and the whole context before the trials run (the share rehearsal lost its 16 GB runner with it held).
+    # Memory: the matrix is built in a process of its own (features_apart). The context here keeps every block it
+    # reads; it is let go before the trials run (the share rehearsal lost its 16 GB runner with it held).
+    features_apart(last, as_of, folder)
     with rolled(last, as_of) as ctx:
-        features(ctx, last + 1, folder)
-        ctx._memo.clear()
-        gc.collect()
         p, rows = problem_and_rows(name, ctx, last, folder)
         ctx._memo.clear()
     del ctx
@@ -139,7 +157,14 @@ def roll(name: str, last: int, as_of: pd.Timestamp, n_trials: int, seed: int, lo
     if newest != last:
         raise RuntimeError(f"{name}: the problem's newest outcome season is {newest}, not {last}")
     rows, added = F.aligned(p, rows)
-    fz = S.freeze(p, rows, n_trials, seed, log=None)
+    return p, rows, added
+
+
+def roll(name: str, last: int, as_of: pd.Timestamp, n_trials: int, seed: int, log=print) -> dict:
+    """The registered procedure with `last` as its newest outcome season: {"summary", "_predictions"} as a freeze gives."""
+    as_of = pd.Timestamp(as_of)
+    p, rows, added = prepared(name, last, as_of)
+    fz = S.freeze(p, rows, n_trials, seed, log=None, season=last + 1)
     fz["summary"].update({"as_of": str(as_of.date()), "inputs_absent": added, "games": V.games_on_file(last, as_of),
                           "learned_rows_of_newest_season": int((p.rows["season"] == last).sum())})
     log(f"{name}: season {last + 1} from seasons through {last} as of {as_of.date()}: {fz['summary']['rows']:,} rows, trials {fz['summary']['selected']}")

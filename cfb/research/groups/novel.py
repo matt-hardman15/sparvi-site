@@ -206,6 +206,54 @@ def draft_way_out(t: int, b: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame({"draft_eligible_starter": flag, "draft_eligible_starter_x_elig_left": flag * b["seasons_left"]})
 
 
+# The columns that read the program a player is going to. `pair` gives them for any (player, program).
+OF_THE_DESTINATION = ("share_x_level_change", "level_x_explosive", "level_x_weight_z", "level_x_qb_rush", "dst_rivals_n", "dst_rivals_share",
+                      "dst_first_year_transfer_share")
+
+
+def pair(ctx: Ctx, t: int, pairs: pd.DataFrame) -> pd.DataFrame:
+    """The group's destination columns for (player_id, team) pairs, in the pairs' order (index: the pairs' own): what
+    `novel` gives a player whose portal entry names that program. Every other column of the group is about the player
+    alone and is the same wherever he goes. The level products and the program's habit are the group's own functions,
+    run with the program put in the place of the entry's.
+
+    The rivals (crowded_destination) are counted here from the definition: the entries naming that program at his
+    position group, other than his own. `crowded` cannot be asked about a pair nobody filed: its join gives a player
+    with no entry at the program a row with no rival in it, and counts that row (one rival, for a player who has
+    none). For a player whose own entry does name the program it never arises unless the entry lists him at another
+    position group; there this function gives what `crowded` gives, so a signee's pair is his row in the matrix."""
+    pairs = pairs.reset_index(drop=True)
+    cols = [f"nov_{c}" for c in OF_THE_DESTINATION]
+    b = base(ctx, t)
+    if not len(b) or not len(pairs):
+        return pd.DataFrame(np.nan, index=pairs.index, columns=cols)
+    habit = transfer_habit(ctx, t)
+    cls = D._class(C.levels(ctx, t - 1))
+    e = D.entries(ctx, t)
+    named = set(zip(e["player_id"], e["destination"], strict=True))
+    e = e[e["destination"].notna() & e["pg"].isin(D.OPP_OF)].reset_index(drop=True)
+    e["share"] = e["player_id"].map(b["share"]).fillna(0.0)
+    by = e.groupby(["destination", "pg"])["share"].agg(["size", "sum"])
+    own = e[e["player_id"].notna()].groupby(["player_id", "destination", "pg"])["share"].agg(["size", "sum"])
+    parts = []
+    for team, g in pairs.groupby("team", sort=False):
+        at = b.copy()
+        at["dest"] = team
+        at["dest_cls"] = cls.get(team)
+        at["level_change"] = at["dest_cls"].map(LEVEL) - at["cls"].map(LEVEL)
+        key = pd.MultiIndex.from_arrays([at["dest"].to_numpy(), at["opp"].to_numpy()])
+        there = pd.MultiIndex.from_arrays([at["dest"].to_numpy(), at["pg"].to_numpy()])
+        mine = pd.MultiIndex.from_arrays([at.index.to_numpy(), at["dest"].to_numpy(), at["pg"].to_numpy()])
+        n_all, n_own = by["size"].reindex(there).fillna(0.0).to_numpy(), own["size"].reindex(mine).fillna(0.0).to_numpy()
+        phantom = (n_all == 0) & np.array([(pid, team) in named for pid in at.index])
+        x = level_products(ctx, t, at)
+        x["dst_rivals_n"] = np.where(phantom, 1.0, n_all - n_own)
+        x["dst_rivals_share"] = by["sum"].reindex(there).fillna(0.0).to_numpy() - own["sum"].reindex(mine).fillna(0.0).to_numpy()
+        x["dst_first_year_transfer_share"] = habit["habit"].reindex(key).to_numpy() if len(habit) else np.nan
+        parts.append(x[list(OF_THE_DESTINATION)].reindex(g["player_id"].to_numpy()).set_axis(g.index))
+    return pd.concat(parts).reindex(pairs.index).astype("float64").add_prefix("nov_")
+
+
 @group("nov", dated=True)
 def novel(ctx: Ctx, t: int) -> pd.DataFrame:
     """Our own new signals, each written into the register with its reason and definition before it was tested."""
