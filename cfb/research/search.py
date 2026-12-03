@@ -137,13 +137,19 @@ def _design(train: pd.DataFrame, test: pd.DataFrame, cols: list[str], dummies: b
 
 
 def _fit_predict(trial: dict, train: pd.DataFrame, test: pd.DataFrame, cols: list[str], test_season: int, dummies: bool) -> np.ndarray:
-    A, B, _ = _design(train, test, cols, dummies)
-    return _fit_arrays(trial, A, B, train["y"].to_numpy(float), train["season"].to_numpy(float), test_season)
+    held = list(_design(train, test, cols, dummies)[:2])
+    return _fit_arrays(trial, held, train["y"].to_numpy(float), train["season"].to_numpy(float), test_season)
 
 
-def _fit_arrays(trial: dict, A: np.ndarray, B: np.ndarray, y: np.ndarray, season: np.ndarray, test_season: int) -> np.ndarray:
+def _fit_arrays(trial: dict, held: list, y: np.ndarray, season: np.ndarray, test_season: int) -> np.ndarray:
     """The fit and the prediction from the design matrices alone, so a caller can let the tables go first (the same
-    arithmetic in the same order as before it was split out of _fit_predict, Dec 3 2026)."""
+    arithmetic in the same order as before it was split out of _fit_predict, Dec 3 2026).
+
+    `held` is [A, B] and is emptied here: the matrices are this call's from then on. A ridge fit makes its own copy
+    of the training matrix and a weighted one; with the caller still holding the first, three were alive at once,
+    and the share refit lost its runner a second time (run 47209184490)."""
+    A, B = held
+    held.clear()
     w = np.ones(len(y))
     if trial["half_life"]:
         w = 0.5 ** ((test_season - season) / trial["half_life"])
@@ -198,11 +204,10 @@ def walk_forward(p: Problem, trial: dict, rows: pd.DataFrame | None = None) -> p
         # from `rows` once, with no copy of the whole table between, and the one-model fit lets them go before it runs.
         train, test = rows.loc[(rows["season"] < s) & (rows["season"] >= p.first_train), keep], rows.loc[rows["season"] == s, keep]
         if not trial["segmented"]:
-            A, B, _ = _design(train, test, cols, True)
+            held = list(_design(train, test, cols, True)[:2])
             y, season, index = train["y"].to_numpy(float), train["season"].to_numpy(float), test.index
             del train, test
-            out.append(pd.Series(_fit_arrays(trial, A, B, y, season, s), index=index))
-            del A, B
+            out.append(pd.Series(_fit_arrays(trial, held, y, season, s), index=index))
             continue
         if trial["segmented"]:
             for seg, te in test.groupby("segment"):
@@ -454,7 +459,7 @@ def freeze(p: Problem, vault: pd.DataFrame, n_trials: int, seed: int, log=None, 
         by_season[n] = scores(known, pred[pred.index.isin(known.index)], p.rank_by)
         preds[n] = pred[~pred.index.isin(known.index)]
         if log:
-            log(f"{p.name} freeze seed {seed} trial {n}: {t['family']} {'+'.join(t['groups'])} mean {np.nanmean(list(by_season[n].values())):.4f}")
+            log(f"{p.name} freeze seed {seed} trial {n}: {t['family']} {'+'.join(t['groups'])} mean {np.nanmean(list(by_season[n].values())):.4f}{_peak()}")
     chosen = select(q, by_season, v)
     idx = rows.index[rows["season"] == v]
     final = pd.concat([preds[n].reindex(idx) for n in chosen], axis=1).mean(axis=1) if len(idx) else pd.Series(dtype=float, index=idx)
