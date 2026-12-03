@@ -18,7 +18,7 @@ The weights, the range and the registration of how they were chosen are cfb/port
 (cfb/portal/output/value_fit.json). Until that file holds weights there is no index.
 
 The index. For each entrant the model's yards at every FBS program with an opening at his position (at least the
-median open share; never the program he is leaving), the median of those, divided by what an average FBS starter at
+median open share; never the program he is leaving), the average of those, divided by what an average FBS starter at
 the position produced (STARTERS, over seasons t-3 and t-2, which are complete on every date of window t, so the
 scale holds still while the window is open), times 100. `val_all` is the index times his estimated seasons left,
 each later season counted at DISCOUNT of the one before: the share of past transfers still at their program a
@@ -133,8 +133,9 @@ def reference(L, t: int) -> dict[str, float]:
 
 # ---- the index -----------------------------------------------------------------------------------------------------------
 def typical(w: pd.DataFrame, open_share: dict[tuple[str, str], float], leaving: dict[str, str]) -> pd.DataFrame:
-    """Per entrant: the median of his model yards (and of the ends of the range) over the programs with an opening at
-    his position. w: one row an entrant x program (team, key, pos, yards, lo, hi); open_share: (program, position) ->
+    """Per entrant: the average of his model yards (and of the ends of the range) over the programs with an opening at
+    his position (an average, not a median: the history model gives one value a level, and a median would sit on
+    whichever level most of the open programs happen to be). w: one row an entrant x program (team, key, pos, yards, lo, hi); open_share: (program, position) ->
     open share; leaving: player -> the program he is leaving, which never counts. A position's opening line is the
     median open share over the programs in w. Index: key; columns pos, yards, lo, hi, programs."""
     if w.empty:
@@ -143,7 +144,7 @@ def typical(w: pd.DataFrame, open_share: dict[tuple[str, str], float], leaving: 
     line = w.drop_duplicates(["team", "pos"]).groupby("pos")["open"].median()
     w = w[(w["open"] >= w["pos"].map(line)) & (w["key"].map(leaving) != w["team"])]
     g = w.groupby("key")
-    return pd.DataFrame({"pos": g["pos"].first(), "yards": g["yards"].median(), "lo": g["lo"].median(), "hi": g["hi"].median(), "programs": g.size()})
+    return pd.DataFrame({"pos": g["pos"].first(), "yards": g["yards"].mean(), "lo": g["lo"].mean(), "hi": g["hi"].mean(), "programs": g.size()})
 
 
 def index(v: pd.DataFrame, ref: dict[str, float]) -> pd.DataFrame:

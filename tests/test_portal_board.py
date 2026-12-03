@@ -187,12 +187,12 @@ def test_value_index_blends_history_and_projection_on_the_starters_scale():
     lo, hi = V.band(np.array([100.0, 600.0, 2000.0]), pd.Series(["QB"] * 3), {"QB": {"cuts": [500, 1000], "lo": [-300, -400, -500], "hi": [300, 400, 500]}})
     assert lo.tolist() == [0.0, 200.0, 1500.0] and hi.tolist() == [400.0, 1000.0, 2500.0]
     w = pd.DataFrame({"team": ["A", "B", "C", "D", "A", "B", "C", "D"], "key": ["p"] * 4 + ["q"] * 4, "pos": ["QB"] * 8,
-                      "yards": [9000.0, 1000, 2000, 3000, 100, 200, 300, 400], "lo": [0.0, 0, 500, 1500, 0, 0, 0, 0], "hi": [9500.0] * 4 + [900.0] * 4})
+                      "yards": [9000.0, 1000, 2000, 3000, 100, 200, 600, 400], "lo": [0.0, 0, 500, 1500, 0, 0, 0, 0], "hi": [9500.0] * 4 + [900.0] * 4})
     open_share = {("A", "QB"): 0.9, ("B", "QB"): 0.5, ("C", "QB"): 0.5, ("D", "QB"): 0.1}     # the line is 0.5: A, B, C are open
     v = V.typical(w, open_share, {"p": "A", "q": "Z"})
-    assert v.loc["p", ["yards", "lo", "programs"]].tolist() == [1500, 250, 2] and v.loc["q", ["yards", "programs"]].tolist() == [200, 3]
+    assert v.loc["p", ["yards", "lo", "programs"]].tolist() == [1500, 250, 2] and v.loc["q", ["yards", "programs"]].tolist() == [300, 3]     # the average, not the median (200)
     i = V.index(v, {"QB": 2500.0})
-    assert i.loc["p"].tolist() == [60, 10, 380] and i.loc["q", "val"] == 8
+    assert i.loc["p"].tolist() == [60, 10, 380] and i.loc["q", "val"] == 12
     assert V.index(v, {"QB": float("nan")}).empty and V.ref_seasons(2027) == [2024, 2025]
     assert V.seasons_factor(1, 0.5) == 1 and V.seasons_factor(3, 0.5) == 1.75 and V.seasons_factor(0, 0.5) == 0
     from cfb.portal import export as E

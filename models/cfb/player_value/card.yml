@@ -15,7 +15,7 @@ target: His yards in his position's category in the season after he transfers, a
 method: 'Least squares, one set of weights a position: yards = b0 + b1 * (last season''s yards) + b2 * (the season
   before''s) + b3 * (last season''s yards x the level he moves to minus the level he played at; FCS 0, Group of
   Five 1, Power 2), floored at zero. For the board, the model is worked out at every FBS program with at least the
-  median opening at his position, never the one he is leaving, and the median is divided by the mean yards of FBS
+  median opening at his position, never the one he is leaving, and the average is divided by the mean yards of FBS
   starters at the position (each team''s leading passer, leading running back, top three wide receivers, leading
   tight end) over seasons t-3 and t-2. The 80% range is the 10th and 90th percentile of held-out errors by position
   and third of the prediction. The index over seasons left multiplies by 1 + d + d^2 ... over his estimated seasons

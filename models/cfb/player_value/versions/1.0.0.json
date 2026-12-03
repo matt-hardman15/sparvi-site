@@ -4,9 +4,9 @@
   "status": "champion",
   "registered": "2026-12-02",
   "note": "New: portal value index, experimental (BOARD-VALUE)",
-  "code_hash": "7349da7e3359c1a17e4ecd0a0cdf10f6411d57d5c5e4535451791368afb23164",
+  "code_hash": "8db18d8e6b3a59d7013035f4ba1e63fdc1ee49389149b12bfeed50f7204c5081",
   "code_files": {
-    "cfb/portal/value.py": "4b40428e6e40eba66568f2bd4b24257debf1198056d2995c2e38dcc7f73a3229",
+    "cfb/portal/value.py": "87e4ed20ca8bd6de683d3bd0dbd65caab1afa13abca0c765b0872440235f6c72",
     "cfb/portal/value_fit.py": "8609a4ccb8a00fec34d2dc316eff2f375b9336393c3aafee39a465d4479a84e2",
     "cfb/portal/value_rows.py": "17e64f9cc9305dae556a591eace925e3b9f44f83845123f4b2cf4cd1c7ea4015"
   },
