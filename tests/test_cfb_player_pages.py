@@ -88,6 +88,12 @@ def test_every_number_in_a_summary_is_in_the_pages_tables(tmp_path):
         assert "<" not in raw and rec["id"] == p["id"] and rec["name"] == p["name"] and rec["seasons"] == p["seasons"]
         assert rec["as_of"] and rec["opens"] and all(c["pct"] is not None for c in rec["profile"])
         assert [c["id"] for c in rec["profile"]] == [c["id"] for c in p["profile"] if c.get("pct") is not None]
+    # BOARD-VALUE: a player with an index shows it with its range and what it is; one without shows nothing of it.
+    with_val = CP.body({**players[0], "val": 104, "val_lo": 61, "val_hi": 152}, {"as_of": "2026-12-04", "opens": "2027-01", "model": "m", "model_state": "experimental",
+                                                                                       "proj_model": "p", "proj_state": "experimental", "tier_rules": {"2": "x"}},
+                       lambda t: t or "", lambda x: x["name"])
+    assert ">Value index</td>" in with_val and "104 <span class=\"muted\">(61–152)</span>" in with_val and "It is not a price" in with_val
+    assert "Value index" not in pages[f"cfb/players/{CP.path_for(players[0])}"]["body"]
     assert CP.data_block({**players[0], "name": "A </script><b>"}, {"as_of": "2026-12-02", "opens": "2027-01"}, lambda x: None).count("</script>") == 1
 
 

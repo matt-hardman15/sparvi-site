@@ -3,6 +3,7 @@ public site data never carries recruiting-service ratings."""
 import json
 from types import SimpleNamespace
 
+import numpy as np
 import pandas as pd
 
 from cfb.portal import board as B
@@ -168,3 +169,33 @@ def test_seasons_left_is_the_clock_minus_seasons_in_college():
                        "transferDate": [None], "unfiled": [False], "status": ["portal"], "announced": [None]})
     new, old = E.player_rows(pl, E.ELIGIBILITY_FROM)[0], E.player_rows(pl, E.ELIGIBILITY_FROM - 1)[0]
     assert new["left"] == E.ELIGIBILITY_YEARS - 3 and list(new)[list(new).index("exp") + 1] == "left" and "left" not in old
+
+
+def test_value_index_is_the_projection_at_open_programs_on_the_starters_scale():
+    """BOARD-VALUE, on made-up numbers: the reference is the mean of each team's starters; a player's yards are the
+    median over programs at or above the position's median opening, never the program he is leaving; the index is
+    100 x yards / reference, and a negative end of a range is zero."""
+    from cfb.portal import value as V
+    p = pd.DataFrame({"player_id": list("abcdefgh"), "group": ["QB", "QB", "QB", "REC", "REC", "REC", "REC", "REC"],
+                      "team": ["A", "A", "B", "A", "A", "A", "A", "X"], "yards": [3000, 500, 2000, 900, 800, 700, 100, 5000]})
+    pos = pd.Series({"a": "QB", "b": "QB", "c": "QB", "d": "WR", "e": "WR", "f": "WR", "g": "WR", "h": "WR"})
+    ref = V.starter_yards(p, pos, {"A", "B"})                       # team X is not FBS; the backup and the fourth receiver don't count
+    assert ref["QB"] == 2500 and ref["WR"] == 800 and np.isnan(ref["RB"]) and np.isnan(ref["TE"])
+    wf = pd.DataFrame({"team": ["A", "B", "C", "D", "A", "B", "C", "D"], "key": ["p"] * 4 + ["q"] * 4, "pos": ["QB"] * 8, "category": ["QB"] * 8,
+                       "proj": [9000, 1000, 2000, 3000, 100, 200, 300, 400], "lo80": [0, -50, 500, 1500, 0, 0, 0, 0], "hi80": [9500] * 4 + [900] * 4})
+    extra = wf.assign(category="RB", proj=7777.0)                   # a quarterback's rushing projection is not his category
+    open_share = {("A", "QB"): 0.9, ("B", "QB"): 0.5, ("C", "QB"): 0.5, ("D", "QB"): 0.1}     # the line is 0.5: A, B, C are open
+    v = V.typical(pd.concat([wf, extra]), open_share, {"p": "A", "q": "Z"})
+    assert v.loc["p", ["yards", "lo", "programs"]].tolist() == [1500, 225, 2] and v.loc["q", ["yards", "programs"]].tolist() == [200, 3]
+    i = V.index(v, {"QB": 2500.0})
+    assert i.loc["p"].tolist() == [60, 9, 380] and i.loc["q", "val"] == 8
+    assert V.index(v.assign(lo=-40.0), {"QB": 2500.0}).loc["p", "val_lo"] == 0
+    assert V.index(v, {"QB": float("nan")}).empty and V.ref_seasons(2027) == [2024, 2025]
+    from cfb.portal import export as E
+    pl = pd.DataFrame({"player_id": ["p", "z"], "name": ["A B", "C D"], "group": ["QB", "QB"], "team_from": ["X", "Y"], "level": ["G5", "G5"],
+                       "height": [74.0, 74.0], "weight": [210.0, 210.0], "exp": [3, 3], "share": [0.5, 0.1], "epa_adj": [0.1, 0.1],
+                       "epa_pct": [60.0, None], "vor": [1.0, 0.5], "yards": [900.0, 50.0], "tier": [2, 4], "floor": [True, False],
+                       "strengths": [[], []], "similar": [[], []], "destination": [None, None], "best": [[], []], "transferDate": [None, None],
+                       "unfiled": [False, False], "status": ["portal", "portal"], "announced": [None, None]})
+    rows = {r["id"]: r for r in E.player_rows(pl, 2027, i)}
+    assert (rows["p"]["val"], rows["p"]["val_lo"], rows["p"]["val_hi"]) == (60, 9, 380) and type(rows["p"]["val"]) is int and "val" not in rows["z"]

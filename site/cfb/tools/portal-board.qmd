@@ -91,6 +91,10 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
       sortVal: r => (r.epa_pct == null ? -9 : r.epa ?? -9),
       title: "Opponent-adjusted EPA per play on his opportunities; shown only with enough plays to rank him (color = percentile at his position)" },
     { key: "vor", label: "Value over repl.", fmt: v => f.signed(v, 1), title: "(His regressed adjusted EPA/play minus the regressed average of backups at his level) x his plays" },
+    // Value index (BOARD-VALUE, cfb/portal/value.py): shown when the board's file states its scale.
+    { key: "val", label: "Value index", sortVal: r => r.val ?? -1, csv: r => r.val ?? "",
+      html: r => (r.val == null ? "—" : `${f.int(r.val)} <span class="muted">(${f.int(r.val_lo)}–${f.int(r.val_hi)})</span>`),
+      title: "Value index, experimental: his projected production next season at a program with an opening, on a scale where 100 is an average FBS starter at his position, with the projection's 80% range. Not a price. Compare within a position only" },
     { key: "yds", label: "Yards", fmt: f.int, title: "Passing yards on dropbacks (QB), rushing yards (RB), receiving yards (WR/TE)" },
     { key: "tier", label: "Tier", fmt: f.int, desc: false, title: "Market tier from public proxies (see the rules below), not NIL dollars" },
     { key: "str", label: "Strengths", align: "l", sortVal: r => r.str.length, html: r => esc(r.str.join(", ")) || "—" },
@@ -118,6 +122,23 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
     return `Expected to open up: about ${f.pct(open)} of last season's ${what}: ${f.pct(portal)} from portal entries filed so far, the rest from ${usual}.`;
   };
   let table = null, tableKey = "";
+  // The value index's scale and its check on past windows, in words, from the numbers the files carry.
+  function valueNote() {
+    const v = board.value, k = (programs.numbers || {}).value_check;
+    if (!v) return "This window's board was written before the index existed, so it has no value column.";
+    const W = { QB: ["quarterback", "passing", "passer"], RB: ["running back", "rushing", "running back"], WR: ["wide receiver", "receiving", "wide receiver"], TE: ["tight end", "receiving", "tight end"] };
+    const who = g => (v.starters[g] === 1 ? `leading ${W[g][2]}` : `top ${v.starters[g]} ${W[g][2]}s`);
+    let out = `The scale for this window: 100 is ${Object.keys(W).map(g => `${f.int(v.ref[g])} ${W[g][1]} yards for a ${W[g][0]}`).join(", ")}. `
+      + `That is the average over the ${v.seasons.join(" and ")} seasons of each FBS team's ${Object.keys(W).map(who).join(", ")}.`;
+    if (k) {
+      const P = Object.keys(W).filter(g => k.positions[g] && k.positions[g].rho_index != null);
+      if (P.length) out += ` Backtest on the ${k.windows[0]} to ${k.windows[k.windows.length - 1]} windows, with the projection trained only on earlier seasons: `
+        + `the rank correlation between the index and the yards a player went on to gain the next season was `
+        + P.map(g => `${k.positions[g].rho_index.toFixed(2)} for ${W[g][0]}s (${f.int(k.positions[g].n)} players; last season's yards ${k.positions[g].rho_last_yards.toFixed(2)}, value over replacement ${k.positions[g].rho_vor.toFixed(2)})`).join("; ")
+        + `. A correlation of 1 would be a perfect ordering and 0 none.`;
+    }
+    return out;
+  }
   // Compare (BOARD-COMPARE): tick up to three players at a position and open them side by side. The ticks are kept
   // while the list is filtered or sorted and dropped when the position or the window changes.
   const CMP_MAX = 3, cmp = new Map();
@@ -188,6 +209,9 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
           : `The list below is the experimental fit model's top ${programs.top} at ${st.pos} for this program. It is ${board.model_state}: ${board.model_reason}.`)));
     }
     if (!board.players.some(r => r.left != null)) cols = cols.filter(x => x.key !== "left");   // a window before the rule has no estimate
+    if (!board.value) cols = cols.filter(x => x.key !== "val");                                // a board written before the index
+    const vn = document.getElementById("value-note");
+    if (vn) vn.textContent = valueNote();
     if (cmpFor !== st.win + st.pos) { cmp.clear(); cmpFor = st.win + st.pos; }
     if (board.players.some(r => r.url)) cols = [cmpCol, ...cols];
     cmpBar();
@@ -234,6 +258,8 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
 <ul id="tier-rules"></ul>
 
 **Projected yards are experimental.** For any entrant and any program, the projection estimates his yards there next season (QB passing, RB rushing, WR and TE receiving): his projected share of the program's work at the position, competing with its returners, committed transfers and signees, times the offense's volume, times his efficiency, with an 80% range. A program's room changes how many yards an entrant would get there, not how entrants compare with each other, so the program list's order is nearly the same everywhere. **Best landing spots** on each player are ranked by fit, not yards: the programs where he fits the system better than a typical entrant at his position does, among programs with at least a typical opening at his position that have signed transfers at the skill positions in recent windows (the service academies, for example, haven't). Ranking by projected yards sent nearly every entrant to the same few high-volume offenses. Players of a similar type still share many of the same spots, since fit sees a player through a few dimensions of style. His projected yards are shown beside each spot when he reached last season's backup minimum. Projections are shown only for players who reached last season's backup minimum: below it there's too little to go on, and in past portal windows veterans with little playing time were projected well above what they got. Quarterbacks and tight ends moving down a level (say, from a Power conference school to a Group of Five one) are still projected somewhat above what they've gotten in past windows. Its status: {{< meta models.cfb_player_projection_status >}}. It doesn't know about health, makeup, or money, and it treats a player who hasn't committed as if he could land anywhere.
+
+**The value index is experimental.** It restates the projection as one number: his projected yards next season at a program with an opening at his position (the median over the programs with at least a typical opening there, never the one he is leaving), on a scale where 100 is what an average FBS starter at his position produced. The range beside it is the projection's 80% range on the same scale. It is not a price, and nobody's pay is public: its use is to set players at one position side by side, so that an asking price can be weighed against what each is projected to produce (the [comparison page](/cfb/tools/portal-compare.html) does that sum). It covers next season only, so read it next to seasons left. It does not compare positions: a quarterback at 100 and a tight end at 100 are not worth the same. A player under the backup minimum has no projection and so no index, and it knows nothing the projection does not. <span id="value-note"></span>
 
 **The fit list is experimental.** For a program, it ranks entrants by a model of how likely each one is to win the job and play above his level's starters within <span data-n="horizon_years"></span> seasons there, from his production, his playing style, the program's offense, and the jump in competition. Its status: {{< meta models.cfb_system_fit_status >}}. So treat it as a starting point for a conversation, not a recommendation. From the January portal window on, every program's list and the simple rankings beside it are frozen each day in Sparvi's [public forecast record](https://github.com/matt-hardman15/sparvi-site/tree/main/forecasts), so how the fit list actually does will be on the record.
 

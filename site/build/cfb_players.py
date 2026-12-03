@@ -230,9 +230,14 @@ def body(p: dict, head: dict, team_link, player_link, path: str | None = None) -
         facts.append(["Entered the portal", e(long_day(p["entered"]))])
     facts.append(["Destination", team_link(p["dest"]) if p.get("dest") else "Not committed"])
     facts.append(["Market tier", f'{p["tier"]} of 4'])
+    if p.get("val") is not None:
+        facts.append(["Value index", f'{p["val"]:,} <span class="muted">({p["val_lo"]:,}–{p["val_hi"]:,})</span>'])
     out += ["<h2>At a glance</h2>", _table(["", ""], facts),
             '<p class="note">Market tiers are rough price levels from public information only; Sparvi doesn&#x27;t know what anyone is paid. '
-            f'Tier {p["tier"]}: {e(head["tier_rules"].get(str(p["tier"]), ""))}.</p>']
+            f'Tier {p["tier"]}: {e(head["tier_rules"].get(str(p["tier"]), ""))}.'
+            + (" The value index is experimental: his projected production next season at a program with an opening, on a scale where "
+               "100 is an average FBS starter at his position, with the projection&#x27;s 80% range. It is not a price." if p.get("val") is not None else "")
+            + "</p>"]
     if p["seasons"]:
         out += ["<h2>Season by season</h2>", season_table(p, team_link),
                 f'<p class="note">Box-score lines are the source\'s season totals. Share is his share of his team\'s {WORK[p["pos"]]} over its whole season. Adjusted EPA per play '
