@@ -1,6 +1,6 @@
 """VAULT-1: the one reading of the sealed season (2026), and nothing else in the repository reads it.
 
-    python -m cfb.research.vault --as-of 2026-12-07 --games-through 2026-12-05   # the opening: an Actions run on main
+    python -m cfb.research.vault --as-of 2026-12-03 --games-through 2026-11-28   # the opening: an Actions run on main
     python -m cfb.research.vault --as-of 2027-02-01 --games-through 2027-01-25 --rescore     # the registered second score
     python -m cfb.research.vault --as-of 2025-12-08 --rehearse                   # the same code on 2025, which is not sealed
 
@@ -9,7 +9,7 @@ What an opening does, in this order, and it stops at the first step that does no
 1. Reads the registered candidates from the three cards (`backtest.vault.candidates`). Every one must carry the sha256
    of its frozen predictions.
 2. Fetches each frozen file from the private bucket and checks its hash. No outcome has been read yet.
-   The games on file must reach `--games-through` (the last conference championship; the final for the rescore):
+   The games on file must reach `--games-through` (the last regular-season game, as amended on Dec 3 2026; the final for the rescore):
    a runner whose data stops short of it would spend the one opening on part of the season.
 3. Writes the opening's record to the bucket, where an object is never overwritten: a second opening is refused. (The
    rescore after the final has its own record and needs the first to exist.)

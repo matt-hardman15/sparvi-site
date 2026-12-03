@@ -2,6 +2,24 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-03 · CFB player models: the vault's first score amended to the regular season (VAULT-1; no version changes)
+**What.** Matt's decision of Dec 3, before any 2026 outcome was read: the vault's first score reads the 2026 regular
+season (games through November 28, read as of December 3), not the season through the conference championship games,
+and the vault opens on his go once the amendment is merged, not on December 7 or 8. It opens before the next pull of
+2026 data, so every outcome is read from the same games. Each of the four candidates' entries carries the amendment
+(`amended`) and keeps what it said before. The frozen files and their hashes, the rows, metrics, baselines, gates and
+the rescore on the finished season are unchanged.
+
+**Why.** The board goes to programs before the January window, and the refit and publication follow the opening.
+The days gained were judged worth more than the title games.
+
+**Measured first, on 2025.** The same code read that season before its title games (December 3, 2025) and after them
+(December 8, 2025): `review/cfb-models/early_reading.md`. Every candidate's gate result is the same at both dates
+(profile, share and stay pass; fit leads every baseline without clearing the strict gate), and scores differ in the
+third or fourth decimal. The season-long share outcome read before the title games has a rank correlation of 0.9965
+with the finished season's, against 0.9966 read after. The fit's rehearsal cannot show the difference: its outcome
+is read as held on the day, so the two readings of a finished season are the same reading.
+
 ## 2026-12-02 · CFB portal value index 1.0.0 (new, experimental)
 **What.** New model `cfb_player_value` (BOARD-VALUE): for a portal entrant over the backup minimum, the yards a program with an
 opening should expect next season, from his last two seasons and the change in level of competition, shown as an index where 100
