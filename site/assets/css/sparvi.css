@@ -82,6 +82,15 @@ table.s-table td.heat { font-weight: 600; }
 .pager button { font: inherit; border: 1px solid var(--rule); background: var(--paper); border-radius: 4px; padding: .15rem .6rem; cursor: pointer; }
 .pager button:disabled { opacity: .4; cursor: default; }
 .pager .tools { margin-left: .9rem; display: inline-flex; gap: .4rem; }
+/* A comparison table: one column a thing compared, one row a measure, section rows between (portal-compare). */
+table.s-table.cmp th, table.s-table.cmp td { white-space: normal; vertical-align: top; cursor: default; position: static; }
+table.s-table.cmp thead th { font-size: .95rem; color: var(--ink); min-width: 11rem; }
+table.s-table.cmp thead th:first-child { min-width: 9rem; }
+table.s-table.cmp tbody th { font-weight: 500; border-bottom: 1px solid var(--rule); }
+table.s-table.cmp tr.cmp-sec th { background: var(--paper-2); color: var(--ink); font-weight: 600; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; padding-top: .55rem; }
+table.s-table.cmp tr:hover td { background: inherit; }
+.cmp-x { font: inherit; line-height: 1.2; border: 1px solid var(--rule); background: var(--paper); border-radius: 4px; padding: 0 .4rem; cursor: pointer; color: var(--ink-2); }
+.cmp-bar { font-size: .88rem; margin: 0 0 .6rem; }
 
 /* ---- Percentile bars (player pages) ---- */
 .pbars { display: grid; grid-template-columns: 9.5rem 1fr 4.5rem; gap: .45rem .7rem; align-items: center; font-size: .88rem; }

@@ -218,6 +218,7 @@
   // csv: a file name (or a function giving one) adds a "Download CSV" button: every row in the current sort, not just
   // the page, as the table shows them (a column's `csv` gives the cell instead, e.g. a bare number).
   // print: true adds a "Print" button, and printing (the button or the browser's own) lays out every row.
+  // A column with tool: true (a tick box, say) is left out of the download and the printed table.
   S.csvCell = (v) => {
     let t = v == null ? "" : String(v);
     // A cell a spreadsheet would run as a formula is written as text; plain signed numbers are left alone.
@@ -244,13 +245,13 @@
       page = Math.min(page, pages - 1);
       const slice = all ? sorted : sorted.slice(page * pageSize, (page + 1) * pageSize);
       const thead = S.el("thead", {}, S.el("tr", {}, columns.map((c) => S.el("th", {
-        class: [c.align === "l" ? "l" : "", c.key === state.sortKey ? "sorted" + (state.desc ? "" : " asc") : ""].join(" "),
+        class: [c.align === "l" ? "l" : "", c.tool ? "no-print" : "", c.key === state.sortKey ? "sorted" + (state.desc ? "" : " asc") : ""].join(" "),
         title: c.title || "",
         onclick: () => { if (state.sortKey === c.key) state.desc = !state.desc; else { state.sortKey = c.key; state.desc = c.align !== "l"; } render(); },
       }, c.label))));
       const tbody = S.el("tbody", {}, slice.map((r) => S.el("tr", {}, columns.map((c) => {
         const v = r[c.key];
-        const td = S.el("td", { class: (c.align === "l" ? "l " : "") + (c.heat ? "heat" : "") });
+        const td = S.el("td", { class: (c.align === "l" ? "l " : "") + (c.heat ? "heat" : "") + (c.tool ? " no-print" : "") });
         if (c.html) td.innerHTML = c.html(r); else td.textContent = c.fmt ? c.fmt(v, r) : (v ?? "—");
         if (c.heat) {
           const hv = c.heatVal ? c.heatVal(r) : v;
@@ -280,7 +281,8 @@
       return t === "—" ? "" : t;
     };
     function download(sorted) {
-      const lines = [columns.map((c) => S.csvCell(c.label)), ...sorted.map((r) => columns.map((c) => S.csvCell(cellText(c, r))))];
+      const cols = columns.filter((c) => !c.tool);
+      const lines = [cols.map((c) => S.csvCell(c.label)), ...sorted.map((r) => cols.map((c) => S.csvCell(cellText(c, r))))];
       // The byte-order mark makes Excel read the file as UTF-8 (names with accents).
       const blob = new Blob(["﻿" + lines.map((l) => l.join(",")).join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
       const a = S.el("a", { href: URL.createObjectURL(blob), download: `${typeof csv === "function" ? csv() : csv}.csv` });
