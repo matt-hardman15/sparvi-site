@@ -1,0 +1,174 @@
+{
+ "version": "1.0.0",
+ "windows": [
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "rows": 1005,
+ "boot": 2000,
+ "seed": 7,
+ "check": {
+  "QB": {
+   "n": 210,
+   "rho_last_yards": 0.391,
+   "rho_projection": 0.19,
+   "rho_vor": 0.309,
+   "A": {
+    "rho": 0.435,
+    "edge": 0.043,
+    "edge_90": [
+     -0.02,
+     0.106
+    ],
+    "passes": false
+   },
+   "B": {
+    "rho": 0.438,
+    "edge": 0.046,
+    "edge_90": [
+     -0.016,
+     0.109
+    ],
+    "passes": false
+   }
+  },
+  "RB": {
+   "n": 246,
+   "rho_last_yards": 0.2,
+   "rho_projection": 0.14,
+   "rho_vor": 0.01,
+   "A": {
+    "rho": 0.271,
+    "edge": 0.071,
+    "edge_90": [
+     -0.016,
+     0.159
+    ],
+    "passes": false
+   },
+   "B": {
+    "rho": 0.283,
+    "edge": 0.083,
+    "edge_90": [
+     -0.001,
+     0.169
+    ],
+    "passes": false
+   }
+  },
+  "WR": {
+   "n": 461,
+   "rho_last_yards": 0.206,
+   "rho_projection": 0.084,
+   "rho_vor": 0.031,
+   "A": {
+    "rho": 0.293,
+    "edge": 0.087,
+    "edge_90": [
+     0.019,
+     0.15
+    ],
+    "passes": true
+   },
+   "B": {
+    "rho": 0.309,
+    "edge": 0.103,
+    "edge_90": [
+     0.033,
+     0.165
+    ],
+    "passes": true
+   }
+  },
+  "TE": {
+   "n": 88,
+   "rho_last_yards": 0.471,
+   "rho_projection": 0.198,
+   "rho_vor": 0.224,
+   "A": {
+    "rho": 0.467,
+    "edge": -0.004,
+    "edge_90": [
+     -0.104,
+     0.099
+    ],
+    "passes": false
+   },
+   "B": {
+    "rho": 0.458,
+    "edge": -0.013,
+    "edge_90": [
+     -0.117,
+     0.095
+    ],
+    "passes": false
+   }
+  }
+ },
+ "passes": {
+  "A": false,
+  "B": false
+ },
+ "chosen": null,
+ "discount": 0.36,
+ "discount_n": 651,
+ "note": "leave-one-window-out on the 2022-2025 windows; the projection for window t is trained on seasons before t; season 2026 is not read",
+ "weights_A": {
+  "QB": {
+   "intercept": 223.37471,
+   "y1": 0.5473,
+   "y2": 0.19753,
+   "y1_d1": -0.15267,
+   "proj": 0.02163
+  },
+  "RB": {
+   "intercept": 161.42582,
+   "y1": 0.45517,
+   "y2": 0.08436,
+   "y1_d1": -0.19703,
+   "proj": 0.03181
+  },
+  "WR": {
+   "intercept": 139.09178,
+   "y1": 0.54112,
+   "y2": 0.11155,
+   "y1_d1": -0.2166,
+   "proj": -0.0785
+  },
+  "TE": {
+   "intercept": -31.43188,
+   "y1": 0.50102,
+   "y2": 0.26524,
+   "y1_d1": 0.07004,
+   "proj": 0.09653
+  }
+ },
+ "weights_B": {
+  "QB": {
+   "intercept": 240.98642,
+   "y1": 0.55168,
+   "y2": 0.19906,
+   "y1_d1": -0.15591
+  },
+  "RB": {
+   "intercept": 169.64609,
+   "y1": 0.46419,
+   "y2": 0.08677,
+   "y1_d1": -0.20057
+  },
+  "WR": {
+   "intercept": 125.7619,
+   "y1": 0.51052,
+   "y2": 0.11092,
+   "y1_d1": -0.20657
+  },
+  "TE": {
+   "intercept": -17.78161,
+   "y1": 0.52427,
+   "y2": 0.26455,
+   "y1_d1": 0.05831
+  }
+ }
+}
