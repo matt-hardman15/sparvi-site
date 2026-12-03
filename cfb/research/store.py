@@ -89,6 +89,7 @@ class Ctx:
     cache_dir: Path | None = CACHE
     decision: str = "05-01"            # month and day of the decision in the target season (May 1: after the spring window)
     vault_open: bool = False           # only the context cfb/research/vault.py makes for the registered opening sets this
+    today: pd.Timestamp | None = None  # set only by cfb/research/refit.py: a decision made before its season's decision date
     _memo: dict = field(default_factory=dict)
 
     def memo(self, key, make: Callable):
@@ -114,8 +115,11 @@ class Ctx:
 
     def as_of(self, t: int) -> pd.Timestamp:
         """The decision date for target season t. Blocks do not use it (a finished season is read on its block date);
-        groups that hold what is known on the day itself (portal entries, the draft, signing classes) do."""
-        return pd.Timestamp(f"{t}-{self.decision}")
+        groups that hold what is known on the day itself (portal entries, the draft, signing classes) do. With `today`
+        set (a refit: the board is made in December for a season whose decision date is months off), the date is
+        today when that is earlier, so the season's rows hold what is known now and nothing is asked of the future."""
+        d = pd.Timestamp(f"{t}-{self.decision}")
+        return d if self.today is None else min(d, pd.Timestamp(self.today))
 
     def load_at(self, name: str, as_of, columns: list[str] | None = None) -> pd.DataFrame:
         """A table as of a date; an empty frame when this machine does not hold it."""

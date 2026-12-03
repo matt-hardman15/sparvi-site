@@ -62,12 +62,12 @@ def by_kind(x: pd.DataFrame, template: str) -> np.ndarray:
     return v
 
 
-def season_frame(ctx: store.Ctx, t: int, with_outcomes: bool = True) -> pd.DataFrame:
+def season_frame(ctx: store.Ctx, t: int, with_outcomes: bool = True, features=None) -> pd.DataFrame:
     """Outcome season t: the matrix's rows for the skill positions, the derived core columns and the outcomes. Without
     outcomes (the season to freeze: nothing of it is read but what was known before it), the `y_` columns are absent.
     `m_last` and `m_dst` say which rows a problem holds, from what is known before the season: he was on a team's roster
     last season; his portal entry names a destination."""
-    x = pd.read_parquet(FB.OUT / f"features_{t}.parquet")
+    x = pd.read_parquet((features or FB.OUT) / f"features_{t}.parquet")       # `features`: a refit's own folder
     x = x[x["group"].isin(KIND)]
     feats = [c for c in x.columns if c not in META]
     d = x[feats].astype("float32")
@@ -89,9 +89,9 @@ def season_frame(ctx: store.Ctx, t: int, with_outcomes: bool = True) -> pd.DataF
     return d.assign(season=t, entity=x.index.to_numpy(), segment=x["group"].to_numpy())
 
 
-def frames(last_outcome: int = TEST[-1], first: int = FIRST_OUTCOME) -> pd.DataFrame:
+def frames(last_outcome: int = TEST[-1], first: int = FIRST_OUTCOME, ctx: store.Ctx | None = None) -> pd.DataFrame:
     store.load_groups()
-    ctx = store.Ctx()
+    ctx = ctx or store.Ctx()
     parts = []
     for t in range(first, last_outcome + 1):
         parts.append(season_frame(ctx, t))
@@ -142,10 +142,10 @@ MEMBER = {"share": lambda d: d["on_team_last_season"] == 1,
 COLS = {"share": _share_cols, "fit": _fit_cols, "stay": _stay_cols}
 
 
-def vault_rows(name: str, season: int, ctx: store.Ctx | None = None) -> pd.DataFrame:
+def vault_rows(name: str, season: int, ctx: store.Ctx | None = None, features=None) -> pd.DataFrame:
     """The rows of `name` for a season, built without reading any of its outcomes: for the freeze."""
     store.load_groups()
-    d = season_frame(ctx or store.Ctx(), season, with_outcomes=False)
+    d = season_frame(ctx or store.Ctx(), season, with_outcomes=False, features=features)
     return COLS[name](d[MEMBER[name](d)].reset_index(drop=True))
 
 
