@@ -157,7 +157,15 @@ backtest:
       (the regular season, read as of December 3, 2026; before that amendment it was December 7 or 8, 2026, through the
       conference championship games), after every candidate below has its frozen file's hash in this block (Matt,
       2026-12-01, VAULT-EARLY; first set for January 2027).
-    accesses: 0
+    accesses: 1
+    opened:
+    - which: first
+      as_of: '2026-12-03'
+      games_through: '2026-11-28'
+      run: '47038874761'
+      code: bcbaeae1ea24050e7ed5772530c6ca508c6e68d5
+      record: cfb/research/output/vault_2026_first.json
+      report: review/cfb-models/vault_2026_first.md
     candidates:
     - name: search_profile_v1
       chosen: Matt, 2026-12-02

@@ -2,6 +2,30 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-03 · CFB player models: the 2026 vault opened, first score (VAULT-1; no version changes yet)
+**What.** The sealed 2026 season was read once, on Matt's go, as of December 3 (891 finished games, the last on
+November 28; run 47038874761 at `bcbaeae1`). Each candidate's stored file hashed to what its card registered before
+anything was scored. Report: `review/cfb-models/vault_2026_first.md`, written from
+`cfb/research/output/vault_2026_first.json`.
+
+**Result.** All four candidates passed: the low end of the 90% interval of the edge is above zero against every
+registered baseline.
+
+| Candidate | Rows | Score | Best baseline | Smallest edge (90% interval) |
+|---|---|---|---|---|
+| Profile | 4,763 | 0.3636 | published profile 0.2923 | +0.0713 (+0.0488 to +0.0930) |
+| Fit | 877 | 0.4513 | published fit 0.3669 | +0.0844 (+0.0234 to +0.1434) |
+| Share | 9,224 | 0.5459 | `translated` 0.3824 | +0.1635 (+0.1525 to +0.1744) |
+| Stay | 9,224 | 0.5973 | `no_entry` 0.3794 | +0.2179 (+0.2056 to +0.2294) |
+
+The published versions on the same season, by their own registered tests: the profile 0.2923 (its gate not passed),
+the projection 0.5063 against `carry` 0.5152 (not passed), the fit 0.3741 (passed).
+
+**What it does not change yet.** No published model changes with this entry. A pass is for the procedure: each is
+refitted with 2026 among the seasons it learns from (`cfb/research/refit.py`) and published under a plan of its own.
+One season, the regular season only; the same files are scored again on the finished season after the January 25,
+2027 final, and both scores are reported.
+
 ## 2026-12-03 · CFB player models: the vault's first score amended to the regular season (VAULT-1; no version changes)
 **What.** Matt's decision of Dec 3, before any 2026 outcome was read: the vault's first score reads the 2026 regular
 season (games through November 28, read as of December 3), not the season through the conference championship games,
