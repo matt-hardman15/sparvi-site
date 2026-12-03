@@ -27,6 +27,7 @@ aggregate file cfb/research/output/refit_<problem>.json (or refit_rehearsal_<pro
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import os
 import shutil
@@ -104,8 +105,7 @@ def features(ctx: store.Ctx, v: int, folder: Path) -> Path:
     for May 1 decisions, are not touched)."""
     folder.mkdir(parents=True, exist_ok=True)
     FB.warm(ctx, v - 1)
-    x = store.build(v, ctx)
-    x.to_parquet(folder / f"features_{v}.parquet")
+    store.build(v, ctx).to_parquet(folder / f"features_{v}.parquet")
     return folder
 
 
@@ -125,9 +125,16 @@ def roll(name: str, last: int, as_of: pd.Timestamp, n_trials: int, seed: int, lo
     """The registered procedure with `last` as its newest outcome season: {"summary", "_predictions"} as a freeze gives."""
     as_of = pd.Timestamp(as_of)
     folder = PRIVATE / f"features_{last + 1}_as_of_{as_of.date()}"
+    # Memory: the context keeps every block it has read. What the matrix needed is let go before the problem is put
+    # together, and the whole context before the trials run (the share rehearsal lost its 16 GB runner with it held).
     with rolled(last, as_of) as ctx:
         features(ctx, last + 1, folder)
+        ctx._memo.clear()
+        gc.collect()
         p, rows = problem_and_rows(name, ctx, last, folder)
+        ctx._memo.clear()
+    del ctx
+    gc.collect()
     newest = int(p.rows["season"].max())
     if newest != last:
         raise RuntimeError(f"{name}: the problem's newest outcome season is {newest}, not {last}")
