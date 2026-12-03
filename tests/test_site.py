@@ -682,6 +682,11 @@ def act_cfb_portal_coming(p):
         assert "Left (est.)" in head and head.index("Left (est.)") == head.index("Yrs") + 1
         left = p.locator(f"#t tbody tr td:nth-child({head.index('Left (est.)') + 1})").all_text_contents()
         portal_tick_and_compare(p)
+        # BOARD-VALUE: the value column and the sentence that states its scale appear once the board's file has the index.
+        b27 = json.loads((DATA / "cfb" / "portal" / "board_2027.json").read_text(encoding="utf-8"))
+        assert ("Value index" in head) == bool(b27.get("value"))
+        note = p.text_content("#value-note")
+        assert ("The scale for this window: 100 is" in note) if b27.get("value") else ("before the index existed" in note)
         assert left and all(x in list("01234") for x in left)
     if w27 and w27["players"] and w27.get("announced"):
         # PORTAL-ANNOUNCED: before the window opens, the players who have said they will transfer are listed.
@@ -819,6 +824,27 @@ def act_cfb_compare(p):
         assert sec in text, sec
     assert p.locator("#t table.cmp td[style*='background']").count() >= 8 and "experimental" in p.text_content("#tcap")
     assert p.locator("#t table.cmp thead a[href^='/cfb/players/']").count() == 2
+    # BOARD-VALUE: with the index on the board, an asking price typed for one player prices the other at the same rate,
+    # and never reaches the address.
+    idx = json.loads((DATA / "cfb" / "portal" / "index.json").read_text(encoding="utf-8"))["windows"]
+    newest = json.loads((DATA / "cfb" / "portal" / f"board_{next(w['window'] for w in idx if w['players'])}.json").read_text(encoding="utf-8"))
+    if newest.get("value"):
+        assert "Value index and asking price" in text and p.locator("#t input[data-ask]").count() == 2
+        p.locator("#t input[data-ask]").first.fill("400000"); wait(p, 200)
+        rate = p.locator("#t [data-rate]").all_text_contents()
+        assert "$400,000 (his asking price)" in rate and sum(x.startswith("$") and "(" in x for x in rate) == 2
+        assert p.locator("#t [data-ppp]").first.text_content().startswith("$") and "400000" not in p.url
+        # A staff's own adjustment moves his index and the price the same asking rate gives him; it too stays on the page.
+        before = p.locator("#t [data-rate]").all_text_contents()
+        base = int(p.locator("#t [data-own]").nth(1).text_content().replace(",", ""))
+        p.locator("#t input[data-adj]").nth(1).fill("50"); wait(p, 200)
+        assert abs(int(p.locator("#t [data-own]").nth(1).text_content().replace(",", "")) - 1.5 * base) <= 1
+        assert p.locator("#t [data-rate]").all_text_contents() != before and "adj" not in p.url
+        p.locator("#t input[data-adj]").nth(1).fill("")
+        p.locator("#t input[data-ask]").first.fill(""); wait(p, 200)
+        assert set(p.locator("#t [data-rate]").all_text_contents()) == {"—"}
+    else:
+        assert p.locator("#t input.ask").count() == 0 and "asking price" not in text
     third = nth_option(p, "#c2", "Add a player", 1)
     select(p, "#c2", "Add a player", third); wait(p, 600)
     assert cols() == 3 and query(p)["p"].split(",")[-1] == third and len(query(p)["p"].split(",")) == 3

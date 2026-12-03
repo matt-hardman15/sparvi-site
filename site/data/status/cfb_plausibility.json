@@ -1,7 +1,7 @@
 {
  "sport": "cfb",
  "ok": true,
- "n_checks": 28,
+ "n_checks": 29,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -148,6 +148,12 @@
    "name": "seasons left is the eligibility clock minus seasons in college, only in windows under the rule",
    "ok": true,
    "detail": "97 players with an estimate"
+  },
+  {
+   "tool": "Portal board",
+   "name": "the value index is on a stated scale, inside its range, and its total over seasons left adds up",
+   "ok": true,
+   "detail": "0 players with an index"
   },
   {
    "tool": "Portal board",

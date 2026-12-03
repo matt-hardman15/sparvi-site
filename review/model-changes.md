@@ -20,6 +20,22 @@ third or fourth decimal. The season-long share outcome read before the title gam
 with the finished season's, against 0.9966 read after. The fit's rehearsal cannot show the difference: its outcome
 is read as held on the day, so the two readings of a finished season are the same reading.
 
+## 2026-12-02 · CFB portal value index 1.0.0 (new, experimental)
+**What.** New model `cfb_player_value` (BOARD-VALUE): for a portal entrant over the backup minimum, the yards a program with an
+opening should expect next season, from his last two seasons and the change in level of competition, shown as an index where 100
+is an average FBS starter at his position. Production only; not a price.
+
+**How it was chosen.** A first form, the player projection alone at programs with an opening, ordered the 2022-2025 windows'
+entrants worse than last season's yards at every position (rank correlation QB 0.17 vs 0.38, RB 0.09 vs 0.25, WR 0.09 vs 0.24,
+TE 0.21 vs 0.43) and was dropped. The second form's rows, check and gate were committed before any fit
+(`cfb/portal/value_fit.py`).
+
+**Results.** Leave one window out, 1,005 players; rank correlation with next-season yards, the model against last season's yards:
+QB 0.44 vs 0.39 (edge 90% interval -0.02 to 0.11), RB 0.28 vs 0.20 (0.00 to 0.17), WR 0.31 vs 0.21 (0.03 to 0.17), TE 0.46 vs
+0.47 (-0.12 to 0.10). The gate, a clear win at every position, was met only for receivers. A variant with the projection as a
+fourth term scored at or below this one at every position. Matt decided (Dec 2) to ship it as experimental with that result
+stated on the page. The 2026 window is its clean test. No other model changed.
+
 ## 2026-12-02 · NFL: the source revised its expected-points models (NFL-EPA-REVISED; no version changes)
 **What.** nflverse recomputed its expected-points and expected-pass models for every season (first seen in the Dec 2
 pull): EPA changed on about 85% of plays a season, by a median of about 0.07, and success flipped on about 3%. Same
