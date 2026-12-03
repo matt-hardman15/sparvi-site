@@ -53,6 +53,26 @@ def test_a_rehearsal_cannot_be_dated_past_the_seal(monkeypatch):
         R.rehearse("share", SEAL + pd.Timedelta(days=1), 40, 1, None)
 
 
+def test_a_rehearsal_reads_the_sealed_season_without_the_research_pull(monkeypatch):
+    """The frozen files were made before the research pull held anything of the sealed season; two of its tables for
+    that season are dated before May 1, so a rehearsal that read them would not rebuild the files."""
+    seen = {}
+
+    class Stop(Exception):
+        pass
+
+    def roll(name, last, as_of, n_trials, seed, log=print, loader=None):
+        seen["loader"], seen["last"] = loader, last
+        raise Stop
+    monkeypatch.setattr(R, "roll", roll)
+    with pytest.raises(Stop):
+        R.rehearse("fit", pd.Timestamp("2026-05-01"), 40, 1, None)
+    hidden = seen["loader"]
+    assert isinstance(hidden, V.WithoutResearchPull) and hidden.season == targets.VAULT == seen["last"] + 1
+    assert hidden._hidden(f"extra_recruit_teams_{targets.VAULT}") and not hidden._hidden(f"extra_recruit_teams_{targets.VAULT - 1}")
+    assert not hidden._hidden(f"recruits_{targets.VAULT}")                  # only the research pull's tables
+
+
 def test_the_rolled_context_decides_today_and_reads_the_last_season_early(monkeypatch):
     monkeypatch.setattr(R, "seed_cache", lambda *a, **k: 0)                # no real cache is copied by a test
     plain = store.Ctx()
