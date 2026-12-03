@@ -109,6 +109,25 @@ def features(ctx: store.Ctx, v: int, folder: Path) -> Path:
     return folder
 
 
+def _features_job(last: int, as_of: pd.Timestamp, folder: Path, loader) -> None:
+    with rolled(last, as_of, loader) as ctx:
+        features(ctx, last + 1, folder)
+
+
+def features_apart(last: int, as_of: pd.Timestamp, folder: Path, loader=None) -> Path:
+    """`features` in a process of its own. Read in December, season `last` has no cached blocks: they are made from its
+    plays, which takes several gigabytes that a process does not hand back when it is done. Made in the process that
+    then runs the trials, they cost the share rehearsal its runner (Dec 3 2026, run 47119524155). The blocks and the
+    matrix are files, so the caller reads them back; nothing else crosses over."""
+    import multiprocessing as mp
+    job = mp.get_context("spawn").Process(target=_features_job, args=(last, pd.Timestamp(as_of), folder, loader))
+    job.start()
+    job.join()
+    if job.exitcode != 0:
+        raise RuntimeError(f"the feature build for season {last + 1} as of {pd.Timestamp(as_of).date()} ended with code {job.exitcode}")
+    return folder
+
+
 def problem_and_rows(name: str, ctx: store.Ctx, last: int, folder: Path) -> tuple[S.Problem, pd.DataFrame]:
     """The problem on outcome seasons through `last`, and season last + 1's rows without outcomes."""
     if name == "profile":
@@ -126,12 +145,10 @@ def prepared(name: str, last: int, as_of: pd.Timestamp) -> tuple[S.Problem, pd.D
     without outcomes, and how many of the problem's inputs that season lacked (added, all-missing)."""
     as_of = pd.Timestamp(as_of)
     folder = PRIVATE / f"features_{last + 1}_as_of_{as_of.date()}"
-    # Memory: the context keeps every block it has read. What the matrix needed is let go before the problem is put
-    # together, and the whole context before the trials run (the share rehearsal lost its 16 GB runner with it held).
+    # Memory: the matrix is built in a process of its own (features_apart). The context here keeps every block it
+    # reads; it is let go before the trials run (the share rehearsal lost its 16 GB runner with it held).
+    features_apart(last, as_of, folder)
     with rolled(last, as_of) as ctx:
-        features(ctx, last + 1, folder)
-        ctx._memo.clear()
-        gc.collect()
         p, rows = problem_and_rows(name, ctx, last, folder)
         ctx._memo.clear()
     del ctx

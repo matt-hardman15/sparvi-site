@@ -322,7 +322,6 @@ def early(dates: list[pd.Timestamp], log=print) -> dict:
     the spring window: what the model was selected and tested on), and on each early date from rows built that day,
     once with the destinations the source shows now and once with none known. Each is set against the outcome and
     against the baselines as they would have been computed that day. Reads nothing of the sealed season."""
-    from cfb.research import features_build as FB
     from cfb.research import matrix_problems as MP
     from cfb.research import refit as R
     from cfb.research import store, targets
@@ -370,10 +369,8 @@ def early(dates: list[pd.Timestamp], log=print) -> dict:
             if loader is not None:
                 loader.window = v
             folder = R.PRIVATE / f"early_{v}_{day.date()}_{view}"
+            R.features_apart(v - 1, day, folder, loader)             # in its own process: the memory comes back
             with R.rolled(v - 1, day, loader) as cx:
-                folder.mkdir(parents=True, exist_ok=True)
-                FB.warm(cx, v - 1)
-                store.build(v, cx).to_parquet(folder / f"features_{v}.parquet")
                 fr = MP.season_frame(cx, v, with_outcomes=False, features=folder)
                 filed = set(D.entries(cx, v)["player_id"].dropna())
                 on_board = pairs[pairs["player_id"].isin(filed)]
