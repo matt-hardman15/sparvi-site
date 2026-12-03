@@ -241,6 +241,9 @@ def main() -> None:
             with_current()
         except Sealed as e:
             raise SystemExit(f"refused: {e}") from None
+        # Run as a script this file is `__main__`; the table builder imports it by name, a second copy of the module.
+        import ingest.cfb.extra as by_name
+        by_name.CURRENT = True
     if a.check:
         raise SystemExit(0 if check() else 1)
     if a.build:
