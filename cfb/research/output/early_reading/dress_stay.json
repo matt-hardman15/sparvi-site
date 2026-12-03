@@ -6,9 +6,38 @@
  },
  "as_of": "2025-12-03",
  "bytes": 212082,
- "code": "972ceae372b01702bfdd0411aef46f1ae16f509b",
+ "code": "cc731f9734fd600428e0207e3a62b162683d1eea",
  "ok": true,
  "opening": {
+  "as_opened": {
+   "baselines": {
+    "eligibility": {
+     "edge": {
+      "ci90": [
+       0.3748,
+       0.4135
+      ],
+      "est": 0.3937
+     },
+     "within": 0.2104
+    },
+    "no_entry": {
+     "edge": {
+      "ci90": [
+       0.1907,
+       0.2177
+      ],
+      "est": 0.2042
+     },
+     "within": 0.3999
+    }
+   },
+   "passed": true,
+   "pooled": 0.6054,
+   "rows_frozen": 7556,
+   "rows_scored": 7556,
+   "within": 0.6041
+  },
   "early": {
    "baselines": {
     "eligibility": {

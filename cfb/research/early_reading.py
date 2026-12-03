@@ -75,6 +75,27 @@ def report() -> str:
             f"| Model | Rows, {a['as_of']} | Score | Rows, {b['as_of']} | Score |", "|---|---|---|---|---|"]
     for m in b["published"]:
         out.append(f"| `{m}` | {a['published'][m]['rows']:,} | {a['published'][m]['point']:.4f} | {b['published'][m]['rows']:,} | {b['published'][m]['point']:.4f} |")
+    if "as_opened" in a["y_share"]:
+        out += ["", "## The same season read as the 2026 opening held it", "",
+                "The research pull (box scores by game, FCS games and rosters, game- and team-level tables) never requests a season "
+                "while it is sealed, so the 2026 opening held none of its tables for 2026. The readings above held them for 2025. "
+                f"Here the {a['as_of']} reading is made once more with 2025's research tables hidden, and set against the reading that had them.", "",
+                "| Outcome | Players scored | Same value as with the tables | Rank correlation with that reading | Rank correlation with the finished season |",
+                "|---|---|---|---|---|"]
+        for col, label in (("y_share", "Share of the team's work"), ("y_stay", "Stayed with his team"), ("y_share_dst", "Share at the destination (transfers)")):
+            o = a[col]["as_opened"]
+            out.append(f"| {label} | {o['scored']:,} | {o['equal_to_early']:.2%} | {o['rank_correlation_with_early']:.4f} | {o['rank_correlation_with_final']:.4f} |")
+        out += ["", "| Candidate | Score with the tables | Score without them | Lowest edge's low end without them | Result without them |", "|---|---|---|---|---|"]
+        for name in ("share", "stay"):
+            o = read(EARLY, f"dress_{name}.json")["opening"]
+            if "as_opened" not in o:
+                continue
+            c = o["as_opened"]
+            lows = {k: v["edge"]["ci90"][0] for k, v in c["baselines"].items()}
+            out.append(f"| `{name}` | {o['early']['within']:.4f} | {c['within']:.4f} | {min(lows.values()):+.4f} (`{min(lows, key=lows.get)}`) | "
+                       f"{'passed' if c['passed'] else 'not passed'} |")
+        out += ["", "The profile and the fit are scored through their cards' own modules, which read none of these tables. "
+                "The registered rescore after the final reads 2026 with them (pulled on December 3, 2026, after the opening)."]
     out += ["", "## How to read this", "",
             "- One season. It says what the title games changed in 2025, not what they will change in another season.",
             "- The title games add a game for a small share of teams; the outcomes are season-long shares and rates.",

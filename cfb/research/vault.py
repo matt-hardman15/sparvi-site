@@ -240,11 +240,12 @@ def under_card(df: pd.DataFrame, spec: dict, entry: dict, frozen: pd.DataFrame, 
 
 # ---- 5b: the component tests ------------------------------------------------------------------------------------------
 @contextmanager
-def opened(season: int, as_of: pd.Timestamp):
+def opened(season: int, as_of: pd.Timestamp, loader: ResearchLoader | None = None):
     """A research context that may read `season` as of `as_of`: the loader's seal is this date, the season's blocks are
     read as of it and kept apart from the finished seasons' cache, and the outcomes module accepts the season. Outside
-    this block everything is sealed as before."""
-    loader = ResearchLoader()
+    this block everything is sealed as before. `loader`: a research loader of the caller's (cfb/research/serve.py reads
+    a window as it stood before any destination was known); its seal is set here like any other's."""
+    loader = loader or ResearchLoader()
     loader.seal = pd.Timestamp(as_of)
     store.EARLY_BLOCK[season] = pd.Timestamp(as_of)
     cache = None if store.CACHE is None else store.CACHE.parent / f"{store.CACHE.name}_opened_{pd.Timestamp(as_of).date()}"
@@ -252,6 +253,37 @@ def opened(season: int, as_of: pd.Timestamp):
         yield store.Ctx(loader=loader, cache_dir=cache, vault_open=True)
     finally:
         store.EARLY_BLOCK.pop(season, None)
+
+
+class WithoutResearchPull(ResearchLoader):
+    """A season as the 2026 opening held it. The research pull (ingest/cfb/extra.py: box scores by game, FCS games and
+    rosters, game-level and team-level tables) never requests a season while it is sealed, so on December 3, 2026 the
+    runner held none of its tables for 2026. The rehearsals on 2025 held them for 2025, served by date. This loader
+    hides them for one season, so a rehearsal can read that season as the opening read 2026."""
+    season: int = 0
+
+    def _hidden(self, table: str) -> bool:
+        return table.startswith("extra_") and table.endswith(f"_{self.season}")
+
+    def has(self, table: str) -> bool:
+        return not self._hidden(table) and super().has(table)
+
+    def load(self, table: str, as_of, columns: list[str] | None = None) -> pd.DataFrame:
+        if self._hidden(table):
+            raise KeyError(f"{table} is hidden: season {self.season} is read without the research pull's tables")
+        return super().load(table, as_of, columns)
+
+
+def outcomes_as_opened(season: int, as_of: pd.Timestamp) -> pd.DataFrame:
+    """A finished season's outcomes read as of `as_of` without the research pull's tables for it: what the opening's
+    code had for 2026. Its blocks are made without them too, in a cache of their own."""
+    loader = WithoutResearchPull()
+    loader.season = season
+    with opened(season, as_of, loader) as ctx:
+        ctx.vault_open = False                      # the season is not sealed: the ordinary rule serves it
+        if ctx.cache_dir is not None:
+            ctx.cache_dir = ctx.cache_dir.parent / f"{ctx.cache_dir.name}_without_research_pull"
+        return targets.outcomes(ctx, season)
 
 
 def component(entry: dict, frozen: pd.DataFrame, y: pd.Series, season: int) -> dict:
@@ -300,7 +332,8 @@ def dress(name: str, frozen: pd.DataFrame, season: int, as_of: pd.Timestamp, ent
         ctx.vault_open = False                      # the season is not sealed: the ordinary rule serves it
         early = targets.outcomes(ctx, season)
     col = COMPONENT[name]
-    out = {"path": "component", "early": component(entry, frozen, early[col], season), "finished": component(entry, frozen, final[col], season)}
+    out = {"path": "component", "early": component(entry, frozen, early[col], season), "finished": component(entry, frozen, final[col], season),
+           "as_opened": component(entry, frozen, outcomes_as_opened(season, as_of)[col], season)}
     out["ok"] = bool(out["early"]["rows_scored"]) and bool(out["finished"]["rows_scored"])
     log(f"{name} on {season}: {out['finished']['rows_scored']:,} of {out['finished']['rows_frozen']:,} frozen rows scored finished, "
         f"{out['early']['rows_scored']:,} early; within {out['finished'].get('within')} finished, {out['early'].get('within')} early")
@@ -346,12 +379,25 @@ def rehearse(season: int, as_of: pd.Timestamp, log=print) -> dict:
         ev = judged(df, spec)["evaluation"]
         out["published"][model] = {"rows": int(len(df)), "point": ev["point"], "baselines": {b: v["value"] for b, v in ev["baselines"].items()}}
         log(f"{model} on {season}: {ev['point']:.4f} on {len(df):,} rows")
+    bare = outcomes_as_opened(season, as_of)
     for col in ("y_share", "y_stay", "y_share_dst"):
         a, b = early[col].reindex(final.index), final[col]
         both = a.notna() & b.notna()
         out[col] = {"scored_early": int(a.notna().sum()), "scored_final": int(b.notna().sum()),
                     "rank_correlation_early_with_final": round(S.spearman(a[both].to_numpy(float), b[both].to_numpy(float)), 4),
                     "equal": round(float((a[both] == b[both]).mean()), 4)}
+        # The same reading without the research pull's tables for the season (the 2026 opening's condition), against
+        # the reading that had them and against the finished season. Among players the full reading scores.
+        c = bare[col].reindex(final.index)
+        ok, fin = a.notna() & c.notna(), b.notna() & c.notna()
+        out[col]["as_opened"] = {
+            "players_in_the_reading": int(len(bare)), "scored": int(c.notna().sum()), "scored_in_both": int(ok.sum()),
+            "not_scored_here_but_scored_early": int((a.notna() & c.isna()).sum()),
+            "mean": round(float(c[ok].mean()), 4), "mean_early_same_players": round(float(a[ok].mean()), 4),
+            "equal_to_early": round(float((a[ok] == c[ok]).mean()), 4),
+            "rank_correlation_with_early": round(S.spearman(a[ok].to_numpy(float), c[ok].to_numpy(float)), 4),
+            "rank_correlation_with_final": round(S.spearman(b[fin].to_numpy(float), c[fin].to_numpy(float)), 4),
+            "early_positive_here_zero": int(((a[ok] > 0) & (c[ok] == 0)).sum())}
         log(f"{season} {col}: early with final {out[col]['rank_correlation_early_with_final']}, {out[col]['scored_early']:,} of {out[col]['scored_final']:,} scored")
     return out
 
