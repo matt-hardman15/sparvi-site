@@ -1,8 +1,12 @@
 """CFBM-D2: the CFBD tables the player-model research uses that the weekly pull does not (probe: ingest/cfb/probe.py,
-results in cfb/research/output/probe.json). Past seasons only: `first_season` to the season before the current one.
-The current season is the sealed vault season until VAULT-1 and is never requested here.
+results in cfb/research/output/probe.json). Past seasons: `first_season` to the season before the current one.
+The current season is the sealed vault season until VAULT-1 and is never requested before its opening is on record in
+the cards. After it (`--current`, CFBM-PULL-2026): the refit of a candidate that passed predicts the next season from
+this one's blocks, and the registered rescore reads its outcomes by the full rule. The season is unfinished, so its
+responses are never treated as final: every `--current` run asks for all of them again, for the weeks played so far.
 
     python -m ingest.cfb.extra --estimate     # uncached calls needed (no calls)
+    python -m ingest.cfb.extra --current --estimate    # the same with the current season (refused before its opening)
     python -m ingest.cfb.extra --yes          # fetch every response into the cache (finished seasons: never repeated)
     python -m ingest.cfb.extra --build        # write the tables from the cache (no calls)
     python -m ingest.cfb.extra --check        # every file against contracts/cfb_extra_ingest.yml, plus coverage and linkage
@@ -76,13 +80,41 @@ def _probed() -> set[str]:
 PROBED = _probed()
 
 
+CURRENT = False            # set by --current: the current season is requested and built too
+
+
+class Sealed(RuntimeError):
+    pass
+
+
+def opened(root=ROOT) -> bool:
+    """Whether the current season's vault has been opened: every card that registers the vault records an access."""
+    import yaml
+    n = []
+    for card in ("player_profile", "player_projection", "system_fit"):
+        block = yaml.safe_load((root / f"models/cfb/{card}/card.yml").read_text(encoding="utf-8"))["backtest"]["vault"]
+        n.append(int(block.get("accesses", 0)) >= 1 and bool(block.get("opened")))
+    return all(n)
+
+
+def with_current(root=ROOT) -> None:
+    """Turn the current season on for this process. Refused while it is sealed."""
+    global CURRENT
+    if not opened(root):
+        raise Sealed(f"season {cfb().season} is sealed: the research pull asks for it only after its opening is on record in the cards")
+    CURRENT = True
+
+
 def seasons() -> list[int]:
-    return list(range(cfb().first_season, cfb().season))
+    return list(range(cfb().first_season, cfb().season + (1 if CURRENT else 0)))
 
 
 @functools.cache
 def weeks(season: int) -> tuple[tuple[str, int], ...]:
-    g = pd.read_parquet(RAW / "cfb" / f"games_{season}.parquet", columns=["seasonType", "week"])
+    """The season's weeks. For the current season, only weeks with a finished game: the rest have nothing yet."""
+    g = pd.read_parquet(RAW / "cfb" / f"games_{season}.parquet", columns=["seasonType", "week", "completed"])
+    if season >= cfb().season:
+        g = g[g["completed"].fillna(False).astype(bool)]
     return tuple(sorted({(t, int(w)) for t, w in zip(g["seasonType"], g["week"], strict=True)}))
 
 
@@ -96,7 +128,8 @@ def requests() -> list[tuple[str, str, dict, int]]:
             r.append((table, ep, {"year": s, **extra}, s))
         # /recruiting/groups is not used: it returns several unlabeled rows for one team and position group, and the
         # recruits file (ingest/cfb/players.py) already holds every signee it is summed from.
-        r.append(("draft", "/draft/picks", {"year": s + 1}, s))            # the draft after season s
+        if s < cfb().season:
+            r.append(("draft", "/draft/picks", {"year": s + 1}, s))        # the draft after season s (not yet held for the current one)
         for table, (ep, extra) in WEEK.items():
             r += [(table, ep, {"year": s, "week": w, "seasonType": t, **extra}, s) for t, w in weeks(s)]
         if s >= DETAIL_FIRST:
@@ -109,9 +142,10 @@ def requests() -> list[tuple[str, str, dict, int]]:
 def fetch(c: Client) -> int:
     done = 0
     try:
-        for i, (_table, ep, params, _s) in enumerate(requests()):
-            if not c.cached(ep, params):
-                c.get(ep, params, completed=True)
+        for i, (_table, ep, params, s) in enumerate(requests()):
+            final = s < cfb().season                     # the current season's responses are asked for again every run
+            if not final or not c.cached(ep, params):
+                c.get(ep, params, completed=final)
                 done += 1
                 if done % 25 == 0:
                     print(f"  {done} calls ({i + 1} requests in); left this month {c.remaining}", flush=True)
@@ -200,7 +234,13 @@ def main() -> None:
     ap.add_argument("--yes", action="store_true")
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--current", action="store_true", help="the current season too (after its vault opening; asked for again on every run)")
     a = ap.parse_args()
+    if a.current:
+        try:
+            with_current()
+        except Sealed as e:
+            raise SystemExit(f"refused: {e}") from None
     if a.check:
         raise SystemExit(0 if check() else 1)
     if a.build:
@@ -208,9 +248,9 @@ def main() -> None:
         extra_tables.build()
         return
     c = Client()
-    need = [(t, e, p) for t, e, p, _ in requests() if not c.cached(e, p)]
+    need = [(t, e, p) for t, e, p, s in requests() if s >= cfb().season or not c.cached(e, p)]
     by = pd.Series([t for t, _, _ in need]).value_counts().to_dict() if need else {}
-    print(f"{len(requests())} requests, {len(need)} not cached: {by}")
+    print(f"{len(requests())} requests, {len(need)} to call" + (f" (season {cfb().season} is asked for in full every run)" if CURRENT else "") + f": {by}")
     if a.estimate:
         return
     if need and not a.yes:

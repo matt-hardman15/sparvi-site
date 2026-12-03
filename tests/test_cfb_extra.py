@@ -64,6 +64,57 @@ def test_no_request_is_for_the_current_season():
     assert not [1 for _, ep, p, _ in reqs if ep != "/draft/picks" and p.get("year") == cfb().season]
 
 
+def test_the_current_season_is_asked_for_only_after_its_opening(tmp_path, monkeypatch):
+    """CFBM-PULL-2026: `--current` is refused until every card records the opening; then the season is requested for
+    the weeks played, without a draft that has not been held, and never from the cache."""
+    import yaml
+
+    from sparvi.config import cfb
+    season = cfb().season
+
+    def cards(accesses, opened):
+        for card in ("player_profile", "player_projection", "system_fit"):
+            d = tmp_path / "models" / "cfb" / card
+            d.mkdir(parents=True, exist_ok=True)
+            vault = {"accesses": accesses, **({"opened": [{"which": "first"}]} if opened else {})}
+            (d / "card.yml").write_text(yaml.safe_dump({"backtest": {"vault": vault}}), encoding="utf-8")
+    monkeypatch.setattr(extra, "CURRENT", False)
+    cards(0, False)
+    assert not extra.opened(tmp_path)
+    with pytest.raises(extra.Sealed):
+        extra.with_current(tmp_path)
+    assert extra.CURRENT is False and max(extra.seasons()) == season - 1
+    cards(1, False)
+    assert not extra.opened(tmp_path)                       # a count without the opening's record is not an opening
+    cards(1, True)
+    extra.with_current(tmp_path)
+    assert max(extra.seasons()) == season
+    games = pd.DataFrame({"seasonType": ["regular", "regular", "postseason"], "week": [1, 2, 1], "completed": [True, False, None]})
+    monkeypatch.setattr(pd, "read_parquet", lambda *a, **k: games)
+    extra.weeks.cache_clear()
+    assert extra.weeks(season) == (("regular", 1),)        # only a week with a finished game
+    assert extra.weeks(season - 1) == (("postseason", 1), ("regular", 1), ("regular", 2))
+    reqs = [r for r in extra.requests() if r[3] == season]
+    assert reqs and not [1 for t, *_ in reqs if t == "draft"]
+    assert {p.get("week") for t, _, p, _ in reqs if t == "box_players"} == {1}
+    extra.weeks.cache_clear()
+
+    class C:
+        calls: list = []
+        remaining = 0
+
+        def cached(self, ep, params):
+            return True                                     # everything is in the cache
+
+        def get(self, ep, params, completed):
+            self.calls.append((params.get("year"), completed))
+    monkeypatch.setattr(pd, "read_parquet", lambda *a, **k: games)
+    c = C()
+    n = extra.fetch(c)
+    extra.weeks.cache_clear()
+    assert n == len(reqs) and {y for y, _ in c.calls} == {season} and not any(done for _, done in c.calls)
+
+
 def test_snapshot_dates_for_the_research_tables(tmp_path, monkeypatch):
     """A game row is public the day after kickoff; a season table on its rule's date, never earlier."""
     from ingest import snapshot
