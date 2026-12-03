@@ -153,8 +153,10 @@ backtest:
   vault:
     seasons:
     - 2026
-    note: Season 2026 outcomes are sealed. They are read once, on December 7 or 8, 2026, after every candidate below
-      has its frozen file's hash in this block (Matt, 2026-12-01, VAULT-EARLY; first set for January 2027).
+    note: Season 2026 outcomes are sealed. They are read once, on Matt's go after the amendment of 2026-12-03 is merged
+      (the regular season, read as of December 3, 2026; before that amendment it was December 7 or 8, 2026, through the
+      conference championship games), after every candidate below has its frozen file's hash in this block (Matt,
+      2026-12-01, VAULT-EARLY; first set for January 2027).
     accesses: 0
     candidates:
     - name: search_profile_v1
@@ -172,10 +174,21 @@ backtest:
       rows: 'Frozen: every player and feature with the feature minimum in 2025. Scored: those that also reach the
         minimum in 2026 (this block''s row rule; which rows are scored depends on 2026 playing time only, never
         on the prediction).'
-      outcome_window: Season 2026 through the conference championship games (the vault opens December 7 or 8, 2026;
-        Matt, VAULT-EARLY). Bowls and the playoff are not in the first score; the same frozen file is scored again
-        on the full season after the January 25, 2027 final, and both scores are reported. The first score decides
-        the gate.
+      outcome_window: 'Season 2026 through the regular season: games through November 28, 2026, read as of December
+        3, 2026 (amended 2026-12-03, Matt; see `amended` in this entry). Before the amendment: through the conference
+        championship games, the vault opening December 7 or 8, 2026 (Matt, VAULT-EARLY). Conference championship
+        games, bowls and the playoff are not in the first score; the same frozen file is scored again on the full
+        season after the January 25, 2027 final, and both scores are reported. The first score decides the gate.'
+      amended: '2026-12-03 (Matt). The first score reads the 2026 regular season (games through November 28, read as
+        of December 3), not the season through the conference championship games, and the vault opens on Matt''s
+        go once this amendment is merged, not on December 7 or 8. It opens before the next pull of 2026 data (the
+        runner holds the December 2 pull), so every outcome is read from the same games. Reason: the board goes to
+        programs before the January window, and the refit and publication follow the opening; the days gained
+        were judged worth more than the title games. No 2026 outcome had been read by anyone or anything when
+        this was decided, and nothing else in this entry changes: the frozen file and its hash, the rows, the
+        metric, the baselines, the gate and the rescore on the finished season. Measured first on 2025, the same
+        code reading that season before and after its title games (review/cfb-models/early_reading.md; the
+        aggregate files are in cfb/research/output/early_reading/).'
       metric: 'This block''s primary metric: rank correlation within component and season, averaged by rows (`within:
         [fold, feature]`), on the one fold 2026.'
       baselines:

@@ -106,8 +106,9 @@ def report(res: dict, source: str) -> str:
         out.append(f"| `{model}` | {p['rows']:,} | {num(ev['point'])} | " + (f"`{b}` {num(ev['baselines'][b]['value'])}" if b else "n/a")
                    + f" | {'passed' if p['gate']['passed'] else 'not passed'} |")
     out += ["", "## How to read this", "",
-            "- **First score and rescore.** The first score reads the season through the conference championship games; bowls and the playoff "
-            "are not in it. The same frozen files are scored again on the finished season, and both are reported. The first score decides the gate.",
+            "- **First score and rescore.** The first score reads the regular season (as amended on December 3, 2026, before the season was read; "
+            "it was first registered through the conference championship games). Title games, bowls and the playoff are not in it. The same "
+            "frozen files are scored again on the finished season, and both are reported. The first score decides the gate.",
             "- **A pass is for the procedure.** A candidate that passes is refitted with this season in its training data before anything is published.",
             "- **One season.** Each test here is one season's rows. The searches' own estimates, over several seasons, are in the search reports beside this one.",
             "- **Nothing here was tuned on this season.** The candidates, their baselines and their gates were registered, and the predictions "
