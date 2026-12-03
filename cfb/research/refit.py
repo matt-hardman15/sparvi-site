@@ -164,9 +164,10 @@ def roll(name: str, last: int, as_of: pd.Timestamp, n_trials: int, seed: int, lo
     """The registered procedure with `last` as its newest outcome season: {"summary", "_predictions"} as a freeze gives."""
     as_of = pd.Timestamp(as_of)
     p, rows, added = prepared(name, last, as_of)
-    fz = S.freeze(p, rows, n_trials, seed, log=None, season=last + 1)
+    learned = int((p.rows["season"] == last).sum())
+    fz = S.freeze(p, rows, n_trials, seed, log=None, season=last + 1, consume=True)      # p's table is given up here
     fz["summary"].update({"as_of": str(as_of.date()), "inputs_absent": added, "games": V.games_on_file(last, as_of),
-                          "learned_rows_of_newest_season": int((p.rows["season"] == last).sum())})
+                          "learned_rows_of_newest_season": learned})
     log(f"{name}: season {last + 1} from seasons through {last} as of {as_of.date()}: {fz['summary']['rows']:,} rows, trials {fz['summary']['selected']}")
     return fz
 
