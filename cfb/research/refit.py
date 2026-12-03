@@ -140,15 +140,15 @@ def problem_and_rows(name: str, ctx: store.Ctx, last: int, folder: Path) -> tupl
 
 
 # ---- 3: the run ------------------------------------------------------------------------------------------------------
-def prepared(name: str, last: int, as_of: pd.Timestamp) -> tuple[S.Problem, pd.DataFrame, int]:
+def prepared(name: str, last: int, as_of: pd.Timestamp, loader=None) -> tuple[S.Problem, pd.DataFrame, int]:
     """What a roll works on: the problem on outcome seasons through `last` read as of `as_of`, season last + 1's rows
     without outcomes, and how many of the problem's inputs that season lacked (added, all-missing)."""
     as_of = pd.Timestamp(as_of)
     folder = PRIVATE / f"features_{last + 1}_as_of_{as_of.date()}"
     # Memory: the matrix is built in a process of its own (features_apart). The context here keeps every block it
     # reads; it is let go before the trials run (the share rehearsal lost its 16 GB runner with it held).
-    features_apart(last, as_of, folder)
-    with rolled(last, as_of) as ctx:
+    features_apart(last, as_of, folder, loader)
+    with rolled(last, as_of, loader) as ctx:
         p, rows = problem_and_rows(name, ctx, last, folder)
         ctx._memo.clear()
     del ctx
@@ -160,13 +160,14 @@ def prepared(name: str, last: int, as_of: pd.Timestamp) -> tuple[S.Problem, pd.D
     return p, rows, added
 
 
-def roll(name: str, last: int, as_of: pd.Timestamp, n_trials: int, seed: int, log=print) -> dict:
+def roll(name: str, last: int, as_of: pd.Timestamp, n_trials: int, seed: int, log=print, loader=None) -> dict:
     """The registered procedure with `last` as its newest outcome season: {"summary", "_predictions"} as a freeze gives."""
     as_of = pd.Timestamp(as_of)
-    p, rows, added = prepared(name, last, as_of)
-    fz = S.freeze(p, rows, n_trials, seed, log=None, season=last + 1)
+    p, rows, added = prepared(name, last, as_of, loader)
+    learned = int((p.rows["season"] == last).sum())
+    fz = S.freeze(p, rows, n_trials, seed, log=None, season=last + 1, consume=True)      # p's table is given up here
     fz["summary"].update({"as_of": str(as_of.date()), "inputs_absent": added, "games": V.games_on_file(last, as_of),
-                          "learned_rows_of_newest_season": int((p.rows["season"] == last).sum())})
+                          "learned_rows_of_newest_season": learned})
     log(f"{name}: season {last + 1} from seasons through {last} as of {as_of.date()}: {fz['summary']['rows']:,} rows, trials {fz['summary']['selected']}")
     return fz
 
@@ -195,8 +196,14 @@ def rehearse(name: str, as_of: pd.Timestamp, n_trials: int, seed: int, bucket, l
     if as_of > SEAL:
         raise Refused(f"a rehearsal is dated on or before the seal ({SEAL.date()}), not {as_of.date()}: a later date would serve the sealed season")
     last = targets.VAULT - 1
-    fz = roll(name, last, as_of, n_trials, seed, log)
-    out = {"problem": name, "rehearsal": True, "refit": fz["summary"], "sha256": S.sha256(S.frozen_bytes(fz["_predictions"])),
+    # The frozen files were made while the research pull held nothing of the sealed season (it never requests one).
+    # Since the pull of December 3, 2026 it does, and two of its tables for that season are dated before May 1 (the
+    # recruiting-class tables, February 15): a rehearsal that read them no longer rebuilt the fit's or stay's file
+    # (same trials, largest difference under a thousandth for the fit). The rehearsal reads the season as the freeze did.
+    loader = V.WithoutResearchPull()
+    loader.season = targets.VAULT
+    fz = roll(name, last, as_of, n_trials, seed, log, loader)
+    out = {"problem": name, "rehearsal": True, "without_research_pull_of": targets.VAULT, "refit": fz["summary"], "sha256": S.sha256(S.frozen_bytes(fz["_predictions"])),
            "code": os.environ.get("GITHUB_SHA", ""), "run": os.environ.get("GITHUB_RUN_ID", "")}
     entry = V.registered()[name]
     out["registered_sha256"] = entry["frozen"]["sha256"]

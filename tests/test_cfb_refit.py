@@ -53,6 +53,45 @@ def test_a_rehearsal_cannot_be_dated_past_the_seal(monkeypatch):
         R.rehearse("share", SEAL + pd.Timedelta(days=1), 40, 1, None)
 
 
+def test_a_rehearsal_reads_the_sealed_season_without_the_research_pull(monkeypatch):
+    """The frozen files were made before the research pull held anything of the sealed season; two of its tables for
+    that season are dated before May 1, so a rehearsal that read them would not rebuild the files."""
+    seen = {}
+
+    class Stop(Exception):
+        pass
+
+    def roll(name, last, as_of, n_trials, seed, log=print, loader=None):
+        seen["loader"], seen["last"] = loader, last
+        raise Stop
+    monkeypatch.setattr(R, "roll", roll)
+    with pytest.raises(Stop):
+        R.rehearse("fit", pd.Timestamp("2026-05-01"), 40, 1, None)
+    hidden = seen["loader"]
+    assert isinstance(hidden, V.WithoutResearchPull) and hidden.season == targets.VAULT == seen["last"] + 1
+    assert hidden._hidden(f"extra_recruit_teams_{targets.VAULT}") and not hidden._hidden(f"extra_recruit_teams_{targets.VAULT - 1}")
+    assert not hidden._hidden(f"recruits_{targets.VAULT}")                  # only the research pull's tables
+
+
+def test_a_loader_crosses_into_the_feature_process_with_its_settings():
+    """The first rehearsal with a loader of its own stopped here: the table definitions hold functions that cannot be
+    pickled (run 47182394517)."""
+    import pickle
+
+    from cfb.research import serve
+    hidden = V.WithoutResearchPull()
+    hidden.season, hidden.seal = 2026, pd.Timestamp("2026-05-01")
+    back = pickle.loads(pickle.dumps(hidden))
+    assert type(back) is V.WithoutResearchPull and back.season == 2026 and back.seal == pd.Timestamp("2026-05-01")
+    assert back._hidden("extra_recruit_teams_2026") and set(back.tables) == set(hidden.tables)
+    blank = serve.NoDestinations()
+    blank.window = 2025
+    back = pickle.loads(pickle.dumps(blank))
+    assert type(back) is serve.NoDestinations and back.window == 2025 and back.seal == SEAL
+    plain = pickle.loads(pickle.dumps(ResearchLoader()))
+    assert type(plain) is ResearchLoader and plain.seal == SEAL and plain.source == "raw"
+
+
 def test_the_rolled_context_decides_today_and_reads_the_last_season_early(monkeypatch):
     monkeypatch.setattr(R, "seed_cache", lambda *a, **k: 0)                # no real cache is copied by a test
     plain = store.Ctx()

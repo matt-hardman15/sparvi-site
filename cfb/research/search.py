@@ -138,12 +138,17 @@ def _design(train: pd.DataFrame, test: pd.DataFrame, cols: list[str], dummies: b
 
 def _fit_predict(trial: dict, train: pd.DataFrame, test: pd.DataFrame, cols: list[str], test_season: int, dummies: bool) -> np.ndarray:
     A, B, _ = _design(train, test, cols, dummies)
-    y = train["y"].to_numpy(float)
-    w = np.ones(len(train))
+    return _fit_arrays(trial, A, B, train["y"].to_numpy(float), train["season"].to_numpy(float), test_season)
+
+
+def _fit_arrays(trial: dict, A: np.ndarray, B: np.ndarray, y: np.ndarray, season: np.ndarray, test_season: int) -> np.ndarray:
+    """The fit and the prediction from the design matrices alone, so a caller can let the tables go first (the same
+    arithmetic in the same order as before it was split out of _fit_predict, Dec 3 2026)."""
+    w = np.ones(len(y))
     if trial["half_life"]:
-        w = 0.5 ** ((test_season - train["season"].to_numpy(float)) / trial["half_life"])
+        w = 0.5 ** ((test_season - season) / trial["half_life"])
     if A.shape[1] == 0:
-        return np.full(len(test), np.average(y, weights=w))
+        return np.full(len(B), np.average(y, weights=w))
     if trial["family"] == "ridge":
         mu, sd = A.mean(axis=0), A.std(axis=0)
         ok = sd > 0
@@ -187,16 +192,23 @@ def walk_forward(p: Problem, trial: dict, rows: pd.DataFrame | None = None) -> p
     cols = [c for g in trial["groups"] for c in p.groups[g]]
     out = []
     seasons = predicted_seasons(p, rows)
+    keep = ["season", "segment", "y", *cols]                                     # only the trial's columns are copied
     for s in seasons:
-        used = rows[["season", "segment", "y", *cols]]                           # only the trial's columns are copied
-        train, test = used[(used["season"] < s) & (used["season"] >= p.first_train)], used[used["season"] == s]
+        # Memory (the share refit with 2026 among its seasons lost its 16 GB runner, Dec 3 2026): each table is taken
+        # from `rows` once, with no copy of the whole table between, and the one-model fit lets them go before it runs.
+        train, test = rows.loc[(rows["season"] < s) & (rows["season"] >= p.first_train), keep], rows.loc[rows["season"] == s, keep]
+        if not trial["segmented"]:
+            A, B, _ = _design(train, test, cols, True)
+            y, season, index = train["y"].to_numpy(float), train["season"].to_numpy(float), test.index
+            del train, test
+            out.append(pd.Series(_fit_arrays(trial, A, B, y, season, s), index=index))
+            del A, B
+            continue
         if trial["segmented"]:
             for seg, te in test.groupby("segment"):
                 tr = train[train["segment"] == seg]
                 pred = _fit_predict(trial, tr, te, cols, s, False) if len(tr) >= 30 else np.full(len(te), train["y"].mean())
                 out.append(pd.Series(pred, index=te.index))
-        else:
-            out.append(pd.Series(_fit_predict(trial, train, test, cols, s, True), index=test.index))
     return pd.concat(out).reindex(rows.index[rows["season"].isin(seasons)])
 
 
@@ -395,7 +407,7 @@ def check_frozen_rows(p: Problem, vault: pd.DataFrame, before: int | None = None
 
 
 def freeze(p: Problem, vault: pd.DataFrame, n_trials: int, seed: int, log=None, before: int | None = None,
-           season: int | None = None) -> dict:
+           season: int | None = None, consume: bool = False) -> dict:
     """The search's procedure applied to a season whose outcomes nobody has read (CFBM-V). `vault` holds that season's
     rows: the same columns as `p.rows`, every outcome missing. The trials are the search's own (same space, seed and
     numbers); they are ranked on the INNER seasons before the vault season, the best KEEP are fitted on every earlier
@@ -428,6 +440,8 @@ def freeze(p: Problem, vault: pd.DataFrame, n_trials: int, seed: int, log=None, 
     # With no row to freeze the table is the problem's own: appending an empty frame would only risk its column types.
     rows = pd.concat([earlier, vault.assign(y=np.nan)], ignore_index=True) if len(vault) else earlier.reset_index(drop=True)
     del earlier
+    if consume:                                                 # the caller is done with the problem's table: hold it once, not twice
+        p.rows = rows.iloc[:0]
     q = dataclasses.replace(p, rows=rows, test_seasons=(v,))
     known = rows.iloc[:n_known]                                # the seasons before v, by position: no copy of the table
     if not (known["season"] < v).all():

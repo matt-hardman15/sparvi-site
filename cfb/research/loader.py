@@ -38,6 +38,13 @@ class NotAResearchTable(RuntimeError):
     pass
 
 
+def _rebuilt(cls, plain: dict):
+    loader = cls()
+    for k, v in plain.items():
+        setattr(loader, k, v)
+    return loader
+
+
 class ResearchLoader(Loader):
     # The last date this loader serves. Every loader is sealed at SEAL; the one made by cfb/research/vault.py for the
     # registered opening sets its own to the opening's date (VAULT-1), and no other code sets it.
@@ -48,6 +55,13 @@ class ResearchLoader(Loader):
         if self.source != "raw":
             raise ValueError("the research loader reads local files (the development workflow restores them)")
         self._frames: dict[str, tuple[pd.DataFrame, pd.Series | None]] = {}
+
+    def __reduce__(self):
+        """Into another process (a rolled run builds its features in one of its own): the class and its plain settings
+        (the seal, a subclass's season or window). The table definitions hold functions that cannot be sent and are made
+        again there; frames read so far, the read ledger and a test's poison hook stay behind."""
+        plain = {k: v for k, v in vars(self).items() if isinstance(v, (int, str, pd.Timestamp))}
+        return _rebuilt, (type(self), plain)
 
     def has(self, table: str) -> bool:
         return table in self.tables and self.tables[table][1].path.exists()
