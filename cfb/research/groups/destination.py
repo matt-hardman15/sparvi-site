@@ -34,7 +34,7 @@ import pandas as pd
 from cfb.research.groups import context as C
 from cfb.research.groups import own
 from cfb.research.groups import who as W
-from cfb.research.store import POS_GROUP, Ctx, first_season, group, history, season_block, units
+from cfb.research.store import POS_GROUP, Ctx, block_date, first_season, group, history, season_block, units
 
 OPPS = ("dropback", "carry", "target")
 OPP_OF = {"QB": "dropback", "RB": "carry", "WR": "target", "TE": "target"}
@@ -309,7 +309,9 @@ def records(ctx: Ctx, t: int) -> dict[str, pd.DataFrame]:
         if not ms:
             return {}
         m = pd.concat(ms, ignore_index=True)
-        coach = C.coach_rows(ctx, pd.Timestamp(t, 2, 1), t - 1, games=True)
+        # Read on the date last season's blocks are: February 1 of t, or the day a season still being played is read
+        # (a refit in December; found on the first refit, Dec 3 2026, which the loader refused: the date was past its seal).
+        coach = C.coach_rows(ctx, block_date(t - 1), t - 1, games=True)
         if len(coach):
             coach = coach.assign(games=coach["games"].astype(float).fillna(0.0)).sort_values(["season", "school", "games"], ascending=[True, True, False],
                                                                                            kind="stable").drop_duplicates(["season", "school"])

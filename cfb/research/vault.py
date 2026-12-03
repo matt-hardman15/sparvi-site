@@ -240,11 +240,12 @@ def under_card(df: pd.DataFrame, spec: dict, entry: dict, frozen: pd.DataFrame, 
 
 # ---- 5b: the component tests ------------------------------------------------------------------------------------------
 @contextmanager
-def opened(season: int, as_of: pd.Timestamp):
+def opened(season: int, as_of: pd.Timestamp, loader: ResearchLoader | None = None):
     """A research context that may read `season` as of `as_of`: the loader's seal is this date, the season's blocks are
     read as of it and kept apart from the finished seasons' cache, and the outcomes module accepts the season. Outside
-    this block everything is sealed as before."""
-    loader = ResearchLoader()
+    this block everything is sealed as before. `loader`: a research loader of the caller's (cfb/research/serve.py reads
+    a window as it stood before any destination was known); its seal is set here like any other's."""
+    loader = loader or ResearchLoader()
     loader.seal = pd.Timestamp(as_of)
     store.EARLY_BLOCK[season] = pd.Timestamp(as_of)
     cache = None if store.CACHE is None else store.CACHE.parent / f"{store.CACHE.name}_opened_{pd.Timestamp(as_of).date()}"

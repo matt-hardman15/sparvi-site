@@ -61,6 +61,8 @@ on:
           - vault-recover
           - refit-rehearse
           - refit
+          - serve-early
+          - serve
       seasons:
         description: "features: target seasons to rebuild with later data removed (years, space-separated)"
         type: string
@@ -90,6 +92,10 @@ on:
         description: "vault, vault-recover: the registered second score, on the finished season (after the January final)"
         type: boolean
         default: false
+      dates:
+        description: "serve-early: dates in the last finished window, comma-separated (YYYY-MM-DD,YYYY-MM-DD)"
+        type: string
+        default: ""
       resume:
         description: "vault: only when an opening on record died before its result, and Matt said to resume: what happened (kept on record)"
         type: string
@@ -99,7 +105,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: dev-cfb-${{ github.ref }}-${{ inputs.task }}-${{ (inputs.task == 'search' || inputs.task == 'freeze' || inputs.task == 'rehearse' || inputs.task == 'vault-dress' || inputs.task == 'refit-rehearse' || inputs.task == 'refit') && inputs.problem || 'one' }}
+  group: dev-cfb-${{ github.ref }}-${{ inputs.task }}-${{ (inputs.task == 'search' || inputs.task == 'freeze' || inputs.task == 'rehearse' || inputs.task == 'vault-dress' || inputs.task == 'refit-rehearse' || inputs.task == 'refit' || inputs.task == 'serve') && inputs.problem || 'one' }}
   cancel-in-progress: true
 
 jobs:
@@ -117,6 +123,7 @@ jobs:
       PROBLEM: ${{ inputs.problem }}
       TRIALS: ${{ inputs.trials }}
       AS_OF: ${{ inputs.as_of }}
+      DATES: ${{ inputs.dates }}
       GAMES_THROUGH: ${{ inputs.games_through }}
       RESUME: ${{ inputs.resume }}
       RESCORE: ${{ inputs.rescore && '--rescore' || '' }}
@@ -126,6 +133,7 @@ jobs:
         run: |
           if ! printf '%s\n' "$SEASONS" | grep -qE '^[0-9 ]*$'; then echo "seasons may hold only years and spaces"; exit 1; fi
           if ! printf '%s' "$TRIALS" | grep -qE '^[0-9]{1,4}$'; then echo "trials is a number"; exit 1; fi
+          if ! printf '%s\n' "$DATES" | grep -qE '^([0-9]{4}-[0-9]{2}-[0-9]{2}(,[0-9]{4}-[0-9]{2}-[0-9]{2})*)?$'; then echo "dates are YYYY-MM-DD, comma-separated"; exit 1; fi
           for d in "$AS_OF" "$GAMES_THROUGH"; do
             if ! printf '%s\n' "$d" | grep -qE '^([0-9]{4}-[0-9]{2}-[0-9]{2})?$'; then echo "a date is YYYY-MM-DD"; exit 1; fi
           done
@@ -369,3 +377,30 @@ jobs:
       - name: Record of the refit (aggregate file only)
         if: inputs.task == 'refit'
         run: uv run python scripts/dev_results.py emit "cfb/research/output/refit_$PROBLEM.json"
+
+      # CFBM-PUBLISH. A refit kept as fitted models (cfb/research/serve.py), so the board can score rows that did not
+      # exist on the refit's date: every entrant at every program. The rehearsal serves the fit early in the last finished
+      # window (rows built on each date, with the destinations the source shows and with none known) and scores it; it
+      # reads nothing of the sealed season and stores nothing.
+      - name: Serve the fit early in a finished window, scored
+        if: inputs.task == 'serve-early'
+        run: uv run python -m cfb.research.serve --early "$DATES"
+
+      - name: Record of the early serving (aggregate file only)
+        if: inputs.task == 'serve-early'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/serve_early_fit.json
+
+      # The served model of a refit on record: refused anywhere but an Actions run on main, without the refit's record,
+      # and by the refit's own gate. The model goes to the private bucket only.
+      - name: Fit the served model of a refit
+        if: inputs.task == 'serve'
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m cfb.research.serve "$PROBLEM"
+
+      - name: Record of the served model (aggregate file only)
+        if: inputs.task == 'serve'
+        run: uv run python scripts/dev_results.py emit "cfb/research/output/serve_$PROBLEM.json"
