@@ -16,6 +16,7 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
   <div class="controls" id="c2"></div>
   <p class="print-only caption" id="phead"></p>
   <div id="prog"></div>
+  <p class="cmp-bar no-print" id="cmpbar"></p>
   <div id="t"><div class="loading">Loading…</div></div>
   <p class="caption" id="tcap"></p>
 </div>
@@ -117,6 +118,27 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
     return `Expected to open up: about ${f.pct(open)} of last season's ${what}: ${f.pct(portal)} from portal entries filed so far, the rest from ${usual}.`;
   };
   let table = null, tableKey = "";
+  // Compare (BOARD-COMPARE): tick up to three players at a position and open them side by side. The ticks are kept
+  // while the list is filtered or sorted and dropped when the position or the window changes.
+  const CMP_MAX = 3, cmp = new Map();
+  let cmpFor = "";
+  const cmpCol = { key: "cmp", label: "", align: "l", tool: true, sortVal: r => (cmp.has(r.url) ? 1 : 0), title: `Tick up to ${CMP_MAX} players to compare them side by side`,
+    html: r => (r.url ? `<input type="checkbox" data-cmp="${esc(r.url)}" aria-label="Compare ${esc(r.name)}"${cmp.has(r.url) ? " checked" : ""}${!cmp.has(r.url) && cmp.size >= CMP_MAX ? " disabled" : ""}>` : "") };
+  function cmpBar() {
+    const bar = document.getElementById("cmpbar"), names = [...cmp.values()];
+    if (cmp.size < 2) { bar.textContent = cmp.size ? `${names[0]} is ticked. Tick one or two more to compare them side by side.` : `Tick two or three players in the table to compare them side by side.`; return; }
+    bar.replaceChildren(S.el("a", { href: `/cfb/tools/portal-compare.html?win=${st.win}&p=${[...cmp.keys()].join(",")}${st.prog ? `&prog=${encodeURIComponent(st.prog)}` : ""}` },
+      `Compare ${names.join(names.length > 2 ? ", " : " and ")} side by side`), " ",
+      S.el("button", { type: "button", class: "cmp-x", onclick: () => { cmp.clear(); document.querySelectorAll("#t input[data-cmp]").forEach(x => { x.checked = false; x.disabled = false; }); cmpBar(); } }, "Clear"));
+  }
+  document.getElementById("t").addEventListener("change", ev => {
+    const box = ev.target.closest("input[data-cmp]");
+    if (!box) return;
+    const r = board.players.find(x => x.url === box.dataset.cmp);
+    if (box.checked && r && cmp.size < CMP_MAX) cmp.set(r.url, r.name); else { cmp.delete(box.dataset.cmp); box.checked = false; }
+    document.querySelectorAll("#t input[data-cmp]").forEach(x => { x.disabled = !x.checked && cmp.size >= CMP_MAX; });
+    cmpBar();
+  });
   // The downloaded file is named for what it holds: window, position, program if one is picked, and the board's date.
   const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const fileName = () => ["sparvi-portal", st.win, st.pos, st.prog ? slug(st.prog) : null, st.prog ? st.list : null, board.as_of].filter(Boolean).join("-");
@@ -166,6 +188,9 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
           : `The list below is the experimental fit model's top ${programs.top} at ${st.pos} for this program. It is ${board.model_state}: ${board.model_reason}.`)));
     }
     if (!board.players.some(r => r.left != null)) cols = cols.filter(x => x.key !== "left");   // a window before the rule has no estimate
+    if (cmpFor !== st.win + st.pos) { cmp.clear(); cmpFor = st.win + st.pos; }
+    if (board.players.some(r => r.url)) cols = [cmpCol, ...cols];
+    cmpBar();
     const tk = cols.map(x => x.key).join() + key;
     if (!table || tk !== tableKey) { table = S.table(document.getElementById("t"), cols, { sortKey: key, desc: !key.endsWith("_rank"), pageSize: 25, csv: fileName, print: true }); tableKey = tk; }
     table.update(rows);
