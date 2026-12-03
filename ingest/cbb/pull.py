@@ -22,9 +22,11 @@ sparvi.toml [cbb]:
                                overwritten: an outcome table, never a feature for the season it describes
     cache/, _calls.csv         raw responses and the call log (ingest/cfb/client.py)
 
-The API returns at most 3,000 games a call (1,000 for player box scores), so games are pulled by calendar month and
-player box scores by week; a window that comes back at its cap stops the pull. A window is cached for good a week
-after it ends. Columns and types are cast to contracts/cbb_ingest.yml: a column the contract doesn't list is not
+The API returns at most 3,000 rows a call (1,000 for player box scores), and silently drops the rest. A row is a game
+for games and lines, but a game x team for both box score endpoints: 3,000 team box rows are 1,500 games, fewer than a
+full month has. So games and lines are pulled by calendar month and both box scores by week; a window that comes back
+at its cap stops the pull. (Team box scores were pulled by month until Dec 3 2026, and a month over 1,500 games lost
+the rest.) A window is cached for good a week after it ends. Columns and types are cast to contracts/cbb_ingest.yml: a column the contract doesn't list is not
 kept, and a contract column the source stops sending fails the checks.
 
 Past seasons (CBB-HIST): `--history` pulls each season from sparvi.toml [cbb] history_first to the one before the
@@ -60,7 +62,9 @@ OUT = RAW / "cbb"
 HISTORY_FLOOR = 2000         # a history pull must leave at least this many calls in the month (football, the portal window)
 RATINGS = ("ratings_adjusted", "ratings_srs", "ratings_elo")     # overwritten at the source: current season only
 FINISHED_DAYS = 7            # a window is final (cacheable) this long after it ends
-CAPS = {"/games": 3000, "/games/teams": 3000, "/lines": 3000, "/games/players": 1000}    # games per call (API docs)
+# Rows per call. Measured on the cached responses (Dec 3 2026): team box calls stop at exactly 3,000 rows, which is 1,500
+# games, and the fullest week of player box scores returned 992 rows.
+CAPS = {"/games": 3000, "/games/teams": 3000, "/lines": 3000, "/games/players": 1000}
 TYPES = {"BIGINT": "Int64", "DOUBLE": "float64", "BOOLEAN": "boolean", "VARCHAR": "string"}
 NOT_KEPT = {"teams": ("logos",), "portal": ("destination",)}      # columns left out on purpose (everything else not in the contract is named on the console)
 
@@ -99,7 +103,7 @@ def requests_for(now: datetime | None = None, season: int | None = None) -> list
          ("portal", "/recruiting/portal", {"year": s}, False)]
     if past:
         r = [(t, ep, prm, True) for t, ep, prm, _ in r if t not in RATINGS]
-    for table, ep, days in (("games", "/games", None), ("team_games", "/games/teams", None), ("lines", "/lines", None),
+    for table, ep, days in (("games", "/games", None), ("team_games", "/games/teams", 7), ("lines", "/lines", None),
                             ("player_games", "/games/players", 7)):
         for a, b in windows(days, s):
             # Box scores, lines and player lines don't exist before a game is played. The games table does: it is the
@@ -229,9 +233,8 @@ def pull(c: Client, infer_only: bool = False, season: int | None = None) -> dict
     for table, ep, prm, done in requests_for(season=s):
         data = c.get(ep, prm, done)
         if ep in CAPS:
-            games = len({g.get("gameId", g.get("id")) for g in data})
-            if games >= CAPS[ep]:
-                raise RuntimeError(f"{ep} {prm['startDateRange'][:10]} to {prm['endDateRange'][:10]} returned {games} games, the "
+            if len(data) >= CAPS[ep]:       # rows, not games: a box score response has a row for each team of a game
+                raise RuntimeError(f"{ep} {prm['startDateRange'][:10]} to {prm['endDateRange'][:10]} returned {len(data)} rows, the "
                                    f"API's cap: shorten this table's window in ingest/cbb/pull.py")
         raw.setdefault(table, []).extend(data)
     specs = contract()
