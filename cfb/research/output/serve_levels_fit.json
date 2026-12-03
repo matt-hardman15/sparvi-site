@@ -1,0 +1,758 @@
+{
+ "boards": {
+  "QB": {
+   "entrants": 234,
+   "entrants_by_origin": {
+    "fcs": 25,
+    "g5": 94,
+    "nan": 5,
+    "power": 110
+   },
+   "programs": 66,
+   "starters_by_origin": {
+    "fcs": {
+     "players": 17,
+     "predicted": 0.4364,
+     "share_before": 0.798
+    },
+    "g5": {
+     "players": 23,
+     "predicted": 0.5003,
+     "share_before": 0.828
+    },
+    "power": {
+     "players": 15,
+     "predicted": 0.5311,
+     "share_before": 0.7762
+    }
+   },
+   "top_five_by_origin": {
+    "fcs": 0.1424,
+    "g5": 0.1242,
+    "power": 0.7333
+   },
+   "top_of_board_by_origin": {
+    "power": 1.0
+   },
+   "top_of_board_held_a_starters_share": 1.0
+  },
+  "RB": {
+   "entrants": 245,
+   "entrants_by_origin": {
+    "fcs": 36,
+    "g5": 110,
+    "power": 99
+   },
+   "programs": 66,
+   "starters_by_origin": {
+    "fcs": {
+     "players": 16,
+     "predicted": 0.2645,
+     "share_before": 0.5091
+    },
+    "g5": {
+     "players": 15,
+     "predicted": 0.3006,
+     "share_before": 0.4754
+    },
+    "power": {
+     "players": 7,
+     "predicted": 0.3201,
+     "share_before": 0.442
+    }
+   },
+   "top_five_by_origin": {
+    "fcs": 0.2455,
+    "g5": 0.5333,
+    "power": 0.2212
+   },
+   "top_of_board_by_origin": {
+    "fcs": 0.0152,
+    "g5": 0.9394,
+    "power": 0.0455
+   },
+   "top_of_board_held_a_starters_share": 1.0
+  },
+  "TE": {
+   "entrants": 220,
+   "entrants_by_origin": {
+    "fcs": 29,
+    "g5": 93,
+    "nan": 3,
+    "power": 95
+   },
+   "programs": 66,
+   "starters_by_origin": {
+    "g5": {
+     "players": 1,
+     "predicted": 0.1441,
+     "share_before": 0.2177
+    },
+    "power": {
+     "players": 1,
+     "predicted": 0.1237,
+     "share_before": 0.2022
+    }
+   },
+   "top_five_by_origin": {
+    "fcs": 0.3394,
+    "g5": 0.3939,
+    "power": 0.2667
+   },
+   "top_of_board_by_origin": {
+    "fcs": 0.3182,
+    "g5": 0.6818
+   },
+   "top_of_board_held_a_starters_share": 0.6818
+  },
+  "WR": {
+   "entrants": 530,
+   "entrants_by_origin": {
+    "fcs": 66,
+    "g5": 207,
+    "nan": 4,
+    "power": 253
+   },
+   "programs": 66,
+   "starters_by_origin": {
+    "fcs": {
+     "players": 16,
+     "predicted": 0.0996,
+     "share_before": 0.2264
+    },
+    "g5": {
+     "players": 1,
+     "predicted": 0.0915,
+     "share_before": 0.2351
+    }
+   },
+   "top_five_by_origin": {
+    "fcs": 0.2242,
+    "g5": 0.3,
+    "power": 0.4758
+   },
+   "top_of_board_by_origin": {
+    "power": 1.0
+   },
+   "top_of_board_held_a_starters_share": 0.0
+  }
+ },
+ "rows": 1002,
+ "season": 2025,
+ "selected": [
+  7,
+  2,
+  25
+ ],
+ "signees": [
+  {
+   "actual": 0.1714,
+   "from": "fcs",
+   "n": 17,
+   "position": "all",
+   "predicted": 0.2114,
+   "share_before": 0.3389,
+   "to": "fcs",
+   "translated": 0.2925,
+   "who": "all"
+  },
+  {
+   "actual": 0.1487,
+   "from": "fcs",
+   "n": 71,
+   "position": "all",
+   "predicted": 0.1448,
+   "rank_correlation_predicted": 0.4949,
+   "rank_correlation_share_before": 0.3889,
+   "share_before": 0.2203,
+   "to": "g5",
+   "translated": 0.1623,
+   "who": "all"
+  },
+  {
+   "actual": 0.102,
+   "from": "fcs",
+   "n": 52,
+   "position": "all",
+   "predicted": 0.1306,
+   "rank_correlation_predicted": 0.3168,
+   "rank_correlation_share_before": 0.3057,
+   "share_before": 0.261,
+   "to": "power",
+   "translated": 0.1706,
+   "who": "all"
+  },
+  {
+   "actual": 0.1286,
+   "from": "g5",
+   "n": 101,
+   "position": "all",
+   "predicted": 0.0881,
+   "rank_correlation_predicted": 0.4669,
+   "rank_correlation_share_before": 0.3085,
+   "share_before": 0.028,
+   "to": "fcs",
+   "translated": 0.1327,
+   "who": "all"
+  },
+  {
+   "actual": 0.1363,
+   "from": "g5",
+   "n": 117,
+   "position": "all",
+   "predicted": 0.129,
+   "rank_correlation_predicted": 0.5073,
+   "rank_correlation_share_before": 0.4801,
+   "share_before": 0.1195,
+   "to": "g5",
+   "translated": 0.1356,
+   "who": "all"
+  },
+  {
+   "actual": 0.0761,
+   "from": "g5",
+   "n": 13,
+   "position": "all",
+   "predicted": 0.0459,
+   "share_before": 0.052,
+   "to": "lower",
+   "translated": 0.052,
+   "who": "all"
+  },
+  {
+   "actual": 0.1461,
+   "from": "g5",
+   "n": 126,
+   "position": "all",
+   "predicted": 0.1524,
+   "rank_correlation_predicted": 0.4296,
+   "rank_correlation_share_before": 0.505,
+   "share_before": 0.2196,
+   "to": "power",
+   "translated": 0.1767,
+   "who": "all"
+  },
+  {
+   "actual": 0.1544,
+   "from": "power",
+   "n": 63,
+   "position": "all",
+   "predicted": 0.1001,
+   "rank_correlation_predicted": 0.3503,
+   "rank_correlation_share_before": 0.1791,
+   "share_before": 0.0297,
+   "to": "fcs",
+   "translated": 0.1784,
+   "who": "all"
+  },
+  {
+   "actual": 0.1261,
+   "from": "power",
+   "n": 180,
+   "position": "all",
+   "predicted": 0.1022,
+   "rank_correlation_predicted": 0.4013,
+   "rank_correlation_share_before": 0.3337,
+   "share_before": 0.0293,
+   "to": "g5",
+   "translated": 0.102,
+   "who": "all"
+  },
+  {
+   "actual": 0.0,
+   "from": "power",
+   "n": 11,
+   "position": "all",
+   "predicted": 0.0224,
+   "share_before": 0.0,
+   "to": "lower",
+   "translated": 0.0,
+   "who": "all"
+  },
+  {
+   "actual": 0.1344,
+   "from": "power",
+   "n": 217,
+   "position": "all",
+   "predicted": 0.132,
+   "rank_correlation_predicted": 0.4743,
+   "rank_correlation_share_before": 0.5289,
+   "share_before": 0.0983,
+   "to": "power",
+   "translated": 0.1186,
+   "who": "all"
+  },
+  {
+   "actual": 0.4108,
+   "from": "fcs",
+   "n": 10,
+   "position": "QB",
+   "predicted": 0.4239,
+   "share_before": 0.6183,
+   "to": "g5",
+   "translated": 0.3758,
+   "who": "all"
+  },
+  {
+   "actual": 0.2912,
+   "from": "g5",
+   "n": 25,
+   "position": "QB",
+   "predicted": 0.1746,
+   "rank_correlation_predicted": 0.4306,
+   "rank_correlation_share_before": 0.1801,
+   "share_before": 0.0401,
+   "to": "fcs",
+   "translated": 0.308,
+   "who": "all"
+  },
+  {
+   "actual": 0.3185,
+   "from": "g5",
+   "n": 22,
+   "position": "QB",
+   "predicted": 0.3194,
+   "rank_correlation_predicted": 0.5726,
+   "rank_correlation_share_before": 0.358,
+   "share_before": 0.3332,
+   "to": "g5",
+   "translated": 0.3551,
+   "who": "all"
+  },
+  {
+   "actual": 0.3804,
+   "from": "g5",
+   "n": 20,
+   "position": "QB",
+   "predicted": 0.408,
+   "rank_correlation_predicted": 0.7589,
+   "rank_correlation_share_before": 0.7448,
+   "share_before": 0.6028,
+   "to": "power",
+   "translated": 0.4591,
+   "who": "all"
+  },
+  {
+   "actual": 0.3679,
+   "from": "power",
+   "n": 19,
+   "position": "QB",
+   "predicted": 0.1958,
+   "share_before": 0.0825,
+   "to": "fcs",
+   "translated": 0.4005,
+   "who": "all"
+  },
+  {
+   "actual": 0.2702,
+   "from": "power",
+   "n": 33,
+   "position": "QB",
+   "predicted": 0.2464,
+   "rank_correlation_predicted": 0.3574,
+   "rank_correlation_share_before": 0.2738,
+   "share_before": 0.1008,
+   "to": "g5",
+   "translated": 0.268,
+   "who": "all"
+  },
+  {
+   "actual": 0.3246,
+   "from": "power",
+   "n": 41,
+   "position": "QB",
+   "predicted": 0.3515,
+   "rank_correlation_predicted": 0.6584,
+   "rank_correlation_share_before": 0.4948,
+   "share_before": 0.2419,
+   "to": "power",
+   "translated": 0.2899,
+   "who": "all"
+  },
+  {
+   "actual": 0.1665,
+   "from": "fcs",
+   "n": 19,
+   "position": "RB",
+   "predicted": 0.1833,
+   "share_before": 0.264,
+   "to": "g5",
+   "translated": 0.1955,
+   "who": "all"
+  },
+  {
+   "actual": 0.1404,
+   "from": "fcs",
+   "n": 11,
+   "position": "RB",
+   "predicted": 0.2267,
+   "share_before": 0.4646,
+   "to": "power",
+   "translated": 0.2752,
+   "who": "all"
+  },
+  {
+   "actual": 0.1673,
+   "from": "g5",
+   "n": 21,
+   "position": "RB",
+   "predicted": 0.1272,
+   "rank_correlation_predicted": 0.3733,
+   "rank_correlation_share_before": 0.373,
+   "share_before": 0.0771,
+   "to": "fcs",
+   "translated": 0.1694,
+   "who": "all"
+  },
+  {
+   "actual": 0.2051,
+   "from": "g5",
+   "n": 24,
+   "position": "RB",
+   "predicted": 0.1943,
+   "rank_correlation_predicted": -0.0461,
+   "rank_correlation_share_before": 0.0426,
+   "share_before": 0.1794,
+   "to": "g5",
+   "translated": 0.1877,
+   "who": "all"
+  },
+  {
+   "actual": 0.1724,
+   "from": "g5",
+   "n": 29,
+   "position": "RB",
+   "predicted": 0.2218,
+   "rank_correlation_predicted": 0.2134,
+   "rank_correlation_share_before": 0.3317,
+   "share_before": 0.3245,
+   "to": "power",
+   "translated": 0.2268,
+   "who": "all"
+  },
+  {
+   "actual": 0.1108,
+   "from": "power",
+   "n": 10,
+   "position": "RB",
+   "predicted": 0.1272,
+   "share_before": 0.0235,
+   "to": "fcs",
+   "translated": 0.1872,
+   "who": "all"
+  },
+  {
+   "actual": 0.2,
+   "from": "power",
+   "n": 38,
+   "position": "RB",
+   "predicted": 0.1484,
+   "rank_correlation_predicted": 0.4767,
+   "rank_correlation_share_before": 0.2942,
+   "share_before": 0.0331,
+   "to": "g5",
+   "translated": 0.143,
+   "who": "all"
+  },
+  {
+   "actual": 0.1817,
+   "from": "power",
+   "n": 30,
+   "position": "RB",
+   "predicted": 0.1848,
+   "rank_correlation_predicted": 0.4927,
+   "rank_correlation_share_before": 0.5109,
+   "share_before": 0.1714,
+   "to": "power",
+   "translated": 0.1809,
+   "who": "all"
+  },
+  {
+   "actual": 0.0515,
+   "from": "fcs",
+   "n": 14,
+   "position": "TE",
+   "predicted": 0.0467,
+   "share_before": 0.0567,
+   "to": "g5",
+   "translated": 0.0494,
+   "who": "all"
+  },
+  {
+   "actual": 0.0181,
+   "from": "g5",
+   "n": 14,
+   "position": "TE",
+   "predicted": 0.0245,
+   "share_before": 0.0016,
+   "to": "fcs",
+   "translated": 0.0222,
+   "who": "all"
+  },
+  {
+   "actual": 0.0407,
+   "from": "g5",
+   "n": 22,
+   "position": "TE",
+   "predicted": 0.027,
+   "rank_correlation_predicted": 0.373,
+   "rank_correlation_share_before": 0.4698,
+   "share_before": 0.0136,
+   "to": "g5",
+   "translated": 0.0223,
+   "who": "all"
+  },
+  {
+   "actual": 0.0359,
+   "from": "g5",
+   "n": 29,
+   "position": "TE",
+   "predicted": 0.0427,
+   "rank_correlation_predicted": 0.5456,
+   "rank_correlation_share_before": 0.4656,
+   "share_before": 0.0475,
+   "to": "power",
+   "translated": 0.0552,
+   "who": "all"
+  },
+  {
+   "actual": 0.0183,
+   "from": "power",
+   "n": 10,
+   "position": "TE",
+   "predicted": 0.028,
+   "share_before": 0.0005,
+   "to": "fcs",
+   "translated": 0.0252,
+   "who": "all"
+  },
+  {
+   "actual": 0.0308,
+   "from": "power",
+   "n": 30,
+   "position": "TE",
+   "predicted": 0.0267,
+   "rank_correlation_predicted": 0.151,
+   "rank_correlation_share_before": 0.0279,
+   "share_before": 0.0029,
+   "to": "g5",
+   "translated": 0.013,
+   "who": "all"
+  },
+  {
+   "actual": 0.0387,
+   "from": "power",
+   "n": 40,
+   "position": "TE",
+   "predicted": 0.0419,
+   "rank_correlation_predicted": 0.5876,
+   "rank_correlation_share_before": 0.6149,
+   "share_before": 0.0269,
+   "to": "power",
+   "translated": 0.0355,
+   "who": "all"
+  },
+  {
+   "actual": 0.0915,
+   "from": "fcs",
+   "n": 28,
+   "position": "WR",
+   "predicted": 0.0679,
+   "rank_correlation_predicted": 0.3552,
+   "rank_correlation_share_before": 0.2554,
+   "share_before": 0.1303,
+   "to": "g5",
+   "translated": 0.12,
+   "who": "all"
+  },
+  {
+   "actual": 0.0787,
+   "from": "fcs",
+   "n": 28,
+   "position": "WR",
+   "predicted": 0.074,
+   "rank_correlation_predicted": 0.2125,
+   "rank_correlation_share_before": 0.215,
+   "share_before": 0.1695,
+   "to": "power",
+   "translated": 0.1336,
+   "who": "all"
+  },
+  {
+   "actual": 0.0474,
+   "from": "g5",
+   "n": 41,
+   "position": "WR",
+   "predicted": 0.0371,
+   "rank_correlation_predicted": 0.2314,
+   "rank_correlation_share_before": 0.2597,
+   "share_before": 0.0044,
+   "to": "fcs",
+   "translated": 0.0447,
+   "who": "all"
+  },
+  {
+   "actual": 0.0636,
+   "from": "g5",
+   "n": 49,
+   "position": "WR",
+   "predicted": 0.0573,
+   "rank_correlation_predicted": 0.2548,
+   "rank_correlation_share_before": 0.4206,
+   "share_before": 0.0417,
+   "to": "g5",
+   "translated": 0.0624,
+   "who": "all"
+  },
+  {
+   "actual": 0.0992,
+   "from": "g5",
+   "n": 48,
+   "position": "WR",
+   "predicted": 0.0702,
+   "rank_correlation_predicted": 0.3024,
+   "rank_correlation_share_before": 0.2702,
+   "share_before": 0.1004,
+   "to": "power",
+   "translated": 0.1021,
+   "who": "all"
+  },
+  {
+   "actual": 0.0602,
+   "from": "power",
+   "n": 24,
+   "position": "WR",
+   "predicted": 0.043,
+   "rank_correlation_predicted": 0.1259,
+   "rank_correlation_share_before": 0.0712,
+   "share_before": 0.0027,
+   "to": "fcs",
+   "translated": 0.0627,
+   "who": "all"
+  },
+  {
+   "actual": 0.0665,
+   "from": "power",
+   "n": 79,
+   "position": "WR",
+   "predicted": 0.0484,
+   "rank_correlation_predicted": 0.0395,
+   "rank_correlation_share_before": 0.1343,
+   "share_before": 0.0077,
+   "to": "g5",
+   "translated": 0.0467,
+   "who": "all"
+  },
+  {
+   "actual": 0.0837,
+   "from": "power",
+   "n": 106,
+   "position": "WR",
+   "predicted": 0.0661,
+   "rank_correlation_predicted": 0.6216,
+   "rank_correlation_share_before": 0.5325,
+   "share_before": 0.0489,
+   "to": "power",
+   "translated": 0.0661,
+   "who": "all"
+  },
+  {
+   "actual": 0.2271,
+   "from": "fcs",
+   "n": 18,
+   "position": "all",
+   "predicted": 0.3089,
+   "share_before": 0.5352,
+   "to": "g5",
+   "translated": 0.3537,
+   "who": "starters"
+  },
+  {
+   "actual": 0.1651,
+   "from": "fcs",
+   "n": 22,
+   "position": "all",
+   "predicted": 0.214,
+   "rank_correlation_predicted": 0.186,
+   "rank_correlation_share_before": 0.16,
+   "share_before": 0.449,
+   "to": "power",
+   "translated": 0.2773,
+   "who": "starters"
+  },
+  {
+   "actual": 0.36,
+   "from": "g5",
+   "n": 26,
+   "position": "all",
+   "predicted": 0.3805,
+   "rank_correlation_predicted": 0.4336,
+   "rank_correlation_share_before": 0.4566,
+   "share_before": 0.6435,
+   "to": "power",
+   "translated": 0.4599,
+   "who": "starters"
+  },
+  {
+   "actual": 0.4874,
+   "from": "power",
+   "n": 17,
+   "position": "all",
+   "predicted": 0.4384,
+   "share_before": 0.6275,
+   "to": "power",
+   "translated": 0.5096,
+   "who": "starters"
+  },
+  {
+   "actual": 0.5328,
+   "from": "g5",
+   "n": 13,
+   "position": "QB",
+   "predicted": 0.5066,
+   "share_before": 0.8416,
+   "to": "power",
+   "translated": 0.6017,
+   "who": "starters"
+  },
+  {
+   "actual": 0.6143,
+   "from": "power",
+   "n": 10,
+   "position": "QB",
+   "predicted": 0.5563,
+   "share_before": 0.7746,
+   "to": "power",
+   "translated": 0.6225,
+   "who": "starters"
+  },
+  {
+   "actual": 0.1854,
+   "from": "g5",
+   "n": 11,
+   "position": "RB",
+   "predicted": 0.2782,
+   "share_before": 0.4853,
+   "to": "power",
+   "translated": 0.3345,
+   "who": "starters"
+  },
+  {
+   "actual": 0.1171,
+   "from": "fcs",
+   "n": 10,
+   "position": "WR",
+   "predicted": 0.0942,
+   "share_before": 0.2381,
+   "to": "power",
+   "translated": 0.1815,
+   "who": "starters"
+  }
+ ],
+ "starter_floor": {
+  "QB": 0.5,
+  "RB": 0.35,
+  "TE": 0.2,
+  "WR": 0.2
+ }
+}

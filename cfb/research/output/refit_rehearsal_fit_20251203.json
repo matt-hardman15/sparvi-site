@@ -1,0 +1,70 @@
+{
+ "against_frozen": {
+  "frozen_rows": 1047,
+  "frozen_selected": [
+   2,
+   7,
+   27
+  ],
+  "largest_difference": 0.0042855190094251705,
+  "median_difference": 0.0042855190094251705,
+  "rank_correlation": null,
+  "rank_correlation_within_segment_mean": null,
+  "rows": 1,
+  "rows_in_both": 1,
+  "same_bytes": false,
+  "same_trials": true,
+  "selected": [
+   2,
+   7,
+   27
+  ]
+ },
+ "code": "bb0602a660f4bfe9303d3fa7bf0eae2bb1ca8b6b",
+ "problem": "fit",
+ "refit": {
+  "as_of": "2025-12-03",
+  "baselines": [
+   "share_before",
+   "translated",
+   "room"
+  ],
+  "games": {
+   "completed_games": 878,
+   "last": "2025-11-29"
+  },
+  "inputs_absent": 751,
+  "learned_rows_of_newest_season": 1002,
+  "players": 1,
+  "problem": "fit",
+  "rank_by": "within",
+  "ranked_on": [
+   2024,
+   2025
+  ],
+  "rows": 1,
+  "season": 2026,
+  "seed": 1,
+  "segments": 1,
+  "selected": [
+   2,
+   7,
+   27
+  ],
+  "selected_score_on_ranking_seasons": {
+   "2": 0.4509,
+   "27": 0.4481,
+   "7": 0.4488
+  },
+  "space": "v1",
+  "trained_on": [
+   2021,
+   2025
+  ],
+  "trials": 40
+ },
+ "registered_sha256": "29ed12a060ad2352f6dbea6e1383ceb3f079c19c99e7f4c99549da9c6d1856e8",
+ "rehearsal": true,
+ "run": "47119515924",
+ "sha256": "50056a1dfd886491c7823cc0b4019e4fe4f77d198af27b119d925d9847e9153a"
+}
