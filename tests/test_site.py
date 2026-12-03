@@ -676,6 +676,12 @@ def act_cfb_portal_coming(p):
     import json
     idx = json.loads((DATA / "cfb" / "portal" / "index.json").read_text(encoding="utf-8"))["windows"]
     w27 = next((w for w in idx if w["window"] == 2027), None)
+    if w27 and w27["players"]:
+        # BOARD-EXPORT: seasons left is shown for a window under the five-year rule, beside seasons played.
+        head = p.locator("#t thead th").all_text_contents()
+        assert "Left (est.)" in head and head.index("Left (est.)") == head.index("Yrs") + 1
+        left = p.locator(f"#t tbody tr td:nth-child({head.index('Left (est.)') + 1})").all_text_contents()
+        assert left and all(x in list("01234") for x in left)
     if w27 and w27["players"] and w27.get("announced"):
         # PORTAL-ANNOUNCED: before the window opens, the players who have said they will transfer are listed.
         assert "have said they will transfer" in p.text_content("#tcap") and "Status" in p.text_content("#t thead")
@@ -776,10 +782,38 @@ def act_cfb_player(p):
     assert p.locator("a[href*='/cfb/tools/portal-board.html']").count() >= 1 and p.get_by_role("link", name="All portal players").count() == 1
 
 
+def portal_download_and_print(p):
+    """BOARD-EXPORT: the download holds every row of the list in the table's order, not just the page; printing lays out
+    every row without the site's chrome or the controls, and the screen goes back to a page afterwards."""
+    import csv
+    import io
+    total = int(p.locator("#t .pager span").first.text_content().split(" rows")[0].replace(",", ""))
+    assert total > 25
+    with p.expect_download() as d:
+        p.locator("#t .pager button.t-csv").click()
+    assert re.fullmatch(r"sparvi-portal-2026-QB-\d{4}-\d\d-\d\d\.csv", d.value.suggested_filename)
+    text = open(d.value.path(), "rb").read().decode("utf-8-sig")
+    out = list(csv.reader(io.StringIO(text)))
+    assert out[0] == p.locator("#t thead th").all_text_contents() and len(out) == total + 1 and len({len(r) for r in out}) == 1
+    shown = [[c.strip() for c in tr.locator("td").all_text_contents()] for tr in p.locator("#t tbody tr").all()[:3]]
+    assert [[c.lstrip("'").strip() for c in r] for r in out[1:4]] == [["" if c == "—" else c.replace(" · ", "; ") for c in r] for r in shown]
+    assert not any(c[:1] in ("=", "@") for r in out for c in r)
+    p.emulate_media(media="print")
+    p.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+    assert rows(p, "#t") == total and p.locator("#phead").is_visible() and "CollegeFootballData.com" in p.text_content("#phead")
+    for hidden in ("#quarto-header", "#c", "#c2", "#t .pager", "#tier-rules"):
+        assert not p.locator(hidden).is_visible(), hidden
+    p.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    p.emulate_media(media="screen")
+    assert rows(p, "#t") == 25 and p.locator("#c").is_visible() and not p.locator("#phead").is_visible()
+
+
 def act_cfb_portal(p):
     """SC-3a: position tabs, filters, search, best landing spots, and a program's projected-yards and fit lists."""
     assert rows(p, "#t") == 25 and "Value over repl." in p.text_content("#t thead")
     assert "quarterbacks in the" in p.text_content("#tcap")
+    assert "Left (est.)" not in p.text_content("#t thead")           # the 2026 window is before the five-year rule
+    portal_download_and_print(p)
     assert "Tier 1" in p.text_content("#tier-rules") and p.locator("[data-n]").first.text_content().strip()
     seg(p, "#c", "WR"); assert query(p)["pos"] == "WR" and "wide receivers" in p.text_content("#tcap")
     select(p, "#c2", "Level last season", "FCS"); assert query(p)["lvl"] == "FCS" and rows(p, "#t") >= 1

@@ -1,7 +1,7 @@
 {
  "sport": "cfb",
  "ok": true,
- "n_checks": 27,
+ "n_checks": 28,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -142,6 +142,12 @@
    "name": "every similar player's level is Power, G5 or FCS, none is left out, and none is below the entrant's own level",
    "ok": true,
    "detail": "1,551 similar players with a level"
+  },
+  {
+   "tool": "Portal board",
+   "name": "seasons left is the eligibility clock minus seasons in college, only in windows under the rule",
+   "ok": true,
+   "detail": "97 players with an estimate"
   },
   {
    "tool": "Portal board",
