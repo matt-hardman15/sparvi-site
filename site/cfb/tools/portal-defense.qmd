@@ -1,6 +1,6 @@
 ---
 title: "Transfer portal: defenders"
-pagetitle: "Transfer portal defenders: edge, DBs, linebackers, line"
+pagetitle: "Transfer portal defenders: edge, DBs, LBs, line"
 description: "Edge rushers, defensive backs, linebackers and defensive linemen in the transfer portal, with last season's tackles, sacks and passes defended."
 page-layout: full
 ---
