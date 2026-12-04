@@ -33,19 +33,19 @@
    "tool": "Basketball team ratings",
    "name": "Net ratings spread like team strength does (4 to 25 points per 100 possessions)",
    "ok": true,
-   "detail": "sd 15.1 (allowed 4 to 25)"
+   "detail": "sd 15.2 (allowed 4 to 25)"
   },
   {
    "tool": "Basketball team ratings",
    "name": "No team is implausibly far from average",
    "ok": true,
-   "detail": "largest net 46.5"
+   "detail": "largest net 46.7"
   },
   {
    "tool": "Basketball team ratings",
    "name": "Every team's tempo is between 55 and 82 possessions",
    "ok": true,
-   "detail": "league 68.8"
+   "detail": "league 68.7"
   },
   {
    "tool": "Basketball team ratings",
@@ -81,19 +81,19 @@
    "tool": "Basketball matchup tool",
    "name": "The league terms are basketball-sized (efficiency 90 to 120, tempo 60 to 76, margin spread 7 to 16)",
    "ok": true,
-   "detail": "{'efficiency': 107.288, 'tempo': 68.803, 'home_court': 2.285, 'margin_sd': 11.51}"
+   "detail": "{'efficiency': 107.397, 'tempo': 68.71, 'home_court': 2.155, 'margin_sd': 11.51}"
   },
   {
    "tool": "Basketball matchup tool",
    "name": "The top team is expected to beat a middle team on a neutral court, by a basketball score",
    "ok": true,
-   "detail": "Illinois 105, Fresno State 69"
+   "detail": "Illinois 102, UT Rio Grande Valley 66"
   },
   {
    "tool": "Basketball team ratings",
    "name": "Home court is worth between 1 and 6 points",
    "ok": true,
-   "detail": "points 3.1 (allowed 1 to 6)"
+   "detail": "points 3.0 (allowed 1 to 6)"
   },
   {
    "tool": "Basketball team ratings",

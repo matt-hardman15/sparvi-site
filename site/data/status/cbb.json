@@ -2,20 +2,20 @@
  "sport": "cbb",
  "ok": true,
  "data_through": {
-  "last_final_game": "2026-11-30"
+  "last_final_game": "2026-12-04"
  },
  "n_checks": 70,
  "n_failed": 0,
  "rows": {
-  "games_2027": 6067,
-  "lines_2027": 2429,
-  "player_games_2027": 36759,
+  "games_2027": 6072,
+  "lines_2027": 2750,
+  "player_games_2027": 40688,
   "rankings_2027": 400,
   "ratings_adjusted_2027": 365,
   "ratings_elo_2027": 365,
   "ratings_srs_2027": 365,
   "roster_2027": 5583,
-  "team_games_2027": 3000,
+  "team_games_2027": 3620,
   "teams_2027": 365
  },
  "checks": [
@@ -57,7 +57,7 @@
   {
    "name": "games_2027: row count",
    "ok": true,
-   "detail": "6,067 rows"
+   "detail": "6,072 rows"
   },
   {
    "name": "games_2027: one row per id",
@@ -97,7 +97,7 @@
   {
    "name": "team_games_2027: row count",
    "ok": true,
-   "detail": "3,000 rows"
+   "detail": "3,620 rows"
   },
   {
    "name": "team_games_2027: one row per gameId + teamId",
@@ -122,7 +122,7 @@
   {
    "name": "team_games_2027: teamStats_possessions missing",
    "ok": true,
-   "detail": "0.47% (limit 2%)"
+   "detail": "0.55% (limit 2%)"
   },
   {
    "name": "player_games_2027: columns and types",
@@ -132,7 +132,7 @@
   {
    "name": "player_games_2027: row count",
    "ok": true,
-   "detail": "36,759 rows"
+   "detail": "40,688 rows"
   },
   {
    "name": "player_games_2027: one row per gameId + teamId + player_athleteId",
@@ -167,7 +167,7 @@
   {
    "name": "lines_2027: row count",
    "ok": true,
-   "detail": "2,429 rows"
+   "detail": "2,750 rows"
   },
   {
    "name": "lines_2027: one row per gameId + provider",
@@ -322,32 +322,32 @@
   {
    "name": "games: every final game has both scores",
    "ok": true,
-   "detail": "1,631 final games"
+   "detail": "1,810 final games"
   },
   {
    "name": "games: none left unplayed days after its date",
    "ok": true,
-   "detail": "1 of 1,446 still scheduled or in progress more than 3 days after tip-off (limit 1%)"
+   "detail": "1 of 1,637 still scheduled or in progress more than 3 days after tip-off (limit 1%)"
   },
   {
    "name": "games: the newest final game is recent",
    "ok": true,
-   "detail": "last final game 2026-11-30"
+   "detail": "last final game 2026-12-04"
   },
   {
    "name": "team_games: both sides' box scores for final games",
    "ok": true,
-   "detail": "1,485 of 1,485 (100.0%; bar 98%)"
+   "detail": "1,655 of 1,655 (100.0%; bar 98%)"
   },
   {
    "name": "player_games: a player box score for final games",
    "ok": true,
-   "detail": "1,482 of 1,485 (99.8%; bar 97%)"
+   "detail": "1,650 of 1,655 (99.7%; bar 97%)"
   },
   {
    "name": "team_games: points equal the game's score",
    "ok": true,
-   "detail": "3,000 of 3,000 (100.0%; bar 99%)"
+   "detail": "3,620 of 3,620 (100.0%; bar 99%)"
   },
   {
    "name": "ratings_adjusted: covers the Division I teams",
