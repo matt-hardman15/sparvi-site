@@ -225,3 +225,44 @@ def test_value_index_blends_history_and_projection_on_the_starters_scale():
     assert ("val_all" in out["p"]) == (f is not None) and "val_all" not in out["z"]
     if f:                                                           # three seasons played: two left under the five-year clock
         assert out["p"]["val_all"] == round(60 * (1 + f["discount"]))
+
+
+def _pairs():
+    import pandas as pd
+    return pd.DataFrame({"player": ["1", "1", "2", "2", "3", "3"], "team": ["A", "B"] * 3, "group": "QB", "p": 0.5,
+                         "eff": 0.0, "yards": 0.0, "stars": 3.0, "rating": 0.8})
+
+
+def _scored(day="2026-12-04", window=2027):
+    import pandas as pd
+    return pd.DataFrame({"player_id": ["1", "1", "2", "2"], "team": ["A", "B", "A", "B"], "segment": "QB",
+                         "prediction": [0.60, 0.40, 0.20, 0.30], "lo80": [0.3, 0.2, 0.0, 0.1], "hi80": [0.8, 0.6, 0.4, 0.5],
+                         "share_l1": 0.5, "window": window, "as_of": day, "model_sha256": "x"})
+
+
+def test_the_served_fit_replaces_the_score_and_never_silently():
+    """board.with_served (CFBM-PUBLISH): a pair takes the served projection and its range; a player the table lacks
+    leaves the lists and is counted; no table, or one for another day or window, stops the build."""
+    import pytest
+
+    from cfb.portal import board as B
+    b = B.with_served(_pairs(), _scored(), 2027, "2026-12-04")
+    assert list(b["player"]) == ["1", "1", "2", "2"] and list(b["p"]) == [0.60, 0.40, 0.20, 0.30] and b.attrs["unscored"] == 1
+    assert list(b["lo"]) == [0.3, 0.2, 0.0, 0.1] and list(b["hi"]) == [0.8, 0.6, 0.4, 0.5]
+    for bad in (None, _scored(day="2026-12-03"), _scored(window=2026)):
+        with pytest.raises(B.NotScored):
+            B.with_served(_pairs(), bad, 2027, "2026-12-04")
+
+
+def test_best_spots_of_the_served_fit_compare_a_player_with_his_own_average():
+    """A projected share is mostly the player. Player 1 projects higher than player 2 at both programs; relative to
+    his own average his best program is A and player 2's is B."""
+    import pandas as pd
+
+    from cfb.portal import board as B
+    b = B.with_served(_pairs(), _scored(), 2027, "2026-12-04")
+    rel = B.relative_fit(b, own=True)
+    assert [round(x, 2) for x in rel] == [0.10, -0.10, -0.05, 0.05]
+    avail = pd.Series({("A", "QB"): 0.5, ("B", "QB"): 0.5})
+    best = B.best_spots(b, avail, pd.Series({"A": 5, "B": 5}), {}, n=1, own=True)
+    assert best == {"1": [["A", None]], "2": [["B", None]]}

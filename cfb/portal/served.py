@@ -31,6 +31,7 @@ import pandas as pd
 from sparvi.config import RAW, ROOT, cfb
 
 MODEL_RECORD = ROOT / "cfb" / "research" / "output" / "serve_fit.json"
+RANGES_RECORD = ROOT / "cfb" / "research" / "output" / "serve_ranges_fit.json"
 PRIVATE = RAW / "cfb" / "research" / "served"
 SUMMARY = ROOT / "cfb" / "research" / "output" / "served_board_fit.json"
 GROUPS = ("QB", "RB", "WR", "TE")
@@ -42,6 +43,19 @@ class NoModel(RuntimeError):
 
 def path(t: int) -> Path:
     return PRIVATE / f"fit_pairs_{t}.parquet"
+
+
+def read(t: int) -> pd.DataFrame | None:
+    """The scored table for window t, or None when this machine has none."""
+    return pd.read_parquet(path(t)) if path(t).exists() else None
+
+
+def ranges(record=None) -> dict:
+    """The table of ranges on record (cfb/research/output/serve_ranges_fit.json: serve.ranges)."""
+    record = RANGES_RECORD if record is None else record
+    if not record.exists():
+        raise NoModel(f"no table of ranges on record ({record.relative_to(ROOT)})")
+    return json.loads(record.read_text(encoding="utf-8"))
 
 
 def model(bucket, record=MODEL_RECORD) -> dict:
@@ -116,8 +130,12 @@ def run(t: int, as_of: pd.Timestamp, bucket, log=print) -> dict:
     ids = sorted(e["player_id"].astype(str).unique())
     log(f"served fit: {len(ids):,} entrants, {len(teams)} programs")
     sc = score(m, t, as_of, ids, teams, log) if ids else pd.DataFrame(columns=["player_id", "team", "segment", "prediction", "share_l1"])
+    from cfb.research import serve
+    lo, hi = serve.range_of(ranges()["table"], sc["segment"], sc["prediction"])
+    # A share: the model's number is kept as it is for the order, and shown inside 0 and 1.
+    sc = sc.assign(lo80=lo, hi80=hi, window=t, as_of=str(as_of.date()), model_sha256=m["sha256"])
     PRIVATE.mkdir(parents=True, exist_ok=True)
-    sc.assign(as_of=str(as_of.date()), model_sha256=m["sha256"]).to_parquet(path(t), index=False)
+    sc.to_parquet(path(t), index=False)
     return summary(sc, len(ids), len(teams), t, as_of, m)
 
 
