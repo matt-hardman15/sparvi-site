@@ -292,7 +292,9 @@ backtest:
         `translated`). Its edge over this block's `transfer_rating`, `raw_production`, `profile_only` and over the
         published version was not computed on the development seasons, so the gate statistic against those four
         is first seen on 2026.
-experimental: 'its pre-registered test (2021-2024 portal windows, 311 successful transfers) tied every baseline:
-  recall at 10 0.148 vs. transfer rating 0.142, raw production 0.153, profile only 0.151 (random 0.045); edges -0.005
-  to +0.005, each 90% interval spanning zero. The system and fit terms add nothing detectable over ranking players
-  by quality alone'
+experimental: 'its record is mixed. On the 2021-2024 portal windows (1,671 signed transfers, version 1.1.11) it ranked
+  them by their year-one share of the new team''s work worse than last season''s production did: rank correlation
+  0.34 vs. 0.44, the edge''s 90% interval below zero. On the 2026 regular season, read once on December 3, 2026 (907
+  signed transfers), it ranked them better than every registered baseline: 0.37 vs. raw production 0.31, profile only
+  0.30, share before the move 0.29 and transfer rating 0.17, each edge''s 90% interval above zero. One season does
+  not settle it'

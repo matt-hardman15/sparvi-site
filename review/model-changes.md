@@ -2,6 +2,24 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-03 · CFB system fit 1.1.16: the label's reason states both results (FIT-LABEL; wording only, no version change)
+**What.** The card's `experimental:` reason, which the portal board prints above every program's fit list, described
+only the first registered test (recall at 10 on 2021-2024, a tie). It now gives the two results on the measure the
+gate has used since November 30, the rank correlation of the score with a signee's year-one share of his new team's
+work: behind last season's production on the 2021-2024 windows, ahead of every registered baseline on 2026. The fit
+column's tooltips on the board and the comparison page say the same in short.
+
+**Why.** The vault's first score (the entry below) is published, and the page a program opens still quoted only the
+older test. The model stays experimental: the card's November 30 amendment says 1.1.x does, and one season does not
+overturn four windows.
+
+| Windows | Signed transfers | Fit | Raw production | Edge (90% interval) | Source |
+|---|---|---|---|---|---|
+| 2021-2024 | 1,671 | 0.336 | 0.439 | -0.102 (-0.141 to -0.062) | `models/cfb/system_fit/backtest/1.1.11.json` (the last report on file; version 1.1.11) |
+| 2026, regular season | 907 | 0.374 | 0.307 | +0.067 (+0.013 to +0.117) | `cfb/research/output/vault_2026_first.json`, `published` |
+
+No model code, weights or data change. `tests/test_portal_board.py` holds the reason's numbers to those two files.
+
 ## 2026-12-03 · CFB player models: the 2026 vault opened, first score (VAULT-1; no version changes yet)
 **What.** The sealed 2026 season was read once, on Matt's go, as of December 3 (891 finished games, the last on
 November 28; run 47038874761 at `bcbaeae1`). Each candidate's stored file hashed to what its card registered before

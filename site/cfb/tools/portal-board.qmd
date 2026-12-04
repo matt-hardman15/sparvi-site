@@ -190,7 +190,7 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
     } else if (P) {
       const fit = (st.min === "floor" ? P.fit_floor : P.fit)[st.pos] || [];
       rows = fit.map(([id, band, here], i) => ({ ...byId.get(id), fit_rank: i + 1, band, here })).filter(r => r.id && keep(r));
-      cols = [{ key: "fit_rank", label: "Fit", fmt: f.int, desc: false, title: "Experimental fit rank at this program (the model tied simple rankings in its backtest)" },
+      cols = [{ key: "fit_rank", label: "Fit", fmt: f.int, desc: false, title: "Experimental fit rank at this program (a mixed record: behind last season's production on the 2021-2024 windows, ahead of it on 2026)" },
               ...baseCols.slice(0, 2),
               { key: "band", label: "Old offense vs. this one", align: "l", fmt: v => v ?? "—", title: "How similar his last team's offense was to this program's: run/pass balance and how targets are spread" },
               { key: "here", label: "Projected here", fmt: v => (v == null ? "—" : f.int(v)), sortVal: r => r.here ?? -1,
