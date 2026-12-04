@@ -122,10 +122,21 @@ def player_rows(pl: pd.DataFrame, t: int, value: pd.DataFrame | None = None) -> 
     return rows
 
 
+def export_defense(L, t: int, as_of: pd.Timestamp) -> int:
+    """defense_<t>.json (BOARD-DEFENSE): the window's defenders and what each did last season (cfb/portal/defense.py). A
+    listing with no model behind it, so it carries no version and waits on no scored table. Returns how many."""
+    from cfb.portal import defense as DF
+    rows = [{**r, **({} if seasons_left(r["exp"], t) is None else {"left": seasons_left(r["exp"], t)})} for r in DF.rows(L, t, as_of)]
+    write_json(OUT / f"defense_{t}.json", {"window": t, "as_of": str(pd.Timestamp(as_of).date()), "groups": list(DF.GROUPS), "players": rows})
+    return len(rows)
+
+
 def export(t: int, as_of: pd.Timestamp) -> dict:
     st = require_passing(MODEL)
     pst = require_passing(PROJ_MODEL)
     L = B.UpcomingLoader(t)                      # kept: the player records read the seasons the build already loaded
+    OUT.mkdir(parents=True, exist_ok=True)
+    defenders = export_defense(L, t, as_of)      # first: it needs nothing the fit list needs
     res = B.build(t, as_of, loader=L)
     stamp = registry.stamp(MODEL)
     head = {"window": t, "as_of": str(as_of.date()), "model": stamp["label"], "model_state": st["state"],
@@ -161,7 +172,7 @@ def export(t: int, as_of: pd.Timestamp) -> dict:
                        "range_seasons": rg["seasons"], "range_held": rg["held_out"]["all"]}
     write_json(OUT / f"programs_{t}.json", {**head, "top": B.TOP_FIT, "numbers": numbers, "programs": res["programs"]})
     return {"window": t, "as_of": str(as_of.date()), "players": int(len(res["players"])), "announced": head["announced"],
-            "opens": opens(t), "result": res}
+            "defenders": defenders, "opens": opens(t), "result": res}
 
 
 def export_or_keep(t: int, as_of: pd.Timestamp) -> dict | None:

@@ -1,7 +1,7 @@
 {
  "sport": "cfb",
  "ok": true,
- "n_checks": 30,
+ "n_checks": 31,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -160,6 +160,12 @@
    "name": "a fit list ranked by projected share gives each player a share inside its range, in order, and says how the range has held",
    "ok": true,
    "detail": "no window is ranked by projected share yet"
+  },
+  {
+   "tool": "Portal board",
+   "name": "defenders are a listing: one row a player by group and name, with season counts a season can hold and no grade",
+   "ok": true,
+   "detail": "174 defenders"
   },
   {
    "tool": "Portal board",

@@ -301,3 +301,23 @@ def test_the_2026_window_is_never_rebuilt_and_an_unscored_window_keeps_its_publi
     monkeypatch.setenv("SPARVI_REQUIRE_SCORED", "1")
     with pytest.raises(X.B.NotScored):
         X.export_or_keep(2027, pd.Timestamp("2026-12-04"))
+
+
+def test_defender_totals_are_the_sources_counts_and_fcs_teams_get_no_per_game_divisor():
+    """cfb/portal/defense.py (BOARD-DEFENSE): totals under the listing's names, summed over a player's teams, halves kept
+    for tackles and sacks; no entry for a player with no defensive line; the groups in the order Matt set."""
+    from cfb.portal import defense as DF
+    st = pd.DataFrame({"playerId": ["1", "1", "1", "1", "1", "2", "3"],
+                       "category": ["defensive", "defensive", "defensive", "defensive", "interceptions", "rushing", "defensive"],
+                       "statType": ["TOT", "TOT", "SACKS", "QB HUR", "INT", "YDS", "PD"], "stat": [20.5, 4.0, 2.5, 3.0, 1.0, 55.0, 2.0]})
+    games = pd.DataFrame({"homeTeam": ["A", "A", "B"], "awayTeam": ["B", "C", "C"], "homePoints": [21, 14, None], "awayPoints": [7, 10, None]})
+
+    class L:
+        tables = {"players_stats_2026": None}
+
+        def load(self, name, as_of, columns=None):
+            return (st if name.startswith("players_stats") else games)[columns]
+    tot = DF.totals(L(), 2026, pd.Timestamp("2026-12-04"), {"1", "2", "3"})
+    assert tot == {"1": {"tkl": 24.5, "sack": 2.5, "hur": 3, "int": 1}, "3": {"pd": 2}}                    # 2 has no defensive line
+    assert DF.team_games(L(), 2026, pd.Timestamp("2026-12-04")).to_dict() == {"A": 2, "B": 1, "C": 1}       # only games with a result
+    assert list(DF.GROUPS) == ["EDGE", "DB", "LB", "DL"] and DF.GROUP_OF == {"EDGE": "EDGE", "CB": "DB", "S": "DB", "LB": "LB", "DL": "DL"}

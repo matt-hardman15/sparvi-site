@@ -671,6 +671,26 @@ def act_cfb_teams_index(p):
     assert p.locator("ul.team-index a").count() >= 130 and "Former FBS teams" in p.locator("h2").all_text_contents()
 
 
+def act_cfb_defense(p):
+    """BOARD-DEFENSE: a listing in name order, by position group in the set order, totals or per team game, filtered by
+    level and by search; never a rank column."""
+    import json
+    d = json.loads((DATA / "cfb" / "portal" / "defense_2027.json").read_text(encoding="utf-8"))
+    edge = sorted((r for r in d["players"] if r["grp"] == "EDGE"), key=lambda r: r["name"])
+    assert [b.strip() for b in p.locator("#c .seg button").all_text_contents()] == ["Edge", "Defensive backs", "Linebackers", "Defensive line"]
+    head = p.locator("#t thead th").all_text_contents()
+    assert not any("rank" in h.lower() or "fit" in h.lower() for h in head) and {"Tackles", "TFL", "Sacks", "Hurries", "PD", "INT"} <= {h.strip() for h in head}
+    assert rows(p, "#t") == min(25, len(edge)) and edge[0]["name"] in p.locator("#t tbody tr").first.text_content()
+    assert "not a ranking" in p.text_content("main") and f"of {len(edge)} edge" in p.text_content("#tcap")
+    seg(p, "#c", "Defensive backs"); assert query(p)["grp"] == "DB" and "thrown at less" in p.text_content("#tcap")
+    seg(p, "#c2", "Per team game"); assert query(p)["view"] == "game" and "not the games he played" in p.text_content("#tcap")
+    select(p, "#c2", "Level last season", "FCS")
+    col = p.locator("#t thead th").all_text_contents().index("Tackles") + 1          # an FCS team's games aren't all on record
+    assert set(p.locator(f"#t tbody tr td:nth-child({col})").all_text_contents()) == {"—"}
+    select(p, "#c2", "Level last season", "all"); seg(p, "#c2", "Season totals"); seg(p, "#c", "Edge")
+    search(p, "#c2", edge[-1]["name"]); assert rows(p, "#t") >= 1 and edge[-1]["name"] in p.text_content("#t tbody")
+
+
 def act_cfb_portal_coming(p):
     """The coming window is listed before it opens (Matt, Nov 17): no entrants yet, programs' openings shown."""
     import json
@@ -1103,6 +1123,7 @@ PAGES = [
     ("cfb-what-a-loss-costs", "/cfb/what-a-loss-costs/", act_cfb_loss_cost),
     ("cfb-title-game-loss", "/cfb/title-game-loss/", act_cfb_title_loss),
     ("cfb-coaching-changes", "/cfb/coaching-changes/", act_cfb_carousel),
+    ("cfb-portal-defense", "/cfb/tools/portal-defense.html", act_cfb_defense),
     ("cfb-portal-compare", "/cfb/tools/portal-compare.html", act_cfb_compare),
     ("cfb-portal-compare-link", lambda: "/cfb/tools/portal-compare.html?p=" + ",".join(compare_paths(3, "RB", 2026)), act_cfb_compare_link),
     ("cfb-players", "/cfb/players/", act_cfb_players_index),

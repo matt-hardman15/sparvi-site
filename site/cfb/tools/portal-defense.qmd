@@ -1,0 +1,130 @@
+---
+title: "Transfer portal: defenders"
+pagetitle: "Transfer portal defenders: edge, DBs, linebackers, line"
+description: "Edge rushers, defensive backs, linebackers and defensive linemen in the transfer portal, with last season's tackles, sacks and passes defended."
+page-layout: full
+---
+
+::: {.no-print}
+Every edge rusher, defensive back, linebacker and defensive lineman with a transfer portal entry, and what the record says each did last season: tackles, tackles for loss, sacks, quarterback hurries, passes defended and interceptions, with his size, level, seasons in college and where he is headed. It is a list of what happened, **not a ranking**: nothing here is adjusted for opponents, and there is no projection or fit for defenders. Quarterbacks, running backs, receivers and tight ends are on the [transfer portal board](/cfb/tools/portal-board.html), which does have those.
+:::
+
+```{=html}
+<style>@media print { @page { size: landscape; margin: 10mm; } }</style>
+<div class="explorer">
+  <div class="controls" id="c"></div>
+  <div class="controls" id="c2"></div>
+  <p class="print-only caption" id="phead"></p>
+  <div id="t"><div class="loading">Loading…</div></div>
+  <p class="caption" id="tcap"></p>
+</div>
+<script>
+(async () => {
+  const S = Sparvi, f = S.fmt, U = S.urlState;
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  const index = await S.load("/data/cfb/portal/index.json");
+  const teams = new Map((await S.load("/data/cfb/teams.json")).map(t => [t.id, t]));
+  // Only windows whose board lists defenders (the listing began with the January 2027 window).
+  const WINS = index.windows.filter(w => w.defenders != null);
+  const GRP = { EDGE: "Edge", DB: "Defensive backs", LB: "Linebackers", DL: "Defensive line" };
+  const LVL = { Power: "Power", G5: "Group of Five", FCS: "FCS or below" };       // every team outside FBS: FCS, Division II and III
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const DEF = { win: String(WINS[0].window), grp: "EDGE", lvl: "all", view: "tot" };
+  const st = { win: WINS.some(w => String(w.window) === U.get("win")) ? U.get("win") : DEF.win, grp: GRP[U.get("grp")] ? U.get("grp") : DEF.grp,
+               lvl: LVL[U.get("lvl")] ? U.get("lvl") : DEF.lvl, view: U.get("view") === "game" ? "game" : DEF.view, q: "" };
+  const c = document.getElementById("c"), c2 = document.getElementById("c2");
+  const team = name => (teams.has(name) ? S.cfbTeamLink(teams.get(name), esc(name)) : esc(name));
+  const day = d => (d ? `${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)} ${+d.slice(8, 10)}` : "—");
+  const htwt = r => `${r.ht ? `${Math.floor(r.ht / 12)}'${r.ht % 12}"` : "—"} / ${r.wt ?? "—"}`;
+  const winName = w => (w.opens ? `${MONTHS[+w.opens.slice(5, 7) - 1]} ${w.opens.slice(0, 4)} window` : `${w.window} season`);
+  let data;
+  async function load() { data = await S.load(`/data/cfb/portal/defense_${st.win}.json`); }
+
+  function controls() {
+    c.replaceChildren(
+      S.select("Window", WINS.map(w => [String(w.window), `${winName(w)} (as of ${w.as_of})`]), st.win, async v => { st.win = v; await load(); controls(); draw(); }),
+      S.el("label", {}, "Position", S.seg(data.groups.map(g => [g, GRP[g]]), st.grp, v => { st.grp = v; draw(); })));
+    c2.replaceChildren(
+      S.select("Level last season", [["all", "All levels"], ...Object.entries(LVL)], st.lvl, v => { st.lvl = v; draw(); }),
+      S.el("label", {}, "Show", S.seg([["tot", "Season totals"], ["game", "Per team game"]], st.view, v => { st.view = v; draw(); })),
+      S.search("Find a player", "Name or school", v => { st.q = (v || "").toLowerCase(); draw(); }));
+  }
+
+  // A count as a season total, or divided by the games his team played. A player whose team's games aren't all on
+  // record (FCS teams: only their games against FBS teams are) has no per-game figure; one with no line has a dash.
+  const stat = (key, label, title, d = 0) => ({
+    key, label, title,
+    sortVal: r => (r[key] == null ? -1 : st.view === "game" ? (r.g ? r[key] / r.g : -1) : r[key]),
+    fmt: (v, r) => (r[key] == null ? "—" : st.view === "game" ? (r.g ? (r[key] / r.g).toFixed(2) : "—") : (d ? r[key].toFixed(d) : f.int(r[key]))),
+  });
+  const cols = () => [
+    { key: "name", label: "Player", align: "l", sortVal: r => r.name, html: r => `<strong>${esc(r.name)}</strong>` },
+    { key: "pos", label: "Pos", align: "l", title: "His position on his portal entry" },
+    { key: "from", label: "From", align: "l", sortVal: r => r.from, html: r => team(r.from) },
+    { key: "lvl", label: "Level", align: "l", fmt: v => LVL[v] ?? v },
+    { key: "size", label: "Ht / wt", align: "l", sortVal: r => r.wt ?? 0, fmt: (v, r) => htwt(r) },
+    { key: "exp", label: "Yrs", fmt: f.int, title: "Seasons of college football played, including last season" },
+    { key: "left", label: "Left (est.)", fmt: v => (v == null ? "—" : f.int(v)), sortVal: r => r.left ?? -1,
+      title: "Estimated seasons he can still play: Division I's eligibility clock, less the seasons he has been in college. An estimate: confirm it with the player's school" },
+    { key: "g", label: "Team games", fmt: v => (v == null ? "—" : f.int(v)), sortVal: r => r.g ?? -1,
+      title: "Games his team played last season. Not games he played: the record doesn't say. Blank for FCS teams, whose full schedules aren't on record here" },
+    stat("tkl", "Tackles", "Total tackles (solo plus assisted, an assist counting as half)", 1),
+    stat("solo", "Solo", "Solo tackles"),
+    stat("tfl", "TFL", "Tackles for loss, sacks included", 1),
+    stat("sack", "Sacks", "Sacks", 1),
+    stat("hur", "Hurries", "Quarterback hurries, as the home team's statisticians recorded them"),
+    stat("pd", "PD", "Passes defended (broken up)"),
+    stat("int", "INT", "Interceptions"),
+    { key: "dest", label: "Destination", align: "l", sortVal: r => r.dest ?? "", html: r => (r.dest ? team(r.dest) : "—") },
+    { key: "entered", label: "Entered", align: "l", sortVal: r => r.entered ?? "", fmt: v => day(v) },
+  ];
+  let table = null, tableKey = "";
+  function draw() {
+    const all = data.players.filter(r => r.grp === st.grp);
+    const rows = all.filter(r => (st.lvl === "all" || r.lvl === st.lvl) && (!st.q || r.name.toLowerCase().includes(st.q) || (r.from || "").toLowerCase().includes(st.q)));
+    const tk = st.view + st.win;
+    if (!table || tk !== tableKey) {
+      table = S.table(document.getElementById("t"), cols(), { sortKey: "name", desc: false, pageSize: 25, print: true,
+        csv: () => ["sparvi-portal-defense", st.win, st.grp.toLowerCase(), data.as_of].join("-") });
+      tableKey = tk;
+    }
+    table.update(rows);
+    U.set({ win: st.win, grp: st.grp, lvl: st.lvl, view: st.view }, DEF);
+    const w = WINS.find(x => String(x.window) === st.win), noLine = all.filter(r => r.tkl == null).length;
+    document.getElementById("phead").textContent = `Sparvi transfer portal: ${GRP[st.grp].toLowerCase()}, ${winName(w)}, as of ${data.as_of}. sparvi.io/cfb/tools/portal-defense.html. `
+      + `A list of what each player did, not a ranking. Nothing here covers health, character, academics or NIL cost. Data provided by CollegeFootballData.com.`;
+    document.getElementById("tcap").textContent = `${rows.length} of ${all.length} ${GRP[st.grp].toLowerCase()} with a portal entry in the ${winName(w)}, as of ${data.as_of}, in name order: sort by any column. `
+      + `Statistics are from the ${+st.win - 1} season` + (st.view === "game" ? `, divided by the games his team played (not the games he played)` : ``) + `. `
+      + (noLine ? `${noLine} ${noLine === 1 ? "has" : "have"} no defensive statistics on record and ${noLine === 1 ? "shows" : "show"} dashes. ` : ``)
+      + (st.grp === "DB" ? `A defensive back's counts need care: a good corner is thrown at less, so few passes defended can mean he was avoided.` : ``);
+  }
+  await load(); controls(); draw();
+})();
+</script>
+```
+
+::: {.no-print}
+## How to read it
+
+**It is a list, not a ranking.** The table opens in name order on purpose. Sort it by any column, but no column here is a grade: the numbers are season counts as the record has them, with no adjustment for the opponents a player faced, the scheme he played in, or how much he was on the field.
+
+**The record doesn't say how much he played.** There are no snap counts for defenders. A linebacker with 40 tackles may have started every game or played a third of the snaps for a defense that was on the field a lot. **Per team game** divides his totals by the games his *team* played, not the games he played, so it will undersell anyone who missed time. For players from outside FBS there is no per-game figure, because only those teams' games against FBS opponents are on record here.
+
+**Read each position's counts differently.** Sacks, tackles for loss and hurries show what an edge rusher or lineman did directly. A defensive back's counts can mislead: quarterbacks throw away from a good corner, so few passes defended can mean he was avoided, and many can mean he was targeted. Hurries are recorded by each home team's statisticians and are not kept the same way everywhere.
+
+**Seasons left** is an estimate from his seasons in college under Division I's eligibility clock. No source lists eligibility: confirm it with the player's school.
+
+<details class="method">
+<summary>Method, data, and what this can't tell you</summary>
+
+**Data.** Portal entries, rosters and season statistics from CollegeFootballData.com. Each entrant is matched to his previous team's roster by name and school; entrants who can't be matched aren't shown. Players who have said they will transfer but have no portal entry yet are not listed here (the [portal board](/cfb/tools/portal-board.html) lists those at the offensive skill positions). Position is the one on his portal entry: edge, cornerback and safety (shown together as defensive backs), linebacker, defensive line.
+
+**Definitions.** Tackles are total tackles, an assist counting as half. Tackles for loss include sacks. Level is the level his team played at last season: Power conference, Group of Five, or "FCS or below", which is every team outside FBS (Division II and III programs included). Team games counts the games his team had played by the date of the list.
+
+**Why there is no model here.** The offensive board adjusts each play for the defense faced and builds a projection and a fit list. For defenders the record names a player only on a sack, a pass breakup or an interception, a few percent of plays, and holds no snap counts. That is not enough to tell a starter from a rotation player, so anything that looked like a grade would mostly measure playing time. This page shows what is on record and stops there.
+
+**What this can't tell you.** Health and medicals, character and makeup, NIL cost, academics, and everything film shows: assignment, technique, effort, coverage when the ball goes elsewhere. Offensive linemen and specialists have no individual statistics on record and are not listed.
+
+Data provided by [CollegeFootballData.com](https://collegefootballdata.com). Sparvi is not affiliated with the NCAA, any conference, or any school. See also [team ratings](/cfb/tools/team-ratings.html) and the [player comparison page](/cfb/tools/portal-compare.html) for the offensive positions.
+</details>
+:::

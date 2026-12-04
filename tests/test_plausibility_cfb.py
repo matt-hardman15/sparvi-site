@@ -337,3 +337,27 @@ def test_served_fit_list_problems_fail(root):
     edit(root, progs, lambda d: ([x.__delitem__(slice(3, None)) for g in d["programs"] for k in ("fit", "fit_floor") for lst in g.get(k, {}).values() for x in lst],
                                  d["numbers"].update(served_from=win)))
     assert name in failed(root)                              # a window from the first served one on, without a share
+
+
+def test_defender_listing_problems_fail(root):
+    """BOARD-DEFENSE: the listing is counts a season can hold, consistent with each other, in name order, with no grade."""
+    name = "defenders are a listing: one row a player by group and name, with season counts a season can hold and no grade"
+    rel = "site/data/cfb/portal/defense_2027.json"
+    if not (root / rel).exists():
+        pytest.skip("no window lists defenders")
+    assert name not in failed(root)
+    fresh = json.loads((root / rel).read_text(encoding="utf-8"))
+
+    def doctored(change):
+        (root / rel).unlink()
+        d = json.loads(json.dumps(fresh))
+        change(d)
+        (root / rel).write_text(json.dumps(d), encoding="utf-8")
+        return name in failed(root)
+    with_line = next(i for i, r in enumerate(fresh["players"]) if r.get("tkl") and r.get("solo") is not None)
+    assert doctored(lambda d: d["players"][with_line].update(solo=d["players"][with_line]["tkl"] + 5))      # more solo tackles than tackles
+    assert doctored(lambda d: d["players"][with_line].update(sack=40.0, tfl=45.0))                           # a season nobody has had
+    assert doctored(lambda d: d["players"].reverse())                                                        # not by group and name
+    assert doctored(lambda d: d["players"][0].update(rank=1))                                                # a grade
+    assert doctored(lambda d: next(r for r in d["players"] if r["lvl"] == "FCS").update(g=2))                # an FCS team's partial schedule as a divisor
+    assert doctored(lambda d: d["players"].pop())                                                            # the index's count no longer holds

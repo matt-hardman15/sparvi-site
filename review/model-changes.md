@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-04 · CFB system fit 2.0.0 → 2.0.1 (patch: the board's export also writes the defenders' listing; BOARD-DEFENSE)
+**What.** `cfb/portal/export.py`, one of the fit card's code files, now also writes `defense_<window>.json`: the window's
+edge rushers, defensive backs, linebackers and defensive linemen with last season's counts (`cfb/portal/defense.py`). It
+is written before the fit list is built and reads nothing the fit list reads.
+
+**Why a version.** The file is in the card's code list, so its hash changed. No model, input, list or number of the fit
+changes: the listing has no model behind it (no ranking, projection or fit for defenders).
+
 ## 2026-12-04 · CFB system fit 1.1.16 → 2.0.0 (major: the vault candidate, refitted and served; CFBM-PUBLISH)
 **What.** From the 2027 window a program's fit list is ranked by a new model: the share of the program's work at his
 position (dropbacks, carries or targets) projected for an entrant in his first season there, with an 80% range. It is

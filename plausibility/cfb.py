@@ -215,6 +215,9 @@ def pbp(suite: Suite) -> None:
 
 
 RANGE_HELD = 0.15
+# Defenders' season counts (BOARD-DEFENSE): above anything a college season has held. The FBS records are about 190
+# tackles, 24 sacks and 14 interceptions in a season; the bounds leave room and still catch a column read as another.
+DEF_MAX = {"tkl": 220, "sack": 30, "int": 16}
 VALUE_MAX = 400        # index points: four average starters' production in one player
 
 
@@ -339,6 +342,36 @@ def portal(suite: Suite) -> None:
                         sv.append(f"{w['window']}: {g['team']} {pos} {name} list is not shares inside their ranges in order")
     suite.check(PORTAL, "a fit list ranked by projected share gives each player a share inside its range, in order, and says how the range has held", not sv,
                 sv[0] if sv else (f"{n_sv:,} listed shares" if n_sv else "no window is ranked by projected share yet"))
+    # Defenders (BOARD-DEFENSE): a listing of season counts. Every count is one a season can hold and the counts agree
+    # with each other (solo tackles within total tackles, sacks within tackles for loss); a per-game divisor is a real
+    # season's games and is absent for FCS teams, whose schedules the games table does not hold; groups are the four
+    # in the set order, in name order inside each (the listing ranks nobody); the index states the count.
+    dv, n_dv = [], 0
+    for w in idx:
+        path = f"site/data/cfb/portal/defense_{w['window']}.json"
+        if not suite.path(path).exists():
+            if w.get("defenders") is not None:
+                dv.append(f"{w['window']}: the index counts {w['defenders']} defenders and there is no file")
+            continue
+        d = suite.load(path)
+        if d["groups"] != ["EDGE", "DB", "LB", "DL"] or w.get("defenders") != len(d["players"]):
+            dv.append(f"{w['window']}: groups {d['groups']}, {len(d['players'])} defenders, the index says {w.get('defenders')}")
+        order = [(d["groups"].index(r["grp"]), r["name"], r["id"]) for r in d["players"] if r["grp"] in d["groups"]]
+        if order != sorted(order) or len(order) != len(d["players"]) or len({r["id"] for r in d["players"]}) != len(d["players"]):
+            dv.append(f"{w['window']}: defenders are not one row a player, by group and then name")
+        for r in d["players"]:
+            n_dv += 1
+            c = {k: r.get(k) for k in ("tkl", "solo", "tfl", "sack", "hur", "pd", "int")}
+            have = {k: v for k, v in c.items() if v is not None}
+            bad = (any(v < 0 for v in have.values()) or have.get("tkl", 0) > DEF_MAX["tkl"] or have.get("sack", 0) > DEF_MAX["sack"]
+                   or have.get("int", 0) > DEF_MAX["int"] or have.get("solo", 0) > have.get("tkl", 1e9) or have.get("sack", 0) > have.get("tfl", 1e9)
+                   or (r.get("g") is not None and not (1 <= r["g"] <= 16)) or (r["lvl"] == "FCS" and r.get("g") is not None)
+                   or r["lvl"] not in ("Power", "G5", "FCS") or any(k in r for k in ("rank", "fit", "proj", "pct")))
+            if bad:
+                dv.append(f"{w['window']}: {r['name']} ({r['grp']}, {r['lvl']}) has {have} in {r.get('g')} team games")
+                break
+    suite.check(PORTAL, "defenders are a listing: one row a player by group and name, with season counts a season can hold and no grade", not dv,
+                dv[0] if dv else (f"{n_dv:,} defenders" if n_dv else "no window lists defenders yet"))
     suite.check(PORTAL, "a window with no entrants is labeled with when it opens", not unopened,
                 unopened[0] if unopened else ", ".join(f"{w['window']} opens {w['opens']}" for w in idx if w["players"] == 0) or "every window has entrants")
 
