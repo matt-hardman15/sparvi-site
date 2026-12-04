@@ -73,6 +73,23 @@ def test_a_rehearsal_reads_the_sealed_season_without_the_research_pull(monkeypat
     assert not hidden._hidden(f"recruits_{targets.VAULT}")                  # only the research pull's tables
 
 
+@pytest.mark.parametrize("weighted", [False, True])
+def test_the_ridge_solve_that_holds_less_memory_gives_the_same_bits(weighted):
+    """The one-line form the registered trials were run with, against search.ridge_beta: every bit of every coefficient."""
+    rng = np.random.default_rng(5)
+    A = rng.normal(size=(400, 37))
+    A[:, 3] = 0.0
+    A[:, 4] = -0.0                                             # a negative zero in the products
+    A[rng.random(A.shape) < 0.2] *= -1e-3
+    w = 0.5 ** (rng.integers(0, 6, 400) / 2.0) if weighted else np.ones(400)
+    r, alpha = rng.normal(size=400), 3.0
+    Aw = A * w[:, None]
+    was = np.linalg.solve(A.T @ Aw + alpha * np.eye(A.shape[1]), Aw.T @ r)
+    held = [A.copy()]
+    now = S.ridge_beta(held, w, r, alpha)
+    assert held == [] and was.tobytes() == now.tobytes()
+
+
 def test_a_loader_crosses_into_the_feature_process_with_its_settings():
     """The first rehearsal with a loader of its own stopped here: the table definitions hold functions that cannot be
     pickled (run 47182394517)."""

@@ -181,6 +181,18 @@ jobs:
       # Names and counts only. A table missing here is read as an empty one by the feature store, which would thin the
       # features without failing, so the job stops if the research tables are not all here (EXPECTED below is the
       # count on the machine that pulled them; raise it when a pull adds tables).
+      # The share trials peak near 15 GB on a 16 GB runner (search logs of Dec 2 2026), and with one more season the
+      # refit lost its runner three times. A lost runner takes its log with it. Swap on the runner's disk gives the
+      # same arithmetic room to finish, more slowly while it is used.
+      - name: More swap for the trials
+        if: inputs.task == 'refit' || inputs.task == 'refit-rehearse'
+        run: |
+          sudo fallocate -l 24G /swap_trials
+          sudo chmod 600 /swap_trials
+          sudo mkswap /swap_trials
+          sudo swapon /swap_trials
+          free -g
+
       - name: Research tables held
         run: |
           echo "CPU: $(nproc) cores; memory: $(free -g | awk '/Mem:/ {print $2}') GB; disk free: $(df -h . | awk 'NR==2 {print $4}')"

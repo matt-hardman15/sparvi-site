@@ -31,6 +31,7 @@ import gc
 import json
 import os
 import shutil
+import sys
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -164,8 +165,16 @@ def roll(name: str, last: int, as_of: pd.Timestamp, n_trials: int, seed: int, lo
     """The registered procedure with `last` as its newest outcome season: {"summary", "_predictions"} as a freeze gives."""
     as_of = pd.Timestamp(as_of)
     p, rows, added = prepared(name, last, as_of, loader)
+    gc.collect()
     learned = int((p.rows["season"] == last).sum())
-    fz = S.freeze(p, rows, n_trials, seed, log=None, season=last + 1, consume=True)      # p's table is given up here
+    shape = f"{len(p.rows) + len(rows):,} rows, {p.rows.shape[1]:,} columns"
+    def said(m: str) -> None:                       # flushed: a lost runner takes a buffered log with it
+        log(m)
+        sys.stdout.flush()
+    said(f"{name}: the table is {shape}{S._peak()}")
+    # Each trial is logged with the most memory held so far (its mean score on the seasons it was ranked on is an
+    # aggregate): two runs were lost to memory with nothing in the log to say where.
+    fz = S.freeze(p, rows, n_trials, seed, log=said, season=last + 1, consume=True)      # p's table is given up here
     fz["summary"].update({"as_of": str(as_of.date()), "inputs_absent": added, "games": V.games_on_file(last, as_of),
                           "learned_rows_of_newest_season": learned})
     log(f"{name}: season {last + 1} from seasons through {last} as of {as_of.date()}: {fz['summary']['rows']:,} rows, trials {fz['summary']['selected']}")

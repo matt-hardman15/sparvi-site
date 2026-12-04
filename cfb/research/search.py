@@ -30,6 +30,7 @@ row-level and stay where they were made.
 from __future__ import annotations
 
 import dataclasses
+import gc
 import hashlib
 import itertools
 import time
@@ -137,13 +138,19 @@ def _design(train: pd.DataFrame, test: pd.DataFrame, cols: list[str], dummies: b
 
 
 def _fit_predict(trial: dict, train: pd.DataFrame, test: pd.DataFrame, cols: list[str], test_season: int, dummies: bool) -> np.ndarray:
-    A, B, _ = _design(train, test, cols, dummies)
-    return _fit_arrays(trial, A, B, train["y"].to_numpy(float), train["season"].to_numpy(float), test_season)
+    held = list(_design(train, test, cols, dummies)[:2])
+    return _fit_arrays(trial, held, train["y"].to_numpy(float), train["season"].to_numpy(float), test_season)
 
 
-def _fit_arrays(trial: dict, A: np.ndarray, B: np.ndarray, y: np.ndarray, season: np.ndarray, test_season: int) -> np.ndarray:
+def _fit_arrays(trial: dict, held: list, y: np.ndarray, season: np.ndarray, test_season: int) -> np.ndarray:
     """The fit and the prediction from the design matrices alone, so a caller can let the tables go first (the same
-    arithmetic in the same order as before it was split out of _fit_predict, Dec 3 2026)."""
+    arithmetic in the same order as before it was split out of _fit_predict, Dec 3 2026).
+
+    `held` is [A, B] and is emptied here: the matrices are this call's from then on. A ridge fit makes its own copy
+    of the training matrix and a weighted one; with the caller still holding the first, three were alive at once,
+    and the share refit lost its runner a second time (run 47209184490)."""
+    A, B = held
+    held.clear()
     w = np.ones(len(y))
     if trial["half_life"]:
         w = 0.5 ** ((test_season - season) / trial["half_life"])
@@ -159,12 +166,45 @@ def _fit_arrays(trial: dict, A: np.ndarray, B: np.ndarray, y: np.ndarray, season
             M -= mu[ok]
             M /= sd[ok]
         ym = np.average(y, weights=w)
-        Aw = A * w[:, None]                    # a copy even when every weight is one: A.T @ A takes another routine, and other last digits
-        beta = np.linalg.solve(A.T @ Aw + trial["params"]["alpha"] * np.eye(A.shape[1]), Aw.T @ (y - ym))
-        return ym + B @ beta
+        held = [A]
+        del A, M
+        return ym + B @ ridge_beta(held, w, y - ym, trial["params"]["alpha"])
     m = lgb.LGBMRegressor(**GBM_FIXED, **trial["params"], subsample_freq=1, random_state=trial["seed"] * 100003 + trial["number"])
     m.fit(A, y, sample_weight=w)
     return m.predict(B)
+
+
+def ridge_beta(held: list, w: np.ndarray, r: np.ndarray, alpha: float) -> np.ndarray:
+    """The ridge coefficients from the standardized training matrix (`held` is [A] and is emptied: the matrix is this
+    call's), the row weights and the centered outcome: solve(A'WA + alpha I, A'W r).
+
+    Memory is the reason this is its own function. The widest share trial's matrix is about 61,000 rows by 11,700
+    columns of float64, 5.7 GB. The one-line form held the matrix, its weighted copy and the caller's original through
+    the solve (17 GB: the refit lost its 16 GB runner three times, Dec 3 2026). Here two exist while the products are
+    taken and none during the solve. Every number is the one-line form's, bit for bit (tests/test_cfb_refit.py):
+    the same products of the same arrays, and adding alpha to the diagonal in place is `G + alpha * eye` (the `+= 0.0`
+    is that sum's effect on a negative zero off the diagonal)."""
+    A = held.pop()
+    Aw = A * w[:, None]                        # a copy even when every weight is one: A.T @ A takes another routine, and other last digits
+    G = A.T @ Aw
+    rhs = Aw.T @ r
+    del A, Aw
+    G += 0.0
+    G[np.diag_indices_from(G)] += alpha
+    return np.linalg.solve(G, rhs)
+
+
+def _release() -> None:
+    """Give back what the last fit held. A fitted boosted model and its training matrix are left in reference cycles,
+    which Python frees only when its collector next runs: measured on the share rehearsal (run 47263371329), 4.7 GB
+    was held before a boosted trial and 12.8 GB after it, and the next ridge trial started from there and went into
+    swap. Collecting changes no number. The C library is then asked to return its freed memory (Linux)."""
+    gc.collect()
+    try:
+        import ctypes
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):
+        pass
 
 
 def _peak() -> str:
@@ -175,7 +215,14 @@ def _peak() -> str:
     except ImportError:
         return ""
     kb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 if sys.platform == "darwin" else 1)
-    return f", peak {kb / 1e6:.1f} GB"
+    now = ""
+    try:                                       # held now and in swap now (Linux): the peak alone cannot say what a step costs
+        with open("/proc/self/status", encoding="utf-8") as f:
+            held = {line.split()[0]: int(line.split()[1]) for line in f if line.startswith(("VmRSS:", "VmSwap:"))}
+        now = "".join(f", {said} {held[k] / 1e6:.1f} GB" for k, said in (("VmRSS:", "now"), ("VmSwap:", "in swap")) if k in held)
+    except OSError:
+        pass
+    return f", peak {kb / 1e6:.1f} GB{now}"
 
 
 def predicted_seasons(p: Problem, rows: pd.DataFrame) -> list[int]:
@@ -198,17 +245,20 @@ def walk_forward(p: Problem, trial: dict, rows: pd.DataFrame | None = None) -> p
         # from `rows` once, with no copy of the whole table between, and the one-model fit lets them go before it runs.
         train, test = rows.loc[(rows["season"] < s) & (rows["season"] >= p.first_train), keep], rows.loc[rows["season"] == s, keep]
         if not trial["segmented"]:
-            A, B, _ = _design(train, test, cols, True)
+            held = list(_design(train, test, cols, True)[:2])
             y, season, index = train["y"].to_numpy(float), train["season"].to_numpy(float), test.index
             del train, test
-            out.append(pd.Series(_fit_arrays(trial, A, B, y, season, s), index=index))
-            del A, B
+            out.append(pd.Series(_fit_arrays(trial, held, y, season, s), index=index))
+            _release()
             continue
         if trial["segmented"]:
             for seg, te in test.groupby("segment"):
                 tr = train[train["segment"] == seg]
                 pred = _fit_predict(trial, tr, te, cols, s, False) if len(tr) >= 30 else np.full(len(te), train["y"].mean())
                 out.append(pd.Series(pred, index=te.index))
+                del tr
+                _release()
+        del train, test
     return pd.concat(out).reindex(rows.index[rows["season"].isin(seasons)])
 
 
@@ -454,7 +504,7 @@ def freeze(p: Problem, vault: pd.DataFrame, n_trials: int, seed: int, log=None, 
         by_season[n] = scores(known, pred[pred.index.isin(known.index)], p.rank_by)
         preds[n] = pred[~pred.index.isin(known.index)]
         if log:
-            log(f"{p.name} freeze seed {seed} trial {n}: {t['family']} {'+'.join(t['groups'])} mean {np.nanmean(list(by_season[n].values())):.4f}")
+            log(f"{p.name} freeze seed {seed} trial {n}: {t['family']} {'+'.join(t['groups'])} mean {np.nanmean(list(by_season[n].values())):.4f}{_peak()}")
     chosen = select(q, by_season, v)
     idx = rows.index[rows["season"] == v]
     final = pd.concat([preds[n].reindex(idx) for n in chosen], axis=1).mean(axis=1) if len(idx) else pd.Series(dtype=float, index=idx)
