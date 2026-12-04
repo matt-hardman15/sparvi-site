@@ -1,7 +1,7 @@
 {
  "sport": "cfb",
  "ok": true,
- "n_checks": 29,
+ "n_checks": 30,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -154,6 +154,12 @@
    "name": "the value index is on a stated scale, inside its range, and its total over seasons left adds up",
    "ok": true,
    "detail": "72 players with an index"
+  },
+  {
+   "tool": "Portal board",
+   "name": "a fit list ranked by projected share gives each player a share inside its range, in order, and says how the range has held",
+   "ok": true,
+   "detail": "no window is ranked by projected share yet"
   },
   {
    "tool": "Portal board",

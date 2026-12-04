@@ -904,7 +904,9 @@ def act_cfb_portal(p):
     assert "quarterbacks in the" in p.text_content("#tcap")
     assert "Left (est.)" not in p.text_content("#t thead")           # the 2026 window is before the five-year rule
     portal_download_and_print(p)
-    assert "Tier 1" in p.text_content("#tier-rules") and p.locator("[data-n]").first.text_content().strip()
+    # Every number a visible note prints is filled (notes about a model no board has been made by yet stay hidden).
+    shown = p.locator("[data-n]:visible")
+    assert "Tier 1" in p.text_content("#tier-rules") and shown.count() >= 3 and all(t.strip() for t in shown.all_text_contents())
     seg(p, "#c", "WR"); assert query(p)["pos"] == "WR" and "wide receivers" in p.text_content("#tcap")
     select(p, "#c2", "Level last season", "FCS"); assert query(p)["lvl"] == "FCS" and rows(p, "#t") >= 1
     select(p, "#c2", "Level last season", "all")
