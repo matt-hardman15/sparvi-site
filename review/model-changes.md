@@ -2,6 +2,18 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-04 · CFB system fit 2.0.3 → 2.0.4, CFB player profile 2.0.0 → 2.0.1 (patches: the daily job leaves the record alone)
+**What.** `cfb/portal/served.py` writes its run summary to the record in the repository
+(`cfb/research/output/served_board_fit.json`) only when asked with `--record`, which the development task `serve-board`
+does. The daily portal job no longer writes it. No score, range, list or page changes.
+
+**Why.** The first full portal run on the served models (run 47445783790, December 4) built the board, passed the
+plausibility suite, committed the board and the ledger on the runner, and then could not push: the scoring step had
+rewritten the tracked summary, which that job does not commit, and the rebase refuses with a changed file. Nothing
+reached main. The job now also names any such file itself before it rebases.
+
+**Metrics.** None change: the fitted models and the scoring are the same.
+
 ## 2026-12-04 · CFB player profile 1.1.0 → 2.0.0 (major: a forecast beside what he did; CFBM-PUBLISH); CFB system fit 2.0.2 → 2.0.3 (patch)
 **What.** A portal player's page now shows, beside last season's percentile in each part of his game, a projected
 percentile for next season with an 80% range. The forecast is the procedure registered as vault candidate

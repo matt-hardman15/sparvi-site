@@ -133,6 +133,9 @@ jobs:
           git add forecasts
           if ! git diff --cached --quiet; then git commit -m "Ledger: portal board lists $(date -u +%Y-%m-%d)"; fi
           if [ "$(git rev-list --count origin/main..HEAD)" = "0" ]; then echo "No changes."; exit 0; fi
+          # A tracked file a step changed and this job does not commit would stop the rebase without saying which
+          # (the first full run on the served fit, Dec 4 2026): name it and stop.
+          if ! git diff --quiet; then echo "::error::changed and not committed by this job: $(git diff --name-only | tr '\n' ' ')"; exit 1; fi
           git pull --rebase origin main
           uv run python -m sparvi.ledger check --base origin/main
           git push origin HEAD:main
