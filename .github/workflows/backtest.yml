@@ -2,7 +2,9 @@ name: backtest
 
 # Backtests run on their own (PLAN-backtest §5): nobody has to remember to run one.
 #   pull request touching models or the harness -> fast backtest (latest fold) of the models the change touches
-#     (a file in a card's `code` list or model folder; harness files run every model; a change to the table
+#     (a file in a card's `code` list or model folder; harness files run every model, except that the files which
+#     only decide and report run one quick model, sparvi.toml runs the sports whose sections changed, and the owner's
+#     label `backtest-scope:<sport>` narrows the rest to named sports (BT-CI-SCOPE); a change to the table
 #     definitions in ingest/snapshot.py runs the sports whose tables changed: backtest/ci.py --select); a comment with
 #     the metrics vs. the last recorded run; the check fails on any leakage test, a regression beyond tolerance, or a
 #     failed gate on a model that isn't flagged experimental
@@ -49,6 +51,7 @@ jobs:
       go: ${{ steps.sel.outputs.go }}
       models: ${{ steps.sel.outputs.models }}
       matrix: ${{ steps.sel.outputs.matrix }}
+      note: ${{ steps.sel.outputs.note }}
     steps:
       - name: Changed paths (pull request)
         id: gate
@@ -94,18 +97,33 @@ jobs:
       - name: Select models
         if: steps.gate.outputs.run == 'true'
         id: sel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          PR: ${{ github.event.pull_request.number }}
         run: |
-          changed=""; base=""
+          changed=""; base=""; cbase=""; scope=""; by=""
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             changed="$RUNNER_TEMP/changed.txt"
             if git fetch --no-tags --depth=1 origin "${{ github.base_ref }}" && git show FETCH_HEAD:ingest/snapshot.py > "$RUNNER_TEMP/snapshot_base.py"; then
               base="$RUNNER_TEMP/snapshot_base.py"; fi
+            if git show FETCH_HEAD:sparvi.toml > "$RUNNER_TEMP/config_base.toml"; then cbase="$RUNNER_TEMP/config_base.toml"; fi
+            # BT-CI-SCOPE: the label `backtest-scope:<sport>[,<sport>]` narrows a harness change to those sports, and
+            # only when the repository's owner was the one who put it on (read from the pull request's own events, as
+            # they stand now: after labeling, re-run this workflow or push). Anything else about the label is ignored.
+            label=$(gh api "repos/$REPO/issues/$PR/labels" --jq '.[].name' | grep -E '^backtest-scope:[a-z]+(,[a-z]+)*$' | head -1 || true)
+            if [ -n "$label" ]; then
+              who=$(gh api --paginate "repos/$REPO/issues/$PR/events" --jq '.[] | select(.event == "labeled") | [.label.name, .actor.login] | @tsv' | awk -F'\t' -v l="$label" '$1 == l {print $2}' | tail -1 || true)
+              if [ "$who" = "$OWNER" ]; then scope="${label#backtest-scope:}"; by="$who"; else echo "A scope label not set by $OWNER is ignored (set by: ${who:-unknown})."; fi
+            fi
           elif [ "${{ github.event_name }}" = "push" ] && git cat-file -e "${{ github.event.before }}^{commit}" 2>/dev/null; then
             git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" > "$RUNNER_TEMP/changed.txt"
             changed="$RUNNER_TEMP/changed.txt"
             if git show "${{ github.event.before }}:ingest/snapshot.py" > "$RUNNER_TEMP/snapshot_base.py"; then base="$RUNNER_TEMP/snapshot_base.py"; fi
+            if git show "${{ github.event.before }}:sparvi.toml" > "$RUNNER_TEMP/config_base.toml"; then cbase="$RUNNER_TEMP/config_base.toml"; fi
           fi
-          uv run python -m backtest.ci ${changed:+--changed "$changed"} ${base:+--snapshot-base "$base"} --select > "$RUNNER_TEMP/sel.txt"
+          uv run python -m backtest.ci ${changed:+--changed "$changed"} ${base:+--snapshot-base "$base"} ${cbase:+--config-base "$cbase"} ${scope:+--scope "$scope" --scope-by "$by"} --select > "$RUNNER_TEMP/sel.txt"
           cat "$RUNNER_TEMP/sel.txt"; cat "$RUNNER_TEMP/sel.txt" >> "$GITHUB_OUTPUT"
           sel=$(grep '^models=' "$RUNNER_TEMP/sel.txt" | cut -d= -f2)
           if [ -n "$sel" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; else
@@ -436,9 +454,12 @@ jobs:
       - name: Merge the results
         id: merge
         if: ${{ needs.select.outputs.go == 'true' }}
+        env:
+          NOTE: ${{ needs.select.outputs.note }}
         run: |
           mkdir -p "$RUNNER_TEMP/results"
-          if uv run python -m backtest.ci --merge "$RUNNER_TEMP/results" --ran "${{ needs.select.outputs.models }}" --summary backtest-summary.md; then
+          echo "$NOTE" > "$RUNNER_TEMP/note.md"                  # how the models were chosen, when that needs saying
+          if uv run python -m backtest.ci --merge "$RUNNER_TEMP/results" --ran "${{ needs.select.outputs.models }}" --note "$RUNNER_TEMP/note.md" --summary backtest-summary.md; then
             echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
 
       - name: Summary and PR comment

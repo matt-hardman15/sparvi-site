@@ -620,6 +620,40 @@ def test_pitching_plus_module_fits_stuff_only_for_the_clean_run(monkeypatch):
         assert again["point"].tolist() == clean["point"].tolist() and again["stuff"].isna().all()
 
 
+def test_a_harness_change_runs_every_model_unless_the_file_or_the_owner_narrows_it():
+    """BT-CI-SCOPE (Matt, Dec 4 2026). The files that decide and report run one quick model; sparvi.toml runs the sports
+    whose sections changed; every other harness file runs every model unless the owner's label names sports, and then
+    those sports and any model whose own files changed run, and the summary says who narrowed it."""
+    every = sorted(m.name for m in ci.registry.models() if "backtest" in m.card)
+    names = lambda *a, **k: sorted(m.name for m in ci.selection(*a, **k)[0])  # noqa: E731
+    cfb = sorted(n for n in every if n.startswith("cfb_"))
+    # The default is unchanged for the files that can reach a model's numbers.
+    for f in ("backtest/runner.py", "backtest/metrics.py", "backtest/leakage.py", "uv.lock", "ingest/common/asof.py", "sparvi/registry.py"):
+        assert names([f]) == every and ci.selection([f])[1] == []
+    # The files that decide and report: one quick model, and a note that says why.
+    pick, notes = ci.selection(["backtest/ci.py", "backtest/gate.py"])
+    assert [m.name for m in pick] == [ci.SMOKE] and "cannot change a model's numbers" in notes[0]
+    assert names(["backtest/ci.py", "cfb/proj/pit.py"]) == sorted(["cfb_player_projection", ci.SMOKE])
+    assert names(["backtest/ci.py", "backtest/runner.py"]) == every                          # with a file that can: every model
+    # sparvi.toml: the sports whose sections changed; anything else in it, or no earlier version, is every model.
+    toml = (ci.ROOT / "sparvi.toml").read_text(encoding="utf-8")
+    assert "[cfb]" in toml and "[baseball]" in toml
+    one = toml.replace("[cfb]", "[cfb]\nnew_setting = 1", 1)
+    assert names(["sparvi.toml"], config_base=toml, config_now=one) == cfb
+    assert names(["sparvi.toml"], config_base=toml, config_now=toml) == []
+    assert names(["sparvi.toml"]) == every and names(["sparvi.toml"], config_base=toml, config_now="top = 1\n" + toml) == every
+    assert names(["sparvi.toml"], config_base=toml, config_now=toml + "\n[soccer]\nseason = 2027\n") == every      # a section no model has
+    assert names(["sparvi.toml"], config_base=toml, config_now="not toml [") == every
+    # The owner's label narrows an every-model run, never a model's own change, and an unknown sport is ignored.
+    pick, notes = ci.selection(["backtest/runner.py", "baseball/aaa_translation/develop.py"], scope=["cfb"], scope_by="matt")
+    assert sorted(m.name for m in pick) == sorted([*cfb, "aaa_translation"])
+    assert "Narrowed by label" in notes[0] and "matt set `backtest-scope:cfb`" in notes[0] and "stuff_plus" in notes[0] and "every model in full" in notes[0]
+    assert names(["cfb/proj/pit.py"], scope=["nfl"]) == ["cfb_player_projection"]            # nothing to narrow
+    pick, notes = ci.selection(["backtest/runner.py"], scope=["cfb", "hockey"])
+    assert sorted(m.name for m in pick) == every and "ignored" in notes[0]
+    assert ci.selected(["sparvi.toml"]) is None                                              # asked directly, the old answer
+
+
 def test_a_block_with_a_stored_result_reports_the_record_and_fits_nothing():
     """runner.stored (Matt, Dec 4 2026): a version whose registered test was one opening of a sealed season reports
     that record: its evaluation, gate and verdict, with the record's hash. Here, the fit candidate's 2026 opening."""
