@@ -64,6 +64,7 @@ on:
           - serve-early
           - serve-levels
           - serve
+          - serve-board
       seasons:
         description: "features: target seasons to rebuild with later data removed (years, space-separated)"
         type: string
@@ -82,7 +83,7 @@ on:
         type: string
         default: "60"
       as_of:
-        description: "vault, vault-rehearse: the date the season is read as of (YYYY-MM-DD)"
+        description: "vault, vault-rehearse, refit, serve-board: the date the season is read as of (YYYY-MM-DD)"
         type: string
         default: ""
       games_through:
@@ -425,3 +426,18 @@ jobs:
       - name: Record of the served model (aggregate file only)
         if: inputs.task == 'serve'
         run: uv run python scripts/dev_results.py emit "cfb/research/output/serve_$PROBLEM.json"
+
+      # The coming window's entrants at every FBS program, scored by the served fit as the daily board job will
+      # (cfb/portal/served.py). The scored table stays on the runner; the summary holds counts and distributions.
+      - name: Score the coming window with the served fit
+        if: inputs.task == 'serve-board'
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m cfb.portal.served ${AS_OF:+--as-of "$AS_OF"}
+
+      - name: Summary of the scored board (aggregate file only)
+        if: inputs.task == 'serve-board'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/served_board_fit.json
