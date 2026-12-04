@@ -321,3 +321,26 @@ def test_defender_totals_are_the_sources_counts_and_fcs_teams_get_no_per_game_di
     assert tot == {"1": {"tkl": 24.5, "sack": 2.5, "hur": 3, "int": 1}, "3": {"pd": 2}}                    # 2 has no defensive line
     assert DF.team_games(L(), 2026, pd.Timestamp("2026-12-04")).to_dict() == {"A": 2, "B": 1, "C": 1}       # only games with a result
     assert list(DF.GROUPS) == ["EDGE", "DB", "LB", "DL"] and DF.GROUP_OF == {"EDGE": "EDGE", "CB": "DB", "S": "DB", "LB": "LB", "DL": "DL"}
+
+
+def test_the_board_file_itself_says_its_fit_list_is_a_projected_share(monkeypatch):
+    """export.export: the description of a served fit list (`fit`) is in the board file, which the page and the
+    standing test read, and in the programs file. It was first added after the board file had been written (found
+    Dec 4 2026, before the first refresh)."""
+    from cfb.portal import export as X
+    pl = pd.DataFrame({c: pd.Series(dtype=object) for c in ("group", "vor", "player_id", "status")})
+    res = {"players": pl, "programs": [], "served": True, "unscored": 3, "window": 2027}
+    wrote = {}
+    monkeypatch.setattr(X.B, "build", lambda t, as_of, loader=None: res)
+    monkeypatch.setattr(X.V, "for_board", lambda *a, **k: (None, None))
+    monkeypatch.setattr(X.P, "register_urls", lambda path, rows: {})
+    monkeypatch.setattr(X.P, "records", lambda *a, **k: [])
+    monkeypatch.setattr(X, "value_check", lambda: None)
+    monkeypatch.setattr(X, "export_defense", lambda L, t, as_of: 0)             # the defenders' listing reads real tables
+    monkeypatch.setattr(X, "write_json", lambda path, obj, **k: wrote.__setitem__(path.name, obj))
+    X.export(2027, pd.Timestamp("2026-12-04"))
+    assert wrote["board_2027.json"]["fit"]["kind"] == "share" and wrote["board_2027.json"]["fit"]["unscored"] == 3
+    assert wrote["programs_2027.json"]["fit"] == wrote["board_2027.json"]["fit"] and 0 < wrote["board_2027.json"]["fit"]["range_held"] < 1
+    res["served"] = False
+    X.export(2027, pd.Timestamp("2026-12-04"))
+    assert "fit" not in wrote["board_2027.json"]
