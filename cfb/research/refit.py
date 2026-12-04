@@ -165,6 +165,7 @@ def roll(name: str, last: int, as_of: pd.Timestamp, n_trials: int, seed: int, lo
     """The registered procedure with `last` as its newest outcome season: {"summary", "_predictions"} as a freeze gives."""
     as_of = pd.Timestamp(as_of)
     p, rows, added = prepared(name, last, as_of, loader)
+    gc.collect()
     learned = int((p.rows["season"] == last).sum())
     shape = f"{len(p.rows) + len(rows):,} rows, {p.rows.shape[1]:,} columns"
     def said(m: str) -> None:                       # flushed: a lost runner takes a buffered log with it

@@ -201,14 +201,14 @@ def _peak() -> str:
     except ImportError:
         return ""
     kb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 if sys.platform == "darwin" else 1)
-    swap = ""
-    try:                                       # how much of this process is in swap now (Linux): a run that fits shows none
+    now = ""
+    try:                                       # held now and in swap now (Linux): the peak alone cannot say what a step costs
         with open("/proc/self/status", encoding="utf-8") as f:
-            used = [int(line.split()[1]) for line in f if line.startswith("VmSwap:")]
-        swap = f", in swap {used[0] / 1e6:.1f} GB" if used else ""
+            held = {line.split()[0]: int(line.split()[1]) for line in f if line.startswith(("VmRSS:", "VmSwap:"))}
+        now = "".join(f", {said} {held[k] / 1e6:.1f} GB" for k, said in (("VmRSS:", "now"), ("VmSwap:", "in swap")) if k in held)
     except OSError:
         pass
-    return f", peak {kb / 1e6:.1f} GB{swap}"
+    return f", peak {kb / 1e6:.1f} GB{now}"
 
 
 def predicted_seasons(p: Problem, rows: pd.DataFrame) -> list[int]:
