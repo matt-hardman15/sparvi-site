@@ -148,7 +148,8 @@ def export(t: int, as_of: pd.Timestamp) -> dict:
     # One record a player for his page: the board's row with his seasons and last season's profile.
     write_json(OUT / f"players_{t}.json", {"window": t, "as_of": str(as_of.date()), "players": P.records(L, t, as_of, rows)})
     numbers = {"horizon_years": B.HORIZON_YEARS, "strengths_n": B.N_STRENGTHS, "similar_seasons": B.SIMILAR_SEASONS, "last_cohort": B.LAST_COHORT,
-               "backup_min": dict(LB.BACKUP_MIN), "elig_years": ELIGIBILITY_YEARS, "elig_from": ELIGIBILITY_FROM}
+               "backup_min": dict(LB.BACKUP_MIN), "elig_years": ELIGIBILITY_YEARS, "elig_from": ELIGIBILITY_FROM,
+               "served_from": B.SERVED_FROM}
     if value_check():
         numbers["value_check"] = value_check()
     if res.get("served"):
