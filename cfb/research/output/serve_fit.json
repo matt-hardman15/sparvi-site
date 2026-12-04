@@ -1,0 +1,166 @@
+{
+ "against_refit": {
+  "frozen_rows": 1,
+  "frozen_selected": [
+   25,
+   2,
+   14
+  ],
+  "largest_difference": 4.1348105495053744e-12,
+  "median_difference": 4.1348105495053744e-12,
+  "rank_correlation": null,
+  "rank_correlation_within_segment_mean": null,
+  "rows": 1,
+  "rows_in_both": 1,
+  "same_bytes": true,
+  "same_trials": true,
+  "selected": [
+   25,
+   2,
+   14
+  ]
+ },
+ "as_of": "2026-12-03",
+ "bytes": 4720046,
+ "code": "49b793053412a4707a993a378998f69c25b20fdb",
+ "inputs": 4267,
+ "object": "vault/cfbm/served/fit/2027_2026-12-03_a652194fc2196b07422864ce189849bc94acbe56306d9c2c313db3d75b8979e2.json",
+ "opening": {
+  "as_of": "2026-12-03",
+  "code": "bcbaeae1ea24050e7ed5772530c6ca508c6e68d5",
+  "run": "47038874761"
+ },
+ "problem": "fit",
+ "refit_sha256": "64b2704435b0b8d2bba610a42f289b769499b81dcddb5e3d55dafb32d89632db",
+ "rows": 4260,
+ "run": "47357381423",
+ "season": 2027,
+ "selected": [
+  25,
+  2,
+  14
+ ],
+ "sha256": "a652194fc2196b07422864ce189849bc94acbe56306d9c2c313db3d75b8979e2",
+ "trained_on": [
+  2021,
+  2026
+ ],
+ "trials": [
+  {
+   "columns": 2159,
+   "family": "gbm",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cline",
+    "ctx_csched",
+    "ctx_tcoach",
+    "ctx_tcoord",
+    "ctx_tline",
+    "dst",
+    "own_box",
+    "own_games",
+    "src_stats",
+    "src_succ",
+    "src_wepa",
+    "who"
+   ],
+   "half_life": 2.0,
+   "models": [
+    ""
+   ],
+   "number": 25,
+   "params": {
+    "colsample_bytree": 0.6,
+    "learning_rate": 0.05,
+    "min_child_samples": 100,
+    "n_estimators": 100,
+    "num_leaves": 31,
+    "reg_lambda": 0.0,
+    "subsample": 1.0
+   },
+   "seed": 1,
+   "segmented": false,
+   "space": "v1"
+  },
+  {
+   "columns": 3834,
+   "family": "gbm",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cline",
+    "ctx_cqb",
+    "ctx_csched",
+    "ctx_tline",
+    "ctx_tm",
+    "dst",
+    "home",
+    "nov",
+    "own_box",
+    "own_prof",
+    "own_role",
+    "own_vol",
+    "src_gppa",
+    "src_succ",
+    "who"
+   ],
+   "half_life": 4.0,
+   "models": [
+    ""
+   ],
+   "number": 2,
+   "params": {
+    "colsample_bytree": 0.6,
+    "learning_rate": 0.02,
+    "min_child_samples": 50,
+    "n_estimators": 200,
+    "num_leaves": 31,
+    "reg_lambda": 1.0,
+    "subsample": 1.0
+   },
+   "seed": 1,
+   "segmented": false,
+   "space": "v1"
+  },
+  {
+   "columns": 2890,
+   "family": "gbm",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cqb",
+    "ctx_tcoach",
+    "ctx_tcoord",
+    "ctx_tuse",
+    "dst",
+    "own_box",
+    "own_prof",
+    "src_ppa",
+    "src_stats",
+    "src_usage",
+    "who"
+   ],
+   "half_life": 4.0,
+   "models": [
+    "QB",
+    "RB",
+    "TE",
+    "WR"
+   ],
+   "number": 14,
+   "params": {
+    "colsample_bytree": 1.0,
+    "learning_rate": 0.05,
+    "min_child_samples": 20,
+    "n_estimators": 200,
+    "num_leaves": 16,
+    "reg_lambda": 1.0,
+    "subsample": 0.7
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  }
+ ]
+}
