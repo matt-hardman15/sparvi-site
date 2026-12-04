@@ -97,8 +97,9 @@ def _fit(trial: dict, train: pd.DataFrame, cols: list[str], v: int, dummies: boo
         A -= mu[ok]
         A /= sd[ok]
         ym = np.average(y, weights=w)
-        Aw = A * w[:, None]
-        beta = np.linalg.solve(A.T @ Aw + trial["params"]["alpha"] * np.eye(A.shape[1]), Aw.T @ (y - ym))
+        held = [A]
+        del A
+        beta = S.ridge_beta(held, w, y - ym, trial["params"]["alpha"])        # the search's own, for its memory
         return {"kind": "ridge", "design": design, "ok": [bool(x) for x in ok], "mu": [float(x) for x in mu[ok]],
                 "sd": [float(x) for x in sd[ok]], "ym": float(ym), "beta": [float(x) for x in beta]}
     m = lgb.LGBMRegressor(**S.GBM_FIXED, **trial["params"], subsample_freq=1, random_state=trial["seed"] * 100003 + trial["number"])

@@ -165,12 +165,32 @@ def _fit_arrays(trial: dict, held: list, y: np.ndarray, season: np.ndarray, test
             M -= mu[ok]
             M /= sd[ok]
         ym = np.average(y, weights=w)
-        Aw = A * w[:, None]                    # a copy even when every weight is one: A.T @ A takes another routine, and other last digits
-        beta = np.linalg.solve(A.T @ Aw + trial["params"]["alpha"] * np.eye(A.shape[1]), Aw.T @ (y - ym))
-        return ym + B @ beta
+        held = [A]
+        del A, M
+        return ym + B @ ridge_beta(held, w, y - ym, trial["params"]["alpha"])
     m = lgb.LGBMRegressor(**GBM_FIXED, **trial["params"], subsample_freq=1, random_state=trial["seed"] * 100003 + trial["number"])
     m.fit(A, y, sample_weight=w)
     return m.predict(B)
+
+
+def ridge_beta(held: list, w: np.ndarray, r: np.ndarray, alpha: float) -> np.ndarray:
+    """The ridge coefficients from the standardized training matrix (`held` is [A] and is emptied: the matrix is this
+    call's), the row weights and the centered outcome: solve(A'WA + alpha I, A'W r).
+
+    Memory is the reason this is its own function. The widest share trial's matrix is about 61,000 rows by 11,700
+    columns of float64, 5.7 GB. The one-line form held the matrix, its weighted copy and the caller's original through
+    the solve (17 GB: the refit lost its 16 GB runner three times, Dec 3 2026). Here two exist while the products are
+    taken and none during the solve. Every number is the one-line form's, bit for bit (tests/test_cfb_refit.py):
+    the same products of the same arrays, and adding alpha to the diagonal in place is `G + alpha * eye` (the `+= 0.0`
+    is that sum's effect on a negative zero off the diagonal)."""
+    A = held.pop()
+    Aw = A * w[:, None]                        # a copy even when every weight is one: A.T @ A takes another routine, and other last digits
+    G = A.T @ Aw
+    rhs = Aw.T @ r
+    del A, Aw
+    G += 0.0
+    G[np.diag_indices_from(G)] += alpha
+    return np.linalg.solve(G, rhs)
 
 
 def _peak() -> str:
@@ -181,7 +201,14 @@ def _peak() -> str:
     except ImportError:
         return ""
     kb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 if sys.platform == "darwin" else 1)
-    return f", peak {kb / 1e6:.1f} GB"
+    swap = ""
+    try:                                       # how much of this process is in swap now (Linux): a run that fits shows none
+        with open("/proc/self/status", encoding="utf-8") as f:
+            used = [int(line.split()[1]) for line in f if line.startswith("VmSwap:")]
+        swap = f", in swap {used[0] / 1e6:.1f} GB" if used else ""
+    except OSError:
+        pass
+    return f", peak {kb / 1e6:.1f} GB{swap}"
 
 
 def predicted_seasons(p: Problem, rows: pd.DataFrame) -> list[int]:
