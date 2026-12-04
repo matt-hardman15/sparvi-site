@@ -215,6 +215,9 @@ def pbp(suite: Suite) -> None:
 
 
 RANGE_HELD = 0.15
+# Defenders' season counts (BOARD-DEFENSE): above anything a college season has held. The FBS records are about 190
+# tackles, 24 sacks and 14 interceptions in a season; the bounds leave room and still catch a column read as another.
+DEF_MAX = {"tkl": 220, "sack": 30, "int": 16}
 VALUE_MAX = 400        # index points: four average starters' production in one player
 
 
@@ -339,6 +342,36 @@ def portal(suite: Suite) -> None:
                         sv.append(f"{w['window']}: {g['team']} {pos} {name} list is not shares inside their ranges in order")
     suite.check(PORTAL, "a fit list ranked by projected share gives each player a share inside its range, in order, and says how the range has held", not sv,
                 sv[0] if sv else (f"{n_sv:,} listed shares" if n_sv else "no window is ranked by projected share yet"))
+    # Defenders (BOARD-DEFENSE): a listing of season counts. Every count is one a season can hold and the counts agree
+    # with each other (solo tackles within total tackles, sacks within tackles for loss); a per-game divisor is a real
+    # season's games and is absent for FCS teams, whose schedules the games table does not hold; groups are the four
+    # in the set order, in name order inside each (the listing ranks nobody); the index states the count.
+    dv, n_dv = [], 0
+    for w in idx:
+        path = f"site/data/cfb/portal/defense_{w['window']}.json"
+        if not suite.path(path).exists():
+            if w.get("defenders") is not None:
+                dv.append(f"{w['window']}: the index counts {w['defenders']} defenders and there is no file")
+            continue
+        d = suite.load(path)
+        if d["groups"] != ["EDGE", "DB", "LB", "DL"] or w.get("defenders") != len(d["players"]):
+            dv.append(f"{w['window']}: groups {d['groups']}, {len(d['players'])} defenders, the index says {w.get('defenders')}")
+        order = [(d["groups"].index(r["grp"]), r["name"], r["id"]) for r in d["players"] if r["grp"] in d["groups"]]
+        if order != sorted(order) or len(order) != len(d["players"]) or len({r["id"] for r in d["players"]}) != len(d["players"]):
+            dv.append(f"{w['window']}: defenders are not one row a player, by group and then name")
+        for r in d["players"]:
+            n_dv += 1
+            c = {k: r.get(k) for k in ("tkl", "solo", "tfl", "sack", "hur", "pd", "int")}
+            have = {k: v for k, v in c.items() if v is not None}
+            bad = (any(v < 0 for v in have.values()) or have.get("tkl", 0) > DEF_MAX["tkl"] or have.get("sack", 0) > DEF_MAX["sack"]
+                   or have.get("int", 0) > DEF_MAX["int"] or have.get("solo", 0) > have.get("tkl", 1e9) or have.get("sack", 0) > have.get("tfl", 1e9)
+                   or (r.get("g") is not None and not (1 <= r["g"] <= 16)) or (r["lvl"] == "FCS" and r.get("g") is not None)
+                   or r["lvl"] not in ("Power", "G5", "FCS") or any(k in r for k in ("rank", "fit", "proj", "pct")))
+            if bad:
+                dv.append(f"{w['window']}: {r['name']} ({r['grp']}, {r['lvl']}) has {have} in {r.get('g')} team games")
+                break
+    suite.check(PORTAL, "defenders are a listing: one row a player by group and name, with season counts a season can hold and no grade", not dv,
+                dv[0] if dv else (f"{n_dv:,} defenders" if n_dv else "no window lists defenders yet"))
     suite.check(PORTAL, "a window with no entrants is labeled with when it opens", not unopened,
                 unopened[0] if unopened else ", ".join(f"{w['window']} opens {w['opens']}" for w in idx if w["players"] == 0) or "every window has entrants")
 
@@ -351,9 +384,30 @@ def portal_players(suite: Suite) -> None:
     have = [w["window"] for w in idx if suite.path(f"site/data/cfb/portal/players_{w['window']}.json").exists()]
     who, own, lines, n = [], [], [], 0
     reg = suite.load("site/data/cfb/player_urls.json") if suite.path("site/data/cfb/player_urls.json").exists() else {}
+    fc, n_fc = [], 0
     for t in have:
-        b = suite.load(f"site/data/cfb/portal/board_{t}.json")["players"]
+        board = suite.load(f"site/data/cfb/portal/board_{t}.json")
+        b = board["players"]
         recs = suite.load(f"site/data/cfb/portal/players_{t}.json")["players"]
+        # The profile's forecast (CFBM-PUBLISH 3): a projected percentile sits inside its range and inside 0 and 100, only
+        # on a component that had a percentile last season, and only on a board that describes the forecast (which
+        # then says how its range has held, RANGE_HELD as for the fit's); a described forecast is on some player.
+        hp = board.get("profile")
+        if hp and not (0 < hp.get("range_level", 0) < 1 and abs(hp.get("range_held", -1) - hp["range_level"]) <= RANGE_HELD and hp.get("range_rows", 0) > 0
+                       and hp.get("model") and hp.get("state")):
+            fc.append(f"{t}: the forecast's description is {hp}")
+        seen = 0
+        for r in recs:
+            for c in r.get("profile", []):
+                if "proj" not in c:
+                    continue
+                seen += 1
+                if not hp or c.get("pct") is None or not (0 <= c["proj_lo"] <= c["proj"] <= c["proj_hi"] <= 100):
+                    fc.append(f"{t}: {r['name']} {c['label']}: projected {c['proj']} ({c.get('proj_lo')} to {c.get('proj_hi')}), last season {c.get('pct')}")
+                    break
+        n_fc += seen
+        if hp and recs and not seen:
+            fc.append(f"{t}: the board describes a forecast and no player carries one")
         if [r["id"] for r in recs] != [r["id"] for r in b]:
             who.append(f"{t}: {len(recs):,} records for {len(b):,} board players")
         for r in recs:
@@ -379,6 +433,8 @@ def portal_players(suite: Suite) -> None:
                 who[0] if who else f"{n:,} players in {len(have)} window(s)")
     suite.check(PORTAL, "no player has the program he is leaving among his landing spots", not own, own[0] if own else "")
     suite.check(PORTAL, "player season lines are in order and within what a season can hold", not lines, lines[0] if lines else "")
+    suite.check(PORTAL, "a projected percentile sits inside its range, on a board that says how the range has held", not fc,
+                fc[0] if fc else (f"{n_fc:,} projected components" if n_fc else "no window carries the profile's forecast yet"))
 
 
 def matchup_tool(suite: Suite) -> None:

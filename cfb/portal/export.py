@@ -43,6 +43,7 @@ def opens(t: int) -> str:
 MODEL = "cfb_system_fit"
 PROJ_MODEL = "cfb_player_projection"
 VALUE_MODEL = "cfb_player_value"
+PROFILE_MODEL = "cfb_player_profile"
 # Seasons left (BOARD-EXPORT, Dec 2 2026). No source field says how much eligibility a player has left: CFBD's roster
 # class year is a default for most rows and its portal `eligibility` says only whether he can play right away. Under
 # Division I's rule of June 23 2026 a player has five years from first enrolling to play, with no redshirt or
@@ -122,11 +123,26 @@ def player_rows(pl: pd.DataFrame, t: int, value: pd.DataFrame | None = None) -> 
     return rows
 
 
+def export_defense(L, t: int, as_of: pd.Timestamp) -> int:
+    """defense_<t>.json (BOARD-DEFENSE): the window's defenders and what each did last season (cfb/portal/defense.py). A
+    listing with no model behind it, so it carries no version and waits on no scored table. Returns how many."""
+    from cfb.portal import defense as DF
+    rows = [{**r, **({} if seasons_left(r["exp"], t) is None else {"left": seasons_left(r["exp"], t)})} for r in DF.rows(L, t, as_of)]
+    write_json(OUT / f"defense_{t}.json", {"window": t, "as_of": str(pd.Timestamp(as_of).date()), "groups": list(DF.GROUPS), "players": rows})
+    return len(rows)
+
+
 def export(t: int, as_of: pd.Timestamp) -> dict:
     st = require_passing(MODEL)
     pst = require_passing(PROJ_MODEL)
     L = B.UpcomingLoader(t)                      # kept: the player records read the seasons the build already loaded
+    OUT.mkdir(parents=True, exist_ok=True)
+    defenders = export_defense(L, t, as_of)      # first: it needs nothing the fit list needs
     res = B.build(t, as_of, loader=L)
+    if res.get("served"):
+        # The forecast profile for the same day must be here too: checked before any file is written.
+        from cfb.portal import served as SV
+        P.with_forecast({}, SV.read_profile(t), t, as_of)
     stamp = registry.stamp(MODEL)
     head = {"window": t, "as_of": str(as_of.date()), "model": stamp["label"], "model_state": st["state"],
             "model_reason": st.get("reason"), "proj_model": registry.stamp(PROJ_MODEL)["label"], "proj_state": pst["state"],
@@ -141,6 +157,10 @@ def export(t: int, as_of: pd.Timestamp) -> dict:
         rg = SV.ranges()
         head["fit"] = {"kind": "share", "unscored": int(res.get("unscored", 0)), "range_level": rg["level"], "range_rows": rg["rows"],
                        "range_seasons": rg["seasons"], "range_held": rg["held_out"]["all"]}
+        # The same for the profile's forecast on each player's page (cfb_player_profile 2.0.0).
+        pr, pst2 = SV.ranges(SV.PROFILE_RANGES), require_passing(PROFILE_MODEL)
+        head["profile"] = {"model": registry.stamp(PROFILE_MODEL)["label"], "state": pst2["state"], "reason": pst2.get("reason"),
+                           "range_level": pr["level"], "range_rows": pr["rows"], "range_seasons": pr["seasons"], "range_held": pr["held_out"]["all"]}
     OUT.mkdir(parents=True, exist_ok=True)
     # The value index (BOARD-VALUE, cfb_player_value): his history adjusted for level, at programs with an opening, on
     # a scale where 100 is an average FBS starter at the position. The same loader the build used.
@@ -154,7 +174,7 @@ def export(t: int, as_of: pd.Timestamp) -> dict:
     rows = [{**r, "url": reg[r["id"]][-1]} for r in rows]
     write_json(OUT / f"board_{t}.json", {**head, "tier_rules": {str(k): v for k, v in B.TIER_RULES.items()}, "players": rows})
     # One record a player for his page: the board's row with his seasons and last season's profile.
-    write_json(OUT / f"players_{t}.json", {"window": t, "as_of": str(as_of.date()), "players": P.records(L, t, as_of, rows)})
+    write_json(OUT / f"players_{t}.json", {"window": t, "as_of": str(as_of.date()), "players": P.records(L, t, as_of, rows, forecast=bool(res.get("served")))})
     numbers = {"horizon_years": B.HORIZON_YEARS, "strengths_n": B.N_STRENGTHS, "similar_seasons": B.SIMILAR_SEASONS, "last_cohort": B.LAST_COHORT,
                "backup_min": dict(LB.BACKUP_MIN), "elig_years": ELIGIBILITY_YEARS, "elig_from": ELIGIBILITY_FROM,
                "served_from": B.SERVED_FROM}
@@ -162,7 +182,7 @@ def export(t: int, as_of: pd.Timestamp) -> dict:
         numbers["value_check"] = value_check()
     write_json(OUT / f"programs_{t}.json", {**head, "top": B.TOP_FIT, "numbers": numbers, "programs": res["programs"]})
     return {"window": t, "as_of": str(as_of.date()), "players": int(len(res["players"])), "announced": head["announced"],
-            "opens": opens(t), "result": res}
+            "defenders": defenders, "opens": opens(t), "result": res}
 
 
 def export_or_keep(t: int, as_of: pd.Timestamp) -> dict | None:
