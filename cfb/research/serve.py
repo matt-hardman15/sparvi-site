@@ -501,16 +501,19 @@ def _range_table(d: pd.DataFrame) -> dict:
     return out
 
 
-def range_of(table: dict, segment, pred) -> tuple[np.ndarray, np.ndarray]:
+def range_of(table: dict, segment, pred, clip: tuple[float, float] | None = (0.0, 1.0)) -> tuple[np.ndarray, np.ndarray]:
     """The range for each prediction from a table of `_range_table`: prediction plus the band's error percentiles, kept
-    inside 0 and 1 (a share). A position group the table lacks has no range (missing)."""
+    inside `clip` (0 and 1 for a share; None for a value with no bounds, the profile's standardised scale). A segment
+    the table lacks has no range (missing)."""
     segment, pred = np.asarray(segment).astype(str), np.asarray(pred, dtype=float)
     lo, hi = np.full(len(pred), np.nan), np.full(len(pred), np.nan)
     for seg, t in table.items():
         i = np.flatnonzero(segment == seg)
         band = np.searchsorted(t["edges"], pred[i], side="right")
-        lo[i] = np.clip(pred[i] + np.array([t["bands"][k]["lo"] for k in band]), 0.0, 1.0)
-        hi[i] = np.clip(pred[i] + np.array([t["bands"][k]["hi"] for k in band]), 0.0, 1.0)
+        lo[i] = pred[i] + np.array([t["bands"][k]["lo"] for k in band])
+        hi[i] = pred[i] + np.array([t["bands"][k]["hi"] for k in band])
+        if clip is not None:
+            lo[i], hi[i] = np.clip(lo[i], *clip), np.clip(hi[i], *clip)
     return lo, hi
 
 
@@ -523,7 +526,12 @@ def ranges(name: str, n_trials: int, seed: int = 1, log=print) -> dict:
     from cfb.research import matrix_problems as MP
     from cfb.research import store, targets
     store.load_groups()
-    p = MP.BUILDERS[name](MP.frames(targets.VAULT - 1, ctx=store.Ctx()))
+    clip = None if name == "profile" else (0.0, 1.0)             # the profile's outcome is a standardised value, not a share
+    if name == "profile":
+        from cfb.research import profile_problem as PP
+        p = PP.build(store.Ctx(), last_outcome=targets.VAULT - 1)
+    else:
+        p = MP.BUILDERS[name](MP.frames(targets.VAULT - 1, ctx=store.Ctx()))
     r = S.run(p, n_trials, seed, log=log)
     pred = r["_predictions"]
     d = p.rows.loc[pred.index, ["season", "segment", "y"]].assign(pred=pred.to_numpy(float))
@@ -532,11 +540,12 @@ def ranges(name: str, n_trials: int, seed: int = 1, log=print) -> dict:
     d["held"] = False
     for s in sorted(d["season"].unique()):
         i = (d["season"] == s).to_numpy()
-        lo, hi = range_of(_range_table(d[~i]), d.loc[i, "segment"], d.loc[i, "pred"])
+        lo, hi = range_of(_range_table(d[~i]), d.loc[i, "segment"], d.loc[i, "pred"], clip)
         d.loc[i, "held"] = (d.loc[i, "y"].to_numpy(float) >= lo) & (d.loc[i, "y"].to_numpy(float) <= hi)
     return {"problem": name, "space": p.space["name"], "seed": seed, "trials": n_trials, "level": round(RANGE_LEVEL[1] - RANGE_LEVEL[0], 2),
             "seasons": [int(s) for s in sorted(d["season"].unique())], "rows": int(len(d)), "selected": r["summary"]["selected"],
             "selected_within": r["summary"]["selected_within"], "table": _range_table(d),
+            "clip": None if clip is None else list(clip),
             "held_out": {"all": round(float(d["held"].mean()), 4),
                          "by_position": {str(k): round(float(v), 4) for k, v in d.groupby("segment")["held"].mean().items()},
                          "by_season": {str(int(k)): round(float(v), 4) for k, v in d.groupby("season")["held"].mean().items()}},
