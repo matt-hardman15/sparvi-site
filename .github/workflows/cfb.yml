@@ -118,7 +118,10 @@ jobs:
         id: render
         if: steps.plausibility.outputs.ok == 'true'
         run: |
-          cd site && quarto render && cd ..
+          # In a subshell, so a failed render fails the step (`cd site && quarto render && cd ..` did not: `&&` hides
+          # the failure and leaves the next line in site/, where there is no docs/ to search). With `uv run`, because
+          # the post-render steps use the project's Python (site/build/social.py needs Pillow).
+          (cd site && uv run quarto render)
           if grep -rl "?meta:" docs --include=*.html; then echo "unresolved prose numbers"; exit 1; fi
 
       # The data-check and plausibility status every run; the rebuilt data only when the build, the plausibility
