@@ -41,6 +41,12 @@ from sparvi.config import ROOT
 OUT = ROOT / "cfb" / "research" / "output"
 PREFIX = "vault/cfbm/served"
 MIN_AGREEMENT = 0.99               # a model whose predictions rank the refit's rows less like the refit than this is not stored
+# With few rows a rank correlation says little, and with one it does not exist: the fit's December refit predicts one
+# row (one portal entry names a program), and the first serving of it stopped on "rank correlation None" (run
+# 47349079251). Below MIN_RANKED rows the predictions themselves must agree, each within MAX_DIFFERENCE (a share; the
+# same trials on another processor have differed by a thousandth).
+MIN_RANKED = 20
+MAX_DIFFERENCE = 0.01
 PAIR_CHUNK = 20000
 
 MIN_SEGMENT = 30                   # search.walk_forward: a position group with fewer training rows gets the mean
@@ -240,6 +246,19 @@ def score_pairs(model: dict, ctx, t: int, frame: pd.DataFrame, pairs: pd.DataFra
 
 
 # ---- the model of a refit on record ------------------------------------------------------------------------------------
+def agrees(agree: dict, rows: int) -> bool:
+    """Do the fitted trials give the refit's stored predictions? Every row must be in both. With MIN_RANKED rows or
+    more, they must rank the rows as the refit did (MIN_AGREEMENT); with fewer, each prediction must be within
+    MAX_DIFFERENCE of the refit's. A refit with no row has nothing to compare."""
+    if not rows:
+        return True
+    if agree["rows_in_both"] != rows:
+        return False
+    if rows >= MIN_RANKED:
+        return agree["rank_correlation"] is not None and agree["rank_correlation"] >= MIN_AGREEMENT
+    return agree.get("largest_difference") is not None and agree["largest_difference"] <= MAX_DIFFERENCE
+
+
 def from_refit(name: str, bucket, log=print) -> dict:
     """The served model of a refit: the trials the refit selected, fitted on the same seasons read on the same date,
     checked against the refit's stored predictions, and stored in the private bucket under its hash. Refused without
@@ -266,9 +285,9 @@ def from_refit(name: str, bucket, log=print) -> dict:
         raise R.Refused(f"{rec['object']} is not in the bucket as the refit's record describes it")
     was = V.parsed(stored, name) if rec["refit"]["rows"] else pred.iloc[:0]
     agree = R.compared(pred, was, rec["sha256"], selected, selected)
-    if len(was) and (agree["rows_in_both"] != len(was) or agree["rank_correlation"] is None or agree["rank_correlation"] < MIN_AGREEMENT):
+    if not agrees(agree, len(was)):
         raise RuntimeError(f"{name}: the fitted trials do not give the refit's predictions (rows in both {agree['rows_in_both']:,} of {len(was):,}, "
-                           f"rank correlation {agree['rank_correlation']}); nothing is stored")
+                           f"rank correlation {agree['rank_correlation']}, largest difference {agree.get('largest_difference')}); nothing is stored")
     data = dumps(model)
     sha = S.sha256(data)
     if len(rows) and not np.array_equal(apply(loads(data), rows), pred["prediction"].to_numpy()):

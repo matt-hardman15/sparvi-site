@@ -193,3 +193,19 @@ def test_a_served_range_comes_from_the_band_of_the_prediction_and_stays_a_share(
     assert np.isnan(lo[3]) and np.isnan(hi[3])
     inside = (d["pred"] + d["err"] >= serve.range_of(t, d["segment"], d["pred"])[0]) & (d["pred"] + d["err"] <= serve.range_of(t, d["segment"], d["pred"])[1])
     assert 0.78 <= inside.mean() <= 0.84
+
+
+def test_a_refit_of_few_rows_is_held_to_its_predictions_not_their_order():
+    """serve.agrees: the fit's December refit predicts one row, where a rank correlation does not exist (the first
+    serving stopped there, run 47349079251). Few rows: each prediction within MAX_DIFFERENCE. Many: the order."""
+    from cfb.research import serve
+    one = {"rows_in_both": 1, "rank_correlation": None, "largest_difference": 0.0004}
+    assert serve.agrees(one, 1)
+    assert not serve.agrees({**one, "largest_difference": 0.02}, 1)
+    assert not serve.agrees({**one, "rows_in_both": 0, "largest_difference": None}, 1)
+    assert serve.agrees({"rows_in_both": 0, "rank_correlation": None, "largest_difference": None}, 0)       # a refit with no row
+    many = {"rows_in_both": 500, "rank_correlation": 0.995, "largest_difference": 0.05}
+    assert serve.agrees(many, 500)
+    assert not serve.agrees({**many, "rank_correlation": 0.98}, 500)
+    assert not serve.agrees({**many, "rows_in_both": 499}, 500)
+    assert not serve.agrees({**many, "rank_correlation": None}, 500)
