@@ -75,8 +75,13 @@ def team_games(L, s: int, as_of) -> pd.Series:
 
 
 def rows(L, t: int, as_of) -> list[dict]:
-    """One dict a defender in the window: who he is, where from and to, last season's totals and his team's games."""
+    """One dict a defender in the window: who he is, where from and to, last season's totals and his team's games.
+
+    The listing is the live board's and nothing else's, so the loader is marked live here (model.live): last season is
+    still in progress when a window opens, and it is read as of the day. The export builds this before the board, which
+    is what used to mark the loader; the first run on main stopped on that (Dec 4 2026)."""
     as_of = pd.Timestamp(as_of)
+    L = M.live(L)
     e = entrants(L, t, as_of)
     if e.empty:
         return []
