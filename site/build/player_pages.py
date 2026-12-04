@@ -418,6 +418,13 @@ def main() -> int:
             if not t["noindex"]:
                 cfb_entries.append((u, pdate))
         cfb_entries.sort()
+        moved = cp.redirects(cfb)                # a path a page used to have never 404s (cfb_players.redirects)
+        for old, new in moved.items():
+            d = OUT / old
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "index.html").write_text(redirect(f"{BASE}{new}/"), encoding="utf-8", newline="\n")
+        if moved:
+            print(f"player_pages: {len(moved)} college football redirects")
         (OUT / "sitemap-cfb-players.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             + "".join(f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{d}</lastmod>\n  </url>\n" for u, d in cfb_entries)

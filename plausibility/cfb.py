@@ -389,6 +389,7 @@ def portal_players(suite: Suite) -> None:
         board = suite.load(f"site/data/cfb/portal/board_{t}.json")
         b = board["players"]
         recs = suite.load(f"site/data/cfb/portal/players_{t}.json")["players"]
+        newest = t == max(have)
         # The profile's forecast (CFBM-PUBLISH 3): a projected percentile sits inside its range and inside 0 and 100, only
         # on a component that had a percentile last season, and only on a board that describes the forecast (which
         # then says how its range has held, RANGE_HELD as for the fit's); a described forecast is on some player.
@@ -412,7 +413,11 @@ def portal_players(suite: Suite) -> None:
             who.append(f"{t}: {len(recs):,} records for {len(b):,} board players")
         for r in recs:
             n += 1
-            if reg.get(r["id"], [None])[-1] != r.get("url") or not r.get("url"):
+            # His path is the registry's current one in the newest window. An older window is not rebuilt, and a player
+            # in both whose name the source changed has moved since (first seen Dec 4 2026: a "Jr." dropped between
+            # the 2026 and 2027 windows); there his path must still be one of his own, which redirects.
+            mine = reg.get(r["id"], [])
+            if not r.get("url") or r["url"] not in (mine[-1:] if newest else mine):
                 who.append(f"{t}: {r['name']} has path {r.get('url')}, the registry {reg.get(r['id'])}")
             if r["from"] in [x[0] for x in r.get("best", [])]:
                 own.append(f"{t}: {r['name']} has {r['from']}, the program he is leaving, among his landing spots")

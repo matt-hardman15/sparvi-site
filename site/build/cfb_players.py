@@ -376,6 +376,22 @@ def team_sections(data: Path) -> dict[str, str]:
     return out
 
 
+def redirects(data: Path) -> dict[str, str]:
+    """Every path a player's page used to have -> where it is now (both with PREFIX, no slashes at the ends). The
+    registry only grows: a player whose name changed between two windows (a "Jr." the source dropped) keeps one page at
+    his newest path, and an older window's board still links the old one. A registered player with no records in any
+    window has no page: his paths go to the index. First needed Dec 4 2026."""
+    f = data / "player_urls.json"
+    if not f.exists():
+        return {}
+    have = {p["id"] for p in load(data)[0]}
+    out = {}
+    for pid, paths in json.loads(f.read_text(encoding="utf-8")).items():
+        for old in paths[:-1] if pid in have else paths:
+            out[f"{PREFIX}{old}"] = f"{PREFIX}{paths[-1]}" if pid in have else PREFIX.rstrip("/")
+    return out
+
+
 def build(data: Path) -> list[dict]:
     """Every player page as {path, title, h1, desc, body, ld, og, noindex}, plus the index (path 'cfb/players')."""
     players, heads = load(data)
