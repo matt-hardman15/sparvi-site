@@ -32,6 +32,10 @@ from sparvi.config import RAW, ROOT, cfb
 
 MODEL_RECORD = ROOT / "cfb" / "research" / "output" / "serve_fit.json"
 RANGES_RECORD = ROOT / "cfb" / "research" / "output" / "serve_ranges_fit.json"
+# The profile (cfb_player_profile 2.0.0, CFBM-PUBLISH 3): each board player's forecast for next season in every
+# component he had the minimum in last season, from the same day's inputs.
+PROFILE_RECORD = ROOT / "cfb" / "research" / "output" / "serve_profile.json"
+PROFILE_RANGES = ROOT / "cfb" / "research" / "output" / "serve_ranges_profile.json"
 PRIVATE = RAW / "cfb" / "research" / "served"
 SUMMARY = ROOT / "cfb" / "research" / "output" / "served_board_fit.json"
 GROUPS = ("QB", "RB", "WR", "TE")
@@ -50,8 +54,26 @@ def read(t: int) -> pd.DataFrame | None:
     return pd.read_parquet(path(t)) if path(t).exists() else None
 
 
+def profile_path(t: int) -> Path:
+    return PRIVATE / f"profile_{t}.parquet"
+
+
+def read_profile(t: int) -> pd.DataFrame | None:
+    """The forecast profile for window t's board players, or None when this machine has none."""
+    return pd.read_parquet(profile_path(t)) if profile_path(t).exists() else None
+
+
+def percentile(z) -> np.ndarray:
+    """A standardised value as a percentile of next season's qualified players. The outcome the model was fitted to is
+    standardised among the players with a component's minimum in the season (cfb/research/profile_problem.py), so the
+    normal curve's share below z is his place among them, to the accuracy that distribution is normal. In the
+    component's own direction: the caller flips a component where lower is better."""
+    from math import erf, sqrt
+    return np.array([50.0 * (1.0 + erf(float(v) / sqrt(2.0))) if v == v else np.nan for v in np.asarray(z, dtype=float)])
+
+
 def ranges(record=None) -> dict:
-    """The table of ranges on record (cfb/research/output/serve_ranges_fit.json: serve.ranges)."""
+    """A table of ranges on record (serve.ranges): the fit's unless another record is named."""
     record = RANGES_RECORD if record is None else record
     if not record.exists():
         raise NoModel(f"no table of ranges on record ({record.relative_to(ROOT)})")
@@ -98,6 +120,31 @@ def score(m: dict, t: int, as_of: pd.Timestamp, ids: list[str], teams: list[str]
     return sc.reset_index(drop=True)
 
 
+def score_profile(m: dict, t: int, as_of: pd.Timestamp, ids: list[str], log=print) -> pd.DataFrame:
+    """Each of `ids` in each profile component he had the minimum in last season: player_id, component, z (the forecast
+    on the component's standardised scale), lo80 and hi80 (the range, same scale). From the inputs `score` built for the
+    same day (it runs first). An input the season does not have is missing for every row, as in a freeze."""
+    from cfb.research import profile_problem as PP
+    from cfb.research import refit as R
+    from cfb.research import serve
+    as_of = pd.Timestamp(as_of)
+    folder = R.PRIVATE / f"board_{t}_as_of_{as_of.date()}"
+    t0 = time.time()
+    with R.rolled(t - 1, as_of) as ctx:
+        rows = PP.vault_rows(t, ctx, features=folder)
+    del ctx
+    gc.collect()
+    rows = rows[rows["entity"].astype(str).isin(set(ids))].reset_index(drop=True)
+    absent = [c for c in m["inputs"] if c not in rows.columns]
+    if absent:
+        rows = pd.concat([rows, pd.DataFrame(np.nan, index=rows.index, columns=absent)], axis=1)
+    z = serve.apply(m, rows) if len(rows) else np.array([])
+    lo, hi = serve.range_of(ranges(PROFILE_RANGES)["table"], rows["segment"], z, clip=None)
+    log(f"served profile: {len(rows):,} player-components for {rows['entity'].nunique():,} of {len(ids):,} players ({time.time() - t0:.0f}s)")
+    return pd.DataFrame({"player_id": rows["entity"].astype(str).to_numpy(), "component": rows["segment"].astype(str).to_numpy(),
+                         "z": z, "lo80": lo, "hi80": hi})
+
+
 def summary(sc: pd.DataFrame, asked: int, teams: int, t: int, as_of: pd.Timestamp, m: dict) -> dict:
     """Counts and distributions only: what leaves the job."""
     out = {"window": t, "as_of": str(pd.Timestamp(as_of).date()), "model_sha256": m["sha256"], "selected": m["selected"],
@@ -136,7 +183,18 @@ def run(t: int, as_of: pd.Timestamp, bucket, log=print) -> dict:
     sc = sc.assign(lo80=lo, hi80=hi, window=t, as_of=str(as_of.date()), model_sha256=m["sha256"])
     PRIVATE.mkdir(parents=True, exist_ok=True)
     sc.to_parquet(path(t), index=False)
-    return summary(sc, len(ids), len(teams), t, as_of, m)
+    out = summary(sc, len(ids), len(teams), t, as_of, m)
+    # The profile's forecast for the same players, from the same day's inputs (it has its own gate and model).
+    if PROFILE_RECORD.exists() and PROFILE_RANGES.exists():
+        R.cleared(bucket, "profile", targets.VAULT, as_of)
+        pm = model(bucket, PROFILE_RECORD)
+        pf = score_profile(pm, t, as_of, ids, log) if ids else pd.DataFrame(columns=["player_id", "component", "z", "lo80", "hi80"])
+        pf.assign(window=t, as_of=str(as_of.date()), model_sha256=pm["sha256"]).to_parquet(profile_path(t), index=False)
+        out["profile"] = {"model_sha256": pm["sha256"], "selected": pm["selected"], "players": int(pf["player_id"].nunique()),
+                          "rows": int(len(pf)), "components": int(pf["component"].nunique()),
+                          "z_mean": round(float(pf["z"].mean()), 4) if len(pf) else None, "z_sd": round(float(pf["z"].std()), 4) if len(pf) > 1 else None,
+                          "range_width_median": round(float((pf["hi80"] - pf["lo80"]).median()), 4) if len(pf) else None}
+    return out
 
 
 def main() -> int:

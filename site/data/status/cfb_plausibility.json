@@ -1,7 +1,7 @@
 {
  "sport": "cfb",
  "ok": true,
- "n_checks": 31,
+ "n_checks": 32,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -190,6 +190,12 @@
    "name": "player season lines are in order and within what a season can hold",
    "ok": true,
    "detail": ""
+  },
+  {
+   "tool": "Portal board",
+   "name": "a projected percentile sits inside its range, on a board that says how the range has held",
+   "ok": true,
+   "detail": "no window carries the profile's forecast yet"
   }
  ]
 }
