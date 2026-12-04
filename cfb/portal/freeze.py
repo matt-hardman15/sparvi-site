@@ -26,6 +26,9 @@ from sparvi.config import cfb
 
 SPORT = "cfb"
 TARGET = "transfer_success_2y"
+# From the first window ranked by the served fit (board.SERVED_FROM; cfb_system_fit 2.0.0) a fit list's target is the
+# model's own: his share of the program's work at his position in his first season there. Earlier records keep theirs.
+SHARE_TARGET = "year_one_share"
 PROJ_MODEL = "cfb_player_projection"
 PROJ_TARGET = "season_yards"         # QB passing on dropbacks, RB rushing, WR/TE receiving, at that program
 
@@ -53,6 +56,7 @@ def records(res: dict, version: str, existing: list[dict], day: pd.Timestamp, pr
     projected-yards list (cfb_player_projection, with each player's projection and 80% interval). Each list is
     written only when it or its baselines changed since that model's last record for it."""
     t = res["window"]
+    served = bool(res.get("served"))
     base = baselines(res["board"])
     last = {}
     for r in existing:
@@ -75,14 +79,17 @@ def records(res: dict, version: str, existing: list[dict], day: pd.Timestamp, pr
                       "top": B.TOP_FIT, "list": ids}
             if kind == "proj":
                 detail["projections"] = [[x[0], x[1], x[2], x[3]] for x in lst]   # id, yards, lo80, hi80
+            elif served:
+                detail["projections"] = [[x[0], x[3], x[4], x[5]] for x in lst]   # id, share, lo80, hi80
+            one_season = kind == "proj" or served
             out.append({
                 "forecast_id": f"cfb-{'portal' if kind == 'fit' else 'proj'}-{t}-{_slug(prog['team'])}-{g.lower()}-{day:%Y%m%d}",
                 "model": model, "model_version": ver, "entity_type": "program_board",
                 "entity_id": f"{t}:{prog['team']}:{g}" + ("" if kind == "fit" else ":proj"),
                 "entity_name": f"{prog['team']} {g} {'board' if kind == 'fit' else 'projected yards'}, {t} window",
-                "target": TARGET if kind == "fit" else PROJ_TARGET,
-                "horizon": f"seasons {t}-{t + 1}" if kind == "fit" else f"season {t}",
-                "resolves_after": f"{t + 2}-03-01" if kind == "fit" else f"{t + 1}-03-01", "min_sample": None,
+                "target": PROJ_TARGET if kind == "proj" else SHARE_TARGET if served else TARGET,
+                "horizon": f"season {t}" if one_season else f"seasons {t}-{t + 1}",
+                "resolves_after": f"{t + 1}-03-01" if one_season else f"{t + 2}-03-01", "min_sample": None,
                 "prob": None, "point": None, "lo80": None, "hi80": None, "baselines": bl, "deserved_target": None,
                 "detail": detail})
     return out

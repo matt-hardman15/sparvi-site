@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from cfb.portal import board as B
 from cfb.portal import freeze as F
@@ -266,3 +267,37 @@ def test_best_spots_of_the_served_fit_compare_a_player_with_his_own_average():
     avail = pd.Series({("A", "QB"): 0.5, ("B", "QB"): 0.5})
     best = B.best_spots(b, avail, pd.Series({"A": 5, "B": 5}), {}, n=1, own=True)
     assert best == {"1": [["A", None]], "2": [["B", None]]}
+
+
+def test_a_served_fit_list_is_recorded_with_its_own_target_and_projections():
+    """freeze.records (CFBM-PUBLISH): a list ranked by the served fit forecasts his first-season share at the program
+    and carries each player's share and range; a list of the retired model keeps the two-season target."""
+    day = pd.Timestamp("2027-01-03")
+    res = _res()
+    old = F.records(res, "1.1.16", [], day)[0]
+    assert old["target"] == "transfer_success_2y" and old["resolves_after"] == "2029-03-01" and "projections" not in old["detail"]
+    res["served"] = True
+    res["programs"][0]["fit"]["QB"] = [["c", None, None, 0.41, 0.12, 0.68], ["a", "similar", 1800, 0.30, 0.05, 0.55]]
+    res["programs"][1]["fit"]["QB"] = [["a", None, None, 0.22, 0.02, 0.47]]
+    new = [r for r in F.records(res, "2.0.0", [], day) if r["entity_id"] == "2027:X:QB"][0]
+    assert new["target"] == "year_one_share" and new["horizon"] == "season 2027" and new["resolves_after"] == "2028-03-01"
+    assert new["detail"]["list"] == ["c", "a"] and new["detail"]["projections"] == [["c", 0.41, 0.12, 0.68], ["a", 0.30, 0.05, 0.55]]
+    assert new["model_version"] == "2.0.0"
+
+
+def test_the_2026_window_is_never_rebuilt_and_an_unscored_window_keeps_its_published_board(monkeypatch, capsys):
+    """export.windows leaves out a frozen window (its board is version 1.1.16's); export_or_keep keeps a window's
+    published files when its scored table is missing, unless the run is one that must have made it."""
+    from cfb.portal import export as X
+    monkeypatch.setattr(X.M, "portal", lambda *a, **k: pd.DataFrame())
+    monkeypatch.setattr(X, "cfb", lambda: SimpleNamespace(season=2026))
+    assert 2026 in X.FROZEN_WINDOWS and [t for t, _ in X.windows(pd.Timestamp("2026-12-04"))] == [2027]
+
+    def unscored(t, d):
+        raise X.B.NotScored("no table")
+    monkeypatch.setattr(X, "export", unscored)
+    monkeypatch.delenv("SPARVI_REQUIRE_SCORED", raising=False)
+    assert X.export_or_keep(2027, pd.Timestamp("2026-12-04")) is None and "kept as published" in capsys.readouterr().out
+    monkeypatch.setenv("SPARVI_REQUIRE_SCORED", "1")
+    with pytest.raises(X.B.NotScored):
+        X.export_or_keep(2027, pd.Timestamp("2026-12-04"))
