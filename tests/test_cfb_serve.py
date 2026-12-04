@@ -170,3 +170,26 @@ def test_scoring_pairs_gives_one_prediction_a_pair(league):
     pairs = pd.DataFrame({"player_id": ["13", "13", "11"], "team": ["Bravo", "Charlie", "Bravo"]})
     sc = V.score_pairs(model, ctx, 2024, frame, pairs, chunk=2)
     assert list(sc["player_id"]) == ["13", "13", "11"] and list(sc["team"]) == ["Bravo", "Charlie", "Bravo"] and sc["prediction"].notna().all()
+
+
+def test_a_served_range_comes_from_the_band_of_the_prediction_and_stays_a_share():
+    """serve.range_of: prediction plus its band's error percentiles, inside 0 and 1; no range for a position group the
+    table lacks. serve._range_table: the percentiles are of the rows in the band."""
+    import numpy as np
+    import pandas as pd
+
+    from cfb.research import serve
+    rng = np.random.default_rng(3)
+    pred = rng.uniform(0, 0.6, 900)
+    d = pd.DataFrame({"segment": "QB", "pred": pred, "err": rng.normal(0, 0.02 + pred / 5)})
+    t = serve._range_table(d)
+    assert list(t) == ["QB"] and len(t["QB"]["edges"]) == serve.RANGE_BANDS - 1 and sum(b["n"] for b in t["QB"]["bands"]) == 900
+    widths = [b["hi"] - b["lo"] for b in t["QB"]["bands"]]
+    assert widths[0] < widths[1] < widths[2]                       # the error grows with the prediction, and the table follows
+    low = d[d["pred"] < t["QB"]["edges"][0]]
+    assert t["QB"]["bands"][0]["lo"] == float(np.quantile(low["err"], 0.10)) and t["QB"]["bands"][0]["hi"] == float(np.quantile(low["err"], 0.90))
+    lo, hi = serve.range_of(t, ["QB", "QB", "QB", "RB"], [0.0, 0.3, 0.99, 0.3])
+    assert lo[0] == 0.0 and hi[2] == 1.0 and lo[1] == 0.3 + t["QB"]["bands"][1]["lo"] and hi[1] == 0.3 + t["QB"]["bands"][1]["hi"]
+    assert np.isnan(lo[3]) and np.isnan(hi[3])
+    inside = (d["pred"] + d["err"] >= serve.range_of(t, d["segment"], d["pred"])[0]) & (d["pred"] + d["err"] <= serve.range_of(t, d["segment"], d["pred"])[1])
+    assert 0.78 <= inside.mean() <= 0.84

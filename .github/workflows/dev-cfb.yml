@@ -65,6 +65,7 @@ on:
           - serve-levels
           - serve
           - serve-board
+          - serve-ranges
       seasons:
         description: "features: target seasons to rebuild with later data removed (years, space-separated)"
         type: string
@@ -441,3 +442,12 @@ jobs:
       - name: Summary of the scored board (aggregate file only)
         if: inputs.task == 'serve-board'
         run: uv run python scripts/dev_results.py emit cfb/research/output/served_board_fit.json
+
+      # The range a served prediction is shown with: the search's own errors on its test seasons, tabled (aggregates).
+      - name: Table the procedure's errors on its test seasons
+        if: inputs.task == 'serve-ranges'
+        run: uv run python -m cfb.research.serve "$PROBLEM" --ranges --trials "$TRIALS"
+
+      - name: The table of ranges (aggregate file only)
+        if: inputs.task == 'serve-ranges'
+        run: uv run python scripts/dev_results.py emit "cfb/research/output/serve_ranges_$PROBLEM.json"
