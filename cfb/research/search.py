@@ -30,6 +30,7 @@ row-level and stay where they were made.
 from __future__ import annotations
 
 import dataclasses
+import gc
 import hashlib
 import itertools
 import time
@@ -193,6 +194,19 @@ def ridge_beta(held: list, w: np.ndarray, r: np.ndarray, alpha: float) -> np.nda
     return np.linalg.solve(G, rhs)
 
 
+def _release() -> None:
+    """Give back what the last fit held. A fitted boosted model and its training matrix are left in reference cycles,
+    which Python frees only when its collector next runs: measured on the share rehearsal (run 47263371329), 4.7 GB
+    was held before a boosted trial and 12.8 GB after it, and the next ridge trial started from there and went into
+    swap. Collecting changes no number. The C library is then asked to return its freed memory (Linux)."""
+    gc.collect()
+    try:
+        import ctypes
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):
+        pass
+
+
 def _peak() -> str:
     """The most memory this process has held, for the log (Linux and macOS; nothing elsewhere)."""
     try:
@@ -235,12 +249,16 @@ def walk_forward(p: Problem, trial: dict, rows: pd.DataFrame | None = None) -> p
             y, season, index = train["y"].to_numpy(float), train["season"].to_numpy(float), test.index
             del train, test
             out.append(pd.Series(_fit_arrays(trial, held, y, season, s), index=index))
+            _release()
             continue
         if trial["segmented"]:
             for seg, te in test.groupby("segment"):
                 tr = train[train["segment"] == seg]
                 pred = _fit_predict(trial, tr, te, cols, s, False) if len(tr) >= 30 else np.full(len(te), train["y"].mean())
                 out.append(pd.Series(pred, index=te.index))
+                del tr
+                _release()
+        del train, test
     return pd.concat(out).reindex(rows.index[rows["season"].isin(seasons)])
 
 
