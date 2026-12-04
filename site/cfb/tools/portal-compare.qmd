@@ -206,7 +206,7 @@ Put two or three players from the [transfer portal board](/cfb/tools/portal-boar
           "His yards there next season: passing for quarterbacks, rushing for running backs, receiving for receivers and tight ends"),
         row("Projected share", r => here(r, r2 => { const x = ((G.proj || {})[r2.pos] || []).find(y => y[0] === r2.id); return x ? f.pct(x[4]) : null; })),
         row("Fit rank", r => here(r, r2 => { const i = ((G.fit || {})[r2.pos] || []).findIndex(y => y[0] === r2.id); return i < 0 ? `Outside its top ${top}` : f.int(i + 1); }),
-          "The experimental fit model's rank for him among entrants at his position; it tied simple rankings in its backtest"),
+          "The experimental fit model's rank for him among entrants at his position; its record is mixed (behind last season's production on the 2021-2024 windows, ahead of it on 2026)"),
         row("His old offense vs. this one", r => here(r, r2 => { const x = ((G.fit || {})[r2.pos] || []).find(y => y[0] === r2.id); return x ? esc(x[1] ?? "—") : null; })),
       ]]);
     }
