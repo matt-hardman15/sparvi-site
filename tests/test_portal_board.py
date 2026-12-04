@@ -323,6 +323,26 @@ def test_defender_totals_are_the_sources_counts_and_fcs_teams_get_no_per_game_di
     assert list(DF.GROUPS) == ["EDGE", "DB", "LB", "DL"] and DF.GROUP_OF == {"EDGE": "EDGE", "CB": "DB", "S": "DB", "LB": "LB", "DL": "DL"}
 
 
+def test_the_defenders_listing_reads_a_season_in_progress_on_a_loader_nobody_marked_live(monkeypatch):
+    """defense.rows: the export builds the listing before the board, on a loader the board has not yet marked live, and
+    in December last season is not complete. The first run on main stopped there (Dec 4 2026): rows marks the loader."""
+    from cfb.fit import model as M
+    from cfb.portal import defense as DF
+
+    class L:
+        pass
+    loader = L()
+    with pytest.raises(ValueError, match="isn't complete"):                       # what the run hit
+        M.season(loader, 2026, pd.Timestamp("2026-12-04"))
+    seen = {}
+
+    def entrants(L, t, as_of):
+        seen["live"] = getattr(L, "_fit_live", False)
+        return pd.DataFrame()
+    monkeypatch.setattr(DF, "entrants", entrants)
+    assert DF.rows(loader, 2027, "2026-12-04") == [] and seen["live"] is True
+
+
 def test_the_board_file_itself_says_its_fit_list_is_a_projected_share(monkeypatch):
     """export.export: the description of a served fit list (`fit`) is in the board file, which the page and the
     standing test read, and in the programs file. It was first added after the board file had been written (found
