@@ -70,6 +70,20 @@
    "sd_within_player": 0.0102
   }
  },
+ "profile": {
+  "components": 33,
+  "model_sha256": "0d81b0cb33abbb499eb4a2d9b8ba2858d096af84063b20676e891d1caf825ad1",
+  "players": 76,
+  "range_width_median": 2.2598,
+  "rows": 678,
+  "selected": [
+   13,
+   0,
+   9
+  ],
+  "z_mean": 0.0997,
+  "z_sd": 0.4017
+ },
  "programs": 138,
  "selected": [
   25,
