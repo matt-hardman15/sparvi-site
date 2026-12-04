@@ -303,3 +303,37 @@ def test_stray_team_in_the_plays_fails(root, tmp_path, monkeypatch):
     con.sql("insert into stg_cfb_plays values (1, 'c', 'Zulu', 'Alpha')")
     con.close()
     assert name in failed(root)
+
+
+def test_served_fit_list_problems_fail(root):
+    """CFBM-PUBLISH: a board ranked by projected share carries a share inside its range for every listed player, in
+    order, and says how the range has held; a board that does not say so carries none."""
+    name = "a fit list ranked by projected share gives each player a share inside its range, in order, and says how the range has held"
+    wins = json.loads((root / "site/data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"]
+    win = next(w["window"] for w in wins if w["players"])
+    board, progs = f"site/data/cfb/portal/board_{win}.json", f"site/data/cfb/portal/programs_{win}.json"
+    assert name not in failed(root)
+
+    def shares(d, order=True, inside=True):                 # every list given shares that fall down the list
+        for g in d["programs"]:
+            for k in ("fit", "fit_floor"):
+                for lst in g.get(k, {}).values():
+                    for i, x in enumerate(lst):
+                        sh = round(0.5 - 0.01 * (i if order else -i), 3)
+                        x[3:] = [sh, round(sh - 0.1, 3), round(sh + (0.1 if inside else -0.05), 3)]
+    described = {"kind": "share", "unscored": 0, "range_level": 0.8, "range_rows": 3000, "range_seasons": [2023, 2024, 2025], "range_held": 0.79}
+    edit(root, progs, shares)
+    assert name in failed(root)                              # shares on a board that does not describe them
+    edit(root, board, lambda d: d.update(fit=dict(described)))
+    assert name not in failed(root)                          # described and coherent
+    edit(root, progs, lambda d: shares(d, order=False))
+    assert name in failed(root)                              # not in order
+    edit(root, progs, lambda d: shares(d, inside=False))
+    assert name in failed(root)                              # the range does not hold the share
+    edit(root, progs, shares)
+    edit(root, board, lambda d: d["fit"].update(range_held=0.4))
+    assert name in failed(root)                              # a range that held far less often than its level
+    edit(root, board, lambda d: d.pop("fit"))
+    edit(root, progs, lambda d: ([x.__delitem__(slice(3, None)) for g in d["programs"] for k in ("fit", "fit_floor") for lst in g.get(k, {}).values() for x in lst],
+                                 d["numbers"].update(served_from=win)))
+    assert name in failed(root)                              # a window from the first served one on, without a share

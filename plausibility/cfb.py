@@ -214,6 +214,7 @@ def pbp(suite: Suite) -> None:
         con.close()
 
 
+RANGE_HELD = 0.15
 VALUE_MAX = 400        # index points: four average starters' production in one player
 
 
@@ -310,6 +311,34 @@ def portal(suite: Suite) -> None:
                     break
     suite.check(PORTAL, "the value index is on a stated scale, inside its range, and its total over seasons left adds up", not vb,
                 vb[0] if vb else f"{n_v:,} players with an index")
+    # The served fit's lists (CFBM-PUBLISH): a board that says its fit list is a projected share gives every listed
+    # player a share inside its range, both inside 0 and 1, in the list's order; a board that does not say so carries
+    # no share; and a window from the first served one on is such a board. The range's stated hold rate is one a
+    # range of that level could have (RANGE_HELD: within 0.15 of the level; the first table held 0.8 by construction
+    # on its own rows and is measured on rows it was not made from).
+    sv, n_sv = [], 0
+    for w in idx:
+        b = suite.load(f"site/data/cfb/portal/board_{w['window']}.json")
+        pr = suite.load(f"site/data/cfb/portal/programs_{w['window']}.json")
+        fit, first = b.get("fit"), pr["numbers"].get("served_from")
+        if isinstance(first, int) and w["window"] >= first and not fit:
+            sv.append(f"{w['window']}: a window from {first} on, and its board does not say its fit list is a projected share")
+        if fit and not (fit.get("kind") == "share" and 0 < fit.get("range_level", 0) < 1 and abs(fit.get("range_held", -1) - fit["range_level"]) <= RANGE_HELD
+                        and fit.get("range_rows", 0) > 0 and isinstance(fit.get("unscored"), int)):
+            sv.append(f"{w['window']}: the fit list's description is {fit}")
+        for g in pr["programs"]:
+            for name in ("fit", "fit_floor"):
+                for pos, lst in g.get(name, {}).items():
+                    if not fit:
+                        if any(len(x) != 3 for x in lst):
+                            sv.append(f"{w['window']}: {g['team']} {pos} carries a share on a board that does not describe one")
+                        continue
+                    n_sv += len(lst)
+                    ok = all(len(x) == 6 and all(isinstance(v, (int, float)) for v in x[3:]) and 0 <= x[4] <= x[3] <= x[5] <= 1 for x in lst)
+                    if not ok or any(a[3] < b_[3] for a, b_ in zip(lst, lst[1:], strict=False)):
+                        sv.append(f"{w['window']}: {g['team']} {pos} {name} list is not shares inside their ranges in order")
+    suite.check(PORTAL, "a fit list ranked by projected share gives each player a share inside its range, in order, and says how the range has held", not sv,
+                sv[0] if sv else (f"{n_sv:,} listed shares" if n_sv else "no window is ranked by projected share yet"))
     suite.check(PORTAL, "a window with no entrants is labeled with when it opens", not unopened,
                 unopened[0] if unopened else ", ".join(f"{w['window']} opens {w['opens']}" for w in idx if w["players"] == 0) or "every window has entrants")
 

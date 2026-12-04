@@ -17,6 +17,7 @@ import json
 import sys
 import uuid
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pandas as pd
 
@@ -174,10 +175,39 @@ def check_candidate(spec: dict) -> None:
                          "pass_gate.beats_baseline, with ci_excludes_zero")
 
 
+def stored(m, spec: dict, root=ROOT) -> dict:
+    """The report of a block that names a `stored_result` (Matt, Dec 4 2026; first used by cfb_system_fit 2.0.0): the
+    version's registered test was run once, on a season sealed until then, and its result is on record. Such a model is
+    a search's procedure: running it through the folds every week would rerun the search, and its one clean test
+    cannot be run twice. The report restates the record: the same evaluation, gate and verdict, the record's hash, and
+    when it was read. Nothing is fitted and no fold is run, so `kind` is "stored" and there is no leakage section to
+    pass or fail (the record's own run made those checks). The gate is the block's and is not re-decided here."""
+    import hashlib
+    s = spec["stored_result"]
+    path = Path(root, s["record"])
+    data = path.read_bytes()
+    c = json.loads(data)["candidates"][s["candidate"]]
+    ev = c["evaluation"]
+    return {
+        "run_id": uuid.uuid4().hex[:12], "model": m.name, "version": tested_version(m), "kind": "stored",
+        "ran_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "code_sha": report.code_sha(), "lockfile": report.lock_hash(),
+        "preregistered_at": spec["preregistered_at"], "spec": spec, "folds": [int(k) for k in ev["by_fold"]],
+        "evaluation": ev, "gate": c["gate"], "leakage": {}, "passed": bool(c["passed"]),
+        "primary": {"metric": ev["metric"], "point": ev["point"], **{b: v["value"] for b, v in ev["baselines"].items()}},
+        "stored": {"record": s["record"], "candidate": s["candidate"], "sha256": hashlib.sha256(data).hexdigest(), "run": c.get("run")},
+        "revision_safe": None, "approximate_tables": [],
+    }
+
+
 def run(name: str, fast: bool = False, loader: Loader | None = None, write: bool = True, leakage: bool = True) -> dict:
     m = registry.get(name)
     spec = m.card["backtest"]
     check_candidate(spec)
+    if spec.get("stored_result"):
+        rep = stored(m, spec)
+        if write:
+            report.write(m.dir, tested_version(m), rep)
+        return rep
     mod = load_module(spec["module"])
     loader = loader or Loader()
     frames, audits, preds = [], [], {}

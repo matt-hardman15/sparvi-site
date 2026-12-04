@@ -618,3 +618,22 @@ def test_pitching_plus_module_fits_stuff_only_for_the_clean_run(monkeypatch):
         assert asked[-1] == ["pitching"]
         again = mod.predict(fitted, None, fold)
         assert again["point"].tolist() == clean["point"].tolist() and again["stuff"].isna().all()
+
+
+def test_a_block_with_a_stored_result_reports_the_record_and_fits_nothing():
+    """runner.stored (Matt, Dec 4 2026): a version whose registered test was one opening of a sealed season reports
+    that record: its evaluation, gate and verdict, with the record's hash. Here, the fit candidate's 2026 opening."""
+    import hashlib
+    from types import SimpleNamespace
+
+    from backtest import runner
+    from sparvi.config import ROOT
+    rel = "cfb/research/output/vault_2026_first.json"
+    rec = json.loads((ROOT / rel).read_text(encoding="utf-8"))["candidates"]["fit"]
+    m = SimpleNamespace(name="cfb_system_fit", version="2.0.0", card={"backtest": {}})
+    spec = {"preregistered_at": "2026-11-15", "stored_result": {"record": rel, "candidate": "fit"}}
+    rep = runner.stored(m, spec)
+    assert rep["kind"] == "stored" and rep["version"] == "2.0.0" and rep["folds"] == [2026] and rep["leakage"] == {}
+    assert rep["passed"] is bool(rec["passed"]) and rep["evaluation"] == rec["evaluation"] and rep["gate"] == rec["gate"]
+    assert rep["primary"]["point"] == rec["evaluation"]["point"] and set(rep["primary"]) >= set(rec["evaluation"]["baselines"])
+    assert rep["stored"]["sha256"] == hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()

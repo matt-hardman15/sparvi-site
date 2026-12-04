@@ -38,6 +38,11 @@ PROJ_LAST_TRAIN = 2025        # the projection trains on outcome seasons through
 PROJ_CATEGORY = {"QB": "QB", "RB": "RB", "WR": "WR_rec", "TE": "TE_rec"}
 HORIZON_YEARS = 2             # the fit target: success within two seasons at the program (PLAN-fit)
 N_SIMILAR, SIMILAR_SEASONS, N_STRENGTHS = 3, 3, 3
+# From this window on a program's fit list is ranked by the served fit (cfb_system_fit 2.0.0, CFBM-PUBLISH): the
+# refitted procedure's projected share of the program's work at his position in his first season there, scored for
+# every entrant at every program by cfb/portal/served.py. That model learned from the 2026 season, so it never ranks
+# the 2026 window: that board stays as version 1.1.16 published it and is not rebuilt (export.FROZEN_WINDOWS).
+SERVED_FROM = 2027
 FEATS = {f["id"]: f for f in G.load_features()}
 
 
@@ -130,9 +135,45 @@ def similarity_band(d: float, cuts: tuple[float, float]) -> str:
 
 
 # ---- the board -------------------------------------------------------------------------------------------------------
-def relative_fit(b: pd.DataFrame) -> pd.Series:
-    """His fit logit minus the program's mean logit for his position over all entrants: the part of the fit that is
-    about him, not about how easy the program is for anyone."""
+class NotScored(RuntimeError):
+    pass
+
+
+def with_served(b: pd.DataFrame, sc: pd.DataFrame | None, t: int, as_of) -> pd.DataFrame:
+    """The board's pairs with the served fit's projection in place of the retired model's score: `p` is the projected
+    share, `lo` and `hi` its 80% range. `sc` is the scored table of cfb/portal/served.py for this window and date; a
+    missing table, or one made for another window or day, stops the build (the board never falls back to another model
+    without saying so). A pair the table has no row for (a player the research matrix does not hold) is left off the
+    lists; `attrs["unscored"]` counts those players."""
+    day = str(pd.Timestamp(as_of).date())
+    if sc is None:
+        raise NotScored(f"the {t} window has no scored table for {day}: run cfb/portal/served.py first")
+    made = set(sc["as_of"].unique()) if len(sc) else {day}
+    if made != {day} or (len(sc) and set(sc["window"].unique()) != {t}):
+        raise NotScored(f"the scored table is for {sorted(made)}, not the {t} window as of {day}")
+    key = pd.MultiIndex.from_arrays([b["player"].astype(str), b["team"]])
+    s = sc.assign(player_id=sc["player_id"].astype(str)).drop_duplicates(["player_id", "team"]).set_index(["player_id", "team"])
+    out = b.copy()
+    for c, src in (("p", "prediction"), ("lo", "lo80"), ("hi", "hi80")):
+        out[c] = s[src].reindex(key).to_numpy(float) if len(s) else np.nan
+    have = out["p"].notna()
+    unscored = int(out.loc[~have, "player"].nunique())
+    out = out[have].reset_index(drop=True)
+    out.attrs["unscored"] = unscored
+    return out
+
+
+def relative_fit(b: pd.DataFrame, own: bool = False) -> pd.Series:
+    """The part of the fit that is about him and the program together.
+
+    `own` (the served fit, a projected share): his projection at the program minus his own average over every
+    program. A projected share is mostly the player (a starter projects high everywhere), so what is left after his
+    own average is where he projects best.
+
+    Otherwise (the retired model, a probability): his fit logit minus the program's mean logit for his position over
+    all entrants, which takes out how easy the program is for anyone."""
+    if own:
+        return b["p"] - b.groupby("player")["p"].transform("mean")
     q = b["p"].clip(1e-6, 1 - 1e-6)
     lg = np.log(q / (1 - q))
     return lg - lg.groupby([b["team"], b["group"]]).transform("mean")
@@ -148,12 +189,12 @@ def transfer_intake(L, t: int, as_of) -> pd.Series:
 
 
 def best_spots(b: pd.DataFrame, avail: pd.Series, intake: pd.Series, proj_at: dict, n: int = N_BEST,
-               leaving: dict[str, str] | None = None) -> dict[str, list]:
+               leaving: dict[str, str] | None = None, own: bool = False) -> dict[str, list]:
     """Per entrant: up to n programs by relative fit, among those with at least the median open share at his position
     and MIN_INTAKE transfers signed; each [program, his projected yards there or None]. `leaving` (player -> the
     program he is leaving) keeps that program out of his spots (BOARD-OWN-TEAM)."""
     x = b[["player", "team", "group"]].copy()
-    x["rel"] = relative_fit(b).to_numpy()
+    x["rel"] = relative_fit(b, own).to_numpy()
     x["open"] = [avail.get((tm, g), 0.0) for tm, g in zip(x["team"], x["group"], strict=True)]
     med = x.drop_duplicates(["team", "group"]).groupby("group")["open"].median()
     keep = (x["open"] >= x["group"].map(med)) & (x["team"].map(intake).fillna(0) >= MIN_INTAKE)
@@ -268,7 +309,8 @@ def entrant_frame(L, t: int, as_of, e: pd.DataFrame) -> pd.DataFrame:
     return pl
 
 
-def build(t: int, as_of, loader: Loader | None = None, announced: bool = True, own_program: bool = False) -> dict:
+def build(t: int, as_of, loader: Loader | None = None, announced: bool = True, own_program: bool = False,
+          scored: pd.DataFrame | None = None) -> dict:
     """announced=False builds the board from CFBD's entries alone (the ledger's lists: freeze.py).
 
     A player is left out of the lists of the program he is leaving, and that program out of his best landing spots
@@ -279,6 +321,11 @@ def build(t: int, as_of, loader: Loader | None = None, announced: bool = True, o
     L = M.live(loader or UpcomingLoader(t, announced=announced))
     fitted = M.fit_fold(L, t, as_of, last_cohort=LAST_COHORT, dims_last=DIMS_LAST)
     b = M.board(fitted, L, t, as_of)
+    served = t >= SERVED_FROM
+    if served:
+        # The retired model's frame still gives the pairs and the baselines' columns; its score is replaced.
+        from cfb.portal import served as SV
+        b = with_served(b, SV.read(t) if scored is None else scored, t, as_of)
     e = M.entrants(L, t, as_of)
     pl = entrant_frame(L, t, as_of, e)
     # Status (PORTAL-ANNOUNCED): 'announced' = said he will transfer and is in no portal record yet; else 'portal'.
@@ -321,7 +368,7 @@ def build(t: int, as_of, loader: Loader | None = None, announced: bool = True, o
     # His projection at every program (shown beside the fit list and his best landing spots), and his best landing
     # spots: by relative fit among programs with an opening that take transfers (best_spots).
     proj_at = {(tm, k): round(float(p)) for tm, k, p in zip(wf["team"], wf["key"], wf["proj"], strict=True)}
-    best = best_spots(b, avail, transfer_intake(L, t, as_of), proj_at, leaving=leaving)
+    best = best_spots(b, avail, transfer_intake(L, t, as_of), proj_at, leaving=leaving, own=served)
     pl["best"] = [best.get(p, []) for p in pl["player_id"]]
     programs = []
     for team in sorted(conf_t):
@@ -337,14 +384,18 @@ def build(t: int, as_of, loader: Loader | None = None, announced: bool = True, o
         bt = b[b["team"] == team]
         bt = bt[(bt["player"].map(leaving) != team).to_numpy()] if leaving else bt
         for g in ("QB", "RB", "WR", "TE"):
-            ranked = bt[bt["group"] == g].sort_values("p", ascending=False, kind="stable")
+            ranked = bt[bt["group"] == g].sort_values(["p", "player"], ascending=[False, True], kind="stable") if served else \
+                bt[bt["group"] == g].sort_values("p", ascending=False, kind="stable")
+            share = {} if not served else {k: [round(float(min(max(v, 0.0), 1.0)), 3), round(float(lo), 3), round(float(hi), 3)]
+                                           for k, v, lo, hi in zip(ranked["player"], ranked["p"], ranked["lo"], ranked["hi"], strict=True)}
             for name, cand in (("fit", ranked), ("fit_floor", ranked[ranked["player"].isin(floor_ids)])):
                 lst = []
                 for p in cand["player"].head(TOP_FIT):
                     o = sysmap.get(p, (np.nan, np.nan))
                     d = np.hypot(row["sys1"] - o[0], row["sys2"] - o[1]) if row is not None else np.nan
-                    lst.append([p, None if np.isnan(d) else similarity_band(d, cuts), proj_at.get((team, p))])
+                    lst.append([p, None if np.isnan(d) else similarity_band(d, cuts), proj_at.get((team, p)), *share.get(p, [])])
                 prog[name][g] = lst
         programs.append(prog)
-    return {"players": pl, "programs": programs, "fitted": fitted, "board": b, "as_of": as_of, "window": t,
+    return {"players": pl, "programs": programs, "fitted": fitted, "board": b, "as_of": as_of, "window": t, "served": served,
+            "unscored": b.attrs.get("unscored", 0),
             "membership_from": getattr(L, "membership_from", None)}

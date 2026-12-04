@@ -484,15 +484,79 @@ def levels(log=print) -> dict:
     return out
 
 
+# ---- the range shown beside a served prediction -------------------------------------------------------------------------
+RANGE_LEVEL = (0.10, 0.90)         # an 80% range
+RANGE_BANDS = 3                    # bands of the prediction inside a position group: the error widens with the share predicted
+
+
+def _range_table(d: pd.DataFrame) -> dict:
+    """Per position group: the cuts between bands of the prediction and, in each band, the 10th and 90th percentile
+    of outcome minus prediction with the rows behind them."""
+    out = {}
+    for seg, g in d.groupby("segment"):
+        edges = [float(x) for x in np.quantile(g["pred"], [k / RANGE_BANDS for k in range(1, RANGE_BANDS)])]
+        band = np.searchsorted(edges, g["pred"].to_numpy(), side="right")
+        out[str(seg)] = {"edges": edges, "bands": [{"n": int((band == k).sum()), "lo": float(np.quantile(g["err"][band == k], RANGE_LEVEL[0])),
+                                                    "hi": float(np.quantile(g["err"][band == k], RANGE_LEVEL[1]))} for k in range(RANGE_BANDS)]}
+    return out
+
+
+def range_of(table: dict, segment, pred) -> tuple[np.ndarray, np.ndarray]:
+    """The range for each prediction from a table of `_range_table`: prediction plus the band's error percentiles, kept
+    inside 0 and 1 (a share). A position group the table lacks has no range (missing)."""
+    segment, pred = np.asarray(segment).astype(str), np.asarray(pred, dtype=float)
+    lo, hi = np.full(len(pred), np.nan), np.full(len(pred), np.nan)
+    for seg, t in table.items():
+        i = np.flatnonzero(segment == seg)
+        band = np.searchsorted(t["edges"], pred[i], side="right")
+        lo[i] = np.clip(pred[i] + np.array([t["bands"][k]["lo"] for k in band]), 0.0, 1.0)
+        hi[i] = np.clip(pred[i] + np.array([t["bands"][k]["hi"] for k in band]), 0.0, 1.0)
+    return lo, hi
+
+
+def ranges(name: str, n_trials: int, seed: int = 1, log=print) -> dict:
+    """The range a served prediction is shown with, from the procedure's own errors on seasons it had not seen: the
+    search (same space, seed and trials) predicts each test season from the seasons before it with the trials chosen
+    without that season, and the errors are tabled by position group and band of the prediction. How often the range
+    holds is measured the same way: each test season's rows against a table made from the other test seasons. Reads
+    nothing of the sealed season (the ordinary sealed context). Aggregates only."""
+    from cfb.research import matrix_problems as MP
+    from cfb.research import store, targets
+    store.load_groups()
+    p = MP.BUILDERS[name](MP.frames(targets.VAULT - 1, ctx=store.Ctx()))
+    r = S.run(p, n_trials, seed, log=log)
+    pred = r["_predictions"]
+    d = p.rows.loc[pred.index, ["season", "segment", "y"]].assign(pred=pred.to_numpy(float))
+    d = d[d["y"].notna()]
+    d["err"] = d["y"].to_numpy(float) - d["pred"].to_numpy(float)
+    d["held"] = False
+    for s in sorted(d["season"].unique()):
+        i = (d["season"] == s).to_numpy()
+        lo, hi = range_of(_range_table(d[~i]), d.loc[i, "segment"], d.loc[i, "pred"])
+        d.loc[i, "held"] = (d.loc[i, "y"].to_numpy(float) >= lo) & (d.loc[i, "y"].to_numpy(float) <= hi)
+    return {"problem": name, "space": p.space["name"], "seed": seed, "trials": n_trials, "level": round(RANGE_LEVEL[1] - RANGE_LEVEL[0], 2),
+            "seasons": [int(s) for s in sorted(d["season"].unique())], "rows": int(len(d)), "selected": r["summary"]["selected"],
+            "selected_within": r["summary"]["selected_within"], "table": _range_table(d),
+            "held_out": {"all": round(float(d["held"].mean()), 4),
+                         "by_position": {str(k): round(float(v), 4) for k, v in d.groupby("segment")["held"].mean().items()},
+                         "by_season": {str(int(k)): round(float(v), 4) for k, v in d.groupby("season")["held"].mean().items()}},
+            "code": os.environ.get("GITHUB_SHA", ""), "run": os.environ.get("GITHUB_RUN_ID", "")}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("problem", nargs="?")
     ap.add_argument("--levels", action="store_true", help="the served fit across levels on the last finished season (aggregates)")
+    ap.add_argument("--ranges", action="store_true", help="the range a served prediction is shown with, from the search's errors on its test seasons")
+    ap.add_argument("--trials", type=int, default=40)
     ap.add_argument("--early", help="dates (YYYY-MM-DD, comma-separated) in the last finished window: the fit served on each, scored")
     a = ap.parse_args()
     from cfb.research import refit as R
     from cfb.research import vault as V
-    if a.levels:
+    if a.ranges:
+        res = ranges(a.problem, a.trials)
+        out = OUT / f"serve_ranges_{a.problem}.json"
+    elif a.levels:
         res = levels()
         out = OUT / "serve_levels_fit.json"
     elif a.early:

@@ -52,6 +52,10 @@ VALUE_MODEL = "cfb_player_value"
 # missed, and a mission, military service or pregnancy pauses the clock. Shown from the first window under the rule.
 # Here and not in board.py: it is a display field, and board.py is the fit model's code (a change there is a version).
 ELIGIBILITY_YEARS = 5
+# Windows whose board is never rebuilt (CFBM-PUBLISH, Matt Dec 4 2026). From the 2027 window the fit list is the served
+# fit's (cfb_system_fit 2.0.0), which learned from the 2026 season: ranking the 2026 window with it would be grading
+# with the answers. That window's files stay as version 1.1.16 wrote them, and say so in their own `model` field.
+FROZEN_WINDOWS = (2026,)
 ELIGIBILITY_FROM = 2027
 
 
@@ -61,10 +65,11 @@ def seasons_left(exp, t: int) -> int | None:
 
 
 def windows(today: pd.Timestamp, require_entries: bool = False) -> list[tuple[int, pd.Timestamp]]:
-    """The completed window (season = cfb().season: its board as of May 1) and the next one as of today: always for the
-    site, only once it has entries for the ledger (require_entries)."""
+    """The completed window (season = cfb().season: its board as of May 1; not a window in FROZEN_WINDOWS, whose
+    board is kept as published) and the next one as of today: always for the site, only once it has entries for the
+    ledger (require_entries)."""
     cur = cfb().season
-    out = [(cur, pd.Timestamp(f"{cur}-05-01"))]
+    out = [] if cur in FROZEN_WINDOWS else [(cur, pd.Timestamp(f"{cur}-05-01"))]
     nxt = cur + 1
     if nxt in seasons()["portal"]:
         from backtest.asof import Loader
@@ -128,6 +133,14 @@ def export(t: int, as_of: pd.Timestamp) -> dict:
             "proj_reason": pst.get("reason"), "entrants": int(len(res["players"])),
             "announced": int((res["players"]["status"] == "announced").sum()), "opens": opens(t),
             "membership_from": res.get("membership_from"), "similar_from": B.SIMILAR_FROM}
+    if res.get("served"):
+        # Before any file is written: the board file and the programs file both carry it (the page reads the board's).
+        # What the page says about the served fit's list: what the number is, how its range was made and how often it
+        # held on seasons the procedure had not seen (cfb/research/serve.py `ranges`).
+        from cfb.portal import served as SV
+        rg = SV.ranges()
+        head["fit"] = {"kind": "share", "unscored": int(res.get("unscored", 0)), "range_level": rg["level"], "range_rows": rg["rows"],
+                       "range_seasons": rg["seasons"], "range_held": rg["held_out"]["all"]}
     OUT.mkdir(parents=True, exist_ok=True)
     # The value index (BOARD-VALUE, cfb_player_value): his history adjusted for level, at programs with an opening, on
     # a scale where 100 is an average FBS starter at the position. The same loader the build used.
@@ -143,12 +156,28 @@ def export(t: int, as_of: pd.Timestamp) -> dict:
     # One record a player for his page: the board's row with his seasons and last season's profile.
     write_json(OUT / f"players_{t}.json", {"window": t, "as_of": str(as_of.date()), "players": P.records(L, t, as_of, rows)})
     numbers = {"horizon_years": B.HORIZON_YEARS, "strengths_n": B.N_STRENGTHS, "similar_seasons": B.SIMILAR_SEASONS, "last_cohort": B.LAST_COHORT,
-               "backup_min": dict(LB.BACKUP_MIN), "elig_years": ELIGIBILITY_YEARS, "elig_from": ELIGIBILITY_FROM}
+               "backup_min": dict(LB.BACKUP_MIN), "elig_years": ELIGIBILITY_YEARS, "elig_from": ELIGIBILITY_FROM,
+               "served_from": B.SERVED_FROM}
     if value_check():
         numbers["value_check"] = value_check()
     write_json(OUT / f"programs_{t}.json", {**head, "top": B.TOP_FIT, "numbers": numbers, "programs": res["programs"]})
     return {"window": t, "as_of": str(as_of.date()), "players": int(len(res["players"])), "announced": head["announced"],
             "opens": opens(t), "result": res}
+
+
+def export_or_keep(t: int, as_of: pd.Timestamp) -> dict | None:
+    """export, or None with the window's published files kept when its scored table is missing on a machine that is
+    not required to have it. The refresh workflows set SPARVI_REQUIRE_SCORED=1 (they make the table first, and a
+    missing one is a failure there); a laptop or a pull request's rebuild holds no research tables and no bucket, so
+    the board it shows is the last one published. Never another model's list under this one's name."""
+    import os
+    try:
+        return export(t, as_of)
+    except B.NotScored as e:
+        if os.environ.get("SPARVI_REQUIRE_SCORED") == "1":
+            raise
+        print(f"portal board, {t} window: kept as published ({e})")
+        return None
 
 
 def main() -> None:
@@ -158,7 +187,7 @@ def main() -> None:
     a = ap.parse_args()
     today = pd.Timestamp(a.as_of) if a.as_of else pd.Timestamp.now(tz="UTC").tz_localize(None).normalize()
     wins = [(a.window, today)] if a.window else windows(today)
-    done = [{k: v for k, v in export(t, d).items() if k != "result"} for t, d in wins]
+    done = [{k: v for k, v in r.items() if k != "result"} for r in (export_or_keep(t, d) for t, d in wins) if r is not None]
     write_index(done)
     print(done)
 
