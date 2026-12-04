@@ -133,6 +133,14 @@ def export(t: int, as_of: pd.Timestamp) -> dict:
             "proj_reason": pst.get("reason"), "entrants": int(len(res["players"])),
             "announced": int((res["players"]["status"] == "announced").sum()), "opens": opens(t),
             "membership_from": res.get("membership_from"), "similar_from": B.SIMILAR_FROM}
+    if res.get("served"):
+        # Before any file is written: the board file and the programs file both carry it (the page reads the board's).
+        # What the page says about the served fit's list: what the number is, how its range was made and how often it
+        # held on seasons the procedure had not seen (cfb/research/serve.py `ranges`).
+        from cfb.portal import served as SV
+        rg = SV.ranges()
+        head["fit"] = {"kind": "share", "unscored": int(res.get("unscored", 0)), "range_level": rg["level"], "range_rows": rg["rows"],
+                       "range_seasons": rg["seasons"], "range_held": rg["held_out"]["all"]}
     OUT.mkdir(parents=True, exist_ok=True)
     # The value index (BOARD-VALUE, cfb_player_value): his history adjusted for level, at programs with an opening, on
     # a scale where 100 is an average FBS starter at the position. The same loader the build used.
@@ -152,13 +160,6 @@ def export(t: int, as_of: pd.Timestamp) -> dict:
                "served_from": B.SERVED_FROM}
     if value_check():
         numbers["value_check"] = value_check()
-    if res.get("served"):
-        # What the page says about the served fit's list: what the number is, how its range was made and how often it
-        # held on seasons the procedure had not seen (cfb/research/serve.py `ranges`).
-        from cfb.portal import served as SV
-        rg = SV.ranges()
-        head["fit"] = {"kind": "share", "unscored": int(res.get("unscored", 0)), "range_level": rg["level"], "range_rows": rg["rows"],
-                       "range_seasons": rg["seasons"], "range_held": rg["held_out"]["all"]}
     write_json(OUT / f"programs_{t}.json", {**head, "top": B.TOP_FIT, "numbers": numbers, "programs": res["programs"]})
     return {"window": t, "as_of": str(as_of.date()), "players": int(len(res["players"])), "announced": head["announced"],
             "opens": opens(t), "result": res}

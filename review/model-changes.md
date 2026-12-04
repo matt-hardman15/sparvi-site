@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-04 · CFB system fit 2.0.0 → 2.0.1 (patch: the board file says its fit list is a projected share)
+**What.** `cfb/portal/export.py` added the description of a served fit list (`fit`: what the number is, how the range was
+made and how often it held) after the board file had been written, so only the programs file carried it. The page and
+the standing test read it from the board file. It is now added before either file is written.
+
+**Why.** Found on December 4 while extending the export, before 2.0.0 had been merged or any board had been made by it.
+Without the fix the first refresh would have shown no share column and failed the new plausibility test, which stops
+the portal job. No model, list or number changes. 2.0.0's record is kept as registered. A test now builds the export
+with a served window and requires `fit` in the board file.
+
 ## 2026-12-04 · CFB system fit 1.1.16 → 2.0.0 (major: the vault candidate, refitted and served; CFBM-PUBLISH)
 **What.** From the 2027 window a program's fit list is ranked by a new model: the share of the program's work at his
 position (dropbacks, carries or targets) projected for an entrant in his first season there, with an 80% range. It is

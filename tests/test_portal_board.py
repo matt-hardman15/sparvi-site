@@ -301,3 +301,25 @@ def test_the_2026_window_is_never_rebuilt_and_an_unscored_window_keeps_its_publi
     monkeypatch.setenv("SPARVI_REQUIRE_SCORED", "1")
     with pytest.raises(X.B.NotScored):
         X.export_or_keep(2027, pd.Timestamp("2026-12-04"))
+
+
+def test_the_board_file_itself_says_its_fit_list_is_a_projected_share(monkeypatch):
+    """export.export: the description of a served fit list (`fit`) is in the board file, which the page and the
+    standing test read, and in the programs file. It was first added after the board file had been written (found
+    Dec 4 2026, before the first refresh)."""
+    from cfb.portal import export as X
+    pl = pd.DataFrame({c: pd.Series(dtype=object) for c in ("group", "vor", "player_id", "status")})
+    res = {"players": pl, "programs": [], "served": True, "unscored": 3, "window": 2027}
+    wrote = {}
+    monkeypatch.setattr(X.B, "build", lambda t, as_of, loader=None: res)
+    monkeypatch.setattr(X.V, "for_board", lambda *a, **k: (None, None))
+    monkeypatch.setattr(X.P, "register_urls", lambda path, rows: {})
+    monkeypatch.setattr(X.P, "records", lambda *a, **k: [])
+    monkeypatch.setattr(X, "value_check", lambda: None)
+    monkeypatch.setattr(X, "write_json", lambda path, obj, **k: wrote.__setitem__(path.name, obj))
+    X.export(2027, pd.Timestamp("2026-12-04"))
+    assert wrote["board_2027.json"]["fit"]["kind"] == "share" and wrote["board_2027.json"]["fit"]["unscored"] == 3
+    assert wrote["programs_2027.json"]["fit"] == wrote["board_2027.json"]["fit"] and 0 < wrote["board_2027.json"]["fit"]["range_held"] < 1
+    res["served"] = False
+    X.export(2027, pd.Timestamp("2026-12-04"))
+    assert "fit" not in wrote["board_2027.json"]
