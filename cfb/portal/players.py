@@ -105,10 +105,47 @@ def profile(L, t: int, as_of, ids: set[str]) -> dict[str, list[dict]]:
     return {pid: [{k: v for k, v in c.items() if k != "_o"} for c in sorted(comps, key=lambda c: c["_o"])] for pid, comps in out.items()}
 
 
-def records(L, t: int, as_of, board_rows: list[dict]) -> list[dict]:
-    """The board's rows with each player's seasons and profile added. Order is the board's."""
+def with_forecast(prof: dict[str, list[dict]], sc: pd.DataFrame | None, t: int, as_of) -> dict[str, list[dict]]:
+    """Each component with the served profile's forecast for next season where there is one (cfb_player_profile 2.0.0,
+    CFBM-PUBLISH 3): `proj`, `proj_lo`, `proj_hi`, percentiles among next season's qualified players, higher always
+    better like `pct` (a component where lower is better is flipped, and its range with it). `sc` is the scored table
+    of cfb/portal/served.py for this window and day; a missing one, or one for another window or day, stops the build
+    (board.NotScored), as for the fit list. A component with no forecast (he lacked its minimum, or the research matrix
+    does not hold him) keeps last season's fields alone."""
+    from cfb.portal import served as SV
+    from cfb.portal.board import NotScored
+    day = str(pd.Timestamp(as_of).date())
+    if sc is None:
+        raise NotScored(f"the {t} window has no forecast profile for {day}: run cfb/portal/served.py first")
+    if len(sc) and (set(sc["as_of"].unique()) != {day} or set(sc["window"].unique()) != {t}):
+        raise NotScored(f"the forecast profile is for {sorted(sc['as_of'].unique())}, not the {t} window as of {day}")
+    lower = {f["id"] for f in G.load_features() if f.get("better") == "lower"}
+    style = {f["id"] for f in G.load_features() if f.get("better") == "style"}
+    z = {(r.player_id, r.component): (r.z, r.lo80, r.hi80) for r in sc.itertuples()} if len(sc) else {}
+    out = {}
+    for pid, comps in prof.items():
+        rows = []
+        for c in comps:
+            f = z.get((pid, c["id"]))
+            if f is None or c["id"] in style or c.get("pct") is None:
+                rows.append(c)
+                continue
+            mid, lo, hi = (float(x) for x in SV.percentile(f))
+            if c["id"] in lower:
+                mid, lo, hi = 100 - mid, 100 - hi, 100 - lo
+            rows.append({**c, "proj": _r(mid, 0), "proj_lo": _r(lo, 0), "proj_hi": _r(hi, 0)})
+        out[pid] = rows
+    return out
+
+
+def records(L, t: int, as_of, board_rows: list[dict], forecast: bool = False) -> list[dict]:
+    """The board's rows with each player's seasons and profile added. Order is the board's. With `forecast` (a window
+    ranked by the served models), each component also carries the profile's forecast for next season."""
     ids = {r["id"] for r in board_rows}
     hist, prof = seasons(L, t, as_of, ids), profile(L, t, as_of, ids)
+    if forecast:
+        from cfb.portal import served as SV
+        prof = with_forecast(prof, SV.read_profile(t), t, as_of)
     return [{**r, "seasons": hist.get(r["id"], []), "profile": prof.get(r["id"], [])} for r in board_rows]
 
 

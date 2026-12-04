@@ -43,6 +43,7 @@ def opens(t: int) -> str:
 MODEL = "cfb_system_fit"
 PROJ_MODEL = "cfb_player_projection"
 VALUE_MODEL = "cfb_player_value"
+PROFILE_MODEL = "cfb_player_profile"
 # Seasons left (BOARD-EXPORT, Dec 2 2026). No source field says how much eligibility a player has left: CFBD's roster
 # class year is a default for most rows and its portal `eligibility` says only whether he can play right away. Under
 # Division I's rule of June 23 2026 a player has five years from first enrolling to play, with no redshirt or
@@ -52,6 +53,10 @@ VALUE_MODEL = "cfb_player_value"
 # missed, and a mission, military service or pregnancy pauses the clock. Shown from the first window under the rule.
 # Here and not in board.py: it is a display field, and board.py is the fit model's code (a change there is a version).
 ELIGIBILITY_YEARS = 5
+# Windows whose board is never rebuilt (CFBM-PUBLISH, Matt Dec 4 2026). From the 2027 window the fit list is the served
+# fit's (cfb_system_fit 2.0.0), which learned from the 2026 season: ranking the 2026 window with it would be grading
+# with the answers. That window's files stay as version 1.1.16 wrote them, and say so in their own `model` field.
+FROZEN_WINDOWS = (2026,)
 ELIGIBILITY_FROM = 2027
 
 
@@ -61,10 +66,11 @@ def seasons_left(exp, t: int) -> int | None:
 
 
 def windows(today: pd.Timestamp, require_entries: bool = False) -> list[tuple[int, pd.Timestamp]]:
-    """The completed window (season = cfb().season: its board as of May 1) and the next one as of today: always for the
-    site, only once it has entries for the ledger (require_entries)."""
+    """The completed window (season = cfb().season: its board as of May 1; not a window in FROZEN_WINDOWS, whose
+    board is kept as published) and the next one as of today: always for the site, only once it has entries for the
+    ledger (require_entries)."""
     cur = cfb().season
-    out = [(cur, pd.Timestamp(f"{cur}-05-01"))]
+    out = [] if cur in FROZEN_WINDOWS else [(cur, pd.Timestamp(f"{cur}-05-01"))]
     nxt = cur + 1
     if nxt in seasons()["portal"]:
         from backtest.asof import Loader
@@ -117,17 +123,44 @@ def player_rows(pl: pd.DataFrame, t: int, value: pd.DataFrame | None = None) -> 
     return rows
 
 
+def export_defense(L, t: int, as_of: pd.Timestamp) -> int:
+    """defense_<t>.json (BOARD-DEFENSE): the window's defenders and what each did last season (cfb/portal/defense.py). A
+    listing with no model behind it, so it carries no version and waits on no scored table. Returns how many."""
+    from cfb.portal import defense as DF
+    rows = [{**r, **({} if seasons_left(r["exp"], t) is None else {"left": seasons_left(r["exp"], t)})} for r in DF.rows(L, t, as_of)]
+    write_json(OUT / f"defense_{t}.json", {"window": t, "as_of": str(pd.Timestamp(as_of).date()), "groups": list(DF.GROUPS), "players": rows})
+    return len(rows)
+
+
 def export(t: int, as_of: pd.Timestamp) -> dict:
     st = require_passing(MODEL)
     pst = require_passing(PROJ_MODEL)
     L = B.UpcomingLoader(t)                      # kept: the player records read the seasons the build already loaded
+    OUT.mkdir(parents=True, exist_ok=True)
+    defenders = export_defense(L, t, as_of)      # first: it needs nothing the fit list needs
     res = B.build(t, as_of, loader=L)
+    if res.get("served"):
+        # The forecast profile for the same day must be here too: checked before any file is written.
+        from cfb.portal import served as SV
+        P.with_forecast({}, SV.read_profile(t), t, as_of)
     stamp = registry.stamp(MODEL)
     head = {"window": t, "as_of": str(as_of.date()), "model": stamp["label"], "model_state": st["state"],
             "model_reason": st.get("reason"), "proj_model": registry.stamp(PROJ_MODEL)["label"], "proj_state": pst["state"],
             "proj_reason": pst.get("reason"), "entrants": int(len(res["players"])),
             "announced": int((res["players"]["status"] == "announced").sum()), "opens": opens(t),
             "membership_from": res.get("membership_from"), "similar_from": B.SIMILAR_FROM}
+    if res.get("served"):
+        # Before any file is written: the board file and the programs file both carry it (the page reads the board's).
+        # What the page says about the served fit's list: what the number is, how its range was made and how often it
+        # held on seasons the procedure had not seen (cfb/research/serve.py `ranges`).
+        from cfb.portal import served as SV
+        rg = SV.ranges()
+        head["fit"] = {"kind": "share", "unscored": int(res.get("unscored", 0)), "range_level": rg["level"], "range_rows": rg["rows"],
+                       "range_seasons": rg["seasons"], "range_held": rg["held_out"]["all"]}
+        # The same for the profile's forecast on each player's page (cfb_player_profile 2.0.0).
+        pr, pst2 = SV.ranges(SV.PROFILE_RANGES), require_passing(PROFILE_MODEL)
+        head["profile"] = {"model": registry.stamp(PROFILE_MODEL)["label"], "state": pst2["state"], "reason": pst2.get("reason"),
+                           "range_level": pr["level"], "range_rows": pr["rows"], "range_seasons": pr["seasons"], "range_held": pr["held_out"]["all"]}
     OUT.mkdir(parents=True, exist_ok=True)
     # The value index (BOARD-VALUE, cfb_player_value): his history adjusted for level, at programs with an opening, on
     # a scale where 100 is an average FBS starter at the position. The same loader the build used.
@@ -141,14 +174,30 @@ def export(t: int, as_of: pd.Timestamp) -> dict:
     rows = [{**r, "url": reg[r["id"]][-1]} for r in rows]
     write_json(OUT / f"board_{t}.json", {**head, "tier_rules": {str(k): v for k, v in B.TIER_RULES.items()}, "players": rows})
     # One record a player for his page: the board's row with his seasons and last season's profile.
-    write_json(OUT / f"players_{t}.json", {"window": t, "as_of": str(as_of.date()), "players": P.records(L, t, as_of, rows)})
+    write_json(OUT / f"players_{t}.json", {"window": t, "as_of": str(as_of.date()), "players": P.records(L, t, as_of, rows, forecast=bool(res.get("served")))})
     numbers = {"horizon_years": B.HORIZON_YEARS, "strengths_n": B.N_STRENGTHS, "similar_seasons": B.SIMILAR_SEASONS, "last_cohort": B.LAST_COHORT,
-               "backup_min": dict(LB.BACKUP_MIN), "elig_years": ELIGIBILITY_YEARS, "elig_from": ELIGIBILITY_FROM}
+               "backup_min": dict(LB.BACKUP_MIN), "elig_years": ELIGIBILITY_YEARS, "elig_from": ELIGIBILITY_FROM,
+               "served_from": B.SERVED_FROM}
     if value_check():
         numbers["value_check"] = value_check()
     write_json(OUT / f"programs_{t}.json", {**head, "top": B.TOP_FIT, "numbers": numbers, "programs": res["programs"]})
     return {"window": t, "as_of": str(as_of.date()), "players": int(len(res["players"])), "announced": head["announced"],
-            "opens": opens(t), "result": res}
+            "defenders": defenders, "opens": opens(t), "result": res}
+
+
+def export_or_keep(t: int, as_of: pd.Timestamp) -> dict | None:
+    """export, or None with the window's published files kept when its scored table is missing on a machine that is
+    not required to have it. The refresh workflows set SPARVI_REQUIRE_SCORED=1 (they make the table first, and a
+    missing one is a failure there); a laptop or a pull request's rebuild holds no research tables and no bucket, so
+    the board it shows is the last one published. Never another model's list under this one's name."""
+    import os
+    try:
+        return export(t, as_of)
+    except B.NotScored as e:
+        if os.environ.get("SPARVI_REQUIRE_SCORED") == "1":
+            raise
+        print(f"portal board, {t} window: kept as published ({e})")
+        return None
 
 
 def main() -> None:
@@ -158,7 +207,7 @@ def main() -> None:
     a = ap.parse_args()
     today = pd.Timestamp(a.as_of) if a.as_of else pd.Timestamp.now(tz="UTC").tz_localize(None).normalize()
     wins = [(a.window, today)] if a.window else windows(today)
-    done = [{k: v for k, v in export(t, d).items() if k != "result"} for t, d in wins]
+    done = [{k: v for k, v in r.items() if k != "result"} for r in (export_or_keep(t, d) for t, d in wins) if r is not None]
     write_index(done)
     print(done)
 

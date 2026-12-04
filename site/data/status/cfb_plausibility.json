@@ -1,7 +1,7 @@
 {
  "sport": "cfb",
  "ok": true,
- "n_checks": 29,
+ "n_checks": 32,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -157,6 +157,18 @@
   },
   {
    "tool": "Portal board",
+   "name": "a fit list ranked by projected share gives each player a share inside its range, in order, and says how the range has held",
+   "ok": true,
+   "detail": "no window is ranked by projected share yet"
+  },
+  {
+   "tool": "Portal board",
+   "name": "defenders are a listing: one row a player by group and name, with season counts a season can hold and no grade",
+   "ok": true,
+   "detail": "174 defenders"
+  },
+  {
+   "tool": "Portal board",
    "name": "a window with no entrants is labeled with when it opens",
    "ok": true,
    "detail": "every window has entrants"
@@ -178,6 +190,12 @@
    "name": "player season lines are in order and within what a season can hold",
    "ok": true,
    "detail": ""
+  },
+  {
+   "tool": "Portal board",
+   "name": "a projected percentile sits inside its range, on a board that says how the range has held",
+   "ok": true,
+   "detail": "no window carries the profile's forecast yet"
   }
  ]
 }

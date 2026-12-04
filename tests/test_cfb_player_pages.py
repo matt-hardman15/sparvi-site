@@ -138,3 +138,21 @@ def test_a_team_page_lists_who_is_leaving_and_who_has_committed_there(tmp_path):
     idx.write_text(json.dumps({"windows": [{"window": 2028, "as_of": "2027-12-04", "opens": "2028-01", "players": 5},
                                            {"window": 2027, "as_of": "2026-12-04", "opens": "2027-01", "players": 2}]}), encoding="utf-8")
     assert CP.team_sections(data) == {}
+
+
+def test_the_forecast_section_appears_only_with_a_described_forecast_and_quotes_the_boards_numbers(tmp_path):
+    """CFBM-PUBLISH 3: a player's page shows the profile's forecast beside last season's percentile when the board file
+    describes the forecast and his components carry one; every number in the note is the file's."""
+    p = _player()
+    base = [dict(c) for c in p["profile"]]
+    assert CP.forecast_section(p, {"as_of": "2026-12-04"}, "quarterbacks", p["seasons"][-1]) == []          # no description: no section
+    hp = {"model": "CFB player profile v9.9.9", "state": "experimental", "reason": "one season", "range_level": 0.8, "range_rows": 12345,
+          "range_seasons": [2022, 2023, 2024, 2025], "range_held": 0.77}
+    assert CP.forecast_section(p, {"profile": hp}, "quarterbacks", p["seasons"][-1]) == []                  # described, but he has no forecast
+    with_pct = [c for c in base if c.get("pct") is not None]
+    p["profile"] = [{**with_pct[0], "proj": 61, "proj_lo": 30, "proj_hi": 88}, *base[1:]]
+    html = "".join(CP.forecast_section(p, {"profile": hp}, "quarterbacks", p["seasons"][-1]))
+    assert f"Projected for {p['seasons'][-1]['season'] + 1}" in html and "<strong>61st</strong>" in html and "30th to 88th" in html
+    assert "12,345 player-components" in html and "77% of the time" in html and "80% range" in html and "2022 to 2025" in html
+    assert "CFB player profile v9.9.9 (experimental: one season)" in html and "a lean, not a grade" in html
+    assert html.count("<tr>") == 2                                                                           # the header and his one forecast

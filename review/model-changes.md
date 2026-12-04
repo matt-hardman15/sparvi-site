@@ -2,6 +2,132 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-04 · CFB player profile 1.1.0 → 2.0.0 (major: a forecast beside what he did; CFBM-PUBLISH); CFB system fit 2.0.2 → 2.0.3 (patch)
+**What.** A portal player's page now shows, beside last season's percentile in each part of his game, a projected
+percentile for next season with an 80% range. The forecast is the procedure registered as vault candidate
+`search_profile_v1` on December 2 (60 trials of search space v1 under seed 1, ranked on the two seasons before the one
+predicted, the best three averaged), run again with 2026 among the seasons it learns from and kept as fitted models
+that score each board player each day. The descriptive profile is unchanged: last season's values, percentiles,
+strengths and similar players are what they were, and the projection and value models still read them.
+
+**Why.** The candidate passed its registered gate on the 2026 season's first score, against both baselines and against
+the published profile. Matt approved publication on December 3 and its terms on December 4: shown beside the
+descriptive values, not in place of them; strengths stay last season's.
+
+| Scored on 2026 (4,763 player-components with the minimum in 2025 and 2026) | Rank correlation with the 2026 value | Candidate's edge (90% interval) |
+|---|---|---|
+| Candidate (now 2.0.0's forecast) | 0.364 | |
+| Version 1.1.0 (last season's adjusted, shrunk value) | 0.292 | +0.071 (+0.049 to +0.093) |
+| Three-season average | 0.275 | +0.089 (+0.059 to +0.117) |
+| Last season, raw | 0.242 | +0.121 (+0.091 to +0.150) |
+
+Source: `cfb/research/output/vault_2026_first.json`, `candidates.profile`. The same file's `published` entry: 1.1.0 itself
+did not pass on 2026 (it beat last season's value; its edge over the three-season average was +0.018, interval -0.002
+to +0.036).
+
+**How good it is, plainly.** Better than every alternative and still a weak forecast: a rank correlation of 0.36 leaves
+most of next season unexplained. The ranges say so. On 2022 to 2025 (27,482 player-components, each season predicted
+without being seen) the middle band of a typical component spans about 2.2 standard deviations, so a forecast at the
+median reads roughly "14th to 86th percentile". A season's results fell inside a range made from the other seasons 79%
+of the time (78% to 80% by season), against a nominal 80%. The page calls a projected percentile a lean, not a grade.
+(`cfb/research/output/serve_ranges_profile.json`)
+
+**What the test does not cover.** The models on the pages are the refit's (trials 13, 0 and 9, seasons 2016 to 2026); the
+vault scored the same three trial numbers fitted through 2025. No test has scored the refit. The forecast assumes he
+reaches a component's minimum next season; a player who does not play enough has no outcome to compare.
+
+**The percentile.** The model's output is on each component's standardised scale. It is placed on the normal curve to
+give a percentile among next season's qualified players, flipped where lower is better (sack rate, interception rate).
+That is approximate at the extremes, and the page says so.
+
+**Decisions (Matt, December 4), as for the fit.** Registered as champion by this change, with the card's `eval` moved to
+the vault's set and metric (the earlier one, the correlation among players who changed teams, was never computed for
+the forecast and stopped being the backtest's primary on December 1). The weekly backtest restates the stored result
+of the 2026 opening (`backtest.stored_result`). Experimental until the rescore after the January 25, 2027 final.
+
+**How it runs.** `cfb/portal/served.py` scores the profile after the fit, from the same day's inputs; the board's export
+stops before writing anything if the forecast table for that day is missing. A build without the research tables keeps
+the published board and pages.
+
+**Fit 2.0.3.** `serve.py`'s range function takes the bounds to keep a range inside (0 and 1 for a share, none for the
+profile's scale), and `served.py` and `export.py` gained the profile's step. All three are in the fit card's code list.
+The fit's lists, shares and ranges are unchanged.
+
+## 2026-12-04 · CFB system fit 2.0.1 → 2.0.2 (patch: the board's export also writes the defenders' listing; BOARD-DEFENSE)
+**What.** `cfb/portal/export.py`, one of the fit card's code files, now also writes `defense_<window>.json`: the window's
+edge rushers, defensive backs, linebackers and defensive linemen with last season's counts (`cfb/portal/defense.py`). It
+is written before the fit list is built and reads nothing the fit list reads.
+
+**Why a version.** The file is in the card's code list, so its hash changed. No model, input, list or number of the fit
+changes: the listing has no model behind it (no ranking, projection or fit for defenders).
+
+## 2026-12-04 · CFB system fit 2.0.0 → 2.0.1 (patch: the board file says its fit list is a projected share)
+**What.** `cfb/portal/export.py` added the description of a served fit list (`fit`: what the number is, how the range was
+made and how often it held) after the board file had been written, so only the programs file carried it. The page and
+the standing test read it from the board file. It is now added before either file is written.
+
+**Why.** Found on December 4 while extending the export, before 2.0.0 had been merged or any board had been made by it.
+Without the fix the first refresh would have shown no share column and failed the new plausibility test, which stops
+the portal job. No model, list or number changes. 2.0.0's record is kept as registered. A test now builds the export
+with a served window and requires `fit` in the board file.
+
+## 2026-12-04 · CFB system fit 1.1.16 → 2.0.0 (major: the vault candidate, refitted and served; CFBM-PUBLISH)
+**What.** From the 2027 window a program's fit list is ranked by a new model: the share of the program's work at his
+position (dropbacks, carries or targets) projected for an entrant in his first season there, with an 80% range. It is
+the procedure registered as vault candidate `search_fit_v1` on December 2 (40 trials of search space v1 under seed 1,
+ranked on the two seasons before the one predicted, the best three averaged), run again with 2026 among the seasons
+it learns from and kept as fitted models that score every entrant at every FBS program each day. Best landing spots
+compare a player's projection at a program with his own average across programs. The 1.x model (a chance of winning
+the job within two seasons) no longer ranks anything.
+
+**Why.** The candidate passed its registered gate on the 2026 season's first score, against every baseline and
+against the published version (the entry of December 3). Matt approved publication on December 3 and its terms on
+December 4.
+
+| Scored on 2026 signed transfers (877 with a frozen prediction) | Rank correlation with year-one share | Candidate's edge (90% interval) |
+|---|---|---|
+| Candidate (now 2.0.0's procedure) | 0.451 | |
+| Version 1.1.x | 0.367 | +0.084 (+0.023 to +0.143) |
+| Raw production | 0.298 | +0.153 (+0.093 to +0.210) |
+| Profile only | 0.285 | +0.166 (+0.096 to +0.233) |
+| Share before the move | 0.282 | +0.169 (+0.111 to +0.226) |
+| Transfer rating | 0.159 | +0.292 (+0.223 to +0.364) |
+
+Source: `cfb/research/output/vault_2026_first.json`, `candidates.fit`.
+
+**What the test does not cover, and the label says so.**
+- The fitted models on the board are the refit's (trials 25, 2 and 14, on seasons 2021 to 2026), not the three the
+  vault scored (2, 7 and 27, on seasons through 2025). Adding a season changed which trials rank best. No test has
+  scored the refit; the 2027 season will.
+- The test read a window after it closed (May 1). Read on January 15 of the 2025 window, as the board reads one, the
+  same procedure's edge over a player's share before the move was +0.021 (90% interval -0.029 to +0.065, 629 signed
+  transfers): not distinguishable from zero (`cfb/research/output/serve_early_fit.json`).
+- In December a 2027 row lacks many inputs that exist by May (729 of the refit's inputs were missing for every row on
+  December 3).
+
+**The range.** From the procedure's own errors on 2023 to 2025 (2,414 transfers, each season predicted without being
+seen), by position and band of the prediction. Nominal 80%; a season's results fell inside a range made from the
+other seasons 76% of the time (82%, 79% and 71% by season). Quarterback ranges are very wide.
+(`cfb/research/output/serve_ranges_fit.json`)
+
+**Decisions (Matt, December 4).**
+- Registered as champion by this change, not by `registry promote`: the card's frozen evaluation was recall at 10 on
+  the 2021-2024 windows, which the new procedure was never scored on and which stopped being the backtest's primary
+  metric on November 30. The card's `eval` now names the vault's set and metric.
+- The weekly backtest restates the stored result of the 2026 opening (`backtest.stored_result`; `backtest/runner.py`
+  `stored`) and fits nothing: the procedure is a search, and a sealed season is opened once. The block's target,
+  metric, baselines and gate are unchanged.
+- The 2026 window's board is not rebuilt (`export.FROZEN_WINDOWS`): the new version learned from that season. Its
+  files stay as 1.1.16 wrote them and name that version.
+- The model stays experimental until the rescore on the finished season, after the January 25, 2027 final.
+
+**How it runs.** `portal.yml` scores the window before the board is built (`cfb/portal/served.py`: the model is read
+from the private bucket by the hash in `cfb/research/output/serve_fit.json`) and fails without the scored table. On
+December 4 it scored 113 of 116 entrants at 138 programs in about three minutes (run 47359611043). A build without
+the research tables (a laptop, a pull request) keeps the published board. Ledger records of a served list carry the
+target `year_one_share`, resolve after one season, and hold each player's share and range; earlier records are
+untouched.
+
 ## 2026-12-03 · CFB system fit 1.1.16: the label's reason states both results (FIT-LABEL; wording only, no version change)
 **What.** The card's `experimental:` reason, which the portal board prints above every program's fit list, described
 only the first registered test (recall at 10 on 2021-2024, a tie). It now gives the two results on the measure the

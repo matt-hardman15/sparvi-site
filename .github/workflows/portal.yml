@@ -76,7 +76,44 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: uv run python -m ingest.snapshot cfb --require
 
+      # The fit list (cfb_system_fit 2.0.0, CFBM-PUBLISH): every entrant at every FBS program, scored each day by the
+      # refit's fitted models from the private bucket (cfb/portal/served.py). The inputs are the research store's, so
+      # its tables come from their own seed and its blocks from the cache the development workflow keeps on main. Blocks
+      # are looked for on this model of processor first, then on any: another processor's differ in the last digits of a
+      # matrix solve, far below the three decimals the board shows. The scored table is row-level and stays here.
+      - name: Restore the research tables from their R2 seed
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m ingest.cfb.seed restore-research
+
+      - name: Processor
+        id: cpu
+        run: echo "id=$(grep -m1 'model name' /proc/cpuinfo | sha1sum | cut -c1-12)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the research blocks
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: data/raw/cfb/research/blocks
+          key: cfb-research-blocks-${{ steps.cpu.outputs.id }}-none
+          restore-keys: |
+            cfb-research-blocks-${{ steps.cpu.outputs.id }}-
+            cfb-research-blocks-
+
+      - name: Score the coming window with the served fit
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m cfb.portal.served
+
+      # SPARVI_REQUIRE_SCORED: here a missing scored table is a failure, never a board kept from an earlier day.
       - name: Board data and the ledger freeze
+        env:
+          SPARVI_REQUIRE_SCORED: "1"
         run: uv run python cfb/portal/freeze.py
 
       # The standing tests on the board just written. A failure stops here: the board is not committed and the run

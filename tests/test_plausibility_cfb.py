@@ -303,3 +303,89 @@ def test_stray_team_in_the_plays_fails(root, tmp_path, monkeypatch):
     con.sql("insert into stg_cfb_plays values (1, 'c', 'Zulu', 'Alpha')")
     con.close()
     assert name in failed(root)
+
+
+def test_served_fit_list_problems_fail(root):
+    """CFBM-PUBLISH: a board ranked by projected share carries a share inside its range for every listed player, in
+    order, and says how the range has held; a board that does not say so carries none."""
+    name = "a fit list ranked by projected share gives each player a share inside its range, in order, and says how the range has held"
+    wins = json.loads((root / "site/data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"]
+    win = next(w["window"] for w in wins if w["players"])
+    board, progs = f"site/data/cfb/portal/board_{win}.json", f"site/data/cfb/portal/programs_{win}.json"
+    assert name not in failed(root)
+
+    def shares(d, order=True, inside=True):                 # every list given shares that fall down the list
+        for g in d["programs"]:
+            for k in ("fit", "fit_floor"):
+                for lst in g.get(k, {}).values():
+                    for i, x in enumerate(lst):
+                        sh = round(0.5 - 0.01 * (i if order else -i), 3)
+                        x[3:] = [sh, round(sh - 0.1, 3), round(sh + (0.1 if inside else -0.05), 3)]
+    described = {"kind": "share", "unscored": 0, "range_level": 0.8, "range_rows": 3000, "range_seasons": [2023, 2024, 2025], "range_held": 0.79}
+    edit(root, progs, shares)
+    assert name in failed(root)                              # shares on a board that does not describe them
+    edit(root, board, lambda d: d.update(fit=dict(described)))
+    assert name not in failed(root)                          # described and coherent
+    edit(root, progs, lambda d: shares(d, order=False))
+    assert name in failed(root)                              # not in order
+    edit(root, progs, lambda d: shares(d, inside=False))
+    assert name in failed(root)                              # the range does not hold the share
+    edit(root, progs, shares)
+    edit(root, board, lambda d: d["fit"].update(range_held=0.4))
+    assert name in failed(root)                              # a range that held far less often than its level
+    edit(root, board, lambda d: d.pop("fit"))
+    edit(root, progs, lambda d: ([x.__delitem__(slice(3, None)) for g in d["programs"] for k in ("fit", "fit_floor") for lst in g.get(k, {}).values() for x in lst],
+                                 d["numbers"].update(served_from=win)))
+    assert name in failed(root)                              # a window from the first served one on, without a share
+
+
+def test_defender_listing_problems_fail(root):
+    """BOARD-DEFENSE: the listing is counts a season can hold, consistent with each other, in name order, with no grade."""
+    name = "defenders are a listing: one row a player by group and name, with season counts a season can hold and no grade"
+    rel = "site/data/cfb/portal/defense_2027.json"
+    if not (root / rel).exists():
+        pytest.skip("no window lists defenders")
+    assert name not in failed(root)
+    fresh = json.loads((root / rel).read_text(encoding="utf-8"))
+
+    def doctored(change):
+        (root / rel).unlink()
+        d = json.loads(json.dumps(fresh))
+        change(d)
+        (root / rel).write_text(json.dumps(d), encoding="utf-8")
+        return name in failed(root)
+    with_line = next(i for i, r in enumerate(fresh["players"]) if r.get("tkl") and r.get("solo") is not None)
+    assert doctored(lambda d: d["players"][with_line].update(solo=d["players"][with_line]["tkl"] + 5))      # more solo tackles than tackles
+    assert doctored(lambda d: d["players"][with_line].update(sack=40.0, tfl=45.0))                           # a season nobody has had
+    assert doctored(lambda d: d["players"].reverse())                                                        # not by group and name
+    assert doctored(lambda d: d["players"][0].update(rank=1))                                                # a grade
+    assert doctored(lambda d: next(r for r in d["players"] if r["lvl"] == "FCS").update(g=2))                # an FCS team's partial schedule as a divisor
+    assert doctored(lambda d: d["players"].pop())                                                            # the index's count no longer holds
+
+
+def test_profile_forecast_problems_fail(root):
+    """CFBM-PUBLISH 3: a projected percentile is inside its range, only beside a last-season percentile, and only on a
+    board that describes the forecast and how its range has held."""
+    name = "a projected percentile sits inside its range, on a board that says how the range has held"
+    wins = json.loads((root / "site/data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"]
+    win = next(w["window"] for w in wins if (root / f"site/data/cfb/portal/players_{w['window']}.json").exists() and w["players"])
+    board, recs = f"site/data/cfb/portal/board_{win}.json", f"site/data/cfb/portal/players_{win}.json"
+    assert name not in failed(root)
+    described = {"model": "CFB player profile v2.0.0", "state": "experimental", "reason": "x", "range_level": 0.8, "range_rows": 9000,
+                 "range_seasons": [2022, 2025], "range_held": 0.78}
+
+    def give(d, lo=30, mid=60, hi=85):                       # one forecast, on the first component that has a percentile
+        c = next(c for r in d["players"] for c in r["profile"] if c.get("pct") is not None)
+        c.update(proj=mid, proj_lo=lo, proj_hi=hi)
+    edit(root, recs, give)
+    assert name in failed(root)                              # a forecast on a board that does not describe one
+    edit(root, board, lambda d: d.update(profile=dict(described)))
+    assert name not in failed(root)
+    edit(root, recs, lambda d: give(d, lo=70))
+    assert name in failed(root)                              # outside its own range
+    edit(root, recs, lambda d: give(d))
+    edit(root, board, lambda d: d["profile"].update(range_held=0.3))
+    assert name in failed(root)                              # a range that held far less often than its level
+    edit(root, board, lambda d: d["profile"].update(range_held=0.78))
+    edit(root, recs, lambda d: [c.pop(k, None) for r in d["players"] for c in r["profile"] for k in ("proj", "proj_lo", "proj_hi")])
+    assert name in failed(root)                              # described, and nobody carries one
