@@ -3,30 +3,36 @@ name: cfb_system_fit
 title: CFB system fit
 sport: cfb
 status: champion
-version: 1.1.16
+version: 2.0.0
 owner: Matt
-spec: For a college program and a position, the chance that each transfer-portal entrant succeeds at that program
-  (wins the role and produces above the starters' average within two years there), from his profile, his type, the
-  program's offensive system, how the two combine, and the change in competition level. Ranks the program's portal
-  board (SYSTEM-FIT, PLAN-fit). Role availability is shown beside it, never mixed in.
-target: 'Success within two years at the destination (cfb/fit/labels.py, labels.follow): in year 1 or year 2 at
-  the school, while still there, he won the role (QB >= 50% of the team''s dropbacks; RB the largest carry share
-  or >= 35%; WR top three in team targets with >= 12%; TE top two with >= 8%) and his opponent-adjusted efficiency
-  composite beat the average of players who won the role at his position and competition level (Power, Group of
-  Five, FCS) that season'
-method: 'One L2-regularized logistic regression per position group (QB, RB, receivers with a TE flag), trained on
-  every earlier transfer whose two-year outcome is known. Player features from his season before the move: opponent-adjusted,
-  shrunk efficiency composite and a no-prior-production flag; his share of the team''s season (dropbacks, carries,
-  targets); his first two type dimensions (F2); seasons of experience; high school recruiting rating and a no-rating
-  flag; origin level. Program features from its season before: its first two system dimensions (F1: D1 pass-heaviness,
-  D2 spread vs. TE/RB), opponent-adjusted offensive EPA per play, and its level. Interactions: each type dimension
-  x each system dimension (the fit), and the level change (destination minus origin) alone and x efficiency (translation).
-  Features standardized on the training rows; the penalty is chosen by leave-one-cohort-out log loss within the
-  training cohorts from C in {0.01, 0.03, 0.1, 0.3, 1}.'
+spec: For a transfer-portal entrant and a college program, the share of that program's work at his position (dropbacks,
+  carries or targets) projected for him in his first season there, with an 80% range. Ranks each FBS program's portal
+  board (the fit list) and, relative to a player's own average across programs, his best landing spots. Role availability
+  is shown beside it, never mixed in. Version 2.0.0 (CFBM-PUBLISH) replaces the model of 1.x, which estimated the
+  chance of winning the job and playing above the starters' average within two seasons.
+target: 'His share of the destination''s work at his position in year one (dropbacks, carries or targets; 0 if he
+  did not play there): this card''s registered backtest target since 2026-11-30, and the outcome the model is fitted
+  to (cfb/research/matrix_problems.py, problem `fit`).'
+method: 'A procedure, not one fitted model (cfb/research/search.py; registered as vault candidate `search_fit_v1`
+  on 2026-12-02): the 40 trials of search space v1 under seed 1 (ridge regressions and gradient-boosted trees over
+  drawn groups of inputs, pooled or one model a position group, with a drawn half-life on older seasons) are each
+  fitted walking forward and ranked by rank correlation within position group on the two seasons before the one
+  predicted; the best three are fitted on every earlier season and their predictions averaged. Inputs (cfb/research/groups/):
+  the player''s own seasons (role, volume, opponent-adjusted efficiency, splits), who he is (size, experience, recruiting),
+  the room and staff he would join, the destination and the change of level, and context of the team he leaves.
+  For the 2027 window the procedure was run with 2026 among the seasons it learns from (cfb/research/refit.py, as
+  of 2026-12-03), and the three selected trials are kept as fitted models (cfb/research/serve.py) that score every
+  entrant at every FBS program each day from inputs built as of that day (cfb/portal/served.py). The range is the
+  procedure''s own error on seasons it had not seen (2023-2025), by position group and band of the prediction (serve.ranges).'
 history: 'New (SYSTEM-FIT F4). Builds on PLAYER-PROFILE 1.0.1 (cfb_player_profile) and the F0-F3 data layers. 1.1.0
   (SC-3a, the public portal board): the board trains on transfer cohorts through 2024 only (no 2026 outcome before
   the Phase 2 vault opens) with dimensions fit on complete seasons, and reads the season just played as of the board''s
-  date while it is still in progress. Same spec; the backtest path is unchanged.'
+  date while it is still in progress. Same spec; the backtest path is unchanged. 2.0.0 (CFBM-PUBLISH, 2026-12-04;
+  Matt''s decisions of 2026-12-03 and 2026-12-04): a new spec. The vault candidate `search_fit_v1` passed its registered
+  gate on the 2026 season''s first score, including against 1.1.x, and replaces it from the 2027 window. The 2026
+  window''s board stays as 1.1.16 published it and is not rebuilt: the new version learned from that season. The
+  cfb/fit modules stay in `code` because the board still takes its pairs, the baselines'' columns, the offensive-style
+  words and the openings from them.'
 code:
 - cfb/fit/model.py
 - cfb/fit/labels.py
@@ -40,6 +46,18 @@ code:
 - cfb/profile/features.yml
 - ingest/cfb/play_players.py
 - football/common/filters.py
+- cfb/portal/served.py
+- cfb/portal/export.py
+- cfb/portal/freeze.py
+- cfb/research/search.py
+- cfb/research/serve.py
+- cfb/research/refit.py
+- cfb/research/matrix_problems.py
+- cfb/research/store.py
+- cfb/research/targets.py
+- cfb/research/loader.py
+- cfb/research/vault.py
+- cfb/research/groups/*.py
 training_data:
 - data/raw/cfb/plays_*.parquet
 - data/raw/cfb/games_*.parquet
@@ -50,22 +68,30 @@ training_data:
 - data/raw/cfb/players/recruits_*.parquet
 artifacts:
 - cfb/fit/output/f4.json
+- cfb/research/output/vault_2026_first.json
+- cfb/research/output/refit_fit.json
+- cfb/research/output/serve_fit.json
+- cfb/research/output/serve_ranges_fit.json
+- cfb/research/output/serve_early_fit.json
 validation:
-  file: cfb/fit/output/f4.json
+  file: cfb/research/output/vault_2026_first.json
   metrics:
-    recall_at_10: secondary.recall_at_10_check.fit
-    recall_at_10_transfer_rating: secondary.recall_at_10_check.transfer_rating
-    recall_at_10_raw_production: secondary.recall_at_10_check.raw_production
-    recall_at_10_profile_only: secondary.recall_at_10_check.profile_only
-    recall_at_10_random: secondary.recall_at_10_check.random
-    n_successes: secondary.recall_at_10_check.n
+    spearman_r: candidates.fit.evaluation.point
+    spearman_r_champion: candidates.fit.evaluation.baselines.champion.value
+    spearman_r_profile_only: candidates.fit.evaluation.baselines.profile_only.value
+    spearman_r_raw_production: candidates.fit.evaluation.baselines.raw_production.value
+    spearman_r_share_before: candidates.fit.evaluation.baselines.share_before.value
+    spearman_r_transfer_rating: candidates.fit.evaluation.baselines.transfer_rating.value
+    n_signed: candidates.fit.evaluation.n
 eval:
-  set: 'Portal windows into seasons 2021-2024: every successful transfer (two-year label) at an FBS program who
-    was on that program''s board (a portal entrant filed by May 1, linked to his previous-season roster id). Credit:
-    his chance of ranking in the top 10 of that program''s board at his position.'
+  set: 'The 2026 portal window, read once on December 3, 2026 (the regular season; VAULT-1): every transfer to an
+    FBS program who was on that program''s board and has a prediction frozen before the season was read. Until 2.0.0
+    this was recall at 10 over the successful transfers of the 2021-2024 windows, a score the 2.0.0 procedure was
+    never given and which stopped being the backtest''s primary metric on 2026-11-30 (changed with Matt''s approval,
+    2026-12-04).'
   set_keys:
-    n_successes: secondary.recall_at_10_check.n
-  primary: recall_at_10
+    n_signed: candidates.fit.evaluation.n
+  primary: spearman_r
   higher_is_better: true
 live_window:
   unit: seasons
@@ -150,7 +176,15 @@ backtest:
     2026-12-02 (Matt; CFBM-V). A vault candidate is registered under `vault.candidates`: the fit search''s procedure
     (review/cfb-models/search_fit.md), judged by this block as it stands (pooled rank correlation, the four baselines
     and the published version). It is listed there and not under `candidate:` because that key makes the weekly
-    backtest refit the whole search.'
+    backtest refit the whole search.
+
+
+    2026-12-04 (Matt; CFBM-PUBLISH). The candidate passed the 2026 opening and is published as 2.0.0. From this
+    version the weekly backtest reports the stored result of that opening (`stored_result`), not the walk-forward
+    folds of the 1.x model, which is retired from the board. The target, metric, baselines and gate of this block
+    are unchanged; the folds and the module describe how 1.x was tested and are kept for the record.
+
+    '
   permutation_seeds: 5
   too_good_r: 0.9
   candidate_must_beat_champion: true
@@ -171,10 +205,10 @@ backtest:
   vault:
     seasons:
     - 2026
-    note: Season 2026 outcomes are sealed. They are read once, on Matt's go after the amendment of 2026-12-03 is merged
-      (the regular season, read as of December 3, 2026; before that amendment it was December 7 or 8, 2026, through the
-      conference championship games), after every candidate below has its frozen file's hash in this block (Matt,
-      2026-12-01, VAULT-EARLY; first set for January 2027).
+    note: Season 2026 outcomes are sealed. They are read once, on Matt's go after the amendment of 2026-12-03 is
+      merged (the regular season, read as of December 3, 2026; before that amendment it was December 7 or 8, 2026,
+      through the conference championship games), after every candidate below has its frozen file's hash in this
+      block (Matt, 2026-12-01, VAULT-EARLY; first set for January 2027).
     accesses: 1
     opened:
     - which: first
@@ -207,16 +241,16 @@ backtest:
         championship games, the vault opening December 7 or 8, 2026 (Matt, VAULT-EARLY). Conference championship
         games, bowls and the playoff are not in the first score; the same frozen file is scored again on the full
         season after the January 25, 2027 final, and both scores are reported. The first score decides the gate.'
-      amended: '2026-12-03 (Matt). The first score reads the 2026 regular season (games through November 28, read as
-        of December 3), not the season through the conference championship games, and the vault opens on Matt''s
+      amended: '2026-12-03 (Matt). The first score reads the 2026 regular season (games through November 28, read
+        as of December 3), not the season through the conference championship games, and the vault opens on Matt''s
         go once this amendment is merged, not on December 7 or 8. It opens before the next pull of 2026 data (the
-        runner holds the December 2 pull), so every outcome is read from the same games. Reason: the board goes to
-        programs before the January window, and the refit and publication follow the opening; the days gained
-        were judged worth more than the title games. No 2026 outcome had been read by anyone or anything when
-        this was decided, and nothing else in this entry changes: the frozen file and its hash, the rows, the
-        metric, the baselines, the gate and the rescore on the finished season. Measured first on 2025, the same
-        code reading that season before and after its title games (review/cfb-models/early_reading.md; the
-        aggregate files are in cfb/research/output/early_reading/).'
+        runner holds the December 2 pull), so every outcome is read from the same games. Reason: the board goes
+        to programs before the January window, and the refit and publication follow the opening; the days gained
+        were judged worth more than the title games. No 2026 outcome had been read by anyone or anything when this
+        was decided, and nothing else in this entry changes: the frozen file and its hash, the rows, the metric,
+        the baselines, the gate and the rescore on the finished season. Measured first on 2025, the same code reading
+        that season before and after its title games (review/cfb-models/early_reading.md; the aggregate files are
+        in cfb/research/output/early_reading/).'
       metric: 'This block''s primary metric as it stands: rank correlation pooled over signees. The within-position-group
         figure, which the search ranked its trials on, is reported beside it and does not gate (Matt, 2026-12-02:
         no gate change).'
@@ -292,9 +326,20 @@ backtest:
         `translated`). Its edge over this block's `transfer_rating`, `raw_production`, `profile_only` and over the
         published version was not computed on the development seasons, so the gate statistic against those four
         is first seen on 2026.
-experimental: 'its record is mixed. On the 2021-2024 portal windows (1,671 signed transfers, version 1.1.11) it ranked
-  them by their year-one share of the new team''s work worse than last season''s production did: rank correlation
-  0.34 vs. 0.44, the edge''s 90% interval below zero. On the 2026 regular season, read once on December 3, 2026 (907
-  signed transfers), it ranked them better than every registered baseline: 0.37 vs. raw production 0.31, profile only
-  0.30, share before the move 0.29 and transfer rating 0.17, each edge''s 90% interval above zero. One season does
-  not settle it'
+  stored_result:
+    record: cfb/research/output/vault_2026_first.json
+    candidate: fit
+    reason: Matt, 2026-12-04. Version 2.0.0 is the vault candidate's procedure. Its registered test was the one
+      opening of the 2026 season; running it through the folds each week would rerun a 40-trial search, and a sealed
+      season cannot be opened twice. The weekly report restates that opening's record (evaluation, gate, verdict
+      and the record's hash) and fits nothing. The gate is unchanged. The record's second score, on the finished
+      season, is added after the January 25, 2027 final.
+experimental: 'it has one clean test, and the board reads it earlier than that test did. The procedure behind this
+  version was frozen before the 2026 season was read and scored once, on the regular season, on December 3, 2026
+  (877 signed transfers): it ranked them by their year-one share of the new team''s work better than every registered
+  baseline and than the version it replaces: rank correlation 0.45 vs. the earlier version 0.37, raw production
+  0.30, profile only 0.29, share before the move 0.28 and transfer rating 0.16, each edge''s 90% interval above
+  zero. One season does not settle it; the full season is scored again after the January final. The version on the
+  board is that procedure run again with 2026 among the seasons it learns from, which no test has scored yet. And
+  that test read a window after it closed: read on January 15 of the 2025 window, as the board reads one, the same
+  procedure''s edge over a player''s share before the move could not be told from zero (629 signed transfers)'

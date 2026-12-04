@@ -152,20 +152,20 @@ def test_freeze_refreshes_the_board_but_records_nothing_before_entries(monkeypat
 
 def test_the_fit_label_quotes_the_stored_results():
     """The board prints the fit card's `experimental:` reason above every program's list. Its numbers are the stored
-    ones: the last backtest report on the registered windows and the vault's first score of the published version."""
+    ones (2.0.0, CFBM-PUBLISH): the candidate's one score on the 2026 season against every registered baseline and the
+    version it replaces, and the early-window reading on 2025 whose edge over a player's share could not be told from zero."""
     import yaml
-    reason = yaml.safe_load((ROOT / "models/cfb/system_fit/card.yml").read_text(encoding="utf-8"))["experimental"]
-    old = json.loads((ROOT / "models/cfb/system_fit/backtest/1.1.11.json").read_text(encoding="utf-8"))
-    e, g = old["evaluation"], old["gate"]["per_baseline"]["raw_production"]
-    assert f"{e['n']:,} signed transfers, version {old['version']}" in reason
-    assert f"{e['point']:.2f} vs. {e['baselines']['raw_production']['value']:.2f}" in reason
-    assert e["baselines"]["raw_production"]["paired"]["ci90"][1] < 0 and g["gap"] < 0 and "below zero" in reason
-    new = json.loads((ROOT / "cfb/research/output/vault_2026_first.json").read_text(encoding="utf-8"))["published"]["cfb_system_fit"]
-    e, b = new["evaluation"], new["evaluation"]["baselines"]
+    reason = " ".join(yaml.safe_load((ROOT / "models/cfb/system_fit/card.yml").read_text(encoding="utf-8"))["experimental"].split())
+    c = json.loads((ROOT / "cfb/research/output/vault_2026_first.json").read_text(encoding="utf-8"))["candidates"]["fit"]
+    e, b = c["evaluation"], c["evaluation"]["baselines"]
     assert f"({e['n']} signed transfers)" in reason
-    assert (f"{e['point']:.2f} vs. raw production {b['raw_production']['value']:.2f}, profile only {b['profile_only']['value']:.2f}, "
-            f"share before the move {b['share_before']['value']:.2f} and transfer rating {b['transfer_rating']['value']:.2f}") in " ".join(reason.split())
-    assert new["gate"]["passed"] and all(v["ci90_low"] > 0 for v in new["gate"]["per_baseline"].values()) and "above zero" in reason
+    assert (f"{e['point']:.2f} vs. the earlier version {b['champion']['value']:.2f}, raw production {b['raw_production']['value']:.2f}, "
+            f"profile only {b['profile_only']['value']:.2f}, share before the move {b['share_before']['value']:.2f} and transfer rating "
+            f"{b['transfer_rating']['value']:.2f}") in reason
+    assert c["passed"] and all(v["ci90_low"] > 0 for v in c["gate"]["per_baseline"].values()) and "above zero" in reason
+    jan = json.loads((ROOT / "cfb/research/output/serve_early_fit.json").read_text(encoding="utf-8"))["dates"]["2025-01-15"]["as_the_source_shows"]
+    lo, hi = jan["baselines"]["share_before"]["edge"]["ci90"]
+    assert lo < 0 < hi and "could not be told from zero" in reason and f"({jan['rows']} signed transfers)" in reason
 
 
 def test_leave_rates_fall_back_when_a_cell_is_thin():

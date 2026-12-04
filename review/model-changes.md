@@ -2,6 +2,63 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-04 · CFB system fit 1.1.16 → 2.0.0 (major: the vault candidate, refitted and served; CFBM-PUBLISH)
+**What.** From the 2027 window a program's fit list is ranked by a new model: the share of the program's work at his
+position (dropbacks, carries or targets) projected for an entrant in his first season there, with an 80% range. It is
+the procedure registered as vault candidate `search_fit_v1` on December 2 (40 trials of search space v1 under seed 1,
+ranked on the two seasons before the one predicted, the best three averaged), run again with 2026 among the seasons
+it learns from and kept as fitted models that score every entrant at every FBS program each day. Best landing spots
+compare a player's projection at a program with his own average across programs. The 1.x model (a chance of winning
+the job within two seasons) no longer ranks anything.
+
+**Why.** The candidate passed its registered gate on the 2026 season's first score, against every baseline and
+against the published version (the entry of December 3). Matt approved publication on December 3 and its terms on
+December 4.
+
+| Scored on 2026 signed transfers (877 with a frozen prediction) | Rank correlation with year-one share | Candidate's edge (90% interval) |
+|---|---|---|
+| Candidate (now 2.0.0's procedure) | 0.451 | |
+| Version 1.1.x | 0.367 | +0.084 (+0.023 to +0.143) |
+| Raw production | 0.298 | +0.153 (+0.093 to +0.210) |
+| Profile only | 0.285 | +0.166 (+0.096 to +0.233) |
+| Share before the move | 0.282 | +0.169 (+0.111 to +0.226) |
+| Transfer rating | 0.159 | +0.292 (+0.223 to +0.364) |
+
+Source: `cfb/research/output/vault_2026_first.json`, `candidates.fit`.
+
+**What the test does not cover, and the label says so.**
+- The fitted models on the board are the refit's (trials 25, 2 and 14, on seasons 2021 to 2026), not the three the
+  vault scored (2, 7 and 27, on seasons through 2025). Adding a season changed which trials rank best. No test has
+  scored the refit; the 2027 season will.
+- The test read a window after it closed (May 1). Read on January 15 of the 2025 window, as the board reads one, the
+  same procedure's edge over a player's share before the move was +0.021 (90% interval -0.029 to +0.065, 629 signed
+  transfers): not distinguishable from zero (`cfb/research/output/serve_early_fit.json`).
+- In December a 2027 row lacks many inputs that exist by May (729 of the refit's inputs were missing for every row on
+  December 3).
+
+**The range.** From the procedure's own errors on 2023 to 2025 (2,414 transfers, each season predicted without being
+seen), by position and band of the prediction. Nominal 80%; a season's results fell inside a range made from the
+other seasons 76% of the time (82%, 79% and 71% by season). Quarterback ranges are very wide.
+(`cfb/research/output/serve_ranges_fit.json`)
+
+**Decisions (Matt, December 4).**
+- Registered as champion by this change, not by `registry promote`: the card's frozen evaluation was recall at 10 on
+  the 2021-2024 windows, which the new procedure was never scored on and which stopped being the backtest's primary
+  metric on November 30. The card's `eval` now names the vault's set and metric.
+- The weekly backtest restates the stored result of the 2026 opening (`backtest.stored_result`; `backtest/runner.py`
+  `stored`) and fits nothing: the procedure is a search, and a sealed season is opened once. The block's target,
+  metric, baselines and gate are unchanged.
+- The 2026 window's board is not rebuilt (`export.FROZEN_WINDOWS`): the new version learned from that season. Its
+  files stay as 1.1.16 wrote them and name that version.
+- The model stays experimental until the rescore on the finished season, after the January 25, 2027 final.
+
+**How it runs.** `portal.yml` scores the window before the board is built (`cfb/portal/served.py`: the model is read
+from the private bucket by the hash in `cfb/research/output/serve_fit.json`) and fails without the scored table. On
+December 4 it scored 113 of 116 entrants at 138 programs in about three minutes (run 47359611043). A build without
+the research tables (a laptop, a pull request) keeps the published board. Ledger records of a served list carry the
+target `year_one_share`, resolve after one season, and hold each player's share and range; earlier records are
+untouched.
+
 ## 2026-12-03 · CFB system fit 1.1.16: the label's reason states both results (FIT-LABEL; wording only, no version change)
 **What.** The card's `experimental:` reason, which the portal board prints above every program's fit list, described
 only the first registered test (recall at 10 on 2021-2024, a tie). It now gives the two results on the measure the
