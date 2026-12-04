@@ -337,10 +337,35 @@ def test_the_board_file_itself_says_its_fit_list_is_a_projected_share(monkeypatc
     monkeypatch.setattr(X.P, "records", lambda *a, **k: [])
     monkeypatch.setattr(X, "value_check", lambda: None)
     monkeypatch.setattr(X, "export_defense", lambda L, t, as_of: 0)             # the defenders' listing reads real tables
+    monkeypatch.setattr(X.P, "with_forecast", lambda prof, sc, t, as_of: prof)  # the forecast profile's table is the daily job's
     monkeypatch.setattr(X, "write_json", lambda path, obj, **k: wrote.__setitem__(path.name, obj))
     X.export(2027, pd.Timestamp("2026-12-04"))
     assert wrote["board_2027.json"]["fit"]["kind"] == "share" and wrote["board_2027.json"]["fit"]["unscored"] == 3
     assert wrote["programs_2027.json"]["fit"] == wrote["board_2027.json"]["fit"] and 0 < wrote["board_2027.json"]["fit"]["range_held"] < 1
+    hp = wrote["board_2027.json"]["profile"]                                      # the profile's forecast is described there too
+    assert hp["model"].startswith("CFB player profile v") and 0 < hp["range_held"] < 1 and hp["range_rows"] > 0
     res["served"] = False
     X.export(2027, pd.Timestamp("2026-12-04"))
     assert "fit" not in wrote["board_2027.json"]
+
+
+def test_a_components_forecast_is_a_percentile_in_the_better_direction_and_never_silent():
+    """players.with_forecast (CFBM-PUBLISH 3): the served profile's forecast for a component becomes a percentile among
+    next season's qualified players with its range, flipped where lower is better; a component without a forecast, a
+    style trait and one under its minimum keep last season's fields alone; no table, or one for another day or window,
+    stops the build."""
+    from cfb.portal import players as P
+    from cfb.portal import served as SV
+    assert [round(float(x), 1) for x in SV.percentile([0.0, 1.0, -1.0])] == [50.0, 84.1, 15.9]
+    lower = next(f["id"] for f in P.G.load_features() if f.get("better") == "lower" and f["adjust"] == "opponent")
+    prof = {"1": [{"id": "qb_epa", "label": "EPA per dropback", "pct": 80}, {"id": lower, "label": "x", "pct": 40},
+                  {"id": "qb_ypa", "label": "Yards per attempt", "pct": None}, {"id": "qb_success", "label": "Success rate", "pct": 55}]}
+    sc = pd.DataFrame({"player_id": ["1", "1", "1"], "component": ["qb_epa", lower, "qb_ypa"], "z": [1.0, 1.0, 0.5], "lo80": [0.0, 0.0, 0.0],
+                       "hi80": [2.0, 2.0, 1.0], "window": 2027, "as_of": "2026-12-04"})
+    out = P.with_forecast(prof, sc, 2027, "2026-12-04")["1"]
+    assert (out[0]["proj"], out[0]["proj_lo"], out[0]["proj_hi"]) == (84, 50, 98)
+    assert (out[1]["proj"], out[1]["proj_lo"], out[1]["proj_hi"]) == (16, 2, 50)                 # lower is better: flipped, range too
+    assert "proj" not in out[2] and "proj" not in out[3]                                         # under its minimum; no forecast for him
+    for bad in (None, sc.assign(as_of="2026-12-03"), sc.assign(window=2026)):
+        with pytest.raises(B.NotScored):
+            P.with_forecast(prof, bad, 2027, "2026-12-04")

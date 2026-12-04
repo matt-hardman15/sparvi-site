@@ -195,6 +195,29 @@ def profile_bars(p: dict) -> str:
     return f'<div class="pbars static">{cells}</div>'
 
 
+def forecast_section(p: dict, head: dict, many: str, last: dict | None) -> list[str]:
+    """Where the profile model expects each part of his game to rank next season, beside where it ranked last season
+    (cfb_player_profile 2.0.0, CFBM-PUBLISH 3). Only for a board whose file describes the forecast, and only the
+    components that carry one. Every number in the note is the board file's."""
+    hp = head.get("profile")
+    comps = [c for c in p["profile"] if c.get("proj") is not None]
+    if not hp or not comps or not last:
+        return []
+    rows = [[e(c["label"]), ordinal(int(c["pct"])), f"<strong>{ordinal(int(c['proj']))}</strong>",
+             f"{ordinal(int(c['proj_lo']))} to {ordinal(int(c['proj_hi']))}"] for c in comps]
+    yrs = hp["range_seasons"]
+    return [f"<h2>Projected for {last['season'] + 1}</h2>",
+            f'<p class="note">Where a model expects each part of his game to rank next season among {many} with enough plays, beside where it '
+            f"ranked in {last['season']}. Higher is always better. Read it as a lean, not a grade: one season says only so much about the next, "
+            "which is why the ranges are wide, and it assumes he plays enough next season to be ranked.</p>",
+            _table(["Part of his game", f"{last['season']} percentile", "Projected percentile", f"{round(hp['range_level'] * 100)}% range"], rows, left=1),
+            f'<p class="note">{e(hp["model"])} ({e(hp["state"])}' + (f': {e(hp["reason"])}' if hp.get("reason") else "") + "). "
+            f"The range comes from how far the same procedure missed on the {yrs[0]} to {yrs[-1]} seasons, each predicted without being seen "
+            f"({hp['range_rows']:,} player-components); a season's results fell inside a range made from the other seasons "
+            f"{round(hp['range_held'] * 100)}% of the time. A projected percentile is his forecast placed on the spread of qualified players, "
+            "so it is approximate at the extremes.</p>"]
+
+
 COMPARE = "/cfb/tools/portal-compare.html"
 
 
@@ -250,6 +273,7 @@ def body(p: dict, head: dict, team_link, player_link, path: str | None = None) -
         out += [f"<h2>{s['season']} profile</h2>",
                 f'<p class="note">Percentile among {many} for each part of his game he had enough plays for (orange better, blue worse), '
                 "then the value. Rates and yards are adjusted for opponents where that applies.</p>", bars]
+    out += forecast_section(p, head, many, s)
     if p.get("str"):
         out += ["<h2>Strengths</h2>", "<p>His highest-percentile components: " + e(", ".join(p["str"])) + ".</p>"]
     if p.get("sim"):

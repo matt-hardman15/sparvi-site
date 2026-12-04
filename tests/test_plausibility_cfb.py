@@ -361,3 +361,31 @@ def test_defender_listing_problems_fail(root):
     assert doctored(lambda d: d["players"][0].update(rank=1))                                                # a grade
     assert doctored(lambda d: next(r for r in d["players"] if r["lvl"] == "FCS").update(g=2))                # an FCS team's partial schedule as a divisor
     assert doctored(lambda d: d["players"].pop())                                                            # the index's count no longer holds
+
+
+def test_profile_forecast_problems_fail(root):
+    """CFBM-PUBLISH 3: a projected percentile is inside its range, only beside a last-season percentile, and only on a
+    board that describes the forecast and how its range has held."""
+    name = "a projected percentile sits inside its range, on a board that says how the range has held"
+    wins = json.loads((root / "site/data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"]
+    win = next(w["window"] for w in wins if (root / f"site/data/cfb/portal/players_{w['window']}.json").exists() and w["players"])
+    board, recs = f"site/data/cfb/portal/board_{win}.json", f"site/data/cfb/portal/players_{win}.json"
+    assert name not in failed(root)
+    described = {"model": "CFB player profile v2.0.0", "state": "experimental", "reason": "x", "range_level": 0.8, "range_rows": 9000,
+                 "range_seasons": [2022, 2025], "range_held": 0.78}
+
+    def give(d, lo=30, mid=60, hi=85):                       # one forecast, on the first component that has a percentile
+        c = next(c for r in d["players"] for c in r["profile"] if c.get("pct") is not None)
+        c.update(proj=mid, proj_lo=lo, proj_hi=hi)
+    edit(root, recs, give)
+    assert name in failed(root)                              # a forecast on a board that does not describe one
+    edit(root, board, lambda d: d.update(profile=dict(described)))
+    assert name not in failed(root)
+    edit(root, recs, lambda d: give(d, lo=70))
+    assert name in failed(root)                              # outside its own range
+    edit(root, recs, lambda d: give(d))
+    edit(root, board, lambda d: d["profile"].update(range_held=0.3))
+    assert name in failed(root)                              # a range that held far less often than its level
+    edit(root, board, lambda d: d["profile"].update(range_held=0.78))
+    edit(root, recs, lambda d: [c.pop(k, None) for r in d["players"] for c in r["profile"] for k in ("proj", "proj_lo", "proj_hi")])
+    assert name in failed(root)                              # described, and nobody carries one
