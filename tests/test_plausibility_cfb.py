@@ -180,6 +180,17 @@ def test_player_record_problems_fail(root):
     win = next(w["window"] for w in wins if (root / f"site/data/cfb/portal/players_{w['window']}.json").exists())
     rel = f"site/data/cfb/portal/players_{win}.json"
     assert not {n for n in failed(root) if "player" in n and "record" in n}
+    # A player whose page has moved since an older window's records were written (the source changed his name): that
+    # window still passes, on a path that is his and redirects; the newest window must carry his current path.
+    have = sorted(w["window"] for w in wins if (root / f"site/data/cfb/portal/players_{w['window']}.json").exists())
+    reg = "site/data/cfb/player_urls.json"
+    first = {t: json.loads((root / f"site/data/cfb/portal/players_{t}.json").read_text(encoding="utf-8"))["players"][0]["id"] for t in have}
+    if len(have) > 1:
+        edit(root, reg, lambda d: d[first[have[0]]].append("a-new-name-1"))
+        assert "player records match the board and the page registry" not in failed(root)
+    edit(root, reg, lambda d: d[first[have[-1]]].append("a-new-name-2"))
+    assert "player records match the board and the page registry" in failed(root)
+    edit(root, reg, lambda d: d[first[have[-1]]].pop())
     edit(root, rel, lambda d: d["players"][0].update(url="somebody-else-1"))
     assert "player records match the board and the page registry" in failed(root)
     edit(root, rel, lambda d: d["players"].pop())

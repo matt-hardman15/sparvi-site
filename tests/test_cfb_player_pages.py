@@ -115,6 +115,10 @@ def test_the_newest_window_is_a_players_page_and_paths_never_change(tmp_path):
     assert P.register_urls(reg_file, []) == reg
     page = next(p for p in CP.build(data) if p["h1"] == "Sam O'Neal Jr.")
     assert page["path"] == "cfb/players/samuel-o-neal-101"                      # the registry's current path, not one made up here
+    # His old path redirects to it (an older window's board still links it); a registered player with no records
+    # anywhere has no page, so his path goes to the index.
+    P.register_urls(reg_file, [_player(id="5", name="Gone Now")])
+    assert CP.redirects(data) == {"cfb/players/sam-o-neal-jr-101": "cfb/players/samuel-o-neal-101", "cfb/players/gone-now-5": "cfb/players"}
     for name in ("Sam O'Neal Jr.", "José Núñez", "D'Andre St. John III", "  "):
         assert CP.slug(name) == P.slug(name)
 
