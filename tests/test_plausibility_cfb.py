@@ -323,6 +323,19 @@ def test_served_fit_list_problems_fail(root):
     wins = json.loads((root / "site/data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"]
     win = next(w["window"] for w in wins if w["players"])
     board, progs = f"site/data/cfb/portal/board_{win}.json", f"site/data/cfb/portal/programs_{win}.json"
+    assert name not in failed(root)                          # the published board, as it is
+
+    # Start from a board made by the earlier model, whatever is published: since Dec 5 2026 the newest window's board
+    # is a served one, with a description and shares of its own.
+    def bare(d):
+        d.get("numbers", {}).pop("served_from", None)
+        for g in d["programs"]:
+            for k in ("fit", "fit_floor"):
+                for lst in g.get(k, {}).values():
+                    for x in lst:
+                        del x[3:]
+    edit(root, board, lambda d: d.pop("fit", None))
+    edit(root, progs, bare)
     assert name not in failed(root)
 
     def shares(d, order=True, inside=True):                 # every list given shares that fall down the list
@@ -381,6 +394,10 @@ def test_profile_forecast_problems_fail(root):
     wins = json.loads((root / "site/data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"]
     win = next(w["window"] for w in wins if (root / f"site/data/cfb/portal/players_{w['window']}.json").exists() and w["players"])
     board, recs = f"site/data/cfb/portal/board_{win}.json", f"site/data/cfb/portal/players_{win}.json"
+    assert name not in failed(root)                          # the published records, as they are
+    # Start from records with no forecast, whatever is published (since Dec 5 2026 they carry one).
+    edit(root, board, lambda d: d.pop("profile", None))
+    edit(root, recs, lambda d: [c.pop(k, None) for r in d["players"] for c in r.get("profile", []) for k in ("proj", "proj_lo", "proj_hi")])
     assert name not in failed(root)
     described = {"model": "CFB player profile v2.0.0", "state": "experimental", "reason": "x", "range_level": 0.8, "range_rows": 9000,
                  "range_seasons": [2022, 2025], "range_held": 0.78}
