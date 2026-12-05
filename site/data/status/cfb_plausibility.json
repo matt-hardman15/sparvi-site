@@ -129,37 +129,37 @@
    "tool": "Portal board",
    "name": "entrant counts match the boards, and shares and percentiles are in range",
    "ok": true,
-   "detail": "2027: 116 entrants, 2026: 1,352 entrants"
+   "detail": "2027: 149 entrants, 2026: 1,352 entrants"
   },
   {
    "tool": "Portal board",
    "name": "announced players have a date, no filing and no destination, and the counts agree",
    "ok": true,
-   "detail": "2027: 23 announced, 2026: 0 announced"
+   "detail": "2027: 56 announced, 2026: 0 announced"
   },
   {
    "tool": "Portal board",
    "name": "every similar player's level is Power, G5 or FCS, none is left out, and none is below the entrant's own level",
    "ok": true,
-   "detail": "1,578 similar players with a level"
+   "detail": "1,623 similar players with a level"
   },
   {
    "tool": "Portal board",
    "name": "seasons left is the eligibility clock minus seasons in college, only in windows under the rule",
    "ok": true,
-   "detail": "116 players with an estimate"
+   "detail": "149 players with an estimate"
   },
   {
    "tool": "Portal board",
    "name": "the value index is on a stated scale, inside its range, and its total over seasons left adds up",
    "ok": true,
-   "detail": "72 players with an index"
+   "detail": "88 players with an index"
   },
   {
    "tool": "Portal board",
    "name": "a fit list ranked by projected share gives each player a share inside its range, in order, and says how the range has held",
    "ok": true,
-   "detail": "no window is ranked by projected share yet"
+   "detail": "22,467 listed shares"
   },
   {
    "tool": "Portal board",
@@ -177,7 +177,7 @@
    "tool": "Portal board",
    "name": "player records match the board and the page registry",
    "ok": true,
-   "detail": "1,468 players in 2 window(s)"
+   "detail": "1,501 players in 2 window(s)"
   },
   {
    "tool": "Portal board",
@@ -195,7 +195,7 @@
    "tool": "Portal board",
    "name": "a projected percentile sits inside its range, on a board that says how the range has held",
    "ok": true,
-   "detail": "no window carries the profile's forecast yet"
+   "detail": "840 projected components"
   }
  ]
 }
