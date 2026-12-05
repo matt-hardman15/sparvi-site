@@ -437,7 +437,7 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        run: uv run python -m cfb.portal.served ${AS_OF:+--as-of "$AS_OF"}
+        run: uv run python -m cfb.portal.served --record ${AS_OF:+--as-of "$AS_OF"}
 
       - name: Summary of the scored board (aggregate file only)
         if: inputs.task == 'serve-board'

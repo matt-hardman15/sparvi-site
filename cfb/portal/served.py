@@ -203,14 +203,19 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--window", type=int)
     ap.add_argument("--as-of")
+    # The summary on record (SUMMARY) is a development run's, written only when asked. The daily job must leave it
+    # alone: a tracked file changed and not committed stopped the job's push on its first full run (Dec 4 2026).
+    ap.add_argument("--record", action="store_true", help="write the run's summary to the record in the repository")
     a = ap.parse_args()
     day = pd.Timestamp(a.as_of) if a.as_of else pd.Timestamp.now(tz="UTC").tz_localize(None).normalize()
     t = a.window or cfb().season + 1
     t0 = time.time()
     res = run(t, day, store_from_env())
     print(f"served fit: {time.time() - t0:.0f}s in all")
-    SUMMARY.write_text(json.dumps(V._plain(res), indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
-    print(f"wrote {SUMMARY.relative_to(ROOT)}: {res['pairs']:,} pairs, {res['entrants_scored']:,} of {res['entrants_asked']:,} entrants")
+    print(f"served fit: {res['pairs']:,} pairs, {res['entrants_scored']:,} of {res['entrants_asked']:,} entrants")
+    if a.record:
+        SUMMARY.write_text(json.dumps(V._plain(res), indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+        print(f"wrote {SUMMARY.relative_to(ROOT)}")
     return 0
 
 

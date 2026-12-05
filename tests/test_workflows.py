@@ -42,6 +42,12 @@ def test_the_cfb_research_workflow_lets_only_aggregates_out():
     keys = [s["with"]["key"] for s in steps if "cache" in str(s.get("uses")) and "research/blocks" in str(s["with"].get("path"))]
     assert len(keys) == 2 and all("steps.cpu.outputs.id" in k for k in keys)
     assert "git push" not in text and "git commit" not in text and "to_string" not in text and ".head(" not in text
+    # The scoring run's summary on record is written only when asked (--record), and only here: the daily portal job
+    # commits board data and the ledger, and a tracked file it changed and did not commit stopped its push (Dec 4 2026).
+    assert "uv run python -m cfb.portal.served --record" in text
+    portal = (ROOT / ".github/workflows/portal.yml").read_text(encoding="utf-8")
+    assert "run: uv run python -m cfb.portal.served\n" in portal and "--record" not in portal
+    assert "changed and not committed by this job" in portal
 
 
 def test_actions_are_pinned_to_commit_shas():
