@@ -160,3 +160,24 @@ def test_the_forecast_section_appears_only_with_a_described_forecast_and_quotes_
     assert "12,345 player-components" in html and "77% of the time" in html and "80% range" in html and "2022 to 2025" in html
     assert "CFB player profile v9.9.9 (experimental: one season)" in html and "a lean, not a grade" in html
     assert html.count("<tr>") == 2                                                                           # the header and his one forecast
+
+
+def test_a_built_page_reads_the_forecast_and_the_fit_lists_kind_from_the_board_file(tmp_path):
+    """build, from files: the section above reached no page at first, because the board file's description of the
+    forecast was not carried into what a page is built from (found on the live pages, Dec 5 2026). The same for the
+    landing spots' sentence, which describes the list the board's model makes."""
+    p = _player()
+    first = next(c for c in p["profile"] if c.get("pct") is not None)
+    first.update(proj=61, proj_lo=30, proj_hi=88)
+    data = _site(tmp_path, [p])
+    old = next(x for x in CP.build(data) if x["h1"] == p["name"])["body"]
+    assert "Projected for" not in old and ("Best landing spots" not in old or "better than a typical entrant" in old)
+    f = data / "portal" / "board_2027.json"
+    board = json.loads(f.read_text(encoding="utf-8"))
+    board["profile"] = {"model": "CFB player profile v9.9.9", "state": "experimental", "reason": "one season", "range_level": 0.8, "range_rows": 12345,
+                        "range_seasons": [2022, 2023, 2024, 2025], "range_held": 0.77}
+    board["fit"] = {"kind": "share"}
+    f.write_text(json.dumps(board), encoding="utf-8")
+    new = next(x for x in CP.build(data) if x["h1"] == p["name"])["body"]
+    assert "Projected for" in new and "<strong>61st</strong>" in new and "12,345 player-components" in new
+    assert "Best landing spots" not in new or ("larger share of the work at his position than his own average" in new and "typical entrant" not in new)

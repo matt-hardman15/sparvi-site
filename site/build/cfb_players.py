@@ -287,8 +287,11 @@ def body(p: dict, head: dict, team_link, player_link, path: str | None = None) -
         if p.get("dest"):
             out.append(f"<p>He has committed to {team_link(p['dest'])}. These are the programs the fit model ranked highest for him.</p>")
         out += [_table(["Program", "Projected yards there next season"] if projected else ["Program"], rows, left=1),
-                '<p class="note">Experimental. The programs where he fits the system better than a typical entrant at his position does, best '
-                "fit first, among programs with an opening that sign transfers; never the program he is leaving. Projected yards are shown "
+                '<p class="note">Experimental. '
+                + ("The programs where the fit model projects him for a larger share of the work at his position than his own average "
+                   "across programs, largest gap first, " if (head.get("fit") or {}).get("kind") == "share" else
+                   "The programs where he fits the system better than a typical entrant at his position does, best fit first, ")
+                + "among programs with an opening that sign transfers; never the program he is leaving. Projected yards are shown "
                 f"for players who reached last season's backup minimum. Fit: {e(head['model'])} ({e(head['model_state'])}). "
                 f"Projection: {e(head['proj_model'])} ({e(head['proj_state'])}).</p>"]
     out.append('<p class="note">What this can\'t tell you: nothing here knows about health, makeup, academics or money, and the numbers '
@@ -321,7 +324,10 @@ def load(data: Path) -> tuple[list[dict], dict[str, dict]]:
         if not f.exists() or not b.exists():
             continue
         board = json.loads(b.read_text(encoding="utf-8"))
-        heads[t] = {**{k: board[k] for k in ("as_of", "model", "model_state", "proj_model", "proj_state", "tier_rules")}, "opens": wins[t]["opens"]}
+        heads[t] = {**{k: board[k] for k in ("as_of", "model", "model_state", "proj_model", "proj_state", "tier_rules")}, "opens": wins[t]["opens"],
+                    # What a board made by the served models says about them (CFBM-PUBLISH): the fit list as a projected
+                    # share, the profile's forecast. Left out here at first, so no page showed the forecast (Dec 5 2026).
+                    **{k: board[k] for k in ("fit", "profile") if board.get(k)}}
         for p in json.loads(f.read_text(encoding="utf-8"))["players"]:
             if p["id"] not in seen:
                 seen.add(p["id"])
