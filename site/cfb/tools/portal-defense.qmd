@@ -1,12 +1,12 @@
 ---
 title: "Transfer portal: defenders"
 pagetitle: "Transfer portal defenders: edge, DBs, LBs, line"
-description: "Edge rushers, defensive backs, linebackers and defensive linemen in the transfer portal, with last season's tackles, sacks and passes defended."
+description: "Edge rushers, defensive backs, linebackers and linemen in the transfer portal: last season's tackles, sacks and passes defended, and a percentile profile."
 page-layout: full
 ---
 
 ::: {.no-print}
-Every edge rusher, defensive back, linebacker and defensive lineman with a transfer portal entry, and what the record says each did last season: tackles, tackles for loss, sacks, quarterback hurries, passes defended and interceptions, with his size, level, seasons in college and where he is headed. It is a list of what happened, **not a ranking**: nothing here is adjusted for opponents, and there is no projection or fit for defenders. Quarterbacks, running backs, receivers and tight ends are on the [transfer portal board](/cfb/tools/portal-board.html), which does have those.
+Every edge rusher, defensive back, linebacker and defensive lineman with a transfer portal entry, and what the record says each did last season: tackles, tackles for loss, sacks, quarterback hurries, passes defended and interceptions, with his size, level, seasons in college and where he is headed. It is a list of what happened, **not a ranking**. The **Profile** view adds, for players with enough plays, a percentile within his position for each part of his game the box score can grade, adjusted for the offenses he faced. That profile is experimental: [it has not passed its test](#the-profile). There is no projection or fit for defenders. Quarterbacks, running backs, receivers and tight ends are on the [transfer portal board](/cfb/tools/portal-board.html), which does have those.
 :::
 
 ```{=html}
@@ -38,7 +38,14 @@ Every edge rusher, defensive back, linebacker and defensive lineman with a trans
   const ROOM = { DL: "Front (line and edge)", LB: "Linebackers", DB: "Defensive backs" };       // a program's rooms (DEF-PAGES)
   const DEF = { win: String(WINS[0].window), grp: "EDGE", lvl: "all", view: "tot", prog: "" };
   const st = { win: WINS.some(w => String(w.window) === U.get("win")) ? U.get("win") : DEF.win, grp: GRP[U.get("grp")] ? U.get("grp") : DEF.grp,
-               lvl: LVL[U.get("lvl")] ? U.get("lvl") : DEF.lvl, view: U.get("view") === "game" ? "game" : DEF.view, prog: U.get("prog") || DEF.prog, q: "" };
+               lvl: LVL[U.get("lvl")] ? U.get("lvl") : DEF.lvl, view: ["game", "prof"].includes(U.get("view")) ? U.get("view") : DEF.view, prog: U.get("prog") || DEF.prog, q: "" };
+  // The profile (DEF-PROFILE): the position he is compared within, and each part of his game with the plays that can produce it.
+  const PPOS = { EDGE: "Edge", IDL: "Interior line", LB: "Linebacker", CB: "Cornerback", S: "Safety", DB: "Defensive back" };
+  const PMANY = { EDGE: "edge players", IDL: "interior linemen", LB: "linebackers", CB: "cornerbacks", S: "safeties", DB: "defensive backs" };
+  const COMP = { tkl: ["Tackles", "plays"], tfl: ["TFL", "plays"], hav: ["Disruption", "plays"], sack: ["Sacks", "dropbacks"], pd: ["PD", "pass attempts"] };
+  const LONG = { tkl: "tackles", tfl: "tackles for loss", hav: "disruption", sack: "sacks", pd: "passes defended" };
+  const ord = n => `${n}${n % 100 >= 10 && n % 100 <= 20 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th")}`;
+  const part = (r, k) => (r.prof && r.prof.c ? r.prof.c.find(c => c.k === k) : null);
   const c = document.getElementById("c"), c2 = document.getElementById("c2");
   const team = name => (teams.has(name) ? S.cfbTeamLink(teams.get(name), esc(name)) : esc(name));
   const day = d => (d ? `${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)} ${+d.slice(8, 10)}` : "—");
@@ -50,6 +57,28 @@ Every edge rusher, defensive back, linebacker and defensive lineman with a trans
     // A program's defensive openings: in files written since defenders got pages (DEF-PAGES). Older files have none.
     programs = new Map((data.programs || []).map(x => [x.team, x]));
     if (!programs.has(st.prog)) st.prog = "";
+    if (!data.profile && st.view === "prof") st.view = DEF.view;       // a file written before the profile has no such view
+    describe();
+  }
+  // The profile's numbers and standing in the text under the list: all from the file, none typed.
+  function describe() {
+    const P = data.profile, box = document.getElementById("profile-text");
+    if (!box) return;
+    if (!P) { box.textContent = "This window's list was made before defenders had a profile."; return; }
+    const span = (a, b) => (a === b ? `${a}` : `${a} to ${b}`);
+    const graded = P.positions.map(k => `${PMANY[k]}: ${P.graded[k].map(c => LONG[c]).join(", ")}`).join("; ");
+    const pool = P.positions.map(k => `${f.int(P.regulars[k])} ${PMANY[k]}`).join(", ");
+    box.replaceChildren(
+      S.el("p", {}, S.el("strong", {}, "Who gets one. "), `A player with a line in at least ${P.min_games} games of the ${P.season} season in which his team's defense faced at least ${P.min_plays} plays, `
+        + `through games of ${P.games_through}. ${f.int(P.with_profile)} of the ${f.int(data.players.length)} defenders listed have one; ${f.int(P.under_minimum)} are under the minimums. `
+        + `Each is ranked among every player in the country who met them: ${pool}.`),
+      S.el("p", {}, S.el("strong", {}, "What is graded. "), `By position (${graded}). Hurries and interceptions are shown as counts at every position: hurries depend on whose statisticians kept them, `
+        + `and an interception rate does not repeat from one season. A lineman his school lists only as a lineman is compared as an edge player under ${P.front_cut} pounds and as an interior lineman at ${P.front_cut} or more; `
+        + `a player listed only as a defensive back is compared with every defensive back.`),
+      S.el("p", {}, S.el("strong", {}, "Above a backup. "), `His disruption rate less that of backups at his position and level, times the plays his team's defense faced in his games; tackles beside it for linebackers. `
+        + `A backup is a player with enough plays who is outside his team's top few at the position by tackles (${P.positions.map(k => `${P.starters[k]} ${PMANY[k]}`).join(", ")}). `
+        + `The backups' rates are from the ${span(...P.value_seasons)} seasons, and a position and level with fewer than ${P.min_backups} backups has none.`),
+      S.el("p", {}, S.el("strong", {}, "Where it stands. "), `${P.model} is ${P.state}${P.reason ? `: ${P.reason}` : ""}.`));
   }
   const player = r => (r.url && S.cfbPlayerLink ? S.cfbPlayerLink(r.url, `<strong>${esc(r.name)}</strong>`) : `<strong>${esc(r.name)}</strong>`);
   const share = v => (v == null ? "—" : f.pct(v));
@@ -60,7 +89,7 @@ Every edge rusher, defensive back, linebacker and defensive lineman with a trans
       S.el("label", {}, "Position", S.seg(data.groups.map(g => [g, GRP[g]]), st.grp, v => { st.grp = v; draw(); })));
     c2.replaceChildren(
       S.select("Level last season", [["all", "All levels"], ...Object.entries(LVL)], st.lvl, v => { st.lvl = v; draw(); }),
-      S.el("label", {}, "Show", S.seg([["tot", "Season totals"], ["game", "Per team game"]], st.view, v => { st.view = v; draw(); })),
+      S.el("label", {}, "Show", S.seg([["tot", "Season totals"], ["game", "Per team game"], ...(data.profile ? [["prof", "Profile"]] : [])], st.view, v => { st.view = v; draw(); })),
       S.search("Find a player", "Name or school", v => { st.q = (v || "").toLowerCase(); draw(); }),
       ...(programs.size ? [S.select("Program's openings", [["", "Choose a program"], ...[...programs.keys()].sort().map(x => [x, x])], st.prog,
                                     v => { st.prog = v; draw(); })] : []));
@@ -136,13 +165,37 @@ Every edge rusher, defensive back, linebacker and defensive lineman with a trans
     { key: "dest", label: "Destination", align: "l", sortVal: r => r.dest ?? "", html: r => (r.dest ? team(r.dest) : "—") },
     { key: "entered", label: "Entered", align: "l", sortVal: r => r.entered ?? "", fmt: v => day(v) },
   ];
+  // The Profile view: where he ranks among players at his position with enough plays, for each graded part of his
+  // game, and what he produced above a backup. A player under the minimums, or a part not graded at his position, shows a dash.
+  const pct = (k) => ({
+    key: `p_${k}`, label: `${COMP[k][0]} pctl`, heat: "pct", heatVal: r => (part(r, k) || {}).pct ?? null, sortVal: r => (part(r, k) || {}).pct ?? -1,
+    fmt: (v, r) => ((part(r, k) || {}).pct == null ? "—" : ord(part(r, k).pct)),
+    title: `${LONG[k][0].toUpperCase()}${LONG[k].slice(1)} per 100 ${COMP[k][1]} his team's defense faced, adjusted for the offenses he faced: his percentile among players at his position with enough plays. Experimental`,
+  });
+  const profCols = () => [
+    { key: "name", label: "Player", align: "l", sortVal: r => r.name, html: r => player(r) },
+    { key: "from", label: "From", align: "l", sortVal: r => r.from, html: r => team(r.from) },
+    { key: "lvl", label: "Level", align: "l", fmt: v => LVL[v] ?? v },
+    { key: "ppos", label: "Compared as", align: "l", sortVal: r => (r.prof ? PPOS[r.prof.pos] : ""), fmt: (v, r) => (r.prof ? PPOS[r.prof.pos] : "—"),
+      title: "The position his percentiles are within, from his school's roster. It can differ from the position on his portal entry" },
+    { key: "pg", label: "Games", sortVal: r => (r.prof ? r.prof.g : -1), fmt: (v, r) => (r.prof ? f.int(r.prof.g) : "—"), title: "Games he has a line in, with plays on record" },
+    { key: "pplays", label: "Plays faced", sortVal: r => (r.prof ? r.prof.plays : -1), fmt: (v, r) => (r.prof ? f.int(r.prof.plays) : "—"),
+      title: "Plays his team's defense faced in those games. Not snaps he played: the record has none" },
+    ...Object.keys(COMP).filter(k => inGroup().some(r => (part(r, k) || {}).pct != null)).map(pct),
+    { key: "dab", label: "Disruption vs backup", sortVal: r => (r.prof && r.prof.dab != null ? r.prof.dab : -99), fmt: (v, r) => (r.prof && r.prof.dab != null ? f.signed(r.prof.dab, 1) : "—"),
+      title: "Tackles for loss, passes defended and interceptions above what a backup at his position and level would have made on the plays his team faced" },
+    ...(inGroup().some(r => r.prof && r.prof.tab != null) ? [{ key: "tab", label: "Tackles vs backup", sortVal: r => (r.prof && r.prof.tab != null ? r.prof.tab : -999),
+      fmt: (v, r) => (r.prof && r.prof.tab != null ? f.signed(r.prof.tab, 1) : "—"), title: "Tackles above what a backup linebacker at his level would have made on the plays his team faced" }] : []),
+    { key: "dest", label: "Destination", align: "l", sortVal: r => r.dest ?? "", html: r => (r.dest ? team(r.dest) : "—") },
+  ];
+  const inGroup = () => data.players.filter(r => r.grp === st.grp);
   let table = null, tableKey = "";
   function draw() {
     const all = data.players.filter(r => r.grp === st.grp);
     const rows = all.filter(r => (st.lvl === "all" || r.lvl === st.lvl) && (!st.q || r.name.toLowerCase().includes(st.q) || (r.from || "").toLowerCase().includes(st.q)));
-    const tk = st.view + st.win;
+    const tk = st.view + st.win + (st.view === "prof" ? st.grp : "");
     if (!table || tk !== tableKey) {
-      table = S.table(document.getElementById("t"), cols(), { sortKey: "name", desc: false, pageSize: 25, print: true,
+      table = S.table(document.getElementById("t"), st.view === "prof" ? profCols() : cols(), { sortKey: "name", desc: false, pageSize: 25, print: true,
         csv: () => ["sparvi-portal-defense", st.win, st.grp.toLowerCase(), data.as_of].join("-") });
       tableKey = tk;
     }
@@ -152,9 +205,14 @@ Every edge rusher, defensive back, linebacker and defensive lineman with a trans
     const w = WINS.find(x => String(x.window) === st.win), noLine = all.filter(r => r.tkl == null).length;
     document.getElementById("phead").textContent = `Sparvi transfer portal: ${GRP[st.grp].toLowerCase()}, ${winName(w)}, as of ${data.as_of}. sparvi.io/cfb/tools/portal-defense.html. `
       + `A list of what each player did, not a ranking. Nothing here covers health, character, academics or NIL cost. Data provided by CollegeFootballData.com.`;
+    const P = data.profile, graded = all.filter(r => r.prof && r.prof.reg).length;
     document.getElementById("tcap").textContent = `${rows.length} of ${all.length} ${GRP[st.grp].toLowerCase()} with a portal entry in the ${winName(w)}, as of ${data.as_of}, in name order: sort by any column. `
-      + `Statistics are from the ${+st.win - 1} season` + (st.view === "game" ? `, divided by the games his team played (not the games he played)` : ``) + `. `
-      + (noLine ? `${noLine} ${noLine === 1 ? "has" : "have"} no defensive statistics on record and ${noLine === 1 ? "shows" : "show"} dashes. ` : ``)
+      + (st.view === "prof" && P
+        ? `Experimental: the profile has not passed its test (see below the list). ${graded} of the ${all.length} had the ${P.min_plays} plays faced and ${P.min_games} games a percentile needs in ${P.season}; the rest show dashes. `
+          + `A percentile is within the position in "Compared as", higher always better (orange better, blue worse). Players at every level are ranked together and the adjustment links levels only through the games between them: compare percentiles within a level, not across. `
+          + `Plays faced are his team's, not his snaps, so a low rate can mean a lesser player or fewer snaps. `
+        : `Statistics are from the ${+st.win - 1} season` + (st.view === "game" ? `, divided by the games his team played (not the games he played)` : ``) + `. `)
+      + (noLine && st.view !== "prof" ? `${noLine} ${noLine === 1 ? "has" : "have"} no defensive statistics on record and ${noLine === 1 ? "shows" : "show"} dashes. ` : ``)
       + (st.grp === "DB" ? `A defensive back's counts need care: a good corner is thrown at less, so few passes defended can mean he was avoided.` : ``);
   }
   await load(); controls(); draw();
@@ -165,7 +223,7 @@ Every edge rusher, defensive back, linebacker and defensive lineman with a trans
 ::: {.no-print}
 ## How to read it
 
-**It is a list, not a ranking.** The table opens in name order on purpose. Sort it by any column, but no column here is a grade: the numbers are season counts as the record has them, with no adjustment for the opponents a player faced, the scheme he played in, or how much he was on the field.
+**It is a list, not a ranking.** The table opens in name order on purpose. Sort it by any column. In the totals and per-game views no column is a grade: the numbers are season counts as the record has them, with no adjustment for the opponents a player faced, the scheme he played in, or how much he was on the field. The Profile view's percentiles are adjusted for opponents and are still not a ranking of players: they are experimental, and each describes one part of a player's game.
 
 **The record doesn't say how much he played.** There are no snap counts for defenders. A linebacker with 40 tackles may have started every game or played a third of the snaps for a defense that was on the field a lot. **Per team game** divides his totals by the games his *team* played, not the games he played, so it will undersell anyone who missed time. For players from outside FBS there is no per-game figure, because only those teams' games against FBS opponents are on record here.
 
@@ -177,6 +235,18 @@ Every edge rusher, defensive back, linebacker and defensive lineman with a trans
 
 **Team tkl %** is a player's share of every tackle credited to his team's defenders. It hints at how central he was, and it is still a box-score count: a linebacker piles up tackles that a corner or a nose tackle never will.
 
+## The profile
+
+The **Profile** view and each defender's page show where he ranked last season within his position, for each part of his game the box score can grade. Each number starts as a rate: his count over the plays his team's defense faced in the games he has a line in (sacks per opponent dropback, passes defended per pass attempt, the rest per play). Each game's count is adjusted for what that offense gives up to everyone, the season's rate is pulled toward the position's average where the sample is thin, and the result is ranked among players at his position with enough plays. Higher is always better.
+
+**It is experimental.** The test set before anything was fitted asked whether last season's profile orders players who changed teams better than their plain rate per play does. It did not, within the margin the test required. Read a percentile as a description of what he did last season against the offenses he faced, not as a forecast of what he will do somewhere else.
+
+**The denominator is his team's plays, not his snaps.** A starter and a rotation player on one defense share it, so a low rate can mean a lesser player or fewer snaps. A cornerback who is avoided looks worse than he is: passes defended need a throw his way. Players at every level are ranked together, and the adjustment links levels only through the games played between them, so a percentile from outside the Power conferences says most about how he did against his own schedule.
+
+```{=html}
+<div id="profile-text"></div>
+```
+
 <details class="method">
 <summary>Method, data, and what this can't tell you</summary>
 
@@ -184,7 +254,9 @@ Every edge rusher, defensive back, linebacker and defensive lineman with a trans
 
 **Definitions.** Tackles are total tackles, an assist counting as half. Tackles for loss include sacks. Level is the level his team played at last season: Power conference, Group of Five, or "FCS or below", which is every team outside FBS (Division II and III programs included). Team games counts the games his team had played by the date of the list.
 
-**Why there is no model here.** The offensive board adjusts each play for the defense faced and builds a projection and a fit list. For defenders the record names a player only on a sack, a pass breakup or an interception, a few percent of plays, and holds no snap counts. That is not enough to tell a starter from a rotation player, so anything that looked like a grade would mostly measure playing time. This page shows what is on record and stops there.
+**Why there is no projection or fit here.** The offensive board adjusts each play for the defense faced and builds a projection and a fit list. For defenders the play-by-play names a player only on a sack, a pass breakup or an interception, a few percent of plays, and the record holds no snap counts. The profile is built from each game's box-score line and the plays the opposing offense ran, which is enough to describe a season and not enough to tell a starter from a rotation player. So there is a profile, labelled experimental, and nothing that claims to forecast.
+
+**The profile's model.** Its version, test result and limits are in the section above the method, written from the same file as the table. Its test was registered before it was run, on players who changed teams, and was run once.
 
 **What this can't tell you.** Health and medicals, character and makeup, NIL cost, academics, and everything film shows: assignment, technique, effort, coverage when the ball goes elsewhere. Offensive linemen and specialists have no individual statistics on record and are not listed.
 

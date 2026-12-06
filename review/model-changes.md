@@ -9,6 +9,25 @@ record in the bucket and its dress rehearsal. Both files are in these two cards'
 files nor any published number changes. The test is registered in the projection's card
 (`backtest.vault.after_opening`), which is not a version of the projection: nothing of it is published by this change.
 
+## 2026-12-06 · CFB defender profile 1.1.0 (published; DEF-PROFILE Phase 3)
+**What.** `cfb/defense/publish.py` joins the card's code: each portal entrant's record for the defenders' list and his
+page (last season's counts, rates, adjusted rates and, where graded at his position, percentiles), what he produced
+above a backup, and his nearest seasons. The engine and `settings.json` are not changed, so every profile value and
+the registered test are those of 1.0.0.
+
+**Why.** Phase 3 of `PLAN-defense.md`: the profile ships, labelled experimental with the card's reason on every page
+that shows it (Matt, Dec 6).
+
+**Choices made here, on no outcome.** A backup is a regular outside his team's starters at the position by tackles
+(`settings.json` `starters`, set on the development seasons in Phase 1); the backups' rate is their plays-weighted mean
+shrunk rate at a position and level over the five seasons to the profiled one, and a position and level with under 30
+backups shows no value. Similar seasons: the three nearest regular seasons at his position in the last three seasons,
+on the graded components' shrunk rates, height and weight, from his own level or above. Neither is in the gate
+(`registration.yml`, `not_in_the_gate`) and neither has a test of its own.
+
+**Metrics.** Unchanged from 1.0.0: the registered test (outcome season 2025) was not passed, edge +0.011 with a 90%
+interval of -0.004 to +0.027.
+
 ## 2026-12-06 · CFB defender profile 1.0.0 (new model; DEF-PROFILE)
 **What.** A card for the defenders' profile (`cfb_defender_profile`): rates per play faced, adjusted for the offenses
 faced, shrunk toward the position's average and ranked within position (`cfb/defense/engine.py`). Its test was
