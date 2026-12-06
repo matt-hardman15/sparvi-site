@@ -8,14 +8,14 @@
  "n_failed": 0,
  "rows": {
   "games_2027": 6072,
-  "lines_2027": 3024,
-  "player_games_2027": 43667,
+  "lines_2027": 3026,
+  "player_games_2027": 44151,
   "rankings_2027": 400,
   "ratings_adjusted_2027": 365,
   "ratings_elo_2027": 365,
   "ratings_srs_2027": 365,
   "roster_2027": 5583,
-  "team_games_2027": 3904,
+  "team_games_2027": 3948,
   "teams_2027": 365
  },
  "checks": [
@@ -97,7 +97,7 @@
   {
    "name": "team_games_2027: row count",
    "ok": true,
-   "detail": "3,904 rows"
+   "detail": "3,948 rows"
   },
   {
    "name": "team_games_2027: one row per gameId + teamId",
@@ -132,7 +132,7 @@
   {
    "name": "player_games_2027: row count",
    "ok": true,
-   "detail": "43,667 rows"
+   "detail": "44,151 rows"
   },
   {
    "name": "player_games_2027: one row per gameId + teamId + player_athleteId",
@@ -167,7 +167,7 @@
   {
    "name": "lines_2027: row count",
    "ok": true,
-   "detail": "3,024 rows"
+   "detail": "3,026 rows"
   },
   {
    "name": "lines_2027: one row per gameId + provider",
@@ -322,7 +322,7 @@
   {
    "name": "games: every final game has both scores",
    "ok": true,
-   "detail": "1,952 final games"
+   "detail": "1,974 final games"
   },
   {
    "name": "games: none left unplayed days after its date",
@@ -347,7 +347,7 @@
   {
    "name": "team_games: points equal the game's score",
    "ok": true,
-   "detail": "3,904 of 3,904 (100.0%; bar 99%)"
+   "detail": "3,948 of 3,948 (100.0%; bar 99%)"
   },
   {
    "name": "ratings_adjusted: covers the Division I teams",
