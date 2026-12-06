@@ -2,6 +2,13 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-06 · CFB system fit 2.0.6 → 2.0.7, CFB player profile 2.0.1 → 2.0.2 (patch: shared code; CFBM-PUBLISH (2))
+**What.** `cfb/research/vault.py` and `cfb/research/freeze.py` gained the yards test (rebuilt yards from the fit
+candidate's frozen share against the published projection, on the published projection's own 2026 transfers), its
+record in the bucket and its dress rehearsal. Both files are in these two cards' code lists. Neither model, its served
+files nor any published number changes. The test is registered in the projection's card
+(`backtest.vault.after_opening`), which is not a version of the projection: nothing of it is published by this change.
+
 ## 2026-12-06 · CFB defender profile 1.0.0 (new model; DEF-PROFILE)
 **What.** A card for the defenders' profile (`cfb_defender_profile`): rates per play faced, adjusted for the offenses
 faced, shrunk toward the position's average and ranked within position (`cfb/defense/engine.py`). Its test was
