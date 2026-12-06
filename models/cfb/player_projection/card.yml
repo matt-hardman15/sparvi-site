@@ -445,6 +445,34 @@ backtest:
         rows: 1047
         note: the fit candidate's frozen file (models/cfb/system_fit/card.yml, `search_fit_v1`), frozen 2026-12-02
           before the opening. No other file is read
+      opened:
+      - which: first
+        as_of: '2026-12-03'
+        games_through: '2026-11-28'
+        go: Matt, 2026-12-06, after the registration was merged (pull request 235)
+        run: '47703971061'
+        code: 9a44b8bb3064918261d01c22cc61dbcc39810c70
+        record: cfb/research/output/vault_2026_yards_first.json
+        published_transfers: 896
+        rows: 890
+        coverage: 0.9933
+        within: 0.4407
+        published_within: 0.3173
+        last_season_within: 0.2865
+        edge_over_published: 0.1234
+        ci90:
+        - 0.0707
+        - 0.175
+        edge_over_last_season: 0.1542
+        ci90_last_season:
+        - 0.1032
+        - 0.1995
+        passed: true
+        note: one season, the regular season only, and not independent of the fit candidate's own test on the same
+          season (see `registered`). By position the edge over the published projection has a 90% interval above
+          zero for quarterbacks and running backs; for wide receivers and tight ends its low end is just under zero
+          (the record's `by_position`). Rescored on the full season after the January 25, 2027 final; this reading
+          decides the gate. Nothing is published by this entry
     candidates_registered: '2026-12-02 (Matt; CFBM-V). Two component tests are registered under `vault.candidates`:
       the share search and the stay search (review/cfb-models/search_share.md, search_stay.md). Each has its own
       target, baselines and gate, decided by Matt on Dec 2; neither is a candidate for the published projection,

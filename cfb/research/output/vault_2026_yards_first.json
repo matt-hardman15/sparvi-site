@@ -1,0 +1,252 @@
+{
+ "opening": {
+  "as_of": "2026-12-03",
+  "code": "9a44b8bb3064918261d01c22cc61dbcc39810c70",
+  "frozen": {
+   "yards": "29ed12a060ad2352f6dbea6e1383ceb3f079c19c99e7f4c99549da9c6d1856e8"
+  },
+  "games": {
+   "completed_games": 891,
+   "last": "2026-11-28"
+  },
+  "object": "vault/cfbm/openings/2026_yards_first.json",
+  "run": "47703971061",
+  "season": 2026,
+  "which": "yards_first"
+ },
+ "yards": {
+  "bias": {
+   "carry": 4.4,
+   "point": -60.5,
+   "rebuilt_ypt": -7.0
+  },
+  "by_position": {
+   "QB": {
+    "bias": {
+     "carry": -157.6,
+     "point": -320.1,
+     "rebuilt_ypt": -152.0
+    },
+    "edge": {
+     "carry": {
+      "interval_90": [
+       0.1796,
+       0.3717
+      ],
+      "point": 0.2774
+     },
+     "point": {
+      "interval_90": [
+       0.1267,
+       0.3426
+      ],
+      "point": 0.2349
+     }
+    },
+    "mae": {
+     "carry": 741.8,
+     "point": 741.6,
+     "rebuilt_ypt": 664.3
+    },
+    "mean_outcome": 920.0,
+    "outcome_zero": 0.2857,
+    "players": 154,
+    "rows": 154,
+    "within": {
+     "carry": 0.3301,
+     "point": 0.3726,
+     "rebuilt_ypt": 0.6075
+    }
+   },
+   "RB": {
+    "bias": {
+     "carry": 44.9,
+     "point": -15.0,
+     "rebuilt_ypt": 24.7
+    },
+    "edge": {
+     "carry": {
+      "interval_90": [
+       0.0958,
+       0.3094
+      ],
+      "point": 0.198
+     },
+     "point": {
+      "interval_90": [
+       0.0213,
+       0.2124
+      ],
+      "point": 0.1183
+     }
+    },
+    "mae": {
+     "carry": 301.5,
+     "point": 229.5,
+     "rebuilt_ypt": 227.4
+    },
+    "mean_outcome": 287.1,
+    "outcome_zero": 0.1759,
+    "players": 199,
+    "rows": 199,
+    "within": {
+     "carry": 0.251,
+     "point": 0.3307,
+     "rebuilt_ypt": 0.449
+    }
+   },
+   "TE": {
+    "bias": {
+     "carry": 3.4,
+     "point": 7.1,
+     "rebuilt_ypt": 44.7
+    },
+    "edge": {
+     "carry": {
+      "interval_90": [
+       0.0455,
+       0.2559
+      ],
+      "point": 0.1482
+     },
+     "point": {
+      "interval_90": [
+       -0.0153,
+       0.2446
+      ],
+      "point": 0.1161
+     }
+    },
+    "mae": {
+     "carry": 106.0,
+     "point": 96.9,
+     "rebuilt_ypt": 107.4
+    },
+    "mean_outcome": 98.4,
+    "outcome_zero": 0.2303,
+    "players": 165,
+    "rows": 165,
+    "within": {
+     "carry": 0.3188,
+     "point": 0.3509,
+     "rebuilt_ypt": 0.467
+    }
+   },
+   "WR": {
+    "bias": {
+     "carry": 50.2,
+     "point": -7.4,
+     "rebuilt_ypt": 13.3
+    },
+    "edge": {
+     "carry": {
+      "interval_90": [
+       0.0058,
+       0.1572
+      ],
+      "point": 0.0824
+     },
+     "point": {
+      "interval_90": [
+       -0.001,
+       0.1718
+      ],
+      "point": 0.0831
+     }
+    },
+    "mae": {
+     "carry": 251.9,
+     "point": 213.2,
+     "rebuilt_ypt": 192.3
+    },
+    "mean_outcome": 229.3,
+    "outcome_zero": 0.2151,
+    "players": 372,
+    "rows": 372,
+    "within": {
+     "carry": 0.273,
+     "point": 0.2723,
+     "rebuilt_ypt": 0.3554
+    }
+   }
+  },
+  "counts": {
+   "fit_prediction_in_another_position": 0,
+   "published_transfers": 896,
+   "scored": 890,
+   "with_a_fit_prediction_there": 890,
+   "without_a_term": 0
+  },
+  "coverage": 0.9933,
+  "edge": {
+   "carry": {
+    "interval_90": [
+     0.1032,
+     0.1995
+    ],
+    "point": 0.1542
+   },
+   "point": {
+    "interval_90": [
+     0.0707,
+     0.175
+    ],
+    "point": 0.1234
+   }
+  },
+  "frozen_with_a_destination": 1047,
+  "mae": {
+   "carry": 320.7,
+   "point": 286.7,
+   "rebuilt_ypt": 266.1
+  },
+  "mean_outcome": 337.5,
+  "min_coverage": 0.8,
+  "outcome_zero": 0.2213,
+  "passed": true,
+  "players": 890,
+  "published_by_its_own_test": {
+   "on_record": {
+    "point": 0.5063279137936744,
+    "rows": 5335
+   },
+   "point": 0.5063279137936744,
+   "rows": 5335
+  },
+  "receiver_terms": {
+   "k": {
+    "TE": 100,
+    "WR": 100
+   },
+   "position_mean": {
+    "TE": 8.521,
+    "WR": 9.274
+   },
+   "rows_for_k": {
+    "TE": 978,
+    "WR": 4892
+   },
+   "targets_per_pass_play_line": [
+    0.4675,
+    0.2235,
+    0.1789
+   ]
+  },
+  "rows": 890,
+  "rows_frozen": 1047,
+  "run": true,
+  "timestamps": {
+   "decision_date": "2026-05-01 00:00:00",
+   "fit_max_available_at": null,
+   "passes": true,
+   "predict_max_available_at": "2026-05-01 00:00:00",
+   "train_until": "2026-05-01 00:00:00"
+  },
+  "version": "rebuilt_ypt",
+  "within": {
+   "carry": 0.2865,
+   "point": 0.3173,
+   "rebuilt_ypt": 0.4407
+  }
+ }
+}
