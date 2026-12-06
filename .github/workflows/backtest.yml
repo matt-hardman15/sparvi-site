@@ -287,6 +287,39 @@ jobs:
         if: ${{ matrix.sport == 'cfb' }}
         run: if [ -d data/raw/cfb/cache ]; then uv run python -m ingest.cfb.play_players --missing; fi
 
+      # The defenders' profile (DEF-PROFILE) reads each defender's line in each game and the FCS rosters. Those are
+      # research tables: pulled once by hand, in neither the CFB cache nor the main seed. This workflow's own cache
+      # of those two families, or on a miss the private research seed (every research table is unpacked; only the
+      # two families are kept in the cache). No API calls. The Monday run keeps the cache from expiring. Raise the
+      # key's number when the seed gains a season the backtest reads.
+      - name: Restore the defenders' tables (cache)
+        if: ${{ matrix.model == 'cfb_defender_profile' }}
+        id: def_tables
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: |
+            data/raw/cfb/extra/box_players_*.parquet
+            data/raw/cfb/extra/roster_fcs_*.parquet
+          key: cfb-defender-tables-v1
+
+      - name: Restore the defenders' tables (R2 research seed)
+        if: ${{ matrix.model == 'cfb_defender_profile' && steps.def_tables.outputs.cache-hit != 'true' }}
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m ingest.cfb.seed restore-research
+
+      - name: Save the defenders' tables
+        if: ${{ matrix.model == 'cfb_defender_profile' && steps.def_tables.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: |
+            data/raw/cfb/extra/box_players_*.parquet
+            data/raw/cfb/extra/roster_fcs_*.parquet
+          key: cfb-defender-tables-v1
+
       # College basketball (CBB-0): the team rating's backtest reads past seasons that were pulled once by hand and
       # snapshotted (CBB-HIST); the daily cbb workflow never has them. This workflow's own cache, or on a miss the
       # private R2 snapshots. No API calls. The Monday run keeps the cache from expiring.

@@ -176,10 +176,14 @@ def ratio(fit: dict, cells: pd.DataFrame) -> np.ndarray:
 
 # ---- one season ---------------------------------------------------------------------------------------------------
 
-def games(L, s: int, as_of, settings: Settings) -> pd.DataFrame:
+def games(L, s: int, as_of, settings: Settings, permute_seed: int | None = None) -> pd.DataFrame:
     """One row a defender and game with plays on file: his counts, the plays faced, and each component's adjusted
-    count (`a_<k>`)."""
+    count (`a_<k>`). With `permute_seed` (the backtest's label-permutation test), every line's counts are first dealt
+    out again at random among the season's lines, so no player keeps anything of his own."""
     w, f = lines(L, s, as_of), faced(L, s, as_of)
+    if permute_seed is not None:
+        cols = [*KEYS, "hav"]
+        w[cols] = w[cols].to_numpy()[np.random.default_rng(permute_seed + s).permutation(len(w))]
     x = w.merge(f, on=["gameId", "team"], how="inner")
     cells = x.groupby(["gameId", "team"], as_index=False)[list(COMPONENTS)].sum().merge(f, on=["gameId", "team"])
     for k, opp in COMPONENTS.items():
@@ -239,8 +243,25 @@ def table(x: pd.DataFrame, pos: pd.DataFrame, conf: dict[str, str], season: int,
                  "shrunk", "reliability", "graded", "pct"]]
 
 
-def season_profile(L, s: int, as_of, settings: Settings) -> pd.DataFrame:
-    return table(games(L, s, as_of, settings), roster(L, s, as_of), conferences(L, s, as_of), s, settings)
+def season_profile(L, s: int, as_of, settings: Settings, permute_seed: int | None = None) -> pd.DataFrame:
+    return table(games(L, s, as_of, settings, permute_seed), roster(L, s, as_of), conferences(L, s, as_of), s, settings)
+
+
+def tracks_offense(x: pd.DataFrame, k: str, settings: Settings) -> tuple[float, float]:
+    """Does a regular's game still follow the offense he faced? The correlation, over regulars' games in one season,
+    of his game rate (as a ratio to his season rate) with the opposing offense's team-level effect: raw, then
+    adjusted. `x` is games()."""
+    opp = COMPONENTS[k]
+    c = x.groupby(["gameId", "team"], as_index=False)[list(COMPONENTS)].sum().merge(
+        x.drop_duplicates(["gameId", "team"])[["gameId", "team", "offense", "home", "plays", "dropbacks", "attempts"]], on=["gameId", "team"])
+    fit = team_fit(c, k, opp, settings.ridge.get(k, DEFAULT_RIDGE), settings.stadium.get(k))
+    tot = x.groupby("pid").agg(plays=("plays", "sum"), games=("gameId", "nunique"), c=(k, "sum"), a=(f"a_{k}", "sum"), n=(opp, "sum"))
+    reg = tot[(tot["plays"] >= MIN_PLAYS) & (tot["games"] >= MIN_GAMES) & (tot["c"] > 0)]
+    g = x[x["pid"].isin(set(reg.index)) & (x[opp] > 0)]
+    eff = g["offense"].map(fit["offense"]).fillna(0.0)
+    raw = ((g[k] / g[opp]) / g["pid"].map(reg["c"] / reg["n"])).corr(eff)
+    adj = ((g[f"a_{k}"] / g[opp]) / g["pid"].map(reg["a"] / reg["n"])).corr(eff)
+    return float(raw), float(adj)
 
 
 def split_half(x: pd.DataFrame, pos: pd.DataFrame, k: str, adjusted: bool = True) -> dict[str, tuple[float, int]]:
