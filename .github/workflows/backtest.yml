@@ -293,7 +293,7 @@ jobs:
       # two families are kept in the cache). No API calls. The Monday run keeps the cache from expiring. Raise the
       # key's number when the seed gains a season the backtest reads.
       - name: Restore the defenders' tables (cache)
-        if: ${{ matrix.model == 'cfb_defender_profile' }}
+        if: ${{ matrix.sport == 'cfb' && matrix.model == 'cfb_defender_profile' }}
         id: def_tables
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
@@ -303,7 +303,7 @@ jobs:
           key: cfb-defender-tables-v1
 
       - name: Restore the defenders' tables (R2 research seed)
-        if: ${{ matrix.model == 'cfb_defender_profile' && steps.def_tables.outputs.cache-hit != 'true' }}
+        if: ${{ matrix.sport == 'cfb' && matrix.model == 'cfb_defender_profile' && steps.def_tables.outputs.cache-hit != 'true' }}
         env:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
@@ -312,7 +312,7 @@ jobs:
         run: uv run python -m ingest.cfb.seed restore-research
 
       - name: Save the defenders' tables
-        if: ${{ matrix.model == 'cfb_defender_profile' && steps.def_tables.outputs.cache-hit != 'true' }}
+        if: ${{ matrix.sport == 'cfb' && matrix.model == 'cfb_defender_profile' && steps.def_tables.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: |

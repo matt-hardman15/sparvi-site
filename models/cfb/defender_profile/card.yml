@@ -127,7 +127,9 @@ backtest:
     seasons: []
     accesses: 0
     note: Season 2026 is not read by this model's test. It is kept clean for the defenders' projection (DEF-PROJ).
-experimental: the registered test has not been reported yet. It runs once, on outcome season 2025, in the backtest
-  workflow. On the development seasons (2017 to 2024) the profile did not order players who changed teams better
-  than their plain per-play rate (rank correlation 0.257 against 0.265), so the test is not expected to pass. Nothing
-  of this model is published yet
+experimental: 'its registered test was not passed. Run once on outcome season 2025 (backtest run 47672083577, December
+  6, 2026), for players who changed teams: the profile''s rank correlation with this season''s adjusted rate was 0.218,
+  an edge of +0.011 over last season''s plain per-play rate with a 90% interval of -0.004 to +0.027, which includes
+  zero. On the development seasons (2017 to 2024) the edge was -0.008 (-0.018 to +0.005). The percentiles describe
+  what he did last season, per play his team faced and within his position; they are not shown to carry over a
+  change of team better than the plain rate does'

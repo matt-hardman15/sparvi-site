@@ -12,9 +12,9 @@ edge's 90% interval above zero.
 **Why now.** The card arrives with the registered run: a pull request that adds a card runs the card's last fold.
 
 **Metrics.** Development only (outcome seasons 2017 to 2024, 813 players who changed teams): rank correlation 0.257
-against 0.265 for the plain rate, edge -0.008 (90% interval -0.018 to +0.005). The test is not expected to pass; the
-card carries an `experimental:` reason and nothing of the model is published yet. The registered result is in the
-model's backtest report once the workflow has run it.
+against 0.265 for the plain rate, edge -0.008 (90% interval -0.018 to +0.005). **The registered test (outcome season 2025, backtest run 47672083577): not passed.** Rank correlation 0.218; edge
+over the plain rate +0.011, 90% interval -0.004 to +0.027, which includes zero. Leakage tests passed. The card
+carries an `experimental:` reason that states this, and nothing of the model is published yet.
 
 ## 2026-12-06 · CFB system fit 2.0.5 → 2.0.6 (patch: a second portal run in a day no longer stops at the ledger)
 **Why.** A ranking record's id carries the day, and the ledger never replaces a record. When the portal job ran twice
