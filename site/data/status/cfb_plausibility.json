@@ -1,7 +1,7 @@
 {
  "sport": "cfb",
  "ok": true,
- "n_checks": 33,
+ "n_checks": 34,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -172,6 +172,12 @@
    "name": "defenders are a listing: one row a player by group and name, with season counts a season can hold and no grade",
    "ok": true,
    "detail": "303 defenders"
+  },
+  {
+   "tool": "Portal board",
+   "name": "a defender's page fields and a program's defensive openings hold together: rooms, paths, shares one player can hold, season lines that add up",
+   "ok": true,
+   "detail": "no window has defenders' pages yet"
   },
   {
    "tool": "Portal board",

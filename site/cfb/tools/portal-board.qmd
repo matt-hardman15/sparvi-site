@@ -14,6 +14,7 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
 <div class="explorer">
   <div class="controls" id="c"></div>
   <div class="controls" id="c2"></div>
+  <p class="caption no-print" id="deflink">Quarterbacks, running backs, receivers and tight ends. Defenders are on their own page: <a href="/cfb/tools/portal-defense.html">portal defenders</a>, with each program's defensive openings.</p>
   <p class="print-only caption" id="phead"></p>
   <div id="prog"></div>
   <p class="cmp-bar no-print" id="cmpbar"></p>

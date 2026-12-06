@@ -2,6 +2,17 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-05 · CFB system fit 2.0.4 → 2.0.5 (patch: the defenders' file is put together outside the fit's code; DEF-PAGES)
+**What.** `cfb/portal/export.py`, one of the fit card's code files, no longer decides what the defenders' file holds: it
+writes what `cfb/portal/defense_open.py` (`document`) returns. That file now also carries each defender's season lines,
+his share of his team's tackles and disruption, his page's path, and every FBS program's defensive openings by room.
+
+**Why a version.** `export.py` is in the card's code list, so its hash changed. No model, input, list or number of the
+fit changes: defenders have no model behind them. After this, a change to the defenders' data is not a change to a
+file in the card's list.
+
+**Metrics.** None change: the fitted models and the scoring are the same.
+
 ## 2026-12-05 · CFB player projection 1.2.3 → 1.2.4 (patch: a range holds its projection; PROJ-RANGE)
 **Why.** On the live portal board of December 5, 125 of 9,916 listed projections (quarterbacks and tight ends, every
 one a projection under 100 yards) sat above the top of their own 80% range. The range is the projection plus the 10th

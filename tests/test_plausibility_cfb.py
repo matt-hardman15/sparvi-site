@@ -417,6 +417,36 @@ def test_defender_listing_problems_fail(root):
     assert doctored(lambda d: d["players"].pop())                                                            # the index's count no longer holds
 
 
+def test_defender_page_and_opening_problems_fail(root):
+    """DEF-PAGES: rooms, page paths, shares one player can hold, season lines that add up, openings between nothing and everything."""
+    name = "a defender's page fields and a program's defensive openings hold together: rooms, paths, shares one player can hold, season lines that add up"
+    rel = "site/data/cfb/portal/defense_2027.json"
+    if not (root / rel).exists() or "programs" not in json.loads((root / rel).read_text(encoding="utf-8")):
+        pytest.skip("no window has defenders' pages yet")
+    assert name not in failed(root)
+    fresh = json.loads((root / rel).read_text(encoding="utf-8"))
+
+    def doctored(change):
+        (root / rel).unlink()
+        d = json.loads(json.dumps(fresh))
+        change(d)
+        (root / rel).write_text(json.dumps(d), encoding="utf-8")
+        return name in failed(root)
+    i = next(k for k, r in enumerate(fresh["players"]) if r.get("tsh") is not None and r["seasons"])
+    fcs = next(k for k, r in enumerate(fresh["players"]) if r["lvl"] == "FCS")
+    assert doctored(lambda d: d["players"][i].update(tsh=0.9))                                  # nine tenths of a team's tackles
+    assert doctored(lambda d: d["players"][fcs].update(tsh=0.1))                                # a share from an FCS team's two or three games
+    assert doctored(lambda d: d["players"][i].update(room="XX"))                                # not his group's room
+    assert doctored(lambda d: d["players"][i].update(url="someone-else-1"))                     # not the registry's path
+    assert doctored(lambda d: d["players"][i]["seasons"][-1].update(tkl=d["players"][i]["seasons"][-1]["tkl"] + 30))   # the line and the row disagree
+    assert doctored(lambda d: d["players"][i]["seasons"].append({**d["players"][i]["seasons"][-1], "season": 2027}))    # a season not yet played
+    assert doctored(lambda d: d["players"][i].pop("seasons"))                                   # no lines for his page
+    assert doctored(lambda d: next(iter(d["programs"][0]["open"].values())).update(tkl=1.4))    # more than everything leaving
+    assert doctored(lambda d: next(iter(d["programs"][0]["open"].values())).update(tkl_p=0.99, tkl=0.2))   # the portal's part above the whole
+    assert doctored(lambda d: d["programs"].append(d["programs"][0]))                           # a program twice
+    assert doctored(lambda d: d.update(programs=d["programs"][:20]))                            # most programs missing
+
+
 def test_profile_forecast_problems_fail(root):
     """CFBM-PUBLISH 3: a projected percentile is inside its range, only beside a last-season percentile, and only on a
     board that describes the forecast and how its range has held."""

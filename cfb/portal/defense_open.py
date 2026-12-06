@@ -1,0 +1,142 @@
+"""A program's defensive openings (DEF-PAGES; Matt, Dec 5 2026): how much of last season's defensive production is
+credited to players who are leaving, by position room. The defense's counterpart of the offense's role availability
+(cfb/fit/model.py `availability`), made the same way and with no model of the players themselves.
+
+For each FBS program and room, two shares of last season's work:
+
+    tkl   tackles: the leaving players' share of the room's total tackles
+    hav   disruption: their share of the room's tackles for loss, passes defended and interceptions
+
+Leaving means: a portal entry filed by the board's date (certain), or, for a player past his third season on a roster,
+the rate at which such players have been gone the next season (mostly eligibility running out), by room and seasons of
+experience, measured on the five seasons before. An underclassman who has not entered the portal counts as returning,
+as on offense (model.UNDERCLASS and the reasons given there). Early NFL entries are not predicted.
+
+Rooms, not the listing's four groups. The season statistics carry a position for every defender, and it does not
+split the front the way a portal entry does: most linemen are just "DL", and an edge player is "DL", "DE", "LB" or
+"EDGE" depending on his school. So the front is one room here (line and edge together), with linebackers and defensive
+backs. A portal entrant listed as an edge player counts in the room his school's statistics put him in.
+
+What a share is not. The record has no snap counts, so a share is of what was credited in the box score, not of time
+on the field: a room's tackles go disproportionately to whoever the offense ran at, and a corner who was avoided has
+little to his name. Leave rates need a player to have had a line the next season at the same program, so a returning
+player who was hurt or did not record a statistic counts as gone, as on offense.
+
+    openings(L, t, as_of) -> (programs, numbers)
+    document(L, t, as_of, left, urls) -> the whole defenders' file, as the board's export writes it
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from cfb.fit import data as D
+from cfb.fit import model as M
+from cfb.fit.portal import link
+from cfb.portal import defense as DF
+
+
+def document(L, t: int, as_of, left, urls) -> dict:
+    """site/data/cfb/portal/defense_<t>.json, whole: the listing's rows (defense.rows), each with his estimated seasons
+    left (`left(exp)`, the export's rule) and his page's path from the registry at `urls` (the offense's registry, which
+    only grows), and every FBS program's openings. The export calls this and writes what it returns."""
+    from cfb.portal import players as P
+    rows = [{**r, **({} if left(r["exp"]) is None else {"left": left(r["exp"])})} for r in DF.rows(L, t, as_of)]
+    reg = P.register_urls(urls, rows)
+    rows = [{**r, "url": reg[r["id"]][-1]} for r in rows]
+    programs, numbers = openings(L, t, as_of)
+    return {"window": t, "as_of": str(pd.Timestamp(as_of).date()), "groups": list(DF.GROUPS), "rooms": list(DF.ROOMS),
+            "numbers": numbers, "players": rows, "programs": programs}
+
+
+MIN_SHARE = 0.05         # leave rates are measured on players with at least this share of a room's tackles (as on offense)
+DEFAULT_RATE = 0.2       # a room and experience never seen (as on offense)
+
+
+def workload(L, s: int, cut) -> pd.DataFrame:
+    """One row a defender and team in season s who has a room: his totals and his shares of the room's tackles and of
+    its disruption. A room with none of either has no share (NaN), not zero."""
+    w = DF.lines(L, s, cut)
+    w = w[w["room"].notna()].copy()
+    for k in ("tkl", "hav"):
+        tot = w.groupby(["team", "room"])[k].transform("sum")
+        w[f"{k}_sh"] = np.where(tot > 0, w[k] / tot.where(tot > 0), np.nan)
+    return w.reset_index(drop=True)
+
+
+def _fbs(L, s: int, as_of) -> set[str]:
+    return set(L.load(f"teams_{s}", as_of, columns=["school"])["school"])
+
+
+def _links(L, s: int, as_of) -> set[str]:
+    """The player ids with a portal entry for season s filed by as_of (every position: a defender is leaving whatever
+    his entry calls him)."""
+    as_of = pd.Timestamp(as_of)
+    p = M.portal(L, s, min(as_of, M.done(s))).assign(season=s)
+    if p.empty:                                   # no portal records before 2021
+        return set()
+    filed = pd.to_datetime(p["transferDate"], utc=True, errors="coerce").dt.tz_localize(None)
+    p = link(p[(filed <= as_of).to_numpy()], {y: M.season(L, y, as_of)["roster"] for y in (s - 2, s - 1)})
+    return set(p["player_id"].dropna().astype(str))
+
+
+def _exp(L, s: int, as_of) -> pd.Series:
+    return D.experience(s, {y: M.season(L, y, as_of)["roster"] for y in range(M.FIRST_SEASON, s + 1)}, M.recruits(L, s, as_of))
+
+
+def leave_rates(L, t: int, as_of) -> tuple[dict[tuple[str, int], float], int]:
+    """(P(gone next season, not through the portal | room, experience), players it was measured on), from the
+    LEAVE_SEASONS transitions before season t, at programs in FBS in both seasons."""
+    as_of = pd.Timestamp(as_of)
+    rows = []
+    for h in range(t - M.LEAVE_SEASONS, t):
+        if h - 1 < M.FIRST_SEASON:
+            continue
+        w = workload(L, h - 1, M.done(h - 1))
+        both = _fbs(L, h - 1, as_of) & _fbs(L, h, as_of)
+        x = w[w["team"].isin(both) & ~w["pid"].isin(_links(L, h, as_of)) & (w["tkl_sh"] >= MIN_SHARE)]
+        nxt = DF.lines(L, h, min(as_of, M.done(h)))
+        nxt = set(zip(nxt["team"], nxt["pid"], strict=True))
+        e = _exp(L, h - 1, as_of)
+        rows.append(pd.DataFrame({"group": x["room"].to_numpy(), "exp": x["pid"].map(e).fillna(1).clip(1, 6).astype(int).to_numpy(),
+                                  "gone": [(tm, p) not in nxt for tm, p in zip(x["team"], x["pid"], strict=True)]}))
+    d = pd.concat(rows, ignore_index=True) if rows else pd.DataFrame({"group": [], "exp": [], "gone": []})
+    return (M.leave_rates_by_group(d) if len(d) else {}), int(len(d))
+
+
+def openings(L, t: int, as_of) -> tuple[list[dict], dict]:
+    """(one dict an FBS program, the numbers the page quotes). A program: {"team", "conf", "open": {room: {"tkl", "hav",
+    "tkl_p", "hav_p", "n"}}}: the shares leaving, the part of each that is portal entries filed so far, and how many
+    of the room's players had a line last season. A room with no tackles on record is left out."""
+    as_of = pd.Timestamp(as_of)
+    L = M.live(L)
+    s = t - 1
+    cut = as_of if M.done(s) > as_of else M.done(s)
+    p_leave, n_rates = leave_rates(L, t, as_of)
+    w = workload(L, s, cut)
+    w = w[w["team"].isin(_fbs(L, s, as_of))].copy()
+    w["portal"] = w["pid"].isin(_links(L, t, as_of))
+    ex = w["pid"].map(_exp(L, s, as_of)).fillna(1).clip(1, 6).astype(int)
+    rate = [0.0 if x <= M.UNDERCLASS else p_leave.get((r, x), p_leave.get(("*", x), DEFAULT_RATE)) for r, x in zip(w["room"], ex, strict=True)]
+    w["p"] = np.where(w["portal"], 1.0, rate)
+    conf = M.season(L, s, as_of)["conf"]
+    out = []
+    for team, g in w.groupby("team"):
+        rooms = {}
+        for room in DF.ROOMS:
+            r = g[g["room"] == room]
+            if r.empty or not r["tkl"].sum() > 0:
+                continue
+            rec = {"n": int(len(r))}
+            for k in ("tkl", "hav"):
+                sh = r[f"{k}_sh"]
+                if sh.notna().any():
+                    rec[k] = round(float(min(1.0, (sh * r["p"]).sum())), 3)
+                    rec[f"{k}_p"] = round(float(min(1.0, sh.where(r["portal"], 0.0).sum())), 3)
+            rooms[room] = rec
+        if rooms:
+            out.append({"team": team, "conf": conf.get(team), "open": rooms})
+    numbers = {"underclass": M.UNDERCLASS, "leave_seasons": M.LEAVE_SEASONS, "leave_min_share": MIN_SHARE, "leave_players": n_rates,
+               "leave_rates": {room: {str(x): round(p_leave[(room, x)], 2) for x in range(M.UNDERCLASS + 1, 7) if (room, x) in p_leave}
+                               for room in DF.ROOMS}}
+    return out, numbers
