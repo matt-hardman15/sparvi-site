@@ -1,7 +1,7 @@
 {
  "sport": "cfb",
  "ok": true,
- "n_checks": 32,
+ "n_checks": 33,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -160,6 +160,12 @@
    "name": "a fit list ranked by projected share gives each player a share inside its range, in order, and says how the range has held",
    "ok": true,
    "detail": "22,467 listed shares"
+  },
+  {
+   "tool": "Portal board",
+   "name": "a listed yards projection sits inside its own range",
+   "ok": true,
+   "detail": "0 listed projections; made before the rule: 2027, 2026"
   },
   {
    "tool": "Portal board",
