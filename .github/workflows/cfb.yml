@@ -121,6 +121,9 @@ jobs:
           # In a subshell, so a failed render fails the step (`cd site && quarto render && cd ..` did not: `&&` hides
           # the failure and leaves the next line in site/, where there is no docs/ to search). With `uv run`, because
           # the post-render steps use the project's Python (site/build/social.py needs Pillow).
+          # The model versions pages cite (site/_generated/models.yml) are generated, not committed: without this
+          # every model version a page cites is unresolved and the search below fails the run, as deploy and check know.
+          uv run python -m sparvi.registry export
           (cd site && uv run quarto render)
           if grep -rl "?meta:" docs --include=*.html; then echo "unresolved prose numbers"; exit 1; fi
 
