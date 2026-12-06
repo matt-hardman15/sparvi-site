@@ -1,0 +1,513 @@
+{
+ "what": "development: projected yards rebuilt from the fit search's share, against the published projection, on transfers of seasons already seen",
+ "exploratory": true,
+ "trials": 40,
+ "seed": 1,
+ "seasons": [
+  2023,
+  2024,
+  2025
+ ],
+ "fit_pairs": 2414,
+ "published_transfers": 1868,
+ "matched": 1840,
+ "fit_pairs_not_in_the_published_projection": 574,
+ "share": {
+  "rows": 1840,
+  "fit_share_vs_actual_share": 0.4668,
+  "published_share_vs_actual_share": 0.3841
+ },
+ "matched_rows": {
+  "all": {
+   "rows": 1840,
+   "players": 1610,
+   "outcome_zero": 0.2255,
+   "within": {
+    "rebuilt": 0.3992,
+    "point": 0.2614,
+    "carry": 0.3789
+   },
+   "mae": {
+    "rebuilt": 298.1,
+    "point": 325.7,
+    "carry": 319.8
+   },
+   "bias": {
+    "rebuilt": -7.3,
+    "point": -16.3,
+    "carry": -1.5
+   },
+   "mean_outcome": 350.4,
+   "edge": {
+    "point": {
+     "point": 0.1378,
+     "interval_90": [
+      0.1009,
+      0.1722
+     ]
+    },
+    "carry": {
+     "point": 0.0203,
+     "interval_90": [
+      -0.0118,
+      0.052
+     ]
+    }
+   }
+  },
+  "by_position": {
+   "QB": {
+    "rows": 352,
+    "players": 299,
+    "outcome_zero": 0.304,
+    "within": {
+     "rebuilt": 0.4956,
+     "point": 0.2698,
+     "carry": 0.4263
+    },
+    "mae": {
+     "rebuilt": 757.8,
+     "point": 830.5,
+     "carry": 745.1
+    },
+    "bias": {
+     "rebuilt": 37.7,
+     "point": -42.4,
+     "carry": -29.0
+    },
+    "mean_outcome": 834.3,
+    "edge": {
+     "point": {
+      "point": 0.2258,
+      "interval_90": [
+       0.1397,
+       0.3091
+      ]
+     },
+     "carry": {
+      "point": 0.0693,
+      "interval_90": [
+       0.0146,
+       0.1271
+      ]
+     }
+    }
+   },
+   "RB": {
+    "rows": 370,
+    "players": 320,
+    "outcome_zero": 0.1324,
+    "within": {
+     "rebuilt": 0.3487,
+     "point": 0.2822,
+     "carry": 0.2845
+    },
+    "mae": {
+     "rebuilt": 271.8,
+     "point": 277.0,
+     "carry": 311.7
+    },
+    "bias": {
+     "rebuilt": 35.5,
+     "point": -16.3,
+     "carry": 6.8
+    },
+    "mean_outcome": 337.5,
+    "edge": {
+     "point": {
+      "point": 0.0665,
+      "interval_90": [
+       -0.0003,
+       0.14
+      ]
+     },
+     "carry": {
+      "point": 0.0642,
+      "interval_90": [
+       0.0061,
+       0.1248
+      ]
+     }
+    }
+   },
+   "TE": {
+    "rows": 322,
+    "players": 292,
+    "outcome_zero": 0.2857,
+    "within": {
+     "rebuilt": 0.3908,
+     "point": 0.3345,
+     "carry": 0.4546
+    },
+    "mae": {
+     "rebuilt": 101.5,
+     "point": 108.0,
+     "carry": 94.9
+    },
+    "bias": {
+     "rebuilt": 5.1,
+     "point": 7.2,
+     "carry": -10.3
+    },
+    "mean_outcome": 108.6,
+    "edge": {
+     "point": {
+      "point": 0.0563,
+      "interval_90": [
+       -0.0335,
+       0.1455
+      ]
+     },
+     "carry": {
+      "point": -0.0638,
+      "interval_90": [
+       -0.1474,
+       0.0158
+      ]
+     }
+    }
+   },
+   "WR": {
+    "rows": 796,
+    "players": 699,
+    "outcome_zero": 0.2098,
+    "within": {
+     "rebuilt": 0.3835,
+     "point": 0.2185,
+     "carry": 0.3712
+    },
+    "mae": {
+     "rebuilt": 186.6,
+     "point": 213.3,
+     "carry": 226.6
+    },
+    "bias": {
+     "rebuilt": -52.1,
+     "point": -14.1,
+     "carry": 10.4
+    },
+    "mean_outcome": 240.2,
+    "edge": {
+     "point": {
+      "point": 0.165,
+      "interval_90": [
+       0.1108,
+       0.215
+      ]
+     },
+     "carry": {
+      "point": 0.0123,
+      "interval_90": [
+       -0.0332,
+       0.0595
+      ]
+     }
+    }
+   }
+  },
+  "by_season": {
+   "2023": {
+    "rows": 443,
+    "players": 443,
+    "outcome_zero": 0.2212,
+    "within": {
+     "rebuilt": 0.4148,
+     "point": 0.3293,
+     "carry": 0.4101
+    },
+    "mae": {
+     "rebuilt": 298.5,
+     "point": 306.2,
+     "carry": 312.0
+    },
+    "bias": {
+     "rebuilt": -0.1,
+     "point": -2.1,
+     "carry": -21.3
+    },
+    "mean_outcome": 366.8,
+    "edge": {
+     "point": {
+      "point": 0.0855,
+      "interval_90": [
+       0.0156,
+       0.1519
+      ]
+     },
+     "carry": {
+      "point": 0.0047,
+      "interval_90": [
+       -0.0586,
+       0.0708
+      ]
+     }
+    }
+   },
+   "2024": {
+    "rows": 632,
+    "players": 632,
+    "outcome_zero": 0.2294,
+    "within": {
+     "rebuilt": 0.4325,
+     "point": 0.2795,
+     "carry": 0.4107
+    },
+    "mae": {
+     "rebuilt": 317.4,
+     "point": 350.3,
+     "carry": 320.0
+    },
+    "bias": {
+     "rebuilt": 20.2,
+     "point": 31.2,
+     "carry": 3.2
+    },
+    "mean_outcome": 350.9,
+    "edge": {
+     "point": {
+      "point": 0.153,
+      "interval_90": [
+       0.0934,
+       0.2154
+      ]
+     },
+     "carry": {
+      "point": 0.0218,
+      "interval_90": [
+       -0.0285,
+       0.0676
+      ]
+     }
+    }
+   },
+   "2025": {
+    "rows": 765,
+    "players": 765,
+    "outcome_zero": 0.2248,
+    "within": {
+     "rebuilt": 0.3801,
+     "point": 0.2347,
+     "carry": 0.335
+    },
+    "mae": {
+     "rebuilt": 282.0,
+     "point": 316.8,
+     "carry": 324.2
+    },
+    "bias": {
+     "rebuilt": -34.2,
+     "point": -63.6,
+     "carry": 6.1
+    },
+    "mean_outcome": 340.5,
+    "edge": {
+     "point": {
+      "point": 0.1454,
+      "interval_90": [
+       0.0889,
+       0.197
+      ]
+     },
+     "carry": {
+      "point": 0.0451,
+      "interval_90": [
+       -0.0018,
+       0.0858
+      ]
+     }
+    }
+   }
+  }
+ },
+ "every_published_transfer": {
+  "all": {
+   "rows": 1868,
+   "players": 1637,
+   "outcome_zero": 0.2366,
+   "within": {
+    "rebuilt_or_published": 0.4097,
+    "point": 0.2737,
+    "carry": 0.3944
+   },
+   "mae": {
+    "rebuilt_or_published": 296.0,
+    "point": 323.2,
+    "carry": 315.2
+   },
+   "bias": {
+    "rebuilt_or_published": -4.8,
+    "point": -13.7,
+    "carry": -1.4
+   },
+   "mean_outcome": 345.2,
+   "edge": {
+    "point": {
+     "point": 0.136,
+     "interval_90": [
+      0.1011,
+      0.1677
+     ]
+    },
+    "carry": {
+     "point": 0.0153,
+     "interval_90": [
+      -0.0165,
+      0.0443
+     ]
+    }
+   }
+  },
+  "by_position": {
+   "QB": {
+    "rows": 355,
+    "players": 302,
+    "outcome_zero": 0.3099,
+    "within": {
+     "rebuilt_or_published": 0.4929,
+     "point": 0.2703,
+     "carry": 0.4326
+    },
+    "mae": {
+     "rebuilt_or_published": 756.7,
+     "point": 828.7,
+     "carry": 738.8
+    },
+    "bias": {
+     "rebuilt_or_published": 42.6,
+     "point": -36.9,
+     "carry": -28.7
+    },
+    "mean_outcome": 827.2,
+    "edge": {
+     "point": {
+      "point": 0.2226,
+      "interval_90": [
+       0.1417,
+       0.3092
+      ]
+     },
+     "carry": {
+      "point": 0.0603,
+      "interval_90": [
+       0.0048,
+       0.1158
+      ]
+     }
+    }
+   },
+   "RB": {
+    "rows": 377,
+    "players": 327,
+    "outcome_zero": 0.1485,
+    "within": {
+     "rebuilt_or_published": 0.3743,
+     "point": 0.3024,
+     "carry": 0.3093
+    },
+    "mae": {
+     "rebuilt_or_published": 269.3,
+     "point": 274.4,
+     "carry": 306.4
+    },
+    "bias": {
+     "rebuilt_or_published": 37.4,
+     "point": -13.5,
+     "carry": 7.1
+    },
+    "mean_outcome": 331.3,
+    "edge": {
+     "point": {
+      "point": 0.0719,
+      "interval_90": [
+       0.0039,
+       0.1377
+      ]
+     },
+     "carry": {
+      "point": 0.065,
+      "interval_90": [
+       0.0066,
+       0.1205
+      ]
+     }
+    }
+   },
+   "TE": {
+    "rows": 327,
+    "players": 297,
+    "outcome_zero": 0.2966,
+    "within": {
+     "rebuilt_or_published": 0.3926,
+     "point": 0.3384,
+     "carry": 0.4655
+    },
+    "mae": {
+     "rebuilt_or_published": 101.2,
+     "point": 107.6,
+     "carry": 93.4
+    },
+    "bias": {
+     "rebuilt_or_published": 6.2,
+     "point": 8.3,
+     "carry": -10.1
+    },
+    "mean_outcome": 107.0,
+    "edge": {
+     "point": {
+      "point": 0.0542,
+      "interval_90": [
+       -0.0385,
+       0.1436
+      ]
+     },
+     "carry": {
+      "point": -0.0729,
+      "interval_90": [
+       -0.1557,
+       0.0006
+      ]
+     }
+    }
+   },
+   "WR": {
+    "rows": 809,
+    "players": 711,
+    "outcome_zero": 0.2213,
+    "within": {
+     "rebuilt_or_published": 0.3965,
+     "point": 0.2357,
+     "carry": 0.3886
+    },
+    "mae": {
+     "rebuilt_or_published": 185.0,
+     "point": 211.3,
+     "carry": 223.0
+    },
+    "bias": {
+     "rebuilt_or_published": -49.8,
+     "point": -12.5,
+     "carry": 10.1
+    },
+    "mean_outcome": 236.4,
+    "edge": {
+     "point": {
+      "point": 0.1608,
+      "interval_90": [
+       0.1075,
+       0.2108
+      ]
+     },
+     "carry": {
+      "point": 0.0079,
+      "interval_90": [
+       -0.0388,
+       0.0544
+      ]
+     }
+    }
+   }
+  }
+ },
+ "code": "1e8f6e2d1fd9c9e395cb12e4f5dcc05e44ccc565",
+ "run": "47604089770"
+}
