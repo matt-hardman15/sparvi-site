@@ -480,6 +480,10 @@ def share(x):
 best_out = cs["best_left_out"]
 lo, hi = _wilson(cg["power_right_when_disagree"], cg["n_disagree"])
 h4, h12 = [h for h in hist if h["field_size"] == 4], [h for h in hist if h["field_size"] == 12]
+# A champion the committee put in the field from outside its top 25 (the method box says so when there is one).
+unranked = cs["unranked_auto"]
+if any(h["unranked_auto"] for h in hist):
+    raise StaleProse("CFP article: the method note says the current season is the first with an unranked champion in the field.")
 N.update({
     "cfp_season": str(cs["season"]), "cfp_spots": str(cs["at_large_spots"]), "cfp_overlap": str(cs["overlap"]),
     "cfp_n_out": str(len(cs["left_out"])), "cfp_left_out": _team_list(cs["left_out"]), "cfp_instead": _team_list(cs["chosen_instead"]),
@@ -500,6 +504,9 @@ N.update({
     "cfp_overlap_of": f"{cs['overlap']} of {cs['at_large_spots']}",
     "cfp_four_last": str(C["field_12_from"] - 1), "cfp_twelve_first": str(C["field_12_from"]),
     "cfp_auto": str(C["auto_bids"]), "cfp_at_large12": str(C["field_12"] - C["auto_bids"]),
+    "cfp_unranked_note": (f"In {cs['season']}, for the first time, only {C['auto_bids'] - len(unranked)} champions were in the committee's "
+                          f"top 25: {' and '.join(unranked)} took the last automatic bid unranked, as named in the bracket."
+                          if unranked else ""),
 })
 # Claims the CFP article makes. If one stops holding at selection, rewrite the sentence.
 if not cs["left_out"]:

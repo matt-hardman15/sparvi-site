@@ -2,7 +2,7 @@
 title: "Did the committee pick the best 12?"
 pagetitle: "Did the CFP committee pick the best 12 teams?"
 description: "The College Football Playoff field against a power rating: who the numbers would have picked instead, how sure that is, and whether it matters."
-date: 2026-11-14T00:00:00Z
+date: 2026-12-06T00:00:00Z
 categories: [College football, ratings]
 image: thumb.png
 card-key: cfb.cfp_overlap_of
@@ -130,7 +130,7 @@ Once the bracket is set, the games decide it. Across the {{< meta cfb.cfp_g_n >}
 
 **Data.** Games, play-by-play, committee rankings, and pre-game Elo from [CollegeFootballData.com](https://collegefootballdata.com), FBS seasons {{< meta cfb.cfp_hist_first >}}–{{< meta cfb.cfp_season >}}.
 
-**The field.** The committee's final ranking of each season. Through {{< meta cfb.cfp_hist_first >}}–{{< meta cfb.cfp_four_last >}} the field was its top four. From {{< meta cfb.cfp_twelve_first >}} it's the {{< meta cfb.cfp_auto >}} highest-ranked conference champions plus the {{< meta cfb.cfp_at_large12 >}} highest-ranked other teams; that rule reproduces every field that has played, team for team.
+**The field.** The committee's final ranking of each season. Through {{< meta cfb.cfp_hist_first >}}–{{< meta cfb.cfp_four_last >}} the field was its top four. From {{< meta cfb.cfp_twelve_first >}} it's the {{< meta cfb.cfp_auto >}} highest-ranked conference champions plus the {{< meta cfb.cfp_at_large12 >}} highest-ranked other teams; that rule reproduces every field that has played, team for team. {{< meta cfb.cfp_unranked_note >}}
 
 **The power rating** is the one on the [team ratings tool](/cfb/tools/team-ratings.html): opponent-adjusted EPA per play combined with CFBD's Elo, in points against an average FBS team, as of the conference title games. Its picks are the best-rated teams outside the automatic bids, as many as there are at-large spots. Model version: [{{< meta models.cfb_power_rating >}}](https://github.com/matt-hardman15/sparvi-site/tree/main/models/cfb/power_rating/card.yml) ({{< meta models.cfb_power_rating_status >}}).
 

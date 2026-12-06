@@ -5,6 +5,9 @@
    The field: 2014-2023, the committee's top 4. From 2024, the five highest-ranked conference champions
    plus the seven highest-ranked other teams; the rule is checked against the teams that actually played
    in the playoff (games labeled "College Football Playoff"), and it must match for every season played.
+   The ranking stops at 25. When fewer than five champions are in it, the committee still gives the
+   remaining bids to the champions it rates next, and only the bracket says which: those are recorded
+   in UNRANKED_AUTO (2026 is the first such season) and have no committee rank here.
    Before selection day the field is the committee's latest ranking read as if the season ended that
    week, with each conference's highest-ranked team standing in for its champion (`final: false`).
 2. The fair comparison is the at-large picks: automatic bids follow a rule, not a judgment. The power
@@ -42,6 +45,8 @@ SELECTION_DAY = date(2026, 12, 6)
 BOOT, SEED = 1000, 11
 FIELD_12_FROM = 2024
 AUTO_BIDS, FIELD_12 = 5, 12
+# Champions the committee put in the field from outside its top 25, in its order (from the bracket it announced).
+UNRANKED_AUTO = {2026: ["Boise State"]}
 TOP_N = 20                  # teams shown per season: the power rating's top 20, plus any of the field below it
 CFG = cfb()
 OUT = Path(__file__).parent / "output"
@@ -65,8 +70,10 @@ def selection_week(g: pd.DataFrame, season: int) -> int:
 def committee_final(r: pd.DataFrame, season: int, sel_week: int) -> tuple[pd.DataFrame, bool]:
     c = r[(r["season"] == season) & (r["poll"] == COMMITTEE) & (r["seasonType"] == "regular")]
     wk = int(c["week"].max())
-    # The final release comes the day after the title games; CFBD labels it that week or the next.
-    final = wk >= sel_week and (season != PUB_SEASON or datetime.now(UTC).date() > SELECTION_DAY)
+    # The final release comes the day after the title games; CFBD labels it that week or the next. In the
+    # article's season a release labeled with the title games' week may be the one before them, so until
+    # selection day has passed only a later label counts.
+    final = wk >= sel_week and (season != PUB_SEASON or wk > sel_week or datetime.now(UTC).date() > SELECTION_DAY)
     return c[c["week"] == wk][["rank", "school"]].sort_values("rank").reset_index(drop=True), final
 
 
@@ -94,11 +101,15 @@ def field(season: int, ranking: pd.DataFrame, champs: dict[str, str]) -> tuple[l
         return order[:4], []
     champ_set = set(champs.values())
     auto = [s for s in order if s in champ_set][:AUTO_BIDS]
+    unranked = []
     if len(auto) < AUTO_BIDS:
-        # A champion outside the committee's top 25 still takes a bid (none has yet).
-        raise ValueError(f"{season}: fewer than {AUTO_BIDS} ranked conference champions; extend the rule")
+        # A champion outside the committee's top 25 still takes a bid; the ranking can't say which one.
+        unranked = UNRANKED_AUTO.get(season, [])
+        if len(auto) + len(unranked) != AUTO_BIDS or not set(unranked) <= champ_set - set(order):
+            raise ValueError(f"{season}: {len(auto)} ranked conference champions; list the unranked champions "
+                             f"the committee put in the field in UNRANKED_AUTO")
     at_large = [s for s in order if s not in auto][:FIELD_12 - AUTO_BIDS]
-    return [s for s in order if s in set(auto) | set(at_large)], auto
+    return [s for s in order if s in set(auto) | set(at_large)] + unranked, auto + unranked
 
 
 def played_field(g: pd.DataFrame, season: int) -> set[str]:
@@ -176,10 +187,10 @@ def season_view(season, g, r, teams, power) -> dict:
         last = po.iloc[-1]
         champ = last["homeTeam"] if last["homePoints"] > last["awayPoints"] else last["awayTeam"]
     return {
-        "champion": champ, "champion_committee_rank": int(crank[champ]) if champ else None,
+        "champion": champ, "champion_committee_rank": int(crank[champ]) if champ in crank else None,
         "champion_power_rank": int(rank[champ]) if champ else None,
         "season": season, "final": final, "selection_week": sel, "field_size": len(fld),
-        "rows": [{"team": t, "committee_rank": int(crank[t]), "power": round(float(pw[t]), 2), "power_rank": int(rank[t]),
+        "rows": [{"team": t, "committee_rank": int(crank[t]) if t in crank else None, "power": round(float(pw[t]), 2), "power_rank": int(rank[t]),
                   "bid": "auto" if t in auto else "at-large"} for t in fld],
         "top": [{"team": t, "power": round(float(pw[t]), 2), "power_rank": int(rank[t]),
                  "committee_rank": int(crank[t]) if t in crank else None, "in_field": t in fld}
@@ -189,7 +200,7 @@ def season_view(season, g, r, teams, power) -> dict:
                       "committee_rank": int(crank[t]) if t in crank else None} for t in left_out],
         "chosen_instead": [{"team": t, "power": round(float(pw[t]), 2), "power_rank": int(rank[t]),
                             "committee_rank": int(crank[t])} for t in picks if t not in model_picks],
-        "worst_pick": worst_pick, "worst_pick_power_rank": int(rank[worst_pick]),
+        "unranked_auto": [t for t in auto if t not in crank], "worst_pick": worst_pick, "worst_pick_power_rank": int(rank[worst_pick]),
         "best_left_out": left_out[0] if left_out else None,
         "_power": pw, "_auto": auto, "_picks": picks, "_week": sel if final else int(power[power["season"] == season]["week"].max()),
     }
@@ -206,9 +217,11 @@ def playoff_games(g: pd.DataFrame, views: dict[int, dict]) -> dict:
         for _, x in p.iterrows():
             h, a = fld[x["homeTeam"]], fld[x["awayTeam"]]
             home_won = x["homePoints"] > x["awayPoints"]
-            rows.append({"season": s, "committee_right": (h["committee_rank"] < a["committee_rank"]) == home_won,
+            order = list(fld)                # the field in the committee's order, unranked champions last
+            home_higher = order.index(x["homeTeam"]) < order.index(x["awayTeam"])
+            rows.append({"season": s, "committee_right": home_higher == home_won,
                          "power_right": (h["power"] > a["power"]) == home_won,
-                         "disagree": (h["committee_rank"] < a["committee_rank"]) != (h["power"] > a["power"])})
+                         "disagree": home_higher != (h["power"] > a["power"])})
     d = pd.DataFrame(rows)
     dis = d[d["disagree"]]
     return {"n": int(len(d)), "committee_right": int(d["committee_right"].sum()), "power_right": int(d["power_right"].sum()),
