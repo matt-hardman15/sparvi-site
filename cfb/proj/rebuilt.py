@@ -177,6 +177,66 @@ def receiver_terms(L, t: int, cte: pd.DataFrame, log=print) -> tuple[pd.DataFram
     return c[["entity_id", "ypt", "ypt_pos", "tpp"]].drop_duplicates("entity_id"), info
 
 
+def with_terms(L, df: pd.DataFrame, t: int, decision_date, log=print) -> tuple[pd.DataFrame, dict]:
+    """The published projection's scored rows for fold t (just made on loader L) with the terms the rebuilt yards
+    reuse: the program's projected pass and run plays, the player's projected rate, and the receivers' terms."""
+    st = L.__dict__["_proj_state"][(t, pd.Timestamp(decision_date), None, None)]
+    cte = st["cte"].assign(entity_id=[f"{t}|{tm}|{c}|{k}" for tm, c, k in zip(st["cte"]["team"], st["cte"]["category"], st["cte"]["key"], strict=True)])
+    df = df.merge(cte[["entity_id", "team", "group", "pos", "category", "share", "rate", "last_share"]].drop_duplicates("entity_id"), on="entity_id", how="left")
+    assert df["category"].notna().all(), "a scored row has no row in the projection's state"
+    vol, ctx = st["vol"], st["ctx"]
+    games = df["team"].map(vol["games"]).to_numpy(float)
+    df["dropbacks"] = df["team"].map(vol["pass_pg"]).to_numpy(float) * games
+    df["runs"] = df["team"].map(vol["run_pg"]).to_numpy(float) * games
+    df["rec_ypd"] = df["team"].map(ctx["rec_ypd_hat"]).to_numpy(float)
+    rec, info = receiver_terms(L, t, cte, log=log)
+    return df.merge(rec, on="entity_id", how="left").assign(season=t), info
+
+
+def destinations(seasons) -> dict:
+    """(season, player) -> the destination on record for his portal entry into that season (filed by the research
+    decision date; the fit's prediction for him is a share at that program)."""
+    from cfb.research import store
+    from cfb.research.groups import destination as D
+    ctx = store.Ctx()
+    dest = {}
+    for t in sorted(int(x) for x in seasons):
+        e = D.entries(ctx, t)
+        e = e[e["player_id"].notna() & e["destination"].notna()].drop_duplicates("player_id", keep="last")
+        dest.update({(t, str(i)): tm for i, tm in zip(e["player_id"], e["destination"], strict=True)})
+    return dest
+
+
+REGISTERED = "rebuilt_ypt"          # the version of record: receivers on the player's own yards per target
+
+
+def assemble(pub_all: pd.DataFrame, fs: pd.DataFrame) -> dict:
+    """The comparison's rows. `pub_all`: the published projection's scored rows with their terms (`with_terms`). `fs`:
+    one fit prediction per season and player (segment, destination, fit_share). A published transfer is matched when
+    the fit predicted him at the program the projection has him at, in the same position; the rest are counted."""
+    pub = pub_all[pub_all["category"] == pub_all["pos"].map(CATEGORY)].reset_index(drop=True)
+    tr = pub[pub["status"] == "transfer"]
+    fs = fs.assign(segment=fs["segment"].astype(str))
+    assert not fs.duplicated(["season", "player", "segment"]).any(), "more than one fit prediction for a player and position"
+    here = ["season", "player", "team"]
+    d = tr.assign(position=tr["position"].astype(str)).merge(fs, left_on=[*here, "position"], right_on=["season", "player", "destination", "segment"], how="left")
+    assert len(d) == len(tr)
+    # The fit predicted him there, in another position: its share is of another kind of work, so he is not matched.
+    there = tr[here].merge(fs.rename(columns={"destination": "team"})[here].drop_duplicates(), on=here, how="left", indicator=True)["_merge"].eq("both").to_numpy()
+    other = there & d["fit_share"].isna().to_numpy()
+    matched = d[d["fit_share"].notna()].reset_index(drop=True)
+    matched["rebuilt"] = rebuild(matched)
+    matched = matched[matched["rebuilt"].notna()].reset_index(drop=True)
+    matched["ypt_team"] = matched["rec_ypd"] / matched["tpp"].clip(lower=0.3)
+    for col, rate in (("rebuilt_ypt", "ypt"), ("rebuilt_pos", "ypt_pos"), ("rebuilt_team", "ypt_team")):
+        matched[col] = rebuild_targets(matched, rate)
+    ok = matched[["rebuilt_ypt", "rebuilt_pos", "rebuilt_team"]].notna().all(axis=1)
+    return {"pub": pub, "transfers": tr, "joined": d, "matched": matched, "whole": matched[ok].reset_index(drop=True),
+            "counts": {"published_transfers": int(len(tr)), "with_a_fit_prediction_there": int(len(matched) + 0),
+                       "fit_prediction_in_another_position": int(other.sum()), "without_a_term": int((~ok).sum()),
+                       "scored": int(ok.sum())}}
+
+
 def published(seasons: list[int], log=print) -> tuple[pd.DataFrame, dict]:
     """The published projection's registered folds for `seasons`: every projected player's row with its outcome, and
     the team and player terms the rebuilt yards reuse. Also the receivers' terms for the second run, by fold."""
@@ -193,18 +253,8 @@ def published(seasons: list[int], log=print) -> tuple[pd.DataFrame, dict]:
         pred, audit = runner.fold_predictions(mod, L, f)
         assert audit["passes"], audit
         df = runner.score_fold(mod, L, f, pred)
-        st = L.__dict__["_proj_state"][(t, pd.Timestamp(f.decision_date), None, None)]
-        cte = st["cte"].assign(entity_id=[f"{t}|{tm}|{c}|{k}" for tm, c, k in zip(st["cte"]["team"], st["cte"]["category"], st["cte"]["key"], strict=True)])
-        df = df.merge(cte[["entity_id", "team", "group", "pos", "category", "share", "rate", "last_share"]].drop_duplicates("entity_id"), on="entity_id", how="left")
-        assert df["category"].notna().all(), "a scored row has no row in the projection's state"
-        vol, ctx = st["vol"], st["ctx"]
-        games = df["team"].map(vol["games"]).to_numpy(float)
-        df["dropbacks"] = df["team"].map(vol["pass_pg"]).to_numpy(float) * games
-        df["runs"] = df["team"].map(vol["run_pg"]).to_numpy(float) * games
-        df["rec_ypd"] = df["team"].map(ctx["rec_ypd_hat"]).to_numpy(float)
-        rec, info[str(t)] = receiver_terms(L, t, cte, log=log)
-        df = df.merge(rec, on="entity_id", how="left")
-        out.append(df.assign(season=t))
+        df, info[str(t)] = with_terms(L, df, t, f.decision_date, log=log)
+        out.append(df)
         log(f"published projection, fold {t}: {len(df):,} scored rows, {int((df['status'] == 'transfer').sum()):,} transfers")
         L.__dict__["_proj_state"].clear()
         gc.collect()
@@ -216,18 +266,12 @@ def fit_shares(trials: int, seed: int = 1, log=print) -> pd.DataFrame:
     from cfb.research import matrix_problems as MP
     from cfb.research import search as S
     from cfb.research import store, targets
-    from cfb.research.groups import destination as D
     store.load_groups()
     p = MP.fit(MP.frames(targets.VAULT - 1, ctx=store.Ctx()))
     r = S.run(p, trials, seed, log=log)
     pred = r["_predictions"]
     d = p.rows.loc[pred.index, ["season", "entity", "segment", "y", "share_l1"]].assign(fit_share=np.clip(pred.to_numpy(float), 0.0, 1.0))
-    ctx = store.Ctx()
-    dest = {}
-    for t in sorted(d["season"].unique()):
-        e = D.entries(ctx, int(t))
-        e = e[e["player_id"].notna() & e["destination"].notna()].drop_duplicates("player_id", keep="last")
-        dest.update({(int(t), str(i)): tm for i, tm in zip(e["player_id"], e["destination"], strict=True)})
+    dest = destinations(d["season"].unique())
     d["player"] = d["entity"].astype(str)
     d["destination"] = [dest.get((int(s), i)) for s, i in zip(d["season"], d["player"], strict=True)]
     return d.rename(columns={"y": "share_actual"})[["season", "player", "segment", "destination", "fit_share", "share_actual", "share_l1"]]
@@ -312,26 +356,20 @@ def main() -> int:
     print(f"fit search: {len(fs):,} test pairs of {seasons}", flush=True)
     gc.collect()
     pub_all, rec_info = published(seasons)
-    pub = pub_all[pub_all["category"] == pub_all["pos"].map(CATEGORY)].reset_index(drop=True)
-    tr = pub[pub["status"] == "transfer"]
+    asm = assemble(pub_all, fs)
+    tr, d, matched, whole = asm["transfers"], asm["joined"], asm["matched"], asm["whole"]
     missing = unmatched(fs, pub_all, tr)
-    d = tr.merge(fs, left_on=["season", "player", "team"], right_on=["season", "player", "destination"], how="left")
-    matched = d[d["fit_share"].notna()].reset_index(drop=True)
-    matched["rebuilt"] = rebuild(matched)
-    matched = matched[matched["rebuilt"].notna()].reset_index(drop=True)
-    matched["ypt_team"] = matched["rec_ypd"] / matched["tpp"].clip(lower=0.3)
-    for col, rate in (("rebuilt_ypt", "ypt"), ("rebuilt_pos", "ypt_pos"), ("rebuilt_team", "ypt_team")):
-        matched[col] = rebuild_targets(matched, rate)
-    ok = matched[["rebuilt_ypt", "rebuilt_pos", "rebuilt_team"]].notna().all(axis=1)
-    recv = matched[matched["position"].isin(REC) & ok].reset_index(drop=True)
+    recv = whole[whole["position"].isin(REC)].reset_index(drop=True)
     others = ("rebuilt_team", "rebuilt_pos", "rebuilt", "point", "carry")
-    whole = matched[ok].reset_index(drop=True)
     every = d.assign(rebuilt_or_published=np.where(d["fit_share"].notna(), np.nan, d["point"]))
     every.loc[d["fit_share"].notna(), "rebuilt_or_published"] = rebuild(d[d["fit_share"].notna()])
     every["rebuilt_or_published"] = every["rebuilt_or_published"].fillna(every["point"])
     res = {"what": "development: projected yards rebuilt from the fit search's share, against the published projection, on transfers of seasons already seen",
            "exploratory": True, "trials": a.trials, "seed": 1, "seasons": seasons,
-           "fit_pairs": int(len(fs)), "published_transfers": int(len(tr)), "matched": int(len(matched)),
+           "fit_pairs": int(len(fs)), "published_transfers": int(len(tr)), "matched": int(len(matched)), "rows": asm["counts"],
+           "of_record": {"version": REGISTERED, **compare(whole, REGISTERED, ("point", "carry")),
+                         "by_position": {str(k): compare(g, REGISTERED, ("point", "carry")) for k, g in whole.groupby("position")},
+                         "by_season": {str(int(k)): compare(g, REGISTERED, ("point", "carry")) for k, g in whole.groupby("season")}},
            "fit_pairs_not_in_the_published_projection": int(len(fs) - d["fit_share"].notna().sum()),
            "fit_pairs_without_a_published_transfer_row": missing,
            "share_by_position": {str(k): {"rows": int(len(g)), "fit_share_mean": round(float(g["fit_share"].mean()), 4),

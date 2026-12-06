@@ -119,6 +119,10 @@ def dress(name: str, p: S.Problem, blind_last: pd.DataFrame, n_trials: int, seed
         out["ok"] = bool(opening["ok"]) and all(out["agrees_with_rehearsal"].values())
     else:
         out["ok"] = bool(opening["ok"])
+    if name == "fit":
+        # The yards test (cfb/research/vault.py `yards`) reads the fit's frozen file: the same bytes go through it.
+        out["yards"] = V.dress("yards", V.parsed(data, name), reh["season"], as_of, log=log)
+        out["ok"] = out["ok"] and bool(out["yards"]["ok"])
     log(f"{name}: dress rehearsal {'holds' if out['ok'] else 'DOES NOT HOLD'}")
     return out
 

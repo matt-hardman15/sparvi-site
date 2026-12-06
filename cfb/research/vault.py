@@ -59,6 +59,7 @@ FIT_MIN_COVERAGE = 0.80            # registered in the fit candidate's entry (De
 # share of the card's rows that must have a frozen prediction.
 UNDER_CARD = {"profile": ("feature", 0.99), "fit": ("group", FIT_MIN_COVERAGE)}
 COMPONENT = {"share": "y_share", "stay": "y_stay"}
+YARDS_MIN_COVERAGE = 0.80          # registered in the yards entry (Dec 6 2026)
 BOOT, SEED = 2000, 7               # the cards' bootstrap and seed
 
 
@@ -120,7 +121,7 @@ def games_on_file(season: int, as_of: pd.Timestamp) -> dict:
 def record_opening(bucket, season: int, which: str, as_of: pd.Timestamp, entries: dict[str, dict]) -> dict:
     """Write the opening's record, never over one that exists. `which` is "first" or "final"; the final needs the first."""
     key = RECORD.format(season=season, which=which)
-    if which == "final" and bucket.get(RECORD.format(season=season, which="first")) is None:
+    if which.endswith("final") and bucket.get(RECORD.format(season=season, which=which[:-5] + "first")) is None:
         raise AlreadyOpened(f"season {season} has no first opening on record; the rescore comes after it")
     rec = {"season": season, "which": which, "as_of": str(as_of.date()), "code": os.environ.get("GITHUB_SHA", ""),
            "run": os.environ.get("GITHUB_RUN_ID", ""), "frozen": {p: e["frozen"]["sha256"] for p, e in sorted(entries.items())}}
@@ -310,6 +311,53 @@ def candidate_under_card(name: str, df: pd.DataFrame, spec: dict, entry: dict, f
     return under_card(df, spec, entry, frozen, df["player"].astype(str) + "|" + df[segment].astype(str), least)
 
 
+# ---- 5c: rebuilt yards (CFBM-PUBLISH (2); registered Dec 6 2026, after the opening) -------------------------------------
+def registered_yards(root=ROOT) -> dict:
+    """The yards entry of the projection's card (`backtest.vault.after_opening`: registered after the opening, apart
+    from the candidates frozen before it). It reads the fit candidate's frozen file and no other."""
+    block = yaml.safe_load((root / "models/cfb/player_projection/card.yml").read_text(encoding="utf-8"))["backtest"]
+    entry = next((c for c in block["vault"].get("after_opening", []) if c["problem"] == "yards"), None)
+    if entry is None:
+        raise NotFrozen("yards: no entry is registered in models/cfb/player_projection/card.yml")
+    fit = registered(root)["fit"]["frozen"]
+    if not isinstance(entry.get("frozen"), dict) or any(entry["frozen"].get(k) != fit[k] for k in ("sha256", "object", "rows")):
+        raise NotFrozen("yards: the entry's frozen file is not the fit candidate's")
+    return entry
+
+
+def yards(season: int, as_of: pd.Timestamp, frozen: pd.DataFrame, min_coverage: float = YARDS_MIN_COVERAGE, log=print) -> dict:
+    """Projected yards rebuilt from the fit candidate's frozen share, against the published projection, on the
+    published projection's own transfers of `season` (cfb/proj/rebuilt.py: the assembly the development runs used,
+    the version of record). The published projection's registered fold supplies the rows, its own prediction, last
+    season's yards, the program's projected plays and the player's projected rate, all as of its decision date; the
+    frozen file supplies the share; the outcome is the season's yards read as of `as_of`. Coverage (the share of the
+    published projection's transfers that are scored) is settled before any score is computed. Aggregates only."""
+    from backtest.asof import Loader
+    from cfb.proj import rebuilt as R
+    L = Loader()
+    df, _, audit = champion(MODEL["projection"], season, as_of, loader=L)
+    df, terms = R.with_terms(L, df, season, audit["decision_date"], log=lambda s: None)
+    dest = R.destinations([season])
+    fs = pd.DataFrame({"season": season, "player": frozen["entity"].astype(str), "segment": frozen["segment"].astype(str),
+                       "fit_share": np.clip(frozen["prediction"].to_numpy(float), 0.0, 1.0)})
+    fs["destination"] = [dest.get((season, i)) for i in fs["player"]]
+    a = R.assemble(df, fs)
+    n = a["counts"]
+    coverage = n["scored"] / n["published_transfers"] if n["published_transfers"] else 0.0
+    out = {"version": R.REGISTERED, "rows_frozen": int(len(frozen)), "frozen_with_a_destination": int(fs["destination"].notna().sum()), "rows": n,
+           "coverage": round(coverage, 4), "min_coverage": min_coverage, "receiver_terms": terms, "timestamps": audit}
+    if coverage < min_coverage:
+        log(f"yards on {season}: coverage {coverage:.1%} is under {min_coverage:.0%}: NOT RUN")
+        return {**out, "run": False, "passed": False, "reason": f"coverage {coverage:.1%} is under {min_coverage:.0%}: reported as not run"}
+    d = a["whole"]
+    res = R.compare(d, R.REGISTERED, ("point", "carry"))
+    res["by_position"] = {str(k): R.compare(g, R.REGISTERED, ("point", "carry")) for k, g in d.groupby("position")}
+    passed = bool(res["edge"]["point"]["interval_90"][0] > 0)
+    log(f"yards on {season}: {n['scored']:,} of {n['published_transfers']:,} published transfers scored; rebuilt {res['within'][R.REGISTERED]}, "
+        f"published {res['within']['point']}, last season's yards {res['within']['carry']}; gate {'passed' if passed else 'not passed'}")
+    return {**out, "run": True, "passed": passed, **res}
+
+
 # ---- the dress rehearsal: one candidate through the opening's scoring, on a finished season ---------------------------------
 def dress(name: str, frozen: pd.DataFrame, season: int, as_of: pd.Timestamp, entry: dict | None = None, log=print) -> dict:
     """VAULT-DRESS. `frozen` is a finished season's predictions made as if it were sealed (the freeze's rehearsal), read
@@ -319,7 +367,14 @@ def dress(name: str, frozen: pd.DataFrame, season: int, as_of: pd.Timestamp, ent
     a baseline the file lacks has to show here. Nothing is fetched, recorded or opened."""
     if season >= SEASON:
         raise ValueError(f"a dress rehearsal is for a finished season, not {season}")
-    entry = entry or registered()[name]
+    if name != "yards":
+        entry = entry or registered()[name]
+    if name == "yards":
+        # The yards test on the fit's file for a finished season frozen as if sealed: read early and read finished.
+        out = {"path": "yards", "early": yards(season, as_of, frozen, log=log),
+               "finished": yards(season, store.block_date(season), frozen, log=log)}
+        out["ok"] = bool(out["early"]["run"]) and bool(out["finished"]["run"])
+        return out
     if name in UNDER_CARD:
         df, spec, _ = champion(MODEL[name], season, as_of)
         res = candidate_under_card(name, df, spec, entry, frozen)
@@ -415,6 +470,28 @@ def _plain(o):
     return o if isinstance(o, (str, int, bool)) or o is None else str(o)
 
 
+def _yards_reading(bucket, which: str, as_of: pd.Timestamp, held: dict, resume: str, path) -> int:
+    """The yards test's one reading of the sealed season for `which` ("yards_first" or "yards_final"): refused before
+    the opening it follows has its result on record, for another date than that opening's, and a second time."""
+    entry = registered_yards()
+    base = which.removeprefix("yards_")
+    first = bucket.get(RECORD.format(season=SEASON, which=base))
+    if first is None or bucket.get(RESULT.format(season=SEASON, which=base)) is None:
+        raise SystemExit(f"season {SEASON}'s {base} opening has no result on record: the yards test reads what that opening read")
+    if json.loads(first)["as_of"] != str(as_of.date()):
+        raise SystemExit(f"the {base} opening read the season as of {json.loads(first)['as_of']}; the yards test reads the same date")
+    frozen = frozen_file({**entry, "problem": "fit"}, bucket)
+    print(f"the fit candidate's frozen file fetched and its hash holds ({len(frozen):,} rows); games on file to {held['last']}", flush=True)
+    entries = {"yards": entry}
+    rec = resume_opening(bucket, SEASON, which, as_of, entries, resume) if resume else record_opening(bucket, SEASON, which, as_of, entries)
+    res = {"opening": {**rec, "games": held}, "yards": yards(SEASON, as_of, frozen, float(entry["min_coverage"]), log=lambda s: print(s, flush=True))}
+    data = (json.dumps(_plain(res), indent=1, sort_keys=True) + "\n").encode("utf-8")
+    key = store_result(bucket, SEASON, which, data)
+    path.write_bytes(data)
+    print(f"wrote {path.relative_to(ROOT)}; the same file is stored as {key}")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--as-of", required=True)
@@ -423,6 +500,7 @@ def main() -> int:
     ap.add_argument("--rehearse", action="store_true", help="the early-against-final comparison on the season before the sealed one")
     ap.add_argument("--resume", default="", help="an opening on record died before its result: run it again, with what happened (kept on record)")
     ap.add_argument("--recover", action="store_true", help="write out the stored result of a finished opening; nothing is read or scored")
+    ap.add_argument("--yards", action="store_true", help="the yards test (registered after the opening): its own record, read once; needs the opening's")
     a = ap.parse_args()
     as_of = pd.Timestamp(a.as_of)
     OUT.mkdir(parents=True, exist_ok=True)
@@ -432,7 +510,7 @@ def main() -> int:
         return 0
     if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("GITHUB_REF") != "refs/heads/main":
         raise SystemExit("the vault is opened by an Actions run on main, with the private bucket")
-    which = "final" if a.rescore else "first"
+    which = ("yards_" if a.yards else "") + ("final" if a.rescore else "first")
     if a.rescore and as_of < store.block_date(SEASON):
         raise SystemExit(f"the rescore is read on or after {store.block_date(SEASON).date()}, when the season is finished")
     from ingest.common.snapshots import store_from_env
@@ -452,6 +530,8 @@ def main() -> int:
     held = games_on_file(SEASON, as_of)
     if held["last"] is None or held["last"] < a.games_through:
         raise SystemExit(f"finished games on file run to {held['last']}, not to {a.games_through}: nothing is opened on part of the season")
+    if a.yards:
+        return _yards_reading(bucket, which, as_of, held, a.resume, path)
     entries = registered()
     files = {p: frozen_file(e, bucket) for p, e in entries.items()}
     print(f"{len(files)} frozen files fetched and their hashes hold: {', '.join(sorted(files))}; games on file to {held['last']}", flush=True)

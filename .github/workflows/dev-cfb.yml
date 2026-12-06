@@ -59,6 +59,8 @@ on:
           - vault-dress
           - vault
           - vault-recover
+          - vault-yards
+          - vault-yards-recover
           - refit-rehearse
           - refit
           - serve-early
@@ -363,6 +365,31 @@ jobs:
       - name: Record of the opening (aggregate file only)
         if: inputs.task == 'vault' || inputs.task == 'vault-recover'
         run: uv run python scripts/dev_results.py emit "cfb/research/output/vault_2026_$WHICH.json"
+
+      # CFBM-PUBLISH (2): rebuilt yards against the published projection on the sealed season's transfers, registered
+      # after the opening (the projection card's `backtest.vault.after_opening`). Its own record in the bucket: read
+      # once, on main, as of the opening's date, from the fit candidate's frozen file.
+      - name: The yards test's one reading of the sealed season
+        if: inputs.task == 'vault-yards'
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m cfb.research.vault --yards --as-of "$AS_OF" --games-through "$GAMES_THROUGH" --resume "$RESUME" $RESCORE
+
+      - name: Recover the yards test's stored result
+        if: inputs.task == 'vault-yards-recover'
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m cfb.research.vault --yards --as-of "$AS_OF" --recover $RESCORE
+
+      - name: Record of the yards test (aggregate file only)
+        if: inputs.task == 'vault-yards' || inputs.task == 'vault-yards-recover'
+        run: uv run python scripts/dev_results.py emit "cfb/research/output/vault_2026_yards_$WHICH.json"
 
       # After VAULT-1. A candidate that passed is a procedure: it is run again with the sealed season among the seasons it
       # learns from, for the season after (cfb/research/refit.py). The rehearsal is the same code one season back, set
