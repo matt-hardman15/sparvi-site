@@ -1084,6 +1084,15 @@ def act_nfl_jax(p):
     assert rows(p, "#hist") >= 10
 
 
+def act_cfp(p):
+    assert "at-large picks" in p.text_content(".finding") and "%" in p.text_content(".finding")
+    assert p.locator("#field svg circle").count() >= 16
+    assert "as selected" in p.text_content("#cap") or "as if the season ended now" in p.text_content("#cap")
+    select(p, "#c", "Season", "2017"); wait(p, 400)
+    assert "4-team field" in p.text_content("#cap")
+    assert rows(p, "#bubble") >= 8 and rows(p, "#hist") >= 10
+
+
 def act_home(p):
     """Latest: newest first, a sport label and a filled-in key number on every card."""
     import datetime as dt
@@ -1160,6 +1169,7 @@ PAGES = [
     ("cfb-what-a-loss-costs", "/cfb/what-a-loss-costs/", act_cfb_loss_cost),
     ("cfb-title-game-loss", "/cfb/title-game-loss/", act_cfb_title_loss),
     ("cfb-coaching-changes", "/cfb/coaching-changes/", act_cfb_carousel),
+    ("cfb-cfp-12", "/cfb/did-the-committee-pick-the-best-12/", act_cfp),
     ("cfb-portal-defense", "/cfb/tools/portal-defense.html", act_cfb_defense),
     ("cfb-portal-compare", "/cfb/tools/portal-compare.html", act_cfb_compare),
     ("cfb-portal-compare-link", lambda: "/cfb/tools/portal-compare.html?p=" + ",".join(compare_paths(3, "RB", 2026)), act_cfb_compare_link),
