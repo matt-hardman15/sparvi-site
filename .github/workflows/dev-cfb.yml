@@ -66,6 +66,7 @@ on:
           - serve
           - serve-board
           - serve-ranges
+          - yards-rebuilt
       seasons:
         description: "features: target seasons to rebuild with later data removed (years, space-separated)"
         type: string
@@ -451,3 +452,13 @@ jobs:
       - name: The table of ranges (aggregate file only)
         if: inputs.task == 'serve-ranges'
         run: uv run python scripts/dev_results.py emit "cfb/research/output/serve_ranges_$PROBLEM.json"
+
+      # CFBM-PUBLISH (2), development: projected yards rebuilt from the fit search's share, against the published
+      # projection, on transfers of seasons already seen (cfb/proj/rebuilt.py). Counts and statistics only.
+      - name: Rebuilt yards against the published projection (development)
+        if: inputs.task == 'yards-rebuilt'
+        run: uv run python -m cfb.proj.rebuilt --trials "$TRIALS"
+
+      - name: The comparison (aggregate file only)
+        if: inputs.task == 'yards-rebuilt'
+        run: uv run python scripts/dev_results.py emit cfb/proj/output/development_rebuilt.json
