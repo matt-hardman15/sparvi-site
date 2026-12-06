@@ -1,0 +1,94 @@
+# DEF-PROFILE: the defenders' profile, registered before anything is fitted (PLAN-defense.md; Matt's decisions D1 to
+# D5, Dec 6 2026). Committed with the Phase 0 audit (cfb/defense/phase0.py, output/phase0.json), which read seasons 2016
+# to 2024 only. The model card `cfb_defender_profile` is written in Phase 1 with this file's `backtest` block copied
+# into it unchanged and this file's commit date as `preregistered_at`. A change after this commit goes in `amended`
+# with its date and reason.
+
+registered: '2026-12-06'
+model: cfb_defender_profile
+
+seasons:
+  development_outcomes: [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024]   # every setting below marked "Phase 1" is chosen on these
+  registered_test_outcome: 2025        # read once, in the backtest workflow
+  untouched: 2026                      # the clean test of a projection (DEF-PROJ); the profile's own live season
+
+unit: 'One row a defender and game: his counts in the box score, and the plays the opposing offense ran in that game
+  (rushes and pass plays, garbage time included: a tackle counts whenever it was made). A season value is his count
+  over those plays, summed over the games he has a line in.'
+
+components:            # id: [count, the plays that can produce it]
+  tkl: [tackles, plays]
+  tfl: [tackles for loss, plays]
+  hav: ['tackles for loss + passes defended + interceptions', plays]
+  sack: [sacks, dropbacks]
+  hur: [quarterback hurries, dropbacks]
+  pd: [passes defended, pass attempts]
+  int: [interceptions, pass attempts]
+
+positions:
+  rule: 'EDGE: listed DE or EDGE, or listed DL under 270 pounds. IDL: listed DT or NT, or listed DL at 270 or more.
+    LB, CB, S: as listed. DB: listed only as DB (compared within all defensive backs, and the page says so). A DL
+    with no listed weight has no position and no percentile.'
+  evidence: 'Phase 0, rosters 2016-2024: 270 pounds separates 5,534 labelled edge players from 3,931 labelled interior
+    linemen with balanced accuracy 0.859 (edge 0.837 right, interior 0.881); 16,427 player-seasons are listed only as DL.'
+
+regular: 'At least 300 plays faced and a line in at least 6 games in the season. Phase 0: 1,745 to 2,860 a season, of
+  whom 86% (2016) to 99% have a position under the rule.'
+
+graded:                # a percentile is shown only for these; the rest are shown as counts
+  floor: 'split-half correlation (odd against even games, regulars, mean over 2016-2024) of at least 0.25, which is a
+    full-season reliability of about 0.40'
+  EDGE: [tkl, tfl, hav, sack]
+  IDL: [tkl, tfl, hav, sack]
+  LB: [tkl, tfl, hav, sack]
+  CB: [tkl, hav, pd]
+  S: [tkl, tfl, hav]
+  DB: [tkl, tfl, hav, pd]
+  never: [int]         # 0.19 at best (safeties); an interception rate is mostly chance at one season
+  hurries: 'Not graded as recorded: 39% of the game-to-game variation in hurries per dropback lies between home
+    stadiums (24% to 48% by season, FBS schedule), against 7% for sacks, so a hurry count depends on whose
+    statisticians kept it. Phase 1 adds a home-stadium term to the team-level fit for this component; it is graded
+    for a position only if its split-half correlation after that is 0.25 or more on the development seasons.
+    Otherwise it stays a count.'
+
+method:
+  adjust: 'Per component and season, a ridge fit of the game-level rate on defense and opposing offense (and home
+    stadium for hurries); the opposing offense''s effect is taken out of each of his games.'
+  shrink: 'Empirical Bayes toward his position''s mean by reliability: between-player spread against game-to-game
+    noise, per component, position and season.'
+  percentile: 'Among regulars at his position, higher always better.'
+  chosen_in_phase_1: [the team fit's ridge, the stadium term for hurries]
+  fixed_now: [the unit, the components and their denominators, the position rule, the regular's minimums, the graded lists, the floor]
+
+backtest:
+  target: 'For every graded component and position: the season-t opponent-adjusted (not shrunk) rate of a regular in
+    seasons t-1 and t, standardized within component, position and season.'
+  prediction: 'His season t-1 opponent-adjusted, shrunk rate.'
+  rows: 'Movers: regulars in both seasons who played for a different team in season t than in t-1.'
+  baselines:
+    last_season: 'his raw rate in season t-1'
+  primary_metric: spearman_r
+  within: [fold, component, position]
+  metric_definition: 'Rank correlation inside each component, position and season, averaged with each cell''s rows as
+    its weight; a cell under 20 rows is left out. Pearson on the ranks, ties sharing their average rank.'
+  block: player
+  bootstrap: 2000
+  seed: 7
+  pass_gate:
+    beats_baseline: [last_season]
+    ci_excludes_zero: true           # the 90% interval of the edge over the baseline is above zero (Matt, D2: strict)
+  test_fold: 2025
+  reported_not_gated:
+    - the same for every regular, not only movers
+    - by position and by component
+    - split-half reliability, adjusted against raw
+    - whether a player's game values still track the opposing offense after adjustment
+  if_not_passed: 'The profile ships only with an `experimental:` reason on the card and the pages, with this result stated.'
+
+not_in_the_gate:
+  value_over_a_backup: 'Disruption plays above a backup (Matt, D3): his adjusted, shrunk `hav` rate minus the regressed
+    average of backups at his level and position, times the plays he faced; tackles above a backup beside it for
+    linebackers. "Backup" is defined in Phase 1 on the development seasons.'
+  similar_players: 'Nearest player-seasons at his position on the standardized graded components and size, own level or above.'
+
+amended: []

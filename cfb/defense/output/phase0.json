@@ -1,0 +1,408 @@
+{
+ "seasons": [
+  2016,
+  2024
+ ],
+ "min_plays": 300,
+ "min_games": 6,
+ "coverage": {
+  "2016": {
+   "lines": 36906,
+   "defenders": 7928,
+   "games": 872,
+   "lines_with_plays": 0.983,
+   "defenders_with_a_defensive_position": 0.65,
+   "regulars": 2731,
+   "regulars_with_a_profile_position": 0.8616
+  },
+  "2017": {
+   "lines": 36376,
+   "defenders": 7755,
+   "games": 872,
+   "lines_with_plays": 0.9942,
+   "defenders_with_a_defensive_position": 0.7358,
+   "regulars": 2718,
+   "regulars_with_a_profile_position": 0.9437
+  },
+  "2018": {
+   "lines": 35762,
+   "defenders": 8092,
+   "games": 884,
+   "lines_with_plays": 0.9964,
+   "defenders_with_a_defensive_position": 0.7223,
+   "regulars": 2639,
+   "regulars_with_a_profile_position": 0.9689
+  },
+  "2019": {
+   "lines": 36923,
+   "defenders": 8259,
+   "games": 888,
+   "lines_with_plays": 0.9991,
+   "defenders_with_a_defensive_position": 0.7144,
+   "regulars": 2677,
+   "regulars_with_a_profile_position": 0.9821
+  },
+  "2020": {
+   "lines": 23098,
+   "defenders": 5770,
+   "games": 568,
+   "lines_with_plays": 1.0,
+   "defenders_with_a_defensive_position": 0.6977,
+   "regulars": 1745,
+   "regulars_with_a_profile_position": 0.9937
+  },
+  "2021": {
+   "lines": 37175,
+   "defenders": 8518,
+   "games": 887,
+   "lines_with_plays": 1.0,
+   "defenders_with_a_defensive_position": 0.7457,
+   "regulars": 2725,
+   "regulars_with_a_profile_position": 0.9868
+  },
+  "2022": {
+   "lines": 37193,
+   "defenders": 8732,
+   "games": 1468,
+   "lines_with_plays": 0.9942,
+   "defenders_with_a_defensive_position": 0.8093,
+   "regulars": 2715,
+   "regulars_with_a_profile_position": 0.9904
+  },
+  "2023": {
+   "lines": 38407,
+   "defenders": 8604,
+   "games": 1417,
+   "lines_with_plays": 0.9973,
+   "defenders_with_a_defensive_position": 0.7947,
+   "regulars": 2849,
+   "regulars_with_a_profile_position": 0.9919
+  },
+  "2024": {
+   "lines": 39707,
+   "defenders": 8826,
+   "games": 1510,
+   "lines_with_plays": 0.9979,
+   "defenders_with_a_defensive_position": 0.7957,
+   "regulars": 2860,
+   "regulars_with_a_profile_position": 0.9944
+  }
+ },
+ "front": {
+  "labelled_edge": 5534,
+  "labelled_interior": 3931,
+  "only_dl": 16427,
+  "median_weight": {
+   "edge": 250.0,
+   "interior": 294.0,
+   "only_dl": 275.0
+  },
+  "balanced_accuracy_by_weight": {
+   "235": 0.5686,
+   "240": 0.6033,
+   "245": 0.6574,
+   "250": 0.706,
+   "255": 0.7706,
+   "260": 0.8037,
+   "265": 0.8411,
+   "270": 0.859,
+   "275": 0.8587,
+   "280": 0.8483,
+   "285": 0.82,
+   "290": 0.7823,
+   "295": 0.7363,
+   "300": 0.6838
+  },
+  "best_weight": 270,
+  "best_accuracy": 0.859,
+  "edge_right": 0.837,
+  "interior_right": 0.8809,
+  "only_dl_called_interior": 0.5887
+ },
+ "hurries": {
+  "stadium_share_hurries": {
+   "mean": 0.3888,
+   "by_season": [
+    0.4844,
+    0.483,
+    0.4645,
+    0.4436,
+    0.4236,
+    0.3789,
+    0.2666,
+    0.2431,
+    0.3113
+   ]
+  },
+  "stadium_share_sacks": {
+   "mean": 0.0739,
+   "by_season": [
+    0.0787,
+    0.0412,
+    0.0305,
+    0.0718,
+    0.1004,
+    0.0572,
+    0.0959,
+    0.1159,
+    0.0739
+   ]
+  }
+ },
+ "reliability": {
+  "CB": {
+   "tkl": {
+    "r": 0.583,
+    "seasons": 9,
+    "players": 1974
+   },
+   "tfl": {
+    "r": 0.188,
+    "seasons": 9,
+    "players": 1974
+   },
+   "hav": {
+    "r": 0.361,
+    "seasons": 9,
+    "players": 1974
+   },
+   "sack": {
+    "r": 0.077,
+    "seasons": 9,
+    "players": 1974
+   },
+   "hur": {
+    "r": 0.09,
+    "seasons": 9,
+    "players": 1974
+   },
+   "pd": {
+    "r": 0.299,
+    "seasons": 9,
+    "players": 1974
+   },
+   "int": {
+    "r": 0.181,
+    "seasons": 9,
+    "players": 1974
+   }
+  },
+  "DB": {
+   "tkl": {
+    "r": 0.695,
+    "seasons": 9,
+    "players": 4551
+   },
+   "tfl": {
+    "r": 0.313,
+    "seasons": 9,
+    "players": 4551
+   },
+   "hav": {
+    "r": 0.408,
+    "seasons": 9,
+    "players": 4551
+   },
+   "sack": {
+    "r": 0.178,
+    "seasons": 9,
+    "players": 4551
+   },
+   "hur": {
+    "r": 0.237,
+    "seasons": 9,
+    "players": 4551
+   },
+   "pd": {
+    "r": 0.359,
+    "seasons": 9,
+    "players": 4551
+   },
+   "int": {
+    "r": 0.151,
+    "seasons": 9,
+    "players": 4551
+   }
+  },
+  "EDGE": {
+   "tkl": {
+    "r": 0.627,
+    "seasons": 9,
+    "players": 3266
+   },
+   "tfl": {
+    "r": 0.452,
+    "seasons": 9,
+    "players": 3266
+   },
+   "hav": {
+    "r": 0.474,
+    "seasons": 9,
+    "players": 3266
+   },
+   "sack": {
+    "r": 0.341,
+    "seasons": 9,
+    "players": 3266
+   },
+   "hur": {
+    "r": 0.301,
+    "seasons": 9,
+    "players": 3266
+   },
+   "pd": {
+    "r": 0.164,
+    "seasons": 9,
+    "players": 3266
+   },
+   "int": {
+    "r": -0.016,
+    "seasons": 9,
+    "players": 3266
+   }
+  },
+  "IDL": {
+   "tkl": {
+    "r": 0.542,
+    "seasons": 9,
+    "players": 4475
+   },
+   "tfl": {
+    "r": 0.383,
+    "seasons": 9,
+    "players": 4475
+   },
+   "hav": {
+    "r": 0.405,
+    "seasons": 9,
+    "players": 4475
+   },
+   "sack": {
+    "r": 0.268,
+    "seasons": 9,
+    "players": 4475
+   },
+   "hur": {
+    "r": 0.248,
+    "seasons": 9,
+    "players": 4475
+   },
+   "pd": {
+    "r": 0.173,
+    "seasons": 9,
+    "players": 4475
+   },
+   "int": {
+    "r": 0.002,
+    "seasons": 9,
+    "players": 4475
+   }
+  },
+  "LB": {
+   "tkl": {
+    "r": 0.814,
+    "seasons": 9,
+    "players": 6094
+   },
+   "tfl": {
+    "r": 0.473,
+    "seasons": 9,
+    "players": 6094
+   },
+   "hav": {
+    "r": 0.516,
+    "seasons": 9,
+    "players": 6094
+   },
+   "sack": {
+    "r": 0.356,
+    "seasons": 9,
+    "players": 6094
+   },
+   "hur": {
+    "r": 0.293,
+    "seasons": 9,
+    "players": 6094
+   },
+   "pd": {
+    "r": 0.191,
+    "seasons": 9,
+    "players": 6094
+   },
+   "int": {
+    "r": 0.117,
+    "seasons": 9,
+    "players": 6094
+   }
+  },
+  "S": {
+   "tkl": {
+    "r": 0.72,
+    "seasons": 9,
+    "players": 2526
+   },
+   "tfl": {
+    "r": 0.335,
+    "seasons": 9,
+    "players": 2526
+   },
+   "hav": {
+    "r": 0.396,
+    "seasons": 9,
+    "players": 2526
+   },
+   "sack": {
+    "r": 0.208,
+    "seasons": 9,
+    "players": 2526
+   },
+   "hur": {
+    "r": 0.161,
+    "seasons": 9,
+    "players": 2526
+   },
+   "pd": {
+    "r": 0.243,
+    "seasons": 9,
+    "players": 2526
+   },
+   "int": {
+    "r": 0.193,
+    "seasons": 9,
+    "players": 2526
+   }
+  }
+ },
+ "sizes": {
+  "CB": {
+   "regulars_a_season": 219,
+   "median_plays": 679,
+   "median_games": 10
+  },
+  "DB": {
+   "regulars_a_season": 506,
+   "median_plays": 687,
+   "median_games": 10
+  },
+  "EDGE": {
+   "regulars_a_season": 363,
+   "median_plays": 675,
+   "median_games": 10
+  },
+  "IDL": {
+   "regulars_a_season": 497,
+   "median_plays": 657,
+   "median_games": 10
+  },
+  "LB": {
+   "regulars_a_season": 677,
+   "median_plays": 696,
+   "median_games": 10
+  },
+  "S": {
+   "regulars_a_season": 281,
+   "median_plays": 688,
+   "median_games": 10
+  }
+ }
+}
