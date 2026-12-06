@@ -13,25 +13,29 @@ published projection's own share. This measures that on seasons already seen, be
             of record: same space, seed and trials as the served ranges)
   volume    the published projection's team terms for that fold: dropbacks and run plays (pit's ridge)
   rate      the published projection's rate for him: yards per dropback (QB), yards per carry (RB)
-  rebuilt   QB: share x dropbacks x rate.  RB: share x run plays x rate (the fit's share is of all the team's carries,
-            so the running backs' fraction of them is not applied).  WR, TE: share x dropbacks x the team's receiving
-            yards per dropback (the fit's share is of targets; this reads it as his share of the yards: nothing about
-            his own yards per target, which the published projection does not have either)
+  rebuilt   QB: share x dropbacks x rate.  RB: share x run plays x rate (the fit's share is of all the team's run
+            plays, so the running backs' fraction of them is not applied).  WR, TE: share x dropbacks x the team's
+            receiving yards per dropback. That last one is mis-scaled (found Dec 6, kept as the first run recorded
+            it): the fit's share for a receiver is his targets per team PASS PLAY (cfb/research/groups/own.py
+            `by_game`: the denominator is the team's plays of the kind), and receiving yards per pass play already
+            holds the team's targets per pass play, so that factor is in twice and the yards come out low
   outcome   his yards that season in the category, as the published projection's backtest counts them
 
 Compared, within position: the rebuilt yards, the published projection, and his last season's yards, by rank
 correlation with the outcome, with the rebuilt's edge over each (players resampled), mean absolute error, and bias.
 A second variant keeps the published projection wherever the fit has no prediction, which is what a board would do.
 
-Receivers, second run (Matt, Dec 6: the first run left wide receivers 52 yards low on average). Two more versions for
-wide receivers and tight ends, in the fit's own unit (targets):
+Receivers, second run (Matt, Dec 6: the first run left wide receivers 52 yards low on average). Three more versions
+for wide receivers and tight ends, in the fit's own unit (his targets per team pass play):
 
-  rebuilt_ypt   share x the program's projected targets x his own projected yards per target
-  rebuilt_pos   share x the program's projected targets x his position's mean yards per target (nothing of his own:
-                what the player's term adds is the gap between the two)
+  rebuilt_ypt   share x the program's projected pass plays x his own projected yards per target
+  rebuilt_pos   share x the program's projected pass plays x his position's mean yards per target (nothing of his
+                own: what the player's term adds is the gap between the two)
+  rebuilt_team  share x the program's projected pass plays x the program's projected yards per target (its receiving
+                yards per pass play over its targets per pass play): the first run's version with the scale put right
 
-  targets       projected pass plays x the program's targets per pass play, from its last two seasons by a line fit
-                on the seasons before the fold (as the published projection does receiving yards per pass play)
+  targets per   the program's, from its last two seasons by a line fit on the seasons before the fold (as the
+  pass play     published projection does receiving yards per pass play)
   yards per     his last two seasons' receiving yards per target (the earlier at half weight), pulled toward his
   target        position's mean by n / (n + K), plus a shift per level changed; the mean, the shift and K all from the
                 seasons before the fold (K by squared error on those seasons' players, weighted by targets). The same
@@ -237,9 +241,9 @@ def rebuild(d: pd.DataFrame) -> np.ndarray:
 
 
 def rebuild_targets(d: pd.DataFrame, rate: str) -> np.ndarray:
-    """Receivers in the fit's own unit: share x projected targets x yards per target (`rate`: his own or his
-    position's). Other positions keep the first run's yards."""
-    return np.where(d["position"].isin(REC), d["fit_share"] * d["dropbacks"] * d["tpp"] * d[rate], rebuild(d))
+    """Receivers in the fit's own unit (targets per team pass play): share x projected pass plays x yards per target
+    (`rate`: his own, his position's or the program's). Other positions keep the first run's yards."""
+    return np.where(d["position"].isin(REC), d["fit_share"] * d["dropbacks"] * d[rate], rebuild(d))
 
 
 def unmatched(fs: pd.DataFrame, pub: pd.DataFrame, tr: pd.DataFrame) -> dict:
@@ -315,10 +319,13 @@ def main() -> int:
     matched = d[d["fit_share"].notna()].reset_index(drop=True)
     matched["rebuilt"] = rebuild(matched)
     matched = matched[matched["rebuilt"].notna()].reset_index(drop=True)
-    matched["rebuilt_ypt"], matched["rebuilt_pos"] = rebuild_targets(matched, "ypt"), rebuild_targets(matched, "ypt_pos")
-    recv = matched[matched["position"].isin(REC) & matched["rebuilt_ypt"].notna()].reset_index(drop=True)
-    others = ("rebuilt", "rebuilt_pos", "point", "carry")
-    whole = matched[matched["rebuilt_ypt"].notna()].reset_index(drop=True)
+    matched["ypt_team"] = matched["rec_ypd"] / matched["tpp"].clip(lower=0.3)
+    for col, rate in (("rebuilt_ypt", "ypt"), ("rebuilt_pos", "ypt_pos"), ("rebuilt_team", "ypt_team")):
+        matched[col] = rebuild_targets(matched, rate)
+    ok = matched[["rebuilt_ypt", "rebuilt_pos", "rebuilt_team"]].notna().all(axis=1)
+    recv = matched[matched["position"].isin(REC) & ok].reset_index(drop=True)
+    others = ("rebuilt_team", "rebuilt_pos", "rebuilt", "point", "carry")
+    whole = matched[ok].reset_index(drop=True)
     every = d.assign(rebuilt_or_published=np.where(d["fit_share"].notna(), np.nan, d["point"]))
     every.loc[d["fit_share"].notna(), "rebuilt_or_published"] = rebuild(d[d["fit_share"].notna()])
     every["rebuilt_or_published"] = every["rebuilt_or_published"].fillna(every["point"])
