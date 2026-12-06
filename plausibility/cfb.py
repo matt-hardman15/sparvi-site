@@ -225,6 +225,71 @@ DEF_MAX = {"tkl": 220, "sack": 30, "int": 16}
 DEF_SHARE_MAX = 0.4
 DEF_ROOMS = {"EDGE": "DL", "DL": "DL", "LB": "LB", "DB": "DB"}
 DEF_MIN_PROGRAMS = 100          # openings are for every FBS program (about 135)
+# A defender's profile (DEF-PROFILE, cfb_defender_profile). Calibrated on the Dec 6 2026 trial (174 entrants, 125 with a
+# profile): the largest "above a backup" figures were 10.5 disruption plays and 75.8 tackles, on at most 739 plays
+# faced in 11 games; an adjusted rate was never under half or over twice the raw one (the engine's own limit); no
+# count in the profile was above the same player's season total. The bounds leave room for a full season with bowls
+# and still catch a rate left as a fraction, a count taken for a rate, or another player's line.
+DEF_PROF_PARTS = ["tkl", "tfl", "hav", "sack", "hur", "pd", "int"]
+DEF_PROF_NEVER = {"hur", "int"}          # counts at every position (the registration and its amendment)
+DEF_PROF_MAX = {"dab": 40.0, "tab": 150.0, "plays": 1400, "g": 16}
+DEF_LEVELS = {"FCS": 0, "G5": 1, "Power": 2}
+
+
+def defender_profile_problems(d: dict, window: int) -> tuple[list[str], int]:
+    """(what is wrong with a defenders' file's profile, how many players have one). The file says what the model is and
+    how it stands; a player under the minimums has only his position and plays; a regular has every part of his game
+    with a count inside his season total, a rate that is his count over the plays, an adjusted rate within the engine's
+    limit, and a percentile exactly for the parts graded at his position; what he made above a backup and his similar
+    seasons are ones the method can produce; the file's own counts hold."""
+    P, out, n = d["profile"], [], 0
+    if (not str(P.get("model", "")).startswith("CFB defender profile v") or P.get("state") not in ("experimental", "validated")
+            or (P["state"] == "experimental" and not P.get("reason")) or P.get("season") != window - 1 or not P.get("games_through")
+            or not str(P["games_through"]).startswith((str(window - 1), str(window)))):
+        out.append(f"{window}: the profile is described as {dict((k, P.get(k)) for k in ('model', 'state', 'season', 'games_through'))}")
+    for k in DEF_PROF_NEVER:
+        if any(k in v for v in P["graded"].values()):
+            out.append(f"{window}: {k} is graded")
+    reg = under = 0
+    for r in d["players"]:
+        pr = r.get("prof")
+        if pr is None:
+            continue
+        n += 1
+        who = f"{window}: {r['name']} ({r['grp']})"
+        if pr["pos"] not in P["positions"] or not (1 <= pr["g"] <= DEF_PROF_MAX["g"]) or not (1 <= pr["plays"] <= DEF_PROF_MAX["plays"]) \
+                or pr["reg"] != (pr["plays"] >= P["min_plays"] and pr["g"] >= P["min_games"]):
+            out.append(f"{who} has a profile at {pr['pos']} on {pr['plays']} plays in {pr['g']} games, regular {pr['reg']}")
+            break
+        if not pr["reg"]:
+            under += 1
+            if set(pr) - {"pos", "plays", "g", "reg"}:
+                out.append(f"{who} is under the minimums and carries {sorted(set(pr) - {'pos', 'plays', 'g', 'reg'})}")
+                break
+            continue
+        reg += 1
+        c = pr.get("c") or []
+        graded = set(P["graded"][pr["pos"]])
+        bad = [x["k"] for x in c] != DEF_PROF_PARTS
+        for x in ([] if bad else c):
+            bad = bad or not (0 < x["n"] <= pr["plays"]) or x["ct"] < 0 or abs(x["raw"] - 100 * x["ct"] / x["n"]) > 0.011 \
+                or not (0.5 * x["raw"] - 0.02 <= x["adj"] <= 2 * x["raw"] + 0.02) or (("pct" in x) != (x["k"] in graded)) \
+                or ("pct" in x and (not (1 <= x["pct"] <= 99) or not x.get("shr", 0) > 0)) \
+                or (x["k"] != "hav" and r.get(x["k"]) is not None and x["ct"] > r[x["k"]] + 0.11)
+        if not bad:
+            by = {x["k"]: x for x in c}
+            bad = not (by["pd"]["n"] == by["int"]["n"] <= by["sack"]["n"] == by["hur"]["n"] <= by["tkl"]["n"] == pr["plays"])
+        bad = bad or abs(pr.get("dab", 0)) > DEF_PROF_MAX["dab"] or abs(pr.get("tab", 0)) > DEF_PROF_MAX["tab"] or ("tab" in pr and pr["pos"] != "LB")
+        sim = pr.get("sim") or []
+        bad = bad or len(sim) > P["n_similar"] or any(
+            x["id"] == r["id"] or not x.get("name") or not (P["similar_seasons"][0] <= x["season"] <= P["similar_seasons"][1])
+            or DEF_LEVELS.get(x["lvl"], -1) < DEF_LEVELS[r["lvl"]] for x in sim)
+        if bad:
+            out.append(f"{who} has the profile {pr}")
+            break
+    if (reg, under) != (P.get("with_profile"), P.get("under_minimum")) and not out:
+        out.append(f"{window}: {reg} with a profile and {under} under the minimums; the file says {P.get('with_profile')} and {P.get('under_minimum')}")
+    return out, n
 
 PROJ_RANGE_FROM = (1, 2, 4)   # the projection version from which a range always holds its projection (PROJ-RANGE)
 VALUE_MAX = 400        # index points: four average starters' production in one player
@@ -396,7 +461,7 @@ def portal(suite: Suite) -> None:
             if bad:
                 dv.append(f"{w['window']}: {r['name']} ({r['grp']}, {r['lvl']}) has {have} in {r.get('g')} team games")
                 break
-    suite.check(PORTAL, "defenders are a listing: one row a player by group and name, with season counts a season can hold and no grade", not dv,
+    suite.check(PORTAL, "defenders are a listing: one row a player by group and name, with season counts a season can hold and no rank", not dv,
                 dv[0] if dv else (f"{n_dv:,} defenders" if n_dv else "no window lists defenders yet"))
     # Defenders' pages and a program's defensive openings (DEF-PAGES), in files written since then. A player: his room
     # is his group's, his page path is the registry's, his shares of the team's work are ones one player can hold and
@@ -441,6 +506,17 @@ def portal(suite: Suite) -> None:
                     break
     suite.check(PORTAL, "a defender's page fields and a program's defensive openings hold together: rooms, paths, shares one player can hold, season lines that add up", not dp,
                 dp[0] if dp else (f"{n_dp:,} defenders" if n_dp else "no window has defenders' pages yet"))
+    # A defender's profile (DEF-PROFILE), in files written since then.
+    pf, n_pf = [], 0
+    for w in idx:
+        path = f"site/data/cfb/portal/defense_{w['window']}.json"
+        if suite.path(path).exists() and suite.load(path).get("profile"):
+            bad, n = defender_profile_problems(suite.load(path), w["window"])
+            pf, n_pf = pf + bad, n_pf + n
+        elif suite.path(path).exists() and any("prof" in r for r in suite.load(path)["players"]):
+            pf.append(f"{w['window']}: defenders carry a profile and the file does not say what it is")
+    suite.check(PORTAL, "a defender's profile holds together: who has one, rates that are his counts over the plays, percentiles only where graded, and the model's standing stated", not pf,
+                pf[0] if pf else (f"{n_pf:,} defenders" if n_pf else "no window has defenders' profiles yet"))
     suite.check(PORTAL, "a window with no entrants is labeled with when it opens", not unopened,
                 unopened[0] if unopened else ", ".join(f"{w['window']} opens {w['opens']}" for w in idx if w["players"] == 0) or "every window has entrants")
 

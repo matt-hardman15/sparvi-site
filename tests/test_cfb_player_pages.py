@@ -235,3 +235,40 @@ def test_a_defender_gets_a_page_of_his_season_lines_with_no_grade(tmp_path):
     P.register_urls(data / "player_urls.json", [_defender(name="A. Stone")])
     P.register_urls(data / "player_urls.json", [_defender()])
     assert CP.redirects(data)["cfb/players/a-stone-900"] == "cfb/players/avery-stone-900"
+
+
+def test_a_defender_with_enough_plays_gets_his_profile_and_the_models_standing(tmp_path):
+    """DEF-PROFILE: a file that describes the profile gives a regular his percentiles, the table they are made from, what
+    he made above a backup and his similar seasons, with the card's reason printed; a player under the minimums is told
+    why he has none; every number in the summary is on the page."""
+    data = _site(tmp_path, [_player()])
+    head = {"model": "CFB defender profile v1.1.0", "state": "experimental", "reason": "its registered test was not passed", "season": 2026,
+            "games_through": "2026-11-29", "min_plays": 300, "min_games": 6, "front_cut": 270, "regulars": {"LB": 1314, "S": 547, "EDGE": 830},
+            "starters": {"LB": 2, "S": 2, "EDGE": 2}, "value_seasons": [2022, 2026], "similar_seasons": [2024, 2026], "n_similar": 3}
+
+    def part(k, n, ct, adj, pct=None):
+        return {"k": k, "n": n, "ct": ct, "raw": round(100 * ct / n, 2), "adj": adj, **({} if pct is None else {"shr": adj - 0.1, "pct": pct})}
+    prof = {"pos": "LB", "plays": 742, "g": 11, "reg": True, "dab": 4.2, "tab": -3.5,
+            "c": [part("tkl", 742, 80.0, 10.5, 71), part("tfl", 742, 9.5, 1.2, 83), part("hav", 742, 12.5, 1.6, 64), part("sack", 351, 3.0, 0.8, 41),
+                  part("hur", 351, 4.0, 1.1), part("pd", 322, 2.0, 0.6), part("int", 322, 1.0, 0.3)],
+            "sim": [{"id": "901", "name": "Cole Reserve", "team": "Alpha State", "season": 2026, "lvl": "G5"},
+                    {"id": "777", "name": "Old Timer", "team": "Beta Tech", "season": 2024, "lvl": "Power"}]}
+    star = _defender(prof=prof)
+    thin = _defender(id="901", name="Cole Reserve", grp="DB", room="DB", pos="S", prof={"pos": "S", "plays": 120, "g": 3, "reg": False})
+    none = _defender(id="902", name="No Weight", grp="DL", room="DL", pos="DL")
+    (data / "portal" / "defense_2027.json").write_text(json.dumps({"window": 2027, "as_of": "2026-12-06", "groups": ["EDGE", "DB", "LB", "DL"],
+                                                                   "profile": head, "players": [star, thin, none]}), encoding="utf-8")
+    pages = {p["path"]: p for p in CP.build(data)}
+    a, t, n = (pages[f"cfb/players/{CP.path_for(d)}"]["body"] for d in (star, thin, none))
+    assert "<h2>2026 profile</h2>" in a and "among 1,314 linebackers" in a and "83rd · 1.10" in a and "Highest: tackles for loss (83rd), tackles (71st)." in a
+    assert "<td>not graded</td>" in a and a.count("not graded</td>") == 3 and "351 dropbacks" in a and "<td>10.78</td>" in a        # hurries, passes defended, interceptions
+    assert "Disruption plays above a backup" in a and "+4.2" in a and "−3.5" in a and "top 2 linebackers by tackles" in a and "2022 to 2026" in a
+    assert '<a href="/cfb/players/cole-reserve-901/">Cole Reserve</a> (Alpha State 2026, Group of Five)' in a and "Old Timer (Beta Tech 2024, Power conference)" in a
+    assert "CFB defender profile v1.1.0 (experimental: its registered test was not passed)." in a and "has not passed its test" in a and "not a grade" not in a
+    assert "against his own schedule" in a                                         # he played outside the Power conferences
+    assert "highest mark is the 83rd percentile among linebackers for tackles for loss" in a
+    summary = re.search(r'<p class="page-summary">(.*?)</p>', a, re.S).group(1)
+    text = re.sub(r"<[^>]+>", " ", "".join(re.findall(r"<table.*?</table>", a, re.S)))
+    assert not {x for x in _numbers(re.sub(r"&[a-z#0-9]+;", " ", summary)) if x not in _numbers(text) and x.rstrip(".") not in _numbers(text)}
+    assert "a line in 3 games" in t and "under the 300 plays and 6 games a percentile needs" in t and "pbars" not in t and "not a grade" in t
+    assert "He has no profile for 2026" in n and "Above a backup" not in n

@@ -395,7 +395,7 @@ def test_projection_outside_its_range_fails(root):
 
 def test_defender_listing_problems_fail(root):
     """BOARD-DEFENSE: the listing is counts a season can hold, consistent with each other, in name order, with no grade."""
-    name = "defenders are a listing: one row a player by group and name, with season counts a season can hold and no grade"
+    name = "defenders are a listing: one row a player by group and name, with season counts a season can hold and no rank"
     rel = "site/data/cfb/portal/defense_2027.json"
     if not (root / rel).exists():
         pytest.skip("no window lists defenders")
@@ -445,6 +445,71 @@ def test_defender_page_and_opening_problems_fail(root):
     assert doctored(lambda d: next(iter(d["programs"][0]["open"].values())).update(tkl_p=0.99, tkl=0.2))   # the portal's part above the whole
     assert doctored(lambda d: d["programs"].append(d["programs"][0]))                           # a program twice
     assert doctored(lambda d: d.update(programs=d["programs"][:20]))                            # most programs missing
+
+
+def _with_profile(d: dict) -> int:
+    """Put a made-up profile on a defenders' file (the committed one may be from before DEF-PROFILE): the first FBS
+    linebacker with a line gets a regular's profile, the next player one under the minimums. Returns the first's index."""
+    i = next(k for k, r in enumerate(d["players"]) if r["grp"] == "LB" and r["lvl"] != "FCS" and (r.get("tkl") or 0) >= 20)
+    j = next(k for k, r in enumerate(d["players"]) if k != i)
+    r = d["players"][i]
+    for x in d["players"]:
+        x.pop("prof", None)
+
+    def part(k, n, ct, adj, pct=None):
+        return {"k": k, "n": n, "ct": ct, "raw": round(100 * ct / n, 2), "adj": adj, **({} if pct is None else {"shr": max(adj, 0.3), "pct": pct})}
+    tkl = float(min(r["tkl"], 20))
+    r["prof"] = {"pos": "LB", "plays": 700, "g": 11, "reg": True, "dab": 3.1, "tab": 12.0,
+                 "c": [part("tkl", 700, tkl, round(100 * tkl / 700, 2), 55), part("tfl", 700, 0.0, 0.0, 12), part("hav", 700, 0.0, 0.0, 9),
+                       part("sack", 330, 0.0, 0.0, 20), part("hur", 330, 0.0, 0.0), part("pd", 300, 0.0, 0.0), part("int", 300, 0.0, 0.0)],
+                 "sim": [{"id": "x1", "name": "Some One", "team": "Alpha", "season": 2025, "lvl": "Power"}]}
+    d["players"][j]["prof"] = {"pos": "S", "plays": 120, "g": 3, "reg": False}
+    d["profile"] = {"model": "CFB defender profile v1.1.0", "state": "experimental", "reason": "its registered test was not passed", "season": d["window"] - 1,
+                    "games_through": f"{d['window'] - 1}-11-29", "min_plays": 300, "min_games": 6, "front_cut": 270,
+                    "positions": ["EDGE", "IDL", "LB", "CB", "S", "DB"],
+                    "graded": {"EDGE": ["tkl", "tfl", "hav", "sack"], "IDL": ["tkl", "tfl", "hav", "sack"], "LB": ["tkl", "tfl", "hav", "sack"],
+                               "CB": ["tkl", "hav", "pd"], "S": ["tkl", "tfl", "hav"], "DB": ["tkl", "tfl", "hav", "pd"]},
+                    "n_similar": 3, "similar_seasons": [d["window"] - 3, d["window"] - 1], "with_profile": 1, "under_minimum": 1}
+    return i
+
+
+def test_defender_profile_problems_fail(root):
+    """DEF-PROFILE: who has a profile, rates that are his counts over the plays, percentiles only where graded, value
+    and similar seasons the method can produce, and the model's standing stated."""
+    name = "a defender's profile holds together: who has one, rates that are his counts over the plays, percentiles only where graded, and the model's standing stated"
+    rel = "site/data/cfb/portal/defense_2027.json"
+    if not (root / rel).exists():
+        pytest.skip("no window lists defenders")
+    assert name not in failed(root)                              # the committed file, with or without a profile
+    fresh = json.loads((root / rel).read_text(encoding="utf-8"))
+    i = _with_profile(fresh)
+
+    def doctored(change):
+        (root / rel).unlink()
+        d = json.loads(json.dumps(fresh))
+        change(d)
+        (root / rel).write_text(json.dumps(d), encoding="utf-8")
+        return name in failed(root)
+    prof = lambda d: d["players"][i]["prof"]                     # noqa: E731
+    assert not doctored(lambda d: None)                          # the made-up profile itself passes
+    assert doctored(lambda d: d.pop("profile"))                  # profiles and nothing that says what they are
+    assert doctored(lambda d: d["profile"].update(reason=None))  # experimental with no reason
+    assert doctored(lambda d: d["profile"].update(season=d["window"]))                   # a season not yet played
+    assert doctored(lambda d: d["profile"]["graded"]["LB"].append("hur"))                # hurries graded
+    assert doctored(lambda d: prof(d).update(plays=250))                                 # under the minimum and still graded
+    assert doctored(lambda d: prof(d)["c"][0].update(raw=prof(d)["c"][0]["raw"] / 100))  # a rate left as a fraction
+    assert doctored(lambda d: prof(d)["c"][0].update(adj=prof(d)["c"][0]["raw"] * 3))    # an adjustment past the engine's limit
+    assert doctored(lambda d: prof(d)["c"][0].update(ct=d["players"][i]["tkl"] + 9, raw=round(100 * (d["players"][i]["tkl"] + 9) / 700, 2),
+                                                     adj=round(100 * (d["players"][i]["tkl"] + 9) / 700, 2)))       # more tackles than his season
+    assert doctored(lambda d: prof(d)["c"][4].update(shr=0.5, pct=70))                   # a percentile for hurries
+    assert doctored(lambda d: prof(d)["c"][1].pop("pct"))                                # a graded part with none
+    assert doctored(lambda d: prof(d)["c"][3].update(n=900))                             # more dropbacks than plays
+    assert doctored(lambda d: prof(d).update(dab=400.0))                                 # a rate times plays, a hundred times over
+    assert doctored(lambda d: prof(d).update(pos="EDGE"))                                # tackles above a backup for a non-linebacker
+    assert doctored(lambda d: prof(d)["sim"][0].update(id=d["players"][i]["id"]))        # similar to himself
+    assert doctored(lambda d: prof(d)["sim"][0].update(lvl="FCS"))                       # a season below his level
+    assert doctored(lambda d: next(r for r in d["players"] if r.get("prof") and not r["prof"]["reg"])["prof"].update(dab=1.0))   # under the minimums, with a value
+    assert doctored(lambda d: d["profile"].update(with_profile=5))                       # the file's count does not hold
 
 
 def test_profile_forecast_problems_fail(root):

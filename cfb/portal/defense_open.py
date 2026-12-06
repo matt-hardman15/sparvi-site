@@ -24,6 +24,7 @@ player who was hurt or did not record a statistic counts as gone, as on offense.
 
     openings(L, t, as_of) -> (programs, numbers)
     document(L, t, as_of, left, urls) -> the whole defenders' file, as the board's export writes it
+    profiled(L, t, as_of, rows) -> the rows with last season's profile (DEF-PROFILE), and what the file says of it
 """
 from __future__ import annotations
 
@@ -38,15 +39,50 @@ from cfb.portal import defense as DF
 
 def document(L, t: int, as_of, left, urls) -> dict:
     """site/data/cfb/portal/defense_<t>.json, whole: the listing's rows (defense.rows), each with his estimated seasons
-    left (`left(exp)`, the export's rule) and his page's path from the registry at `urls` (the offense's registry, which
-    only grows), and every FBS program's openings. The export calls this and writes what it returns."""
+    left (`left(exp)`, the export's rule), his page's path from the registry at `urls` (the offense's registry, which
+    only grows) and, since DEF-PROFILE, last season's profile (`prof`, cfb/defense/publish.py; the file's `profile` says
+    what it is and how the model stands); and every FBS program's openings. The export calls this and writes what it
+    returns.
+
+    The profile reads the per-game box-score lines, which are research tables. A machine without them (a pull request's
+    runner, the weekly refresh) returns the published file as it is, once that file has a profile: a listing is never
+    written back without one. The daily portal job (SPARVI_REQUIRE_SCORED=1) stops instead."""
+    import json
+    import os
+    from pathlib import Path
+
+    from cfb.defense import publish as DP
     from cfb.portal import players as P
+    have = DP.available(L, t)
+    if not have:
+        if os.environ.get("SPARVI_REQUIRE_SCORED") == "1":
+            raise RuntimeError(f"defenders, {t} window: the box-score tables the profile reads are not here (python -m ingest.cfb.seed restore-research)")
+        f = Path(urls).parent / "portal" / f"defense_{t}.json"
+        if f.exists():
+            old = json.loads(f.read_text(encoding="utf-8"))
+            if old.get("profile"):
+                print(f"defenders, {t} window: kept as published (no box-score tables here)")
+                return old
     rows = [{**r, **({} if left(r["exp"]) is None else {"left": left(r["exp"])})} for r in DF.rows(L, t, as_of)]
     reg = P.register_urls(urls, rows)
     rows = [{**r, "url": reg[r["id"]][-1]} for r in rows]
     programs, numbers = openings(L, t, as_of)
-    return {"window": t, "as_of": str(pd.Timestamp(as_of).date()), "groups": list(DF.GROUPS), "rooms": list(DF.ROOMS),
-            "numbers": numbers, "players": rows, "programs": programs}
+    doc = {"window": t, "as_of": str(pd.Timestamp(as_of).date()), "groups": list(DF.GROUPS), "rooms": list(DF.ROOMS), "numbers": numbers}
+    if have:
+        doc["profile"], rows = profiled(L, t, as_of, rows)
+    return {**doc, "players": rows, "programs": programs}
+
+
+def profiled(L, t: int, as_of, rows: list[dict]) -> tuple[dict, list[dict]]:
+    """(the file's `profile`, the rows each with his `prof` where he has one). The model's state and reason come from
+    its card through the gate: it is experimental, and the pages print the reason."""
+    from backtest.gate import require_passing
+    from cfb.defense import publish as DP
+    from sparvi import registry
+    st = require_passing(DP.MODEL)
+    recs, head = DP.build(M.live(L), t, as_of, {r["id"] for r in rows})
+    head = {"model": registry.stamp(DP.MODEL)["label"], "state": st["state"], "reason": st.get("reason"), **head}
+    return head, [{**r, **({"prof": recs[r["id"]]} if r["id"] in recs else {})} for r in rows]
 
 
 MIN_SHARE = 0.05         # leave rates are measured on players with at least this share of a room's tackles (as on offense)

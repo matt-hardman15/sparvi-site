@@ -13,9 +13,12 @@ windows' boards gets his page from the newer one. Paths come from site/data/cfb/
 (the board links to every player) but it is noindex and left out of the sitemap.
 
 Defenders (DEF-PAGES, Dec 5 2026) get the same kind of page from site/data/cfb/portal/defense_<window>.json
-(cfb/portal/defense.py): who he is, his portal status, last season's line and his season lines. No percentile,
-projection or fit: the record holds season counts for a defender and no snap counts, and the page says so. A defender
-with fewer than DEF_INDEX_MIN tackles last season keeps his page (the listing links to every one) but it is noindex.
+(cfb/portal/defense.py): who he is, his portal status, last season's line and his season lines. Since DEF-PROFILE
+(Dec 6 2026) a defender with enough plays also has last season's profile (cfb/defense/publish.py): a percentile within
+his position for each part of his game the box score can grade, what he produced above a backup, and the seasons his
+most resembles. The model is experimental and the page prints the card's reason; there is no projection or fit, and no
+snap counts exist, which the page says. A defender with fewer than DEF_INDEX_MIN tackles last season keeps his page
+(the listing links to every one) but it is noindex.
 
 Summaries are built by rule; tests/test_cfb_player_pages.py checks that every number in one is on the page. Standard
 library only (Quarto post-render).
@@ -370,7 +373,7 @@ def def_load(data: Path) -> tuple[list[dict], dict]:
         d = json.loads(f.read_text(encoding="utf-8"))
         ps = [{**x, "window": t} for x in d["players"] if "seasons" in x]
         if ps:
-            return ps, {"as_of": d["as_of"], "opens": wins[t]["opens"], "window": t}
+            return ps, {"as_of": d["as_of"], "opens": wins[t]["opens"], "window": t, **({"profile": d["profile"]} if d.get("profile") else {})}
     return [], {}
 
 
@@ -378,6 +381,96 @@ def def_last(p: dict) -> dict | None:
     """His line for the season before the window (the one the listing shows): where he has two, the one with more tackles."""
     lines = [x for x in p["seasons"] if x["season"] == p["window"] - 1]
     return max(lines, key=lambda x: x.get("tkl") or 0) if lines else None
+
+
+# The profile's parts (DEF-PROFILE): label, and the plays that can produce one.
+DEF_COMP = {"tkl": ("Tackles", "plays"), "tfl": ("Tackles for loss", "plays"), "hav": ("Disruption", "plays"), "sack": ("Sacks", "dropbacks"),
+            "hur": ("Hurries", "dropbacks"), "pd": ("Passes defended", "pass attempts"), "int": ("Interceptions", "pass attempts")}
+PROF_POS = {"EDGE": ("edge player", "edge players"), "IDL": ("interior lineman", "interior linemen"), "LB": ("linebacker", "linebackers"),
+            "CB": ("cornerback", "cornerbacks"), "S": ("safety", "safeties"), "DB": ("defensive back", "defensive backs")}
+DEF_STRENGTH = 66         # a percentile from which a part of his game is named a strength (the bars' orange band)
+
+
+def above(v: float) -> str:
+    return f"{v:+.1f}".replace("-", "−")
+
+
+def def_graded(p: dict) -> list[dict]:
+    """The parts of his game with a percentile, in the profile's order."""
+    return [c for c in (p.get("prof") or {}).get("c", []) if c.get("pct") is not None]
+
+
+def def_best(p: dict) -> dict | None:
+    """His highest percentile (the first in the profile's order on a tie)."""
+    g = def_graded(p)
+    return max(g, key=lambda c: c["pct"]) if g else None
+
+
+def def_profile(p: dict, head: dict, player_path) -> list[str]:
+    """Last season's profile (cfb_defender_profile): bars for the graded parts, the table they are made from, what he
+    produced above a backup and the seasons his most resembles. Every number is the file's. Nothing for a file written
+    before the profile."""
+    hp, pr = head.get("profile"), p.get("prof")
+    if not hp:
+        return []
+    out = [f"<h2>{hp['season']} profile</h2>"]
+    stand = f'{e(hp["model"])} ({e(hp["state"])}' + (f': {e(hp["reason"])}' if hp.get("reason") else "") + ")."
+    if not pr:
+        return out + [f"<p>He has no profile for {hp['season']}: no line in a game with plays on record, or no position the profile can place "
+                      "(a lineman listed only as a lineman, with no weight).</p>"]
+    one, many = PROF_POS[pr["pos"]]
+    if not pr["reg"]:
+        return out + [f"<p>He has a line in {pr['g']} {'game' if pr['g'] == 1 else 'games'} with plays on record, and his team's defense faced "
+                      f"{pr['plays']:,} plays in them: under the {hp['min_plays']} plays and {hp['min_games']} games a percentile needs.</p>"]
+    graded = def_graded(p)
+    out.append(f'<p class="note"><strong>Experimental.</strong> For each part of his game the box score can grade at his position: his percentile among '
+               f'{hp["regulars"][pr["pos"]]:,} {many} with at least {hp["min_plays"]} plays faced and a line in {hp["min_games"]} games (orange better, blue '
+               "worse), then his rate per 100 of the plays that can produce it, adjusted for the offenses he faced and pulled toward the "
+               "position's average where the sample is thin.</p>")
+    out.append('<div class="pbars static">' + "".join(
+        f'<div class="lab">{e(DEF_COMP[c["k"]][0])}</div>'
+        f'<div class="track"><div class="fill" style="width:{c["pct"]}%;background:{band(c["pct"])}"></div></div>'
+        f'<div class="val">{ordinal(c["pct"])} · {c["shr"]:.2f}</div>' for c in graded) + "</div>")
+    strong = sorted((c for c in graded if c["pct"] >= DEF_STRENGTH), key=lambda c: -c["pct"])
+    if strong:
+        out.append("<p>Highest: " + e(", ".join(f"{DEF_COMP[c['k']][0].lower()} ({ordinal(c['pct'])})" for c in strong)) + ".</p>")
+    rows = [[e(DEF_COMP[c["k"]][0]), dnum(c["ct"]), f"{c['n']:,} {DEF_COMP[c['k']][1]}", f"{c['raw']:.2f}", f"{c['adj']:.2f}",
+             f"{c['shr']:.2f}" if c.get("pct") is not None else "—", ordinal(c["pct"]) if c.get("pct") is not None else "not graded"] for c in pr["c"]]
+    out += [_table(["Part of his game", "Count", "Out of", "Per 100", "Adjusted", "Pulled to average", "Percentile"], rows, left=1),
+            f'<p class="note">Counts are from his {pr["g"]} games with plays on record, through {e(long_day(hp["games_through"]))}, so they can be under the '
+            f"season totals above. Out of is what his team's defense faced in those games, not the snaps he played. Adjusted is the rate per 100 "
+            "against an average offense; pulled to average is that rate moved toward his position's average by how little one season of it "
+            "says, and it is what the percentile ranks. Disruption is tackles for loss, "
+            "passes defended and interceptions together. Hurries (kept by each home team's statisticians) and interceptions (too rare to repeat "
+            "from one season) are counts at every position, and a part the box score says little about at his position is not graded. "
+            f"He is compared as {'an' if one[0] in 'aeiou' else 'a'} {one}"
+            + (", from his school's roster: a lineman listed only as a lineman is an edge player under "
+               f"{hp['front_cut']} pounds and interior at {hp['front_cut']} or more." if pr["pos"] in ("EDGE", "IDL") else
+               ": his school's roster lists him only as a defensive back, so the comparison is with every defensive back." if pr["pos"] == "DB" else
+               ", the position his school's roster gives him.")
+            + (" Players at every level are ranked together, and the adjustment links levels only through the games played between them: read a "
+               "percentile from outside the Power conferences as how he did against his own schedule." if p["lvl"] != "Power" else "") + "</p>"]
+    if pr.get("dab") is not None:
+        n = hp["starters"][pr["pos"]]
+        y0, y1 = hp["value_seasons"]
+        vals = [["Disruption plays above a backup", above(pr["dab"])]] + ([["Tackles above a backup", above(pr["tab"])]] if pr.get("tab") is not None else [])
+        out += ["<h2>Above a backup</h2>", _table(["", ""], vals),
+                f'<p class="note">His disruption rate (adjusted and pulled toward average, as above) less that of backups at his position and level, times '
+                f"the {pr['plays']:,} plays his team's defense faced in his games"
+                + (". Tackles are beside it because a linebacker's job shows up there more than in disruption" if pr.get("tab") is not None else "")
+                + f". A backup is a player with enough plays who is outside his team's top {n} {many} by tackles; the backups' rate is from the {y0} to {y1} "
+                "seasons. A rotation player shares his team's plays with the starters, so this undersells anyone who played part of the snaps.</p>"]
+    if pr.get("sim"):
+        y0, y1 = hp["similar_seasons"]
+
+        def link(x: dict) -> str:
+            path = player_path(x["id"])
+            return f'<a href="/{PREFIX}{path}/">{e(x["name"])}</a>' if path else e(x["name"])
+        out += ["<h2>Similar seasons</h2>",
+                f"<p>The nearest seasons by {many} with enough plays, {y0} to {y1}, on the graded rates, height and weight, from his own level or above: "
+                + "; ".join(f"{link(x)} ({e(x['team'])} {x['season']}{similar_level(x)})" for x in pr["sim"]) + ".</p>"]
+    out.append(f'<p class="note">{stand} <a href="{DEF_LIST}#the-profile">How the profile is made and tested</a>.</p>')
+    return out
 
 
 def def_status(p: dict) -> str:
@@ -401,6 +494,10 @@ def def_summary(p: dict) -> str:
             out.append(f"That was {100 * p['tsh']:.1f}% of {s['team']}'s tackles.")
     else:
         out.append(f"He has no defensive statistics on record for {p['window'] - 1}.")
+    best = def_best(p)
+    if best:
+        out.append(f"In an experimental profile of that season his highest mark is the {ordinal(best['pct'])} percentile among "
+                   f"{PROF_POS[p['prof']['pos']][1]} for {DEF_COMP[best['k']][0].lower()}.")
     return " ".join(out)
 
 
@@ -418,7 +515,7 @@ def def_titles(p: dict, dup: bool) -> tuple[str, str]:
     return title, next((x for x in descs if 120 <= len(x) <= 155), descs[-1][:155])
 
 
-def def_body(p: dict, head: dict, team_link) -> str:
+def def_body(p: dict, head: dict, team_link, player_path=lambda pid: None) -> str:
     one, many = DEF_POS[p["pos"]]
     out = [f'<p class="kicker">{e(one.capitalize())} · Transfer portal, {e(window_label(head["opens"]))}</p>',
            f'<p class="page-summary">{e(def_summary(p))}</p>',
@@ -458,10 +555,17 @@ def def_body(p: dict, head: dict, team_link) -> str:
                 f"As of {e(long_day(head['as_of']))}.</p>"]
     else:
         out.append("<p>He has no defensive statistics on record in the seasons shown.</p>")
-    out.append('<p class="note"><strong>What this page is.</strong> A record of what he was credited with, not a grade. '
-               "There are no snap counts for defenders, so nothing here says how much he played, and no number is adjusted for "
-               "opponents or scheme." + (" A defensive back's counts need the most care: quarterbacks throw away from a good "
-                                         "corner, so few passes defended can mean he was avoided." if p["grp"] == "DB" else "")
+    out += def_profile(p, head, player_path)
+    profiled = bool(def_graded(p))
+    out.append('<p class="note"><strong>What this page is.</strong> '
+               + ("A record of what he was credited with, and an experimental profile of it that has not passed its test. "
+                  "There are no snap counts for defenders, so nothing here says how much he played: a low rate can mean a lesser player or "
+                  "fewer snaps. The season totals are not adjusted for anything; the profile's rates are adjusted for the offenses he faced, "
+                  "not for scheme." if profiled else
+                  "A record of what he was credited with, not a grade. "
+                  "There are no snap counts for defenders, so nothing here says how much he played, and no number is adjusted for "
+                  "opponents or scheme.") + (" A defensive back's counts need the most care: quarterbacks throw away from a good "
+                                             "corner, so few passes defended can mean he was avoided." if p["grp"] == "DB" else "")
                + " Nothing here knows about health, makeup, academics or money. "
                'Data provided by <a href="https://collegefootballdata.com">CollegeFootballData.com</a>.</p>')
     return "\n".join(out)
@@ -582,7 +686,7 @@ def build(data: Path) -> list[dict]:
         person = jsonld.profile_page(u, p["name"], [])
         person["mainEntity"]["affiliation"] = [{"@type": "SportsTeam", "name": p["from"], "sport": "American football"}]
         pages.append({"path": f"{PREFIX}{paths[p['id']]}", "title": title, "h1": p["name"], "desc": desc,
-                      "noindex": not (p.get("tkl") or 0) >= DEF_INDEX_MIN, "body": def_body(p, dhead, team_link), "og": def_og(p),
+                      "noindex": not (p.get("tkl") or 0) >= DEF_INDEX_MIN, "body": def_body(p, dhead, team_link, paths.get), "og": def_og(p),
                       "ld": {"@graph": [person, jsonld.breadcrumbs([("College football", f"{jsonld.BASE}cfb/"), ("Players", f"{jsonld.BASE}{PREFIX}"),
                                                                     (p["name"], u)])]}})
     by_team: dict[str, list[dict]] = {}

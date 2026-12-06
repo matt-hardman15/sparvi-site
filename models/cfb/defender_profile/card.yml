@@ -3,7 +3,7 @@ name: cfb_defender_profile
 title: CFB defender profile
 sport: cfb
 status: champion
-version: 1.0.0
+version: 1.1.0
 owner: Matt
 spec: 'A position-specific profile for college football defenders (edge, interior line, linebackers, cornerbacks,
   safeties): for each part of his game the box score records, a rate per play his team''s defense faced in the games
@@ -30,11 +30,16 @@ history: 'Registered on 2026-12-06 (cfb/defense/registration.yml) before anythin
   2025 as its one test and 2026 left untouched for a projection. Two amendments were made before the test season
   was read: hurries are a count at every position, and this card was written with the registered run and not before
   it. On the development seasons (outcome seasons 2017 to 2024) the profile did not order players who changed teams
-  better than their plain rate: rank correlation 0.257 against 0.265 (cfb/defense/output/development.json).'
+  better than their plain rate: rank correlation 0.257 against 0.265 (cfb/defense/output/development.json). 1.1.0
+  (2026-12-06) publishes it: cfb/defense/publish.py makes each portal entrant''s record for the defenders'' list
+  and his page, with what he produced above a backup (disruption plays; tackles beside it for linebackers) and his
+  nearest seasons, the two outputs the registration names outside the gate. The engine and the settings are unchanged,
+  so the profile values and the test are those of 1.0.0.'
 code:
 - cfb/defense/engine.py
 - cfb/defense/settings.json
 - cfb/defense/registration.yml
+- cfb/defense/publish.py
 - cfb/profile/events.py
 - cfb/fit/labels.py
 training_data:
@@ -66,7 +71,9 @@ eval:
 live_window:
   unit: seasons
   min: 1
-published_in: []
+published_in:
+- site/cfb/tools/portal-defense.qmd
+- site/build/cfb_players.py
 backtest:
   preregistered_at: '2026-12-06'
   registration: cfb/defense/registration.yml
@@ -117,9 +124,9 @@ backtest:
     stated.
   harness_fields: 'Added when the registration''s block was copied here, for the harness and nothing else: `module`,
     `registration`, `splits` (the one fold `test_fold` names; the outcome is read after the bowls), `decision_dates`,
-    `group_by`, `baselines` as the list the harness reads (its wording is under `baseline_definitions`), `permutation_seeds` (the label-permutation test averages ten shuffles, as
-    the offensive profile''s does) and `gate_decided`. Target, prediction, rows, baseline, metric, block, bootstrap,
-    seed and gate are the registration''s, word for word.'
+    `group_by`, `baselines` as the list the harness reads (its wording is under `baseline_definitions`), `permutation_seeds`
+    (the label-permutation test averages ten shuffles, as the offensive profile''s does) and `gate_decided`. Target,
+    prediction, rows, baseline, metric, block, bootstrap, seed and gate are the registration''s, word for word.'
   amended: '2026-12-06, before the test season was read (cfb/defense/registration.yml, `amended`): hurries are a
     count at every position and are not among the graded components (Matt); and this card was written with the registered
     run, because a pull request that adds a card runs the card''s last fold.'
@@ -128,8 +135,8 @@ backtest:
     accesses: 0
     note: Season 2026 is not read by this model's test. It is kept clean for the defenders' projection (DEF-PROJ).
 experimental: 'its registered test was not passed. Run once on outcome season 2025 (backtest run 47672083577, December
-  6, 2026), for players who changed teams: the profile''s rank correlation with this season''s adjusted rate was 0.218,
-  an edge of +0.011 over last season''s plain per-play rate with a 90% interval of -0.004 to +0.027, which includes
-  zero. On the development seasons (2017 to 2024) the edge was -0.008 (-0.018 to +0.005). The percentiles describe
-  what he did last season, per play his team faced and within his position; they are not shown to carry over a
-  change of team better than the plain rate does'
+  6, 2026), for players who changed teams: the profile''s rank correlation with this season''s adjusted rate was
+  0.218, an edge of +0.011 over last season''s plain per-play rate with a 90% interval of -0.004 to +0.027, which
+  includes zero. On the development seasons (2017 to 2024) the edge was -0.008 (-0.018 to +0.005). The percentiles
+  describe what he did last season, per play his team faced and within his position; they are not shown to carry
+  over a change of team better than the plain rate does'
