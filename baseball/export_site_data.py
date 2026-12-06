@@ -22,7 +22,7 @@ import yaml
 
 from backtest.gate import require_passing
 from sparvi.config import ROOT, baseball, section
-from sparvi.io import write_json, write_numbers, write_records
+from sparvi.io import tail_dates, write_json, write_numbers, write_records
 from sparvi.player_archive import archive, path_for
 from sparvi.urls import update_registry
 
@@ -250,14 +250,20 @@ group_of = {k: _clean(g) for k, g in zip(zip(snap_pt["pitcher_id"], snap_pt["pit
 # snapshots_X_last30.json (fetched only when someone switches to the trailing window). Fields that
 # don't change by date (handedness, age, final-14-day changes) ride along as `static`, so the tools
 # don't need to download the season-level tables as well.
-def write_league(stem: str, level: str, dates: list, fields: dict, ser: dict, statics: dict, keep: list) -> list[dict]:
-    """Write the league file(s) with only the `keep` fields the tools show; return full series for player files."""
+def write_league(stem: str, level: str, dates: list, fields: dict, ser: dict, statics: dict, keep: list,
+                 latest: bool = False) -> list[dict]:
+    """Write the league file(s) with only the `keep` fields the tools show; return full series for player files.
+    `latest` also writes <stem>_latest.json, the season-to-date file cut to its last two dates: what the default
+    view's table needs, so it can paint before the full season arrives (PERF-2)."""
     players = [{"id": int(k[0]), "name": names.get(k[0], str(k[0])), "static": statics.get(int(k[0]), {}), "series": v}
                for k, v in sorted(ser.items())]
     for win, suffix in [("std", ""), ("last30", "_last30")]:
-        write_json(OUT / f"{stem}{suffix}.json", {"level": level, "window": win, "dates": dates, "fields": keep,
-                   "players": [{**pl, "series": {win: {f: pl["series"][win][f] for f in keep}}}
-                               for pl in players if win in pl["series"]]})
+        league = {"level": level, "window": win, "dates": dates, "fields": keep,
+                  "players": [{**pl, "series": {win: {f: pl["series"][win][f] for f in keep}}}
+                              for pl in players if win in pl["series"]]}
+        write_json(OUT / f"{stem}{suffix}.json", league)
+        if latest and win == "std":
+            write_json(OUT / f"{stem}_latest.json", tail_dates(league))
     print(f"{stem}.json(+_last30) {len(players):>7,} players x {len(dates)} dates")
     return players
 
@@ -276,7 +282,8 @@ for lvl in ["MLB", "AAA"]:
     # The leaderboard reads the grades file (both levels); the Triple-A explorer reads the pitchers file,
     # which leaves the grades out to stay small (it is the largest page; see tests/test_perf.py).
     base = ["team", "role", "games", "starts", "pitches", "bf", "qualified"]
-    players = write_league(f"snapshots_grades_{lvl.lower()}", lvl, dates, fields, ser, static_p[lvl], base + GRADES + ["rv_plus"])
+    players = write_league(f"snapshots_grades_{lvl.lower()}", lvl, dates, fields, ser, static_p[lvl], base + GRADES + ["rv_plus"],
+                           latest=True)
     if lvl == "AAA":
         write_league("snapshots_pitchers_aaa", lvl, dates, fields, ser, static_p[lvl], base + [
             "k_pct", "bb_pct", "csw_pct", "whiff_pct", "hard_hit_pct", "xwoba", "fb_velo",
@@ -439,8 +446,17 @@ def rounded(o, d: int = 4):
 
 
 write_json(OUT / "translation_results.json", rounded(strip(TR), 6))  # 6: tables re-round to match the prose
-write_json(OUT / "translation_fits.json", rounded({"min_aaa": TR["min_aaa"], "band_pct": TR["band_pct"],
-                                                   **{s: TR[s]["fits"] for s in ("hitter", "pitcher")}}, 5))
+# The small-sample line (M5-EB, 2.0.0): constants fitted by hand in aaa_translation/small_sample.py (the refresh has no
+# history seasons) and applied by the pages to lines with 50-149 PA/BF. Only what the formula needs is published.
+SMALL = read_json(HERE / "aaa_translation" / "small_sample.json")
+SMALL_KEYS = ("mean", "k", "talent", "intercept", "slope", "base")
+if not (SMALL["max_pa"] + 1 == TR["min_aaa"] and SMALL["min_pa"] < SMALL["max_pa"]):
+    raise ValueError("small_sample.json: the small-sample line must stop where the published line starts")
+small = {"min_pa": SMALL["min_pa"], "max_pa": SMALL["max_pa"], "z80": SMALL["z80"],
+         **{s: {m: {k: c[k] for k in SMALL_KEYS} for m, c in SMALL[s].items()} for s in ("hitter", "pitcher")}}
+write_json(OUT / "translation_fits.json", {**rounded({"min_aaa": TR["min_aaa"], "band_pct": TR["band_pct"],
+                                                      **{s: TR[s]["fits"] for s in ("hitter", "pitcher")}}, 5),
+                                           "small": rounded(small, 8)})
 trp = pd.read_csv(TR_DIR / "pairs.csv")  # sorted by aaa_translation/analysis.py
 trp = trp.rename(columns={"player_id": "id"})
 trp["name"] = trp["name"].fillna(trp["id"].astype(str))
@@ -585,8 +601,15 @@ if not SH["results"] < SH["loc"] < SH["stuff"]:
     raise StaleProse("Stuff-or-command article: Location+ is more reliable within a season than results, less than Stuff+.")
 if not YO["r_self"]["loc"] > YO["r_self"]["results"]:
     raise StaleProse("Stuff-or-command article: Location+ carries from one season to the next better than results do.")
-if not YO["gaps"]["loc_minus_stuff"]["ci90"][1] < 0:
-    raise StaleProse("Stuff-or-command article: Stuff+ predicts next season reliably better than Location+.")
+if not YO["r_self"]["loc"] < YO["r_self"]["stuff"]:
+    raise StaleProse("Stuff-or-command article: Location+ repeats from season to season less than Stuff+.")
+if not YO["r_next_rv"]["loc"]["r"] < YO["r_next_rv"]["stuff"]["r"]:
+    raise StaleProse("Stuff-or-command article: Stuff+ predicted next season better than Location+ (point estimates).")
+# What Location+ was before 3.0.0 (a model on location and count alone), from that version's record.
+LOC_V2 = read_json(HERE.parent / "models" / "baseball" / "location_plus" / "versions" / "2.0.0.json")["metrics"]
+N["loc_v2_next"] = r2(LOC_V2["r_next_rv"])
+if not abs(LOC_V2["r_next_rv"]) < 0.05 < YO["r_next_rv"]["loc"]["r"]:
+    raise StaleProse("Stuff-or-command article: the earlier Location+ did not predict next season and this one does.")
 
 # The rest is worded from the intervals, so a refresh (or the Linux vs Windows model builds) can't strand it.
 lr, (llo, lhi) = YO["r_next_rv"]["loc"]["r"], YO["r_next_rv"]["loc"]["ci90"]
@@ -595,6 +618,13 @@ N["loc_next_sentence"] = (
     "that runs across zero: no detectable signal." if llo <= 0 <= lhi else
     f"Location+ on its own predicted next season's run value at r = {r2(lr)} ({ci_words(llo, lhi)}), "
     + ("a real but small signal." if llo > 0 else "in the wrong direction."))
+ls_ = YO["gaps"]["loc_minus_stuff"]
+N["loc_vs_stuff_sentence"] = (
+    f"Stuff+ predicted it at r = {r2(YO['r_next_rv']['stuff']['r'])} and last season's results at "
+    f"{r2(YO['r_next_rv']['results']['r'])}. The gap between Location+ and Stuff+ ({signed2(ls_['est'])}, interval "
+    f"{signed2(ls_['ci90'][0])} to {signed2(ls_['ci90'][1])}) "
+    + ("stays below zero, though its high end is close to it." if ls_["ci90"][1] < 0 else
+       "includes zero, so the two can't be separated on this sample."))
 pg = YO["gaps"]["pitching_minus_stuff"]
 N["pitching_vs_stuff_sentence"] = (
     f"Pitching+, which adds location and count to the same stuff inputs, predicted it at r = {N['loc_next_pitching']}, "
@@ -607,7 +637,10 @@ N["pitching_vs_stuff_sentence"] = (
 N["loc_finding_forecast"] = (
     "but it did almost nothing to predict next season's run value, and adding it to Stuff+ didn't improve the forecast"
     if llo <= 0 <= lhi and pg["ci90"][0] <= 0 <= pg["ci90"][1] else
-    "and adding it to Stuff+ improved the forecast" if pg["ci90"][0] > 0 else
+    f"It predicted next season's run value on its own (r = {r2(lr)}), and adding it to Stuff+ improved the forecast"
+    if pg["ci90"][0] > 0 else
+    f"It predicted next season's run value on its own (r = {r2(lr)}, interval {ci_words(llo, lhi)}), but a forecast "
+    "that already had Stuff+ didn't reliably improve when location was added" if llo > 0 else
     "but adding it to Stuff+ didn't improve the forecast")
 N["loc_sowhat_forecast"] = (
     f"**Forecast with Stuff+.** Adding location (Pitching+) predicted next season no better ({N['loc_next_pitching']} "
@@ -638,10 +671,10 @@ N |= {"loc_q_mlb_n": f"{len(qm):,}", "loc_r_stuff_loc": r2(cs.loc["stuff_plus", 
                                for _, d in qm.sort_values("loc_plus", ascending=False).head(5).iterrows()),
       "pitching_top_mlb": "; ".join(f"{d['name']} ({d['team']}, {d['pitching_plus']:.0f})"
                                     for _, d in qm.sort_values("pitching_plus", ascending=False).head(5).iterrows())}
-if not cs.loc["stuff_plus", "loc_plus"] < 0:
-    raise StaleProse("Stuff-or-command article: among qualified MLB pitchers, better stuff goes with slightly worse location.")
-if not cs.loc["loc_plus", "rv_plus"] < cs.loc["stuff_plus", "rv_plus"] < cs.loc["pitching_plus", "rv_plus"]:
-    raise StaleProse("Stuff-or-command article: within a season, Pitching+ tracks results best, then Stuff+, then Location+.")
+if not abs(cs.loc["stuff_plus", "loc_plus"]) < 0.2:
+    raise StaleProse("Stuff-or-command article: among qualified MLB pitchers, Stuff+ and Location+ are nearly unrelated.")
+if not max(cs.loc["loc_plus", "rv_plus"], cs.loc["stuff_plus", "rv_plus"]) < cs.loc["pitching_plus", "rv_plus"]:
+    raise StaleProse("Stuff-or-command article: within a season, Pitching+ tracks results better than either part.")
 if not cs.loc["loc_plus", "rv_plus"] > 0:
     raise StaleProse("Stuff-or-command article: within a season, Location+ goes with better results.")
 for k in ["loc", "pitching"]:
@@ -744,6 +777,25 @@ for side, C in (("h", TH), ("p", TP)):
         N[f"tr_{side}_adj_{m}"] = TR_FMT.get(m, pts1)(v["adjustment"])
         N[f"tr_{side}_adj_{m}_ci"] = " to ".join(TR_FMT.get(m, pts1)(x) for x in v["adjustment_ci90"])
         N[f"tr_{side}_out_{m}"] = r2(v["r_with_mlb_outcome"])
+
+
+# The small-sample line (50-149 PA/BF): what the method note says about it, from the committed constants.
+def _half(c: dict, pa: float) -> float:
+    r = pa / (pa + c["k"])
+    return SMALL["z80"] * (c["base"] + c["slope"] ** 2 * c["talent"] * (1 - r)) ** 0.5
+
+
+SH_K, SH_X, SH_C = SMALL["hitter"]["k_pct"], SMALL["hitter"]["xwoba"], SMALL["hitter"]["chase_pct"]
+N |= {"tr_small_min": SMALL["min_pa"], "tr_small_max": SMALL["max_pa"],
+      "tr_small_first_season": min(SMALL["seasons"]["aaa"]), "tr_small_through": SMALL["fitted_through"],
+      "tr_small_h_pairs": f"{SH_K['pairs']:,}", "tr_small_p_pairs": f"{SMALL['pitcher']['k_pct']['pairs']:,}",
+      "tr_small_h_under": f"{SH_K['pairs_under_150']:,}", "tr_small_p_under": f"{SMALL['pitcher']['k_pct']['pairs_under_150']:,}",
+      "tr_small_k_chase": f"{SH_C['k']:.0f}", "tr_small_k_xwoba": f"{SH_X['k']:.0f}",
+      "tr_small_band_k_lo": f"{100 * _half(SH_K, SMALL['min_pa']):.1f}", "tr_small_band_k_hi": f"{100 * _half(SH_K, SMALL['max_pa']):.1f}"}
+if not SH_C["k"] < SH_X["k"]:
+    raise StaleProse("Translation method note: chase rate settles in fewer plate appearances than xwOBA.")
+if not _half(SH_K, SMALL["min_pa"]) > _half(SH_K, SMALL["max_pa"]):
+    raise StaleProse("Translation method note: the small-sample range is wider at 50 PA than at 149.")
 for r in ("SP", "RP"):
     N[f"tr_p_n_{r.lower()}"] = f"{TR['pitcher']['roles'][r]['n']:,}"
 N["tr_p_n_swing"] = f"{TR['pitcher']['roles']['Swing_n']:,}"
@@ -1070,6 +1122,17 @@ if not H["coef_pitching"] > H["coef_results"]:
     raise StaleProse("Free-agent article: 'last season's Pitching+ carried into the next season more than last season's results' no longer holds.")
 if not (trailed and ahead and sp):
     raise StaleProse("Free-agent article: the lists of free agents whose results trailed or ran ahead (and the top starter) are empty.")
+
+# ---- Triple-A grades at altitude (baseball/altitude; article site/baseball/triple-a-altitude/) -----------
+# The analysis runs by hand (it grades a Triple-A season twice) and supplies each pitcher's change; the adjusted grade
+# shown is his published Stuff+ plus that change, so the article matches the board and the leaderboard.
+from baseball.altitude import page_data as ALT  # noqa: E402
+
+alt_data, alt_numbers = ALT.build(read_json(HERE / "altitude" / "output" / "results.json"), read_json(OUT / "stuff_pitchers.json"),
+                                  read_json(OUT / "rule5_pitchers.json"),
+                                  {r["club"]: r["club_name"] for r in read_json(OUT / "farm_orgs.json")})
+write_json(OUT / "altitude.json", alt_data)
+N.update(alt_numbers)
 
 # Seed sensitivity of the bagged pitch-quality models (pitch_quality/stability.py, v2.0.0), for the method notes.
 STAB = read_json(PQ / "stability.json")

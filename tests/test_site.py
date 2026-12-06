@@ -23,7 +23,13 @@ DATA = ROOT / "site" / "data"
 # What a visitor downloads (GitHub Pages serves gzip) and what each page loads, not raw bytes on disk.
 # Gzipped size of each sport's site/data folder (each sport has its own budget so adding a sport can't
 # quietly squeeze another; the site-wide hosting limit is checked by SEO-2's budget check).
-GZ_BUDGET_MB = {"baseball": 15, "nfl": 3, "cfb": 6, "status": 0.5, "models": 0.1}
+GZ_BUDGET_MB = {"baseball": 15, "nfl": 3, "cbb": 1, "status": 0.5, "models": 0.1}
+# College football is budgeted by part, not as one total (CFB-DATA-BUDGET, Dec 2 2026). Its folder holds one set of team files
+# a season and one set of portal files a window, so a single total fails with the calendar: on Dec 2 2026 it was 5.71 of 6 MB,
+# 4.84 of it thirteen seasons of team files (0.31 to 0.43 MB each, the largest 2025) and a new season adds about 0.4. A cap
+# on each part fails when a part grows, which is what the budget is for; a page loads one season or one window, and the
+# whole site's size is the hosting check's job (site/build/check_budget.py). Portal windows so far: 0.36 MB (2026, complete).
+CFB_GZ_MB = {"season": 0.5, "window": 0.5, "other": 0.2}
 LEAGUE_FILE_GZ_MB = 2      # each snapshot league file (plan target for the date slider)
 PLAYER_FILE_KB = 100       # each per-player file, raw
 
@@ -41,15 +47,39 @@ def test_site_data_is_utf8_json():
         json.loads(p.read_bytes().decode("utf-8"))  # raises on cp1252 bytes or bad JSON
 
 
+def cfb_parts(gz: dict) -> dict:
+    """{(part, year): gzipped bytes}: a season's team files, a portal window's files, and everything else. A new kind of
+    dated file must be named here before it counts as a season's (so it can't hide in a per-season allowance)."""
+    out: dict = {}
+    for p, v in gz.items():
+        m = re.fullmatch(r"(team_week|team_games)_(\d{4})(_last4)?\.json", p.name)
+        w = re.fullmatch(r"(board|programs)_(\d{4})\.json", p.name) if p.parent.name == "portal" else None
+        key = ("season", m.group(2)) if m and p.parent.name == "cfb" else ("window", w.group(2)) if w else ("other", "files")
+        out[key] = out.get(key, 0) + v
+    return out
+
+
+def test_cfb_budget_parts():
+    """The parts are told apart by name, and a dated file of an unknown kind counts against the small remainder."""
+    gz = {DATA / "cfb" / "team_week_2025.json": 3, DATA / "cfb" / "team_week_2025_last4.json": 2, DATA / "cfb" / "team_games_2025.json": 1,
+          DATA / "cfb" / "team_week_2026.json": 5, DATA / "cfb" / "portal" / "board_2027.json": 7, DATA / "cfb" / "portal" / "programs_2027.json": 1,
+          DATA / "cfb" / "meta.json": 1, DATA / "cfb" / "new_thing_2026.json": 4, DATA / "cfb" / "portal" / "index.json": 1}
+    assert cfb_parts(gz) == {("season", "2025"): 6, ("season", "2026"): 5, ("window", "2027"): 8, ("other", "files"): 6}
+
+
 def test_site_data_within_budget():
     import gzip
-    files = [p for p in DATA.rglob("*.json")]
+    # The portal board's player records are read by the page generator and not published (player_pages.py removes them
+    # from the output; each player's numbers are in his page), so a visitor never downloads them.
+    files = [p for p in DATA.rglob("*.json") if not (p.parent.name == "portal" and p.name.startswith("players_"))]
     gz = {p: len(gzip.compress(p.read_bytes(), 6)) for p in files}
     sports = {p.relative_to(DATA).parts[0] for p in files}
-    assert sports <= set(GZ_BUDGET_MB), f"no data budget for {sorted(sports - set(GZ_BUDGET_MB))}"
+    assert sports <= set(GZ_BUDGET_MB) | {"cfb"}, f"no data budget for {sorted(sports - set(GZ_BUDGET_MB))}"
     for sport, budget in GZ_BUDGET_MB.items():
         total = sum(v for p, v in gz.items() if p.relative_to(DATA).parts[0] == sport) / 1e6
         assert total < budget, f"site/data/{sport} is {total:.1f} MB gzipped (budget {budget} MB)"
+    for part, total in cfb_parts({p: v for p, v in gz.items() if p.relative_to(DATA).parts[0] == "cfb"}).items():
+        assert total / 1e6 < CFB_GZ_MB[part[0]], f"site/data/cfb {' '.join(part)} is {total / 1e6:.2f} MB gzipped (budget {CFB_GZ_MB[part[0]]} MB)"
     for p in DATA.glob("baseball/snapshots_*.json"):
         assert gz[p] / 1e6 < LEAGUE_FILE_GZ_MB, f"{p.name}: {gz[p] / 1e6:.2f} MB gzipped"
     big = [p.name for p in DATA.glob("baseball/players/*.json") if p.stat().st_size > PLAYER_FILE_KB * 1024]
@@ -247,6 +277,144 @@ def act_stuff_or_command(p):
     assert p.locator("#p2 svg").count() >= 1
 
 
+def act_cbb_hub(p):
+    assert p.locator(".card-link").count() >= 1 and "net rating" in p.text_content("main")
+
+
+def act_cbb_ratings(p):
+    """CBB-PAGES-1: every Division I team on the scatter; the conference filter narrows the table, not the axes."""
+    n = p.locator("#scatter svg circle").count()
+    assert n >= 300 and rows(p, "#t") == 25 and "average Division I team" in p.text_content("#scap")
+    assert p.locator("#t a[href*='/cbb/teams/']").count() == 25
+    ticks = p.locator("#scatter svg [aria-label='x-axis tick label'] text").all_text_contents()
+    p.select_option("#c select", "Big Ten")
+    assert query(p)["conf"] == "Big Ten" and "Big Ten" in p.text_content("#scap") and rows(p, "#t") <= 25
+    assert p.locator("#scatter svg circle").count() == n                               # the rest stays, faded
+    assert p.locator("#scatter svg [aria-label='x-axis tick label'] text").all_text_contents() == ticks
+    assert "experimental" in p.text_content(".note") or "validated" in p.text_content(".note")
+
+
+def act_cbb_matchup(p):
+    """CBB-MATCHUP: the page's score is the Python forecast's (cbb/ratings/matchup.py) for the same teams and site."""
+    import json
+    import re
+
+    from cbb.ratings.matchup import expected
+    meta = json.loads((ROOT / "site/data/cbb/meta.json").read_text(encoding="utf-8"))
+    teams = {t["slug"]: t for t in json.loads((ROOT / "site/data/cbb/ratings.json").read_text(encoding="utf-8"))["teams"]}
+
+    def shown():
+        m = re.fullmatch(r"(.+) (\d+), (.+) (\d+)", p.text_content("#score"))
+        return m.group(1), int(m.group(2)), m.group(3), int(m.group(4))
+    q = query(p)                                             # defaults: the top two teams on a neutral court, nothing in the URL
+    assert q == {} and "neutral court" in p.text_content("#line")
+    p.select_option("#c select >> nth=0", "duke"); p.select_option("#c select >> nth=1", "uconn")
+    for site, label in (("a", "At Duke"), ("b", "At UConn"), ("n", "Neutral court")):
+        seg(p, "#c", label)
+        x = expected(teams["duke"], teams["uconn"], site, meta["matchup"])
+        a, pa, b, pb = shown()
+        assert (a, b) == ("Duke", "UConn") and (pa, pb) == (round(x["a_pts"]), round(x["b_pts"])), (site, pa, pb, x)
+        assert f"{abs(x['margin']):.1f}" in p.text_content("#line") and f"{100 * x['p_a']:.0f}%" in p.text_content("#line")
+    assert query(p)["a"] == "duke" and query(p)["b"] == "uconn" and p.locator("#bars svg rect").count() >= 2
+    p.select_option("#c select >> nth=1", "duke"); assert "two different teams" in p.text_content("#result")
+
+
+def act_cbb_teams_index(p):
+    assert p.locator("ul.team-index > li").count() >= 300 and p.locator("ul.team-index a[href*='/cbb/teams/']").count() >= 300
+
+
+def act_cbb_team(p):
+    """CBB-PAGES-1b: a team page is plain HTML: summary, ratings, results, and links to opponents' pages."""
+    assert "Duke" in p.locator("h1").text_content() and "net rating" in p.text_content(".page-summary")
+    assert p.locator("table.s-table").count() >= 2 and p.locator("table.s-table a[href*='/cbb/teams/']").count() >= 3
+    assert p.locator("a[href*='/cbb/tools/team-ratings.html']").count() >= 1 and p.locator("script[src*='plot']").count() == 0
+
+
+def act_learn_hub(p):
+    assert p.locator(".card-link").count() == 8
+
+
+def act_learn_stuff(p):
+    """SEO-4: the pitch-grade explainer's distribution chart, its grade switch and its pitcher search."""
+    assert "average" in p.text_content(".finding") and p.locator("#p1 svg rect").count() > 5
+    cap = p.text_content("#cap1")
+    assert "Stuff+" in cap and "pitchers at their role's pitch minimum" in cap
+    seg(p, "#c1", "Location+"); assert "Location+" in p.text_content("#cap1") and p.locator("#p1 svg rect").count() > 5
+    seg(p, "#c1", "Pitching+"); assert "Pitching+" in p.text_content("#cap1")
+    search(p, "#c1", "a"); assert p.locator("#p1 svg text").count() > 0
+
+
+def act_learn_rule5(p):
+    """SEO-4: the eligibility calculator follows the rule, and the chart counts the board by first eligible draft."""
+    season = int(p.evaluate("Sparvi.load('/data/baseball/meta.json').then(m => m.season)"))
+    assert f"4 seasons: {season - 3} through {season}" in p.text_content("#calc") and "first time this winter" in p.text_content("#calc")
+    p.locator("#c0 select").nth(0).select_option("18")
+    assert f"5 seasons: {season - 3} through {season + 1}" in p.text_content("#calc") and "not eligible until" in p.text_content("#calc")
+    seg(p, "#c0", "After his league's season ended")
+    assert f"5 seasons: {season - 2} through {season + 2}" in p.text_content("#calc")
+    p.locator("#c0 select").nth(1).select_option(str(season - 8))
+    assert "has been eligible since" in p.text_content("#calc")
+    n_all = p.locator("#p1 svg rect").count()
+    assert n_all >= 5 and "became eligible this winter" in p.text_content("#cap1")
+    seg(p, "#c1", "Pitchers"); assert "pitchers" in p.text_content("#cap1") and p.locator("#p1 svg rect").count() >= 5
+
+
+def act_learn_epa(p):
+    """SEO-4: the EPA explainer's offense-vs-defense scatter: 32 teams in every view, and the team search."""
+    assert p.locator("#p1 svg circle").count() == 32 and "all plays" in p.text_content("#cap1")
+    seg(p, "#c1", "Passes"); assert "passes" in p.text_content("#cap1") and p.locator("#p1 svg circle").count() == 32
+    seg(p, "#c1", "Runs"); assert "runs" in p.text_content("#cap1")
+    search(p, "#c1", "chiefs"); assert p.locator("#p1 svg circle").count() == 33
+
+
+def act_learn_swing(p):
+    """SEO-4: the swing-decisions explainer's scatter of qualified Triple-A hitters, its three views and the search."""
+    n = p.locator("#p1 svg circle").count()
+    assert n >= 100 and "zone contact" in p.text_content("#cap1") and "qualified hitters" in p.text_content("#cap1")
+    seg(p, "#c1", "Zone swing"); assert "zone swing" in p.text_content("#cap1") and p.locator("#p1 svg circle").count() == n
+    seg(p, "#c1", "Whiff rate"); assert "whiff rate" in p.text_content("#cap1") and "misses less" in p.text_content("#p1")
+    search(p, "#c1", "a"); assert p.locator("#p1 svg circle").count() > n
+
+
+def act_learn_xwoba(p):
+    """SEO-4: the xwOBA explainer's scatter of qualified Triple-A hitters, its four horizontal axes and the search."""
+    n = p.locator("#p1 svg circle").count()
+    assert n >= 100 and "Hard-hit rate and xwOBA" in p.text_content("#cap1") and "qualified hitters" in p.text_content("#cap1")
+    seg(p, "#c1", "EV90"); assert "EV90 and xwOBA" in p.text_content("#cap1") and "mph" in p.text_content("#p1")
+    seg(p, "#c1", "Strikeout rate"); assert "Strikeout rate and xwOBA" in p.text_content("#cap1") and p.locator("#p1 svg circle").count() == n
+    seg(p, "#c1", "Walk rate"); assert "Walk rate and xwOBA" in p.text_content("#cap1")
+    search(p, "#c1", "a"); assert p.locator("#p1 svg circle").count() > n
+
+
+def act_learn_ivb(p):
+    """SEO-4: the IVB explainer's movement chart: one pitch type at a time on fixed axes, and the search."""
+    n = p.locator("#p1 svg circle").count()
+    assert n >= 100 and "four-seam" in p.text_content("#cap1") and "of IVB" in p.text_content("#cap1")
+    ticks = p.locator("#p1 svg [aria-label='x-axis tick label'] text").all_text_contents()
+    seg(p, "#c1", "Curveball"); assert "curveball" in p.text_content("#cap1") and p.locator("#p1 svg circle").count() != n
+    assert p.locator("#p1 svg [aria-label='x-axis tick label'] text").all_text_contents() == ticks      # the axes don't move
+    seg(p, "#c1", "Sinker"); m = p.locator("#p1 svg circle").count()
+    search(p, "#c1", "a"); assert p.locator("#p1 svg circle").count() > m
+
+
+def act_learn_power(p):
+    """SEO-4: the power-rating explainer's two-part bars; a conference view lists only that conference."""
+    assert p.locator("#p1 svg rect").count() >= 50 and "Elo part" in p.text_content("#cap1")     # 25 teams x 2 parts
+    assert p.locator("table tbody tr").count() == 6                                              # the backtest table
+    conf = p.locator("#c1 select option").nth(1).get_attribute("value")
+    p.locator("#c1 select").select_option(conf)
+    n = p.locator("#p1 svg rect").count()
+    assert 8 <= n <= 50 and n % 2 == 0
+
+
+def act_learn_adjusted(p):
+    """SEO-4: the opponent-adjustment explainer's raw-vs-adjusted scatter, both sides, and the team search."""
+    n = p.locator("#p1 svg circle").count()
+    assert n >= 120 and "offense" in p.text_content("#cap1")
+    seg(p, "#c1", "Defense"); assert "defense" in p.text_content("#cap1") and p.locator("#p1 svg circle").count() >= 120
+    search(p, "#c1", "ohio"); assert p.locator("#p1 svg circle").count() > n
+
+
 def act_translation(p):
     assert p.locator("#p1 svg circle").count() == 10 and "bootstrap" in p.text_content("#cap1")
     assert rows(p, "#t1") == 10
@@ -396,6 +564,18 @@ def act_free_agents(p):
     seg(p, "#c", "All"); seg(p, "#c", "Everyone")
 
 
+def act_altitude(p):
+    """R5-ALTITUDE: 30 parks with intervals; the pitcher scatter and table follow the board / all and team filters."""
+    assert "movement" in p.text_content(".finding") and p.locator("#parks svg circle").count() == 30
+    assert "high-altitude parks" in p.text_content("#pcap")
+    n = p.locator("#scatter svg circle").count()
+    assert n >= 150 and rows(p, "#t") == 25 and p.locator("#t a[href^='/baseball/players/']").count() >= 20
+    seg(p, "#c", "All Triple-A"); assert query(p)["who"] == "all" and p.locator("#scatter svg circle").count() > n
+    seg(p, "#c", "The five altitude teams"); assert query(p)["teams"] == "alt" and "altitude teams only" in p.text_content("#scap")
+    assert 100 <= p.locator("#scatter svg circle").count() < n * 2
+    seg(p, "#c", "Rule 5 board"); seg(p, "#c", "All teams")
+
+
 def act_farm(p):
     assert "r = " in p.text_content("#cap1") and p.locator("#p1 svg circle").count() >= 25
     select(p, "#c1", "Measure", "fb_velo")
@@ -449,6 +629,26 @@ def act_nfl_efficiency(p):
     assert "/nfl/teams/" in p.url and "season=2020" in p.url
 
 
+def act_nfl_matchup(p):
+    """NFL-MATCHUP: the page's margin and win chance are the Python forecast's for the same teams and site."""
+    import json
+
+    from nfl.team_efficiency.matchup import expected
+    d = json.loads((ROOT / "site/data/nfl/matchup.json").read_text(encoding="utf-8"))
+    teams = {t["id"]: t for t in d["teams"]}
+    assert query(p) == {} and "neutral site" in p.text_content("#line")
+    p.select_option("#c select >> nth=0", "KC"); p.select_option("#c select >> nth=1", "BUF")
+    for site, label in (("a", "At Kansas City Chiefs"), ("b", "At Buffalo Bills"), ("n", "Neutral site")):
+        seg(p, "#c", label)
+        x = expected(teams["KC"], teams["BUF"], site, d["line"])
+        fav = "Kansas City Chiefs" if x["margin"] >= 0 else "Buffalo Bills"
+        assert p.text_content("#score") == f"{fav} by {abs(x['margin']):.1f}", (site, p.text_content("#score"), x)
+        assert f"Kansas City Chiefs wins {100 * x['p_a']:.0f}%" in p.text_content("#line")
+    assert query(p)["a"] == "KC" and query(p)["b"] == "BUF" and p.locator("#bars svg rect").count() >= 2
+    assert p.locator("#t a[href*='/nfl/teams/']").count() == 2
+    p.select_option("#c select >> nth=1", "KC"); assert "two different teams" in p.text_content("#result")
+
+
 def act_nfl_team(p):
     assert p.locator("#team-static").count() == 0, "the plain-HTML block should give way to the charts"
     assert "Through week" in p.text_content(".page-summary") and p.locator("a[href$='nfl/teams/']").count() >= 1
@@ -471,11 +671,66 @@ def act_cfb_teams_index(p):
     assert p.locator("ul.team-index a").count() >= 130 and "Former FBS teams" in p.locator("h2").all_text_contents()
 
 
+def act_cfb_defense(p):
+    """BOARD-DEFENSE: a listing in name order, by position group in the set order, totals or per team game, filtered by
+    level and by search; never a rank column."""
+    import json
+    d = json.loads((DATA / "cfb" / "portal" / "defense_2027.json").read_text(encoding="utf-8"))
+    edge = sorted((r for r in d["players"] if r["grp"] == "EDGE"), key=lambda r: r["name"])
+    assert [b.strip() for b in p.locator("#c .seg button").all_text_contents()] == ["Edge", "Defensive backs", "Linebackers", "Defensive line"]
+    head = p.locator("#t thead th").all_text_contents()
+    assert not any("rank" in h.lower() or "fit" in h.lower() for h in head) and {"Tackles", "TFL", "Sacks", "Hurries", "PD", "INT"} <= {h.strip() for h in head}
+    assert rows(p, "#t") == min(25, len(edge)) and edge[0]["name"] in p.locator("#t tbody tr").first.text_content()
+    assert "not a ranking" in p.text_content("main") and f"of {len(edge)} edge" in p.text_content("#tcap")
+    seg(p, "#c", "Defensive backs"); assert query(p)["grp"] == "DB" and "thrown at less" in p.text_content("#tcap")
+    seg(p, "#c2", "Per team game"); assert query(p)["view"] == "game" and "not the games he played" in p.text_content("#tcap")
+    select(p, "#c2", "Level last season", "FCS")
+    col = p.locator("#t thead th").all_text_contents().index("Tackles") + 1          # an FCS team's games aren't all on record
+    assert set(p.locator(f"#t tbody tr td:nth-child({col})").all_text_contents()) == {"—"}
+    select(p, "#c2", "Level last season", "all"); seg(p, "#c2", "Season totals"); seg(p, "#c", "Edge")
+    search(p, "#c2", edge[-1]["name"]); assert rows(p, "#t") >= 1 and edge[-1]["name"] in p.text_content("#t tbody")
+    # DEF-PAGES, in a file written since defenders got pages: names link to pages, a program shows its openings room by
+    # room, and the openings table lists every program. An older file shows none of it and the page still works.
+    if "programs" in d:
+        search(p, "#c2", "")
+        first = p.locator("#t tbody tr td a[href^='/cfb/players/']").first
+        assert first.count() == 1 and first.get_attribute("href") == f"/cfb/players/{edge[0]['url']}/"
+        assert "Team tkl %" in [h.strip() for h in p.locator("#t thead th").all_text_contents()]
+        prog = sorted(x["team"] for x in d["programs"])[0]
+        select(p, "#c2", "Program's openings", prog)
+        assert query(p)["prog"] == prog and prog in p.text_content("#prog") and p.locator("#prog li").count() == 3
+        assert "Front (line and edge)" in p.text_content("#prog") and "not of snaps" in p.text_content("#prog")
+        assert p.locator("#openings").is_visible() and rows(p, "#ot") == min(15, len(d["programs"])) and f"{len(d['programs'])} FBS programs" in p.text_content("#ocap")
+    else:
+        assert p.locator("#openings").is_hidden() and p.locator("#prog").text_content() == "" and p.locator("#t tbody tr td a[href^='/cfb/players/']").count() == 0
+
+
 def act_cfb_portal_coming(p):
     """The coming window is listed before it opens (Matt, Nov 17): no entrants yet, programs' openings shown."""
     import json
     idx = json.loads((DATA / "cfb" / "portal" / "index.json").read_text(encoding="utf-8"))["windows"]
-    if not any(w["window"] == 2027 and w["players"] == 0 for w in idx):
+    w27 = next((w for w in idx if w["window"] == 2027), None)
+    if w27 and w27["players"]:
+        # BOARD-EXPORT: seasons left is shown for a window under the five-year rule, beside seasons played.
+        head = p.locator("#t thead th").all_text_contents()
+        assert "Left (est.)" in head and head.index("Left (est.)") == head.index("Yrs") + 1
+        left = p.locator(f"#t tbody tr td:nth-child({head.index('Left (est.)') + 1})").all_text_contents()
+        portal_tick_and_compare(p)
+        # BOARD-VALUE: the value column and the sentence that states its scale appear once the board's file has the index.
+        b27 = json.loads((DATA / "cfb" / "portal" / "board_2027.json").read_text(encoding="utf-8"))
+        assert ("Value index" in head) == bool(b27.get("value"))
+        note = p.text_content("#value-note")
+        assert ("The scale for this window: 100 is" in note) if b27.get("value") else ("before the index existed" in note)
+        assert left and all(x in list("01234") for x in left)
+    if w27 and w27["players"] and w27.get("announced"):
+        # PORTAL-ANNOUNCED: before the window opens, the players who have said they will transfer are listed.
+        assert "have said they will transfer" in p.text_content("#tcap") and "Status" in p.text_content("#t thead")
+        select(p, "#c2", "Status", "announced"); assert query(p)["status"] == "announced"
+        seen = sum(1 for _ in range(4) if (seg(p, "#c", ["QB", "RB", "WR", "TE"][_]) or True) and "Announced" in p.text_content("#t tbody"))
+        assert seen >= 1 and "In the portal" not in p.text_content("#t tbody")
+        select(p, "#c2", "Status", "all")
+        return
+    if not (w27 and w27["players"] == 0):
         return                                         # entrants have arrived: the regular test covers it
     assert "No entrants yet" in p.text_content("#tcap")
     assert rows(p, "#t") == 0
@@ -495,11 +750,39 @@ def act_nfl_index(p):
 
 
 def act_status(p):
-    for sport in ("baseball", "nfl"):
+    for sport in ("baseball", "nfl", "cfb"):
         card = p.locator(f"#status-{sport}")
-        assert card.count() == 1 and "checks" in card.text_content()
-        card.locator("summary").click(); wait(p, 200)
-        assert card.locator("tbody tr").count() >= 10
+        text = card.text_content()
+        assert card.count() == 1 and "Data checks" in text and "Plausibility tests" in text
+        # Both kinds of test passed on the committed data, and every result is listed behind its disclosure.
+        assert card.locator(".status-block").count() == 2 and card.locator(".status-badge.ok").count() == 2
+        for i in range(card.locator("summary").count()):
+            card.locator("summary").nth(i).click(); wait(p, 200)
+        assert card.locator(".status-block").nth(0).locator("tbody tr").count() >= 10
+        assert card.locator(".status-block").nth(1).locator("tbody tr").count() >= 10
+    # College football lists each game whose play-by-play score is off, with what is done about it.
+    assert "Decision" in p.locator("#status-cfb").text_content()
+
+
+def act_cfb_matchup(p):
+    """CFB-MATCHUP: the page's margin and win chance are the Python forecast's for the same teams and site."""
+    import json
+
+    from cfb.adjusted_ratings.matchup import expected
+    meta = json.loads((ROOT / "site/data/cfb/meta.json").read_text(encoding="utf-8"))
+    wk = json.loads((ROOT / f"site/data/cfb/team_week_{meta['season']}.json").read_text(encoding="utf-8"))
+    power = {t["id"]: {"power": t["series"]["no_gt"]["power"][-1]} for t in wk["teams"]}
+    assert query(p) == {} and "neutral site" in p.text_content("#line")
+    p.select_option("#c select >> nth=0", "ohio-state"); p.select_option("#c select >> nth=1", "michigan")
+    for site, label in (("a", "At Ohio State"), ("b", "At Michigan"), ("n", "Neutral site")):
+        seg(p, "#c", label)
+        x = expected(power["Ohio State"], power["Michigan"], site, meta["power_model"])
+        fav = "Ohio State" if x["margin"] >= 0 else "Michigan"
+        assert p.text_content("#score") == f"{fav} by {abs(x['margin']):.1f}", (site, p.text_content("#score"), x)
+        assert f"Ohio State wins {100 * x['p_a']:.0f}%" in p.text_content("#line")
+    assert query(p)["a"] == "ohio-state" and query(p)["b"] == "michigan" and p.locator("#bars svg rect").count() >= 2
+    assert p.locator("#t a[href*='/cfb/teams/']").count() == 2
+    p.select_option("#c select >> nth=1", "ohio-state"); assert "two different teams" in p.text_content("#result")
 
 
 def act_cfb_ratings(p):
@@ -524,11 +807,141 @@ def act_cfb_article(p):
     assert "the bowls" in p.text_content("#scap")
 
 
+def act_cfb_players_index(p):
+    """CFB-PLAYER-PAGES: every board player by the program he played for, each linked to his page."""
+    assert p.locator("ul.team-index > li").count() >= 1000 and p.locator("ul.team-index a[href*='/cfb/players/']").count() >= 1000
+    assert p.locator("a[href*='/cfb/tools/portal-board.html']").count() >= 1
+
+
+def act_cfb_player(p):
+    """CFB-PLAYER-PAGES: a player page is plain HTML: summary, seasons, percentile bars, landing spots; no chart library."""
+    assert "Drew Mestemaker" in p.locator("h1").text_content() and "quarterback from North Texas" in p.text_content(".page-summary")
+    assert p.locator("table.s-table").count() >= 3 and p.locator("table.s-table a[href*='/cfb/teams/']").count() >= 3
+    assert p.locator(".pbars.static .track").count() >= 8 and p.locator("script[src*='plot']").count() == 0
+    assert "experimental" in p.text_content("main") and "CollegeFootballData.com" in p.text_content("main")
+    assert p.locator("a[href*='/cfb/tools/portal-board.html']").count() >= 1 and p.get_by_role("link", name="All portal players").count() == 1
+    # BOARD-COMPARE: the page links to the comparison with itself chosen, and carries its record as data.
+    assert p.locator("a[href*='/cfb/tools/portal-compare.html?p=drew-mestemaker-']").count() == 1
+    assert json.loads(p.locator("#player-data").text_content())["name"] == "Drew Mestemaker"
+
+
+def portal_tick_and_compare(p):
+    """BOARD-COMPARE: ticking players on the board builds a link to them side by side; a fourth can't be ticked."""
+    boxes = p.locator("#t tbody input[data-cmp]")
+    assert boxes.count() >= 4 and "Tick two or three players" in p.text_content("#cmpbar")
+    boxes.nth(0).check(); assert "is ticked" in p.text_content("#cmpbar") and p.locator("#cmpbar a").count() == 0
+    boxes.nth(1).check(); boxes.nth(2).check()
+    paths = [boxes.nth(i).get_attribute("data-cmp") for i in range(3)]
+    href = p.locator("#cmpbar a").get_attribute("href")
+    assert href.startswith("/cfb/tools/portal-compare.html?win=") and href.endswith("p=" + ",".join(paths))
+    assert boxes.nth(3).is_disabled() and not boxes.nth(0).is_disabled()
+    boxes.nth(2).uncheck(); assert not boxes.nth(3).is_disabled() and p.locator("#cmpbar a").get_attribute("href").endswith("p=" + ",".join(paths[:2]))
+    p.locator("#cmpbar button", has_text="Clear").click()
+    assert p.locator("#t tbody input[data-cmp]:checked").count() == 0 and p.locator("#cmpbar a").count() == 0
+
+
+def compare_paths(n=2, pos="QB", window=None):
+    """Page paths of the first n players at a position on a window's board (the newest with players by default)."""
+    idx = json.loads((DATA / "cfb" / "portal" / "index.json").read_text(encoding="utf-8"))["windows"]
+    win = window or next(w["window"] for w in idx if w["players"])
+    rows = json.loads((DATA / "cfb" / "portal" / f"board_{win}.json").read_text(encoding="utf-8"))["players"]
+    return [r["url"] for r in rows if r["pos"] == pos and r.get("url")][:n]
+
+
+def act_cfb_compare(p):
+    """BOARD-COMPARE: with no players asked for, the two with the most value at the position; add, remove, a program's
+    rows, position tabs; the address keeps the players."""
+    cols = lambda: p.locator("#t table.cmp thead th").count() - 1  # noqa: E731
+    assert cols() == 2 and "p" not in query(p)
+    text = p.text_content("#t table.cmp")
+    for sec in ("At a glance", "Last season with plays", "Profile", "Strengths, similar players and fit", "Season by season"):
+        assert sec in text, sec
+    assert p.locator("#t table.cmp td[style*='background']").count() >= 8 and "experimental" in p.text_content("#tcap")
+    assert p.locator("#t table.cmp thead a[href^='/cfb/players/']").count() == 2
+    # BOARD-VALUE: with the index on the board, an asking price typed for one player prices the other at the same rate,
+    # and never reaches the address.
+    idx = json.loads((DATA / "cfb" / "portal" / "index.json").read_text(encoding="utf-8"))["windows"]
+    newest = json.loads((DATA / "cfb" / "portal" / f"board_{next(w['window'] for w in idx if w['players'])}.json").read_text(encoding="utf-8"))
+    if newest.get("value"):
+        assert "Value index and asking price" in text and p.locator("#t input[data-ask]").count() == 2
+        p.locator("#t input[data-ask]").first.fill("400000"); wait(p, 200)
+        rate = p.locator("#t [data-rate]").all_text_contents()
+        assert "$400,000 (his asking price)" in rate and sum(x.startswith("$") and "(" in x for x in rate) == 2
+        assert p.locator("#t [data-ppp]").first.text_content().startswith("$") and "400000" not in p.url
+        # A staff's own adjustment moves his index and the price the same asking rate gives him; it too stays on the page.
+        before = p.locator("#t [data-rate]").all_text_contents()
+        base = int(p.locator("#t [data-own]").nth(1).text_content().replace(",", ""))
+        p.locator("#t input[data-adj]").nth(1).fill("50"); wait(p, 200)
+        assert abs(int(p.locator("#t [data-own]").nth(1).text_content().replace(",", "")) - 1.5 * base) <= 1
+        assert p.locator("#t [data-rate]").all_text_contents() != before and "adj" not in p.url
+        p.locator("#t input[data-adj]").nth(1).fill("")
+        p.locator("#t input[data-ask]").first.fill(""); wait(p, 200)
+        assert set(p.locator("#t [data-rate]").all_text_contents()) == {"—"}
+    else:
+        assert p.locator("#t input.ask").count() == 0 and "asking price" not in text
+    third = nth_option(p, "#c2", "Add a player", 1)
+    select(p, "#c2", "Add a player", third); wait(p, 600)
+    assert cols() == 3 and query(p)["p"].split(",")[-1] == third and len(query(p)["p"].split(",")) == 3
+    assert p.locator("#c2 label", has_text="Add a player").locator("select").is_disabled()
+    p.locator("#t .cmp-x").first.click(); wait(p, 400)
+    assert cols() == 2 and len(query(p)["p"].split(",")) == 2
+    search(p, "#c2", "zzzz"); assert "Choose from 0 " in p.text_content("#c2")
+    search(p, "#c2", "")
+    select(p, "#c", "Program", "Ohio State"); wait(p, 400)
+    assert query(p)["prog"] == "Ohio State" and "At Ohio State (experimental)" in p.text_content("#t") and "Projected yards" in p.text_content("#t")
+    seg(p, "#c", "WR"); wait(p, 600)
+    assert query(p)["pos"] == "WR" and cols() == 2 and "WR" in p.locator("#t table.cmp thead").text_content()
+    p.emulate_media(media="print")
+    assert p.locator("#phead").is_visible() and not p.locator("#c").is_visible() and not p.locator("#t .cmp-x").first.is_visible()
+    p.emulate_media(media="screen")
+
+
+def act_cfb_compare_link(p):
+    """Arriving with players in the address (the board's link, or one sent to someone): those players, in that order,
+    with the window and position following them; a path with no page is dropped and said so."""
+    want = compare_paths(3, "RB", 2026)
+    names = p.locator("#t table.cmp thead th a").all_text_contents()
+    assert len(names) == 3 and [a.get_attribute("href") for a in p.locator("#t table.cmp thead th a").all()] == [f"/cfb/players/{x}/" for x in want]
+    assert p.locator("#c .seg button.on").text_content() == "RB" and query(p)["p"] == ",".join(want) and query(p)["win"] == "2026"
+    assert "carries" in p.text_content("#t table.cmp")
+
+
+def portal_download_and_print(p):
+    """BOARD-EXPORT: the download holds every row of the list in the table's order, not just the page; printing lays out
+    every row without the site's chrome or the controls, and the screen goes back to a page afterwards."""
+    import csv
+    import io
+    total = int(p.locator("#t .pager span").first.text_content().split(" rows")[0].replace(",", ""))
+    assert total > 25
+    with p.expect_download() as d:
+        p.locator("#t .pager button.t-csv").click()
+    assert re.fullmatch(r"sparvi-portal-2026-QB-\d{4}-\d\d-\d\d\.csv", d.value.suggested_filename)
+    text = open(d.value.path(), "rb").read().decode("utf-8-sig")
+    out = list(csv.reader(io.StringIO(text)))
+    assert out[0] == p.locator("#t thead th").all_text_contents()[1:] and len(out) == total + 1 and len({len(r) for r in out}) == 1
+    shown = [[c.strip() for c in tr.locator("td").all_text_contents()][1:] for tr in p.locator("#t tbody tr").all()[:3]]
+    assert [[c.lstrip("'").strip() for c in r] for r in out[1:4]] == [["" if c == "—" else c.replace(" · ", "; ") for c in r] for r in shown]
+    assert not any(c[:1] in ("=", "@") for r in out for c in r)
+    p.emulate_media(media="print")
+    p.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+    assert rows(p, "#t") == total and p.locator("#phead").is_visible() and "CollegeFootballData.com" in p.text_content("#phead")
+    for hidden in ("#quarto-header", "#c", "#c2", "#t .pager", "#tier-rules"):
+        assert not p.locator(hidden).is_visible(), hidden
+    p.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    p.emulate_media(media="screen")
+    assert rows(p, "#t") == 25 and p.locator("#c").is_visible() and not p.locator("#phead").is_visible()
+
+
 def act_cfb_portal(p):
     """SC-3a: position tabs, filters, search, best landing spots, and a program's projected-yards and fit lists."""
     assert rows(p, "#t") == 25 and "Value over repl." in p.text_content("#t thead")
     assert "quarterbacks in the" in p.text_content("#tcap")
-    assert "Tier 1" in p.text_content("#tier-rules") and p.locator("[data-n]").first.text_content().strip()
+    assert "Left (est.)" not in p.text_content("#t thead")           # the 2026 window is before the five-year rule
+    portal_download_and_print(p)
+    # Every number a visible note prints is filled (notes about a model no board has been made by yet stay hidden).
+    # (Counted in the page, not by visibility: most of these numbers sit in the method notes, which are closed.)
+    filled = p.evaluate("[...document.querySelectorAll('[data-n]')].filter(e => !e.closest('[hidden]')).map(e => e.textContent.trim())")
+    assert "Tier 1" in p.text_content("#tier-rules") and len(filled) >= 3 and all(filled), filled
     seg(p, "#c", "WR"); assert query(p)["pos"] == "WR" and "wide receivers" in p.text_content("#tcap")
     select(p, "#c2", "Level last season", "FCS"); assert query(p)["lvl"] == "FCS" and rows(p, "#t") >= 1
     select(p, "#c2", "Level last season", "all")
@@ -561,6 +974,10 @@ def act_cfb_index(p):
 
 def act_cfb_team(p):
     assert len(p.locator("#quarto-content p").first.text_content()) > 40, "the summary paragraph renders without JS"
+    # The portal slot (CFB-PLAYER-PAGES): once on the page; filled only when the open window has this team's players.
+    assert p.locator("#team-portal").count() == 1
+    if p.locator("#team-portal li").count():
+        assert p.locator("#team-portal li a[href^='/cfb/players/']").count() == p.locator("#team-portal li").count()
     tiles = p.locator(".stat-row .stat").all_text_contents()
     assert len(tiles) == 5 and re.search(r"\d+–\d+", tiles[0]) and "of" in tiles[1], tiles
     for host in ("#power", "#off", "#def"):
@@ -591,6 +1008,17 @@ def act_cfb_loss_cost(p):
     assert ticks() == before, "both views share one y scale"
 
 
+def act_cfb_title_loss(p):
+    assert "spots" in p.text_content(".finding")
+    assert p.locator("#scatter svg circle").count() >= 100
+    assert rows(p, "#games") >= 1 or "not in the data yet" in p.text_content("#games")
+    assert rows(p, "#field") >= 10 and "Fell out" in p.text_content("#field")
+    ticks = lambda: p.eval_on_selector_all("#scatter svg [aria-label='y-axis tick label'] text", "e => e.map(t => t.textContent).join('|')")  # noqa: E731
+    before = ticks()
+    seg(p, "#c", "Power rating"); assert query(p)["view"] == "power" and "power rating" in p.text_content("#scap")
+    assert ticks() == before, "both views share one y scale"
+
+
 def act_cfb_carousel(p):
     """CFB-CAROUSEL: the scatter and table follow the filters; the in-progress table lists this season's new coaches."""
     assert "points per game" in p.text_content(".finding")
@@ -610,6 +1038,18 @@ def act_nfl_offense_defense(p):
     assert p.locator("#grid svg rect").count() >= 9
     seg(p, "#c", "Passes"); assert query(p)["split"] == "pass" and "passes" in p.text_content("#gcap")
     seg(p, "#c2", "Runs"); assert query(p)["gsplit"] == "run" and "runs" in p.text_content("#gridcap")
+
+
+def act_nfl_fourth_downs(p):
+    assert "fourth-down decisions" in p.text_content(".finding") and "%" in p.text_content(".finding")
+    assert p.locator("#map svg rect").count() >= 500 and "clear go" in p.text_content("#mapcap")
+    seg(p, "#c", "Margin"); assert query(p)["view"] == "margin" and "percentage points" in p.text_content("#mapcap")
+    seg(p, "#c", "Call"); assert "view" not in query(p)
+    assert p.locator("#trend svg circle").count() >= 6
+    assert rows(p, "#teams") == 32 and rows(p, "#costly") >= 5
+    first = nth_option(p, "#c2", "Season", 1)
+    select(p, "#c2", "Season", first); assert query(p)["season"] == first and first in p.text_content("#teamcap")
+    assert rows(p, "#teams") == 32 and first in p.text_content("#costcap")
 
 
 def act_nfl_jax(p):
@@ -672,6 +1112,7 @@ PAGES = [
     ("two-week", "/baseball/two-week-signal/", act_two_week),
     ("farm-systems", "/baseball/farm-systems/", act_farm),
     ("free-agent-pitchers", "/baseball/free-agent-pitchers/", act_free_agents),
+    ("triple-a-altitude", "/baseball/triple-a-altitude/", act_altitude),
     ("stuff-leaderboard", "/baseball/tools/stuff-leaderboard.html", act_leaderboard),
     ("triple-a", "/baseball/tools/triple-a.html", act_triple_a),
     ("triple-a-mlb", "/baseball/tools/triple-a.html?view=mlb", act_triple_a_mlb),
@@ -688,7 +1129,9 @@ PAGES = [
     ("nfl", "/nfl/", act_nfl_index),
     ("nfl-jax-article", "/nfl/is-jacksonville-the-best/", act_nfl_jax),
     ("nfl-offense-or-defense", "/nfl/offense-or-defense/", act_nfl_offense_defense),
+    ("nfl-fourth-downs", "/nfl/fourth-downs/", act_nfl_fourth_downs),
     ("nfl-team-efficiency", "/nfl/tools/team-efficiency.html", act_nfl_efficiency),
+    ("nfl-matchup", "/nfl/tools/matchup.html", act_nfl_matchup),
     ("nfl-team", "/nfl/teams/kc/", act_nfl_team),
     ("nfl-teams-index", "/nfl/teams/", act_nfl_teams_index),
     ("cfb", "/cfb/", act_cfb_index),
@@ -696,12 +1139,33 @@ PAGES = [
     ("cfb-teams-index", "/cfb/teams/", act_cfb_teams_index),
     ("cfb-team-former", "/cfb/teams/idaho/", act_cfb_former_team),
     ("cfb-team-ratings", "/cfb/tools/team-ratings.html", act_cfb_ratings),
-    ("cfb-portal", "/cfb/tools/portal-board.html", act_cfb_portal),
+    ("cfb-matchup", "/cfb/tools/matchup.html", act_cfb_matchup),
+    ("cfb-portal", "/cfb/tools/portal-board.html?win=2026", act_cfb_portal),
     ("cfb-portal-coming-window", "/cfb/tools/portal-board.html?win=2027", act_cfb_portal_coming),
     ("cfb-ranked-vs-good", "/cfb/ranked-vs-good/", act_cfb_article),
     ("cfb-what-a-loss-costs", "/cfb/what-a-loss-costs/", act_cfb_loss_cost),
+    ("cfb-title-game-loss", "/cfb/title-game-loss/", act_cfb_title_loss),
     ("cfb-coaching-changes", "/cfb/coaching-changes/", act_cfb_carousel),
     ("cfb-cfp-12", "/cfb/did-the-committee-pick-the-best-12/", act_cfp),
+    ("cfb-portal-defense", "/cfb/tools/portal-defense.html", act_cfb_defense),
+    ("cfb-portal-compare", "/cfb/tools/portal-compare.html", act_cfb_compare),
+    ("cfb-portal-compare-link", lambda: "/cfb/tools/portal-compare.html?p=" + ",".join(compare_paths(3, "RB", 2026)), act_cfb_compare_link),
+    ("cfb-players", "/cfb/players/", act_cfb_players_index),
+    ("cfb-player", "/cfb/players/drew-mestemaker-5219834/", act_cfb_player),
+    ("cbb", "/cbb/", act_cbb_hub),
+    ("cbb-team-ratings", "/cbb/tools/team-ratings.html", act_cbb_ratings),
+    ("cbb-matchup", "/cbb/tools/matchup.html", act_cbb_matchup),
+    ("cbb-teams", "/cbb/teams/", act_cbb_teams_index),
+    ("cbb-team", "/cbb/teams/duke/", act_cbb_team),
+    ("learn", "/learn/", act_learn_hub),
+    ("learn-stuff-plus", "/learn/stuff-plus/", act_learn_stuff),
+    ("learn-swing-decisions", "/learn/swing-decisions/", act_learn_swing),
+    ("learn-xwoba", "/learn/xwoba/", act_learn_xwoba),
+    ("learn-induced-vertical-break", "/learn/induced-vertical-break/", act_learn_ivb),
+    ("learn-epa", "/learn/epa/", act_learn_epa),
+    ("learn-rule-5-eligibility", "/learn/rule-5-eligibility/", act_learn_rule5),
+    ("learn-cfb-power-rating", "/learn/cfb-power-rating/", act_learn_power),
+    ("learn-opponent-adjusted-epa", "/learn/opponent-adjusted-epa/", act_learn_adjusted),
     ("glossary", "/glossary.html", None),
     ("about", "/about.html", None),
     ("status", "/status.html", act_status),
@@ -866,6 +1330,8 @@ def _ld_types(rel):
     ("baseball/players/ryan-ramsey-687547/index.html", {"BreadcrumbList", "ProfilePage"}),
     ("baseball/teams/aaa/oma/index.html", {"BreadcrumbList", "SportsTeam"}),
     ("glossary.html", {"BreadcrumbList"}),
+    ("learn/index.html", {"BreadcrumbList"}),
+    ("learn/stuff-plus/index.html", {"BreadcrumbList", "Article"}),
 ])
 def test_structured_data_by_page_type(rel, want):
     _, types = _ld_types(rel)
@@ -912,3 +1378,61 @@ def test_build_has_no_broken_internal_links():
     import subprocess
     r = subprocess.run([sys.executable, str(ROOT / "site" / "build" / "linkcheck.py")], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr[-2000:]
+
+
+def test_leaderboard_first_paint_from_the_small_file(browser, base_url):
+    """PERF-2: the default view's table paints from snapshots_grades_mlb_latest.json while the full season file is
+    still on its way, and shows the same rows once it arrives."""
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    p = ctx.new_page()
+    held = []
+    p.route("**/data/baseball/snapshots_grades_mlb.json", lambda route: held.append(route))
+    try:
+        p.goto(base_url + "/baseball/tools/stuff-leaderboard.html", wait_until="commit")
+        p.wait_for_selector("#t table.s-table tbody tr", timeout=15000)
+        first = p.locator("#t table.s-table tbody").inner_text()
+        assert rows(p, "#t") == 25 and held, "the table should paint while the full file is held"
+        assert p.locator("#scatter svg").count() == 0                     # the charts need the full season
+        for route in held:
+            route.continue_()
+        p.wait_for_selector("#scatter svg", timeout=15000)
+        wait(p, 600)
+        assert p.locator("#t table.s-table tbody").inner_text() == first
+        # A view the small file can't serve (an earlier date) goes straight to the full file.
+        seen = []
+        p2 = ctx.new_page()
+        p2.on("request", lambda r: "/data/baseball/" in r.url and seen.append(r.url.rsplit("/", 1)[1]))
+        p2.goto(base_url + "/baseball/tools/stuff-leaderboard.html?asof=2026-06-07", wait_until="networkidle")
+        assert "snapshots_grades_mlb_latest.json" not in seen and "snapshots_grades_mlb.json" in seen
+    finally:
+        ctx.close()
+
+
+def test_small_sample_translation_matches_the_model_and_shows_on_the_tools(browser, base_url):
+    """M5-EB 2.0.0: Sparvi.translate applies the committed constants as small_sample.apply does; the Triple-A explorer's
+    translated view lists lines with 50-149 PA; the main line is untouched at 150+."""
+    import json
+    import sys
+    sys.path.insert(0, str(ROOT / "baseball" / "aaa_translation"))
+    import small_sample
+    P = json.loads(small_sample.PARAMS.read_text(encoding="utf-8"))
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    p = ctx.new_page()
+    try:
+        p.goto(base_url + "/baseball/tools/triple-a.html?view=mlb", wait_until="networkidle")
+        p.wait_for_selector("#t table tbody tr", timeout=15000)
+        js = """async ([side, key, x, n]) => { const F = await Sparvi.load('/data/baseball/translation_fits.json');
+                 return [Sparvi.translate(F, side, key, x, n), Sparvi.translateMin(F), F.min_aaa]; }"""
+        for side, key, x in (("hitter", "k_pct", 0.31), ("hitter", "ev90", 106.0), ("pitcher", "whiff_pct", 0.20)):
+            for n in (50, 97, 149):
+                got, mn, big = p.evaluate(js, [side, key, x, n])
+                t, half = small_sample.apply(P[side][key], x, n)
+                assert got["small"] and abs(got["t"] - float(t)) < 1e-5 and abs((got["hi"] - got["lo"]) / 2 - float(half)) < 1e-5
+            got, mn, big = p.evaluate(js, [side, key, x, 150])
+            assert mn == 50 and big == 150 and got["small"] is False
+            assert p.evaluate(js, [side, key, x, 49])[0] is None
+        assert p.evaluate(js, ["pitcher", "stuff_plus", 95, 100])[0] is None, "the pitch grades are not translated below 150"
+        cap = p.locator(".caption").last.inner_text()
+        assert "50+" in cap and "small-sample" in cap
+    finally:
+        ctx.close()

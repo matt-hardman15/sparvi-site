@@ -390,6 +390,41 @@
    }
   }
  },
+ "movers_with_fcs": {
+  "n": 5514,
+  "n_players": 827,
+  "adjusted": {
+   "r": 0.2357
+  },
+  "raw": {
+   "r": 0.1903
+  },
+  "edge": {
+   "est": 0.0453,
+   "ci90": [
+    0.0314,
+    0.0588
+   ]
+  },
+  "first_outcome_season": 2023
+ },
+ "movers_fbs_same_seasons": {
+  "n": 3547,
+  "n_players": 530,
+  "adjusted": {
+   "r": 0.2096
+  },
+  "raw": {
+   "r": 0.2011
+  },
+  "edge": {
+   "est": 0.0085,
+   "ci90": [
+    -0.0072,
+    0.0251
+   ]
+  }
+ },
  "split_half": {
   "adjusted": 0.3261,
   "raw": 0.2541,

@@ -1,0 +1,137 @@
+name: cbb
+
+# College basketball. Two parts, in this order:
+#   1. Ingest, checks and private snapshots (CBB-0a). Snapshots can't be made after the fact: the source overwrites its
+#      ratings, lines and rosters, and this records each version as it was first seen.
+#   2. The day's forecasts into the forecast ledger, and finished games resolved (CBB-DAILY, cbb/ratings/freeze.py), on
+#      main only. The ledger files are committed on their own and pushed with the deploy key, as sparvi/ledger.py
+#      requires. A failure here leaves part 1 done.
+#   3. This morning's ratings for the site (CBB-PAGES-1, cbb/export_site_data.py), committed after the plausibility
+#      suite passes. That push runs deploy.yml.
+# Runs are scheduled for 08:10 and 13:10 UTC (see the note at the schedule); a forecast is only written for a game not yet started.
+# About a dozen API calls a run, from the quota shared with college football; the pull stops at the reserve in
+# sparvi.toml [cbb]. Raw data stays private (the Actions cache and the R2 bucket), per the source's terms.
+
+on:
+  schedule:
+    # Nov-Apr, twice a morning. GitHub does not start schedules on time: the old 11:40 UTC run started between 18:11 and
+    # 22:54 UTC on Nov 21-25 2026 (6.5 to 11 hours late), after many tip-offs. 08:10 UTC is after the night's last games
+    # are final; 13:10 UTC is a second chance before the afternoon games if the first is late. The second run costs the
+    # same API calls again and writes nothing twice (a game already in the ledger is skipped; ratings are rewritten only
+    # if they changed). A forecast is never written for a game that has started, whenever a run happens.
+    - cron: "10 8 * 1-4,11-12 *"
+    - cron: "10 13 * 1-4,11-12 *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cbb
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ssh-key: ${{ github.ref == 'refs/heads/main' && secrets.SPARVI_DEPLOY_KEY || '' }}
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          enable-cache: true
+
+      - run: uv sync --frozen
+
+      # The response cache (finished windows are never requested twice) and the last accepted row counts.
+      - name: Restore raw basketball data
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: data/raw/cbb
+          key: cbb-raw-${{ github.run_id }}
+          restore-keys: cbb-raw-
+
+      # The key never appears in logs. A run that would need more than the approval line in sparvi.toml stops and
+      # asks for a person (it never should: a whole season to date is under 40 calls).
+      - name: Pull CollegeBasketballData.com
+        env:
+          CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
+        run: uv run python ingest/cbb/pull.py
+
+      - name: Save raw basketball data
+        if: ${{ !cancelled() }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: data/raw/cbb
+          key: cbb-raw-${{ github.run_id }}
+
+      # A failed check means no snapshot: nothing unverified goes into the append-only record.
+      - name: Data checks
+        run: uv run python -m ingest.cbb.checks
+
+      - name: Snapshot raw data
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m ingest.snapshot cbb --require
+
+      # ---- The day's forecasts (CBB-DAILY) ----
+      # The ratings' prior is last season's final ratings, and the second stage is fit on the seasons before this one:
+      # the past seasons come from the backtest workflow's cache, or on a miss from the private snapshots. No API calls.
+      - name: College basketball past seasons
+        if: github.ref == 'refs/heads/main'
+        id: hist_cfg
+        run: echo "key=cbb-history-$(uv run python -c "from sparvi.config import cbb; print('-'.join(map(str, cbb().history_seasons)))")-v1" >> "$GITHUB_OUTPUT"
+
+      - name: Restore past seasons (cache)
+        if: github.ref == 'refs/heads/main'
+        id: hist
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: data/raw/cbb
+          key: ${{ steps.hist_cfg.outputs.key }}
+
+      - name: Restore past seasons (R2 snapshots)
+        if: github.ref == 'refs/heads/main'      # a no-op for every table the cache brought back
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m ingest.cbb.history restore
+
+      - name: Forecasts and resolutions into the ledger
+        if: github.ref == 'refs/heads/main'
+        run: uv run python -m cbb.ratings.freeze
+
+      # ---- The ratings page (CBB-PAGES-1) ----
+      # This morning's ratings for the site, then the plausibility suite on them: a failure keeps the rebuilt ratings
+      # from being committed (the page keeps yesterday's) and ends the run red, after the ledger has been pushed.
+      - name: Ratings for the site
+        if: github.ref == 'refs/heads/main'
+        run: uv run python cbb/export_site_data.py
+
+      - name: Plausibility tests
+        if: github.ref == 'refs/heads/main'
+        id: plaus
+        run: uv run python -m plausibility cbb
+
+      - name: Commit the ledger on its own, then the ratings
+        if: ${{ github.ref == 'refs/heads/main' && !cancelled() }}
+        run: |
+          git config user.name "sparvi-bot"
+          git config user.email "sparvi-bot@users.noreply.github.com"
+          git add forecasts
+          if ! git diff --cached --quiet; then git commit -m "Ledger: college basketball forecasts $(date -u +%Y-%m-%d)"; fi
+          # The site's ratings in their own commit (only when the plausibility suite passed; its status file either way).
+          git add site/data/status/cbb_plausibility.json site/data/status/cbb.json
+          if [ "${{ steps.plaus.outcome }}" = "success" ]; then git add site/data/cbb site/_generated/cbb.yml; fi
+          if ! git diff --cached --quiet; then git commit -m "College basketball ratings $(date -u +%Y-%m-%d)"; fi
+          if [ "$(git rev-list --count origin/main..HEAD)" = "0" ]; then echo "Nothing new."; exit 0; fi
+          git pull --rebase origin main
+          uv run python -m sparvi.ledger check --base origin/main
+          git push origin HEAD:main

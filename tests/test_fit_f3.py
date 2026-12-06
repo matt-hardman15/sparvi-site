@@ -31,16 +31,18 @@ def test_role_and_success_rules():
     for pid, team, n, raw, epa, suc in (("q1", "B", 66, 0.6, 0.3, 0.5), ("q2", "B", 54, 0.9, 0.2, 0.4), ("q3", "C", 90, 0.9, -0.1, 0.3),
                                         ("q4", "D", 80, 0.8, 0.1, 0.45)):
         rows += [{"season": 2022, "player_id": pid, "group": "QB", "team": team, "feature": "qb_dropback_share", "n": n, "raw": raw, "adj": raw},
-                 {"season": 2022, "player_id": pid, "group": "QB", "team": team, "feature": "qb_epa", "n": n, "raw": epa, "adj": epa, "shrunk": epa},
+                 {"season": 2022, "player_id": pid, "group": "QB", "team": team, "feature": "qb_epa", "n": n, "raw": epa, "adj": epa,
+                  "shrunk": epa - 0.02 if pid == "q2" else epa},
                  {"season": 2022, "player_id": pid, "group": "QB", "team": team, "feature": "qb_success", "n": n, "raw": suc, "adj": suc}]
     plays = pd.Series({("B", "pass"): 120, ("C", "pass"): 100, ("D", "pass"): 100})
     out = LB.role_and_output(pd.DataFrame(rows), 2022, {"B": "SEC", "C": "SEC", "D": "SEC"}, plays).set_index("player_id")
     assert out.loc["q1", "won_role"] and not out.loc["q2", "won_role"]              # 50% of the season's dropbacks
     assert out.loc["q1", "tier"] == "Power"
     assert out.loc["q1", "above_average"] and not out.loc["q3", "above_average"]   # vs. the starters' average
-    # Replacement = backups' (didn't win the role, 50+ dropbacks) volume-weighted EPA/play at the level: only q2 (0.2).
-    assert out.loc["q1", "replacement"] == 0.2
-    assert abs(out.loc["q1", "vor"] - (0.3 - 0.2) * 66) < 1e-9 and out.loc["q3", "vor"] < 0
+    # Replacement = backups' (didn't win the role, 50+ dropbacks) volume-weighted shrunk EPA/play at the level: only q2,
+    # whose shrunk value is 0.18 (0.2 unshrunk): the level is on the values the players are measured on (BOARD-VOR).
+    assert abs(out.loc["q1", "replacement"] - 0.18) < 1e-12
+    assert abs(out.loc["q1", "vor"] - (0.3 - 0.18) * 66) < 1e-9 and out.loc["q3", "vor"] < 0 and abs(out.loc["q2", "vor"]) < 1e-9
     tr = pd.DataFrame([{"player_id": "q1", "group": "QB", "team_to": "B"}, {"player_id": "q2", "group": "QB", "team_to": "B"},
                        {"player_id": "q9", "group": "QB", "team_to": "B"}])
     lab = LB.label(tr, out.reset_index()).set_index("player_id")

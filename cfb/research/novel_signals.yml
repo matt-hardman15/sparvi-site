@@ -1,0 +1,189 @@
+# The register of our own new signals (CFBM-N; Matt's brief of Nov 30 2026, PLAN-cfb-models section 1b).
+#
+# The rule: an idea is written down here, with its football reason and its exact definition, BEFORE it is tested.
+# - An entry is never edited after its `written` date. A changed definition is a new entry that names the one it
+#   replaces (`replaces`); both count as tries.
+# - Every entry becomes columns in the feature group "novel", built through the feature store with the same
+#   invariance test as every other group, whether or not it turns out to help.
+# - Each entry is examined alone, on development seasons only, through the research loader: the paired edge it adds
+#   to the strong simple model for its target, with an interval. Nothing is promoted on that; the nested search
+#   decides what any model uses.
+# - Every report states how many entries the register holds, how many were examined, and what the best of that many
+#   useless ideas would have shown.
+#
+# Shared terms, used in the definitions below:
+#   t            the target season; every quantity is as known on the decision date for t (May 1, or February 1 in
+#                the early file), read through the research loader.
+#   his kind     the kind of opportunity of his position group: dropbacks for quarterbacks, carries for running backs,
+#                targets for wide receivers and tight ends.
+#   share        his opportunities of his kind in a season divided by his team's (the store's season share); 0 if he
+#                was on the roster and had none.
+#   efficiency   the opponent-adjusted, shrunk value of his position's expected-points component in the profile block
+#                (qb_epa, rb_epa or rec_epa), for a season in which he had the component's minimum; missing otherwise.
+#   level        the four classes of the store, as numbers: lower 0, FCS 1, Group of Five 2, Power 3.
+#   room         the players of his position group on a team's roster in a season.
+#
+# models: profile, projection, fit, stay (the stay rate inside the projection).
+
+entries:
+  - name: blocked_behind
+    written: 2026-12-01
+    examined: 2026-12-01
+    models: [fit, projection]
+    reason: >-
+      Phase 0 found that a third of successful transfers held under 5% of their old team's work and no ranker finds
+      them. A small share behind a starter who was himself very good says less about the backup than a small share
+      behind an ordinary one: the backup may simply have been blocked.
+    definition: >-
+      In season t-1, among the other players in his room at his team, take the one with the most opportunities of his
+      kind. Column 1: that player's efficiency in t-1 (missing if he had no such teammate, or the teammate lacks the
+      minimum). Column 2: column 1 times (1 minus his own share in t-1). A player who was himself the leader gets the
+      second-highest teammate by the same rule.
+    columns: [blocked_behind_eff, blocked_behind_eff_x_unused]
+    prompted_by: [qb_nfl, cbs_draft]
+
+  - name: outranked_those_ahead
+    written: 2026-12-01
+    examined: 2026-12-01
+    models: [fit, projection]
+    reason: >-
+      Who was ahead of him matters as well as how many. Sitting behind players the recruiting services rated above him
+      is the expected order; sitting behind players rated below him means the staff that saw him every day preferred
+      them, which is information the rating does not have.
+    definition: >-
+      In season t-1, among the other players in his room at his team who had more opportunities of his kind than he
+      did: column 1 is the number whose recruiting rating (the store's composite, high-school or junior-college,
+      whichever is later) is lower than his; column 2 is the number whose rating is higher. Both missing if he has no
+      rating; a teammate without a rating counts in neither.
+    columns: [ahead_rated_lower, ahead_rated_higher]
+    prompted_by: [pitts, cbs_draft]
+
+  - name: rating_vs_production
+    written: 2026-12-01
+    examined: 2026-12-01
+    models: [fit, projection, profile]
+    reason: >-
+      Two views of the same player. Where the recruiting rating and the record disagree, the size and direction of
+      the disagreement may carry information neither carries alone: a highly rated player with little work is either
+      blocked or a miss, and the selection of who gets signed in the portal mostly follows the record.
+    definition: >-
+      Among every rostered FBS and FCS player of his position group in season t-1 who has a recruiting rating: his
+      percentile by rating minus his percentile by share in t-1 (both between 0 and 1, ties sharing the average rank).
+      Missing if he has no rating.
+    columns: [rating_minus_share_pct]
+    prompted_by: [qb_nfl, pitts]
+
+  - name: big_fish
+    written: 2026-12-01
+    examined: 2026-12-01
+    models: [fit, projection]
+    reason: >-
+      Matt, Dec 1: a player who was by far the best at his position on a lower-level team should be expected to lose
+      share when he moves up, because he is no longer by far the best in the room; he may become a role player. The
+      basketball evidence agrees (players above their team's average lost minutes after a transfer).
+    definition: >-
+      For a player with a destination: his share in t-1 times (the destination's level minus his old team's level, both
+      for season t-1). Zero for a move within a level; negative for a move down. Missing without a destination.
+    columns: [share_x_level_change]
+    prompted_by: [cole, hoopvision]
+
+  - name: traits_that_travel
+    written: 2026-12-01
+    examined: 2026-12-01
+    models: [fit, projection]
+    reason: >-
+      Numbers that depend little on role or on the opponent should survive a level change better than shares do. In
+      basketball, rebounding and shot-blocking rates carried over a move up while minutes and usage did not.
+    definition: >-
+      For a player with a destination, the level change (destination level minus old level, for t-1) times each of
+      three numbers from t-1: column 1, his explosive-play component, shrunk (qb_explosive, rb_run10 or rec_explosive);
+      column 2, his weight as a z-score within his position group (the store's who_weight_z); column 3, for
+      quarterbacks only, runs per dropback (qb_rush_share, shrunk). Missing without a destination or without the number.
+    columns: [level_x_explosive, level_x_weight_z, level_x_qb_rush]
+    prompted_by: [hoopvision, qb_stats]
+
+  - name: crowded_destination
+    written: 2026-12-01
+    examined: 2026-12-01
+    models: [fit, projection]
+    reason: >-
+      A program that takes several transfers at one position in one window leaves less work for each. The store counts
+      arrivals in the room; it does not weigh how much work the other arrivals are used to.
+    definition: >-
+      For a player with a destination: among the other portal entries filed by the decision date whose destination is
+      the same program and whose position group is his, column 1 is their number and column 2 is the sum of their
+      shares in t-1 at their old teams. The destination is the one the source shows now, with the hindsight the
+      destination group already carries.
+    columns: [dst_rivals_n, dst_rivals_share]
+    prompted_by: [soccer_transfer, pifer]
+
+  - name: program_transfer_habit
+    written: 2026-12-01
+    examined: 2026-12-01
+    models: [fit]
+    reason: >-
+      Some staffs play first-year transfers and some make them wait. That is a preference of the staff, separate from
+      how good its transfers were, and it bears directly on the share a new arrival should expect.
+    definition: >-
+      For the destination program and his position group, over seasons t-3 to t-1: the share of the program's
+      opportunities of his kind taken by players in their first season there who were on another college roster the
+      season before, minus the same share over all FBS programs in those seasons. Missing if the program has no
+      such seasons in the data. Seasons before t only.
+    columns: [dst_first_year_transfer_share]
+    prompted_by: [evanmiya, rec_treat]
+
+  - name: record_decay
+    written: 2026-12-01
+    examined: 2026-12-01
+    models: [profile, projection]
+    reason: >-
+      How fast a record goes stale may differ by position and by kind of number. Fixed lags treat last season and the
+      one before as separate inputs; a single weighted record with a chosen half-life may say more with less noise,
+      and the right half-life is a football fact worth knowing.
+    definition: >-
+      His efficiency over every season before t in which he had the minimum, as a weighted mean. A season's weight
+      is its opportunities times 0.5 raised to the power ((seasons ago minus 1) divided by h), so last season has
+      weight equal to its opportunities and a season h seasons older has half that per opportunity. Four half-lives h:
+      0.5, 1, 2 and 4 seasons, one column each. Which half-life a model uses is chosen inside the search on training seasons; the
+      register examines each column alone.
+    columns: [eff_halflife_0_5, eff_halflife_1, eff_halflife_2, eff_halflife_4]
+    prompted_by: [marcel, nhle_part2]
+
+  - name: entered_after_coach_change
+    written: 2026-12-01
+    examined: 2026-12-01
+    models: [fit, projection]
+    reason: >-
+      A player who enters the portal after his head coach is replaced did not choose to leave in the same sense as one
+      who left a settled staff. His outcome is less selected on having lost his place, and his old share may be a
+      fairer measure of him.
+    definition: >-
+      For a portal entrant whose team's head coach for season t, as known on the decision date, is not its head coach
+      of season t-1: the number of days from the new coach's hiring date to the player's entry date (negative if he
+      entered first). Missing if he did not enter, if there was no change, or if either date is missing.
+    columns: [days_entry_after_new_coach]
+    prompted_by: [heckman_4th, pifer]
+
+  - name: draft_eligible_starter
+    written: 2026-12-01
+    examined: 2026-12-01
+    models: [stay]
+    reason: >-
+      The stay rate knows only experience, and the eligibility rule change broke the 2025 fold. Whether a player comes
+      back depends on whether he can leave for the draft and whether he has anything left to prove: a three-year
+      starter at an FBS program has a way out that a backup of the same class does not.
+    definition: >-
+      1 if, on the decision date, three or more seasons have passed since his first season on a college roster, his
+      share in t-1 was at least 0.5, and his team in t-1 was an FBS program; otherwise 0. A second column: the same
+      flag times the store's estimate of his seasons of eligibility left.
+    columns: [draft_eligible_starter, draft_eligible_starter_x_elig_left]
+    prompted_by: []
+
+# Ideas considered on the same day and not entered, because the store already holds them. They are not tries.
+already_held:
+  - idea: Whether his role rose or fell across his last season
+    held_as: own_role_<kind>_late_minus_early and own_role_<kind>_half2_minus_half1
+  - idea: When in the window he entered the portal
+    held_as: who_portal_day, who_portal_spring
+  - idea: The destination's coming head coach or coordinator was at his old program
+    held_as: the "follows a coach" group of CFBM-1f (supported by published work, so not a signal of our own)

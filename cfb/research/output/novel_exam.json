@@ -1,0 +1,562 @@
+{
+ "best_of_null": {
+  "median": 0.0003,
+  "p95": 0.0022
+ },
+ "bootstrap": 1000,
+ "dev_seasons": [
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "first_train": 2018,
+ "null_draws": 200,
+ "register": {
+  "columns": 19,
+  "entries": 10,
+  "examined": 0
+ },
+ "ridge": 1.0,
+ "seed": 7,
+ "simple": {
+  "fit": {
+   "rows": "a portal entry that names a program",
+   "x": [
+    "share_l1",
+    "eff_l1",
+    "dst_class_change",
+    "dst_trn_share_w5_expected",
+    "who_roster_seasons"
+   ],
+   "y": "y_share_dst"
+  },
+  "profile": {
+   "rows": "had the opportunities next season, and a number last season",
+   "x": [
+    "eff_l1",
+    "eff_raw_l1",
+    "eff_l2",
+    "eff_l3",
+    "share_l1"
+   ],
+   "y": "y_eff"
+  },
+  "projection": {
+   "rows": "on a team last season",
+   "x": [
+    "share_l1",
+    "share_l2",
+    "eff_l1",
+    "who_roster_seasons",
+    "who_portal_in"
+   ],
+   "y": "y_share"
+  },
+  "stay": {
+   "rows": "on a team last season",
+   "x": [
+    "share_l1",
+    "who_roster_seasons",
+    "who_elig_left",
+    "who_portal_in"
+   ],
+   "y": "y_stay"
+  }
+ },
+ "tries": [
+  {
+   "ci90": [
+    -0.0056,
+    0.0039
+   ],
+   "columns": [
+    "blocked_behind_eff",
+    "blocked_behind_eff_x_unused"
+   ],
+   "edge": -0.0009,
+   "entry": "blocked_behind",
+   "filled": 0.9784,
+   "model": "fit",
+   "null_p95": -0.0007,
+   "outcome": "y_share_dst",
+   "players": 2462,
+   "rows": 2873,
+   "seasons": [
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "simple_r": 0.4234,
+   "with_entry_r": 0.4225
+  },
+  {
+   "ci90": [
+    -0.0075,
+    -0.0056
+   ],
+   "columns": [
+    "blocked_behind_eff",
+    "blocked_behind_eff_x_unused"
+   ],
+   "edge": -0.0066,
+   "entry": "blocked_behind",
+   "filled": 0.9805,
+   "model": "projection",
+   "null_p95": -0.0003,
+   "outcome": "y_share",
+   "players": 15294,
+   "rows": 30353,
+   "seasons": [
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "simple_r": 0.3854,
+   "with_entry_r": 0.3788
+  },
+  {
+   "ci90": [
+    -0.0052,
+    -0.0002
+   ],
+   "columns": [
+    "ahead_rated_lower",
+    "ahead_rated_higher"
+   ],
+   "edge": -0.0027,
+   "entry": "outranked_those_ahead",
+   "filled": 0.7564,
+   "model": "fit",
+   "null_p95": -0.0001,
+   "outcome": "y_share_dst",
+   "players": 2462,
+   "rows": 2873,
+   "seasons": [
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "simple_r": 0.4234,
+   "with_entry_r": 0.4207
+  },
+  {
+   "ci90": [
+    0.0058,
+    0.0104
+   ],
+   "columns": [
+    "ahead_rated_lower",
+    "ahead_rated_higher"
+   ],
+   "edge": 0.0081,
+   "entry": "outranked_those_ahead",
+   "filled": 0.4196,
+   "model": "projection",
+   "null_p95": 0.0001,
+   "outcome": "y_share",
+   "players": 15294,
+   "rows": 30353,
+   "seasons": [
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "simple_r": 0.3854,
+   "with_entry_r": 0.3934
+  },
+  {
+   "ci90": [
+    0.0001,
+    0.0067
+   ],
+   "columns": [
+    "rating_minus_share_pct"
+   ],
+   "edge": 0.0034,
+   "entry": "rating_vs_production",
+   "filled": 0.7564,
+   "model": "fit",
+   "null_p95": 0.0004,
+   "outcome": "y_share_dst",
+   "players": 2462,
+   "rows": 2873,
+   "seasons": [
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "simple_r": 0.4234,
+   "with_entry_r": 0.4268
+  },
+  {
+   "ci90": [
+    0.0159,
+    0.0205
+   ],
+   "columns": [
+    "rating_minus_share_pct"
+   ],
+   "edge": 0.0182,
+   "entry": "rating_vs_production",
+   "filled": 0.4188,
+   "model": "projection",
+   "null_p95": 0.0002,
+   "outcome": "y_share",
+   "players": 15294,
+   "rows": 30353,
+   "seasons": [
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "simple_r": 0.3854,
+   "with_entry_r": 0.4036
+  },
+  {
+   "ci90": [
+    0.0042,
+    0.0071
+   ],
+   "columns": [
+    "rating_minus_share_pct"
+   ],
+   "edge": 0.0057,
+   "entry": "rating_vs_production",
+   "filled": 0.5719,
+   "model": "profile",
+   "null_p95": 0.0003,
+   "outcome": "y_eff",
+   "players": 3285,
+   "rows": 4905,
+   "seasons": [
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "simple_r": 0.666,
+   "with_entry_r": 0.6717
+  },
+  {
+   "ci90": [
+    -0.0089,
+    -0.0005
+   ],
+   "columns": [
+    "share_x_level_change"
+   ],
+   "edge": -0.0043,
+   "entry": "big_fish",
+   "filled": 0.9708,
+   "model": "fit",
+   "null_p95": 0.0006,
+   "outcome": "y_share_dst",
+   "players": 2462,
+   "rows": 2873,
+   "seasons": [
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "simple_r": 0.4234,
+   "with_entry_r": 0.4191
+  },
+  {
+   "ci90": [
+    0.0083,
+    0.0113
+   ],
+   "columns": [
+    "share_x_level_change"
+   ],
+   "edge": 0.0098,
+   "entry": "big_fish",
+   "filled": 0.0919,
+   "model": "projection",
+   "null_p95": 0.0001,
+   "outcome": "y_share",
+   "players": 15294,
+   "rows": 30353,
+   "seasons": [
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "simple_r": 0.3854,
+   "with_entry_r": 0.3951
+  },
+  {
+   "ci90": [
+    -0.0012,
+    0.0095
+   ],
+   "columns": [
+    "level_x_explosive",
+    "level_x_weight_z",
+    "level_x_qb_rush"
+   ],
+   "edge": 0.0039,
+   "entry": "traits_that_travel",
+   "filled": 0.9708,
+   "model": "fit",
+   "null_p95": 0.0017,
+   "outcome": "y_share_dst",
+   "players": 2462,
+   "rows": 2873,
+   "seasons": [
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "simple_r": 0.4234,
+   "with_entry_r": 0.4274
+  },
+  {
+   "ci90": [
+    0.0053,
+    0.0084
+   ],
+   "columns": [
+    "level_x_explosive",
+    "level_x_weight_z",
+    "level_x_qb_rush"
+   ],
+   "edge": 0.0069,
+   "entry": "traits_that_travel",
+   "filled": 0.0919,
+   "model": "projection",
+   "null_p95": 0.0002,
+   "outcome": "y_share",
+   "players": 15294,
+   "rows": 30353,
+   "seasons": [
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "simple_r": 0.3854,
+   "with_entry_r": 0.3923
+  },
+  {
+   "ci90": [
+    -0.009,
+    0.0047
+   ],
+   "columns": [
+    "dst_rivals_n",
+    "dst_rivals_share"
+   ],
+   "edge": -0.0021,
+   "entry": "crowded_destination",
+   "filled": 0.9896,
+   "model": "fit",
+   "null_p95": -0.0004,
+   "outcome": "y_share_dst",
+   "players": 2462,
+   "rows": 2873,
+   "seasons": [
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "simple_r": 0.4234,
+   "with_entry_r": 0.4214
+  },
+  {
+   "ci90": [
+    -0.0013,
+    0.0025
+   ],
+   "columns": [
+    "dst_rivals_n",
+    "dst_rivals_share"
+   ],
+   "edge": 0.0005,
+   "entry": "crowded_destination",
+   "filled": 0.0937,
+   "model": "projection",
+   "null_p95": -0.0001,
+   "outcome": "y_share",
+   "players": 15294,
+   "rows": 30353,
+   "seasons": [
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "simple_r": 0.3854,
+   "with_entry_r": 0.3859
+  },
+  {
+   "ci90": [
+    -0.0013,
+    0.0056
+   ],
+   "columns": [
+    "dst_first_year_transfer_share"
+   ],
+   "edge": 0.002,
+   "entry": "program_transfer_habit",
+   "filled": 0.9502,
+   "model": "fit",
+   "null_p95": 0.0004,
+   "outcome": "y_share_dst",
+   "players": 2462,
+   "rows": 2873,
+   "seasons": [
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "simple_r": 0.4234,
+   "with_entry_r": 0.4255
+  },
+  {
+   "ci90": [
+    -0.0007,
+    0.002
+   ],
+   "columns": [
+    "eff_halflife_0_5",
+    "eff_halflife_1",
+    "eff_halflife_2",
+    "eff_halflife_4"
+   ],
+   "edge": 0.0006,
+   "entry": "record_decay",
+   "filled": 1.0,
+   "model": "profile",
+   "null_p95": -0.003,
+   "outcome": "y_eff",
+   "players": 3285,
+   "rows": 4905,
+   "seasons": [
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "simple_r": 0.666,
+   "with_entry_r": 0.6667
+  },
+  {
+   "ci90": [
+    0.0035,
+    0.0089
+   ],
+   "columns": [
+    "eff_halflife_0_5",
+    "eff_halflife_1",
+    "eff_halflife_2",
+    "eff_halflife_4"
+   ],
+   "edge": 0.0064,
+   "entry": "record_decay",
+   "filled": 0.587,
+   "model": "projection",
+   "null_p95": 0.0001,
+   "outcome": "y_share",
+   "players": 15294,
+   "rows": 30353,
+   "seasons": [
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "simple_r": 0.3854,
+   "with_entry_r": 0.3917
+  },
+  {
+   "ci90": [
+    -0.0005,
+    0.0018
+   ],
+   "columns": [
+    "days_entry_after_new_coach"
+   ],
+   "edge": 0.0006,
+   "entry": "entered_after_coach_change",
+   "filled": 0.2144,
+   "model": "fit",
+   "null_p95": 0.0004,
+   "outcome": "y_share_dst",
+   "players": 2462,
+   "rows": 2873,
+   "seasons": [
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "simple_r": 0.4234,
+   "with_entry_r": 0.424
+  },
+  {
+   "ci90": [
+    -0.0003,
+    0.0002
+   ],
+   "columns": [
+    "days_entry_after_new_coach"
+   ],
+   "edge": -0.0,
+   "entry": "entered_after_coach_change",
+   "filled": 0.0279,
+   "model": "projection",
+   "null_p95": 0.0,
+   "outcome": "y_share",
+   "players": 15294,
+   "rows": 30353,
+   "seasons": [
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "simple_r": 0.3854,
+   "with_entry_r": 0.3853
+  },
+  {
+   "ci90": [
+    -0.0001,
+    0.0013
+   ],
+   "columns": [
+    "draft_eligible_starter",
+    "draft_eligible_starter_x_elig_left"
+   ],
+   "edge": 0.0006,
+   "entry": "draft_eligible_starter",
+   "filled": 1.0,
+   "model": "stay",
+   "null_p95": 0.0,
+   "outcome": "y_stay",
+   "players": 15294,
+   "rows": 30353,
+   "seasons": [
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "simple_r": 0.3341,
+   "with_entry_r": 0.3347
+  }
+ ],
+ "tries_made": 19
+}

@@ -19,60 +19,467 @@
   "grid": [
     {
       "lambda": 25,
-      "mae": 10.546178894005733,
-      "mae_adjusted": 10.563246030393078,
+      "mae": 10.540050817306431,
+      "mae_adjusted": 10.5565831737684,
       "n_games": 2160
     },
     {
       "lambda": 50,
-      "mae": 10.512153167061234,
-      "mae_adjusted": 10.540628212296903,
+      "mae": 10.506299134073622,
+      "mae_adjusted": 10.533927374245536,
       "n_games": 2160
     },
     {
       "lambda": 100,
-      "mae": 10.475158404179593,
-      "mae_adjusted": 10.51960586591664,
+      "mae": 10.469132331582413,
+      "mae_adjusted": 10.512776008072661,
       "n_games": 2160
     },
     {
       "lambda": 200,
-      "mae": 10.436798134923986,
-      "mae_adjusted": 10.499420627724131,
+      "mae": 10.430188858175347,
+      "mae_adjusted": 10.493021348512395,
       "n_games": 2160
     },
     {
       "lambda": 400,
-      "mae": 10.406074045286832,
-      "mae_adjusted": 10.483161560887325,
+      "mae": 10.399652547266296,
+      "mae_adjusted": 10.477106831027625,
       "n_games": 2160
     },
     {
       "lambda": 800,
-      "mae": 10.3870244022121,
-      "mae_adjusted": 10.472567123173832,
+      "mae": 10.380612967117887,
+      "mae_adjusted": 10.466417126218419,
       "n_games": 2160
     },
     {
       "lambda": 1600,
-      "mae": 10.379702018904917,
-      "mae_adjusted": 10.46954938905552,
+      "mae": 10.372699134731674,
+      "mae_adjusted": 10.463187978264132,
       "n_games": 2160
     },
     {
       "lambda": 3200,
-      "mae": 10.378931726105161,
-      "mae_adjusted": 10.469283925924286,
+      "mae": 10.371606129601922,
+      "mae_adjusted": 10.463086626704948,
+      "n_games": 2160
+    },
+    {
+      "lambda": 6400,
+      "mae": 10.374377548373554,
+      "mae_adjusted": 10.463778971454067,
+      "n_games": 2160
+    },
+    {
+      "lambda": 12800,
+      "mae": 10.3769897200935,
+      "mae_adjusted": 10.464678610102844,
       "n_games": 2160
     }
   ],
   "lambda": 3200,
   "n_games": 2160,
-  "mae_adjusted": 10.469283925924286,
-  "mae_raw": 10.47155015597792,
+  "mae_adjusted": 10.471925561799438,
+  "mae_raw": 10.466042760018738,
   "mae_home_only": 11.104256894732336,
-  "mae_ridge": 10.378931726105161,
-  "home_epa_per_play": -0.0018411021510769247,
+  "mae_ridge": 10.371606129601922,
+  "home_epa_per_play": -0.005040839903581328,
+  "lambda_schedule": [
+    300,
+    800
+  ],
+  "schedule_search": {
+    "objective": "Held-out game EPA/play for each side, predicted as mean + offense + defense + home from the season's other games; skill = 1 - squared error / squared error of the league mean",
+    "grid": [
+      {
+        "lambda": 50,
+        "skill": 0.09003795350089228,
+        "mse": 0.029207362076373772,
+        "skill_forward": 0.00850385460119274
+      },
+      {
+        "lambda": 100,
+        "skill": 0.09929902329303797,
+        "mse": 0.02891010636150695,
+        "skill_forward": 0.04563935422983045
+      },
+      {
+        "lambda": 150,
+        "skill": 0.1059818066226288,
+        "mse": 0.028695606786347465,
+        "skill_forward": 0.06467970829310066
+      },
+      {
+        "lambda": 200,
+        "skill": 0.11075367644465584,
+        "mse": 0.028542442453604714,
+        "skill_forward": 0.07559068195642715
+      },
+      {
+        "lambda": 300,
+        "skill": 0.11632820100886954,
+        "mse": 0.02836351503792069,
+        "skill_forward": 0.08590583101149185
+      },
+      {
+        "lambda": 400,
+        "skill": 0.118478687600031,
+        "mse": 0.028294490136552452,
+        "skill_forward": 0.08905994292892894
+      },
+      {
+        "lambda": 600,
+        "skill": 0.11742722561979413,
+        "mse": 0.028328239270249262,
+        "skill_forward": 0.08751896560777372
+      },
+      {
+        "lambda": 800,
+        "skill": 0.11316619367985925,
+        "mse": 0.028465007065310036,
+        "skill_forward": 0.08266817516071889
+      },
+      {
+        "lambda": 1200,
+        "skill": 0.10227654935136887,
+        "mse": 0.028814535692365206,
+        "skill_forward": 0.07203872255595267
+      },
+      {
+        "lambda": 1600,
+        "skill": 0.09183650400869225,
+        "mse": 0.029149633387472885,
+        "skill_forward": 0.06298602312989354
+      },
+      {
+        "lambda": 3200,
+        "skill": 0.06325257040980903,
+        "mse": 0.030067101650464254,
+        "skill_forward": 0.04112409200400069
+      },
+      {
+        "lambda": 6400,
+        "skill": 0.03835793807317811,
+        "mse": 0.03086615315289952,
+        "skill_forward": 0.024149770424591654
+      }
+    ],
+    "pairs": [
+      {
+        "lambda_off": 150,
+        "lambda_def": 300,
+        "skill": 0.11337602413192382
+      },
+      {
+        "lambda_off": 150,
+        "lambda_def": 400,
+        "skill": 0.11610638432653553
+      },
+      {
+        "lambda_off": 150,
+        "lambda_def": 600,
+        "skill": 0.11875164372611324
+      },
+      {
+        "lambda_off": 150,
+        "lambda_def": 800,
+        "skill": 0.11940321074777016
+      },
+      {
+        "lambda_off": 150,
+        "lambda_def": 1200,
+        "skill": 0.11836797913307917
+      },
+      {
+        "lambda_off": 150,
+        "lambda_def": 1600,
+        "skill": 0.1163952550088958
+      },
+      {
+        "lambda_off": 150,
+        "lambda_def": 3200,
+        "skill": 0.10929876355897616
+      },
+      {
+        "lambda_off": 200,
+        "lambda_def": 300,
+        "skill": 0.11505684563726215
+      },
+      {
+        "lambda_off": 200,
+        "lambda_def": 400,
+        "skill": 0.11776061085560863
+      },
+      {
+        "lambda_off": 200,
+        "lambda_def": 600,
+        "skill": 0.12037897768655004
+      },
+      {
+        "lambda_off": 200,
+        "lambda_def": 800,
+        "skill": 0.1210215814222465
+      },
+      {
+        "lambda_off": 200,
+        "lambda_def": 1200,
+        "skill": 0.11998866644964423
+      },
+      {
+        "lambda_off": 200,
+        "lambda_def": 1600,
+        "skill": 0.11802641148083237
+      },
+      {
+        "lambda_off": 200,
+        "lambda_def": 3200,
+        "skill": 0.11097026653543085
+      },
+      {
+        "lambda_off": 300,
+        "lambda_def": 300,
+        "skill": 0.11632820100886954
+      },
+      {
+        "lambda_off": 300,
+        "lambda_def": 400,
+        "skill": 0.11900342415766185
+      },
+      {
+        "lambda_off": 300,
+        "lambda_def": 600,
+        "skill": 0.12160116678728938
+      },
+      {
+        "lambda_off": 300,
+        "lambda_def": 800,
+        "skill": 0.12224644716938615
+      },
+      {
+        "lambda_off": 300,
+        "lambda_def": 1200,
+        "skill": 0.12124130016978862
+      },
+      {
+        "lambda_off": 300,
+        "lambda_def": 1600,
+        "skill": 0.11931196197542204
+      },
+      {
+        "lambda_off": 300,
+        "lambda_def": 3200,
+        "skill": 0.11235292348524573
+      },
+      {
+        "lambda_off": 400,
+        "lambda_def": 300,
+        "skill": 0.11579103820539538
+      },
+      {
+        "lambda_off": 400,
+        "lambda_def": 400,
+        "skill": 0.118478687600031
+      },
+      {
+        "lambda_off": 400,
+        "lambda_def": 600,
+        "skill": 0.12108193032705339
+      },
+      {
+        "lambda_off": 400,
+        "lambda_def": 800,
+        "skill": 0.12174530462788591
+      },
+      {
+        "lambda_off": 400,
+        "lambda_def": 1200,
+        "skill": 0.1207839356141921
+      },
+      {
+        "lambda_off": 400,
+        "lambda_def": 1600,
+        "skill": 0.11889482470752577
+      },
+      {
+        "lambda_off": 400,
+        "lambda_def": 3200,
+        "skill": 0.11204014101957449
+      },
+      {
+        "lambda_off": 600,
+        "lambda_def": 300,
+        "skill": 0.11204448805437972
+      },
+      {
+        "lambda_off": 600,
+        "lambda_def": 400,
+        "skill": 0.1147458456244469
+      },
+      {
+        "lambda_off": 600,
+        "lambda_def": 600,
+        "skill": 0.11742722561979413
+      },
+      {
+        "lambda_off": 600,
+        "lambda_def": 800,
+        "skill": 0.11814486503758437
+      },
+      {
+        "lambda_off": 600,
+        "lambda_def": 1200,
+        "skill": 0.11728561175787877
+      },
+      {
+        "lambda_off": 600,
+        "lambda_def": 1600,
+        "skill": 0.11548014728098488
+      },
+      {
+        "lambda_off": 600,
+        "lambda_def": 3200,
+        "skill": 0.10882620311131774
+      }
+    ],
+    "lambda": [
+      300,
+      800
+    ],
+    "skill": 0.12224644716938615,
+    "n_plays": 294040,
+    "single": {
+      "lambda": 400,
+      "skill": 0.118478687600031,
+      "lambda_forward": 400
+    },
+    "skill_at_forecast_lambda": 0.06325257040980903
+  },
+  "mae_adjusted_minus_raw": {
+    "diff": 0.005882801780701757,
+    "lo": -0.019618048676464748,
+    "hi": 0.03082422356043535,
+    "draws": 2000,
+    "seed": 7
+  },
+  "mae_adjusted_forecast_lambda": 10.463086626704948,
+  "correction": {
+    "season": 2026,
+    "week": 12,
+    "off_max": 0.0159350589662682,
+    "off_sd": 0.00583222177767599,
+    "def_max": 0.03431946518112622,
+    "def_sd": 0.013302215303378837,
+    "off_raw_sd": 0.08244987642774343,
+    "def_raw_sd": 0.06258164675635328,
+    "at_forecast_lambda": {
+      "off_max": 0.006523289512490808,
+      "off_sd": 0.002295320206201049,
+      "def_max": 0.008705576705487855,
+      "def_sd": 0.003161441216217991,
+      "off_raw_sd": 0.08244987642774343,
+      "def_raw_sd": 0.06258164675635328
+    },
+    "ranks": {
+      "off": {
+        "moved": 18,
+        "max_move": 3,
+        "mean_abs_move": 0.75,
+        "largest": [
+          {
+            "team": "NYJ",
+            "raw_rank": 16,
+            "adj_rank": 19
+          },
+          {
+            "team": "ATL",
+            "raw_rank": 27,
+            "adj_rank": 25
+          },
+          {
+            "team": "CLE",
+            "raw_rank": 20,
+            "adj_rank": 22
+          },
+          {
+            "team": "SEA",
+            "raw_rank": 22,
+            "adj_rank": 20
+          },
+          {
+            "team": "TB",
+            "raw_rank": 26,
+            "adj_rank": 28
+          }
+        ]
+      },
+      "def": {
+        "moved": 26,
+        "max_move": 5,
+        "mean_abs_move": 1.9375,
+        "largest": [
+          {
+            "team": "DEN",
+            "raw_rank": 11,
+            "adj_rank": 6
+          },
+          {
+            "team": "ATL",
+            "raw_rank": 20,
+            "adj_rank": 17
+          },
+          {
+            "team": "CAR",
+            "raw_rank": 23,
+            "adj_rank": 26
+          },
+          {
+            "team": "CIN",
+            "raw_rank": 15,
+            "adj_rank": 18
+          },
+          {
+            "team": "GB",
+            "raw_rank": 12,
+            "adj_rank": 9
+          }
+        ]
+      }
+    }
+  },
+  "simulation": {
+    "full_season": {
+      "recovered": 0.7273624642238408,
+      "slope": 0.7059772259840994,
+      "corr": 0.8532470303789449,
+      "sd_true": 0.015340248908636831,
+      "sd_estimated": 0.012692533328378849,
+      "rmse_raw": 0.03995687460488712,
+      "rmse_adjusted": 0.036885552629542524,
+      "seasons": 40
+    },
+    "through_week": {
+      "week": 12,
+      "recovered": 0.638486567506735,
+      "slope": 0.6153576142779786,
+      "corr": 0.7996185639403431,
+      "sd_true": 0.019400767803027165,
+      "sd_estimated": 0.014930131351130686,
+      "rmse_raw": 0.04777570470489935,
+      "rmse_adjusted": 0.04375694947808395,
+      "seasons": 40
+    },
+    "full_season_at_forecast_lambda": {
+      "recovered": 0.3919187862131589,
+      "slope": 0.23816328625189964,
+      "corr": 0.8197540273562587,
+      "sd_true": 0.015340248908636831,
+      "sd_estimated": 0.004456805297786344,
+      "rmse_raw": 0.03995687460488712,
+      "rmse_adjusted": 0.03824796615363394,
+      "seasons": 40
+    }
+  },
   "provenance": {
     "data": {
       "pbp_2016.parquet": {
@@ -126,15 +533,15 @@
         "last_game": "2026-02-08"
       },
       "pbp_2026.parquet": {
-        "rows": 26246,
+        "rows": 31236,
         "first_game": "2026-09-09",
-        "last_game": "2026-11-16"
+        "last_game": "2026-11-30"
       }
     },
     "libraries": {
       "python": "3.12",
       "pandas": "3.1.1",
-      "numpy": "2.5.4",
+      "numpy": "2.5.5",
       "duckdb": "1.5.6",
       "lightgbm": "4.7.0",
       "scikit-learn": "1.9.1",

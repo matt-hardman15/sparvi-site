@@ -1,0 +1,162 @@
+{
+ "agrees_with_rehearsal": {
+  "baselines": true,
+  "rows": true,
+  "within": true
+ },
+ "as_of": "2025-12-03",
+ "bytes": 391946,
+ "code": "cc731f9734fd600428e0207e3a62b162683d1eea",
+ "ok": true,
+ "opening": {
+  "as_opened": {
+   "baselines": {
+    "continues": {
+     "edge": {
+      "ci90": [
+       0.1898,
+       0.2138
+      ],
+      "est": 0.2017
+     },
+     "within": 0.3611
+    },
+    "three_season": {
+     "edge": {
+      "ci90": [
+       0.2026,
+       0.2262
+      ],
+      "est": 0.2145
+     },
+     "within": 0.3483
+    },
+    "translated": {
+     "edge": {
+      "ci90": [
+       0.1678,
+       0.192
+      ],
+      "est": 0.18
+     },
+     "within": 0.3829
+    }
+   },
+   "passed": true,
+   "pooled": 0.5113,
+   "rows_frozen": 7556,
+   "rows_scored": 7556,
+   "within": 0.5628
+  },
+  "early": {
+   "baselines": {
+    "continues": {
+     "edge": {
+      "ci90": [
+       0.1896,
+       0.2136
+      ],
+      "est": 0.2016
+     },
+     "within": 0.362
+    },
+    "three_season": {
+     "edge": {
+      "ci90": [
+       0.2024,
+       0.226
+      ],
+      "est": 0.2144
+     },
+     "within": 0.3491
+    },
+    "translated": {
+     "edge": {
+      "ci90": [
+       0.1676,
+       0.1918
+      ],
+      "est": 0.1797
+     },
+     "within": 0.3838
+    }
+   },
+   "passed": true,
+   "pooled": 0.5124,
+   "rows_frozen": 7556,
+   "rows_scored": 7556,
+   "within": 0.5636
+  },
+  "finished": {
+   "baselines": {
+    "continues": {
+     "edge": {
+      "ci90": [
+       0.1912,
+       0.2152
+      ],
+      "est": 0.2032
+     },
+     "within": 0.3595
+    },
+    "three_season": {
+     "edge": {
+      "ci90": [
+       0.2039,
+       0.2276
+      ],
+      "est": 0.216
+     },
+     "within": 0.3467
+    },
+    "translated": {
+     "edge": {
+      "ci90": [
+       0.169,
+       0.1934
+      ],
+      "est": 0.1812
+     },
+     "within": 0.3814
+    }
+   },
+   "passed": true,
+   "pooled": 0.5132,
+   "rows_frozen": 7556,
+   "rows_scored": 7556,
+   "within": 0.5626
+  },
+  "ok": true,
+  "path": "component"
+ },
+ "problem": "share",
+ "rehearsal": {
+  "baselines": {
+   "continues": {
+    "pooled": 0.3725,
+    "within": 0.3595
+   },
+   "three_season": {
+    "pooled": 0.367,
+    "within": 0.3467
+   },
+   "translated": {
+    "pooled": 0.4002,
+    "within": 0.3814
+   }
+  },
+  "inputs_absent_from_the_season": 48,
+  "inputs_compared": 6028,
+  "pooled": 0.5132,
+  "rows_frozen": 7556,
+  "rows_scored": 7556,
+  "season": 2025,
+  "selected": [
+   2,
+   17,
+   21
+  ],
+  "within": 0.5626
+ },
+ "season": 2025
+}

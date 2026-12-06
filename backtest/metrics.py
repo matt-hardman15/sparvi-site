@@ -13,6 +13,12 @@ def pearson(x, y) -> float:
     return float(pd.Series(np.asarray(x, float)).corr(pd.Series(np.asarray(y, float))))
 
 
+def spearman(x, y) -> float:
+    """Rank correlation: Pearson on the ranks, ties sharing their average rank. Ranks are taken within the rows given,
+    so a bootstrap draw is re-ranked."""
+    return float(pd.Series(np.asarray(x, float)).rank().corr(pd.Series(np.asarray(y, float)).rank()))
+
+
 def mae(pred, y) -> float:
     return float(np.mean(np.abs(np.asarray(y, float) - np.asarray(pred, float))))
 
@@ -62,7 +68,8 @@ def ece_noise(p, q: float = 0.9, draws: int = 2000, seed: int = 7, bins: int = 1
     return {"q": q, "draws": draws, "bar": float(np.quantile(sims, q)), "median": float(np.median(sims))}
 
 
-METRICS = {"pearson_r": (pearson, True), "mae": (mae, False), "rmse": (rmse, False), "recall": (recall, True),
+CORRELATIONS = ("pearson_r", "spearman_r")       # judged against zero in the leakage tests, like each other
+METRICS = {"pearson_r": (pearson, True), "spearman_r": (spearman, True), "mae": (mae, False), "rmse": (rmse, False), "recall": (recall, True),
            "brier": (brier, False), "log_loss": (log_loss, False), "ece": (ece, False)}
 
 
@@ -71,21 +78,59 @@ def score(metric: str, pred, y) -> float:
     return fn(pred, y)
 
 
+WITHIN_MIN_ROWS = 20
+
+
+def score_in(df: pd.DataFrame, metric: str, pred: str, y: str, within: list[str] | None = None) -> float:
+    """The metric on a frame. With `within` (a block's `within:` columns), the metric inside each cell those columns
+    form, averaged with each cell's rows as its weight: it then rewards telling rows apart inside a cell and nothing
+    for knowing which cell runs higher. A cell under WITHIN_MIN_ROWS rows, or with no spread, is left out."""
+    if not within:
+        return score(metric, df[pred], df[y])
+    total, n = 0.0, 0
+    for _, g in df.groupby(list(within), sort=False):
+        if len(g) < WITHIN_MIN_ROWS:
+            continue
+        r = score(metric, g[pred], g[y])
+        if np.isfinite(r):
+            total, n = total + r * len(g), n + len(g)
+    return total / n if n else float("nan")
+
+
 def higher_is_better(metric: str) -> bool:
     return METRICS[metric][1]
 
 
-def paired_bootstrap(df: pd.DataFrame, metric: str, a: str, b: str, y: str, block: str | None,
-                     n: int = 2000, seed: int = 7) -> dict:
-    """metric(a) - metric(b) on the same rows, with a 90% interval from resampling blocks (rows if None).
-    Positive means `a` is better for metrics where higher is better; negative otherwise."""
+def partial_r(x, y, z) -> float:
+    """Correlation of x with y once z is taken out of both."""
+    rxy, rxz, ryz = pearson(x, y), pearson(x, z), pearson(y, z)
+    return float((rxy - rxz * ryz) / np.sqrt((1 - rxz ** 2) * (1 - ryz ** 2)))
+
+
+def partial_bootstrap(df: pd.DataFrame, a: str, given: str, y: str, block: str | None, n: int = 2000, seed: int = 7) -> dict:
+    """partial_r(a, y | given) with a 90% interval from resampling blocks (rows if None)."""
     rng = np.random.default_rng(seed)
     groups = [df.index[df[block] == g].to_numpy() for g in df[block].unique()] if block else [np.array([i]) for i in df.index]
-    est = score(metric, df[a], df[y]) - score(metric, df[b], df[y])
+    draws = np.empty(n)
+    for i in range(n):
+        s = df.loc[np.concatenate([groups[j] for j in rng.integers(0, len(groups), len(groups))])]
+        draws[i] = partial_r(s[a], s[y], s[given])
+    return {"given": given, "est": partial_r(df[a], df[y], df[given]),
+            "ci90": [float(np.percentile(draws, 5)), float(np.percentile(draws, 95))], "n": int(len(df)),
+            "blocks": len(groups), "bootstrap": n, "seed": seed}
+
+
+def paired_bootstrap(df: pd.DataFrame, metric: str, a: str, b: str, y: str, block: str | None,
+                     n: int = 2000, seed: int = 7, within: list[str] | None = None) -> dict:
+    """metric(a) - metric(b) on the same rows, with a 90% interval from resampling blocks (rows if None).
+    Positive means `a` is better for metrics where higher is better; negative otherwise. `within`: see score_in."""
+    rng = np.random.default_rng(seed)
+    groups = [df.index[df[block] == g].to_numpy() for g in df[block].unique()] if block else [np.array([i]) for i in df.index]
+    est = score_in(df, metric, a, y, within) - score_in(df, metric, b, y, within)
     draws = np.empty(n)
     for i in range(n):
         idx = np.concatenate([groups[j] for j in rng.integers(0, len(groups), len(groups))])
         s = df.loc[idx]
-        draws[i] = score(metric, s[a], s[y]) - score(metric, s[b], s[y])
+        draws[i] = score_in(s, metric, a, y, within) - score_in(s, metric, b, y, within)
     return {"est": est, "ci90": [float(np.percentile(draws, 5)), float(np.percentile(draws, 95))], "n": int(len(df)),
             "blocks": len(groups), "bootstrap": n, "seed": seed}

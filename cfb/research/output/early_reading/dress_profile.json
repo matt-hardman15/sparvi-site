@@ -1,0 +1,257 @@
+{
+ "as_of": "2025-12-03",
+ "bytes": 1192452,
+ "code": "972ceae372b01702bfdd0411aef46f1ae16f509b",
+ "ok": true,
+ "opening": {
+  "coverage": 1.0,
+  "evaluation": {
+   "baselines": {
+    "champion": {
+     "paired": {
+      "blocks": 661,
+      "bootstrap": 2000,
+      "ci90": [
+       0.050775552260354115,
+       0.0983509961719907
+      ],
+      "est": 0.07507932841863002,
+      "n": 4178,
+      "seed": 7
+     },
+     "value": 0.2944435334994808
+    },
+    "last_season": {
+     "paired": {
+      "blocks": 661,
+      "bootstrap": 2000,
+      "ci90": [
+       0.09648496030182219,
+       0.1577505884045612
+      ],
+      "est": 0.12769203542655938,
+      "n": 4178,
+      "seed": 7
+     },
+     "value": 0.24183082649155146
+    },
+    "three_season": {
+     "paired": {
+      "blocks": 661,
+      "bootstrap": 2000,
+      "ci90": [
+       0.07501679370141952,
+       0.13392695213019656
+      ],
+      "est": 0.10425826645459757,
+      "n": 4178,
+      "seed": 7
+     },
+     "value": 0.2652645954635133
+    }
+   },
+   "by_fold": {
+    "2025": 0.36952286191811085
+   },
+   "metric": "spearman_r",
+   "n": 4178,
+   "point": 0.36952286191811085,
+   "pooled": {
+    "champion": 0.2948958240418782,
+    "last_season": 0.24418852256908455,
+    "point": 0.37679545046764207,
+    "three_season": 0.2687881735133531
+   },
+   "segments": {
+    "mover": {
+     "baselines": {
+      "champion": {
+       "paired": {
+        "blocks": 215,
+        "bootstrap": 2000,
+        "ci90": [
+         0.0002793593317200569,
+         0.08366336667859557
+        ],
+        "est": 0.03695414557274038,
+        "n": 1402,
+        "seed": 7
+       },
+       "value": 0.2386163234421825
+      },
+      "last_season": {
+       "paired": {
+        "blocks": 215,
+        "bootstrap": 2000,
+        "ci90": [
+         0.011596046704811845,
+         0.1276464294587003
+        ],
+        "est": 0.064372618373643,
+        "n": 1402,
+        "seed": 7
+       },
+       "value": 0.21119785064127988
+      },
+      "three_season": {
+       "paired": {
+        "blocks": 215,
+        "bootstrap": 2000,
+        "ci90": [
+         -0.03810647386560585,
+         0.07940733543307424
+        ],
+        "est": 0.014842381905479984,
+        "n": 1402,
+        "seed": 7
+       },
+       "value": 0.2607280871094429
+      }
+     },
+     "by_fold": {
+      "2025": 0.2755704690149229
+     },
+     "metric": "spearman_r",
+     "n": 1402,
+     "point": 0.2755704690149229,
+     "pooled": {
+      "champion": 0.23375974130454946,
+      "last_season": 0.2126683184250511,
+      "point": 0.2726223785741994,
+      "three_season": 0.259938619090656
+     },
+     "within": [
+      "fold",
+      "feature"
+     ]
+    },
+    "stayer": {
+     "baselines": {
+      "champion": {
+       "paired": {
+        "blocks": 446,
+        "bootstrap": 2000,
+        "ci90": [
+         0.07458199434448136,
+         0.12527631798815134
+        ],
+        "est": 0.10027559621571352,
+        "n": 2776,
+        "seed": 7
+       },
+       "value": 0.3267637273344631
+      },
+      "last_season": {
+       "paired": {
+        "blocks": 446,
+        "bootstrap": 2000,
+        "ci90": [
+         0.13040349156740766,
+         0.20042594953918033
+        ],
+        "est": 0.16774921683531496,
+        "n": 2776,
+        "seed": 7
+       },
+       "value": 0.2592901067148617
+      },
+      "three_season": {
+       "paired": {
+        "blocks": 446,
+        "bootstrap": 2000,
+        "ci90": [
+         0.12017393766946576,
+         0.18605335991206967
+        ],
+        "est": 0.15588808344763216,
+        "n": 2776,
+        "seed": 7
+       },
+       "value": 0.2711512401025445
+      }
+     },
+     "by_fold": {
+      "2025": 0.42703932355017665
+     },
+     "metric": "spearman_r",
+     "n": 2776,
+     "point": 0.42703932355017665,
+     "pooled": {
+      "champion": 0.32412028607358934,
+      "last_season": 0.25874306888394827,
+      "point": 0.4349150167374382,
+      "three_season": 0.2709583330628453
+     },
+     "within": [
+      "fold",
+      "feature"
+     ]
+    }
+   },
+   "within": [
+    "fold",
+    "feature"
+   ]
+  },
+  "gate": {
+   "checks": {
+    "beats_baseline": true,
+    "ci_excludes_zero": true,
+    "min_skill": true
+   },
+   "gap": 0.07507932841863002,
+   "passed": true,
+   "per_baseline": {
+    "champion": {
+     "ci90_low": 0.050775552260354115,
+     "gap": 0.07507932841863002
+    },
+    "last_season": {
+     "ci90_low": 0.09648496030182219,
+     "gap": 0.12769203542655938
+    },
+    "three_season": {
+     "ci90_low": 0.07501679370141952,
+     "gap": 0.10425826645459757
+    }
+   }
+  },
+  "min_coverage": 0.99,
+  "ok": true,
+  "passed": true,
+  "path": "under_card",
+  "rows_in_the_cards_test": 4178,
+  "rows_with_a_frozen_prediction": 4178,
+  "run": true
+ },
+ "problem": "profile",
+ "rehearsal": {
+  "baselines": {
+   "champion": {
+    "pooled": 0.3178,
+    "within": 0.318
+   },
+   "last_season": {
+    "pooled": 0.2434,
+    "within": 0.241
+   },
+   "three_season": {
+    "pooled": 0.257,
+    "within": 0.2562
+   }
+  },
+  "inputs_absent_from_the_season": 0,
+  "inputs_compared": 36,
+  "pooled": 0.4221,
+  "rows_frozen": 16867,
+  "rows_scored": 7608,
+  "season": 2025,
+  "selected": [
+   13,
+   0,
+   46
+  ],
+  "within": 0.4043
+ },
+ "season": 2025
+}

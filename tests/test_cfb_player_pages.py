@@ -1,0 +1,237 @@
+"""CFB-PLAYER-PAGES: the portal board's player pages, on a synthetic board (no real player data)."""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "site" / "build"))
+import cfb_players as CP  # noqa: E402
+
+from cfb.portal import players as P  # noqa: E402
+
+
+def _player(**kw) -> dict:
+    p = {"id": "101", "name": "Sam O'Neal Jr.", "pos": "QB", "from": "Alpha State", "lvl": "G5", "ht": 76.0, "wt": 218.0, "exp": 3, "share": 0.912,
+         "epa": 0.231, "epa_pct": 81.0, "vor": 41.7, "yds": 2890.0, "tier": 2, "floor": True, "str": ["Success rate", "Sack rate"],
+         "sim": [{"name": "Pat Example", "team": "Beta Tech", "season": 2024, "lvl": "FCS"}, {"name": "Old File", "team": "Gamma", "season": 2023}], "dest": None, "best": [["Beta Tech", 2410], ["Gamma", None]],
+         "entered": "2026-12-03", "st": "portal", "ann": None,
+         "seasons": [{"season": 2024, "team": "Alpha State", "lvl": "G5", "pass": {"att": 120, "cmp": 71, "yds": 804, "td": 5, "int": 4}, "pos": "QB",
+                      "share": 0.31, "plays": 141, "epa": -0.02, "epa_pct": 33.0, "vor": -3.1, "yds": 760},
+                     {"season": 2025, "team": "Alpha State", "lvl": "G5", "pass": {"att": 402, "cmp": 261, "yds": 3104, "td": 24, "int": 9},
+                      "rush": {"car": 61, "yds": 188, "td": 3}, "pos": "QB", "share": 0.912, "plays": 455, "epa": 0.231, "epa_pct": 81.0, "vor": 41.7,
+                      "yds": 2890}],
+         "profile": [{"id": "qb_epa", "label": "EPA per dropback", "n": 455, "value": 0.231, "pct": 81, "unit": "epa"},
+                     {"id": "qb_success", "label": "Success rate", "n": 455, "value": 0.4712, "pct": 77, "unit": "rate"},
+                     {"id": "qb_ypa", "label": "Yards per attempt", "n": 402, "value": 7.72, "pct": 64, "unit": "yards"},
+                     {"id": "qb_long", "label": "3rd/4th-and-long conversion", "n": 12, "value": 0.25, "pct": None, "unit": "rate"}]}
+    p.update(kw)
+    return p
+
+
+def _site(tmp_path: Path, players: list[dict]) -> Path:
+    data = tmp_path / "cfb"
+    (data / "portal").mkdir(parents=True)
+    (data / "teams.json").write_text(json.dumps([{"id": "Alpha State", "slug": "alpha-state"}, {"id": "Beta Tech", "slug": "beta-tech"}]), encoding="utf-8")
+    (data / "portal" / "index.json").write_text(json.dumps({"windows": [{"window": 2027, "as_of": "2026-12-04", "opens": "2027-01"}]}), encoding="utf-8")
+    head = {"as_of": "2026-12-04", "model": "cfb_system_fit 9.9.9", "model_state": "experimental", "proj_model": "cfb_player_projection 9.9.9",
+            "proj_state": "experimental", "tier_rules": {"1": "one", "2": "Group of Five starter", "3": "three", "4": "four"}}
+    (data / "portal" / "board_2027.json").write_text(json.dumps({**head, "players": []}), encoding="utf-8")
+    (data / "portal" / "players_2027.json").write_text(json.dumps({"window": 2027, "as_of": "2026-12-04", "players": players}), encoding="utf-8")
+    return data
+
+
+def _numbers(text: str) -> set[str]:
+    return set(re.findall(r"\d[\d,]*\.?\d*", text.replace("−", "-")))
+
+
+def test_every_number_in_a_summary_is_in_the_pages_tables(tmp_path):
+    players = [_player(), _player(id="102", name="Lee Catch", pos="WR", ann="2026-11-30", entered="2026-12-02", floor=False, epa_pct=None,
+                                  seasons=[{"season": 2025, "team": "Beta Tech", "lvl": "Power", "rec": {"rec": 9, "yds": 131, "td": 1}, "pos": "WR",
+                                            "share": 0.041, "plays": 14, "epa": 0.61, "epa_pct": None, "vor": 0.4, "yds": 131}], profile=[], best=[],
+                                  sim=[], str=[], dest="Alpha State", **{"from": "Beta Tech", "lvl": "Power"})]
+    pages = {p["path"]: p for p in CP.build(_site(tmp_path, players))}
+    assert set(pages) == {"cfb/players/sam-o-neal-jr-101", "cfb/players/lee-catch-102", "cfb/players"}
+    for p in players:
+        page = pages[f"cfb/players/{CP.path_for(p)}"]
+        body = page["body"]
+        summary = re.search(r'<p class="page-summary">(.*?)</p>', body, re.S).group(1)
+        tables = "".join(re.findall(r"<table.*?</table>", body, re.S))
+        text = re.sub(r"<[^>]+>", " ", tables)
+        said = _numbers(re.sub(r"&[a-z#0-9]+;", " ", summary))
+        missing = {n for n in said if n not in _numbers(text) and n.rstrip(".") not in _numbers(text)}
+        assert not missing, (p["name"], missing, summary)
+        assert len(page["title"]) <= CP.TITLE_BUDGET and 120 <= len(page["desc"]) <= 155, (page["title"], len(page["desc"]))
+        assert body.count("<a href=\"/") >= 3 and "CollegeFootballData.com" in body
+    q, w = pages["cfb/players/sam-o-neal-jr-101"], pages["cfb/players/lee-catch-102"]
+    assert not q["noindex"] and w["noindex"]                                   # under the backup minimum: a page, not indexed
+    assert "81st percentile of quarterbacks" in q["body"] and "too few plays for a percentile" in w["body"]
+    assert "experimental" in q["body"] and "cfb_system_fit 9.9.9" in q["body"]   # the labels and versions travel with the projection
+    assert '<a href="/cfb/teams/beta-tech/">Beta Tech</a>' in q["body"] and "Gamma" in q["body"]      # a program with no page is plain text
+    assert "Beta Tech 2024, FCS)" in q["body"] and "(Gamma 2023)" in q["body"]     # a similar player's level; an older file has none
+    assert "3rd/4th-and-long" not in q["body"]                                 # no percentile: not among the bars
+    assert "entered the transfer portal on December 2, 2026 and has committed to Alpha State" in w["body"]
+    assert "November 30, 2026" in w["body"]                                    # the day he announced, in the table
+    said = CP.status_sentence(_player(st="announced", ann="2026-11-30", entered=None))
+    assert said == "He said on November 30, 2026 that he will transfer and is not in the portal yet."
+    assert "Sam O&#x27;Neal Jr." in pages["cfb/players"]["body"] and pages["cfb/players"]["body"].count("<li>") == 2
+    # BOARD-COMPARE: each page links to the comparison with its own path and carries its record as data: the row, the
+    # seasons, only the profile components the page shows, and nothing that could close the block early.
+    for p in players:
+        path = CP.path_for(p)
+        b = pages[f"cfb/players/{path}"]["body"]
+        assert f'href="/cfb/tools/portal-compare.html?p={path}"' in b and b.count('id="player-data"') == 1
+        raw = re.search(r'<script type="application/json" id="player-data">(.*?)</script>', b, re.S).group(1)
+        rec = json.loads(raw)
+        assert "<" not in raw and rec["id"] == p["id"] and rec["name"] == p["name"] and rec["seasons"] == p["seasons"]
+        assert rec["as_of"] and rec["opens"] and all(c["pct"] is not None for c in rec["profile"])
+        assert [c["id"] for c in rec["profile"]] == [c["id"] for c in p["profile"] if c.get("pct") is not None]
+    # BOARD-VALUE: a player with an index shows it with its range and what it is; one without shows nothing of it.
+    with_val = CP.body({**players[0], "val": 104, "val_lo": 61, "val_hi": 152}, {"as_of": "2026-12-04", "opens": "2027-01", "model": "m", "model_state": "experimental",
+                                                                                       "proj_model": "p", "proj_state": "experimental", "tier_rules": {"2": "x"}},
+                       lambda t: t or "", lambda x: x["name"])
+    assert ">Value index</td>" in with_val and "104 <span class=\"muted\">(61–152)</span>" in with_val and "is not a price" in with_val
+    assert "Value index" not in pages[f"cfb/players/{CP.path_for(players[0])}"]["body"]
+    assert CP.data_block({**players[0], "name": "A </script><b>"}, {"as_of": "2026-12-02", "opens": "2027-01"}, lambda x: None).count("</script>") == 1
+
+
+def test_the_newest_window_is_a_players_page_and_paths_never_change(tmp_path):
+    data = _site(tmp_path, [_player()])
+    idx = json.loads((data / "portal" / "index.json").read_text(encoding="utf-8"))
+    idx["windows"].append({"window": 2026, "as_of": "2026-05-01", "opens": "2026-01"})
+    (data / "portal" / "index.json").write_text(json.dumps(idx), encoding="utf-8")
+    (data / "portal" / "board_2026.json").write_text((data / "portal" / "board_2027.json").read_text(encoding="utf-8"), encoding="utf-8")
+    old = [_player(tier=4), _player(id="77", name="Old Timer")]
+    (data / "portal" / "players_2026.json").write_text(json.dumps({"window": 2026, "as_of": "2026-05-01", "players": old}), encoding="utf-8")
+    players, _ = CP.load(data)
+    assert [(p["id"], p["window"], p["tier"]) for p in players] == [("101", 2027, 2), ("77", 2026, 2)]      # 101 from the newer board (2026 has him at tier 4)
+    # The registry: the first path is kept, a new name adds one, and nobody is ever dropped.
+    reg_file = data / "player_urls.json"
+    assert P.register_urls(reg_file, [_player()]) == {"101": ["sam-o-neal-jr-101"]}
+    reg = P.register_urls(reg_file, [_player(name="Samuel O'Neal"), _player(id="77", name="Old Timer")])
+    assert reg == {"101": ["sam-o-neal-jr-101", "samuel-o-neal-101"], "77": ["old-timer-77"]}
+    assert P.register_urls(reg_file, []) == reg
+    page = next(p for p in CP.build(data) if p["h1"] == "Sam O'Neal Jr.")
+    assert page["path"] == "cfb/players/samuel-o-neal-101"                      # the registry's current path, not one made up here
+    # His old path redirects to it (an older window's board still links it); a registered player with no records
+    # anywhere has no page, so his path goes to the index.
+    P.register_urls(reg_file, [_player(id="5", name="Gone Now")])
+    assert CP.redirects(data) == {"cfb/players/sam-o-neal-jr-101": "cfb/players/samuel-o-neal-101", "cfb/players/gone-now-5": "cfb/players"}
+    for name in ("Sam O'Neal Jr.", "José Núñez", "D'Andre St. John III", "  "):
+        assert CP.slug(name) == P.slug(name)
+
+
+def test_a_team_page_lists_who_is_leaving_and_who_has_committed_there(tmp_path):
+    """The block player_pages.py writes into a rendered team page: the newest window with entrants, and only it."""
+    lee = _player(id="102", name="Lee Catch", pos="WR", dest="Alpha State", **{"from": "Beta Tech"})
+    data = _site(tmp_path, [_player(), lee])
+    idx = data / "portal" / "index.json"
+    idx.write_text(json.dumps({"windows": [{"window": 2027, "as_of": "2026-12-04", "opens": "2027-01", "players": 2}]}), encoding="utf-8")
+    (data / "portal" / "programs_2027.json").write_text(json.dumps({"programs": [{"team": "Alpha State"}]}), encoding="utf-8")
+    b = CP.team_sections(data)
+    assert set(b) == {"alpha-state", "beta-tech"}
+    a, t = b["alpha-state"], b["beta-tech"]
+    assert "January 2027 window" in a and "Leaving (1)" in a and "Committed here (1)" in a and "December 4, 2026" in a
+    assert '<a href="/cfb/players/lee-catch-102/">Lee Catch</a> <span class="muted">WR, from <a href="/cfb/teams/beta-tech/">Beta Tech</a>' in a
+    assert "portal-board.html?prog=Alpha%20State" in a and "?prog=" not in t      # Beta Tech is not a program on the board
+    assert "Leaving (1)" in t and "Committed here" not in t and 'to <a href="/cfb/teams/alpha-state/">Alpha State</a>' in t
+    assert a.count('id="team-portal"') == 1                                   # the block takes the slot's id
+    # A newer window with entrants but no records yet: last window's players are not shown as in the portal now.
+    idx.write_text(json.dumps({"windows": [{"window": 2028, "as_of": "2027-12-04", "opens": "2028-01", "players": 5},
+                                           {"window": 2027, "as_of": "2026-12-04", "opens": "2027-01", "players": 2}]}), encoding="utf-8")
+    assert CP.team_sections(data) == {}
+
+
+def test_the_forecast_section_appears_only_with_a_described_forecast_and_quotes_the_boards_numbers(tmp_path):
+    """CFBM-PUBLISH 3: a player's page shows the profile's forecast beside last season's percentile when the board file
+    describes the forecast and his components carry one; every number in the note is the file's."""
+    p = _player()
+    base = [dict(c) for c in p["profile"]]
+    assert CP.forecast_section(p, {"as_of": "2026-12-04"}, "quarterbacks", p["seasons"][-1]) == []          # no description: no section
+    hp = {"model": "CFB player profile v9.9.9", "state": "experimental", "reason": "one season", "range_level": 0.8, "range_rows": 12345,
+          "range_seasons": [2022, 2023, 2024, 2025], "range_held": 0.77}
+    assert CP.forecast_section(p, {"profile": hp}, "quarterbacks", p["seasons"][-1]) == []                  # described, but he has no forecast
+    with_pct = [c for c in base if c.get("pct") is not None]
+    p["profile"] = [{**with_pct[0], "proj": 61, "proj_lo": 30, "proj_hi": 88}, *base[1:]]
+    html = "".join(CP.forecast_section(p, {"profile": hp}, "quarterbacks", p["seasons"][-1]))
+    assert f"Projected for {p['seasons'][-1]['season'] + 1}" in html and "<strong>61st</strong>" in html and "30th to 88th" in html
+    assert "12,345 player-components" in html and "77% of the time" in html and "80% range" in html and "2022 to 2025" in html
+    assert "CFB player profile v9.9.9 (experimental: one season)" in html and "a lean, not a grade" in html
+    assert html.count("<tr>") == 2                                                                           # the header and his one forecast
+
+
+def test_a_built_page_reads_the_forecast_and_the_fit_lists_kind_from_the_board_file(tmp_path):
+    """build, from files: the section above reached no page at first, because the board file's description of the
+    forecast was not carried into what a page is built from (found on the live pages, Dec 5 2026). The same for the
+    landing spots' sentence, which describes the list the board's model makes."""
+    p = _player()
+    first = next(c for c in p["profile"] if c.get("pct") is not None)
+    first.update(proj=61, proj_lo=30, proj_hi=88)
+    data = _site(tmp_path, [p])
+    old = next(x for x in CP.build(data) if x["h1"] == p["name"])["body"]
+    assert "Projected for" not in old and ("Best landing spots" not in old or "better than a typical entrant" in old)
+    f = data / "portal" / "board_2027.json"
+    board = json.loads(f.read_text(encoding="utf-8"))
+    board["profile"] = {"model": "CFB player profile v9.9.9", "state": "experimental", "reason": "one season", "range_level": 0.8, "range_rows": 12345,
+                        "range_seasons": [2022, 2023, 2024, 2025], "range_held": 0.77}
+    board["fit"] = {"kind": "share"}
+    f.write_text(json.dumps(board), encoding="utf-8")
+    new = next(x for x in CP.build(data) if x["h1"] == p["name"])["body"]
+    assert "Projected for" in new and "<strong>61st</strong>" in new and "12,345 player-components" in new
+    assert "Best landing spots" not in new or ("larger share of the work at his position than his own average" in new and "typical entrant" not in new)
+
+
+def _defender(**kw) -> dict:
+    d = {"id": "900", "name": "Avery Stone", "grp": "LB", "room": "LB", "pos": "LB", "from": "Alpha State", "lvl": "G5", "ht": 74, "wt": 231, "exp": 3, "left": 2,
+         "g": 12, "tkl": 88.5, "solo": 41, "tfl": 9.5, "sack": 3.0, "hur": 4, "pd": 2, "int": 1, "tsh": 0.118, "hsh": 0.097, "dest": None,
+         "entered": "2026-12-02", "url": "avery-stone-900",
+         "seasons": [{"season": 2025, "team": "Alpha State", "lvl": "G5", "g": 13, "tkl": 31.0, "solo": 14, "tfl": 2.0, "sack": 0.0, "hur": 1, "pd": 0, "int": 0},
+                     {"season": 2026, "team": "Alpha State", "lvl": "G5", "g": 12, "tkl": 88.5, "solo": 41, "tfl": 9.5, "sack": 3.0, "hur": 4, "pd": 2, "int": 1}]}
+    d.update(kw)
+    return d
+
+
+def test_a_defender_gets_a_page_of_his_season_lines_with_no_grade(tmp_path):
+    """DEF-PAGES: defenders in the defenders' file get the same kind of page: summary by rule (every number on the page),
+    his season lines, his share of the team's work, and no percentile, projection or fit. A thin line is noindex; a file
+    written before defenders had pages gives none; the index lists them; a defender's old path redirects, not to the index."""
+    data = _site(tmp_path, [_player()])
+    thin = _defender(id="901", name="Cole Reserve", grp="DB", room="DB", pos="CB", tkl=4.0, solo=3, tfl=0.0, sack=0.0, hur=0, pd=1, int=0, tsh=0.006, hsh=None,
+                     dest="Beta Tech", seasons=[{"season": 2026, "team": "Alpha State", "lvl": "G5", "g": 12, "tkl": 4.0, "solo": 3, "tfl": 0.0, "sack": 0.0, "hur": 0, "pd": 1, "int": 0}])
+    blank = _defender(id="902", name="No Line", grp="EDGE", room="DL", pos="EDGE", tkl=None, solo=None, tfl=None, sack=None, hur=None, pd=None, int=None, tsh=None,
+                      hsh=None, seasons=[], lvl="FCS", g=None, **{"from": "Gamma"})
+    f = data / "portal" / "defense_2027.json"
+    f.write_text(json.dumps({"window": 2027, "as_of": "2026-12-04", "groups": ["EDGE", "DB", "LB", "DL"], "players": [{k: v for k, v in _defender().items() if k != "seasons"}]}),
+                 encoding="utf-8")
+    assert {p["path"] for p in CP.build(data)} == {"cfb/players/sam-o-neal-jr-101", "cfb/players"}            # the listing's older file: no pages
+    f.write_text(json.dumps({"window": 2027, "as_of": "2026-12-04", "groups": ["EDGE", "DB", "LB", "DL"], "players": [_defender(), thin, blank]}), encoding="utf-8")
+    pages = {p["path"]: p for p in CP.build(data)}
+    assert {"cfb/players/avery-stone-900", "cfb/players/cole-reserve-901", "cfb/players/no-line-902"} <= set(pages)
+    for d in (_defender(), thin, blank):
+        page = pages[f"cfb/players/{CP.path_for(d)}"]
+        body = page["body"]
+        summary = re.search(r'<p class="page-summary">(.*?)</p>', body, re.S).group(1)
+        text = re.sub(r"<[^>]+>", " ", "".join(re.findall(r"<table.*?</table>", body, re.S)))
+        said = _numbers(re.sub(r"&[a-z#0-9]+;", " ", summary))
+        missing = {n for n in said if n not in _numbers(text) and n.rstrip(".") not in _numbers(text)}
+        assert not missing, (d["name"], missing, summary)
+        assert len(page["title"]) <= CP.TITLE_BUDGET and 120 <= len(page["desc"]) <= 155, (page["title"], len(page["desc"]))
+        assert body.count('<a href="/') >= 3 and "CollegeFootballData.com" in body and "not a grade" in body
+        assert not any(w in body for w in ("percentile", "Projected", "Best landing spots", "Value index", "fit model"))
+    a, t, b = pages["cfb/players/avery-stone-900"], pages["cfb/players/cole-reserve-901"], pages["cfb/players/no-line-902"]
+    assert not a["noindex"] and t["noindex"] and b["noindex"]                     # under ten tackles, or no line: a page, not indexed
+    assert "credited with 88.5 tackles, 9.5 for loss, 3 sacks, 2 passes defended, 1 interception for Alpha State" in a["body"]
+    assert "That was 11.8% of Alpha State&#x27;s tackles." in a["body"] and "<td>88.5</td>" in a["body"] and "<td>31</td>" in a["body"]
+    assert "portal-defense.html?grp=LB" in a["body"] and "Seasons left (estimate)" in a["body"]
+    assert "thrown away from" not in a["body"] and "throw away from a good" in t["body"]                       # the caution is the defensive backs'
+    assert "has committed to Beta Tech" in t["body"] and "He has no defensive statistics on record for 2026." in b["body"]
+    assert "Avery Stone" in pages["cfb/players"]["body"] and "3 defenders" in pages["cfb/players"]["body"]
+    assert CP.dnum(3.0) == "3" and CP.dnum(9.5) == "9.5" and CP.dnum(None) == "—"
+    # One id on both lists keeps the offensive page; a defender's earlier path goes to his page, never to the index.
+    f.write_text(json.dumps({"window": 2027, "as_of": "2026-12-04", "groups": ["EDGE", "DB", "LB", "DL"], "players": [_defender(), _defender(id="101")]}), encoding="utf-8")
+    assert sum(p["path"] == "cfb/players/sam-o-neal-jr-101" for p in CP.build(data)) == 1
+    P.register_urls(data / "player_urls.json", [_defender(name="A. Stone")])
+    P.register_urls(data / "player_urls.json", [_defender()])
+    assert CP.redirects(data)["cfb/players/a-stone-900"] == "cfb/players/avery-stone-900"

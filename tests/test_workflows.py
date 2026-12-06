@@ -2,9 +2,53 @@
 what runs with write access to the repo. Dependabot (github-actions) keeps the pins current."""
 import re
 
+import yaml
+
 from sparvi.config import ROOT
 
 USES = re.compile(r"^\s*(?:-\s*)?uses:\s*(\S+)", re.M)
+
+
+def test_the_cfb_research_workflow_lets_only_aggregates_out():
+    """dev-cfb (CFBM-2b): run by hand, read-only, no artifact (a public repository's artifacts are public); the only
+    files it prints are the catalog and its report; row-level blocks go to the repository's cache and nowhere else."""
+    text = (ROOT / ".github/workflows/dev-cfb.yml").read_text(encoding="utf-8")
+    wf = yaml.safe_load(text)
+    assert list(wf[True]) == ["workflow_dispatch"] and wf["permissions"] == {"contents": "read"}       # `on` parses as True
+    steps = wf["jobs"]["develop"]["steps"]
+    uses = [s["uses"] for s in steps if "uses" in s]
+    assert not [u for u in uses if "upload-artifact" in u] and all(len(u.split("@")[1].split()[0]) == 40 for u in uses)
+    emits = [s["run"] for s in steps if "dev_results.py emit" in str(s.get("run"))]
+    assert emits == ["uv run python scripts/dev_results.py emit cfb/research/output/features.json review/cfb-models/features.md",
+                     "uv run python scripts/dev_results.py emit cfb/research/output/novel_exam.json review/cfb-models/novel.md",
+                     "uv run python scripts/dev_results.py emit cfb/research/output/reliability.json review/cfb-models/reliability.md",
+                     'uv run python scripts/dev_results.py emit "cfb/research/output/search_${PROBLEM}_part_${PART}.json"',
+                     'uv run python scripts/dev_results.py emit "cfb/research/output/rehearsal_$PROBLEM.json"',
+                     'uv run python scripts/dev_results.py emit "cfb/research/output/freeze_$PROBLEM.json"',
+                     "uv run python scripts/dev_results.py emit cfb/research/output/vault_rehearsal_2025.json",
+                     'uv run python scripts/dev_results.py emit "cfb/research/output/dress_$PROBLEM.json"',
+                     'uv run python scripts/dev_results.py emit "cfb/research/output/vault_2026_$WHICH.json"',
+                     'uv run python scripts/dev_results.py emit "cfb/research/output/refit_rehearsal_${PROBLEM}_${AS_OF//-/}.json"',
+                     'uv run python scripts/dev_results.py emit "cfb/research/output/refit_$PROBLEM.json"',
+                     "uv run python scripts/dev_results.py emit cfb/research/output/serve_early_fit.json",
+                     "uv run python scripts/dev_results.py emit cfb/research/output/serve_levels_fit.json",
+                     'uv run python scripts/dev_results.py emit "cfb/research/output/serve_$PROBLEM.json"',
+                     "uv run python scripts/dev_results.py emit cfb/research/output/served_board_fit.json",
+                     'uv run python scripts/dev_results.py emit "cfb/research/output/serve_ranges_$PROBLEM.json"',
+                     "uv run python scripts/dev_results.py emit cfb/proj/output/development_rebuilt.json"]
+    saved = [s["with"]["path"] for s in steps if "cache/save" in str(s.get("uses"))]
+    assert saved == ["data/raw/cfb/research/blocks"]
+    # Blocks are reused only on the same model of processor (two processors round a matrix solve differently, and the
+    # leak rebuild compares exactly).
+    keys = [s["with"]["key"] for s in steps if "cache" in str(s.get("uses")) and "research/blocks" in str(s["with"].get("path"))]
+    assert len(keys) == 2 and all("steps.cpu.outputs.id" in k for k in keys)
+    assert "git push" not in text and "git commit" not in text and "to_string" not in text and ".head(" not in text
+    # The scoring run's summary on record is written only when asked (--record), and only here: the daily portal job
+    # commits board data and the ledger, and a tracked file it changed and did not commit stopped its push (Dec 4 2026).
+    assert "uv run python -m cfb.portal.served --record" in text
+    portal = (ROOT / ".github/workflows/portal.yml").read_text(encoding="utf-8")
+    assert "run: uv run python -m cfb.portal.served\n" in portal and "--record" not in portal
+    assert "changed and not committed by this job" in portal
 
 
 def test_actions_are_pinned_to_commit_shas():
@@ -16,3 +60,112 @@ def test_actions_are_pinned_to_commit_shas():
             if not re.fullmatch(r"[\w.-]+/[\w./-]+@[0-9a-f]{40}", ref):
                 loose.append(f"{wf.name}: {ref}")
     assert not loose, "pin these to a commit SHA (with a # vX.Y.Z comment):\n" + "\n".join(loose)
+
+
+def _site_paths() -> re.Pattern:
+    wf = (ROOT / ".github" / "workflows" / "check.yml").read_text(encoding="utf-8")
+    return re.compile(re.search(r"SITE_PATHS: '(.+)'", wf).group(1))
+
+
+def test_site_check_runs_for_everything_the_site_reads():
+    """check.yml skips the render and browser test only when a pull request touches none of these."""
+    pat = _site_paths()
+    must_run = ["site/baseball/stuff-plus/index.qmd", "site/data/nfl/meta.json", "site/assets/js/sparvi.js",
+                "site/build/seo.py", "site/_quarto.yml", "sparvi/io.py", "sparvi/registry.py", "sparvi.toml",
+                "baseball/export_site_data.py", "nfl/export_site_data.py", "cfb/export_site_data.py", "nfl/team_pages.py",
+                "cfb/team_pages.py", "football/common/pages.py", "tests/test_site.py", "tests/conftest.py", "uv.lock",
+                "pyproject.toml", "build.sh", ".github/workflows/check.yml"]
+    assert [f for f in must_run if not pat.search(f)] == []
+    may_skip = ["models/baseball/stuff_plus/card.yml", "models/nfl/team_efficiency/versions/1.0.1.json",
+                "nfl/team_efficiency/adjusted.py", "review/model-changes.md", "backtest/runner.py", "README.md",
+                "tests/test_registry.py", "ingest/nfl/pull.py", ".github/workflows/nfl.yml"]
+    assert [f for f in may_skip if pat.search(f)] == []
+
+
+def test_site_check_never_skips_when_change_detection_fails():
+    wf = (ROOT / ".github" / "workflows" / "check.yml").read_text(encoding="utf-8")
+    assert "always() && (needs.changes.result != 'success' || needs.changes.outputs.site == 'true')" in wf
+
+
+def test_backtest_gets_the_history_season_from_cache_before_r2():
+    """PQ-TEST-2: the Stuff+ backtest trains on a season the refresh never pulls. Pull requests without secrets
+    (Dependabot) must find it in the cache; R2 is read only when the cache misses."""
+    steps = {s.get("name"): s for s in yaml.safe_load((ROOT / ".github/workflows/backtest.yml").read_text(encoding="utf-8"))
+             ["jobs"]["run"]["steps"]}
+    cache, r2, save = (steps[n] for n in ("Restore the history season (cache)", "Restore the history season (R2 snapshots)",
+                                           "Save the history season"))
+    assert cache["with"]["key"] == save["with"]["key"] and cache["with"]["path"] == save["with"]["path"]
+    assert "steps.hist.outputs.cache-hit != 'true'" in r2["if"] and "steps.hist.outputs.cache-hit != 'true'" in save["if"]
+    assert "ingest.baseball.history restore" in r2["run"]
+    names = list(steps)
+    assert names.index("Restore the history season (R2 snapshots)") < names.index("Pull missing batter heights (MLB Stats API)")
+
+
+def test_backtests_run_one_job_a_model_and_one_job_decides():
+    """BT-CI-FAST: `run` is a job per selected model, each restoring its own sport's data; the job named `backtest`
+    (the required check on main) runs whatever happened to them, merges their results and decides."""
+    wf = yaml.safe_load((ROOT / ".github/workflows/backtest.yml").read_text(encoding="utf-8"))
+    jobs = wf["jobs"]
+    assert list(jobs) == ["select", "run", "backtest"]
+    run, last = jobs["run"], jobs["backtest"]
+    assert run["needs"] == "select" and run["strategy"]["fail-fast"] is False
+    assert run["strategy"]["matrix"]["include"] == "${{ fromJSON(needs.select.outputs.matrix) }}"
+    text = (ROOT / ".github/workflows/backtest.yml").read_text(encoding="utf-8")
+    assert "steps.sel.outputs.sports" not in text                      # data steps key on the job's own sport
+    assert all("matrix.sport ==" in str(s["if"]) for s in run["steps"]
+               if "Restore" in str(s.get("name")) and s.get("name") != "Restore stored backtest fits")      # that one is per model
+    assert any("--only" in str(s.get("run")) and "--fast" in str(s.get("run")) for s in run["steps"])
+    assert last["needs"] == ["select", "run"] and "always()" in last["if"]
+    decide = last["steps"][-1]["run"]
+    assert "steps.merge.outputs.ok" in decide and "needs.run.result" in decide
+    assert any("--merge" in str(s.get("run")) and "--ran" in str(s.get("run")) for s in last["steps"])
+    # A merge to main never cancels the full run of the merge before it; a new push to a pull request does replace its own.
+    assert wf["concurrency"]["group"] == "backtest-${{ github.event_name == 'push' && github.sha || github.ref }}"
+    # Third-party steps are pinned to a commit.
+    uses = [s["uses"] for j in jobs.values() for s in j["steps"] if "uses" in s]
+    assert uses and all("@" in u and len(u.split("@")[1].split()[0]) == 40 for u in uses)
+
+
+def test_a_merge_to_main_can_see_what_it_changed():
+    """The selection on a push compares with the commit before it, which needs the history. `cond && 0 || 1` is always
+    1 in a workflow expression (0 counts as false): until Dec 1 2026 that left a push without history, and every merge
+    backtested every model. No workflow may choose between numbers that way."""
+    import re
+    wf = yaml.safe_load((ROOT / ".github/workflows/backtest.yml").read_text(encoding="utf-8"))
+    depth = next(s["with"]["fetch-depth"] for s in wf["jobs"]["select"]["steps"] if "fetch-depth" in (s.get("with") or {}))
+    assert depth == "${{ github.event_name == 'push' && '0' || '1' }}"
+    for f in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+        assert not re.search(r"&&\s*(0|false|''|\"\")\s*\|\|", f.read_text(encoding="utf-8")), f.name
+
+
+def test_stored_backtest_fits_stay_in_the_cache_and_out_of_the_artifact():
+    """LOC-BT-STORE: a model's stored fits travel between runs in the repository's cache, restored before the backtest
+    and saved after it only when something new was fitted. They are private: the artifact a run job uploads is its
+    `out/` folder and nothing else."""
+    steps = yaml.safe_load((ROOT / ".github/workflows/backtest.yml").read_text(encoding="utf-8"))["jobs"]["run"]["steps"]
+    names = [s.get("name") for s in steps]
+    restore, save = steps[names.index("Restore stored backtest fits")], steps[names.index("Save the stored backtest fits")]
+    assert restore["with"]["path"] == save["with"]["path"] == "data/raw/backtest_fits/${{ matrix.model }}"
+    assert names.index("Restore stored backtest fits") < names.index("Fast backtest (pull request)") < names.index("Fits to keep") < names.index("Save the stored backtest fits")
+    assert "steps.fits.outputs.new != '0'" in save["if"]
+    upload = next(s for s in steps if "upload-artifact" in str(s.get("uses")))
+    assert upload["with"]["path"] == "out/"
+
+
+def test_batter_heights_are_saved_whenever_the_pull_adds_one():
+    """Saved only on a cold cache, the Nov 13 file was restored for good and 444 batters were asked of the source every
+    run: the one live read in Location+'s training frame, and the likely reason its stored fits were fitted again on
+    unchanged code (Dec 2 2026)."""
+    import yaml
+    wf = yaml.safe_load((ROOT / ".github/workflows/backtest.yml").read_text(encoding="utf-8"))
+    steps = wf["jobs"]["run"]["steps"]
+    names = [s.get("name") for s in steps]
+    order = [names.index(n) for n in ("Restore batter heights", "Note the heights on file", "Pull missing batter heights (MLB Stats API)",
+                                      "Note the heights after the pull", "Save batter heights")]
+    assert order == sorted(order)
+    save = steps[names.index("Save batter heights")]
+    assert "steps.heights_before.outputs.sha != steps.heights_after.outputs.sha" in save["if"] and "cache-matched-key" not in save["if"]
+    assert save["with"]["key"] == "baseball-heights-${{ github.run_id }}-${{ matrix.model }}"
+    restore = steps[names.index("Restore batter heights")]
+    assert restore["with"]["restore-keys"] == "baseball-heights-"
+

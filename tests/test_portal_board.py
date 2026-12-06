@@ -3,10 +3,13 @@ public site data never carries recruiting-service ratings."""
 import json
 from types import SimpleNamespace
 
+import numpy as np
 import pandas as pd
+import pytest
 
 from cfb.portal import board as B
 from cfb.portal import freeze as F
+from cfb.proj import pit
 from sparvi import ledger
 from sparvi.config import ROOT
 
@@ -50,6 +53,9 @@ def test_freeze_writes_rankings_only_when_a_list_changes(tmp_path):
     res["programs"][0]["fit"]["QB"] = [["a", None], ["c", "similar"]]
     again = F.records(res, "1.1.0", existing, day + pd.Timedelta(days=1))
     assert [x["entity_id"] for x in again] == ["2027:X:QB"]
+    # A second run on the day a list was recorded writes nothing for it, even changed (the ledger never replaces a
+    # record, and the id carries the day); the next day's run records the change.
+    assert F.records(res, "1.1.0", existing, day) == []
 
 
 def test_site_data_has_no_recruiting_ratings():
@@ -105,6 +111,19 @@ def test_best_spots_rank_by_relative_fit_not_program_wide_scores():
     assert "Closed" not in {s[0] for v in B.best_spots(b, avail, intake, {}).values() for s in v}   # below-median opening
 
 
+def test_best_spots_leave_out_the_program_he_is_leaving():
+    """BOARD-OWN-TEAM: 47 of the 1,352 players on the 2026 board had their own team among their spots."""
+    import pandas as pd
+    b = _fit_board()
+    avail = pd.Series({(t, "WR"): .5 for t in ("Easy", "X", "Y", "Closed")})
+    intake = pd.Series({"Easy": 10, "X": 10, "Y": 10, "Closed": 10})
+    assert B.best_spots(b, avail, intake, {}, n=1)["A"] == [["X", None]]
+    best = B.best_spots(b, avail, intake, {}, n=1, leaving={"A": "X", "B": "Easy"})
+    assert best["A"][0][0] != "X" and best["B"] == [["Y", None]]
+    assert "X" not in {s[0] for s in B.best_spots(b, avail, intake, {}, leaving={"A": "X"})["A"]}
+    assert "X" in {s[0] for s in B.best_spots(b, avail, intake, {}, leaving={"A": "X"})["B"]}
+
+
 def test_best_spots_skip_programs_that_dont_take_transfers():
     import pandas as pd
     b = _fit_board()
@@ -135,6 +154,24 @@ def test_freeze_refreshes_the_board_but_records_nothing_before_entries(monkeypat
     assert F.main() == 0 and calls == {"export": 1, "ledger": 0}
 
 
+def test_the_fit_label_quotes_the_stored_results():
+    """The board prints the fit card's `experimental:` reason above every program's list. Its numbers are the stored
+    ones (2.0.0, CFBM-PUBLISH): the candidate's one score on the 2026 season against every registered baseline and the
+    version it replaces, and the early-window reading on 2025 whose edge over a player's share could not be told from zero."""
+    import yaml
+    reason = " ".join(yaml.safe_load((ROOT / "models/cfb/system_fit/card.yml").read_text(encoding="utf-8"))["experimental"].split())
+    c = json.loads((ROOT / "cfb/research/output/vault_2026_first.json").read_text(encoding="utf-8"))["candidates"]["fit"]
+    e, b = c["evaluation"], c["evaluation"]["baselines"]
+    assert f"({e['n']} signed transfers)" in reason
+    assert (f"{e['point']:.2f} vs. the earlier version {b['champion']['value']:.2f}, raw production {b['raw_production']['value']:.2f}, "
+            f"profile only {b['profile_only']['value']:.2f}, share before the move {b['share_before']['value']:.2f} and transfer rating "
+            f"{b['transfer_rating']['value']:.2f}") in reason
+    assert c["passed"] and all(v["ci90_low"] > 0 for v in c["gate"]["per_baseline"].values()) and "above zero" in reason
+    jan = json.loads((ROOT / "cfb/research/output/serve_early_fit.json").read_text(encoding="utf-8"))["dates"]["2025-01-15"]["as_the_source_shows"]
+    lo, hi = jan["baselines"]["share_before"]["edge"]["ci90"]
+    assert lo < 0 < hi and "could not be told from zero" in reason and f"({jan['rows']} signed transfers)" in reason
+
+
 def test_leave_rates_fall_back_when_a_cell_is_thin():
     from cfb.fit import model as M
     d = pd.DataFrame({"group": ["QB"] * 10 + ["WR"] * 100, "exp": [4] * 110, "gone": [True] * 10 + [False] * 100})
@@ -142,3 +179,295 @@ def test_leave_rates_fall_back_when_a_cell_is_thin():
     assert r[("WR", 4)] == 0.0                         # 100 rows: its own rate
     assert r[("QB", 4)] == r[("*", 4)] == 10 / 110     # 10 rows: the pooled rate
     assert M.UNDERCLASS == 3                           # underclassmen not in the portal count as returning (Matt, Nov 17)
+
+
+def test_seasons_left_is_the_clock_minus_seasons_in_college():
+    """BOARD-EXPORT: an estimate under the five-year rule, never negative, and absent for a window before the rule."""
+    from cfb.portal import export as E
+    assert [E.seasons_left(x, E.ELIGIBILITY_FROM) for x in (1, 2, 5, 6)] == [4, 3, 0, 0]
+    assert E.seasons_left(2, E.ELIGIBILITY_FROM - 1) is None and E.seasons_left(float("nan"), E.ELIGIBILITY_FROM) is None
+    pl = pd.DataFrame({"player_id": ["1"], "name": ["A B"], "group": ["QB"], "team_from": ["X"], "level": ["G5"], "height": [74.0],
+                       "weight": [210.0], "exp": [3], "share": [0.5], "epa_adj": [0.1], "epa_pct": [60.0], "vor": [1.0], "yards": [900.0],
+                       "tier": [2], "floor": [True], "strengths": [[]], "similar": [[]], "destination": [None], "best": [[]],
+                       "transferDate": [None], "unfiled": [False], "status": ["portal"], "announced": [None]})
+    new, old = E.player_rows(pl, E.ELIGIBILITY_FROM)[0], E.player_rows(pl, E.ELIGIBILITY_FROM - 1)[0]
+    assert new["left"] == E.ELIGIBILITY_YEARS - 3 and list(new)[list(new).index("exp") + 1] == "left" and "left" not in old
+
+def test_value_index_blends_history_and_projection_on_the_starters_scale():
+    """BOARD-VALUE, on made-up numbers: the reference is the mean of each team's starters; the model's yards are the
+    weighted sum with the level term and never below zero; a player's yards are the median over programs at or above
+    the position's median opening, never the program he is leaving; the index is 100 x yards / reference."""
+    from cfb.portal import value as V
+    p = pd.DataFrame({"player_id": list("abcdefgh"), "group": ["QB", "QB", "QB", "REC", "REC", "REC", "REC", "REC"],
+                      "team": ["A", "A", "B", "A", "A", "A", "A", "X"], "yards": [3000, 500, 2000, 900, 800, 700, 100, 5000]})
+    pos = pd.Series({"a": "QB", "b": "QB", "c": "QB", "d": "WR", "e": "WR", "f": "WR", "g": "WR", "h": "WR"})
+    ref = V.starter_yards(p, pos, {"A", "B"})                       # team X is not FBS; the backup and the fourth receiver don't count
+    assert ref["QB"] == 2500 and ref["WR"] == 800 and np.isnan(ref["RB"]) and np.isnan(ref["TE"])
+    wts = {"QB": {"intercept": 100.0, "y1": 0.5, "y2": 0.1, "y1_d1": -0.1, "proj": 0.2}}
+    rows = pd.DataFrame({"pos": ["QB"] * 3, "y1": [2000.0, 2000.0, 0.0], "y2": [1000.0, 1000.0, 0.0], "d1": [0, 1, 0], "proj": [1500.0, 1500.0, -900.0]})
+    assert V.predict(rows, wts, V.COLS["A"]).tolist() == [1500.0, 1300.0, 0.0]            # a step up in level costs 200; never below zero
+    assert V.predict(rows, {"QB": {k: v for k, v in wts["QB"].items() if k != "proj"}}, V.COLS["B"]).tolist() == [1200.0, 1000.0, 100.0]
+    lo, hi = V.band(np.array([100.0, 600.0, 2000.0]), pd.Series(["QB"] * 3), {"QB": {"cuts": [500, 1000], "lo": [-300, -400, -500], "hi": [300, 400, 500]}})
+    assert lo.tolist() == [0.0, 200.0, 1500.0] and hi.tolist() == [400.0, 1000.0, 2500.0]
+    w = pd.DataFrame({"team": ["A", "B", "C", "D", "A", "B", "C", "D"], "key": ["p"] * 4 + ["q"] * 4, "pos": ["QB"] * 8,
+                      "yards": [9000.0, 1000, 2000, 3000, 100, 200, 600, 400], "lo": [0.0, 0, 500, 1500, 0, 0, 0, 0], "hi": [9500.0] * 4 + [900.0] * 4})
+    open_share = {("A", "QB"): 0.9, ("B", "QB"): 0.5, ("C", "QB"): 0.5, ("D", "QB"): 0.1}     # the line is 0.5: A, B, C are open
+    v = V.typical(w, open_share, {"p": "A", "q": "Z"})
+    assert v.loc["p", ["yards", "lo", "programs"]].tolist() == [1500, 250, 2] and v.loc["q", ["yards", "programs"]].tolist() == [300, 3]     # the average, not the median (200)
+    i = V.index(v, {"QB": 2500.0})
+    assert i.loc["p"].tolist() == [60, 10, 380] and i.loc["q", "val"] == 12
+    assert V.index(v, {"QB": float("nan")}).empty and V.ref_seasons(2027) == [2024, 2025]
+    assert V.seasons_factor(1, 0.5) == 1 and V.seasons_factor(3, 0.5) == 1.75 and V.seasons_factor(0, 0.5) == 0
+    from cfb.portal import export as E
+    pl = pd.DataFrame({"player_id": ["p", "z"], "name": ["A B", "C D"], "group": ["QB", "QB"], "team_from": ["X", "Y"], "level": ["G5", "G5"],
+                       "height": [74.0, 74.0], "weight": [210.0, 210.0], "exp": [3, 3], "share": [0.5, 0.1], "epa_adj": [0.1, 0.1],
+                       "epa_pct": [60.0, None], "vor": [1.0, 0.5], "yards": [900.0, 50.0], "tier": [2, 4], "floor": [True, False],
+                       "strengths": [[], []], "similar": [[], []], "destination": [None, None], "best": [[], []], "transferDate": [None, None],
+                       "unfiled": [False, False], "status": ["portal", "portal"], "announced": [None, None]})
+    out = {r["id"]: r for r in E.player_rows(pl, 2027, i)}
+    assert (out["p"]["val"], out["p"]["val_lo"], out["p"]["val_hi"]) == (60, 10, 380) and type(out["p"]["val"]) is int and "val" not in out["z"]
+    f = V.fitted()
+    assert ("val_all" in out["p"]) == (f is not None) and "val_all" not in out["z"]
+    if f:                                                           # three seasons played: two left under the five-year clock
+        assert out["p"]["val_all"] == round(60 * (1 + f["discount"]))
+
+
+def _pairs():
+    import pandas as pd
+    return pd.DataFrame({"player": ["1", "1", "2", "2", "3", "3"], "team": ["A", "B"] * 3, "group": "QB", "p": 0.5,
+                         "eff": 0.0, "yards": 0.0, "stars": 3.0, "rating": 0.8})
+
+
+def _scored(day="2026-12-04", window=2027):
+    import pandas as pd
+    return pd.DataFrame({"player_id": ["1", "1", "2", "2"], "team": ["A", "B", "A", "B"], "segment": "QB",
+                         "prediction": [0.60, 0.40, 0.20, 0.30], "lo80": [0.3, 0.2, 0.0, 0.1], "hi80": [0.8, 0.6, 0.4, 0.5],
+                         "share_l1": 0.5, "window": window, "as_of": day, "model_sha256": "x"})
+
+
+def test_the_served_fit_replaces_the_score_and_never_silently():
+    """board.with_served (CFBM-PUBLISH): a pair takes the served projection and its range; a player the table lacks
+    leaves the lists and is counted; no table, or one for another day or window, stops the build."""
+    import pytest
+
+    from cfb.portal import board as B
+    b = B.with_served(_pairs(), _scored(), 2027, "2026-12-04")
+    assert list(b["player"]) == ["1", "1", "2", "2"] and list(b["p"]) == [0.60, 0.40, 0.20, 0.30] and b.attrs["unscored"] == 1
+    assert list(b["lo"]) == [0.3, 0.2, 0.0, 0.1] and list(b["hi"]) == [0.8, 0.6, 0.4, 0.5]
+    for bad in (None, _scored(day="2026-12-03"), _scored(window=2026)):
+        with pytest.raises(B.NotScored):
+            B.with_served(_pairs(), bad, 2027, "2026-12-04")
+
+
+def test_best_spots_of_the_served_fit_compare_a_player_with_his_own_average():
+    """A projected share is mostly the player. Player 1 projects higher than player 2 at both programs; relative to
+    his own average his best program is A and player 2's is B."""
+    import pandas as pd
+
+    from cfb.portal import board as B
+    b = B.with_served(_pairs(), _scored(), 2027, "2026-12-04")
+    rel = B.relative_fit(b, own=True)
+    assert [round(x, 2) for x in rel] == [0.10, -0.10, -0.05, 0.05]
+    avail = pd.Series({("A", "QB"): 0.5, ("B", "QB"): 0.5})
+    best = B.best_spots(b, avail, pd.Series({"A": 5, "B": 5}), {}, n=1, own=True)
+    assert best == {"1": [["A", None]], "2": [["B", None]]}
+
+
+def test_a_served_fit_list_is_recorded_with_its_own_target_and_projections():
+    """freeze.records (CFBM-PUBLISH): a list ranked by the served fit forecasts his first-season share at the program
+    and carries each player's share and range; a list of the retired model keeps the two-season target."""
+    day = pd.Timestamp("2027-01-03")
+    res = _res()
+    old = F.records(res, "1.1.16", [], day)[0]
+    assert old["target"] == "transfer_success_2y" and old["resolves_after"] == "2029-03-01" and "projections" not in old["detail"]
+    res["served"] = True
+    res["programs"][0]["fit"]["QB"] = [["c", None, None, 0.41, 0.12, 0.68], ["a", "similar", 1800, 0.30, 0.05, 0.55]]
+    res["programs"][1]["fit"]["QB"] = [["a", None, None, 0.22, 0.02, 0.47]]
+    new = [r for r in F.records(res, "2.0.0", [], day) if r["entity_id"] == "2027:X:QB"][0]
+    assert new["target"] == "year_one_share" and new["horizon"] == "season 2027" and new["resolves_after"] == "2028-03-01"
+    assert new["detail"]["list"] == ["c", "a"] and new["detail"]["projections"] == [["c", 0.41, 0.12, 0.68], ["a", 0.30, 0.05, 0.55]]
+    assert new["model_version"] == "2.0.0"
+
+
+def test_the_2026_window_is_never_rebuilt_and_an_unscored_window_keeps_its_published_board(monkeypatch, capsys):
+    """export.windows leaves out a frozen window (its board is version 1.1.16's); export_or_keep keeps a window's
+    published files when its scored table is missing, unless the run is one that must have made it."""
+    from cfb.portal import export as X
+    monkeypatch.setattr(X.M, "portal", lambda *a, **k: pd.DataFrame())
+    monkeypatch.setattr(X, "cfb", lambda: SimpleNamespace(season=2026))
+    assert 2026 in X.FROZEN_WINDOWS and [t for t, _ in X.windows(pd.Timestamp("2026-12-04"))] == [2027]
+
+    def unscored(t, d):
+        raise X.B.NotScored("no table")
+    monkeypatch.setattr(X, "export", unscored)
+    monkeypatch.delenv("SPARVI_REQUIRE_SCORED", raising=False)
+    assert X.export_or_keep(2027, pd.Timestamp("2026-12-04")) is None and "kept as published" in capsys.readouterr().out
+    monkeypatch.setenv("SPARVI_REQUIRE_SCORED", "1")
+    with pytest.raises(X.B.NotScored):
+        X.export_or_keep(2027, pd.Timestamp("2026-12-04"))
+
+
+def test_defender_totals_are_the_sources_counts_and_fcs_teams_get_no_per_game_divisor():
+    """cfb/portal/defense.py (BOARD-DEFENSE): totals under the listing's names, summed over a player's teams, halves kept
+    for tackles and sacks; no entry for a player with no defensive line; the groups in the order Matt set."""
+    from cfb.portal import defense as DF
+    st = pd.DataFrame({"playerId": ["1", "1", "1", "1", "1", "2", "3"],
+                       "category": ["defensive", "defensive", "defensive", "defensive", "interceptions", "rushing", "defensive"],
+                       "statType": ["TOT", "TOT", "SACKS", "QB HUR", "INT", "YDS", "PD"], "stat": [20.5, 4.0, 2.5, 3.0, 1.0, 55.0, 2.0]})
+    games = pd.DataFrame({"homeTeam": ["A", "A", "B"], "awayTeam": ["B", "C", "C"], "homePoints": [21, 14, None], "awayPoints": [7, 10, None]})
+
+    class L:
+        tables = {"players_stats_2026": None}
+
+        def load(self, name, as_of, columns=None):
+            return (st if name.startswith("players_stats") else games)[columns]
+    tot = DF.totals(L(), 2026, pd.Timestamp("2026-12-04"), {"1", "2", "3"})
+    assert tot == {"1": {"tkl": 24.5, "sack": 2.5, "hur": 3, "int": 1}, "3": {"pd": 2}}                    # 2 has no defensive line
+    assert DF.team_games(L(), 2026, pd.Timestamp("2026-12-04")).to_dict() == {"A": 2, "B": 1, "C": 1}       # only games with a result
+    assert list(DF.GROUPS) == ["EDGE", "DB", "LB", "DL"] and DF.GROUP_OF == {"EDGE": "EDGE", "CB": "DB", "S": "DB", "LB": "LB", "DL": "DL"}
+
+
+def test_the_defenders_listing_reads_a_season_in_progress_on_a_loader_nobody_marked_live(monkeypatch):
+    """defense.rows: the export builds the listing before the board, on a loader the board has not yet marked live, and
+    in December last season is not complete. The first run on main stopped there (Dec 4 2026): rows marks the loader."""
+    from cfb.fit import model as M
+    from cfb.portal import defense as DF
+
+    class L:
+        pass
+    loader = L()
+    with pytest.raises(ValueError, match="isn't complete"):                       # what the run hit
+        M.season(loader, 2026, pd.Timestamp("2026-12-04"))
+    seen = {}
+
+    def entrants(L, t, as_of):
+        seen["live"] = getattr(L, "_fit_live", False)
+        return pd.DataFrame()
+    monkeypatch.setattr(DF, "entrants", entrants)
+    assert DF.rows(loader, 2027, "2026-12-04") == [] and seen["live"] is True
+
+
+def test_the_board_file_itself_says_its_fit_list_is_a_projected_share(monkeypatch):
+    """export.export: the description of a served fit list (`fit`) is in the board file, which the page and the
+    standing test read, and in the programs file. It was first added after the board file had been written (found
+    Dec 4 2026, before the first refresh)."""
+    from cfb.portal import export as X
+    pl = pd.DataFrame({c: pd.Series(dtype=object) for c in ("group", "vor", "player_id", "status")})
+    res = {"players": pl, "programs": [], "served": True, "unscored": 3, "window": 2027}
+    wrote = {}
+    monkeypatch.setattr(X.B, "build", lambda t, as_of, loader=None: res)
+    monkeypatch.setattr(X.V, "for_board", lambda *a, **k: (None, None))
+    monkeypatch.setattr(X.P, "register_urls", lambda path, rows: {})
+    monkeypatch.setattr(X.P, "records", lambda *a, **k: [])
+    monkeypatch.setattr(X, "value_check", lambda: None)
+    monkeypatch.setattr(X, "export_defense", lambda L, t, as_of: 0)             # the defenders' listing reads real tables
+    monkeypatch.setattr(X.P, "with_forecast", lambda prof, sc, t, as_of: prof)  # the forecast profile's table is the daily job's
+    monkeypatch.setattr(X, "write_json", lambda path, obj, **k: wrote.__setitem__(path.name, obj))
+    X.export(2027, pd.Timestamp("2026-12-04"))
+    assert wrote["board_2027.json"]["fit"]["kind"] == "share" and wrote["board_2027.json"]["fit"]["unscored"] == 3
+    assert wrote["programs_2027.json"]["fit"] == wrote["board_2027.json"]["fit"] and 0 < wrote["board_2027.json"]["fit"]["range_held"] < 1
+    hp = wrote["board_2027.json"]["profile"]                                      # the profile's forecast is described there too
+    assert hp["model"].startswith("CFB player profile v") and 0 < hp["range_held"] < 1 and hp["range_rows"] > 0
+    res["served"] = False
+    X.export(2027, pd.Timestamp("2026-12-04"))
+    assert "fit" not in wrote["board_2027.json"]
+
+
+def test_a_components_forecast_is_a_percentile_in_the_better_direction_and_never_silent():
+    """players.with_forecast (CFBM-PUBLISH 3): the served profile's forecast for a component becomes a percentile among
+    next season's qualified players with its range, flipped where lower is better; a component without a forecast, a
+    style trait and one under its minimum keep last season's fields alone; no table, or one for another day or window,
+    stops the build."""
+    from cfb.portal import players as P
+    from cfb.portal import served as SV
+    assert [round(float(x), 1) for x in SV.percentile([0.0, 1.0, -1.0])] == [50.0, 84.1, 15.9]
+    lower = next(f["id"] for f in P.G.load_features() if f.get("better") == "lower" and f["adjust"] == "opponent")
+    prof = {"1": [{"id": "qb_epa", "label": "EPA per dropback", "pct": 80}, {"id": lower, "label": "x", "pct": 40},
+                  {"id": "qb_ypa", "label": "Yards per attempt", "pct": None}, {"id": "qb_success", "label": "Success rate", "pct": 55}]}
+    sc = pd.DataFrame({"player_id": ["1", "1", "1"], "component": ["qb_epa", lower, "qb_ypa"], "z": [1.0, 1.0, 0.5], "lo80": [0.0, 0.0, 0.0],
+                       "hi80": [2.0, 2.0, 1.0], "window": 2027, "as_of": "2026-12-04"})
+    out = P.with_forecast(prof, sc, 2027, "2026-12-04")["1"]
+    assert (out[0]["proj"], out[0]["proj_lo"], out[0]["proj_hi"]) == (84, 50, 98)
+    assert (out[1]["proj"], out[1]["proj_lo"], out[1]["proj_hi"]) == (16, 2, 50)                 # lower is better: flipped, range too
+    assert "proj" not in out[2] and "proj" not in out[3]                                         # under its minimum; no forecast for him
+    for bad in (None, sc.assign(as_of="2026-12-03"), sc.assign(window=2026)):
+        with pytest.raises(B.NotScored):
+            P.with_forecast(prof, bad, 2027, "2026-12-04")
+
+
+def _def_stats(rows):
+    """A synthetic season-statistics table: (player, team, position, tackles, tfl, pd, int)."""
+    out = []
+    for pid, team, pos, tkl, tfl, pdef, ints in rows:
+        out += [(pid, team, pos, "defensive", "TOT", tkl), (pid, team, pos, "defensive", "TFL", tfl), (pid, team, pos, "defensive", "PD", pdef),
+                (pid, team, pos, "interceptions", "INT", ints)]
+    return pd.DataFrame(out, columns=["playerId", "team", "position", "category", "statType", "stat"])
+
+
+class _DefLoader:
+    def __init__(self, by_season):
+        self.by, self.tables = by_season, {f"players_stats_{s}": None for s in by_season}
+
+    def load(self, name, as_of, columns=None):
+        return self.by[int(name.rsplit("_", 1)[1])][columns]
+
+
+def test_a_defenders_room_and_shares_come_from_the_season_statistics():
+    """DEF-PAGES: defense.lines gives a row a player and team with the room his statistics position puts him in and his
+    disruption count; defense_open.workload turns them into shares of the room; defense.team_shares into shares of the team."""
+    from cfb.portal import defense as DF
+    from cfb.portal import defense_open as DO
+    L = _DefLoader({2026: _def_stats([("1", "A", "DL", 30.0, 6.0, 1, 0), ("2", "A", "DE", 10.0, 4.0, 0, 0), ("3", "A", "LB", 60.5, 5.0, 2, 1),
+                                      ("4", "A", "CB", 20.0, 0.0, 6, 2), ("5", "A", "WR", 2.0, 0.0, 0, 0), ("6", "B", "S", 40.0, 1.0, 3, 1)])})
+    w = DF.lines(L, 2026, pd.Timestamp("2026-12-04")).set_index("pid")
+    assert w["room"].dropna().to_dict() == {"1": "DL", "2": "DL", "3": "LB", "4": "DB", "6": "DB"} and pd.isna(w.loc["5", "room"])   # a receiver's tackles have no room
+    assert w.loc["3", ["tkl", "tfl", "pd", "int", "hav"]].tolist() == [60.5, 5.0, 2.0, 1.0, 8.0]
+    assert DF.ROOM_OF_GROUP == {"EDGE": "DL", "DL": "DL", "LB": "LB", "DB": "DB"} and set(DF.ROOM_OF_GROUP.values()) == set(DF.ROOMS)
+    wl = DO.workload(L, 2026, pd.Timestamp("2026-12-04")).set_index("pid")
+    assert "5" not in wl.index and wl.loc["1", "tkl_sh"] == 0.75 and wl.loc["2", "tkl_sh"] == 0.25 and wl.loc["2", "hav_sh"] == pytest.approx(4 / 11)
+    assert wl.loc["3", "tkl_sh"] == 1.0 and wl.loc["6", "hav_sh"] == 1.0
+    sh = DF.team_shares(L, 2026, pd.Timestamp("2026-12-04"))
+    assert sh[("3", "A")] == (round(60.5 / 122.5, 3), round(8 / 27, 3)) and sh[("6", "B")] == (1.0, 1.0)     # the receiver's two tackles are the team's too
+    assert DF.lines(_DefLoader({}), 2025, pd.Timestamp("2026-12-04")).empty
+
+
+def test_defensive_openings_count_portal_entries_in_full_seniors_at_their_rate_and_underclassmen_not_at_all(monkeypatch):
+    """DEF-PAGES: cfb/portal/defense_open.py. A room's opening is the share credited to players with a portal entry,
+    plus seniors' shares times the rate seniors have been gone before; an underclassman outside the portal returns."""
+    from cfb.fit import model as M
+    from cfb.portal import defense_open as DO
+    past = _def_stats([(str(i), "A", "LB", 10.0, 1.0, 0, 0) for i in range(10)])
+    nxt = _def_stats([(str(i), "A", "LB", 10.0, 1.0, 0, 0) for i in range(6)])                 # 4 of 10 fifth-year players gone
+    now = _def_stats([("p", "A", "LB", 50.0, 5.0, 0, 0), ("s", "A", "LB", 30.0, 5.0, 0, 0), ("u", "A", "LB", 20.0, 0.0, 0, 0),
+                      ("c", "A", "CB", 10.0, 0.0, 4, 0), ("x", "Z", "LB", 99.0, 9.0, 0, 0)])
+    L = _DefLoader({2024: past, 2025: nxt, 2026: now})
+    monkeypatch.setattr(M, "LEAVE_SEASONS", 2)
+    monkeypatch.setattr(M, "LEAVE_MIN_N", 5)
+    monkeypatch.setattr(M, "FIRST_SEASON", 2024)
+    monkeypatch.setattr(M, "live", lambda loader: loader)
+    monkeypatch.setattr(M, "done", lambda s: pd.Timestamp(s + 1, 1, 20))
+    monkeypatch.setattr(M, "season", lambda loader, s, as_of: {"conf": {"A": "Sun Belt"}})
+    monkeypatch.setattr(DO, "_fbs", lambda loader, s, as_of: {"A"})                          # Z is not an FBS program: no row
+    monkeypatch.setattr(DO, "_links", lambda loader, s, as_of: {"p"} if s == 2027 else set())
+    monkeypatch.setattr(DO, "_exp", lambda loader, s, as_of: pd.Series({**{str(i): 5 for i in range(10)}, "p": 2, "s": 5, "u": 2, "c": 4}))
+    rates, n = DO.leave_rates(L, 2027, pd.Timestamp("2026-12-04"))
+    assert n == 16 and rates[("LB", 5)] == pytest.approx(10 / 16)        # 2024->2025: 4 of 10 gone; 2025->2026: all 6 (none has a 2026 line)
+    progs, numbers = DO.openings(L, 2027, pd.Timestamp("2026-12-04"))
+    assert [x["team"] for x in progs] == ["A"] and progs[0]["conf"] == "Sun Belt"
+    lb, db = progs[0]["open"]["LB"], progs[0]["open"]["DB"]
+    assert lb == {"n": 3, "tkl": round(0.5 + 0.3 * 10 / 16, 3), "tkl_p": 0.5, "hav": round(0.5 + 0.5 * 10 / 16, 3), "hav_p": 0.5}
+    assert db == {"n": 1, "tkl": DO.DEFAULT_RATE, "tkl_p": 0.0, "hav": DO.DEFAULT_RATE, "hav_p": 0.0}       # a room and experience never seen
+    assert "DL" not in progs[0]["open"]                                                       # no line there: no room
+    assert numbers["leave_players"] == 16 and numbers["underclass"] == M.UNDERCLASS and numbers["leave_rates"]["LB"] == {"5": 0.62}
+
+
+def test_a_projection_is_inside_its_own_range():
+    """PROJ-RANGE: a bin whose 90th residual is below zero (most such players finish under their projection) used to
+    put the range's top under the projection. The range holds the point, never goes below zero, and is otherwise the
+    projection plus the bin's residuals."""
+    bins = {"QB": {"edges": [0.0, 100.0], "q10": [-90.0, -200.0], "q90": [-6.0, 300.0]}}
+    c = pit._intervals(pd.DataFrame({"category": ["QB", "QB", "QB", "TE_rec"], "proj": [50.0, 95.0, 400.0, 30.0]}), bins)
+    q = c[c["category"] == "QB"]
+    assert (q["lo80"] <= q["proj"]).all() and (q["proj"] <= q["hi80"]).all() and (q["lo80"] >= 0).all()
+    assert q["hi80"].tolist() == [50.0, 95.0, 700.0] and q["lo80"].tolist() == [0.0, 5.0, 200.0]
+    assert c.loc[c["category"] == "TE_rec", ["lo80", "hi80"]].isna().all().all()      # a category without bins has no range

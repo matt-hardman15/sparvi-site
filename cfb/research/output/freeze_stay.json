@@ -1,0 +1,66 @@
+{
+ "bytes": 259351,
+ "code": "7fdd49c77fce866f594f145316620c115a6c6764",
+ "freeze": {
+  "baselines": [
+   "no_entry",
+   "eligibility"
+  ],
+  "players": 9224,
+  "problem": "stay",
+  "rank_by": "within",
+  "ranked_on": [
+   2024,
+   2025
+  ],
+  "rows": 9224,
+  "season": 2026,
+  "seed": 1,
+  "segments": 4,
+  "selected": [
+   1,
+   16,
+   26
+  ],
+  "selected_score_on_ranking_seasons": {
+   "1": 0.5974,
+   "16": 0.5974,
+   "26": 0.5969
+  },
+  "space": "v1",
+  "trained_on": [
+   2018,
+   2025
+  ],
+  "trials": 40
+ },
+ "object": "vault/cfbm/stay/64fb2d70296bf82f24717ec8e2c8d1b94f716d3d799ba315985853250cd49f7b.csv",
+ "problem": "stay",
+ "rehearsal": {
+  "baselines": {
+   "eligibility": {
+    "pooled": 0.2036,
+    "within": 0.2107
+   },
+   "no_entry": {
+    "pooled": 0.4018,
+    "within": 0.3999
+   }
+  },
+  "inputs_absent_from_the_season": 48,
+  "inputs_compared": 4933,
+  "pooled": 0.6053,
+  "rows_frozen": 7556,
+  "rows_scored": 7556,
+  "season": 2025,
+  "selected": [
+   26,
+   1,
+   7
+  ],
+  "within": 0.604
+ },
+ "sealed_inputs_absent": 36,
+ "search_of_record": "cfb/research/output/search_stay.json",
+ "sha256": "64fb2d70296bf82f24717ec8e2c8d1b94f716d3d799ba315985853250cd49f7b"
+}

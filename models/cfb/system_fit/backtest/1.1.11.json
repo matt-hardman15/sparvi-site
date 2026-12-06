@@ -1,0 +1,294 @@
+{
+  "run_id": "ec554f9500eb",
+  "model": "cfb_system_fit",
+  "version": "1.1.11",
+  "kind": "full",
+  "ran_at": "2026-12-01T19:44:54Z",
+  "code_sha": "0e82d993ad613e40021324a06cce8844625cd756",
+  "lockfile": "acc95e9b1b0bd1f0",
+  "preregistered_at": "2026-11-15",
+  "spec": {
+    "preregistered_at": "2026-11-15",
+    "module": "models/cfb/system_fit/backtest.py",
+    "target": "His share of the destination's work at his position in year one (dropbacks, carries or targets; 0 if he did not play there). Rows: every transfer to an FBS program who was on that program's board (the players it signed off its board). Until 2026-11-30 the rows were the successful transfers only, with y = 1 (see amended)",
+    "decision_dates": "May 1 of the season the player transfers into (after the spring window). Boards hold entries filed by then; every feature uses data available then",
+    "splits": {
+      "type": "walk_forward",
+      "first_test": 2021,
+      "last_test": 2024,
+      "train_window": 1,
+      "predictor_lag": 1,
+      "decision": "05-01",
+      "train_until": "05-01",
+      "fast_folds": 1
+    },
+    "training": "Fold t trains on transfer cohorts 2018 through t-2, the cohorts whose two-year outcome is complete by May 1 of season t (cohort t-1 is left out: only its first year is known; Matt, 2026-11-15). Type dimensions (F2) and system dimensions (F1) are refit each fold on seasons 2017 through t-1. The first two dimensions of each are used (the stable ones in the F1/F2 reports, fixed before any result).",
+    "boards": "One board per FBS program (teams_t), position (QB, RB, WR, TE by the previous-season roster), and window: every portal entrant for season t filed by May 1 and linked to a season t-1 (or t-2) roster id, whether or not he played. Ranked by the model's probability for that program.",
+    "group_by": "none: player and program features; the outcome rows are the test cohort's transfers, never in training",
+    "block": "player",
+    "baselines": [
+      "transfer_rating",
+      "raw_production",
+      "profile_only",
+      "share_before"
+    ],
+    "baseline_definitions": {
+      "transfer_rating": "portal stars, ties broken by the transfer rating; missing ranks last",
+      "raw_production": "previous-season yards at his position (QB passing on dropbacks, RB rushing, WR/TE receiving)",
+      "profile_only": "previous-season opponent-adjusted, shrunk efficiency composite, the same for every program; no previous production ranks last",
+      "share_before": "his share of his previous team''s work at his position last season (0 if he did not play); added with the amendment, because Phase 0 found it ranks signees better than the model"
+    },
+    "primary_metric": "spearman_r",
+    "metric_definition": "Rank correlation, among signees, of the score with year-one share: Pearson on the ranks, ties sharing their average rank, re-ranked inside every bootstrap draw. The model's score is its probability for the player at the program that signed him; each baseline's score is the same at every program. Recall at 10 (the primary until 2026-11-30: the mean, over successful transfers, of the chance he ranks in the top 10 of his destination's board at his position; tied scores share the places they span) is reported by the module's secondary scores on every run",
+    "bootstrap": 2000,
+    "seed": 7,
+    "pass_gate": {
+      "beats_baseline": [
+        "transfer_rating",
+        "raw_production",
+        "profile_only",
+        "share_before"
+      ],
+      "min_skill": 0.0,
+      "ci_excludes_zero": true
+    },
+    "gate_decided": "Matt, 2026-11-15: strict, and against all three baselines: for each of transfer rating, raw production, and profile only, the 90% interval of the edge (bootstrap by player) must be above zero. Matt, 2026-11-30 (G-FIT): the same rule on the rank correlation with year-one share, and against his share before the move as a fourth baseline",
+    "amended": "2026-11-30 (Matt, G-FIT; PLAN-cfb-models, Phase 0 decision 2). The primary metric changes from recall at 10 over successful transfers to the rank correlation of the score with a signee's year-one share of the team's work, and a fourth baseline is added (his share before the move). Reason, from the Phase 0 power analysis (review/cfb-models/phase0.md, section 5): the recall gate needed a true edge of about half the model's whole skill over a random board to pass on four windows, and more than all of it on one, so it could confirm no candidate on the 2026 vault; and it scored a model that is behind raw production among signees as a tie. The change was proposed and approved after the registered folds had been read, and the champion is known to fail the amended gate on them (Phase 0: rank correlation behind raw production, the interval below zero), so it does not rescue the published version: 1.1.x stays experimental. The folds, decision dates, training rule, boards and block are as pre-registered. Recall at 10, recall at 25 and the AUC of the two-year label among signees are reported by the module on every run. Label-permutation test: a correlation is judged against zero, so the random-direction null of 2026-11-15 (needed because every linear ranker beats a uniform board on recall) is no longer used; the test is the mean rank correlation of shuffled-label models over permutation_seeds seeds, whose 90% interval must include zero. G-CAND, decided the same day: a candidate's block names the champion's score as one more baseline (`champion`) in `baselines` and in `pass_gate.beats_baseline`.",
+    "permutation_seeds": 5,
+    "too_good_r": 0.9,
+    "candidate_must_beat_champion": true,
+    "candidate_rule": "G-CAND (Matt, 2026-11-30; PLAN-cfb-models, Phase 0 decision 3): when this block names a `candidate`, its module also returns the published version's prediction for the same rows as `champion`, listed in `baselines` and in `pass_gate.beats_baseline`. The candidate passes only if it clears the registered baselines as the champion had to and its paired edge over the champion has a 90% interval above zero. A candidate that ties the champion is a tie. The runner refuses a candidate block that leaves the champion out. No candidate is named yet.",
+    "secondary": "Reported, not gating: recall at 10 (the primary until 2026-11-30); recall at 25; AUC among each program's actual transfer signees (pairs within program, position, and window); fit x role availability (probability x open share, F0); the efficient label (above the starters' average with >= 10% share, within two years); the 2025 window on the year-1 label; by position and by destination level; FCS destinations where a system exists; calibration (predicted vs. actual by decile among signees, Brier vs. the base rate).",
+    "limits": "The test sees only where players went, not whether a program could have signed them. About a third of successes are at FCS programs, outside the primary test. Early folds train on few transfers (2021: cohorts 2018-2019). Not seen at all: health, makeup, NIL cost, academics, film traits.",
+    "reproduction": "Exact on the same machine (deterministic solvers). Official runs happen in CI.",
+    "vault": {
+      "seasons": [
+        2026
+      ],
+      "note": "Season 2026 outcomes are sealed: the 2025 window's second year and the 2026 window's first, scored once after the season completes (January 2027).",
+      "accesses": 0
+    }
+  },
+  "folds": [
+    2021,
+    2022,
+    2023,
+    2024
+  ],
+  "evaluation": {
+    "metric": "spearman_r",
+    "n": 1671,
+    "point": 0.3364662921602234,
+    "baselines": {
+      "transfer_rating": {
+        "value": 0.2524435822781242,
+        "paired": {
+          "est": 0.0840227098820992,
+          "ci90": [
+            0.033843981979360345,
+            0.13314229200871042
+          ],
+          "n": 1671,
+          "blocks": 1509,
+          "bootstrap": 2000,
+          "seed": 7
+        }
+      },
+      "raw_production": {
+        "value": 0.4384732432125572,
+        "paired": {
+          "est": -0.10200695105233382,
+          "ci90": [
+            -0.14101326668645747,
+            -0.06234549991327009
+          ],
+          "n": 1671,
+          "blocks": 1509,
+          "bootstrap": 2000,
+          "seed": 7
+        }
+      },
+      "profile_only": {
+        "value": 0.3308127135864877,
+        "paired": {
+          "est": 0.0056535785737356625,
+          "ci90": [
+            -0.03044568099821382,
+            0.039563375749657466
+          ],
+          "n": 1671,
+          "blocks": 1509,
+          "bootstrap": 2000,
+          "seed": 7
+        }
+      },
+      "share_before": {
+        "value": 0.44411430868619695,
+        "paired": {
+          "est": -0.10764801652597356,
+          "ci90": [
+            -0.1480643915107604,
+            -0.06748065705546413
+          ],
+          "n": 1671,
+          "blocks": 1509,
+          "bootstrap": 2000,
+          "seed": 7
+        }
+      }
+    },
+    "by_fold": {
+      "2021": 0.14692012279088584,
+      "2022": 0.4003702067106975,
+      "2023": 0.3455504259604208,
+      "2024": 0.354426047595531
+    },
+    "secondary": {
+      "signees": 1671,
+      "successes": 303,
+      "recall_at_10": {
+        "fit": 0.1485148514851485,
+        "transfer_rating": 0.13963539211063963,
+        "raw_production": 0.15181518151815182,
+        "profile_only": 0.1485148514851485,
+        "random": 0.045163041763959244
+      },
+      "recall_at_25": {
+        "fit": 0.297029702970297,
+        "random": 0.11290760440989811
+      },
+      "auc_two_year_success": {
+        "fit": 0.616787775268755,
+        "transfer_rating": 0.620671935614614,
+        "raw_production": 0.6668186555497655,
+        "profile_only": 0.6226176345704746,
+        "share_before": 0.658676393955185
+      }
+    }
+  },
+  "gate": {
+    "checks": {
+      "beats_baseline": false,
+      "min_skill": false,
+      "ci_excludes_zero": false
+    },
+    "passed": false,
+    "gap": -0.10764801652597356,
+    "per_baseline": {
+      "transfer_rating": {
+        "gap": 0.0840227098820992,
+        "ci90_low": 0.033843981979360345
+      },
+      "raw_production": {
+        "gap": -0.10200695105233382,
+        "ci90_low": -0.14101326668645747
+      },
+      "profile_only": {
+        "gap": 0.0056535785737356625,
+        "ci90_low": -0.03044568099821382
+      },
+      "share_before": {
+        "gap": -0.10764801652597356,
+        "ci90_low": -0.1480643915107604
+      }
+    }
+  },
+  "leakage": {
+    "timestamp": {
+      "passed": true,
+      "folds": [
+        {
+          "fold": 2021,
+          "fit_max_available_at": "2021-01-13 00:00:00",
+          "train_until": "2021-05-01 00:00:00",
+          "predict_max_available_at": "2021-05-01 00:00:00",
+          "decision_date": "2021-05-01 00:00:00",
+          "passes": true
+        },
+        {
+          "fold": 2022,
+          "fit_max_available_at": "2019-02-15 00:00:00",
+          "train_until": "2022-05-01 00:00:00",
+          "predict_max_available_at": "2022-05-01 00:00:00",
+          "decision_date": "2022-05-01 00:00:00",
+          "passes": true
+        },
+        {
+          "fold": 2023,
+          "fit_max_available_at": "2021-08-01 00:00:00",
+          "train_until": "2023-05-01 00:00:00",
+          "predict_max_available_at": "2023-05-01 00:00:00",
+          "decision_date": "2023-05-01 00:00:00",
+          "passes": true
+        },
+        {
+          "fold": 2024,
+          "fit_max_available_at": "2022-09-08 00:00:00",
+          "train_until": "2024-05-01 00:00:00",
+          "predict_max_available_at": "2024-05-01 00:00:00",
+          "decision_date": "2024-05-01 00:00:00",
+          "passes": true
+        }
+      ]
+    },
+    "future_poisoning": {
+      "passed": true,
+      "cutoff": "2024-05-01 00:00:00",
+      "n": 151018
+    },
+    "label_permutation": {
+      "passed": true,
+      "r": -0.0023102336870546554,
+      "ci90": [
+        -0.0704532986800361,
+        0.06583283130592678
+      ],
+      "seeds": 5,
+      "r_by_seed": [
+        0.0141,
+        0.004,
+        -0.0967,
+        -0.0323,
+        0.0993
+      ],
+      "n": 629
+    },
+    "too_good": {
+      "passed": true,
+      "r": 0.3364662921602234,
+      "ceiling": 0.9
+    },
+    "entity_overlap": {
+      "passed": true,
+      "not_applicable": "group_by: none: player and program features; the outcome rows are the test cohort's transfers, never in training"
+    },
+    "universe": {
+      "passed": true,
+      "predicted": 151018,
+      "scored": 629,
+      "no_outcome": 150389,
+      "note": "entities without an outcome (retired, injured, too few pitches) can't be scored; they're counted here so survivorship is visible"
+    }
+  },
+  "passed": false,
+  "primary": {
+    "metric": "spearman_r",
+    "point": 0.3364662921602234,
+    "transfer_rating": 0.2524435822781242,
+    "raw_production": 0.4384732432125572,
+    "profile_only": 0.3308127135864877,
+    "share_before": 0.44411430868619695
+  },
+  "revision_safe": false,
+  "approximate_tables": [
+    "teams_2017",
+    "teams_2018",
+    "teams_2019",
+    "teams_2020",
+    "teams_2021",
+    "teams_2022",
+    "teams_2023",
+    "teams_2024",
+    "teams_2025"
+  ]
+}

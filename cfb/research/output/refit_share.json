@@ -1,0 +1,56 @@
+{
+ "bytes": 460833,
+ "code": "7a88b92d60dd4ec7055b1377c7593c0fcad595e4",
+ "object": "vault/cfbm/refit/share/2027_2026-12-03_bccc838c043dfd67b83d2ea4fdf779a9962235afa840ee380d7ff56823120b2a.csv",
+ "opening": {
+  "as_of": "2026-12-03",
+  "code": "bcbaeae1ea24050e7ed5772530c6ca508c6e68d5",
+  "run": "47038874761"
+ },
+ "problem": "share",
+ "refit": {
+  "as_of": "2026-12-03",
+  "baselines": [
+   "continues",
+   "three_season",
+   "translated"
+  ],
+  "games": {
+   "completed_games": 891,
+   "last": "2026-11-28"
+  },
+  "inputs_absent": 733,
+  "learned_rows_of_newest_season": 9224,
+  "players": 9299,
+  "problem": "share",
+  "rank_by": "within",
+  "ranked_on": [
+   2025,
+   2026
+  ],
+  "rows": 9299,
+  "season": 2027,
+  "seed": 1,
+  "segments": 4,
+  "selected": [
+   17,
+   39,
+   14
+  ],
+  "selected_score_on_ranking_seasons": {
+   "14": 0.5395,
+   "17": 0.5535,
+   "39": 0.5416
+  },
+  "space": "v1",
+  "trained_on": [
+   2018,
+   2026
+  ],
+  "trials": 40
+ },
+ "registered_sha256": "dfc2f3b946393d8fae8c16d33236a312db4d51deabf21931c7ad70a3a7122077",
+ "rehearsal": false,
+ "run": "47348542448",
+ "sha256": "bccc838c043dfd67b83d2ea4fdf779a9962235afa840ee380d7ff56823120b2a"
+}

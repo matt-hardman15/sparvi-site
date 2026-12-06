@@ -30,7 +30,7 @@ jobs:
         with:
           ssh-key: ${{ secrets.SPARVI_DEPLOY_KEY }}
 
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2  # v10.3.3
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
         with:
           enable-cache: true
 
@@ -103,22 +103,38 @@ jobs:
         if: steps.checks.outputs.ok == 'true'
         run: uv run cfb/build.sh
 
+      # Plausibility tests (plausibility/cfb.py) on what the build produced: can the numbers each tool shows be
+      # true? Like a failed data check, a failure publishes nothing: the rebuilt data is not committed, the site keeps
+      # the last data that passed, the failure is committed to site/data/status/cfb_plausibility.json (shown on
+      # /status/), and the run ends red.
+      - name: Plausibility tests
+        id: plausibility
+        if: steps.build.outcome == 'success'
+        run: |
+          if uv run python -m plausibility cfb; then echo "ok=true" >> "$GITHUB_OUTPUT"
+          else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+
       - name: Render (fails on unresolved prose numbers)
         id: render
-        if: steps.checks.outputs.ok == 'true'
+        if: steps.plausibility.outputs.ok == 'true'
         run: |
-          cd site && quarto render && cd ..
+          # In a subshell, so a failed render fails the step (`cd site && quarto render && cd ..` did not: `&&` hides
+          # the failure and leaves the next line in site/, where there is no docs/ to search). With `uv run`, because
+          # the post-render steps use the project's Python (site/build/social.py needs Pillow).
+          (cd site && uv run quarto render)
           if grep -rl "?meta:" docs --include=*.html; then echo "unresolved prose numbers"; exit 1; fi
 
-      # The data-check status every run; the rebuilt data only when the build and render passed.
+      # The data-check and plausibility status every run; the rebuilt data only when the build, the plausibility
+      # tests, and the render passed.
       - name: Commit refreshed data
         if: ${{ !cancelled() && steps.checks.outcome == 'success' && steps.build.outcome != 'failure' && steps.render.outcome != 'failure' }}
         run: |
           git config user.name "sparvi-bot"
           git config user.email "sparvi-bot@users.noreply.github.com"
           git add site/data/status/cfb.json
-          if [ "${{ steps.checks.outputs.ok }}" = "true" ]; then
-            git add site/data/cfb site/_generated/cfb.yml cfb/*/output site/cfb/*/thumb.png site/cfb/teams
+          if [ "${{ steps.plausibility.outcome }}" = "success" ]; then git add site/data/status/cfb_plausibility.json; fi
+          if [ "${{ steps.plausibility.outputs.ok }}" = "true" ]; then
+            git add site/data/cfb site/data/status/cfb_pbp_integrity.json site/_generated/cfb.yml cfb/*/output site/cfb/*/thumb.png site/cfb/teams
           fi
           if git diff --cached --quiet; then echo "No data changes."; exit 0; fi
           git commit -m "College football data refresh $(date -u +%Y-%m-%d)"
@@ -130,6 +146,12 @@ jobs:
         if: steps.checks.outputs.ok == 'false'
         run: |
           echo "::error::College football data checks failed; the site still serves the last good data. See /status/."
+          exit 1
+
+      - name: Fail the run if a plausibility test failed
+        if: steps.plausibility.outputs.ok == 'false'
+        run: |
+          echo "::error::College football plausibility tests failed; the rebuilt data was not published. See /status/."
           exit 1
 
       - name: Fail the run if the snapshot failed

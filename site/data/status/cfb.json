@@ -3,12 +3,13 @@
  "ok": true,
  "data_through": {
   "season": 2026,
-  "week": 11,
-  "last_game": "2026-11-15"
+  "week": 13,
+  "last_game": "2026-11-29"
  },
- "n_checks": 1011,
+ "n_checks": 1046,
  "n_failed": 0,
  "rows": {
+  "announced_2027": 112,
   "games_2014": 868,
   "games_2015": 870,
   "games_2016": 873,
@@ -21,7 +22,7 @@
   "games_2023": 910,
   "games_2024": 920,
   "games_2025": 934,
-  "games_2026": 888,
+  "games_2026": 902,
   "lines_2014": 2303,
   "lines_2015": 2320,
   "lines_2016": 2347,
@@ -34,7 +35,7 @@
   "lines_2023": 3072,
   "lines_2024": 3172,
   "lines_2025": 3289,
-  "lines_2026": 2165,
+  "lines_2026": 2462,
   "play_players_2014": 171229,
   "play_players_2015": 173083,
   "play_players_2016": 171319,
@@ -42,12 +43,12 @@
   "play_players_2018": 173628,
   "play_players_2019": 173613,
   "play_players_2020": 111461,
-  "play_players_2021": 162808,
-  "play_players_2022": 253114,
-  "play_players_2023": 250638,
-  "play_players_2024": 268245,
-  "play_players_2025": 288655,
-  "play_players_2026": 222290,
+  "play_players_2021": 162966,
+  "play_players_2022": 253116,
+  "play_players_2023": 250720,
+  "play_players_2024": 269024,
+  "play_players_2025": 313892,
+  "play_players_2026": 311619,
   "player_ppa_2014": 3035,
   "player_ppa_2015": 3082,
   "player_ppa_2016": 3226,
@@ -60,7 +61,7 @@
   "player_ppa_2023": 4649,
   "player_ppa_2024": 4403,
   "player_ppa_2025": 5551,
-  "player_ppa_2026": 5477,
+  "player_ppa_2026": 5602,
   "player_stats_2014": 40210,
   "player_stats_2015": 41273,
   "player_stats_2016": 98529,
@@ -73,7 +74,7 @@
   "player_stats_2023": 132228,
   "player_stats_2024": 135294,
   "player_stats_2025": 141637,
-  "player_stats_2026": 158781,
+  "player_stats_2026": 165959,
   "player_usage_2014": 3035,
   "player_usage_2015": 3082,
   "player_usage_2016": 3226,
@@ -86,7 +87,7 @@
   "player_usage_2023": 4649,
   "player_usage_2024": 4403,
   "player_usage_2025": 5551,
-  "player_usage_2026": 5477,
+  "player_usage_2026": 5602,
   "player_wepa_2014": 508,
   "player_wepa_2015": 647,
   "player_wepa_2016": 813,
@@ -99,7 +100,7 @@
   "player_wepa_2023": 887,
   "player_wepa_2024": 854,
   "player_wepa_2025": 912,
-  "player_wepa_2026": 844,
+  "player_wepa_2026": 920,
   "plays_2014": 158315,
   "plays_2015": 160127,
   "plays_2016": 158487,
@@ -112,14 +113,14 @@
   "plays_2023": 250659,
   "plays_2024": 276483,
   "plays_2025": 291073,
-  "plays_2026": 249407,
+  "plays_2026": 286387,
   "portal_2021": 1770,
   "portal_2022": 2273,
   "portal_2023": 2502,
   "portal_2024": 3378,
   "portal_2025": 4499,
   "portal_2026": 4484,
-  "portal_2027": 0,
+  "portal_2027": 683,
   "rankings_2014": 1050,
   "rankings_2015": 951,
   "rankings_2016": 950,
@@ -132,7 +133,7 @@
   "rankings_2023": 975,
   "rankings_2024": 1001,
   "rankings_2025": 1000,
-  "rankings_2026": 626,
+  "rankings_2026": 826,
   "recruits_2014": 3772,
   "recruits_2015": 3516,
   "recruits_2016": 4452,
@@ -158,7 +159,7 @@
   "roster_2023": 22365,
   "roster_2024": 22794,
   "roster_2025": 30031,
-  "roster_2026": 31590,
+  "roster_2026": 31615,
   "teams_2014": 128,
   "teams_2015": 128,
   "teams_2016": 128,
@@ -2042,7 +2043,7 @@
   {
    "name": "games_2026: row count",
    "ok": true,
-   "detail": "888 rows (last accepted 888)"
+   "detail": "902 rows (last accepted 902)"
   },
   {
    "name": "games_2026: one row per id",
@@ -2082,7 +2083,7 @@
   {
    "name": "plays_2026: row count",
    "ok": true,
-   "detail": "249,407 rows (last accepted 228,253)"
+   "detail": "286,387 rows (last accepted 286,387)"
   },
   {
    "name": "plays_2026: one row per id",
@@ -2142,7 +2143,7 @@
   {
    "name": "rankings_2026: row count",
    "ok": true,
-   "detail": "626 rows (last accepted 601)"
+   "detail": "826 rows (last accepted 826)"
   },
   {
    "name": "rankings_2026: one row per season + seasonType + week + poll + school",
@@ -2167,7 +2168,7 @@
   {
    "name": "lines_2026: row count",
    "ok": true,
-   "detail": "2,165 rows (last accepted 2,110)"
+   "detail": "2,462 rows (last accepted 2,462)"
   },
   {
    "name": "lines_2026: one row per game_id + provider",
@@ -2372,17 +2373,17 @@
   {
    "name": "games_2026: completed games have results",
    "ok": true,
-   "detail": "751 completed games"
+   "detail": "891 completed games"
   },
   {
    "name": "plays_2026: completed games have play-by-play",
    "ok": true,
-   "detail": "0 of 751 games without plays (0.0%; limit 2%)"
+   "detail": "0 of 891 games without plays (0.0%; limit 2%)"
   },
   {
    "name": "plays_2026: final scores agree with results",
    "ok": true,
-   "detail": "731 of 751 games (97.3%; bar 90%); 1 off by 9+ points"
+   "detail": "869 of 891 games (97.5%; bar 90%); 1 off by 9+ points"
   },
   {
    "name": "games_2026: results are current",
@@ -4077,7 +4078,7 @@
   {
    "name": "roster_2026: row count",
    "ok": true,
-   "detail": "31,590 rows (last accepted 31,579)"
+   "detail": "31,615 rows (last accepted 31,615)"
   },
   {
    "name": "roster_2026: one row per id + team",
@@ -4102,7 +4103,7 @@
   {
    "name": "player_stats_2026: row count",
    "ok": true,
-   "detail": "158,781 rows (last accepted 154,377)"
+   "detail": "165,959 rows (last accepted 165,959)"
   },
   {
    "name": "player_stats_2026: one row per playerId + team + category + statType",
@@ -4132,7 +4133,7 @@
   {
    "name": "player_usage_2026: row count",
    "ok": true,
-   "detail": "5,477 rows (last accepted 5,426)"
+   "detail": "5,602 rows (last accepted 5,602)"
   },
   {
    "name": "player_usage_2026: one row per id + team",
@@ -4157,7 +4158,7 @@
   {
    "name": "player_ppa_2026: row count",
    "ok": true,
-   "detail": "5,477 rows (last accepted 5,426)"
+   "detail": "5,602 rows (last accepted 5,602)"
   },
   {
    "name": "player_ppa_2026: one row per id + team",
@@ -4177,7 +4178,7 @@
   {
    "name": "player_wepa_2026: row count",
    "ok": true,
-   "detail": "844 rows (last accepted 805)"
+   "detail": "920 rows (last accepted 920)"
   },
   {
    "name": "player_wepa_2026: one row per kind + athleteId + team",
@@ -4197,7 +4198,7 @@
   {
    "name": "player_stats_2026: players on the roster",
    "ok": true,
-   "detail": "16,700 of 16,704 players (100.0%; bar 95%)"
+   "detail": "17,060 of 17,064 players (100.0%; bar 95%)"
   },
   {
    "name": "player_usage_2026: same players as PPA",
@@ -4207,7 +4208,7 @@
   {
    "name": "roster_2026: heights plausible",
    "ok": true,
-   "detail": "0 of 29,613 outside 5'0\"-7'2\""
+   "detail": "0 of 29,618 outside 5'0\"-7'2\""
   },
   {
    "name": "play_players_2014: columns and types",
@@ -4242,7 +4243,17 @@
   {
    "name": "play_players_2014: passers and rushers matched to rosters",
    "ok": true,
-   "detail": "98.4% (want >= 95%)"
+   "detail": "99.1% (want >= 95%)"
+  },
+  {
+   "name": "play_players_2014: completions name a receiver",
+   "ok": true,
+   "detail": "100.0% (want >= 95%); incompletions 77.2% (source text often omits him)"
+  },
+  {
+   "name": "play_players_2014: each FBS team's passers, rushers, receivers matched",
+   "ok": true,
+   "detail": "every FBS team >= 80%"
   },
   {
    "name": "play_players_2015: columns and types",
@@ -4277,7 +4288,17 @@
   {
    "name": "play_players_2015: passers and rushers matched to rosters",
    "ok": true,
-   "detail": "98.1% (want >= 95%)"
+   "detail": "98.9% (want >= 95%)"
+  },
+  {
+   "name": "play_players_2015: completions name a receiver",
+   "ok": true,
+   "detail": "99.9% (want >= 95%); incompletions 78.0% (source text often omits him)"
+  },
+  {
+   "name": "play_players_2015: each FBS team's passers, rushers, receivers matched",
+   "ok": true,
+   "detail": "Georgia Southern rusher 76%"
   },
   {
    "name": "play_players_2016: columns and types",
@@ -4312,7 +4333,17 @@
   {
    "name": "play_players_2016: passers and rushers matched to rosters",
    "ok": true,
-   "detail": "97.7% (want >= 95%)"
+   "detail": "99.0% (want >= 95%)"
+  },
+  {
+   "name": "play_players_2016: completions name a receiver",
+   "ok": true,
+   "detail": "99.9% (want >= 95%); incompletions 76.4% (source text often omits him)"
+  },
+  {
+   "name": "play_players_2016: each FBS team's passers, rushers, receivers matched",
+   "ok": true,
+   "detail": "every FBS team >= 80%"
   },
   {
    "name": "play_players_2017: columns and types",
@@ -4347,7 +4378,17 @@
   {
    "name": "play_players_2017: passers and rushers matched to rosters",
    "ok": true,
-   "detail": "97.1% (want >= 95%)"
+   "detail": "99.0% (want >= 95%)"
+  },
+  {
+   "name": "play_players_2017: completions name a receiver",
+   "ok": true,
+   "detail": "99.9% (want >= 95%); incompletions 76.6% (source text often omits him)"
+  },
+  {
+   "name": "play_players_2017: each FBS team's passers, rushers, receivers matched",
+   "ok": true,
+   "detail": "every FBS team >= 80%"
   },
   {
    "name": "play_players_2018: columns and types",
@@ -4382,7 +4423,17 @@
   {
    "name": "play_players_2018: passers and rushers matched to rosters",
    "ok": true,
-   "detail": "96.6% (want >= 95%)"
+   "detail": "98.9% (want >= 95%)"
+  },
+  {
+   "name": "play_players_2018: completions name a receiver",
+   "ok": true,
+   "detail": "99.9% (want >= 95%); incompletions 76.2% (source text often omits him)"
+  },
+  {
+   "name": "play_players_2018: each FBS team's passers, rushers, receivers matched",
+   "ok": true,
+   "detail": "every FBS team >= 80%"
   },
   {
    "name": "play_players_2019: columns and types",
@@ -4417,7 +4468,17 @@
   {
    "name": "play_players_2019: passers and rushers matched to rosters",
    "ok": true,
-   "detail": "96.7% (want >= 95%)"
+   "detail": "98.9% (want >= 95%)"
+  },
+  {
+   "name": "play_players_2019: completions name a receiver",
+   "ok": true,
+   "detail": "99.9% (want >= 95%); incompletions 76.7% (source text often omits him)"
+  },
+  {
+   "name": "play_players_2019: each FBS team's passers, rushers, receivers matched",
+   "ok": true,
+   "detail": "Old Dominion rusher 77%"
   },
   {
    "name": "play_players_2020: columns and types",
@@ -4452,7 +4513,17 @@
   {
    "name": "play_players_2020: passers and rushers matched to rosters",
    "ok": true,
-   "detail": "98.0% (want >= 95%)"
+   "detail": "98.9% (want >= 95%)"
+  },
+  {
+   "name": "play_players_2020: completions name a receiver",
+   "ok": true,
+   "detail": "98.6% (want >= 95%); incompletions 76.8% (source text often omits him)"
+  },
+  {
+   "name": "play_players_2020: each FBS team's passers, rushers, receivers matched",
+   "ok": true,
+   "detail": "Mississippi State rusher 55%, Arizona State rusher 67%, New Mexico target 75%"
   },
   {
    "name": "play_players_2021: columns and types",
@@ -4462,7 +4533,7 @@
   {
    "name": "play_players_2021: row count",
    "ok": true,
-   "detail": "162,808 rows (last accepted 162,808)"
+   "detail": "162,966 rows (last accepted 162,966)"
   },
   {
    "name": "play_players_2021: one row per play_id + role",
@@ -4487,7 +4558,17 @@
   {
    "name": "play_players_2021: passers and rushers matched to rosters",
    "ok": true,
-   "detail": "98.0% (want >= 95%)"
+   "detail": "99.0% (want >= 95%)"
+  },
+  {
+   "name": "play_players_2021: completions name a receiver",
+   "ok": true,
+   "detail": "99.3% (want >= 95%); incompletions 53.7% (source text often omits him)"
+  },
+  {
+   "name": "play_players_2021: each FBS team's passers, rushers, receivers matched",
+   "ok": true,
+   "detail": "Mississippi State rusher 54%, California rusher 66%, Oklahoma State target 70%, Minnesota rusher 75%"
   },
   {
    "name": "play_players_2022: columns and types",
@@ -4497,7 +4578,7 @@
   {
    "name": "play_players_2022: row count",
    "ok": true,
-   "detail": "253,114 rows (last accepted 253,114)"
+   "detail": "253,116 rows (last accepted 253,116)"
   },
   {
    "name": "play_players_2022: one row per play_id + role",
@@ -4522,7 +4603,17 @@
   {
    "name": "play_players_2022: passers and rushers matched to rosters",
    "ok": true,
-   "detail": "98.4% (want >= 95%)"
+   "detail": "99.0% (want >= 95%)"
+  },
+  {
+   "name": "play_players_2022: completions name a receiver",
+   "ok": true,
+   "detail": "99.5% (want >= 95%); incompletions 46.2% (source text often omits him)"
+  },
+  {
+   "name": "play_players_2022: each FBS team's passers, rushers, receivers matched",
+   "ok": true,
+   "detail": "UL Monroe passer 3%, Mississippi State rusher 55%, UL Monroe rusher 70%, Wyoming target 77%"
   },
   {
    "name": "play_players_2023: columns and types",
@@ -4532,7 +4623,7 @@
   {
    "name": "play_players_2023: row count",
    "ok": true,
-   "detail": "250,638 rows (last accepted 250,638)"
+   "detail": "250,720 rows (last accepted 250,720)"
   },
   {
    "name": "play_players_2023: one row per play_id + role",
@@ -4557,7 +4648,17 @@
   {
    "name": "play_players_2023: passers and rushers matched to rosters",
    "ok": true,
-   "detail": "98.7% (want >= 95%)"
+   "detail": "99.5% (want >= 95%)"
+  },
+  {
+   "name": "play_players_2023: completions name a receiver",
+   "ok": true,
+   "detail": "99.9% (want >= 95%); incompletions 38.0% (source text often omits him)"
+  },
+  {
+   "name": "play_players_2023: each FBS team's passers, rushers, receivers matched",
+   "ok": true,
+   "detail": "Mississippi State rusher 66%"
   },
   {
    "name": "play_players_2024: columns and types",
@@ -4567,7 +4668,7 @@
   {
    "name": "play_players_2024: row count",
    "ok": true,
-   "detail": "268,245 rows (last accepted 268,245)"
+   "detail": "269,024 rows (last accepted 269,024)"
   },
   {
    "name": "play_players_2024: one row per play_id + role",
@@ -4592,7 +4693,17 @@
   {
    "name": "play_players_2024: passers and rushers matched to rosters",
    "ok": true,
-   "detail": "99.2% (want >= 95%)"
+   "detail": "99.8% (want >= 95%)"
+  },
+  {
+   "name": "play_players_2024: completions name a receiver",
+   "ok": true,
+   "detail": "99.9% (want >= 95%); incompletions 20.9% (source text often omits him)"
+  },
+  {
+   "name": "play_players_2024: each FBS team's passers, rushers, receivers matched",
+   "ok": true,
+   "detail": "every FBS team >= 80%"
   },
   {
    "name": "play_players_2025: columns and types",
@@ -4602,7 +4713,7 @@
   {
    "name": "play_players_2025: row count",
    "ok": true,
-   "detail": "288,655 rows (last accepted 288,655)"
+   "detail": "313,892 rows (last accepted 313,892)"
   },
   {
    "name": "play_players_2025: one row per play_id + role",
@@ -4627,7 +4738,17 @@
   {
    "name": "play_players_2025: passers and rushers matched to rosters",
    "ok": true,
-   "detail": "99.3% (want >= 95%)"
+   "detail": "99.8% (want >= 95%)"
+  },
+  {
+   "name": "play_players_2025: completions name a receiver",
+   "ok": true,
+   "detail": "99.9% (want >= 95%); incompletions 93.0% (source text often omits him)"
+  },
+  {
+   "name": "play_players_2025: each FBS team's passers, rushers, receivers matched",
+   "ok": true,
+   "detail": "every FBS team >= 80%"
   },
   {
    "name": "play_players_2026: columns and types",
@@ -4637,7 +4758,7 @@
   {
    "name": "play_players_2026: row count",
    "ok": true,
-   "detail": "222,290 rows (last accepted 203,370)"
+   "detail": "311,619 rows (last accepted 311,619)"
   },
   {
    "name": "play_players_2026: one row per play_id + role",
@@ -4662,7 +4783,17 @@
   {
    "name": "play_players_2026: passers and rushers matched to rosters",
    "ok": true,
-   "detail": "99.4% (want >= 95%)"
+   "detail": "99.9% (want >= 95%)"
+  },
+  {
+   "name": "play_players_2026: completions name a receiver",
+   "ok": true,
+   "detail": "99.9% (want >= 95%); incompletions 94.7% (source text often omits him)"
+  },
+  {
+   "name": "play_players_2026: each FBS team's passers, rushers, receivers matched",
+   "ok": true,
+   "detail": "every FBS team >= 80%"
   },
   {
    "name": "portal_2021: columns and types",
@@ -4882,7 +5013,7 @@
   {
    "name": "portal_2027: row count",
    "ok": true,
-   "detail": "0 rows"
+   "detail": "683 rows (last accepted 657)"
   },
   {
    "name": "portal_2027: one row per firstName + lastName + origin + transferDate",
@@ -4903,6 +5034,51 @@
    "name": "portal_2027: transferDate missing",
    "ok": true,
    "detail": "0.00% (limit 0%)"
+  },
+  {
+   "name": "announced_2027: columns and types",
+   "ok": true,
+   "detail": "10 contract columns"
+  },
+  {
+   "name": "announced_2027: row count",
+   "ok": true,
+   "detail": "112 rows (last accepted 112)"
+  },
+  {
+   "name": "announced_2027: one row per source + source_id",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "announced_2027: source_id missing",
+   "ok": true,
+   "detail": "0.00% (limit 0%)"
+  },
+  {
+   "name": "announced_2027: lastName missing",
+   "ok": true,
+   "detail": "0.00% (limit 0%)"
+  },
+  {
+   "name": "announced_2027: origin missing",
+   "ok": true,
+   "detail": "0.00% (limit 0%)"
+  },
+  {
+   "name": "announced_2027: status missing",
+   "ok": true,
+   "detail": "0.00% (limit 0%)"
+  },
+  {
+   "name": "announced_2027: announced missing",
+   "ok": true,
+   "detail": "0.00% (limit 0%)"
+  },
+  {
+   "name": "announced_2027: statuses and dates",
+   "ok": true,
+   "detail": "0 rows with an unknown status or a date that is missing or ahead"
   },
   {
    "name": "recruits_2014: columns and types",
@@ -5237,7 +5413,8 @@
    "home": "Middle Tennessee",
    "away": "Marshall",
    "result": "27-24",
-   "pbp": "58-45"
+   "pbp": "58-45",
+   "class": "over"
   },
   {
    "season": 2015,
@@ -5245,7 +5422,8 @@
    "home": "UNLV",
    "away": "Hawai'i",
    "result": "41-21",
-   "pbp": "55-43"
+   "pbp": "55-43",
+   "class": "over"
   },
   {
    "season": 2015,
@@ -5253,7 +5431,8 @@
    "home": "Idaho",
    "away": "Ohio",
    "result": "28-45",
-   "pbp": "51-57"
+   "pbp": "51-57",
+   "class": "over"
   },
   {
    "season": 2016,
@@ -5261,7 +5440,8 @@
    "home": "Northern Illinois",
    "away": "Central Michigan",
    "result": "28-34",
-   "pbp": "21-21"
+   "pbp": "21-21",
+   "class": "under"
   },
   {
    "season": 2016,
@@ -5269,7 +5449,8 @@
    "home": "Virginia Tech",
    "away": "Liberty",
    "result": "36-13",
-   "pbp": "53-27"
+   "pbp": "53-27",
+   "class": "over"
   },
   {
    "season": 2017,
@@ -5277,7 +5458,8 @@
    "home": "Western Kentucky",
    "away": "Middle Tennessee",
    "result": "41-38",
-   "pbp": "100-80"
+   "pbp": "100-80",
+   "class": "over"
   },
   {
    "season": 2017,
@@ -5285,7 +5467,8 @@
    "home": "Nevada",
    "away": "San José State",
    "result": "59-14",
-   "pbp": "98-15"
+   "pbp": "98-15",
+   "class": "over"
   },
   {
    "season": 2020,
@@ -5293,7 +5476,8 @@
    "home": "New Mexico",
    "away": "San José State",
    "result": "21-38",
-   "pbp": "38-21"
+   "pbp": "38-21",
+   "class": "swapped"
   },
   {
    "season": 2020,
@@ -5301,7 +5485,8 @@
    "home": "San José State",
    "away": "Hawai'i",
    "result": "35-24",
-   "pbp": "24-35"
+   "pbp": "24-35",
+   "class": "swapped"
   },
   {
    "season": 2020,
@@ -5309,7 +5494,8 @@
    "home": "UCLA",
    "away": "Stanford",
    "result": "47-48",
-   "pbp": "41-34"
+   "pbp": "41-34",
+   "class": "under"
   },
   {
    "season": 2021,
@@ -5317,7 +5503,8 @@
    "home": "Missouri",
    "away": "Tennessee",
    "result": "24-62",
-   "pbp": "34-94"
+   "pbp": "34-94",
+   "class": "over"
   },
   {
    "season": 2021,
@@ -5325,7 +5512,8 @@
    "home": "Tennessee",
    "away": "South Alabama",
    "result": "60-14",
-   "pbp": "71-15"
+   "pbp": "71-15",
+   "class": "over"
   },
   {
    "season": 2021,
@@ -5333,7 +5521,8 @@
    "home": "South Alabama",
    "away": "Southern Miss",
    "result": "31-7",
-   "pbp": "32-21"
+   "pbp": "32-21",
+   "class": "over"
   },
   {
    "season": 2021,
@@ -5341,7 +5530,8 @@
    "home": "Rice",
    "away": "Southern Miss",
    "result": "24-19",
-   "pbp": "49-32"
+   "pbp": "49-32",
+   "class": "over"
   },
   {
    "season": 2021,
@@ -5349,7 +5539,8 @@
    "home": "Marshall",
    "away": "Western Kentucky",
    "result": "21-53",
-   "pbp": "43-87"
+   "pbp": "43-87",
+   "class": "over"
   },
   {
    "season": 2021,
@@ -5357,7 +5548,8 @@
    "home": "Pittsburgh",
    "away": "Massachusetts",
    "result": "51-7",
-   "pbp": "37-0"
+   "pbp": "37-0",
+   "class": "under"
   },
   {
    "season": 2021,
@@ -5365,7 +5557,8 @@
    "home": "Duke",
    "away": "Pittsburgh",
    "result": "29-54",
-   "pbp": "39-54"
+   "pbp": "39-54",
+   "class": "over"
   },
   {
    "season": 2021,
@@ -5373,7 +5566,8 @@
    "home": "Oklahoma State",
    "away": "Tulsa",
    "result": "28-23",
-   "pbp": "43-35"
+   "pbp": "43-35",
+   "class": "over"
   },
   {
    "season": 2021,
@@ -5381,7 +5575,8 @@
    "home": "Baylor",
    "away": "Iowa State",
    "result": "31-29",
-   "pbp": "57-33"
+   "pbp": "57-33",
+   "class": "over"
   },
   {
    "season": 2021,
@@ -5389,7 +5584,8 @@
    "home": "Akron",
    "away": "Temple",
    "result": "24-45",
-   "pbp": "24-69"
+   "pbp": "24-69",
+   "class": "over"
   },
   {
    "season": 2021,
@@ -5397,7 +5593,8 @@
    "home": "Northern Illinois",
    "away": "Bowling Green",
    "result": "34-26",
-   "pbp": "46-27"
+   "pbp": "46-27",
+   "class": "over"
   },
   {
    "season": 2021,
@@ -5405,7 +5602,8 @@
    "home": "Western Michigan",
    "away": "Akron",
    "result": "45-40",
-   "pbp": "62-40"
+   "pbp": "62-40",
+   "class": "over"
   },
   {
    "season": 2021,
@@ -5413,7 +5611,8 @@
    "home": "California",
    "away": "Sacramento State",
    "result": "42-30",
-   "pbp": "57-30"
+   "pbp": "57-30",
+   "class": "over"
   },
   {
    "season": 2021,
@@ -5421,7 +5620,8 @@
    "home": "Utah",
    "away": "Colorado",
    "result": "28-13",
-   "pbp": "29-27"
+   "pbp": "29-27",
+   "class": "over"
   },
   {
    "season": 2021,
@@ -5429,7 +5629,8 @@
    "home": "Nevada",
    "away": "Air Force",
    "result": "39-41",
-   "pbp": "24-24"
+   "pbp": "24-24",
+   "class": "under"
   },
   {
    "season": 2022,
@@ -5437,7 +5638,8 @@
    "home": "Kentucky",
    "away": "Miami (OH)",
    "result": "37-13",
-   "pbp": "62-32"
+   "pbp": "62-32",
+   "class": "over"
   },
   {
    "season": 2022,
@@ -5445,7 +5647,8 @@
    "home": "Alabama",
    "away": "UL Monroe",
    "result": "63-7",
-   "pbp": "113-15"
+   "pbp": "113-15",
+   "class": "over"
   },
   {
    "season": 2022,
@@ -5453,7 +5656,8 @@
    "home": "West Virginia",
    "away": "Kansas",
    "result": "42-55",
-   "pbp": "51-62"
+   "pbp": "51-62",
+   "class": "over"
   },
   {
    "season": 2022,
@@ -5461,7 +5665,8 @@
    "home": "App State",
    "away": "North Carolina",
    "result": "61-63",
-   "pbp": "111-127"
+   "pbp": "111-127",
+   "class": "over"
   },
   {
    "season": 2022,
@@ -5469,7 +5674,8 @@
    "home": "Virginia Tech",
    "away": "Boston College",
    "result": "27-10",
-   "pbp": "41-20"
+   "pbp": "41-20",
+   "class": "over"
   },
   {
    "season": 2022,
@@ -5477,7 +5683,8 @@
    "home": "San José State",
    "away": "Western Michigan",
    "result": "34-6",
-   "pbp": "49-13"
+   "pbp": "49-13",
+   "class": "over"
   },
   {
    "season": 2022,
@@ -5485,7 +5692,8 @@
    "home": "Ball State",
    "away": "Western Michigan",
    "result": "30-37",
-   "pbp": "61-59"
+   "pbp": "61-59",
+   "class": "over"
   },
   {
    "season": 2022,
@@ -5493,7 +5701,8 @@
    "home": "Bowling Green",
    "away": "Eastern Kentucky",
    "result": "57-59",
-   "pbp": "38-38"
+   "pbp": "38-38",
+   "class": "under"
   },
   {
    "season": 2022,
@@ -5501,7 +5710,8 @@
    "home": "Troy",
    "away": "Alabama A&M",
    "result": "38-17",
-   "pbp": "35-3"
+   "pbp": "35-3",
+   "class": "under"
   },
   {
    "season": 2022,
@@ -5509,7 +5719,8 @@
    "home": "Arkansas State",
    "away": "UL Monroe",
    "result": "45-28",
-   "pbp": "77-43"
+   "pbp": "77-43",
+   "class": "over"
   },
   {
    "season": 2022,
@@ -5517,7 +5728,8 @@
    "home": "UTSA",
    "away": "Houston",
    "result": "35-37",
-   "pbp": "30-24"
+   "pbp": "30-24",
+   "class": "under"
   },
   {
    "season": 2022,
@@ -5525,7 +5737,8 @@
    "home": "Florida International",
    "away": "Louisiana Tech",
    "result": "42-34",
-   "pbp": "27-27"
+   "pbp": "27-27",
+   "class": "under"
   },
   {
    "season": 2022,
@@ -5533,7 +5746,8 @@
    "home": "UAB",
    "away": "UTSA",
    "result": "38-44",
-   "pbp": "31-31"
+   "pbp": "31-31",
+   "class": "under"
   },
   {
    "season": 2023,
@@ -5541,7 +5755,8 @@
    "home": "North Carolina",
    "away": "South Carolina",
    "result": "31-17",
-   "pbp": "17-31"
+   "pbp": "17-31",
+   "class": "swapped"
   },
   {
    "season": 2023,
@@ -5549,7 +5764,8 @@
    "home": "Sam Houston",
    "away": "Florida International",
    "result": "27-33",
-   "pbp": "20-20"
+   "pbp": "20-20",
+   "class": "under"
   },
   {
    "season": 2023,
@@ -5557,7 +5773,8 @@
    "home": "North Carolina",
    "away": "Duke",
    "result": "47-45",
-   "pbp": "36-36"
+   "pbp": "36-36",
+   "class": "under"
   },
   {
    "season": 2023,
@@ -5565,7 +5782,8 @@
    "home": "Akron",
    "away": "Kent State",
    "result": "31-27",
-   "pbp": "31-53"
+   "pbp": "31-53",
+   "class": "over"
   },
   {
    "season": 2023,
@@ -5573,7 +5791,8 @@
    "home": "Eastern Michigan",
    "away": "Akron",
    "result": "30-27",
-   "pbp": "17-17"
+   "pbp": "17-17",
+   "class": "under"
   },
   {
    "season": 2023,
@@ -5581,7 +5800,8 @@
    "home": "UNLV",
    "away": "Bryant",
    "result": "44-14",
-   "pbp": "74-14"
+   "pbp": "74-14",
+   "class": "over"
   },
   {
    "season": 2023,
@@ -5589,7 +5809,8 @@
    "home": "San Diego State",
    "away": "Utah State",
    "result": "24-32",
-   "pbp": "17-17"
+   "pbp": "17-17",
+   "class": "under"
   },
   {
    "season": 2023,
@@ -5597,7 +5818,8 @@
    "home": "Eastern Michigan",
    "away": "South Alabama",
    "result": "10-59",
-   "pbp": "59-10"
+   "pbp": "59-10",
+   "class": "swapped"
   },
   {
    "season": 2023,
@@ -5605,7 +5827,8 @@
    "home": "Iowa State",
    "away": "Memphis",
    "result": "26-36",
-   "pbp": "36-36"
+   "pbp": "36-36",
+   "class": "over"
   },
   {
    "season": 2024,
@@ -5613,7 +5836,8 @@
    "home": "California",
    "away": "UC Davis",
    "result": "31-13",
-   "pbp": "14-13"
+   "pbp": "14-13",
+   "class": "under"
   },
   {
    "season": 2024,
@@ -5621,7 +5845,8 @@
    "home": "Louisville",
    "away": "Georgia Tech",
    "result": "31-19",
-   "pbp": "45-19"
+   "pbp": "45-19",
+   "class": "over"
   },
   {
    "season": 2024,
@@ -5629,7 +5854,8 @@
    "home": "Miami (OH)",
    "away": "Cincinnati",
    "result": "16-27",
-   "pbp": "17-38"
+   "pbp": "17-38",
+   "class": "over"
   },
   {
    "season": 2024,
@@ -5637,7 +5863,8 @@
    "home": "UTEP",
    "away": "Kennesaw State",
    "result": "43-35",
-   "pbp": "53-35"
+   "pbp": "53-35",
+   "class": "over"
   },
   {
    "season": 2024,
@@ -5645,7 +5872,8 @@
    "home": "Utah State",
    "away": "New Mexico",
    "result": "45-50",
-   "pbp": "14-0"
+   "pbp": "14-0",
+   "class": "under"
   },
   {
    "season": 2024,
@@ -5653,7 +5881,8 @@
    "home": "UTSA",
    "away": "Coastal Carolina",
    "result": "44-15",
-   "pbp": "15-44"
+   "pbp": "15-44",
+   "class": "swapped"
   },
   {
    "season": 2025,
@@ -5661,7 +5890,8 @@
    "home": "Mississippi State",
    "away": "Texas",
    "result": "38-45",
-   "pbp": "62-59"
+   "pbp": "62-59",
+   "class": "over"
   },
   {
    "season": 2025,
@@ -5669,7 +5899,8 @@
    "home": "Oregon State",
    "away": "Fresno State",
    "result": "27-36",
-   "pbp": "27-26"
+   "pbp": "27-26",
+   "class": "under"
   },
   {
    "season": 2025,
@@ -5677,7 +5908,8 @@
    "home": "Georgia Tech",
    "away": "Temple",
    "result": "45-24",
-   "pbp": "38-14"
+   "pbp": "38-14",
+   "class": "under"
   },
   {
    "season": 2025,
@@ -5685,7 +5917,8 @@
    "home": "Florida International",
    "away": "Liberty",
    "result": "34-27",
-   "pbp": "54-47"
+   "pbp": "54-47",
+   "class": "over"
   },
   {
    "season": 2026,
@@ -5693,7 +5926,8 @@
    "home": "Colorado State",
    "away": "Oregon State",
    "result": "26-56",
-   "pbp": "32-68"
+   "pbp": "32-68",
+   "class": "over"
   }
  ]
 }

@@ -102,9 +102,50 @@
     return `${qmin(q.SP, factor)}+ pitches for starters, ${qmin(q.RP, factor)}+ for relievers and swingmen${pro}`;
   };
   // Share of the full schedule played in a window as of snapshot i (1 at season's end).
+  // A Triple-A number translated to MLB (translation_fits.json), or null when the line is too small or the metric has
+  // no translation at that size. `n` is the line's PA (batters faced for pitchers).
+  //   150+        the published line: intercept + slope * value, with one band for everyone
+  //   50 to 149   the small-sample line (aaa_translation 2.0.0): the value is first pulled toward the Triple-A average
+  //               by its reliability n / (n + k), and the band widens as n shrinks
+  S.translate = (F, side, key, value, n) => {
+    if (value == null || n == null) return null;
+    const big = F[side]?.[key], sm = F.small?.[side]?.[key];
+    if (n >= F.min_aaa) {
+      if (!big) return null;
+      const t = big.intercept + big.slope * value;
+      return { t, lo: t + big.band[0], hi: t + big.band[1], small: false };
+    }
+    if (!sm || n < F.small.min_pa) return null;
+    const r = n / (n + sm.k), t = sm.intercept + sm.slope * (sm.mean + r * (value - sm.mean));
+    const half = F.small.z80 * Math.sqrt(sm.base + sm.slope * sm.slope * sm.talent * (1 - r));
+    return { t, lo: t - half, hi: t + half, small: true };
+  };
+  S.translateMin = (F) => F.small ? F.small.min_pa : F.min_aaa;
+
   S.prorate = (meta, level, i, win = "std") => {
     const c = meta.snapshots[level], g = (win === "std" ? c.team_games : c.team_games_last)[i];
     return Math.min(1, g / c.full_season_games);
+  };
+
+  // ---- scales ------------------------------------------------------------------
+  // What 100 (or a percentile) is measured against, in one place so every table says it the same way.
+  // Every "+" grade (Stuff+, Location+, Pitching+, RV+) is on the MLB scale at every level: 100 and the
+  // 10-point SD come from qualified MLB pitchers of the season before (meta.scale_reference). There is no
+  // Triple-A "+" scale. RV+ uses that MLB ruler on results against the pitcher's own level's hitters.
+  S.SCALES = {
+    mlb: (ref) => `MLB scale: 100 = the average qualified MLB pitcher of ${ref}, 10 points = 1 standard deviation` ,
+    mlbAaa: (ref) => `MLB scale, also for Triple-A pitchers: 100 = the average qualified MLB pitcher of ${ref} (not the Triple-A average), 10 points = 1 standard deviation`,
+    rv: (ref, level) => `MLB scale for the size of a point (100 and the 10-point SD are ${ref} qualified MLB pitchers' run value per 100 pitches), but the results came against ${level === "AAA" ? "Triple-A" : "MLB"} hitters` +
+      (level === "AAA" ? ", so a Triple-A RV+ can't be compared with an MLB RV+ or with the grades beside it" : ""),
+    aaaPct: (pool) => `Triple-A scale: shaded by percentile among qualified Triple-A ${pool} on the selected date (higher is better)`,
+    translated: "MLB scale (translated): the typical major-league value for a Triple-A line like this one",
+    raw: "Raw value, no scale",
+  };
+  // Pitch-weighted league mean of a field over rows (for "the Triple-A average on this scale is 91").
+  S.leagueMean = (rows, key, weight = "pitches") => {
+    let s = 0, w = 0;
+    for (const r of rows) if (r[key] != null && r[weight] > 0) { s += r[key] * r[weight]; w += r[weight]; }
+    return w ? s / w : null;
   };
 
   // ---- snapshots + date slider --------------------------------------------------
@@ -173,9 +214,19 @@
   };
 
   // ---- sortable, paged table ---------------------------------------------
-  // columns: [{key, label, fmt, align:'l', heat:'pct'|'plus', html:(row)=>string, sortKey}]
-  S.table = (host, columns, { sortKey, desc = true, pageSize = 25 } = {}) => {
-    let rows = [], page = 0;
+  // columns: [{key, label, fmt, align:'l', heat:'pct'|'plus', html:(row)=>string, sortKey, csv:(row)=>value}]
+  // csv: a file name (or a function giving one) adds a "Download CSV" button: every row in the current sort, not just
+  // the page, as the table shows them (a column's `csv` gives the cell instead, e.g. a bare number).
+  // print: true adds a "Print" button, and printing (the button or the browser's own) lays out every row.
+  // A column with tool: true (a tick box, say) is left out of the download and the printed table.
+  S.csvCell = (v) => {
+    let t = v == null ? "" : String(v);
+    // A cell a spreadsheet would run as a formula is written as text; plain signed numbers are left alone.
+    if (/^[=+\-@]/.test(t) && !/^[+\-]?[\d.,]+%?$/.test(t)) t = "'" + t;
+    return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  };
+  S.table = (host, columns, { sortKey, desc = true, pageSize = 25, csv = null, print = false } = {}) => {
+    let rows = [], page = 0, all = false;
     const state = { sortKey, desc };
     const wrap = S.el("div", { class: "s-table-wrap" });
     const table = S.el("table", { class: "s-table" });
@@ -192,15 +243,15 @@
       });
       const pages = Math.max(1, Math.ceil(sorted.length / pageSize));
       page = Math.min(page, pages - 1);
-      const slice = sorted.slice(page * pageSize, (page + 1) * pageSize);
+      const slice = all ? sorted : sorted.slice(page * pageSize, (page + 1) * pageSize);
       const thead = S.el("thead", {}, S.el("tr", {}, columns.map((c) => S.el("th", {
-        class: [c.align === "l" ? "l" : "", c.key === state.sortKey ? "sorted" + (state.desc ? "" : " asc") : ""].join(" "),
+        class: [c.align === "l" ? "l" : "", c.tool ? "no-print" : "", c.key === state.sortKey ? "sorted" + (state.desc ? "" : " asc") : ""].join(" "),
         title: c.title || "",
         onclick: () => { if (state.sortKey === c.key) state.desc = !state.desc; else { state.sortKey = c.key; state.desc = c.align !== "l"; } render(); },
       }, c.label))));
       const tbody = S.el("tbody", {}, slice.map((r) => S.el("tr", {}, columns.map((c) => {
         const v = r[c.key];
-        const td = S.el("td", { class: (c.align === "l" ? "l " : "") + (c.heat ? "heat" : "") });
+        const td = S.el("td", { class: (c.align === "l" ? "l " : "") + (c.heat ? "heat" : "") + (c.tool ? " no-print" : "") });
         if (c.html) td.innerHTML = c.html(r); else td.textContent = c.fmt ? c.fmt(v, r) : (v ?? "—");
         if (c.heat) {
           const hv = c.heatVal ? c.heatVal(r) : v;
@@ -210,12 +261,37 @@
         return td;
       }))));
       table.replaceChildren(thead, tbody);
+      const tools = [
+        csv ? S.el("button", { type: "button", class: "t-csv", ...(sorted.length ? {} : { disabled: "" }), onclick: () => download(sorted) }, "Download CSV") : null,
+        print ? S.el("button", { type: "button", class: "t-print", ...(sorted.length ? {} : { disabled: "" }), onclick: () => window.print() }, "Print") : null,
+      ].filter(Boolean);
       pager.replaceChildren(
-        S.el("span", {}, `${sorted.length.toLocaleString()} rows`),
+        S.el("span", {}, `${sorted.length.toLocaleString()} rows`, tools.length ? S.el("span", { class: "tools" }, tools) : null),
         S.el("span", {},
           S.el("button", { type: "button", ...(page === 0 ? { disabled: "" } : {}), onclick: () => { page--; render(); } }, "‹ Prev"),
           ` ${page + 1} / ${pages} `,
           S.el("button", { type: "button", ...(page >= pages - 1 ? { disabled: "" } : {}), onclick: () => { page++; render(); } }, "Next ›")));
+    }
+    // The text a cell shows, without markup; the dash that stands for "nothing" on screen is an empty cell in a file.
+    const cellText = (c, r) => {
+      if (c.csv) return c.csv(r);
+      let t;
+      if (c.html) { const d = document.createElement("div"); d.innerHTML = c.html(r); t = d.textContent; }
+      else t = c.fmt ? c.fmt(r[c.key], r) : r[c.key];
+      return t === "—" ? "" : t;
+    };
+    function download(sorted) {
+      const cols = columns.filter((c) => !c.tool);
+      const lines = [cols.map((c) => S.csvCell(c.label)), ...sorted.map((r) => cols.map((c) => S.csvCell(cellText(c, r))))];
+      // The byte-order mark makes Excel read the file as UTF-8 (names with accents).
+      const blob = new Blob(["﻿" + lines.map((l) => l.join(",")).join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
+      const a = S.el("a", { href: URL.createObjectURL(blob), download: `${typeof csv === "function" ? csv() : csv}.csv` });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+    if (print) {
+      window.addEventListener("beforeprint", () => { all = true; render(); });
+      window.addEventListener("afterprint", () => { all = false; render(); });
     }
     return { update(r) { rows = r; page = 0; render(); } };
   };
@@ -303,6 +379,12 @@
   // CFB team pages: /cfb/teams/<slug>/, one per team in /data/cfb/teams.json (t = that file's entry).
   S.cfbTeamHref = (t, qs = "") => `/cfb/teams/${t.slug}/${qs ? "?" + qs : ""}`;
   S.cfbTeamLink = (t, label, qs = "") => (t ? `<a href="${S.cfbTeamHref(t, qs)}">${label ?? t.name}</a>` : (label ?? ""));
+  // CFB player pages: /cfb/players/<path>/, the path a board row carries as `url` (CFB-PLAYER-PAGES). No path, no link.
+  S.cfbPlayerHref = (path) => `/cfb/players/${path}/`;
+  S.cfbPlayerLink = (path, label) => (path ? `<a href="${S.cfbPlayerHref(path)}">${label}</a>` : label);
+  // College basketball team pages: /cbb/teams/<slug>/, one per team in /data/cbb/teams.json.
+  S.cbbTeamHref = (slug) => `/cbb/teams/${slug}/`;
+  S.cbbTeamLink = (slug, label) => (slug ? `<a href="${S.cbbTeamHref(slug)}">${label}</a>` : label);
   // Rank percentile (0-100) of each row's value within rows, higher = better unless lowerBetter.
   S.rankPct = (rows, key, lowerBetter = false) => {
     const v = rows.map((r) => r[key]).filter((x) => x != null).sort(d3.ascending), n = v.length;

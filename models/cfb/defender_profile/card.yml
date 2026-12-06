@@ -1,0 +1,135 @@
+# Model card (PLAN-scout A2). Change `code` files only with a new version: python -m sparvi.registry --help
+name: cfb_defender_profile
+title: CFB defender profile
+sport: cfb
+status: champion
+version: 1.0.0
+owner: Matt
+spec: 'A position-specific profile for college football defenders (edge, interior line, linebackers, cornerbacks,
+  safeties): for each part of his game the box score records, a rate per play his team''s defense faced in the games
+  he appeared in, adjusted for the offenses he faced, pulled toward his position''s average where the sample is
+  thin, and ranked within his position. A description of what he did last season, not a forecast.'
+target: 'Each component''s count over the plays that can produce it: tackles, tackles for loss and disruption (tackles
+  for loss, passes defended and interceptions) per play faced; sacks per opponent dropback; passes defended per
+  opponent pass attempt. Hurries and interceptions are shown as counts and never graded.'
+method: 'Unit: a defender and game (his box-score line and the plays the opposing offense ran, garbage time included).
+  Opponent adjustment: per component and season, a ridge fit of each defense''s rate in each game on defense and
+  opposing offense (and home stadium for hurries), weighted by plays; each of his games'' counts is scaled by the
+  mean rate over the rate an average defense would have had against that offense, never by more than half or double.
+  Shrinkage: empirical Bayes toward his position''s mean, by the spread between regulars at the position against
+  a count''s game-to-game noise. Percentile: among regulars at his position (300 plays faced and a line in 6 games),
+  higher always better. Positions: edge is a listed DE or EDGE or a "DL" under 270 pounds; interior is a DT, NT
+  or a "DL" at 270 or more; a plain "DB" is compared within all defensive backs. Settings (cfb/defense/settings.json)
+  were chosen on outcome seasons 2017 to 2024 (cfb/defense/develop.py). No fitted weights carry from one season
+  to another.'
+limits: 'No snap counts, alignments or coverage assignments exist on this data. Playing time is inferred: a starter
+  and a rotation player on one defense share a denominator, so a low rate can mean a lesser player or fewer snaps.
+  A cornerback who is avoided looks worse than he is: passes defended need a throw his way. Hurries depend on whose
+  statisticians kept them and are not graded.'
+history: 'Registered on 2026-12-06 (cfb/defense/registration.yml) before anything was fitted, with outcome season
+  2025 as its one test and 2026 left untouched for a projection. Two amendments were made before the test season
+  was read: hurries are a count at every position, and this card was written with the registered run and not before
+  it. On the development seasons (outcome seasons 2017 to 2024) the profile did not order players who changed teams
+  better than their plain rate: rank correlation 0.257 against 0.265 (cfb/defense/output/development.json).'
+code:
+- cfb/defense/engine.py
+- cfb/defense/settings.json
+- cfb/defense/registration.yml
+- cfb/profile/events.py
+- cfb/fit/labels.py
+training_data:
+- data/raw/cfb/extra/box_players_*.parquet
+- data/raw/cfb/extra/roster_fcs_*.parquet
+- data/raw/cfb/plays_*.parquet
+- data/raw/cfb/games_*.parquet
+- data/raw/cfb/players/roster_*.parquet
+artifacts:
+- cfb/defense/output/phase0.json
+- cfb/defense/output/development.json
+validation:
+  file: cfb/defense/output/development.json
+  metrics:
+    spearman_r: test.movers.point
+    spearman_r_last_season: test.movers.last_season
+    edge: test.movers.edge
+    spearman_r_every_regular: test.every_regular.point
+eval:
+  set: 'Development, not a test: players who changed teams, outcome seasons 2017 to 2024, every component graded
+    at the player''s position; rank correlation of last season''s profile value with this season''s opponent-adjusted
+    rate, within component, position and season. The settings were chosen on these seasons. The test is the registered
+    backtest on outcome season 2025.'
+  set_keys:
+    n_rows: test.movers.n
+    players: test.movers.players
+  primary: spearman_r
+  higher_is_better: true
+live_window:
+  unit: seasons
+  min: 1
+published_in: []
+backtest:
+  preregistered_at: '2026-12-06'
+  registration: cfb/defense/registration.yml
+  module: models/cfb/defender_profile/backtest.py
+  target: 'For every graded component and position: the season-t opponent-adjusted (not shrunk) rate of a regular
+    in seasons t-1 and t, standardized within component, position and season.'
+  prediction: His season t-1 opponent-adjusted, shrunk rate.
+  rows: 'Movers: regulars in both seasons who played for a different team in season t than in t-1.'
+  decision_dates: February 1 of the outcome season (after the bowls of season t-1)
+  splits:
+    type: walk_forward
+    first_test: 2025
+    last_test: 2025
+    train_window: 1
+    predictor_lag: 1
+    decision: 02-01
+    resolve: +1:03-01
+    fast_folds: 1
+  group_by: 'none: the profile has no fitted weights; each season''s values come from that season''s lines and plays
+    alone'
+  baselines:
+  - last_season
+  baseline_definitions:
+    last_season: his raw rate in season t-1
+  primary_metric: spearman_r
+  within:
+  - fold
+  - component
+  - position
+  metric_definition: Rank correlation inside each component, position and season, averaged with each cell's rows
+    as its weight; a cell under 20 rows is left out. Pearson on the ranks, ties sharing their average rank.
+  block: player
+  bootstrap: 2000
+  seed: 7
+  permutation_seeds: 10
+  pass_gate:
+    beats_baseline:
+    - last_season
+    ci_excludes_zero: true
+  gate_decided: 'Matt, 2026-12-06 (D2): strict. The 90% interval of the edge over the baseline is above zero.'
+  test_fold: 2025
+  reported_not_gated:
+  - the same for every regular, not only movers
+  - by position and by component
+  - split-half reliability, adjusted against raw
+  - whether a player's game values still track the opposing offense after adjustment
+  if_not_passed: The profile ships only with an `experimental:` reason on the card and the pages, with this result
+    stated.
+  harness_fields: 'Added when the registration''s block was copied here, for the harness and nothing else: `module`,
+    `registration`, `splits` (the one fold `test_fold` names; the outcome is read after the bowls), `decision_dates`,
+    `group_by`, `baselines` as the list the harness reads (its wording is under `baseline_definitions`), `permutation_seeds` (the label-permutation test averages ten shuffles, as
+    the offensive profile''s does) and `gate_decided`. Target, prediction, rows, baseline, metric, block, bootstrap,
+    seed and gate are the registration''s, word for word.'
+  amended: '2026-12-06, before the test season was read (cfb/defense/registration.yml, `amended`): hurries are a
+    count at every position and are not among the graded components (Matt); and this card was written with the registered
+    run, because a pull request that adds a card runs the card''s last fold.'
+  vault:
+    seasons: []
+    accesses: 0
+    note: Season 2026 is not read by this model's test. It is kept clean for the defenders' projection (DEF-PROJ).
+experimental: 'its registered test was not passed. Run once on outcome season 2025 (backtest run 47672083577, December
+  6, 2026), for players who changed teams: the profile''s rank correlation with this season''s adjusted rate was 0.218,
+  an edge of +0.011 over last season''s plain per-play rate with a 90% interval of -0.004 to +0.027, which includes
+  zero. On the development seasons (2017 to 2024) the edge was -0.008 (-0.018 to +0.005). The percentiles describe
+  what he did last season, per play his team faced and within his position; they are not shown to carry over a
+  change of team better than the plain rate does'

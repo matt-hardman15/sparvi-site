@@ -1,0 +1,99 @@
+{
+ "agrees_with_rehearsal": {
+  "baselines": true,
+  "rows": true,
+  "within": true
+ },
+ "as_of": "2025-12-08",
+ "bytes": 211931,
+ "code": "9b621b75b7bbfb5da5ebbce4b61a5b9d35b15eb5",
+ "ok": true,
+ "opening": {
+  "early": {
+   "baselines": {
+    "eligibility": {
+     "edge": {
+      "ci90": [
+       0.3732,
+       0.4119
+      ],
+      "est": 0.3924
+     },
+     "within": 0.2107
+    },
+    "no_entry": {
+     "edge": {
+      "ci90": [
+       0.1896,
+       0.2167
+      ],
+      "est": 0.2032
+     },
+     "within": 0.3999
+    }
+   },
+   "passed": true,
+   "pooled": 0.6048,
+   "rows_frozen": 7556,
+   "rows_scored": 7556,
+   "within": 0.6031
+  },
+  "finished": {
+   "baselines": {
+    "eligibility": {
+     "edge": {
+      "ci90": [
+       0.3732,
+       0.4119
+      ],
+      "est": 0.3924
+     },
+     "within": 0.2107
+    },
+    "no_entry": {
+     "edge": {
+      "ci90": [
+       0.1896,
+       0.2167
+      ],
+      "est": 0.2032
+     },
+     "within": 0.3999
+    }
+   },
+   "passed": true,
+   "pooled": 0.6048,
+   "rows_frozen": 7556,
+   "rows_scored": 7556,
+   "within": 0.6031
+  },
+  "ok": true,
+  "path": "component"
+ },
+ "problem": "stay",
+ "rehearsal": {
+  "baselines": {
+   "eligibility": {
+    "pooled": 0.2036,
+    "within": 0.2107
+   },
+   "no_entry": {
+    "pooled": 0.4018,
+    "within": 0.3999
+   }
+  },
+  "inputs_absent_from_the_season": 48,
+  "inputs_compared": 4933,
+  "pooled": 0.6048,
+  "rows_frozen": 7556,
+  "rows_scored": 7556,
+  "season": 2025,
+  "selected": [
+   1,
+   7,
+   21
+  ],
+  "within": 0.6031
+ },
+ "season": 2025
+}

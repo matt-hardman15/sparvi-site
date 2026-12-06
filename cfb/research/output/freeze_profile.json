@@ -1,0 +1,71 @@
+{
+ "bytes": 1476414,
+ "code": "7fdd49c77fce866f594f145316620c115a6c6764",
+ "freeze": {
+  "baselines": [
+   "champion",
+   "last_season",
+   "three_season"
+  ],
+  "players": 2927,
+  "problem": "profile",
+  "rank_by": "within",
+  "ranked_on": [
+   2024,
+   2025
+  ],
+  "rows": 20852,
+  "season": 2026,
+  "seed": 1,
+  "segments": 33,
+  "selected": [
+   13,
+   0,
+   9
+  ],
+  "selected_score_on_ranking_seasons": {
+   "0": 0.3882,
+   "13": 0.3954,
+   "9": 0.3808
+  },
+  "space": "v1",
+  "trained_on": [
+   2016,
+   2025
+  ],
+  "trials": 60
+ },
+ "object": "vault/cfbm/profile/406226b755ea553a75ce226ece91e903f54a89d2d12bb44bd76e5d84cf0af895.csv",
+ "problem": "profile",
+ "rehearsal": {
+  "baselines": {
+   "champion": {
+    "pooled": 0.3178,
+    "within": 0.318
+   },
+   "last_season": {
+    "pooled": 0.2434,
+    "within": 0.241
+   },
+   "three_season": {
+    "pooled": 0.257,
+    "within": 0.2562
+   }
+  },
+  "inputs_absent_from_the_season": 0,
+  "inputs_compared": 36,
+  "pooled": 0.4221,
+  "rows_frozen": 16867,
+  "rows_scored": 7608,
+  "season": 2025,
+  "selected": [
+   13,
+   0,
+   46
+  ],
+  "within": 0.4043
+ },
+ "sealed_inputs_absent": 0,
+ "search_of_record": "cfb/research/output/search_profile.json",
+ "sha256": "406226b755ea553a75ce226ece91e903f54a89d2d12bb44bd76e5d84cf0af895"
+}

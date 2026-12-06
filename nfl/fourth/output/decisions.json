@@ -1,0 +1,200 @@
+{
+  "seasons": {
+    "2020": {
+      "train_seasons": [
+        2016,
+        2017,
+        2018,
+        2019
+      ],
+      "decisions": 3408,
+      "bootstrap": 50,
+      "p_block": 0.004930759546789761,
+      "fg_snap": 18.0,
+      "fg_max_yardline": 40.0,
+      "runoff": {
+        "go": 8.0,
+        "fg": 4.0,
+        "punt": 9.0
+      },
+      "kick_start": 74.17319277108433,
+      "calls": {
+        "go": 593,
+        "kick": 415,
+        "toss-up": 2400
+      },
+      "inputs": "7dfe62c8421947259d18dd967a1ce6560832cb0c105f3ad3f6fbc9a9dc9f6474"
+    },
+    "2021": {
+      "train_seasons": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020
+      ],
+      "decisions": 3790,
+      "bootstrap": 50,
+      "p_block": 0.005206073752711497,
+      "fg_snap": 18.0,
+      "fg_max_yardline": 40.0,
+      "runoff": {
+        "go": 8.0,
+        "fg": 4.0,
+        "punt": 9.0
+      },
+      "kick_start": 74.04153467089053,
+      "calls": {
+        "go": 719,
+        "kick": 459,
+        "toss-up": 2612
+      },
+      "inputs": "db7990ca5a1630dd98600ed8b7ede341d36bd22ebdfbbd083caa3935617bae29"
+    },
+    "2022": {
+      "train_seasons": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021
+      ],
+      "decisions": 3856,
+      "bootstrap": 50,
+      "p_block": 0.005323803967327888,
+      "fg_snap": 18.0,
+      "fg_max_yardline": 40.0,
+      "runoff": {
+        "go": 8.0,
+        "fg": 4.0,
+        "punt": 9.0
+      },
+      "kick_start": 74.47937062937064,
+      "calls": {
+        "go": 795,
+        "kick": 595,
+        "toss-up": 2466
+      },
+      "inputs": "3bbb7e41f23b92db7202e864120cb08098c23b22c58bda59089994d63e52f196"
+    },
+    "2023": {
+      "train_seasons": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022
+      ],
+      "decisions": 4034,
+      "bootstrap": 50,
+      "p_block": 0.005310508559290266,
+      "fg_snap": 18.0,
+      "fg_max_yardline": 41.0,
+      "runoff": {
+        "go": 7.0,
+        "fg": 4.0,
+        "punt": 9.0
+      },
+      "kick_start": 74.20588235294117,
+      "calls": {
+        "go": 761,
+        "kick": 721,
+        "toss-up": 2552
+      },
+      "inputs": "a641ad32f7114d864e4e2b610f741c4676d883e729452f61183a73d69060783b"
+    },
+    "2024": {
+      "train_seasons": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023
+      ],
+      "decisions": 3805,
+      "bootstrap": 50,
+      "p_block": 0.004956966989868177,
+      "fg_snap": 18.0,
+      "fg_max_yardline": 41.0,
+      "runoff": {
+        "go": 7.0,
+        "fg": 4.0,
+        "punt": 9.0
+      },
+      "kick_start": 74.43096085409253,
+      "calls": {
+        "go": 735,
+        "kick": 793,
+        "toss-up": 2277
+      },
+      "inputs": "b373cea622bd98885b336214cabd787925a8a5886f3b4bca32787cf680a15e9c"
+    },
+    "2025": {
+      "train_seasons": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "decisions": 3792,
+      "bootstrap": 50,
+      "p_block": 0.005030033696342238,
+      "fg_snap": 18.0,
+      "fg_max_yardline": 42.0,
+      "runoff": {
+        "go": 7.0,
+        "fg": 4.0,
+        "punt": 9.0
+      },
+      "kick_start": 69.9210072438772,
+      "calls": {
+        "go": 831,
+        "kick": 740,
+        "toss-up": 2221
+      },
+      "inputs": "5988d7fdca8f6cd5ff33f2ae67caa246572fd5fc4d6de886a263734e0b78458a"
+    },
+    "2026": {
+      "train_seasons": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "decisions": 2419,
+      "bootstrap": 50,
+      "p_block": 0.005017984812824726,
+      "fg_snap": 18.0,
+      "fg_max_yardline": 43.0,
+      "runoff": {
+        "go": 7.0,
+        "fg": 4.0,
+        "punt": 9.0
+      },
+      "kick_start": 69.058986814712,
+      "calls": {
+        "go": 509,
+        "kick": 527,
+        "toss-up": 1383
+      },
+      "inputs": "3ec63c0a5ffe82cc09ac55ab1c42052bc8b1ddec53e5058a1c4e28845b929647"
+    }
+  }
+}

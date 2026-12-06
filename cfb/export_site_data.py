@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 
 from backtest.gate import require_passing
+from cfb.title_loss.games import by_schedule as title_games_by_schedule
 from football.common.filters import CFB_GARBAGE_MARGIN
 from sparvi.config import RAW, ROOT, cfb
 from sparvi.io import SchemaError, StaleProse, write_json, write_numbers
@@ -42,7 +43,8 @@ RATES = {"epa": ("epa_play", 3), "sr": ("success_rate", 3), "pass_epa": ("pass_e
          "pass_sr": ("pass_success_rate", 3), "run_epa": ("run_epa_play", 3), "run_sr": ("run_success_rate", 3),
          "expl": ("explosive_rate", 3), "to": ("turnover_rate", 3), "plays": ("plays", 0)}
 ADJ = {"epa_adj": "all", "pass_epa_adj": "pass", "run_epa_adj": "run"}
-TOP = ["games", "power", "rank", "elo", "ap", "cfp"]
+# pw_epa and pw_elo: the power rating's two parts in points (power = pw_epa + pw_elo before rounding).
+TOP = ["games", "power", "pw_epa", "pw_elo", "rank", "elo", "ap", "cfp"]
 FIELDS_STD = TOP + [f"{s}_{k}" for s in ("off", "def") for k in [*RATES, *ADJ]]
 FIELDS_LAST4 = ["games"] + [f"{s}_{k}" for s in ("off", "def") for k in RATES]
 
@@ -112,6 +114,8 @@ for season in CFG.seasons:
                 if win == "std":
                     p = pw[pw["team"] == t].set_index("week").reindex(weeks)
                     s["power"] = [clean(v, 1) for v in p["power"]]
+                    s["pw_epa"] = [clean(v, 1) for v in p["power_epa"]]
+                    s["pw_elo"] = [clean(v, 1) for v in p["power_elo"]]
                     s["rank"] = [clean(v, 0) for v in p["rank"]]
                     s["elo"] = [clean(v, 0) for v in p["elo"]]
                     for key, poll in POLLS.items():
@@ -177,7 +181,11 @@ meta = {
     "min_week": M["min_week"], "trailing_weeks": DBT_VARS["cfb_trailing_weeks"],
     "defs": {"explosive_pass_yds": DBT_VARS["explosive_pass_yds"], "explosive_run_yds": DBT_VARS["explosive_run_yds"],
              "garbage_margin": {str(k): v for k, v in CFB_GARBAGE_MARGIN.items()}},
-    "power_model": {k: pm[k] for k in ("home_points", "points_per_net_epa", "points_per_elo")},
+    "power_model": {**{k: pm[k] for k in ("home_points", "points_per_net_epa", "points_per_elo")},
+                    # The spread of next-week margins around the power rating's forecast in its backtest: what the matchup
+                    # tool's range and win chance use (cfb/adjusted_ratings/matchup.py).
+                    "margin_sd": round(bt["power"]["rmse"], 2),
+                    "components": pm.get("components", {})},
     "poll_week": poll_week,
 }
 # The current gaps between the AP poll and the power rating, for the article (as of the latest week).
@@ -215,7 +223,11 @@ N = {
     **{f"wt_mae_{k}": f2(wt[k]["mae"]) for k in ("ours", "wepa", "sp_plus", "elo_pregame", "ours_plus_wepa", "home_only")},
     "wt_ours_vs_wepa": f2(-wt["ours_minus_wepa_mae"]),
     "wt_ours_vs_wepa_ci": f"{-wt['ours_minus_wepa_mae_ci90'][1]:.2f} to {-wt['ours_minus_wepa_mae_ci90'][0]:.2f}",
-    "pm_home": f"{pm['home_points']:.1f}",
+    "pm_home": f"{pm['home_points']:.1f}", "mu_sd": f"{bt['power']['rmse']:.1f}",
+    # The blend's fitted weights, as printed on the tool and in the methods text.
+    "pm_net": f"{pm['points_per_net_epa']:.1f}", "pm_elo": f"{pm['points_per_elo']:.4f}",
+    "pm_net_tenth": f"{0.1 * pm['points_per_net_epa']:.1f}", "pm_elo_100": f"{100 * pm['points_per_elo']:.1f}",
+    "pm_n_games": f"{pm['n_games']:,}",
     "pl_n_games": f"{PL['n_games']:,}", "pl_ap_right": f"{100 * PL['ap_right']:.1f}%", "pl_power_right": f"{100 * PL['power_right']:.1f}%",
     "pl_n_disagree": f"{PL['n_disagree']:,}", "pl_disagree_right": f"{100 * PL['power_right_when_disagree']:.0f}%",
     "pl_disagree_ci": f"{100 * PL['power_right_when_disagree_ci90'][0]:.0f}% to {100 * PL['power_right_when_disagree_ci90'][1]:.0f}%",
@@ -306,6 +318,101 @@ if not LC["by_opp"]["unranked"]["drop"] > LC["by_opp"]["ranked"]["drop"]:
     raise StaleProse("CFB loss article: 'losing to an unranked team costs more than losing to a ranked one' no longer holds.")
 if not all(b["fell_out"] < 0.05 for b in LC["by_rank"] if b["hi"] <= LC["top"]):
     raise StaleProse("CFB loss article: 'a top-12 team almost never falls out of the ranking after one loss' no longer holds.")
+# ---- CFB-TITLE: what a conference title game loss costs (cfb/title_loss; article site/cfb/title-game-loss/) ---------------
+TL = json.loads((ROOT / "cfb" / "title_loss" / "output" / "results.json").read_text(encoding="utf-8"))
+# This season's conference championship games with both teams' committee and power ranks before the games, and
+# the committee's final rank once it exists. No predictions and no lines. The games are found from the schedule
+# (cfb/title_loss/games.py: this season's file has no game notes); until they are scheduled the list is empty.
+tl_cur = title_games_by_schedule(cur_games)
+cfp_all = ranks[(ranks["season"] == CFG.season) & (ranks["poll"] == POLLS["cfp"])]
+tl_games, tl_rank_week, tl_final = [], None, False
+if len(tl_cur) and len(cfp_now):
+    tl_week = int(tl_cur["week"].iloc[0])
+    tl_rank_week = int(cfp_now.loc[cfp_now["week"] <= tl_week, "week"].max())
+    tl_r0 = cfp_now[cfp_now["week"] == tl_rank_week].set_index("school")["rank"]
+    tl_after = cfp_now[cfp_now["week"] == tl_week + 1]
+    if tl_after.empty:
+        tl_after = cfp_all[(cfp_all["seasonType"] == "postseason") & (cfp_all["week"] == 1)]
+    tl_r1 = tl_after.set_index("school")["rank"]
+    tl_final = bool(len(tl_r1)) and bool(tl_cur["completed"].astype(bool).all())
+    tl_pw = power[(power["season"] == CFG.season) & (power["week"] < tl_week)]
+    tl_pw = tl_pw[tl_pw["week"] == tl_pw["week"].max()].set_index("team")["rank"]
+    tl_band = lambda r: next(b for b in TL["by_rank"] if b["lo"] <= r <= b["hi"])  # noqa: E731
+    for g in tl_cur.sort_values(["startDate", "homeTeam"]).itertuples():
+        def tl_side(t):
+            x = {"team": t, "cfp": None if t not in tl_r0.index else int(tl_r0[t]),
+                 "power": None if t not in tl_pw.index else int(tl_pw[t])}
+            if x["cfp"] is not None:
+                x["loss_drop"] = tl_band(x["cfp"])["loser"]["drop"]
+            if tl_final:
+                x["after"] = None if t not in tl_r1.index else int(tl_r1[t])
+            return x
+        done = bool(g.completed)
+        et = pd.Timestamp(g.startDate).tz_convert("America/New_York")
+        tl_games.append({"date": et.strftime("%Y-%m-%d"), "conference": g.homeConference, "home": tl_side(g.homeTeam),
+                         "away": tl_side(g.awayTeam),
+                         "winner": None if not done else (g.homeTeam if g.homePoints > g.awayPoints else g.awayTeam)})
+write_json(OUT / "title_loss.json", {**{k: TL[k] for k in ("seasons", "top", "out_rank", "twelve_from", "by_rank", "field", "points")},
+                                     "season": CFG.season, "rank_week": tl_rank_week, "final": tl_final, "games": tl_games})
+tl_t, tl_reg, tl_ro, tl_f = TL["top_loser"], TL["regular_top"], TL["ranked_opp"], TL["field"]
+tl_12 = lambda rows: [c for c in rows if c["season"] >= TL["twelve_from"]]  # noqa: E731
+tl_span = lambda ci, flip=False: (f"{-ci[1]:.1f} to {-ci[0]:.1f}" if flip else f"{ci[0]:.1f} to {ci[1]:.1f}")  # noqa: E731
+tl_and = lambda xs: xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]  # noqa: E731
+tl_ord = lambda n: f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"  # noqa: E731
+tl_exit12, tl_idle12 = tl_12(tl_f["exits"]), tl_12(tl_f["idle_out"])
+tl_low = TL["by_rank"][-1]
+N.update({
+    "tl_first_season": str(TL["seasons"][0]), "tl_last_season": str(TL["seasons"][1]), "tl_twelve_from": str(TL["twelve_from"]),
+    "tl_n_games": str(TL["n_games"]), "tl_n_losers": str(TL["n_losers"]), "tl_n_winners": str(TL["n_winners"]),
+    "tl_n": str(tl_t["n"]), "tl_drop": f"{tl_t['drop']:.1f}", "tl_drop_ci": tl_span(TL["top_loser_drop_ci90"]),
+    "tl_power_drop": f"{tl_t['power_drop']:.1f}",
+    "tl_reg_n": str(tl_reg["n"]), "tl_reg_drop": f"{tl_reg['drop']:.1f}", "tl_reg_power": f"{tl_reg['power_drop']:.1f}",
+    "tl_gap": f"{-TL['title_minus_regular']:.1f}", "tl_gap_ci": tl_span(TL["title_minus_regular_ci90"], flip=True),
+    "tl_gap_power": f"{-TL['gap_beyond_power']:.1f}", "tl_gap_power_ci": tl_span(TL["gap_beyond_power_ci90"], flip=True),
+    "tl_ro_n": str(tl_ro["title"]["n"]), "tl_ro_reg_n": str(tl_ro["regular_n"]), "tl_ro_reg_drop": f"{tl_ro['regular_drop']:.1f}",
+    "tl_ro_gap": f"{-tl_ro['title_minus_regular']:.1f}", "tl_ro_gap_ci": tl_span(tl_ro["title_minus_regular_ci90"], flip=True),
+    "tl_win_rise": f"{-TL['top_winner']['drop']:.1f}", "tl_win_n": str(TL["top_winner"]["n"]),
+    "tl_max_drop": str(TL["largest"]["drop"]),
+    "tl_close_drop": f"{TL['close']['drop']:.1f}", "tl_close_n": str(TL["close"]["n"]),
+    "tl_big_drop": f"{TL['big']['drop']:.1f}", "tl_big_n": str(TL["big"]["n"]),
+    "tl_low_n": str(tl_low["loser"]["n"]), "tl_low_drop": f"{tl_low['loser']['drop']:.1f}",
+    "tl_low_fell_out": f"{100 * tl_low['loser']['fell_out']:.0f}%", "tl_reg_low_fell_out": f"{100 * tl_low['regular']['fell_out']:.0f}%",
+    "tl_four_in": str(tl_f["four"]["in_before"]), "tl_four_out": str(tl_f["four"]["out_after"]),
+    "tl_twelve_in": str(tl_f["twelve"]["in_before"]), "tl_twelve_out": str(tl_f["twelve"]["out_after"]),
+    "tl_twelve_stayed": str(tl_f["twelve"]["in_before"] - tl_f["twelve"]["out_after"]),
+    "tl_twelve_exit": tl_and([f"{c['team']} in {c['season']}" for c in tl_exit12]) if tl_exit12 else "",
+    "tl_twelve_exit_rank": tl_and([tl_ord(c["rank0"]) for c in tl_exit12]) if tl_exit12 else "",
+    "tl_idle": tl_and([f"{c['team']} in {c['season']}" for c in tl_idle12]) if tl_idle12 else "",
+})
+# Claims the article makes. If one stops holding, rewrite the sentence.
+if not (TL["title_minus_regular_ci90"][1] < 0 and tl_t["drop"] < 0.5 * tl_reg["drop"]):
+    raise StaleProse("CFB title-game article: 'a title-game loser falls less than half as far as a regular-season loser "
+                     "(interval on the gap excludes zero)' no longer holds.")
+if not tl_ro["title_minus_regular_ci90"][1] < 0:
+    raise StaleProse("CFB title-game article: 'the gap remains among losses to ranked opponents' no longer holds.")
+if not (TL["gap_beyond_power_ci90"][1] < 0 and tl_t["power_drop"] < tl_reg["power_drop"]):
+    raise StaleProse("CFB title-game article: 'the power rating also moves title-game losers less, and the committee's "
+                     "gap is larger than the power rating's' no longer holds.")
+if not TL["committee_minus_power_ci90"][0] < 0 < TL["committee_minus_power_ci90"][1]:
+    raise StaleProse("CFB title-game article: 'the committee and the power rating moved title-game losers about the "
+                     "same distance' no longer holds.")
+if not (tl_t["fell_out"] == 0 and len(tl_exit12) == 1 and all(c["rank0"] > TL["top"] for c in tl_exit12)):
+    raise StaleProse("CFB title-game article: 'no top-12 title-game loser has lost its place in a 12-team field; the one "
+                     "loser that did was ranked lower and held an automatic bid' no longer holds.")
+if not {c["season"] for c in tl_idle12} == set(range(TL["twelve_from"], TL["seasons"][1] + 1)):
+    raise StaleProse("CFB title-game article: 'in every 12-team season a team that did not play lost its place' no longer holds.")
+tl_exit4 = [c for c in tl_f["exits"] if c["season"] < TL["twelve_from"]]
+if not (2 * tl_f["four"]["out_after"] > tl_f["four"]["in_before"]
+        and 2 * sum(c["rank1"] - c["rank0"] <= 2 for c in tl_exit4) > len(tl_exit4)):
+    raise StaleProse("CFB title-game article: 'most top-four teams that lost a title game fell out of the four-team field, "
+                     "most of them after a fall of one or two spots' no longer holds.")
+if not (1.5 < tl_t["drop"] < 2.5 and tl_12(tl_f["entered"]) and tl_12(tl_f["idle_in"])):
+    raise StaleProse("CFB title-game article: 'the average fall is about two spots' or 'places went to a lower-ranked "
+                     "champion and to an idle team the committee moved up' no longer holds.")
+if not (-1.5 < TL["top_winner"]["drop"] < -0.5 and TL["big"]["drop"] > TL["close"]["drop"]):
+    raise StaleProse("CFB title-game article: 'a winner rises about one spot' or 'a lopsided loss cost more than a close one' no longer holds.")
+if not tl_low["loser"]["fell_out"] < 0.5 * tl_low["regular"]["fell_out"]:
+    raise StaleProse("CFB title-game article: 'lower-ranked title-game losers fall out of the ranking far less often' no longer holds.")
 # ---- CFB-CAROUSEL: what a head-coaching change does in year 1 (cfb/carousel/analysis.py) ---------------------------------
 CA = json.loads((ROOT / "cfb" / "carousel" / "output" / "results.json").read_text(encoding="utf-8"))
 write_json(OUT / "carousel.json", {k: CA[k] for k in ("seasons", "current_season", "summary", "changes")})

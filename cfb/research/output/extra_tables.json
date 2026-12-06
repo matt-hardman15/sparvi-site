@@ -1,0 +1,765 @@
+{
+ "box_agreement": {
+  "2014": "966 of 966 players with 100+ yards within 5% (100.0%; bar 90%)",
+  "2015": "942 of 942 players with 100+ yards within 5% (100.0%; bar 90%)",
+  "2016": "922 of 922 players with 100+ yards within 5% (100.0%; bar 90%)",
+  "2017": "968 of 968 players with 100+ yards within 5% (100.0%; bar 90%)",
+  "2018": "976 of 976 players with 100+ yards within 5% (100.0%; bar 90%)",
+  "2019": "977 of 977 players with 100+ yards within 5% (100.0%; bar 90%)",
+  "2020": "733 of 733 players with 100+ yards within 5% (100.0%; bar 90%)",
+  "2021": "999 of 999 players with 100+ yards within 5% (100.0%; bar 90%)",
+  "2022": "1,819 of 1,819 players with 100+ yards within 5% (100.0%; bar 90%)",
+  "2023": "1,619 of 1,723 players with 100+ yards within 5% (94.0%; bar 90%)",
+  "2024": "1,787 of 1,787 players with 100+ yards within 5% (100.0%; bar 90%)",
+  "2025": "1,853 of 1,853 players with 100+ yards within 5% (100.0%; bar 90%)",
+  "2026": "1,844 of 1,844 players with 100+ yards within 5% (100.0%; bar 90%)"
+ },
+ "box_coverage": {
+  "2014": "867 of 868 (99.9%; bar 97%)",
+  "2015": "870 of 870 (100.0%; bar 97%)",
+  "2016": "872 of 873 (99.9%; bar 97%)",
+  "2017": "874 of 874 (100.0%; bar 97%)",
+  "2018": "884 of 884 (100.0%; bar 97%)",
+  "2019": "888 of 888 (100.0%; bar 97%)",
+  "2020": "568 of 568 (100.0%; bar 97%)",
+  "2021": "887 of 887 (100.0%; bar 97%)",
+  "2022": "896 of 896 (100.0%; bar 97%)",
+  "2023": "910 of 910 (100.0%; bar 97%)",
+  "2024": "919 of 919 (100.0%; bar 97%)",
+  "2025": "934 of 934 (100.0%; bar 97%)",
+  "2026": "891 of 891 (100.0%; bar 97%)"
+ },
+ "calls_logged": 1120,
+ "draft_linked": {
+  "2014": "224 of 249 (90.0%; bar 85%)",
+  "2015": "221 of 246 (89.8%; bar 85%)",
+  "2016": "230 of 246 (93.5%; bar 85%)",
+  "2017": "227 of 248 (91.5%; bar 85%)",
+  "2018": "231 of 248 (93.1%; bar 85%)",
+  "2019": "247 of 250 (98.8%; bar 85%)",
+  "2020": "247 of 251 (98.4%; bar 85%)",
+  "2021": "248 of 254 (97.6%; bar 85%)",
+  "2022": "256 of 257 (99.6%; bar 85%)",
+  "2023": "247 of 253 (97.6%; bar 85%)",
+  "2024": "252 of 257 (98.1%; bar 85%)",
+  "2025": "256 of 256 (100.0%; bar 85%)"
+ },
+ "n_checks": 1826,
+ "n_failed": 0,
+ "requests": 1026,
+ "seasons": [
+  2014,
+  2026
+ ],
+ "tables": {
+  "all_teams": {
+   "columns": 22,
+   "description": "Every program in every division with its classification that season",
+   "key": [
+    "season",
+    "id"
+   ],
+   "public": "September 1 of the season",
+   "rows": {
+    "2014": 686,
+    "2015": 686,
+    "2016": 686,
+    "2017": 685,
+    "2018": 683,
+    "2019": 679,
+    "2020": 634,
+    "2021": 667,
+    "2022": 669,
+    "2023": 669,
+    "2024": 674,
+    "2025": 676,
+    "2026": 679
+   }
+  },
+  "box_players": {
+   "columns": 14,
+   "description": "Player box scores, every division's games: one row per game, team, player and statistic (the source's text in `stat`, its number in `value`)",
+   "key": [
+    "gameId",
+    "team",
+    "athleteId",
+    "category",
+    "statType"
+   ],
+   "public": "the day after the game's kickoff",
+   "rows": {
+    "2014": 171250,
+    "2015": 170723,
+    "2016": 441459,
+    "2017": 437218,
+    "2018": 435568,
+    "2019": 440765,
+    "2020": 275704,
+    "2021": 449533,
+    "2022": 577163,
+    "2023": 573405,
+    "2024": 605076,
+    "2025": 624474,
+    "2026": 823922
+   }
+  },
+  "box_teams": {
+   "columns": 13,
+   "description": "Team box scores: one row per game, team and statistic",
+   "key": [
+    "gameId",
+    "team",
+    "category"
+   ],
+   "public": "the day after the game's kickoff",
+   "rows": {
+    "2014": 44864,
+    "2015": 44790,
+    "2016": 56839,
+    "2017": 56453,
+    "2018": 56634,
+    "2019": 56453,
+    "2020": 35444,
+    "2021": 56634,
+    "2022": 92983,
+    "2023": 90428,
+    "2024": 97106,
+    "2025": 97474,
+    "2026": 102062
+   }
+  },
+  "coach_seasons": {
+   "columns": 65,
+   "description": "Head coach seasons: record, splits, poll resume, ratings",
+   "key": [
+    "season",
+    "team",
+    "coach_id"
+   ],
+   "public": "January 31 after the season (end-of-season numbers)",
+   "rows": {
+    "2014": 132,
+    "2015": 132,
+    "2016": 134,
+    "2017": 139,
+    "2018": 139,
+    "2019": 134,
+    "2020": 137,
+    "2021": 152,
+    "2022": 147,
+    "2023": 143,
+    "2024": 152,
+    "2025": 161,
+    "2026": 138
+   }
+  },
+  "conference_changes": {
+   "columns": 12,
+   "description": "Programs changing conference or division, by the year it takes effect",
+   "key": [
+    "season",
+    "teamId"
+   ],
+   "public": "September 1 of the season",
+   "rows": {
+    "2014": 19,
+    "2015": 11,
+    "2016": 9,
+    "2017": 28,
+    "2018": 14,
+    "2019": 12,
+    "2020": 13,
+    "2021": 11,
+    "2022": 30,
+    "2023": 60,
+    "2024": 36,
+    "2025": 30,
+    "2026": 31
+   }
+  },
+  "core": {
+   "columns": 11,
+   "description": "The source's opponent-relative efficiency rating (end of season)",
+   "key": [
+    "season",
+    "team"
+   ],
+   "public": "January 31 after the season (end-of-season numbers)",
+   "rows": {
+    "2016": 128,
+    "2017": 130,
+    "2018": 130,
+    "2019": 130,
+    "2020": 127,
+    "2021": 130,
+    "2022": 131,
+    "2023": 133,
+    "2024": 134,
+    "2025": 136,
+    "2026": 138
+   }
+  },
+  "draft": {
+   "columns": 25,
+   "description": "NFL draft picks in the draft after the season, with the college athlete id",
+   "key": [
+    "draftYear",
+    "overall"
+   ],
+   "public": "May 1 after the season",
+   "rows": {
+    "2014": 256,
+    "2015": 253,
+    "2016": 253,
+    "2017": 256,
+    "2018": 254,
+    "2019": 255,
+    "2020": 259,
+    "2021": 262,
+    "2022": 259,
+    "2023": 257,
+    "2024": 257,
+    "2025": 257
+   }
+  },
+  "drives": {
+   "columns": 30,
+   "description": "Drives: start, end, result, plays, yards",
+   "key": [
+    "id"
+   ],
+   "public": "the day after the game's kickoff",
+   "rows": {
+    "2014": 22491,
+    "2015": 22855,
+    "2016": 22515,
+    "2017": 22519,
+    "2018": 22717,
+    "2019": 22392,
+    "2020": 14172,
+    "2021": 21611,
+    "2022": 35662,
+    "2023": 35522,
+    "2024": 37798,
+    "2025": 38890,
+    "2026": 38297
+   }
+  },
+  "fpi": {
+   "columns": 14,
+   "description": "FPI and its efficiencies (end of season)",
+   "key": [
+    "season",
+    "team"
+   ],
+   "public": "January 31 after the season (end-of-season numbers)",
+   "rows": {
+    "2014": 128,
+    "2015": 128,
+    "2016": 128,
+    "2017": 130,
+    "2018": 130,
+    "2019": 130,
+    "2020": 127,
+    "2021": 130,
+    "2022": 131,
+    "2023": 133,
+    "2024": 134,
+    "2025": 136,
+    "2026": 138
+   }
+  },
+  "game_advanced": {
+   "columns": 63,
+   "description": "Team advanced statistics by game (success, explosiveness, line yards, by down type)",
+   "key": [
+    "gameId",
+    "team"
+   ],
+   "public": "the day after the game's kickoff",
+   "rows": {
+    "2014": 1698,
+    "2015": 1726,
+    "2016": 1714,
+    "2017": 1738,
+    "2018": 1762,
+    "2019": 1774,
+    "2020": 1138,
+    "2021": 1774,
+    "2022": 2918,
+    "2023": 2984,
+    "2024": 3212,
+    "2025": 3316,
+    "2026": 3232
+   }
+  },
+  "game_havoc": {
+   "columns": 23,
+   "description": "Havoc created and allowed by game",
+   "key": [
+    "gameId",
+    "team"
+   ],
+   "public": "the day after the game's kickoff",
+   "rows": {
+    "2014": 558,
+    "2015": 554,
+    "2016": 1714,
+    "2017": 1730,
+    "2018": 1708,
+    "2019": 1774,
+    "2020": 1136,
+    "2021": 1770,
+    "2022": 2099,
+    "2023": 2117,
+    "2024": 2197,
+    "2025": 2250,
+    "2026": 3210
+   }
+  },
+  "game_player_ppa": {
+   "columns": 13,
+   "description": "The source's average predicted points added by player and game",
+   "key": [
+    "season",
+    "seasonType",
+    "week",
+    "team",
+    "opponent",
+    "id"
+   ],
+   "public": "the day after the game's kickoff",
+   "rows": {
+    "2014": 16293,
+    "2015": 16642,
+    "2016": 16902,
+    "2017": 17567,
+    "2018": 17948,
+    "2019": 18077,
+    "2020": 11305,
+    "2021": 16545,
+    "2022": 27349,
+    "2023": 27701,
+    "2024": 27127,
+    "2025": 36845,
+    "2026": 36290
+   }
+  },
+  "game_ppa": {
+   "columns": 20,
+   "description": "Team predicted points added by game",
+   "key": [
+    "gameId",
+    "team"
+   ],
+   "public": "the day after the game's kickoff",
+   "rows": {
+    "2014": 1597,
+    "2015": 1621,
+    "2016": 1604,
+    "2017": 1641,
+    "2018": 1651,
+    "2019": 1660,
+    "2020": 1103,
+    "2021": 1657,
+    "2022": 1672,
+    "2023": 1702,
+    "2024": 1711,
+    "2025": 1742,
+    "2026": 1655
+   }
+  },
+  "games_fcs": {
+   "columns": 32,
+   "description": "Games involving an FCS team, regular season and postseason (the FBS games table holds FBS teams' games only)",
+   "key": [
+    "id"
+   ],
+   "public": "the day after the game's kickoff",
+   "rows": {
+    "2014": 824,
+    "2015": 771,
+    "2016": 787,
+    "2017": 773,
+    "2018": 782,
+    "2019": 847,
+    "2020": 59,
+    "2021": 800,
+    "2022": 822,
+    "2023": 811,
+    "2024": 871,
+    "2025": 879,
+    "2026": 864
+   }
+  },
+  "passing_plays": {
+   "columns": 42,
+   "description": "Pass attempts with passer and target ids, depth, direction, air yards, yards after catch, completion probability (FBS and FCS offenses)",
+   "key": [
+    "playId",
+    "classification"
+   ],
+   "public": "the day after the game's kickoff",
+   "rows": {
+    "2025": 98147,
+    "2026": 95066
+   }
+  },
+  "passing_season": {
+   "columns": 194,
+   "description": "Passing detail by passer and season",
+   "key": [
+    "season",
+    "playerId",
+    "team"
+   ],
+   "public": "January 31 after the season (end-of-season numbers)",
+   "rows": {
+    "2025": 819,
+    "2026": 535
+   }
+  },
+  "passing_team": {
+   "columns": 381,
+   "description": "Passing detail by team, offense and defense",
+   "key": [
+    "season",
+    "team"
+   ],
+   "public": "January 31 after the season (end-of-season numbers)",
+   "rows": {
+    "2025": 136,
+    "2026": 138
+   }
+  },
+  "player_success": {
+   "columns": 12,
+   "description": "Success rate by player, passing and rushing",
+   "key": [
+    "season",
+    "id",
+    "team"
+   ],
+   "public": "January 31 after the season (end-of-season numbers)",
+   "rows": {
+    "2014": 2132,
+    "2015": 2203,
+    "2016": 2271,
+    "2017": 2285,
+    "2018": 2337,
+    "2019": 2341,
+    "2020": 1591,
+    "2021": 2255,
+    "2022": 3525,
+    "2023": 3399,
+    "2024": 3752,
+    "2025": 4025,
+    "2026": 3595
+   }
+  },
+  "punting_season": {
+   "columns": 30,
+   "description": "Punting and punt returns by player and season",
+   "key": [
+    "season",
+    "playerId",
+    "team"
+   ],
+   "public": "January 31 after the season (end-of-season numbers)",
+   "rows": {
+    "2025": 609,
+    "2026": 570
+   }
+  },
+  "punting_team": {
+   "columns": 51,
+   "description": "Punting detail by team",
+   "key": [
+    "season",
+    "team"
+   ],
+   "public": "January 31 after the season (end-of-season numbers)",
+   "rows": {
+    "2025": 136,
+    "2026": 138
+   }
+  },
+  "records": {
+   "columns": 35,
+   "description": "Team records by split",
+   "key": [
+    "season",
+    "teamId"
+   ],
+   "public": "January 31 after the season (end-of-season numbers)",
+   "rows": {
+    "2014": 686,
+    "2015": 686,
+    "2016": 686,
+    "2017": 685,
+    "2018": 683,
+    "2019": 679,
+    "2020": 634,
+    "2021": 667,
+    "2022": 669,
+    "2023": 669,
+    "2024": 674,
+    "2025": 676,
+    "2026": 679
+   }
+  },
+  "recruit_teams": {
+   "columns": 4,
+   "description": "Recruiting class rank and points by team",
+   "key": [
+    "season",
+    "team"
+   ],
+   "public": "February 15 of the class year, as for the recruits table",
+   "rows": {
+    "2014": 231,
+    "2015": 231,
+    "2016": 238,
+    "2017": 233,
+    "2018": 229,
+    "2019": 223,
+    "2020": 206,
+    "2021": 191,
+    "2022": 184,
+    "2023": 177,
+    "2024": 194,
+    "2025": 232,
+    "2026": 221
+   }
+  },
+  "recruits_juco": {
+   "columns": 20,
+   "description": "Junior college recruits",
+   "key": [
+    "id"
+   ],
+   "public": "February 15 of the class year, as for the recruits table",
+   "rows": {
+    "2014": 485,
+    "2015": 413,
+    "2016": 553,
+    "2017": 507,
+    "2018": 498,
+    "2019": 536,
+    "2020": 438,
+    "2021": 185,
+    "2022": 343,
+    "2023": 406,
+    "2024": 418,
+    "2025": 340,
+    "2026": 447
+   }
+  },
+  "returning": {
+   "columns": 15,
+   "description": "The source's returning production by team",
+   "key": [
+    "season",
+    "team"
+   ],
+   "public": "September 1 of the season",
+   "rows": {
+    "2014": 125,
+    "2015": 128,
+    "2016": 128,
+    "2017": 128,
+    "2018": 130,
+    "2019": 130,
+    "2020": 130,
+    "2021": 128,
+    "2022": 130,
+    "2023": 131,
+    "2024": 133,
+    "2025": 134,
+    "2026": 136
+   }
+  },
+  "roster_fcs": {
+   "columns": 17,
+   "description": "FCS rosters",
+   "key": [
+    "id",
+    "team"
+   ],
+   "public": "September 1 of the season",
+   "rows": {
+    "2014": 1368,
+    "2015": 1383,
+    "2016": 3302,
+    "2017": 3149,
+    "2018": 3429,
+    "2019": 3236,
+    "2020": 271,
+    "2021": 3559,
+    "2022": 14166,
+    "2023": 5834,
+    "2024": 5951,
+    "2025": 13642,
+    "2026": 13916
+   }
+  },
+  "rushing_plays": {
+   "columns": 34,
+   "description": "Carries with rusher id, direction, rusher and team yards, sacks and kneels flagged",
+   "key": [
+    "playId"
+   ],
+   "public": "the day after the game's kickoff",
+   "rows": {
+    "2025": 62459,
+    "2026": 59877
+   }
+  },
+  "rushing_season": {
+   "columns": 89,
+   "description": "Rushing detail by rusher and season",
+   "key": [
+    "season",
+    "playerId",
+    "team"
+   ],
+   "public": "January 31 after the season (end-of-season numbers)",
+   "rows": {
+    "2025": 1622,
+    "2026": 1672
+   }
+  },
+  "rushing_team": {
+   "columns": 175,
+   "description": "Rushing detail by team, offense and defense",
+   "key": [
+    "season",
+    "team"
+   ],
+   "public": "January 31 after the season (end-of-season numbers)",
+   "rows": {
+    "2025": 136,
+    "2026": 138
+   }
+  },
+  "srs": {
+   "columns": 7,
+   "description": "Simple rating system, FBS and FCS programs on one scale",
+   "key": [
+    "season",
+    "team"
+   ],
+   "public": "January 31 after the season (end-of-season numbers)",
+   "rows": {
+    "2014": 252,
+    "2015": 253,
+    "2016": 253,
+    "2017": 254,
+    "2018": 255,
+    "2019": 256,
+    "2021": 258,
+    "2022": 261,
+    "2023": 261,
+    "2024": 263,
+    "2025": 265,
+    "2026": 266
+   }
+  },
+  "talent": {
+   "columns": 3,
+   "description": "Team talent composite",
+   "key": [
+    "season",
+    "team"
+   ],
+   "public": "December 1 of the season",
+   "rows": {
+    "2015": 232,
+    "2016": 237,
+    "2017": 157,
+    "2018": 236,
+    "2019": 231,
+    "2020": 219,
+    "2021": 224,
+    "2022": 233,
+    "2023": 238,
+    "2024": 134,
+    "2025": 134,
+    "2026": 138
+   }
+  },
+  "team_advanced": {
+   "columns": 82,
+   "description": "Team advanced statistics by season",
+   "key": [
+    "season",
+    "team"
+   ],
+   "public": "January 31 after the season (end-of-season numbers)",
+   "rows": {
+    "2014": 128,
+    "2015": 128,
+    "2016": 128,
+    "2017": 130,
+    "2018": 130,
+    "2019": 130,
+    "2020": 128,
+    "2021": 130,
+    "2022": 131,
+    "2023": 133,
+    "2024": 134,
+    "2025": 136,
+    "2026": 138
+   }
+  },
+  "team_ppa": {
+   "columns": 21,
+   "description": "Team predicted points added by season",
+   "key": [
+    "season",
+    "team"
+   ],
+   "public": "January 31 after the season (end-of-season numbers)",
+   "rows": {
+    "2014": 128,
+    "2015": 128,
+    "2016": 128,
+    "2017": 130,
+    "2018": 130,
+    "2019": 130,
+    "2020": 128,
+    "2021": 130,
+    "2022": 131,
+    "2023": 133,
+    "2024": 134,
+    "2025": 136,
+    "2026": 138
+   }
+  },
+  "team_stats": {
+   "columns": 5,
+   "description": "Team season statistics, one row per statistic",
+   "key": [
+    "season",
+    "team",
+    "statName"
+   ],
+   "public": "January 31 after the season (end-of-season numbers)",
+   "rows": {
+    "2014": 7552,
+    "2015": 7552,
+    "2016": 8064,
+    "2017": 8187,
+    "2018": 8187,
+    "2019": 8190,
+    "2020": 7990,
+    "2021": 8190,
+    "2022": 8253,
+    "2023": 8376,
+    "2024": 8442,
+    "2025": 8568,
+    "2026": 8694
+   }
+  }
+ }
+}

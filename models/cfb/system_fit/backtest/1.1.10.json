@@ -1,11 +1,11 @@
 {
-  "run_id": "2ccd6b5d1618",
+  "run_id": "139279b9e4e0",
   "model": "cfb_system_fit",
   "version": "1.1.10",
   "kind": "full",
-  "ran_at": "2026-11-18T19:41:20Z",
-  "code_sha": "02316fe7513409f9474c0474512495badeb6d4b3",
-  "lockfile": "e6f7c7528ac332cf",
+  "ran_at": "2026-11-30T02:16:39Z",
+  "code_sha": "ccc74c7f75e7b15edf1611bbd32aa8fc758d7775",
+  "lockfile": "acc95e9b1b0bd1f0",
   "preregistered_at": "2026-11-15",
   "spec": {
     "preregistered_at": "2026-11-15",
@@ -220,7 +220,8 @@
     "too_good": {
       "passed": true,
       "recall": 0.14802631578947367,
-      "ceiling": 0.9
+      "bound": 0.9,
+      "direction": "must stay below"
     },
     "entity_overlap": {
       "passed": true,

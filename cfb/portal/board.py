@@ -23,6 +23,7 @@ from cfb.fit import model as M
 from cfb.fit import player_types as T
 from cfb.profile import engine as G
 from cfb.proj import pit
+from ingest.cfb.play_players import norm
 
 LAST_COHORT = 2024            # the vault boundary: two-year outcomes complete without 2026 (PLAN-fit, Phase 2)
 DIMS_LAST = 2025              # dimensions fit on complete seasons only
@@ -37,6 +38,11 @@ PROJ_LAST_TRAIN = 2025        # the projection trains on outcome seasons through
 PROJ_CATEGORY = {"QB": "QB", "RB": "RB", "WR": "WR_rec", "TE": "TE_rec"}
 HORIZON_YEARS = 2             # the fit target: success within two seasons at the program (PLAN-fit)
 N_SIMILAR, SIMILAR_SEASONS, N_STRENGTHS = 3, 3, 3
+# From this window on a program's fit list is ranked by the served fit (cfb_system_fit 2.0.0, CFBM-PUBLISH): the
+# refitted procedure's projected share of the program's work at his position in his first season there, scored for
+# every entrant at every program by cfb/portal/served.py. That model learned from the 2026 season, so it never ranks
+# the 2026 window: that board stays as version 1.1.16 published it and is not rebuilt (export.FROZEN_WINDOWS).
+SERVED_FROM = 2027
 FEATS = {f["id"]: f for f in G.load_features()}
 
 
@@ -70,9 +76,17 @@ def strengths(prof: pd.DataFrame, n: int = N_STRENGTHS) -> dict[str, list[str]]:
     return q.groupby("player_id")["feature"].agg(lambda s: [FEATS[f]["label"] for f in s]).to_dict()
 
 
-def similar(loader, t: int, as_of, ids: pd.Series, groups: pd.Series, rosters: dict) -> dict[str, list[dict]]:
+LEVEL_ORDER = {"FCS": 0, "G5": 1, "Power": 2}
+SIMILAR_FROM = "own level or above"          # written to the board file; the plausibility suite holds a board to it
+
+
+def similar(loader, t: int, as_of, ids: pd.Series, groups: pd.Series, rosters: dict, levels: pd.Series) -> dict[str, list[dict]]:
     """For each entrant with a qualified season t-1: the N_SIMILAR nearest player-seasons at his position group over
-    the last SIMILAR_SEASONS seasons (type features + size + efficiency composite, standardized), himself excluded."""
+    the last SIMILAR_SEASONS seasons (type features + size + efficiency composite, standardized), himself excluded.
+    The seasons come from his own level or above (BOARD-SIMILAR-LEVEL, Matt, Dec 2 2026): FCS seasons are over two fifths
+    of the pool, so at any level a Power entrant's nearest were FCS seasons 40% of the time; limited to Power they are a
+    median 17% farther from him and still well under half the typical distance. An FCS entrant's come from any level.
+    Each carries the level his team played at that season."""
     seasons = range(t - SIMILAR_SEASONS, t)
     data = {s: M.season(loader, s, as_of) for s in seasons}
     prof = pd.concat([data[s]["prof"] for s in seasons], ignore_index=True)
@@ -88,17 +102,22 @@ def similar(loader, t: int, as_of, ids: pd.Series, groups: pd.Series, rosters: d
         m = m.join(eff.rename("eff")).fillna({"eff": 0.0})
         Z = T.standardize(m, m).to_numpy()
         idx = m.index
-        mine = [p for p, gg in zip(ids, groups, strict=True) if gg == g and (t - 1, p) in idx]
-        for p in mine:
+        lvl = np.array([LEVEL_ORDER[LB.tier(names.at[k, "team"], k[0], data[k[0]]["conf"])]
+                        if k in names.index and isinstance(names.at[k, "team"], str) else -1 for k in idx])
+        mine = [(p, lv) for p, gg, lv in zip(ids, groups, levels, strict=True) if gg == g and (t - 1, p) in idx]
+        for p, own in mine:
             i = idx.get_loc((t - 1, p))
             d = np.linalg.norm(Z - Z[i], axis=1)
             d[[k for k, (s, q) in enumerate(idx) if q == p]] = np.inf
+            if LEVEL_ORDER.get(own, 0) > 0:
+                d[lvl < LEVEL_ORDER[own]] = np.inf                      # a season below his level, or at none known
             near = []
-            for k in np.argsort(d, kind="stable")[:N_SIMILAR]:
+            for k in [k for k in np.argsort(d, kind="stable")[:N_SIMILAR] if np.isfinite(d[k])]:
                 s, q = idx[k]
                 r = names.loc[(s, q)] if (s, q) in names.index else None
                 near.append({"name": None if r is None else f"{r['firstName']} {r['lastName']}".strip(),
-                             "team": None if r is None else r["team"], "season": int(s)})
+                             "team": None if r is None else r["team"], "season": int(s),
+                             "lvl": None if r is None or not isinstance(r["team"], str) else LB.tier(r["team"], int(s), data[s]["conf"])})
             out[p] = near
     return out
 
@@ -116,9 +135,45 @@ def similarity_band(d: float, cuts: tuple[float, float]) -> str:
 
 
 # ---- the board -------------------------------------------------------------------------------------------------------
-def relative_fit(b: pd.DataFrame) -> pd.Series:
-    """His fit logit minus the program's mean logit for his position over all entrants: the part of the fit that is
-    about him, not about how easy the program is for anyone."""
+class NotScored(RuntimeError):
+    pass
+
+
+def with_served(b: pd.DataFrame, sc: pd.DataFrame | None, t: int, as_of) -> pd.DataFrame:
+    """The board's pairs with the served fit's projection in place of the retired model's score: `p` is the projected
+    share, `lo` and `hi` its 80% range. `sc` is the scored table of cfb/portal/served.py for this window and date; a
+    missing table, or one made for another window or day, stops the build (the board never falls back to another model
+    without saying so). A pair the table has no row for (a player the research matrix does not hold) is left off the
+    lists; `attrs["unscored"]` counts those players."""
+    day = str(pd.Timestamp(as_of).date())
+    if sc is None:
+        raise NotScored(f"the {t} window has no scored table for {day}: run cfb/portal/served.py first")
+    made = set(sc["as_of"].unique()) if len(sc) else {day}
+    if made != {day} or (len(sc) and set(sc["window"].unique()) != {t}):
+        raise NotScored(f"the scored table is for {sorted(made)}, not the {t} window as of {day}")
+    key = pd.MultiIndex.from_arrays([b["player"].astype(str), b["team"]])
+    s = sc.assign(player_id=sc["player_id"].astype(str)).drop_duplicates(["player_id", "team"]).set_index(["player_id", "team"])
+    out = b.copy()
+    for c, src in (("p", "prediction"), ("lo", "lo80"), ("hi", "hi80")):
+        out[c] = s[src].reindex(key).to_numpy(float) if len(s) else np.nan
+    have = out["p"].notna()
+    unscored = int(out.loc[~have, "player"].nunique())
+    out = out[have].reset_index(drop=True)
+    out.attrs["unscored"] = unscored
+    return out
+
+
+def relative_fit(b: pd.DataFrame, own: bool = False) -> pd.Series:
+    """The part of the fit that is about him and the program together.
+
+    `own` (the served fit, a projected share): his projection at the program minus his own average over every
+    program. A projected share is mostly the player (a starter projects high everywhere), so what is left after his
+    own average is where he projects best.
+
+    Otherwise (the retired model, a probability): his fit logit minus the program's mean logit for his position over
+    all entrants, which takes out how easy the program is for anyone."""
+    if own:
+        return b["p"] - b.groupby("player")["p"].transform("mean")
     q = b["p"].clip(1e-6, 1 - 1e-6)
     lg = np.log(q / (1 - q))
     return lg - lg.groupby([b["team"], b["group"]]).transform("mean")
@@ -133,29 +188,76 @@ def transfer_intake(L, t: int, as_of) -> pd.Series:
     return pd.concat(n).value_counts() if n else pd.Series(dtype=int)
 
 
-def best_spots(b: pd.DataFrame, avail: pd.Series, intake: pd.Series, proj_at: dict, n: int = N_BEST) -> dict[str, list]:
+def best_spots(b: pd.DataFrame, avail: pd.Series, intake: pd.Series, proj_at: dict, n: int = N_BEST,
+               leaving: dict[str, str] | None = None, own: bool = False) -> dict[str, list]:
     """Per entrant: up to n programs by relative fit, among those with at least the median open share at his position
-    and MIN_INTAKE transfers signed; each [program, his projected yards there or None]."""
+    and MIN_INTAKE transfers signed; each [program, his projected yards there or None]. `leaving` (player -> the
+    program he is leaving) keeps that program out of his spots (BOARD-OWN-TEAM)."""
     x = b[["player", "team", "group"]].copy()
-    x["rel"] = relative_fit(b).to_numpy()
+    x["rel"] = relative_fit(b, own).to_numpy()
     x["open"] = [avail.get((tm, g), 0.0) for tm, g in zip(x["team"], x["group"], strict=True)]
     med = x.drop_duplicates(["team", "group"]).groupby("group")["open"].median()
     keep = (x["open"] >= x["group"].map(med)) & (x["team"].map(intake).fillna(0) >= MIN_INTAKE)
+    if leaving:
+        keep &= x["player"].map(leaving) != x["team"]
     top = x[keep].sort_values(["player", "rel", "team"], ascending=[True, False, True], kind="stable").groupby("player").head(n)
     return {p: [[tm, proj_at.get((tm, p))] for tm in d["team"]] for p, d in top.groupby("player")}
 
 
+PORTAL_COLS = ["season", "firstName", "lastName", "position", "origin", "destination", "transferDate", "rating", "stars", "eligibility"]
+
+
+def _full(first, last) -> str:
+    return norm(f"{first if isinstance(first, str) else ''} {last if isinstance(last, str) else ''}")
+
+
+def with_announced(portal: pd.DataFrame, ann: pd.DataFrame, t: int, as_of) -> tuple[pd.DataFrame, dict[str, str], dict[str, str]]:
+    """CFBD's portal entries for window t plus the players who have said they will transfer and aren't in them yet
+    (PORTAL-ANNOUNCED). Returns (entries, added, first): `added` maps the normalized name of each player added to the
+    source's status for him ('announced', or 'entered' when the tracker has him in the portal before CFBD does);
+    `first` maps every announced player's name, added or not, to the date he announced. A player who withdrew is left
+    out; one CFBD already lists is CFBD's row (it has the destination). An added row's transferDate is the day he
+    announced, so everything that reads entries "filed by" a date treats him as leaving from then."""
+    ann = ann[(pd.to_datetime(ann["announced"], errors="coerce") <= pd.Timestamp(as_of)).to_numpy()]
+    names = [_full(f, x) for f, x in zip(ann["firstName"], ann["lastName"], strict=True)]
+    first = pd.Series(ann["announced"].to_numpy(dtype=object), index=names, dtype=object).groupby(level=0).min().to_dict() if len(ann) else {}
+    have = {_full(f, x) for f, x in zip(portal["firstName"], portal["lastName"], strict=True)}
+    keep = np.array([(n not in have) and st != "withdrawn" for n, st in zip(names, ann["status"], strict=True)], dtype=bool)
+    new = ann[keep]
+    added = dict(zip([n for n, k in zip(names, keep, strict=True) if k], new["status"], strict=True))
+    rows = pd.DataFrame({"season": t, "firstName": new["firstName"].to_numpy(dtype=object), "lastName": new["lastName"].to_numpy(dtype=object),
+                         "position": new["position"].to_numpy(dtype=object), "origin": new["origin"].to_numpy(dtype=object),
+                         "destination": None, "transferDate": [f"{d}T00:00:00.000Z" for d in new["announced"]],
+                         "rating": np.nan, "stars": np.nan, "eligibility": None}, columns=PORTAL_COLS)
+    rows = rows.drop_duplicates(["firstName", "lastName", "origin"])
+    if rows.empty:
+        return portal, added, first
+    if portal.empty:
+        return rows, added, first
+    return pd.concat([portal.reindex(columns=PORTAL_COLS), rows], ignore_index=True), added, first
+
+
 class UpcomingLoader(Loader):
     """For a window whose season CFBD hasn't published teams for yet (the coming window, before its season): reads
-    teams_<t> as teams_<t-1>, so the board can show programs before the window opens. `membership_from` records it."""
-    def __init__(self, t: int, **kw):
+    teams_<t> as teams_<t-1>, so the board can show programs before the window opens. `membership_from` records it.
+
+    With `announced` (the site's board; never the ledger's), the window's portal entries also carry the players who
+    have said they will transfer (with_announced): every part of the board that reads entries sees them, so their
+    programs' rooms open and the lists rank them. `added` and `first_announced` say who they are."""
+    def __init__(self, t: int, announced: bool = True, **kw):
         super().__init__(**kw)
-        self.window, self.membership_from = t, None
+        self.window, self.membership_from, self.announced = t, None, announced
+        self.added, self.first_announced = {}, {}
 
     def load(self, table, as_of, columns=None):
         if table == f"teams_{self.window}" and table not in self.tables:
             self.membership_from = self.window - 1
             table = f"teams_{self.window - 1}"
+        ann = f"players_announced_{self.window}"
+        if self.announced and table == f"players_portal_{self.window}" and ann in self.tables and self.tables[ann][1].path.exists():
+            df, self.added, self.first_announced = with_announced(super().load(table, as_of), super().load(ann, as_of),
+                                                                  self.window, as_of)
+            return df if columns is None else df[columns]
         return super().load(table, as_of, columns)
 
 
@@ -200,20 +302,38 @@ def entrant_frame(L, t: int, as_of, e: pd.DataFrame) -> pd.DataFrame:
     pl["tier"] = [market_tier(r) for r in pl.itertuples()]
     st = strengths(prev["prof"])
     pl["strengths"] = [st.get(p, []) for p in pid]
-    sim = similar(L, t, as_of, pid, pl["group"], rosters)
+    sim = similar(L, t, as_of, pid, pl["group"], rosters, pl["level"])
     pl["similar"] = [sim.get(p, []) for p in pid]
     pl["yards"] = pid.map(prev["yards"]).fillna(0.0)
     pl["floor"] = pl["volume"] >= pl["group"].map(LB.BACKUP_MIN)        # reached last season's backup minimum
     return pl
 
 
-def build(t: int, as_of, loader: Loader | None = None) -> dict:
+def build(t: int, as_of, loader: Loader | None = None, announced: bool = True, own_program: bool = False,
+          scored: pd.DataFrame | None = None) -> dict:
+    """announced=False builds the board from CFBD's entries alone (the ledger's lists: freeze.py).
+
+    A player is left out of the lists of the program he is leaving, and that program out of his best landing spots
+    (BOARD-OWN-TEAM, Dec 2 2026: Minnesota's quarterback list ranked the quarterback leaving Minnesota). The ledger's
+    lists follow the same rule from Dec 3 2026 (Matt, Dec 2): on its first day, Dec 2, they could still name a player
+    at his own program. own_program=True builds the lists as they were before."""
     as_of = pd.Timestamp(as_of)
-    L = M.live(loader or UpcomingLoader(t))
+    L = M.live(loader or UpcomingLoader(t, announced=announced))
     fitted = M.fit_fold(L, t, as_of, last_cohort=LAST_COHORT, dims_last=DIMS_LAST)
     b = M.board(fitted, L, t, as_of)
+    served = t >= SERVED_FROM
+    if served:
+        # The retired model's frame still gives the pairs and the baselines' columns; its score is replaced.
+        from cfb.portal import served as SV
+        b = with_served(b, SV.read(t) if scored is None else scored, t, as_of)
     e = M.entrants(L, t, as_of)
     pl = entrant_frame(L, t, as_of, e)
+    # Status (PORTAL-ANNOUNCED): 'announced' = said he will transfer and is in no portal record yet; else 'portal'.
+    added, first = getattr(L, "added", {}), getattr(L, "first_announced", {})
+    key = [_full(f, x) for f, x in zip(pl["firstName"], pl["lastName"], strict=True)]
+    pl["status"] = pd.Series(["announced" if added.get(k) == "announced" else "portal" for k in key], index=pl.index, dtype=object)
+    pl["announced"] = pd.Series([first.get(k) for k in key], index=pl.index, dtype=object)
+    pl["unfiled"] = pd.Series([k in added for k in key], index=pl.index, dtype=bool)   # not in CFBD's entries: no filing date
     # Programs.
     teams_t = L.load(f"teams_{t}", as_of, columns=["school", "conference"])
     conf_t = dict(zip(teams_t["school"], teams_t["conference"], strict=True))
@@ -240,13 +360,15 @@ def build(t: int, as_of, loader: Loader | None = None) -> dict:
         wf = pit.whatif(L, t, as_of, proven[["player_id", "group", "team_from"]], sorted(conf_t), last_train=PROJ_LAST_TRAIN)
         wf = wf[wf["category"] == wf["pos"].map(PROJ_CATEGORY)].sort_values(["team", "pos", "proj"], ascending=[True, True, False],
                                                                              kind="stable")
+    leaving = {} if own_program else dict(zip(pl["player_id"], pl["team_from"], strict=True))
     proj_lists = {(tm, g): [[k, round(float(p)), round(float(lo)), round(float(hi)), round(float(sh), 3)]
-                            for k, p, lo, hi, sh in zip(d["key"], d["proj"], d["lo80"], d["hi80"], d["share"], strict=True)][:TOP_FIT]
+                            for k, p, lo, hi, sh in zip(d["key"], d["proj"], d["lo80"], d["hi80"], d["share"], strict=True)
+                            if leaving.get(k) != tm][:TOP_FIT]
                   for (tm, g), d in wf.groupby(["team", "pos"])}
     # His projection at every program (shown beside the fit list and his best landing spots), and his best landing
     # spots: by relative fit among programs with an opening that take transfers (best_spots).
     proj_at = {(tm, k): round(float(p)) for tm, k, p in zip(wf["team"], wf["key"], wf["proj"], strict=True)}
-    best = best_spots(b, avail, transfer_intake(L, t, as_of), proj_at)
+    best = best_spots(b, avail, transfer_intake(L, t, as_of), proj_at, leaving=leaving, own=served)
     pl["best"] = [best.get(p, []) for p in pl["player_id"]]
     programs = []
     for team in sorted(conf_t):
@@ -260,15 +382,20 @@ def build(t: int, as_of, loader: Loader | None = None) -> dict:
                                 for g in ("QB", "RB", "WR", "TE")},
                 "fit": {}, "fit_floor": {}, "proj": {g: proj_lists.get((team, g), []) for g in ("QB", "RB", "WR", "TE")}}
         bt = b[b["team"] == team]
+        bt = bt[(bt["player"].map(leaving) != team).to_numpy()] if leaving else bt
         for g in ("QB", "RB", "WR", "TE"):
-            ranked = bt[bt["group"] == g].sort_values("p", ascending=False, kind="stable")
+            ranked = bt[bt["group"] == g].sort_values(["p", "player"], ascending=[False, True], kind="stable") if served else \
+                bt[bt["group"] == g].sort_values("p", ascending=False, kind="stable")
+            share = {} if not served else {k: [round(float(min(max(v, 0.0), 1.0)), 3), round(float(lo), 3), round(float(hi), 3)]
+                                           for k, v, lo, hi in zip(ranked["player"], ranked["p"], ranked["lo"], ranked["hi"], strict=True)}
             for name, cand in (("fit", ranked), ("fit_floor", ranked[ranked["player"].isin(floor_ids)])):
                 lst = []
                 for p in cand["player"].head(TOP_FIT):
                     o = sysmap.get(p, (np.nan, np.nan))
                     d = np.hypot(row["sys1"] - o[0], row["sys2"] - o[1]) if row is not None else np.nan
-                    lst.append([p, None if np.isnan(d) else similarity_band(d, cuts), proj_at.get((team, p))])
+                    lst.append([p, None if np.isnan(d) else similarity_band(d, cuts), proj_at.get((team, p)), *share.get(p, [])])
                 prog[name][g] = lst
         programs.append(prog)
-    return {"players": pl, "programs": programs, "fitted": fitted, "board": b, "as_of": as_of, "window": t,
+    return {"players": pl, "programs": programs, "fitted": fitted, "board": b, "as_of": as_of, "window": t, "served": served,
+            "unscored": b.attrs.get("unscored", 0),
             "membership_from": getattr(L, "membership_from", None)}

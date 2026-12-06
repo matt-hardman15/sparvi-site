@@ -26,6 +26,9 @@ from sparvi.config import cfb
 
 SPORT = "cfb"
 TARGET = "transfer_success_2y"
+# From the first window ranked by the served fit (board.SERVED_FROM; cfb_system_fit 2.0.0) a fit list's target is the
+# model's own: his share of the program's work at his position in his first season there. Earlier records keep theirs.
+SHARE_TARGET = "year_one_share"
 PROJ_MODEL = "cfb_player_projection"
 PROJ_TARGET = "season_yards"         # QB passing on dropbacks, RB rushing, WR/TE receiving, at that program
 
@@ -51,8 +54,13 @@ def baselines(b: pd.DataFrame, top: int = B.TOP_FIT) -> dict[str, dict[str, list
 def records(res: dict, version: str, existing: list[dict], day: pd.Timestamp, proj_version: str | None = None) -> list[dict]:
     """Ranking records for each program and position: the fit list (cfb_system_fit) and, with proj_version, the
     projected-yards list (cfb_player_projection, with each player's projection and 80% interval). Each list is
-    written only when it or its baselines changed since that model's last record for it."""
+    written only when it or its baselines changed since that model's last record for it, and once a day at most: a
+    record's id carries the day and the ledger never replaces one, so a list that changed again after the day's first
+    run is recorded by the next day's (until Dec 6 2026 a second run on such a day stopped here, before the board
+    was committed)."""
     t = res["window"]
+    today = {r["forecast_id"] for r in existing}
+    served = bool(res.get("served"))
     base = baselines(res["board"])
     last = {}
     for r in existing:
@@ -75,14 +83,20 @@ def records(res: dict, version: str, existing: list[dict], day: pd.Timestamp, pr
                       "top": B.TOP_FIT, "list": ids}
             if kind == "proj":
                 detail["projections"] = [[x[0], x[1], x[2], x[3]] for x in lst]   # id, yards, lo80, hi80
+            elif served:
+                detail["projections"] = [[x[0], x[3], x[4], x[5]] for x in lst]   # id, share, lo80, hi80
+            one_season = kind == "proj" or served
+            fid = f"cfb-{'portal' if kind == 'fit' else 'proj'}-{t}-{_slug(prog['team'])}-{g.lower()}-{day:%Y%m%d}"
+            if fid in today:
+                continue
             out.append({
-                "forecast_id": f"cfb-{'portal' if kind == 'fit' else 'proj'}-{t}-{_slug(prog['team'])}-{g.lower()}-{day:%Y%m%d}",
+                "forecast_id": fid,
                 "model": model, "model_version": ver, "entity_type": "program_board",
                 "entity_id": f"{t}:{prog['team']}:{g}" + ("" if kind == "fit" else ":proj"),
                 "entity_name": f"{prog['team']} {g} {'board' if kind == 'fit' else 'projected yards'}, {t} window",
-                "target": TARGET if kind == "fit" else PROJ_TARGET,
-                "horizon": f"seasons {t}-{t + 1}" if kind == "fit" else f"season {t}",
-                "resolves_after": f"{t + 2}-03-01" if kind == "fit" else f"{t + 1}-03-01", "min_sample": None,
+                "target": PROJ_TARGET if kind == "proj" else SHARE_TARGET if served else TARGET,
+                "horizon": f"season {t}" if one_season else f"seasons {t}-{t + 1}",
+                "resolves_after": f"{t + 1}-03-01" if one_season else f"{t + 2}-03-01", "min_sample": None,
                 "prob": None, "point": None, "lo80": None, "hi80": None, "baselines": bl, "deserved_target": None,
                 "detail": detail})
     return out
@@ -103,6 +117,10 @@ def main() -> int:
     done = X.export(t, wins[t])
     X.write_index([done])
     res = done["result"]
+    if res["players"]["unfiled"].any():
+        # The site's board also lists players who have only announced (PORTAL-ANNOUNCED). The ledger's lists stay
+        # what they were defined as: CFBD's entries alone.
+        res = B.build(t, wins[t], announced=False)
     existing, _ = ledger.read(SPORT, t)
     recs = records(res, registry.get(X.MODEL).version, existing, day, registry.get(PROJ_MODEL).version)
     n = ledger.append_forecasts(SPORT, t, recs) if recs else 0

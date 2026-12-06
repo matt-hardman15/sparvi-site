@@ -1,0 +1,471 @@
+name: dev-cfb
+
+# The CFB player models' research builds on a GitHub runner (CFBM-2b, first part; Dec 1 2026). The feature build needs
+# six to eight gigabytes and was being stopped on the laptop; a runner has sixteen to itself, and Actions minutes are
+# free for a public repository.
+#
+#   gh workflow run dev-cfb.yml --ref <branch> -f task=inventory
+#   gh workflow run dev-cfb.yml --ref <branch> -f task=features -f seasons="2022 2026"
+#   gh workflow run dev-cfb.yml --ref <branch> -f task=novel
+#   gh workflow run dev-cfb.yml --ref <branch> -f task=reliability
+#   gh workflow run dev-cfb.yml --ref <branch> -f task=search -f problem=profile -f trials=60
+#   gh workflow run dev-cfb.yml --ref <branch> -f task=freeze -f problem=profile -f trials=60
+#   python scripts/dev_results.py fetch <run id>        # afterwards: the result files, under dev_results/<run id>/
+#   python -m cfb.research.search_run <problem> --combine dev_results/<run id>/cfb/research/output     # a search's pieces
+#
+# Run by hand only, from a branch (the code comes from that branch). It commits nothing and publishes nothing.
+#   inventory   which research tables this runner's copy of the raw data holds, by family (names and counts only)
+#   features    every feature matrix, then the leak rebuild of the seasons named (tables of that season and later
+#               removed, later rows overwritten), then the report
+#   novel       every feature matrix, then each entry of the register of new signals examined alone on development
+#               seasons (cfb/research/novel_exam.py): one line a try, and what the best of that many useless ideas shows
+#   reliability every feature matrix, then the audit of every block's columns (cfb/research/reliability.py): each block
+#               made from each half of a season's games, each season against the one before, and how many independent
+#               things a group of features holds; one line a column and position group
+#   search      every feature matrix, then a search (cfb/research/search.py) on the problem named: trials drawn from the
+#               written space, nested selection, the same on shuffled outcomes and under other seeds; one line a trial
+#   freeze      every feature matrix, then the search's procedure frozen on the sealed season (cfb/research/freeze.py):
+#               a rehearsal on the last finished season first, then the sealed season's rows built without outcomes,
+#               predicted, written to the private bucket (never over an existing object) and hashed. No outcome of the
+#               sealed season is read: the module that makes outcomes refuses that season, and so does the loader.
+# What leaves the job: the catalog (cfb/research/output/features.json: column names and the share of rows filled)
+# and the report written from it (review/cfb-models/features.md); for `novel`, the examination's result
+# (cfb/research/output/novel_exam.json: one line a try) and its report (review/cfb-models/novel.md); for
+# `reliability`, cfb/research/output/reliability.json and review/cfb-models/reliability.md; for `search`,
+# cfb/research/output/search_<problem>.json and review/cfb-models/search_<problem>.md; for `freeze`,
+# cfb/research/output/freeze_<problem>.json (counts, trial numbers, the rehearsal's scores and the sha256 of the
+# frozen file; the file itself goes only to the private bucket). All are printed
+# into the log by scripts/dev_results.py: the same files a pull request commits. The matrices, the blocks and the raw data are row-level and private:
+# they stay on the runner and in the repository's caches, never printed, never uploaded as an artifact (artifacts of
+# a public repository are public). The research loader refuses any read dated after the vault's seal, here as on the
+# laptop, so no 2026 outcome is read.
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "What to run"
+        type: choice
+        required: true
+        options:
+          - inventory
+          - features
+          - novel
+          - reliability
+          - search
+          - freeze
+          - rehearse
+          - vault-rehearse
+          - vault-dress
+          - vault
+          - vault-recover
+          - refit-rehearse
+          - refit
+          - serve-early
+          - serve-levels
+          - serve
+          - serve-board
+          - serve-ranges
+          - yards-rebuilt
+          - board-defense
+      seasons:
+        description: "features: target seasons to rebuild with later data removed (years, space-separated)"
+        type: string
+        default: "2022 2026"
+      problem:
+        description: "search, freeze: which problem"
+        type: choice
+        default: profile
+        options:
+          - profile
+          - share
+          - fit
+          - stay
+      trials:
+        description: "search, freeze: trials a seed (digits only; a freeze uses the search of record's number)"
+        type: string
+        default: "60"
+      as_of:
+        description: "vault, vault-rehearse, refit, serve-board: the date the season is read as of (YYYY-MM-DD)"
+        type: string
+        default: ""
+      games_through:
+        description: "vault: finished games on file must reach this date (YYYY-MM-DD), or nothing is opened"
+        type: string
+        default: ""
+      rescore:
+        description: "vault, vault-recover: the registered second score, on the finished season (after the January final)"
+        type: boolean
+        default: false
+      dates:
+        description: "serve-early: dates in the last finished window, comma-separated (YYYY-MM-DD,YYYY-MM-DD)"
+        type: string
+        default: ""
+      resume:
+        description: "vault: only when an opening on record died before its result, and Matt said to resume: what happened (kept on record)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dev-cfb-${{ github.ref }}-${{ inputs.task }}-${{ (inputs.task == 'search' || inputs.task == 'freeze' || inputs.task == 'rehearse' || inputs.task == 'vault-dress' || inputs.task == 'refit-rehearse' || inputs.task == 'refit' || inputs.task == 'serve') && inputs.problem || 'one' }}
+  cancel-in-progress: true
+
+jobs:
+  develop:
+    runs-on: ubuntu-24.04
+    # A search runs as four jobs side by side: one a seed, and the whole procedure on shuffled outcomes. Each writes one
+    # piece (aggregates only); `search_run --combine` makes the result from the fetched pieces.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(inputs.task == 'search' && '["1", "2", "3", "shuffled"]' || '["all"]') }}
+    timeout-minutes: 350    # the runner limit is 6 hours; blocks are kept as they are made, so a rerun resumes
+    env:
+      SEASONS: ${{ inputs.seasons }}
+      PROBLEM: ${{ inputs.problem }}
+      TRIALS: ${{ inputs.trials }}
+      AS_OF: ${{ inputs.as_of }}
+      DATES: ${{ inputs.dates }}
+      GAMES_THROUGH: ${{ inputs.games_through }}
+      RESUME: ${{ inputs.resume }}
+      RESCORE: ${{ inputs.rescore && '--rescore' || '' }}
+      WHICH: ${{ inputs.rescore && 'final' || 'first' }}
+    steps:
+      - name: Check the arguments
+        run: |
+          if ! printf '%s\n' "$SEASONS" | grep -qE '^[0-9 ]*$'; then echo "seasons may hold only years and spaces"; exit 1; fi
+          if ! printf '%s' "$TRIALS" | grep -qE '^[0-9]{1,4}$'; then echo "trials is a number"; exit 1; fi
+          if ! printf '%s\n' "$DATES" | grep -qE '^([0-9]{4}-[0-9]{2}-[0-9]{2}(,[0-9]{4}-[0-9]{2}-[0-9]{2})*)?$'; then echo "dates are YYYY-MM-DD, comma-separated"; exit 1; fi
+          for d in "$AS_OF" "$GAMES_THROUGH"; do
+            if ! printf '%s\n' "$d" | grep -qE '^([0-9]{4}-[0-9]{2}-[0-9]{2})?$'; then echo "a date is YYYY-MM-DD"; exit 1; fi
+          done
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          enable-cache: true
+
+      - run: uv sync --frozen
+
+      # The cfb workflow's raw-data cache (the same restore as the backtest workflow), or on a miss the private R2 seed.
+      - name: Restore CFB raw data
+        id: cfb_cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: data/raw/cfb
+          key: cfb-raw-none
+          restore-keys: cfb-raw-
+
+      - name: Restore CFB raw data from the R2 seed
+        if: steps.cfb_cache.outputs.cache-matched-key == ''
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m ingest.cfb.seed restore
+
+      # The research tables were pulled once on a laptop and are in neither the cache nor the main seed: their own
+      # private seed (ingest/cfb/seed.py), fetched every run. Without them the store would read them as empty.
+      - name: Restore the research tables from their R2 seed
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m ingest.cfb.seed restore-research
+
+      - name: Parse missing play-player links (from the CFB cache)
+        run: if [ -d data/raw/cfb/cache ]; then uv run python -m ingest.cfb.play_players --missing; fi
+
+      # Names and counts only. A table missing here is read as an empty one by the feature store, which would thin the
+      # features without failing, so the job stops if the research tables are not all here (EXPECTED below is the
+      # count on the machine that pulled them; raise it when a pull adds tables).
+      # The share trials peak near 15 GB on a 16 GB runner (search logs of Dec 2 2026), and with one more season the
+      # refit lost its runner three times. A lost runner takes its log with it. Swap on the runner's disk gives the
+      # same arithmetic room to finish, more slowly while it is used.
+      - name: More swap for the trials
+        if: inputs.task == 'refit' || inputs.task == 'refit-rehearse'
+        run: |
+          sudo fallocate -l 24G /swap_trials
+          sudo chmod 600 /swap_trials
+          sudo mkswap /swap_trials
+          sudo swapon /swap_trials
+          free -g
+
+      - name: Research tables held
+        run: |
+          echo "CPU: $(nproc) cores; memory: $(free -g | awk '/Mem:/ {print $2}') GB; disk free: $(df -h . | awk 'NR==2 {print $4}')"
+          uv run python - <<'EOF'
+          import collections
+          import re
+
+          from cfb.research.loader import ResearchLoader
+
+          tables = ResearchLoader().tables
+          fam = collections.defaultdict(list)
+          for k in tables:
+              m = re.search(r"_(\d{4})$", k)
+              fam[re.sub(r"_\d{4}$", "", k)].append(int(m.group(1)) if m else None)
+          print(f"RESEARCH-TABLES {len(tables)} tables, {len(fam)} families")
+          research = [k for k in tables if k.startswith("extra_") or k == "coordinators"]
+          EXPECTED = 337
+          print(f"RESEARCH-TABLES of the research pull: {len(research)} (expected {EXPECTED})")
+          if len(research) < EXPECTED:
+              raise SystemExit("research tables are missing on this runner: upload a fresh seed (ingest.cfb.seed upload-research)")
+          for f, ys in sorted(fam.items()):
+              ys = sorted(y for y in ys if y is not None)
+              print(f"  {f}: {len(ys)} seasons {ys[0]}-{ys[-1]}" if ys else f"  {f}: one table")
+          EOF
+
+      # Blocks made by an earlier run (row-level, private): each run saves its own copy and the next starts from the
+      # most recent one. A block is reused only when the code that makes it is unchanged (its key is in its file name)
+      # and only on the same model of processor: two processors round the last bit of a matrix solve differently, and
+      # the leak rebuild compares a matrix with its rebuild exactly (found Dec 1 2026: a build that reused another
+      # machine's blocks differed from its own rebuild in the seventeenth digit of 710 columns).
+      - name: Processor
+        id: cpu
+        run: echo "id=$(grep -m1 'model name' /proc/cpuinfo | sha1sum | cut -c1-12)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore earlier blocks
+        if: inputs.task != 'inventory' && inputs.task != 'board-defense'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: data/raw/cfb/research/blocks
+          key: cfb-research-blocks-${{ steps.cpu.outputs.id }}-none
+          restore-keys: cfb-research-blocks-${{ steps.cpu.outputs.id }}-
+
+      - name: Build every feature matrix
+        if: inputs.task != 'inventory' && inputs.task != 'board-defense'
+        run: uv run python -m cfb.research.features_build
+
+      - name: Save the blocks
+        if: ${{ always() && inputs.task != 'inventory' && inputs.task != 'board-defense' }}    # also after a failure or the time limit, so the next run resumes
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: data/raw/cfb/research/blocks
+          key: cfb-research-blocks-${{ steps.cpu.outputs.id }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Rebuild the named seasons with later data removed
+        if: inputs.task == 'features'
+        run: |
+          # $SEASONS is split into words on purpose; its characters were checked in the first step.
+          for t in $SEASONS; do uv run python -m cfb.research.features_build --invariance "$t"; done
+
+      - name: Write the report
+        if: inputs.task == 'features'
+        run: uv run python -m cfb.research.features_report
+
+      - name: Results (aggregate files only)
+        if: inputs.task == 'features'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/features.json review/cfb-models/features.md
+
+      # Development seasons only: the module refuses the vault season's outcomes, and so does the loader.
+      - name: Examine each entry of the register alone
+        if: inputs.task == 'novel'
+        run: uv run python -m cfb.research.novel_exam
+
+      - name: Results of the examination (aggregate files only)
+        if: inputs.task == 'novel'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/novel_exam.json review/cfb-models/novel.md
+
+      - name: Audit the reliability of every block's columns
+        if: inputs.task == 'reliability'
+        run: uv run python -m cfb.research.reliability
+
+      - name: Results of the audit (aggregate files only)
+        if: inputs.task == 'reliability'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/reliability.json review/cfb-models/reliability.md
+
+      # Development seasons only: a problem is built from finished seasons, and the loader refuses the vault season's.
+      - name: Run the search
+        if: inputs.task == 'search'
+        env:
+          PART: ${{ matrix.part }}
+        run: uv run python -m cfb.research.search_run "$PROBLEM" --trials "$TRIALS" --part "$PART"
+
+      - name: Results of the search (aggregate files only)
+        if: inputs.task == 'search'
+        env:
+          PART: ${{ matrix.part }}
+        run: uv run python scripts/dev_results.py emit "cfb/research/output/search_${PROBLEM}_part_${PART}.json"
+
+      # The sealed season's rows are built without outcomes and predicted; the file goes to the private bucket only.
+      - name: Freeze the procedure on the sealed season
+        if: inputs.task == 'freeze'
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m cfb.research.freeze "$PROBLEM" --trials "$TRIALS" --seed 1
+
+      # The freeze's rehearsal alone: the last finished season frozen as if sealed, then scored; the sealed season's rows
+      # built and checked. Nothing is predicted for the sealed season and nothing is stored.
+      - name: Rehearse the freeze
+        if: inputs.task == 'rehearse'
+        run: uv run python -m cfb.research.freeze "$PROBLEM" --trials "$TRIALS" --seed 1 --rehearse
+
+      - name: Record of the rehearsal (aggregate file only)
+        if: inputs.task == 'rehearse'
+        run: uv run python scripts/dev_results.py emit "cfb/research/output/rehearsal_$PROBLEM.json"
+
+      - name: Record of the freeze (aggregate file only)
+        if: inputs.task == 'freeze'
+        run: uv run python scripts/dev_results.py emit "cfb/research/output/freeze_$PROBLEM.json"
+
+      # VAULT-1 (cfb/research/vault.py). The rehearsal runs the opening's code on the last finished season: its outcomes
+      # read early against read finished, and the published versions on a fold whose registered result is on file.
+      - name: Rehearse the vault opening on the last finished season
+        if: inputs.task == 'vault-rehearse'
+        run: uv run python -m cfb.research.vault --as-of "$AS_OF" --rehearse
+
+      - name: Record of the vault rehearsal (aggregate file only)
+        if: inputs.task == 'vault-rehearse'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/vault_rehearsal_2025.json
+
+      # VAULT-DRESS: the last finished season frozen as if sealed, then put through the opening's own scoring code (the
+      # card's rows for the profile and the fit, the component test for share and stay). Nothing is stored or opened.
+      - name: Dress-rehearse a candidate through the opening's scoring
+        if: inputs.task == 'vault-dress'
+        run: uv run python -m cfb.research.freeze "$PROBLEM" --trials "$TRIALS" --seed 1 --dress --as-of "$AS_OF"
+
+      - name: Record of the dress rehearsal (aggregate file only)
+        if: inputs.task == 'vault-dress'
+        run: uv run python scripts/dev_results.py emit "cfb/research/output/dress_$PROBLEM.json"
+
+      # The one reading of the sealed season. The module refuses anywhere but an Actions run on main, before every
+      # candidate has its frozen file's hash in its card, when a stored file does not hash to it, when the games on file
+      # stop short, and when the season has been opened before.
+      - name: Open the vault
+        if: inputs.task == 'vault'
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m cfb.research.vault --as-of "$AS_OF" --games-through "$GAMES_THROUGH" --resume "$RESUME" $RESCORE
+
+      # A finished opening's stored result, written out again (a runner lost after scoring). Reads and scores nothing.
+      - name: Recover a finished opening's result
+        if: inputs.task == 'vault-recover'
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m cfb.research.vault --as-of "$AS_OF" --recover $RESCORE
+
+      - name: Record of the opening (aggregate file only)
+        if: inputs.task == 'vault' || inputs.task == 'vault-recover'
+        run: uv run python scripts/dev_results.py emit "cfb/research/output/vault_2026_$WHICH.json"
+
+      # After VAULT-1. A candidate that passed is a procedure: it is run again with the sealed season among the seasons it
+      # learns from, for the season after (cfb/research/refit.py). The rehearsal is the same code one season back, set
+      # beside the registered frozen file; it reads nothing dated after the seal and stores nothing.
+      - name: Rehearse the refit one season back
+        if: inputs.task == 'refit-rehearse'
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m cfb.research.refit "$PROBLEM" --trials "$TRIALS" --seed 1 --as-of "$AS_OF" --rehearse
+
+      - name: Record of the refit rehearsal (aggregate file only)
+        if: inputs.task == 'refit-rehearse'
+        run: uv run python scripts/dev_results.py emit "cfb/research/output/refit_rehearsal_${PROBLEM}_${AS_OF//-/}.json"
+
+      # The refit. The module refuses anywhere but an Actions run on main, without the opening's stored result, for a
+      # candidate that did not pass, and for a date before the opening's. The predictions go to the private bucket only.
+      - name: Refit a candidate that passed
+        if: inputs.task == 'refit'
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m cfb.research.refit "$PROBLEM" --trials "$TRIALS" --seed 1 --as-of "$AS_OF"
+
+      - name: Record of the refit (aggregate file only)
+        if: inputs.task == 'refit'
+        run: uv run python scripts/dev_results.py emit "cfb/research/output/refit_$PROBLEM.json"
+
+      # CFBM-PUBLISH. A refit kept as fitted models (cfb/research/serve.py), so the board can score rows that did not
+      # exist on the refit's date: every entrant at every program. The rehearsal serves the fit early in the last finished
+      # window (rows built on each date, with the destinations the source shows and with none known) and scores it; it
+      # reads nothing of the sealed season and stores nothing.
+      - name: Serve the fit early in a finished window, scored
+        if: inputs.task == 'serve-early'
+        run: uv run python -m cfb.research.serve --early "$DATES"
+
+      - name: Record of the early serving (aggregate file only)
+        if: inputs.task == 'serve-early'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/serve_early_fit.json
+
+      - name: The served fit across levels, on the last finished season
+        if: inputs.task == 'serve-levels'
+        run: uv run python -m cfb.research.serve --levels
+
+      - name: Record of the levels check (aggregate file only)
+        if: inputs.task == 'serve-levels'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/serve_levels_fit.json
+
+      # The served model of a refit on record: refused anywhere but an Actions run on main, without the refit's record,
+      # and by the refit's own gate. The model goes to the private bucket only.
+      - name: Fit the served model of a refit
+        if: inputs.task == 'serve'
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m cfb.research.serve "$PROBLEM"
+
+      - name: Record of the served model (aggregate file only)
+        if: inputs.task == 'serve'
+        run: uv run python scripts/dev_results.py emit "cfb/research/output/serve_$PROBLEM.json"
+
+      # The coming window's entrants at every FBS program, scored by the served fit as the daily board job will
+      # (cfb/portal/served.py). The scored table stays on the runner; the summary holds counts and distributions.
+      - name: Score the coming window with the served fit
+        if: inputs.task == 'serve-board'
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m cfb.portal.served --record ${AS_OF:+--as-of "$AS_OF"}
+
+      - name: Summary of the scored board (aggregate file only)
+        if: inputs.task == 'serve-board'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/served_board_fit.json
+
+      # DEF-PAGES: the defenders' part of the portal board on this runner's data, with the standing tests and the page
+      # builder on what it wrote (scripts/dev_board_defense.py). Nothing is committed; the log holds counts only.
+      - name: Defenders on the board, a dry run (counts only)
+        if: inputs.task == 'board-defense'
+        run: uv run python scripts/dev_board_defense.py ${AS_OF:+--as-of "$AS_OF"}
+
+      # The range a served prediction is shown with: the search's own errors on its test seasons, tabled (aggregates).
+      - name: Table the procedure's errors on its test seasons
+        if: inputs.task == 'serve-ranges'
+        run: uv run python -m cfb.research.serve "$PROBLEM" --ranges --trials "$TRIALS"
+
+      - name: The table of ranges (aggregate file only)
+        if: inputs.task == 'serve-ranges'
+        run: uv run python scripts/dev_results.py emit "cfb/research/output/serve_ranges_$PROBLEM.json"
+
+      # CFBM-PUBLISH (2), development: projected yards rebuilt from the fit search's share, against the published
+      # projection, on transfers of seasons already seen (cfb/proj/rebuilt.py). Counts and statistics only.
+      - name: Rebuilt yards against the published projection (development)
+        if: inputs.task == 'yards-rebuilt'
+        run: uv run python -m cfb.proj.rebuilt --trials "$TRIALS"
+
+      - name: The comparison (aggregate file only)
+        if: inputs.task == 'yards-rebuilt'
+        run: uv run python scripts/dev_results.py emit cfb/proj/output/development_rebuilt.json

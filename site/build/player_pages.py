@@ -33,6 +33,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import baseball_teams as bt  # noqa: E402
+import cbb_teams as ct  # noqa: E402
+import cfb_players as cp  # noqa: E402
 import jsonld  # noqa: E402
 import summarize as sm  # noqa: E402
 
@@ -46,7 +48,7 @@ BASE = "https://sparvi.io/"
 PREFIX = "baseball/players/"
 SHELL = OUT / PREFIX / "template" / "index.html"
 CODE = ["site/baseball/players/template/index.qmd", "site/assets/js/player.js", "site/build/summarize.py",
-        "site/build/player_pages.py", "site/build/baseball_teams.py"]
+        "site/build/player_pages.py", "site/build/baseball_teams.py"]      # cbb_teams.py dates its own pages
 MONTHS = ["Jan.", "Feb.", "March", "April", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."]
 TITLE_BUDGET = 60 - len(" – Sparvi")
 DESC_MIN, DESC_MAX = 120, 155
@@ -160,7 +162,7 @@ def libs(shell: str, team: bool) -> str:
 
 
 def fill(shell: str, title: str, h1: str, desc: str, body_html: str, canonical: str, noindex: bool, head: str = "") -> str:
-    out = libs(shell, team=canonical.startswith(f"{BASE}baseball/teams/"))
+    out = libs(shell, team=canonical.startswith((f"{BASE}baseball/teams/", f"{BASE}{ct.PREFIX}", f"{BASE}{cp.PREFIX}")))
     out = out.replace("ZZTITLEZZ", e(title)).replace("ZZHONEZZ", e(h1)).replace("ZZDESCRIPTIONZZ", e(desc))
     out = out.replace("ZZBODYZZ", body_html)
     head = f'<link rel="canonical" href="{canonical}">' + ('\n<meta name="robots" content="noindex">' if noindex else "") \
@@ -379,6 +381,68 @@ def main() -> int:
         + "".join(f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{d}</lastmod>\n  </url>\n" for u, d in team_entries)
         + "</urlset>\n", encoding="utf-8", newline="\n")
     print(f"player_pages: {len(team_entries)} team pages")
+
+    # College basketball team pages (cbb_teams.py): same shell, their own sitemap.
+    cbb = SITE / "data" / "cbb"
+    if (cbb / "team_games.json").exists():
+        cbb_entries = []
+        bdate = max(x for x in (git_date(["site/data/cbb"]), git_date(["site/build/cbb_teams.py"]), "1970-01-01") if x)
+        for t in ct.build(cbb):
+            u = f"{BASE}{t['path']}/"
+            d = OUT / t["path"]
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "index.html").write_text(fill(shell, t["title"], t["h1"], t["desc"], t["body"], u, noindex=False,
+                                               head=jsonld.script(t["ld"]) if t.get("ld") else ""), encoding="utf-8", newline="\n")
+            og.append({"page": f"{t['path']}/index.html", **t["og"]})
+            cbb_entries.append((u, bdate))
+        cbb_entries.sort()
+        (OUT / "sitemap-cbb-teams.xml").write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + "".join(f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{d}</lastmod>\n  </url>\n" for u, d in cbb_entries)
+            + "</urlset>\n", encoding="utf-8", newline="\n")
+        print(f"player_pages: {len(cbb_entries)} college basketball team pages")
+    # College football player pages (cfb_players.py): same shell, their own sitemap. A page under the backup minimum
+    # is noindex and not in the sitemap; the records the pages were made from are not published a second time.
+    cfb = SITE / "data" / "cfb"
+    cfb_pages = cp.build(cfb)
+    if cfb_pages:
+        pdate = max(x for x in (git_date(["site/data/cfb/portal"]), git_date(["site/build/cfb_players.py"]), "1970-01-01") if x)
+        cfb_entries = []
+        for t in cfb_pages:
+            u = f"{BASE}{t['path']}/"
+            d = OUT / t["path"]
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "index.html").write_text(fill(shell, t["title"], t["h1"], t["desc"], t["body"], u, noindex=t["noindex"],
+                                               head=jsonld.script(t["ld"]) if t.get("ld") else ""), encoding="utf-8", newline="\n")
+            og.append({"page": f"{t['path']}/index.html", **t["og"]})
+            if not t["noindex"]:
+                cfb_entries.append((u, pdate))
+        cfb_entries.sort()
+        moved = cp.redirects(cfb)                # a path a page used to have never 404s (cfb_players.redirects)
+        for old, new in moved.items():
+            d = OUT / old
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "index.html").write_text(redirect(f"{BASE}{new}/"), encoding="utf-8", newline="\n")
+        if moved:
+            print(f"player_pages: {len(moved)} college football redirects")
+        (OUT / "sitemap-cfb-players.xml").write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + "".join(f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{d}</lastmod>\n  </url>\n" for u, d in cfb_entries)
+            + "</urlset>\n", encoding="utf-8", newline="\n")
+        # Each team page's portal block (leaving, committed here), in the slot _team.qmd leaves for it.
+        blocks = cp.team_sections(cfb)
+        filled = 0
+        for f in sorted((OUT / "cfb" / "teams").glob("*/index.html")):
+            page = f.read_text(encoding="utf-8")
+            if cp.TEAM_SLOT in page and f.parent.name in blocks:
+                f.write_text(page.replace(cp.TEAM_SLOT, blocks[f.parent.name], 1), encoding="utf-8", newline="\n")
+                filled += 1
+        if filled != len(blocks):
+            raise SystemExit(f"player_pages: {len(blocks)} team pages have portal players but {filled} had the slot for them")
+        print(f"player_pages: {filled} college football team pages list their portal players")
+        for f in (OUT / "data" / "cfb" / "portal").glob("players_*.json"):
+            f.unlink()
+        print(f"player_pages: {len(cfb_pages)} college football player pages ({len(cfb_entries)} indexed)")
     (OUT / "_og-manifest.json").write_text(json.dumps(og, ensure_ascii=False), encoding="utf-8", newline="\n")
     return 0
 

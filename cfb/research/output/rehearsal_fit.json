@@ -1,0 +1,42 @@
+{
+ "code": "d04452ef58df3dc5ad117a7302d21c1b8e95d291",
+ "problem": "fit",
+ "rehearsal": {
+  "baselines": {
+   "room": {
+    "pooled": 0.4037,
+    "within": 0.3961
+   },
+   "share_before": {
+    "pooled": 0.4019,
+    "within": 0.3759
+   },
+   "translated": {
+    "pooled": 0.4475,
+    "within": 0.381
+   }
+  },
+  "inputs_absent_from_the_season": 45,
+  "inputs_compared": 6017,
+  "pooled": 0.4603,
+  "rows_frozen": 1002,
+  "rows_scored": 1002,
+  "season": 2025,
+  "selected": [
+   7,
+   2,
+   25
+  ],
+  "within": 0.4442
+ },
+ "sealed_by_segment": {
+  "QB": 203,
+  "RB": 228,
+  "TE": 179,
+  "WR": 437
+ },
+ "sealed_inputs_absent": 34,
+ "sealed_rows": 1047,
+ "sealed_season": 2026,
+ "search_of_record": "cfb/research/output/search_fit.json"
+}

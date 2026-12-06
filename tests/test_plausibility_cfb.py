@@ -1,0 +1,479 @@
+"""The college football plausibility suite (plausibility/cfb.py): it passes on the committed site data, and each test
+fails when the thing it guards is broken in a doctored copy."""
+import json
+
+import pytest
+
+import plausibility.cfb as pc
+from plausibility.common import Suite
+from sparvi.config import ROOT, cfb
+
+SEASON = cfb().season
+FILES = ["site/data/cfb", "site/data/status", "site/_generated/cfb.yml", "cfb/adjusted_ratings/output/metrics.json"]
+
+
+def results(root=ROOT) -> dict[str, dict]:
+    s = Suite("cfb", root)
+    pc.run(s)
+    return {r["name"]: r for r in s.results}
+
+
+@pytest.fixture()
+def root(tmp_path):
+    """A copy-on-write view of the files the suite reads: links to the real ones until a test rewrites one."""
+    for rel in FILES:
+        src, dst = ROOT / rel, tmp_path / rel
+        if src.is_dir():
+            for f in src.rglob("*"):
+                if f.is_file():
+                    (tmp_path / f.relative_to(ROOT)).parent.mkdir(parents=True, exist_ok=True)
+                    (tmp_path / f.relative_to(ROOT)).symlink_to(f)
+        else:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.symlink_to(src)
+    return tmp_path
+
+
+def edit(root, rel, fn):
+    p = root / rel
+    d = json.loads(p.read_text(encoding="utf-8"))
+    fn(d)
+    p.unlink()
+    p.write_text(json.dumps(d), encoding="utf-8")
+
+
+def failed(root) -> set[str]:
+    return {n for n, r in results(root).items() if r["ok"] is False}
+
+
+def test_committed_data_passes():
+    res = results()
+    bad = {n: r["detail"] for n, r in res.items() if r["ok"] is False}
+    assert not bad, bad
+    assert len(res) >= 18 and {r["tool"] for r in res.values()} == {pc.RATINGS, pc.GAMES, pc.PBP, pc.PORTAL, pc.MU}
+
+
+def test_view_matches_the_real_files(root):
+    assert not failed(root)
+
+
+WEEK = f"site/data/cfb/team_week_{SEASON}.json"
+
+
+def test_rank_out_of_order_fails(root):
+    def f(d):
+        a, b = d["teams"][0]["series"]["no_gt"]["rank"], d["teams"][1]["series"]["no_gt"]["rank"]
+        a[-1], b[-1] = b[-1], a[-1]
+    edit(root, WEEK, f)
+    assert "power ranks follow the power rating (ranked on the unrounded value; ties share a rank)" in failed(root)
+
+
+def test_skipped_rank_fails(root):
+    def f(d):
+        for t in d["teams"]:
+            r = t["series"]["no_gt"]["rank"]
+            if r[-1] is not None and r[-1] >= 10:
+                r[-1] += 1
+    edit(root, WEEK, f)
+    assert "power ranks follow the power rating (ranked on the unrounded value; ties share a rank)" in failed(root)
+
+
+def test_uncentered_power_fails(root):
+    def f(d):
+        for t in d["teams"]:
+            p = t["series"]["no_gt"]["power"]
+            p[-1] = None if p[-1] is None else p[-1] + 3
+    edit(root, WEEK, f)
+    assert "power rating is centered on the average FBS team every week" in failed(root)
+
+
+def test_parts_that_do_not_sum_fail(root):
+    def f(d):
+        d["fields"] += ["pw_epa", "pw_elo"]
+        for t in d["teams"]:
+            s = t["series"]["no_gt"]
+            s["pw_epa"] = [None if v is None else round(v / 2, 1) for v in s["power"]]
+            s["pw_elo"] = [None if v is None else round(v / 2, 1) + 1 for v in s["power"]]
+    edit(root, WEEK, f)
+    assert "power rating equals its EPA part plus its Elo part" in failed(root)
+
+
+def test_wrong_or_missing_weights_fail(root):
+    edit(root, "site/data/cfb/meta.json", lambda d: d["power_model"].update(points_per_elo=0.05))
+    assert "published blend weights are the fitted ones" in failed(root)
+    edit(root, "site/data/cfb/meta.json", lambda d: d.pop("power_model"))
+    assert "blend weights are published and positive" in failed(root)
+
+
+def test_an_epa_part_that_is_not_the_efficiency_rating_fails(root):
+    """Since the Nov 20 2026 refresh the files carry the two parts themselves (before it the check derived them from
+    the published weights, so wrong weights tripped it). A part that still sums to the rating but runs against the
+    efficiency rating must fail."""
+    def f(d):
+        for t in d["teams"]:
+            for s in t["series"].values():
+                if "pw_epa" in s:
+                    epa = [None if v is None else -v for v in s["pw_epa"]]
+                    s["pw_elo"] = [None if p is None or e is None else round(p - e, 1) for p, e in zip(s["power"], epa, strict=True)]
+                    s["pw_epa"] = epa
+    edit(root, WEEK, f)
+    bad = failed(root)
+    assert "the EPA part of the power rating is the efficiency rating" in bad
+    assert "power rating equals its EPA part plus its Elo part" not in bad
+
+
+def test_trivial_and_oversized_adjustment_fail(root):
+    name = "opponent adjustment of offense EPA/play has a non-trivial, bounded size"
+
+    def flat(d):                 # adjusted = raw: no adjustment at all
+        for t in d["teams"]:
+            s = t["series"]["no_gt"]
+            s["off_epa_adj"] = list(s["off_epa"])
+    edit(root, WEEK, flat)
+    assert name in failed(root)
+
+    def wild(d):                 # an adjustment larger than the thing it adjusts
+        for i, t in enumerate(d["teams"]):
+            s = t["series"]["no_gt"]
+            s["off_epa_adj"] = [None if v is None else v + (0.5 if i % 2 else -0.5) for v in s["off_epa"]]
+    edit(root, WEEK, wild)
+    assert name in failed(root)
+
+
+def test_game_in_one_log_only_fails(root):
+    def f(d):
+        team = next(t for t, rows in d["teams"].items() if rows and rows[0]["opp"] in d["teams"])
+        d["teams"][team][0]["opp"] = next(t for t in d["teams"] if t not in (team, d["teams"][team][0]["opp"]))
+    edit(root, f"site/data/cfb/team_games_{SEASON}.json", f)
+    assert "every FBS-vs-FBS game is in both teams' logs with the same score" in failed(root)
+
+
+def test_undecided_and_unrepaired_games_fail(root):
+    rel = "site/data/status/cfb_pbp_integrity.json"
+    edit(root, rel, lambda d: d["games"].pop())
+    assert "every score-gap game has a documented decision" in failed(root)
+    edit(root, rel, lambda d: d.update(built=True))           # after a build, nothing may still be pending
+    assert "every score-gap game has a documented decision" in failed(root)
+
+    def keep_swapped(d):
+        for g in d["games"]:
+            if g["class"] == "swapped":
+                g["decision"] = "keep"
+    edit(root, rel, keep_swapped)
+    assert "no game with home and away exchanged is used as it came" in failed(root)
+
+
+def test_portal_window_problems_fail(root):
+    # An empty window that does not say when it opens. The newest window is emptied here, so the test does not depend
+    # on whether the committed board has entrants yet (it had none until Nov 30 2026, and the test then had nothing to doctor).
+    newest = json.loads((root / "site/data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"][0]["window"]
+    edit(root, f"site/data/cfb/portal/board_{newest}.json", lambda d: d.update(players=[], entrants=0))
+    edit(root, "site/data/cfb/portal/index.json", lambda d: (d["windows"][0].update(players=0, announced=0), d["windows"][0].pop("opens", None)))
+    assert "a window with no entrants is labeled with when it opens" in failed(root)
+    edit(root, "site/data/cfb/portal/index.json", lambda d: d["windows"][-1].update(players=d["windows"][-1]["players"] + 1))
+    assert "entrant counts match the boards, and shares and percentiles are in range" in failed(root)
+
+
+def test_player_record_problems_fail(root):
+    """CFB-PLAYER-PAGES: the records behind the player pages."""
+    wins = json.loads((root / "site/data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"]
+    win = next(w["window"] for w in wins if (root / f"site/data/cfb/portal/players_{w['window']}.json").exists())
+    rel = f"site/data/cfb/portal/players_{win}.json"
+    assert not {n for n in failed(root) if "player" in n and "record" in n}
+    # A player whose page has moved since an older window's records were written (the source changed his name): that
+    # window still passes, on a path that is his and redirects; the newest window must carry his current path.
+    have = sorted(w["window"] for w in wins if (root / f"site/data/cfb/portal/players_{w['window']}.json").exists())
+    reg = "site/data/cfb/player_urls.json"
+    first = {t: json.loads((root / f"site/data/cfb/portal/players_{t}.json").read_text(encoding="utf-8"))["players"][0]["id"] for t in have}
+    if len(have) > 1:
+        edit(root, reg, lambda d: d[first[have[0]]].append("a-new-name-1"))
+        assert "player records match the board and the page registry" not in failed(root)
+    edit(root, reg, lambda d: d[first[have[-1]]].append("a-new-name-2"))
+    assert "player records match the board and the page registry" in failed(root)
+    edit(root, reg, lambda d: d[first[have[-1]]].pop())
+    edit(root, rel, lambda d: d["players"][0].update(url="somebody-else-1"))
+    assert "player records match the board and the page registry" in failed(root)
+    edit(root, rel, lambda d: d["players"].pop())
+    assert "player records match the board and the page registry" in failed(root)
+
+    def own(d):
+        p = next(x for x in d["players"] if x["best"])
+        p["best"][0][0] = p["from"]
+    edit(root, rel, own)
+    assert "no player has the program he is leaving among his landing spots" in failed(root)
+
+    def line(d):
+        p = next(x for x in d["players"] if any(s.get("pass") for s in x["seasons"]))
+        next(s for s in p["seasons"] if s.get("pass"))["pass"].update(cmp=900, att=400)
+    edit(root, rel, line)
+    assert "player season lines are in order and within what a season can hold" in failed(root)
+
+
+def test_similar_player_level_problems_fail(root):
+    """BOARD-READ: a similar player's level is one of the three, and a board that states levels states every one."""
+    name = "every similar player's level is Power, G5 or FCS, none is left out, and none is below the entrant's own level"
+    wins = json.loads((root / "site/data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"]
+    win = next(w["window"] for w in wins if w["players"])
+    rel = f"site/data/cfb/portal/board_{win}.json"
+    assert name not in failed(root)
+
+    def both(d):
+        a, b = [s for p in d["players"] for s in p["sim"] if s.get("team")][:2]
+        a["lvl"], b["lvl"] = "Power", "NFL"
+    edit(root, rel, both)
+    assert name in failed(root)
+
+    def one(d):
+        a, b = [s for p in d["players"] for s in p["sim"] if s.get("team")][:2]
+        a["lvl"] = "Power"
+        b.pop("lvl", None)
+    edit(root, rel, one)
+    assert name in failed(root)
+
+    def below(d):                                   # the 2026 board is under the rule: a Power entrant with an FCS season
+        p = next(x for x in d["players"] if x["lvl"] == "Power" and x["sim"])
+        p["sim"][0]["lvl"] = "FCS"
+    edit(root, "site/data/cfb/portal/board_2026.json", below)
+    assert name in failed(root)
+
+
+def test_seasons_left_problems_fail(root):
+    """BOARD-EXPORT: the estimate follows from seasons in college, and a window before the rule has none."""
+    name = "seasons left is the eligibility clock minus seasons in college, only in windows under the rule"
+    wins = json.loads((root / "site/data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"]
+    assert name not in failed(root)
+    new = next(w["window"] for w in wins if w["window"] >= 2027 and w["players"])
+
+    def more(d):
+        d["players"][0]["left"] += 1
+    edit(root, f"site/data/cfb/portal/board_{new}.json", more)
+    assert name in failed(root)
+    edit(root, f"site/data/cfb/portal/board_{new}.json", lambda d: d["players"][0].update(left=d["players"][0]["left"] - 1))
+    assert name not in failed(root)
+    edit(root, f"site/data/cfb/portal/board_{new}.json", lambda d: d["players"][-1].pop("left"))
+    assert name in failed(root)
+    edit(root, f"site/data/cfb/portal/board_{new}.json", lambda d: d["players"][-1].update(left=max(0, 5 - d["players"][-1]["exp"])))
+    edit(root, "site/data/cfb/portal/board_2026.json", lambda d: d["players"][0].update(left=2))   # before the rule
+    assert name in failed(root)
+
+
+def test_value_index_problems_fail(root):
+    """BOARD-VALUE: an index needs a stated scale, a player over the backup minimum, a range that holds it, and a total
+    over seasons left that adds up. The committed board may not carry the index yet, so one is written into the copy."""
+    name = "the value index is on a stated scale, inside its range, and its total over seasons left adds up"
+    rel = "site/data/cfb/portal/board_2027.json"
+    assert name not in failed(root)
+
+    def good(d):
+        d["value"] = {"ref": {"QB": 2700, "RB": 900, "WR": 650, "TE": 400}, "seasons": [2024, 2025], "starters": {}, "model": "A", "version": "1.0.0", "discount": 0.5}
+        for p in d["players"]:
+            for k in ("val", "val_lo", "val_hi", "val_all"):
+                p.pop(k, None)
+        p = next(x for x in d["players"] if x["floor"] and x["left"] == 2)
+        p.update(val=80, val_lo=40, val_hi=130, val_all=120)
+    edit(root, rel, good)
+    assert name not in failed(root)
+    pick = lambda d: next(x for x in d["players"] if "val" in x)  # noqa: E731
+    for doctor in (lambda d: pick(d).update(val_hi=70), lambda d: pick(d).update(val_all=200), lambda d: pick(d).update(floor=False),
+                   lambda d: pick(d).update(val=900, val_hi=950, val_all=1350), lambda d: d.pop("value"), lambda d: d["value"]["ref"].update(RB=0)):
+        edit(root, rel, good)
+        edit(root, rel, doctor)
+        assert name in failed(root)
+
+
+def test_announced_player_problems_fail(root):
+    name = "announced players have a date, no filing and no destination, and the counts agree"
+    assert name not in failed(root)
+    win = json.loads((root / "site/data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"][-1]["window"]
+    rel = f"site/data/cfb/portal/board_{win}.json"
+
+    def announce(d, **kw):                      # one player of a finished window marked as only announced
+        d["players"][0].update({"st": "announced", "ann": d["as_of"], "entered": None, "dest": None} | kw)
+    edit(root, rel, announce)
+    assert name in failed(root), "the index and the board's count don't know about him"
+    edit(root, rel, lambda d: d.update(announced=1))
+    edit(root, "site/data/cfb/portal/index.json", lambda d: d["windows"][-1].update(announced=1))
+    assert name in failed(root), "a finished window still has an announced player"
+
+
+def test_stray_team_in_the_plays_fails(root, tmp_path, monkeypatch):
+    """Build only: a play crediting a team that isn't in its game."""
+    import duckdb
+    import pandas as pd
+    raw = root / "data" / "raw" / "cfb"
+    raw.mkdir(parents=True)
+    pd.DataFrame({"id": [1], "homeTeam": ["Alpha"], "awayTeam": ["Bravo"]}).to_parquet(raw / "games_2026.parquet")
+    db = tmp_path / "f.duckdb"
+    con = duckdb.connect(str(db))
+    con.sql("create table stg_cfb_plays as select * from (values (1, 'a', 'Alpha', 'Bravo'), (1, 'b', 'Bravo', 'Alpha')) t(game_id, play_id, offense, defense)")
+    con.close()
+    monkeypatch.setenv("FOOTBALL_DB_PATH", str(db))
+    name = "no team's offense or defense is credited in a game it didn't play"
+    assert results(root)[name]["ok"] is True
+    con = duckdb.connect(str(db))
+    con.sql("insert into stg_cfb_plays values (1, 'c', 'Zulu', 'Alpha')")
+    con.close()
+    assert name in failed(root)
+
+
+def test_served_fit_list_problems_fail(root):
+    """CFBM-PUBLISH: a board ranked by projected share carries a share inside its range for every listed player, in
+    order, and says how the range has held; a board that does not say so carries none."""
+    name = "a fit list ranked by projected share gives each player a share inside its range, in order, and says how the range has held"
+    wins = json.loads((root / "site/data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"]
+    win = next(w["window"] for w in wins if w["players"])
+    board, progs = f"site/data/cfb/portal/board_{win}.json", f"site/data/cfb/portal/programs_{win}.json"
+    assert name not in failed(root)                          # the published board, as it is
+
+    # Start from a board made by the earlier model, whatever is published: since Dec 5 2026 the newest window's board
+    # is a served one, with a description and shares of its own.
+    def bare(d):
+        d.get("numbers", {}).pop("served_from", None)
+        for g in d["programs"]:
+            for k in ("fit", "fit_floor"):
+                for lst in g.get(k, {}).values():
+                    for x in lst:
+                        del x[3:]
+    edit(root, board, lambda d: d.pop("fit", None))
+    edit(root, progs, bare)
+    assert name not in failed(root)
+
+    def shares(d, order=True, inside=True):                 # every list given shares that fall down the list
+        for g in d["programs"]:
+            for k in ("fit", "fit_floor"):
+                for lst in g.get(k, {}).values():
+                    for i, x in enumerate(lst):
+                        sh = round(0.5 - 0.01 * (i if order else -i), 3)
+                        x[3:] = [sh, round(sh - 0.1, 3), round(sh + (0.1 if inside else -0.05), 3)]
+    described = {"kind": "share", "unscored": 0, "range_level": 0.8, "range_rows": 3000, "range_seasons": [2023, 2024, 2025], "range_held": 0.79}
+    edit(root, progs, shares)
+    assert name in failed(root)                              # shares on a board that does not describe them
+    edit(root, board, lambda d: d.update(fit=dict(described)))
+    assert name not in failed(root)                          # described and coherent
+    edit(root, progs, lambda d: shares(d, order=False))
+    assert name in failed(root)                              # not in order
+    edit(root, progs, lambda d: shares(d, inside=False))
+    assert name in failed(root)                              # the range does not hold the share
+    edit(root, progs, shares)
+    edit(root, board, lambda d: d["fit"].update(range_held=0.4))
+    assert name in failed(root)                              # a range that held far less often than its level
+    edit(root, board, lambda d: d.pop("fit"))
+    edit(root, progs, lambda d: ([x.__delitem__(slice(3, None)) for g in d["programs"] for k in ("fit", "fit_floor") for lst in g.get(k, {}).values() for x in lst],
+                                 d["numbers"].update(served_from=win)))
+    assert name in failed(root)                              # a window from the first served one on, without a share
+
+
+def test_projection_outside_its_range_fails(root):
+    """PROJ-RANGE: on a board made by projection 1.2.4 or later, a listed projection is inside its range."""
+    name = "a listed yards projection sits inside its own range"
+    wins = json.loads((root / "site/data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"]
+    win = next(w["window"] for w in wins if w["players"])
+    board, progs = f"site/data/cfb/portal/board_{win}.json", f"site/data/cfb/portal/programs_{win}.json"
+    assert name not in failed(root)                          # the published boards, as they are
+
+    def rows(d, top=None, low=None):                         # every list coherent, then one row doctored
+        first = None
+        for g in d["programs"]:
+            for lst in g.get("proj", {}).values():
+                for x in lst:
+                    x[2], x[3] = min(x[2], x[1]), max(x[3], x[1])
+                    first = first or x
+        if top is not None:
+            first[3] = first[1] + top
+        if low is not None:
+            first[2] = low
+    edit(root, board, lambda d: d.update(proj_model="CFB player projection v1.2.4"))
+    edit(root, progs, rows)
+    assert name not in failed(root)
+    edit(root, progs, lambda d: rows(d, top=-1))
+    assert name in failed(root)                              # the range's top under the projection
+    edit(root, progs, lambda d: rows(d, low=-5))
+    assert name in failed(root)                              # a range that goes below zero
+    edit(root, board, lambda d: d.update(proj_model="CFB player projection v1.2.3"))
+    assert name not in failed(root)                          # a board from before the rule is not judged by it
+
+
+def test_defender_listing_problems_fail(root):
+    """BOARD-DEFENSE: the listing is counts a season can hold, consistent with each other, in name order, with no grade."""
+    name = "defenders are a listing: one row a player by group and name, with season counts a season can hold and no grade"
+    rel = "site/data/cfb/portal/defense_2027.json"
+    if not (root / rel).exists():
+        pytest.skip("no window lists defenders")
+    assert name not in failed(root)
+    fresh = json.loads((root / rel).read_text(encoding="utf-8"))
+
+    def doctored(change):
+        (root / rel).unlink()
+        d = json.loads(json.dumps(fresh))
+        change(d)
+        (root / rel).write_text(json.dumps(d), encoding="utf-8")
+        return name in failed(root)
+    with_line = next(i for i, r in enumerate(fresh["players"]) if r.get("tkl") and r.get("solo") is not None)
+    assert doctored(lambda d: d["players"][with_line].update(solo=d["players"][with_line]["tkl"] + 5))      # more solo tackles than tackles
+    assert doctored(lambda d: d["players"][with_line].update(sack=40.0, tfl=45.0))                           # a season nobody has had
+    assert doctored(lambda d: d["players"].reverse())                                                        # not by group and name
+    assert doctored(lambda d: d["players"][0].update(rank=1))                                                # a grade
+    assert doctored(lambda d: next(r for r in d["players"] if r["lvl"] == "FCS").update(g=2))                # an FCS team's partial schedule as a divisor
+    assert doctored(lambda d: d["players"].pop())                                                            # the index's count no longer holds
+
+
+def test_defender_page_and_opening_problems_fail(root):
+    """DEF-PAGES: rooms, page paths, shares one player can hold, season lines that add up, openings between nothing and everything."""
+    name = "a defender's page fields and a program's defensive openings hold together: rooms, paths, shares one player can hold, season lines that add up"
+    rel = "site/data/cfb/portal/defense_2027.json"
+    if not (root / rel).exists() or "programs" not in json.loads((root / rel).read_text(encoding="utf-8")):
+        pytest.skip("no window has defenders' pages yet")
+    assert name not in failed(root)
+    fresh = json.loads((root / rel).read_text(encoding="utf-8"))
+
+    def doctored(change):
+        (root / rel).unlink()
+        d = json.loads(json.dumps(fresh))
+        change(d)
+        (root / rel).write_text(json.dumps(d), encoding="utf-8")
+        return name in failed(root)
+    i = next(k for k, r in enumerate(fresh["players"]) if r.get("tsh") is not None and r["seasons"])
+    fcs = next(k for k, r in enumerate(fresh["players"]) if r["lvl"] == "FCS")
+    assert doctored(lambda d: d["players"][i].update(tsh=0.9))                                  # nine tenths of a team's tackles
+    assert doctored(lambda d: d["players"][fcs].update(tsh=0.1))                                # a share from an FCS team's two or three games
+    assert doctored(lambda d: d["players"][i].update(room="XX"))                                # not his group's room
+    assert doctored(lambda d: d["players"][i].update(url="someone-else-1"))                     # not the registry's path
+    assert doctored(lambda d: d["players"][i]["seasons"][-1].update(tkl=d["players"][i]["seasons"][-1]["tkl"] + 30))   # the line and the row disagree
+    assert doctored(lambda d: d["players"][i]["seasons"].append({**d["players"][i]["seasons"][-1], "season": 2027}))    # a season not yet played
+    assert doctored(lambda d: d["players"][i].pop("seasons"))                                   # no lines for his page
+    assert doctored(lambda d: next(iter(d["programs"][0]["open"].values())).update(tkl=1.4))    # more than everything leaving
+    assert doctored(lambda d: next(iter(d["programs"][0]["open"].values())).update(tkl_p=0.99, tkl=0.2))   # the portal's part above the whole
+    assert doctored(lambda d: d["programs"].append(d["programs"][0]))                           # a program twice
+    assert doctored(lambda d: d.update(programs=d["programs"][:20]))                            # most programs missing
+
+
+def test_profile_forecast_problems_fail(root):
+    """CFBM-PUBLISH 3: a projected percentile is inside its range, only beside a last-season percentile, and only on a
+    board that describes the forecast and how its range has held."""
+    name = "a projected percentile sits inside its range, on a board that says how the range has held"
+    wins = json.loads((root / "site/data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"]
+    win = next(w["window"] for w in wins if (root / f"site/data/cfb/portal/players_{w['window']}.json").exists() and w["players"])
+    board, recs = f"site/data/cfb/portal/board_{win}.json", f"site/data/cfb/portal/players_{win}.json"
+    assert name not in failed(root)                          # the published records, as they are
+    # Start from records with no forecast, whatever is published (since Dec 5 2026 they carry one).
+    edit(root, board, lambda d: d.pop("profile", None))
+    edit(root, recs, lambda d: [c.pop(k, None) for r in d["players"] for c in r.get("profile", []) for k in ("proj", "proj_lo", "proj_hi")])
+    assert name not in failed(root)
+    described = {"model": "CFB player profile v2.0.0", "state": "experimental", "reason": "x", "range_level": 0.8, "range_rows": 9000,
+                 "range_seasons": [2022, 2025], "range_held": 0.78}
+
+    def give(d, lo=30, mid=60, hi=85):                       # one forecast, on the first component that has a percentile
+        c = next(c for r in d["players"] for c in r["profile"] if c.get("pct") is not None)
+        c.update(proj=mid, proj_lo=lo, proj_hi=hi)
+    edit(root, recs, give)
+    assert name in failed(root)                              # a forecast on a board that does not describe one
+    edit(root, board, lambda d: d.update(profile=dict(described)))
+    assert name not in failed(root)
+    edit(root, recs, lambda d: give(d, lo=70))
+    assert name in failed(root)                              # outside its own range
+    edit(root, recs, lambda d: give(d))
+    edit(root, board, lambda d: d["profile"].update(range_held=0.3))
+    assert name in failed(root)                              # a range that held far less often than its level
+    edit(root, board, lambda d: d["profile"].update(range_held=0.78))
+    edit(root, recs, lambda d: [c.pop(k, None) for r in d["players"] for c in r["profile"] for k in ("proj", "proj_lo", "proj_hi")])
+    assert name in failed(root)                              # described, and nobody carries one

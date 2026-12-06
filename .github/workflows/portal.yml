@@ -7,7 +7,7 @@ name: portal
 
 on:
   schedule:
-    - cron: "30 14 * 1,4,12 *"   # daily at 14:30 UTC in the window months
+    - cron: "30 14 * 1,4,11,12 *"   # daily at 14:30 UTC in the window months, and November: players announce before the window opens
   workflow_dispatch:
 
 permissions:
@@ -26,7 +26,7 @@ jobs:
         with:
           ssh-key: ${{ secrets.SPARVI_DEPLOY_KEY }}
 
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2  # v10.3.3
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
         with:
           enable-cache: true
 
@@ -54,6 +54,11 @@ jobs:
           CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
         run: uv run python ingest/cfb/pull.py --portal
 
+      # Players who have said they will transfer, before CFBD lists them (PORTAL-ANNOUNCED): four page reads, no key.
+      # If the source refuses, the last table (in the cache) is kept and the board is built from it.
+      - name: Pull announced transfers
+        run: uv run python -m ingest.cfb.announced
+
       - name: Save raw CFB data
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
@@ -71,18 +76,66 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: uv run python -m ingest.snapshot cfb --require
 
+      # The fit list (cfb_system_fit 2.0.0, CFBM-PUBLISH): every entrant at every FBS program, scored each day by the
+      # refit's fitted models from the private bucket (cfb/portal/served.py). The inputs are the research store's, so
+      # its tables come from their own seed and its blocks from the cache the development workflow keeps on main. Blocks
+      # are looked for on this model of processor first, then on any: another processor's differ in the last digits of a
+      # matrix solve, far below the three decimals the board shows. The scored table is row-level and stays here.
+      - name: Restore the research tables from their R2 seed
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m ingest.cfb.seed restore-research
+
+      - name: Processor
+        id: cpu
+        run: echo "id=$(grep -m1 'model name' /proc/cpuinfo | sha1sum | cut -c1-12)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the research blocks
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: data/raw/cfb/research/blocks
+          key: cfb-research-blocks-${{ steps.cpu.outputs.id }}-none
+          restore-keys: |
+            cfb-research-blocks-${{ steps.cpu.outputs.id }}-
+            cfb-research-blocks-
+
+      - name: Score the coming window with the served fit
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m cfb.portal.served
+
+      # SPARVI_REQUIRE_SCORED: here a missing scored table is a failure, never a board kept from an earlier day.
       - name: Board data and the ledger freeze
+        env:
+          SPARVI_REQUIRE_SCORED: "1"
         run: uv run python cfb/portal/freeze.py
+
+      # The standing tests on the board just written. A failure stops here: the board is not committed and the run
+      # ends red. Their status file changes with the board, so it is committed with it (the first refresh with
+      # entrants, Nov 30 2026, left it stale and every pull request failed its pipeline check).
+      - name: Plausibility tests
+        run: uv run python -m plausibility cfb
 
       - name: Commit the board, then the ledger on its own
         run: |
           git config user.name "sparvi-bot"
           git config user.email "sparvi-bot@users.noreply.github.com"
-          git add site/data/cfb/portal
+          # The data checks rewrite the status file; it changes whenever the set of checks does. Left unstaged it
+          # stops the rebase below (the first run after PORTAL-ANNOUNCED added checks failed this way, Nov 30 2026).
+          git add site/data/cfb/portal site/data/cfb/player_urls.json site/data/status/cfb.json site/data/status/cfb_plausibility.json
           if ! git diff --cached --quiet; then git commit -m "Portal board refresh $(date -u +%Y-%m-%d)"; fi
           git add forecasts
           if ! git diff --cached --quiet; then git commit -m "Ledger: portal board lists $(date -u +%Y-%m-%d)"; fi
           if [ "$(git rev-list --count origin/main..HEAD)" = "0" ]; then echo "No changes."; exit 0; fi
+          # A tracked file a step changed and this job does not commit would stop the rebase without saying which
+          # (the first full run on the served fit, Dec 4 2026): name it and stop.
+          if ! git diff --quiet; then echo "::error::changed and not committed by this job: $(git diff --name-only | tr '\n' ' ')"; exit 1; fi
           git pull --rebase origin main
           uv run python -m sparvi.ledger check --base origin/main
           git push origin HEAD:main

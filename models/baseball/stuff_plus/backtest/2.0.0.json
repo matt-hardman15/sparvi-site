@@ -1,14 +1,20 @@
 {
-  "run_id": "063ae43be446",
+  "run_id": "d4c86b3e23f4",
   "model": "stuff_plus",
   "version": "2.0.0",
   "kind": "full",
-  "ran_at": "2026-11-18T19:28:18Z",
-  "code_sha": "02316fe7513409f9474c0474512495badeb6d4b3",
-  "lockfile": "e6f7c7528ac332cf",
+  "ran_at": "2026-11-20T15:21:23Z",
+  "code_sha": "992e6453133b26f7f61e80b0f3b55beb1b20c4af",
+  "lockfile": "39654de38b4c91ec",
   "preregistered_at": "2026-11-13",
   "spec": {
     "preregistered_at": "2026-11-13",
+    "amended": [
+      {
+        "date": "2026-11-19",
+        "change": "train_window 1 -> 2 (Matt): the test trains on two seasons, as the published model does. Made after the one-season result on 2026 was seen (run 063ae43be446, 2026-11-18: r 0.307 vs. 0.193 for last season's results, passed). The choice of two seasons comes from development folds that never read 2026 (baseball/pitch_quality/output/development_windows.json: outcomes 2024 and 2025, two seasons +0.040 in r over one, 90% interval +0.020 to +0.063). Target, baseline, metric, gate, seed and test season are unchanged."
+      }
+    ],
     "module": "models/baseball/stuff_plus/backtest.py",
     "target": "Next-season run value per 100 pitches (RV/100), MLB pitchers with 500+ pitches in both seasons",
     "decision_dates": "season start (March 1 of the outcome season)",
@@ -16,7 +22,7 @@
       "type": "walk_forward",
       "first_test": 2026,
       "last_test": 2026,
-      "train_window": 1,
+      "train_window": 2,
       "predictor_lag": 1,
       "decision": "03-01",
       "fast_folds": 1
@@ -48,15 +54,15 @@
   "evaluation": {
     "metric": "pearson_r",
     "n": 324,
-    "point": 0.3068834680844296,
+    "point": 0.31757520495148467,
     "baselines": {
       "last_season": {
         "value": 0.19259585980517263,
         "paired": {
-          "est": 0.11428760827925699,
+          "est": 0.12497934514631204,
           "ci90": [
-            0.006567826251904411,
-            0.21442908120860096
+            0.019520258916590826,
+            0.22659884481347436
           ],
           "n": 324,
           "blocks": 324,
@@ -66,7 +72,7 @@
       }
     },
     "by_fold": {
-      "2026": 0.3068834680844296
+      "2026": 0.31757520495148467
     }
   },
   "gate": {
@@ -76,11 +82,11 @@
       "ci_excludes_zero": true
     },
     "passed": true,
-    "gap": 0.11428760827925699,
+    "gap": 0.12497934514631204,
     "per_baseline": {
       "last_season": {
-        "gap": 0.11428760827925699,
-        "ci90_low": 0.006567826251904411
+        "gap": 0.12497934514631204,
+        "ci90_low": 0.019520258916590826
       }
     }
   },
@@ -105,16 +111,16 @@
     },
     "label_permutation": {
       "passed": true,
-      "r": -0.06929549076301396,
+      "r": 0.04286722894631704,
       "ci90": [
-        -0.16928196508732857,
-        0.030456645856747632
+        -0.03839982399110231,
+        0.12067404071575231
       ],
       "n": 324
     },
     "too_good": {
       "passed": true,
-      "r": 0.3068834680844296,
+      "r": 0.31757520495148467,
       "ceiling": 0.9
     },
     "entity_overlap": {
@@ -132,7 +138,7 @@
   "passed": true,
   "primary": {
     "metric": "pearson_r",
-    "point": 0.3068834680844296,
+    "point": 0.31757520495148467,
     "last_season": 0.19259585980517263
   },
   "revision_safe": false,

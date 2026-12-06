@@ -1,7 +1,9 @@
 """Offensive coordinators per FBS team-season (FIT-OC, exploratory) from Wikipedia's team-season infoboxes
 ("off_coach"). Wikipedia text is CC BY-SA 4.0 (Matt approved the terms, Nov 15 2026): credit "Coordinator names from
 Wikipedia (CC BY-SA 4.0)" wherever a result built on it appears. The page is the current revision, written after the
-season, so it is not point-in-time; this table is not in the snapshot or the loader until it earns a place in a model.
+season, so it is not point-in-time. Since CFBM-1d it is in the snapshot and the loader with one rule: a row is public
+from January 31 after its season, so research code can read who coordinated a finished season and never who will
+coordinate the coming one.
 
     python -m ingest.cfb.coordinators            # seasons 2016-2025 -> data/raw/cfb/coordinators.parquet
 """

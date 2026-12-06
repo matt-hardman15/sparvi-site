@@ -1,0 +1,537 @@
+"""College football plausibility tests (see plausibility/common.py).
+
+Published (site/data/cfb, cfb/adjusted_ratings/output/metrics.json, site/data/status): ranks follow the power rating,
+the rating is centered and equals its two published parts, the blend weights on the page are the fitted ones, the
+opponent adjustment has a sensible size, each game is in both teams' logs with the same score, every score-gap game
+has a decision, and the portal board's windows are coherent. Build only (the dbt database): no play credits a team
+that didn't play in the game.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+from pathlib import Path
+
+from plausibility.common import Suite, sd
+
+RATINGS, GAMES, PBP, PORTAL = "Team ratings", "Team pages and game logs", "Play-by-play integrity", "Portal board"
+MU = "Matchup tool"
+GT = "no_gt"
+ADJ_SIZE = (0.10, 1.00)        # sd(adjusted - raw) / sd(raw) EPA/play across FBS teams, end of season
+PART_MIN_SHARE = 0.05          # each part of the blend moves teams by at least this share of the rating's spread
+PARTS_TOL = 0.11               # power vs. pw_epa + pw_elo, each rounded to a tenth of a point
+DECISIONS = {"keep", "repair_teams", "repair_scores", "keep_no_score", "exclude"}
+CLASSES = {"swapped", "over", "under"}
+
+
+def _weeks(suite: Suite):
+    """(season, week, rows) for every season file: one dict per FBS team with the week's values."""
+    meta = suite.load("site/data/cfb/meta.json")
+    for season in meta["seasons"]:
+        f = suite.load(f"site/data/cfb/team_week_{season}.json")
+        for k, wk in enumerate(f["weeks"]):
+            rows = []
+            for t in f["teams"]:
+                s = t["series"][GT]
+                rows.append({"team": t["id"], **{fld: (s[fld][k] if fld in s else None) for fld in f["fields"]}})
+            yield season, wk, rows
+
+
+def _corr(a: list[float], b: list[float]) -> float:
+    ma, mb = sum(a) / len(a), sum(b) / len(b)
+    den = sd(a) * sd(b) * len(a)
+    return sum((x - ma) * (y - mb) for x, y in zip(a, b, strict=True)) / den if den else 0.0
+
+
+def ratings(suite: Suite) -> None:
+    meta = suite.load("site/data/cfb/meta.json")
+    pm = meta.get("power_model", {})
+    b_net, b_elo = pm.get("points_per_net_epa"), pm.get("points_per_elo")
+    suite.check(RATINGS, "blend weights are published and positive", bool(b_net and b_elo and b_net > 0 and b_elo > 0),
+                f"{b_net:.2f} points per 1.00 net EPA/play, {b_elo:.4f} per Elo point" if b_net and b_elo else "missing from meta.json")
+    mfile = suite.path("cfb/adjusted_ratings/output/metrics.json")
+    if mfile.exists() and b_net and b_elo:
+        fit = json.loads(mfile.read_text(encoding="utf-8"))["power_model"]
+        same = all(abs(fit[k] - pm[k]) < 1e-9 for k in ("points_per_net_epa", "points_per_elo", "home_points"))
+        suite.check(RATINGS, "published blend weights are the fitted ones", same,
+                    "" if same else f"meta.json {pm} vs. metrics.json {fit}")
+        prose = suite.path("site/_generated/cfb.yml").read_text(encoding="utf-8")
+        want = [f'pm_net: "{fit["points_per_net_epa"]:.1f}"', f'pm_elo: "{fit["points_per_elo"]:.4f}"']
+        suite.check(RATINGS, "blend weights printed on the page are the fitted ones", all(w in prose for w in want),
+                    ", ".join(want))
+
+    bad_rank, bad_center, bad_parts, n_weeks, n_rows = [], [], [], 0, 0
+    part_share, implied_r, adj_size = [], [], {"off": [], "def": []}
+    last = {}
+    for season, wk, rows in _weeks(suite):
+        last[season] = (wk, rows)
+        rated = [r for r in rows if r.get("power") is not None and r.get("rank") is not None]
+        if not rated:
+            continue
+        n_weeks += 1; n_rows += len(rated)
+        # Ranks follow the rating: published power is rounded to a tenth and the rank comes from the unrounded value,
+        # so the test is that a higher shown rating never has a worse rank, ranks start at 1, and a rank is one more
+        # than the number of teams ranked above (ties share a rank: 1, 2, 2, 4).
+        by_rank = sorted(rated, key=lambda r: r["rank"])
+        for i, r in enumerate(by_rank):
+            above = sum(x["rank"] < r["rank"] for x in rated)
+            if r["rank"] != above + 1 or (i and r["power"] > by_rank[i - 1]["power"]):
+                bad_rank.append(f"{season} week {wk}: {r['team']} power {r['power']} rank {r['rank']}")
+                break
+        m = sum(r["power"] for r in rated) / len(rated)
+        if abs(m) > 0.1:
+            bad_center.append(f"{season} week {wk}: mean {m:+.2f}")
+        if all(r.get("pw_epa") is not None and r.get("pw_elo") is not None for r in rated):
+            worst = max(abs(r["power"] - r["pw_epa"] - r["pw_elo"]) for r in rated)
+            if worst > PARTS_TOL:
+                bad_parts.append(f"{season} week {wk}: off by {worst:.2f}")
+    suite.check(RATINGS, "power ranks follow the power rating (ranked on the unrounded value; ties share a rank)", not bad_rank and n_rows > 0,
+                f"{len(bad_rank)} weeks, e.g. {bad_rank[0]}" if bad_rank else f"{n_rows:,} team-weeks in {n_weeks} weeks")
+    suite.check(RATINGS, "power rating is centered on the average FBS team every week", not bad_center,
+                f"{len(bad_center)} weeks, e.g. {bad_center[0]}" if bad_center else f"{n_weeks} weeks within 0.1 points of zero")
+
+    # The two parts, end of each season. Where the files carry them: they sum to the rating. Always: the Elo part
+    # implied by the published weight leaves an EPA part that is the efficiency rating (it tracks net adjusted EPA
+    # per play), and neither part is negligible.
+    for season, (_wk, rows) in last.items():
+        rated = [r for r in rows if all(r.get(k) is not None for k in ("power", "elo", "off_epa_adj", "def_epa_adj"))]
+        if len(rated) < 20 or not b_elo:
+            continue
+        mean_elo = sum(r["elo"] for r in rated) / len(rated)
+        elo_part = [r["pw_elo"] if r.get("pw_elo") is not None else b_elo * (r["elo"] - mean_elo) for r in rated]
+        epa_part = [r["pw_epa"] if r.get("pw_epa") is not None else r["power"] - e for r, e in zip(rated, elo_part, strict=True)]
+        spread = sd([r["power"] for r in rated])
+        part_share.append((min(sd(epa_part), sd(elo_part)) / spread, season))
+        implied_r.append((_corr(epa_part, [r["off_epa_adj"] - r["def_epa_adj"] for r in rated]), season))
+        for side in ("off", "def"):
+            raw = [r[f"{side}_epa"] for r in rated if r.get(f"{side}_epa") is not None]
+            diff = [r[f"{side}_epa_adj"] - r[f"{side}_epa"] for r in rated if r.get(f"{side}_epa") is not None]
+            adj_size[side].append((sd(diff) / sd(raw), season))
+    if not bad_parts:
+        suite.check(RATINGS, "power rating equals its EPA part plus its Elo part", bool(part_share),
+                    f"{len(part_share)} seasons; where the two parts aren't in a file yet they follow from the published weights")
+    else:
+        suite.check(RATINGS, "power rating equals its EPA part plus its Elo part", False, f"{len(bad_parts)} weeks, e.g. {bad_parts[0]}")
+    lo_r = min(implied_r, default=(0, None))
+    suite.check(RATINGS, "the EPA part of the power rating is the efficiency rating", lo_r[0] >= 0.95,
+                f"correlation with net adjusted EPA/play at least {lo_r[0]:.3f} (lowest: {lo_r[1]}; expected 0.95 or more)")
+    lo_s = min(part_share, default=(0, None))
+    suite.check(RATINGS, "neither part of the blend is negligible", lo_s[0] >= PART_MIN_SHARE,
+                f"smaller part's spread is at least {lo_s[0]:.0%} of the rating's (lowest: {lo_s[1]}; expected {PART_MIN_SHARE:.0%} or more)")
+    for side, label in (("off", "offense"), ("def", "defense")):
+        v = adj_size[side]
+        lo, hi = min(v, default=(0, None)), max(v, default=(0, None))
+        suite.check(RATINGS, f"opponent adjustment of {label} EPA/play has a non-trivial, bounded size",
+                    bool(v) and ADJ_SIZE[0] <= lo[0] and hi[0] <= ADJ_SIZE[1],
+                    f"sd(adjusted − raw) is {lo[0]:.0%} ({lo[1]}) to {hi[0]:.0%} ({hi[1]}) of sd(raw) across FBS teams, end of season"
+                    f" (allowed {ADJ_SIZE[0]:.0%} to {ADJ_SIZE[1]:.0%})")
+
+    gaps = meta.get("poll_gaps")
+    if gaps and meta["season"] in last:
+        f = suite.load(f"site/data/cfb/team_week_{meta['season']}.json")
+        k = f["weeks"].index(gaps["week"]) if gaps["week"] in f["weeks"] else None
+        rank = {t["id"]: t["series"][GT]["rank"][k] for t in f["teams"]} if k is not None else {}
+        bad = [r["team"] for r in gaps["rows"] if rank.get(r["team"]) != r["power"] or r["gap"] != r["power"] - r["ap"]]
+        suite.check(RATINGS, "AP-vs-power gaps use the published power ranks", not bad and k is not None,
+                    f"{len(bad)} teams, e.g. {bad[0]}" if bad else f"{len(gaps['rows'])} ranked teams, week {gaps['week']}")
+
+
+def game_logs(suite: Suite) -> None:
+    """Every game between two FBS teams is in both teams' logs, same week, with the scores mirrored: a team is never
+    shown in a game its opponent didn't play."""
+    meta = suite.load("site/data/cfb/meta.json")
+    bad, n, too_many = [], 0, []
+    for season in meta["seasons"]:
+        logs = suite.load(f"site/data/cfb/team_games_{season}.json")["teams"]
+        for team, rows in logs.items():
+            if len(rows) > 16:
+                too_many.append(f"{season} {team}: {len(rows)} games")
+            for g in rows:
+                if g["opp"] == team:
+                    bad.append(f"{season} week {g['week']}: {team} plays itself")
+                if g["opp"] not in logs:
+                    continue
+                n += 1
+                mirror = [x for x in logs[g["opp"]] if x["week"] == g["week"] and x["opp"] == team
+                          and x.get("pf") == g.get("pa") and x.get("pa") == g.get("pf")]
+                if not mirror or (g.get("home") and mirror[0].get("home")):
+                    bad.append(f"{season} week {g['week']}: {team} vs {g['opp']}")
+    suite.check(GAMES, "every FBS-vs-FBS game is in both teams' logs with the same score", not bad and n > 0,
+                f"{len(bad)} of {n:,} team-games, e.g. {bad[0]}" if bad else f"{n:,} team-games")
+    suite.check(GAMES, "no team has more games in a season than a season holds", not too_many,
+                too_many[0] if too_many else "16 at most")
+
+
+def pbp(suite: Suite) -> None:
+    listed = suite.load("site/data/status/cfb.json").get("score_gaps", [])
+    f = suite.path("site/data/status/cfb_pbp_integrity.json")
+    if not f.exists():
+        suite.check(PBP, "every score-gap game has a documented decision", not listed, f"{len(listed)} games listed, no decision table")
+        return
+    t = json.loads(f.read_text(encoding="utf-8"))
+    by_id = {g["id"]: g for g in t["games"]}
+    allowed = DECISIONS | (set() if t.get("built") else {"pending"})
+    missing = [g for g in listed if g["id"] not in by_id]
+    undecided = [g for g in t["games"] if g.get("decision") not in allowed or g.get("class") not in CLASSES
+                 or (g["class"] != "swapped" and g["decision"] in ("repair_teams", "repair_scores", "keep_no_score", "pending"))]
+    pending = sum(g["decision"] == "pending" for g in t["games"])
+    counts = {}
+    for g in t["games"]:
+        counts[g["decision"]] = counts.get(g["decision"], 0) + 1
+    detail = (f"{len(missing)} listed games without a decision, e.g. {missing[0]['id']}" if missing else
+              f"{len(undecided)} games with no valid decision, e.g. {undecided[0]['id']}" if undecided else
+              f"{len(t['games'])} games: " + ", ".join(f"{v} {k}" for k, v in sorted(counts.items()))
+              + (f" ({pending} swapped games are repaired at the next build)" if pending else ""))
+    suite.check(PBP, "every score-gap game has a documented decision", not missing and not undecided and bool(t.get("rule")), detail)
+    swapped_listed = [g for g in t["games"] if g["class"] == "swapped"]
+    wrong = [g["id"] for g in swapped_listed if g["decision"] == "keep"]
+    suite.check(PBP, "no game with home and away exchanged is used as it came", not wrong,
+                f"{len(wrong)} games, e.g. {wrong[0]}" if wrong
+                else f"{len(swapped_listed)} swapped games; the repair is in the pipeline and takes effect at the next build (the ratings shown still use them as they came)" if pending
+                else f"{len(swapped_listed)} swapped games, each repaired or its running score ignored")
+
+    # Build only: the plays themselves.
+    name = "no team's offense or defense is credited in a game it didn't play"
+    db = Path(os.environ.get("FOOTBALL_DB_PATH", suite.path("football/dbt/football.duckdb")))
+    raw = suite.path("data/raw/cfb")
+    if not suite.needs(PBP, name, db, raw):
+        return
+    import duckdb
+    con = duckdb.connect(str(db), read_only=True)
+    try:
+        if not con.sql("select 1 from information_schema.tables where table_name = 'stg_cfb_plays'").fetchall():
+            suite.not_run(PBP, name, "not run here: the football database has no college plays")
+            return
+        g = f"read_parquet('{(raw / 'games_*.parquet').as_posix()}')"
+        n, bad, eg = con.sql(f"""
+            select count(*), count(*) filter (where g.id is null or p.offense = p.defense
+                     or not ((p.offense = g.homeTeam and p.defense = g.awayTeam) or (p.offense = g.awayTeam and p.defense = g.homeTeam))),
+                   min(p.game_id) filter (where g.id is null or p.offense = p.defense
+                     or not ((p.offense = g.homeTeam and p.defense = g.awayTeam) or (p.offense = g.awayTeam and p.defense = g.homeTeam)))
+            from stg_cfb_plays p left join {g} g on g.id = p.game_id""").fetchone()
+        suite.check(PBP, name, bad == 0 and n > 0, f"{bad:,} of {n:,} plays, e.g. game {eg}" if bad else f"{n:,} plays, each between its game's two teams")
+    finally:
+        con.close()
+
+
+RANGE_HELD = 0.15
+# Defenders' season counts (BOARD-DEFENSE): above anything a college season has held. The FBS records are about 190
+# tackles, 24 sacks and 14 interceptions in a season; the bounds leave room and still catch a column read as another.
+DEF_MAX = {"tkl": 220, "sack": 30, "int": 16}
+# A defender's share of his team's tackles or of its disruption (DEF-PAGES). Among the Dec 5 2026 entrants from FBS teams
+# the largest were 15.6% of a team's tackles and 12.5% of its disruption; a team's leading tackler is rarely above a
+# sixth of its total. The bound leaves room for a star and still catches a share taken within a room or a partial schedule.
+DEF_SHARE_MAX = 0.4
+DEF_ROOMS = {"EDGE": "DL", "DL": "DL", "LB": "LB", "DB": "DB"}
+DEF_MIN_PROGRAMS = 100          # openings are for every FBS program (about 135)
+
+PROJ_RANGE_FROM = (1, 2, 4)   # the projection version from which a range always holds its projection (PROJ-RANGE)
+VALUE_MAX = 400        # index points: four average starters' production in one player
+
+
+def portal(suite: Suite) -> None:
+    idx = suite.load("site/data/cfb/portal/index.json")["windows"]
+    years = [w["window"] for w in idx]
+    suite.check(PORTAL, "windows are listed once each, newest first", years == sorted(set(years), reverse=True) and bool(years), str(years))
+    bad, unopened = [], []
+    for w in idx:
+        b = suite.load(f"site/data/cfb/portal/board_{w['window']}.json")
+        if not (len(b["players"]) == w["players"] == b["entrants"]):
+            bad.append(f"{w['window']}: index says {w['players']} entrants, the board has {len(b['players'])}")
+        if w["players"] == 0:
+            # An empty window is one that hasn't opened: it must say when it opens, and that can't be before its build date.
+            if not w.get("opens") or w["opens"] < w["as_of"][:7]:
+                unopened.append(f"{w['window']}: no entrants as of {w['as_of']}, opens {w.get('opens', 'not stated')}")
+        for p in b["players"]:
+            if (p.get("epa_pct") is not None and not 0 <= p["epa_pct"] <= 100) or (p.get("share") is not None and not 0 <= p["share"] <= 1):
+                bad.append(f"{w['window']}: {p['name']} has percentile {p.get('epa_pct')} and share {p.get('share')}")
+                break
+    suite.check(PORTAL, "entrant counts match the boards, and shares and percentiles are in range", not bad,
+                bad[0] if bad else ", ".join(f"{w['window']}: {w['players']:,} entrants" for w in idx))
+    # Announced players (PORTAL-ANNOUNCED): no portal record has them, so they have an announcement date on or before
+    # the board's date, no filing date and no destination; the counts agree; a finished window has none left.
+    odd = []
+    for w in idx:
+        b = suite.load(f"site/data/cfb/portal/board_{w['window']}.json")
+        ann = [p for p in b["players"] if p.get("st") == "announced"]
+        if not (len(ann) == b.get("announced", 0) == w.get("announced", 0)):
+            odd.append(f"{w['window']}: the index says {w.get('announced', 0)} announced, the board {b.get('announced', 0)}, its rows {len(ann)}")
+        for p in ann:
+            if not p.get("ann") or p["ann"] > b["as_of"] or p.get("entered") or p.get("dest"):
+                odd.append(f"{w['window']}: {p['name']} is 'announced' with date {p.get('ann')}, filed {p.get('entered')}, destination {p.get('dest')}")
+                break
+        if ann and w["as_of"][:7] > f"{w['window']}-02":
+            odd.append(f"{w['window']}: {len(ann)} players still only 'announced' as of {w['as_of']}, after the window")
+    suite.check(PORTAL, "announced players have a date, no filing and no destination, and the counts agree", not odd,
+                odd[0] if odd else ", ".join(f"{w['window']}: {w.get('announced', 0)} announced" for w in idx))
+    # Similar players (BOARD-READ): a level is Power, G5 or FCS, and a board that states levels states one for every
+    # similar player it names with a team (a board written before levels were added has none). A board written under
+    # BOARD-SIMILAR-LEVEL says so in `similar_from`, and then none comes from below the entrant's own level.
+    lv, n_lv, order = [], 0, {"FCS": 0, "G5": 1, "Power": 2}
+    for w in idx:
+        b = suite.load(f"site/data/cfb/portal/board_{w['window']}.json")
+        sims = [(p, s) for p in b["players"] for s in p.get("sim", [])]
+        stated = [s for _, s in sims if s.get("lvl") is not None]
+        ruled = b.get("similar_from") == "own level or above"
+        n_lv += len(stated)
+        for p, s in sims:
+            if (s.get("lvl") is not None and s["lvl"] not in order) or (stated and s.get("team") and s.get("lvl") is None) \
+                    or (ruled and order.get(s.get("lvl"), -1) < order.get(p.get("lvl"), 0) and order.get(p.get("lvl"), 0) > 0):
+                lv.append(f"{w['window']}: {p['name']} ({p.get('lvl')}) has similar player {s.get('name')} ({s.get('team')} {s.get('season')}) at level {s.get('lvl')}")
+                break
+    suite.check(PORTAL, "every similar player's level is Power, G5 or FCS, none is left out, and none is below the entrant's own level", not lv,
+                lv[0] if lv else f"{n_lv:,} similar players with a level")
+    # Seasons left (BOARD-EXPORT): an estimate from seasons in college, so it is the rule's years minus `exp`, never
+    # below zero, on every row of a window under the five-year rule and on none before it.
+    el, n_el = [], 0
+    for w in idx:
+        b = suite.load(f"site/data/cfb/portal/board_{w['window']}.json")
+        num = suite.load(f"site/data/cfb/portal/programs_{w['window']}.json")["numbers"]
+        years, first = num.get("elig_years"), num.get("elig_from")
+        if not (isinstance(years, int) and isinstance(first, int)):
+            el.append(f"{w['window']}: the eligibility rule is not stated (years {years}, from {first})")
+            continue
+        for p in b["players"]:
+            want = max(0, years - p["exp"]) if w["window"] >= first else None
+            n_el += want is not None
+            if p.get("left") != want or ("left" in p) != (want is not None):
+                el.append(f"{w['window']}: {p['name']} has {p.get('left')} seasons left after {p['exp']} in college (expected {want})")
+                break
+    suite.check(PORTAL, "seasons left is the eligibility clock minus seasons in college, only in windows under the rule", not el,
+                el[0] if el else f"{n_el:,} players with an estimate")
+    # Value index (BOARD-VALUE): only on a board that states its scale, only for players who reached the backup minimum
+    # (the others have no projection); the range holds the index; nobody is several starters at once (VALUE_MAX: the
+    # best season on record is about three times an average starter's); and the index over seasons left is the
+    # index times the discounted count of his seasons left.
+    vb, n_v = [], 0
+    for w in idx:
+        b = suite.load(f"site/data/cfb/portal/board_{w['window']}.json")
+        v = b.get("value")
+        if v and not (all(v["ref"].get(g, 0) > 0 for g in ("QB", "RB", "WR", "TE")) and 0 < v.get("discount", 0) <= 1 and v["ref"]["QB"] > v["ref"]["RB"] > v["ref"]["TE"]):
+            vb.append(f"{w['window']}: the value scale is {v}")
+        for p in b["players"]:
+            has = "val" in p
+            n_v += has
+            if has and not (v and p.get("floor") and 0 <= p["val_lo"] <= p["val"] <= p["val_hi"] <= VALUE_MAX):
+                vb.append(f"{w['window']}: {p['name']} has value index {p['val']} ({p.get('val_lo')} to {p.get('val_hi')}), backup minimum {p.get('floor')}")
+                break
+            if "val_all" in p:
+                want = round(p["val"] * sum(v["discount"] ** k for k in range(p["left"]))) if has and v and "left" in p else None
+                if want is None or abs(p["val_all"] - want) > 1:
+                    vb.append(f"{w['window']}: {p['name']} has {p['val_all']} over {p.get('left')} seasons left from an index of {p.get('val')} (expected {want})")
+                    break
+    suite.check(PORTAL, "the value index is on a stated scale, inside its range, and its total over seasons left adds up", not vb,
+                vb[0] if vb else f"{n_v:,} players with an index")
+    # The served fit's lists (CFBM-PUBLISH): a board that says its fit list is a projected share gives every listed
+    # player a share inside its range, both inside 0 and 1, in the list's order; a board that does not say so carries
+    # no share; and a window from the first served one on is such a board. The range's stated hold rate is one a
+    # range of that level could have (RANGE_HELD: within 0.15 of the level; the first table held 0.8 by construction
+    # on its own rows and is measured on rows it was not made from).
+    sv, n_sv = [], 0
+    for w in idx:
+        b = suite.load(f"site/data/cfb/portal/board_{w['window']}.json")
+        pr = suite.load(f"site/data/cfb/portal/programs_{w['window']}.json")
+        fit, first = b.get("fit"), pr["numbers"].get("served_from")
+        if isinstance(first, int) and w["window"] >= first and not fit:
+            sv.append(f"{w['window']}: a window from {first} on, and its board does not say its fit list is a projected share")
+        if fit and not (fit.get("kind") == "share" and 0 < fit.get("range_level", 0) < 1 and abs(fit.get("range_held", -1) - fit["range_level"]) <= RANGE_HELD
+                        and fit.get("range_rows", 0) > 0 and isinstance(fit.get("unscored"), int)):
+            sv.append(f"{w['window']}: the fit list's description is {fit}")
+        for g in pr["programs"]:
+            for name in ("fit", "fit_floor"):
+                for pos, lst in g.get(name, {}).items():
+                    if not fit:
+                        if any(len(x) != 3 for x in lst):
+                            sv.append(f"{w['window']}: {g['team']} {pos} carries a share on a board that does not describe one")
+                        continue
+                    n_sv += len(lst)
+                    ok = all(len(x) == 6 and all(isinstance(v, (int, float)) for v in x[3:]) and 0 <= x[4] <= x[3] <= x[5] <= 1 for x in lst)
+                    if not ok or any(a[3] < b_[3] for a, b_ in zip(lst, lst[1:], strict=False)):
+                        sv.append(f"{w['window']}: {g['team']} {pos} {name} list is not shares inside their ranges in order")
+    suite.check(PORTAL, "a fit list ranked by projected share gives each player a share inside its range, in order, and says how the range has held", not sv,
+                sv[0] if sv else (f"{n_sv:,} listed shares" if n_sv else "no window is ranked by projected share yet"))
+    # Projected yards (PROJ-RANGE): a listed projection sits inside its own range, and the range does not go below zero.
+    # On a board made by projection PROJ_RANGE_FROM or later: before it, the top of the range could sit under the
+    # projection (125 of 9,916 rows on the board of Dec 5 2026, every one a projection under 100 yards).
+    pj, n_pj, older = [], 0, []
+    for w in idx:
+        b = suite.load(f"site/data/cfb/portal/board_{w['window']}.json")
+        ver = re.search(r"v(\d+)\.(\d+)\.(\d+)", b.get("proj_model") or "")
+        if not ver or tuple(map(int, ver.groups())) < PROJ_RANGE_FROM:
+            older.append(str(w["window"]))
+            continue
+        for g in suite.load(f"site/data/cfb/portal/programs_{w['window']}.json")["programs"]:
+            for pos, lst in g.get("proj", {}).items():
+                n_pj += len(lst)
+                if any(not 0 <= x[2] <= x[1] <= x[3] for x in lst):
+                    pj.append(f"{w['window']}: {g['team']} {pos} lists a projection outside its range")
+    suite.check(PORTAL, "a listed yards projection sits inside its own range", not pj,
+                pj[0] if pj else f"{n_pj:,} listed projections" + (f"; made before the rule: {', '.join(older)}" if older else ""))
+    # Defenders (BOARD-DEFENSE): a listing of season counts. Every count is one a season can hold and the counts agree
+    # with each other (solo tackles within total tackles, sacks within tackles for loss); a per-game divisor is a real
+    # season's games and is absent for FCS teams, whose schedules the games table does not hold; groups are the four
+    # in the set order, in name order inside each (the listing ranks nobody); the index states the count.
+    dv, n_dv = [], 0
+    for w in idx:
+        path = f"site/data/cfb/portal/defense_{w['window']}.json"
+        if not suite.path(path).exists():
+            if w.get("defenders") is not None:
+                dv.append(f"{w['window']}: the index counts {w['defenders']} defenders and there is no file")
+            continue
+        d = suite.load(path)
+        if d["groups"] != ["EDGE", "DB", "LB", "DL"] or w.get("defenders") != len(d["players"]):
+            dv.append(f"{w['window']}: groups {d['groups']}, {len(d['players'])} defenders, the index says {w.get('defenders')}")
+        order = [(d["groups"].index(r["grp"]), r["name"], r["id"]) for r in d["players"] if r["grp"] in d["groups"]]
+        if order != sorted(order) or len(order) != len(d["players"]) or len({r["id"] for r in d["players"]}) != len(d["players"]):
+            dv.append(f"{w['window']}: defenders are not one row a player, by group and then name")
+        for r in d["players"]:
+            n_dv += 1
+            c = {k: r.get(k) for k in ("tkl", "solo", "tfl", "sack", "hur", "pd", "int")}
+            have = {k: v for k, v in c.items() if v is not None}
+            bad = (any(v < 0 for v in have.values()) or have.get("tkl", 0) > DEF_MAX["tkl"] or have.get("sack", 0) > DEF_MAX["sack"]
+                   or have.get("int", 0) > DEF_MAX["int"] or have.get("solo", 0) > have.get("tkl", 1e9) or have.get("sack", 0) > have.get("tfl", 1e9)
+                   or (r.get("g") is not None and not (1 <= r["g"] <= 16)) or (r["lvl"] == "FCS" and r.get("g") is not None)
+                   or r["lvl"] not in ("Power", "G5", "FCS") or any(k in r for k in ("rank", "fit", "proj", "pct")))
+            if bad:
+                dv.append(f"{w['window']}: {r['name']} ({r['grp']}, {r['lvl']}) has {have} in {r.get('g')} team games")
+                break
+    suite.check(PORTAL, "defenders are a listing: one row a player by group and name, with season counts a season can hold and no grade", not dv,
+                dv[0] if dv else (f"{n_dv:,} defenders" if n_dv else "no window lists defenders yet"))
+    # Defenders' pages and a program's defensive openings (DEF-PAGES), in files written since then. A player: his room
+    # is his group's, his page path is the registry's, his shares of the team's work are ones one player can hold and
+    # absent for an FCS team, his season lines are in order, before the window, hold counts a season can hold, and
+    # last season's add up to the row's own tackles. A program: once, with shares between nothing and everything and
+    # the portal's part inside the whole.
+    reg = suite.load("site/data/cfb/player_urls.json") if suite.path("site/data/cfb/player_urls.json").exists() else {}
+    dp, n_dp = [], 0
+    for w in idx:
+        path = f"site/data/cfb/portal/defense_{w['window']}.json"
+        if not suite.path(path).exists():
+            continue
+        d = suite.load(path)
+        if "programs" not in d:
+            if any("seasons" in r or "tsh" in r for r in d["players"]):
+                dp.append(f"{w['window']}: defenders carry page fields and the file has no programs")
+            continue
+        if d.get("rooms") != ["DL", "LB", "DB"]:
+            dp.append(f"{w['window']}: rooms are {d.get('rooms')}")
+        for r in d["players"]:
+            n_dp += 1
+            lines = r.get("seasons")
+            last = [x for x in lines or [] if x["season"] == w["window"] - 1]
+            bad = (r.get("room") != DEF_ROOMS.get(r["grp"]) or (reg.get(r["id"]) or [None])[-1] != r.get("url") or lines is None
+                   or any(not (0 <= r[k] <= DEF_SHARE_MAX) for k in ("tsh", "hsh") if r.get(k) is not None)
+                   or (r["lvl"] == "FCS" and (r.get("tsh") is not None or r.get("hsh") is not None))
+                   or [x["season"] for x in lines] != sorted(x["season"] for x in lines) or any(x["season"] >= w["window"] for x in lines)
+                   or any(x["tkl"] < 0 or x["tkl"] > DEF_MAX["tkl"] or x["sack"] > DEF_MAX["sack"] or x["int"] > DEF_MAX["int"] or x["solo"] > x["tkl"]
+                          or x["sack"] > x["tfl"] or (x.get("g") is not None and not (1 <= x["g"] <= 16)) for x in lines)
+                   or (r.get("tkl") is not None and abs(sum(x["tkl"] for x in last) - r["tkl"]) > 0.11))
+            if bad:
+                dp.append(f"{w['window']}: {r['name']} ({r['grp']}, room {r.get('room')}, {r.get('url')}) has shares {r.get('tsh')}, {r.get('hsh')} and lines {lines}")
+                break
+        teams = [x["team"] for x in d["programs"]]
+        if len(set(teams)) != len(teams) or len(teams) < DEF_MIN_PROGRAMS:
+            dp.append(f"{w['window']}: {len(teams)} programs with defensive openings, {len(set(teams))} distinct")
+        for x in d["programs"]:
+            for room, o in x["open"].items():
+                if (room not in d.get("rooms", []) or o.get("n", 0) < 1 or "tkl" not in o
+                        or any(not (0 <= o[f"{k}_p"] <= o[k] + 1e-9 <= 1 + 1e-9) for k in ("tkl", "hav") if k in o)):
+                    dp.append(f"{w['window']}: {x['team']} {room} opening is {o}")
+                    break
+    suite.check(PORTAL, "a defender's page fields and a program's defensive openings hold together: rooms, paths, shares one player can hold, season lines that add up", not dp,
+                dp[0] if dp else (f"{n_dp:,} defenders" if n_dp else "no window has defenders' pages yet"))
+    suite.check(PORTAL, "a window with no entrants is labeled with when it opens", not unopened,
+                unopened[0] if unopened else ", ".join(f"{w['window']} opens {w['opens']}" for w in idx if w["players"] == 0) or "every window has entrants")
+
+
+def portal_players(suite: Suite) -> None:
+    """The records behind the player pages (CFB-PLAYER-PAGES), for every window that has them: the board's players and
+    no others, each with the page path the registry holds; nobody listed at the program he is leaving; season lines a
+    football season could produce."""
+    idx = suite.load("site/data/cfb/portal/index.json")["windows"]
+    have = [w["window"] for w in idx if suite.path(f"site/data/cfb/portal/players_{w['window']}.json").exists()]
+    who, own, lines, n = [], [], [], 0
+    reg = suite.load("site/data/cfb/player_urls.json") if suite.path("site/data/cfb/player_urls.json").exists() else {}
+    fc, n_fc = [], 0
+    for t in have:
+        board = suite.load(f"site/data/cfb/portal/board_{t}.json")
+        b = board["players"]
+        recs = suite.load(f"site/data/cfb/portal/players_{t}.json")["players"]
+        newest = t == max(have)
+        # The profile's forecast (CFBM-PUBLISH 3): a projected percentile sits inside its range and inside 0 and 100, only
+        # on a component that had a percentile last season, and only on a board that describes the forecast (which
+        # then says how its range has held, RANGE_HELD as for the fit's); a described forecast is on some player.
+        hp = board.get("profile")
+        if hp and not (0 < hp.get("range_level", 0) < 1 and abs(hp.get("range_held", -1) - hp["range_level"]) <= RANGE_HELD and hp.get("range_rows", 0) > 0
+                       and hp.get("model") and hp.get("state")):
+            fc.append(f"{t}: the forecast's description is {hp}")
+        seen = 0
+        for r in recs:
+            for c in r.get("profile", []):
+                if "proj" not in c:
+                    continue
+                seen += 1
+                if not hp or c.get("pct") is None or not (0 <= c["proj_lo"] <= c["proj"] <= c["proj_hi"] <= 100):
+                    fc.append(f"{t}: {r['name']} {c['label']}: projected {c['proj']} ({c.get('proj_lo')} to {c.get('proj_hi')}), last season {c.get('pct')}")
+                    break
+        n_fc += seen
+        if hp and recs and not seen:
+            fc.append(f"{t}: the board describes a forecast and no player carries one")
+        if [r["id"] for r in recs] != [r["id"] for r in b]:
+            who.append(f"{t}: {len(recs):,} records for {len(b):,} board players")
+        for r in recs:
+            n += 1
+            # His path is the registry's current one in the newest window. An older window is not rebuilt, and a player
+            # in both whose name the source changed has moved since (first seen Dec 4 2026: a "Jr." dropped between
+            # the 2026 and 2027 windows); there his path must still be one of his own, which redirects.
+            mine = reg.get(r["id"], [])
+            if not r.get("url") or r["url"] not in (mine[-1:] if newest else mine):
+                who.append(f"{t}: {r['name']} has path {r.get('url')}, the registry {reg.get(r['id'])}")
+            if r["from"] in [x[0] for x in r.get("best", [])]:
+                own.append(f"{t}: {r['name']} has {r['from']}, the program he is leaving, among his landing spots")
+            seasons = [x["season"] for x in r["seasons"]]
+            if seasons != sorted(set(seasons)) or any(x >= t for x in seasons):
+                lines.append(f"{t}: {r['name']} has seasons {seasons}")
+            for x in r["seasons"]:
+                ps, ru, rc = x.get("pass") or {}, x.get("rush") or {}, x.get("rec") or {}
+                # Single-season FBS records: about 6,000 passing yards, 2,600 rushing, 2,100 receiving.
+                if (ps.get("cmp", 0) > ps.get("att", 0) or ps.get("yds", 0) > 6500 or ru.get("yds", 0) > 3000 or rc.get("yds", 0) > 2500
+                        or (x.get("share") is not None and not 0 <= x["share"] <= 1)
+                        or (x.get("epa_pct") is not None and not 0 <= x["epa_pct"] <= 100)):
+                    lines.append(f"{t}: {r['name']} {x['season']}: {ps} {ru} {rc} share {x.get('share')}")
+    if not have:
+        suite.check(PORTAL, "player records match the board and the page registry", True, "no window has player records yet")
+        return
+    suite.check(PORTAL, "player records match the board and the page registry", not who,
+                who[0] if who else f"{n:,} players in {len(have)} window(s)")
+    suite.check(PORTAL, "no player has the program he is leaving among his landing spots", not own, own[0] if own else "")
+    suite.check(PORTAL, "player season lines are in order and within what a season can hold", not lines, lines[0] if lines else "")
+    suite.check(PORTAL, "a projected percentile sits inside its range, on a board that says how the range has held", not fc,
+                fc[0] if fc else (f"{n_fc:,} projected components" if n_fc else "no window carries the profile's forecast yet"))
+
+
+def matchup_tool(suite: Suite) -> None:
+    meta = suite.load("site/data/cfb/meta.json")
+    pm = meta.get("power_model", {})
+    # A typical FBS game misses a good forecast by 12 to 13 points (root mean square about 16); home field is 2 to 3.
+    ok = pm.get("margin_sd") is not None and 12 <= pm["margin_sd"] <= 20 and 1 <= pm.get("home_points", 0) <= 5
+    suite.check(MU, "The margin's spread and home field are college-football-sized (spread 12 to 20 points, home 1 to 5)", ok,
+                f"spread {pm.get('margin_sd')}, home {pm.get('home_points')}")
+    wk = suite.load(f"site/data/cfb/team_week_{meta['season']}.json")
+    slugs = {t["id"] for t in suite.load("site/data/cfb/teams.json")}
+    rated = [(t["id"], t["series"][GT]["power"][-1]) for t in wk["teams"] if t["series"][GT]["power"][-1] is not None]
+    lost = [n for n, _ in rated if n not in slugs]
+    suite.check(MU, "Every team in the matchup tool has a team page", len(rated) >= 100 and not lost, f"e.g. {lost[0]}" if lost else f"{len(rated)} teams")
+    if rated:
+        gap = max(p for _, p in rated) - min(p for _, p in rated)
+        suite.within(MU, "The best team is a 25 to 80 point favorite over the worst on a neutral field", gap, 25, 80, ".1f", "points")
+
+
+def run(suite: Suite) -> None:
+    ratings(suite)
+    matchup_tool(suite)
+    game_logs(suite)
+    pbp(suite)
+    portal(suite)
+    portal_players(suite)

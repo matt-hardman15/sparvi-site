@@ -3,7 +3,7 @@ name: cfb_player_projection
 title: CFB player projection
 sport: cfb
 status: champion
-version: 1.2.2
+version: 1.2.4
 owner: Matt
 spec: 'For every QB, RB, WR, and TE on an FBS team''s projected roster as of May 1, his season yards at that team:
   QB passing yards on dropbacks, RB rushing yards, WR and TE receiving yards (RB receiving is projected as well),
@@ -119,6 +119,12 @@ backtest:
   gate_decided: 'Matt, 2026-11-15: strict in every position group (QB, RB, WR, TE): against each of carry and share-only,
     the 90% interval of the correlation edge (bootstrap by player) must be above zero. A position that fails ships
     experimental.'
+  candidate_must_beat_champion: true
+  candidate_rule: 'G-CAND (Matt, 2026-11-30; PLAN-cfb-models, Phase 0 decision 3): when this block names a `candidate`,
+    its module also returns the published version''s prediction for the same rows as `champion`, listed in `baselines`
+    and in `pass_gate.beats_baseline`. The candidate passes only if it clears the registered baselines as the champion
+    had to and its paired edge over the champion has a 90% interval above zero. A candidate that ties the champion
+    is a tie. The runner refuses a candidate block that leaves the champion out. No candidate is named yet.'
   too_good_r: 0.9
   not_applicable:
     label_permutation: 'Structural model (Matt, 2026-11-16): its skill comes from roster composition (who is on
@@ -134,8 +140,208 @@ backtest:
   vault:
     seasons:
     - 2026
-    note: Season 2026 outcomes are sealed until the season completes (January 2027).
-    accesses: 0
+    note: Season 2026 outcomes are sealed. They are read once, on Matt's go after the amendment of 2026-12-03 is
+      merged (the regular season, read as of December 3, 2026; before that amendment it was December 7 or 8, 2026,
+      through the conference championship games), after every candidate below has its frozen file's hash in this
+      block (Matt, 2026-12-01, VAULT-EARLY; first set for January 2027).
+    accesses: 1
+    opened:
+    - which: first
+      as_of: '2026-12-03'
+      games_through: '2026-11-28'
+      run: '47038874761'
+      code: bcbaeae1ea24050e7ed5772530c6ca508c6e68d5
+      record: cfb/research/output/vault_2026_first.json
+      report: review/cfb-models/vault_2026_first.md
+    candidates:
+    - name: search_share_v1
+      chosen: Matt, 2026-12-02
+      role: 'a component, not a candidate for the published projection: it predicts a player''s share of his team''s
+        work, not yards. A pass licenses building the yards projection around it; it does not change the published
+        version'
+      procedure: 'The search''s procedure at t = 2026 (cfb/research/search.py `freeze`): the 40 trials of space
+        v1 under seed 1 are fitted on seasons before 2026 and ranked on 2024 and 2025 by rank correlation within
+        position group; the best 3 are fitted on every earlier season and their predictions averaged. Nothing was
+        chosen by hand after the search of record.'
+      problem: share
+      space: v1
+      trials: 40
+      seed: 1
+      target: His share of his team's opportunities of his kind in 2026 (dropbacks, carries or targets), 0 when
+        he was on no team or had no work (cfb/research/targets.py `y_share`)
+      rows: Every QB, RB, WR and TE who was on a team in 2025 (cfb/research/matrix_problems.py `share`)
+      outcome_window: 'Season 2026 through the regular season: games through November 28, 2026, read as of December
+        3, 2026 (amended 2026-12-03, Matt; see `amended` in this entry). Before the amendment: through the conference
+        championship games, the vault opening December 7 or 8, 2026 (Matt, VAULT-EARLY). Conference championship
+        games, bowls and the playoff are not in the first score; the same frozen file is scored again on the full
+        season after the January 25, 2027 final, and both scores are reported. The first score decides the gate.'
+      amended: '2026-12-03 (Matt). The first score reads the 2026 regular season (games through November 28, read
+        as of December 3), not the season through the conference championship games, and the vault opens on Matt''s
+        go once this amendment is merged, not on December 7 or 8. It opens before the next pull of 2026 data (the
+        runner holds the December 2 pull), so every outcome is read from the same games. Reason: the board goes
+        to programs before the January window, and the refit and publication follow the opening; the days gained
+        were judged worth more than the title games. No 2026 outcome had been read by anyone or anything when this
+        was decided, and nothing else in this entry changes: the frozen file and its hash, the rows, the metric,
+        the baselines, the gate and the rescore on the finished season. Measured first on 2025, the same code reading
+        that season before and after its title games (review/cfb-models/early_reading.md; the aggregate files are
+        in cfb/research/output/early_reading/).'
+      metric: Rank correlation within position group, rows as weights, a group under 20 rows left out (cfb/research/search.py
+        `within`)
+      baselines:
+      - continues
+      - three_season
+      - translated
+      pass_gate:
+        beats_baseline:
+        - continues
+        - three_season
+        - translated
+        min_skill: 0.0
+        ci_excludes_zero: true
+        rule: for each baseline named, the 90% interval of the candidate's edge (players resampled) is above zero
+        decided: 'Matt, 2026-12-02: its own test, strict against every baseline within position group'
+      development:
+        search_of_record: cfb/research/output/search_share.json
+        report: review/cfb-models/search_share.md
+        trials: 40
+        seed: 1
+        space: v1
+        test_seasons:
+        - 2022
+        - 2023
+        - 2024
+        - 2025
+        selected_within: 0.548
+        selected_pooled: 0.5015
+        against:
+          continues:
+            within: 0.4249
+            edge_within: 0.1231
+            ci90:
+            - 0.1175
+            - 0.1286
+          three_season:
+            within: 0.415
+            edge_within: 0.133
+            ci90:
+            - 0.1268
+            - 0.138
+          translated:
+            within: 0.4405
+            edge_within: 0.1076
+            ci90:
+            - 0.1014
+            - 0.1132
+        between_seeds: 0.0072
+        shuffled_outcomes_within: -0.0026
+        rehearsal:
+          record: cfb/research/output/rehearsal_share.json
+          season: 2025
+          within: 0.5626
+          rows_scored: 7556
+          inputs_compared: 6028
+          sealed_rows_ready: 9224
+      frozen:
+        sha256: dfc2f3b946393d8fae8c16d33236a312db4d51deabf21931c7ad70a3a7122077
+        object: vault/cfbm/share/dfc2f3b946393d8fae8c16d33236a312db4d51deabf21931c7ad70a3a7122077.csv
+        rows: 9224
+        bytes: 460555
+        frozen_at: '2026-12-02'
+        code: 7fdd49c77fce866f594f145316620c115a6c6764
+        run: '46921165801'
+        record: cfb/research/output/freeze_share.json
+    - name: search_stay_v1
+      chosen: Matt, 2026-12-02
+      role: 'a component, not a candidate for the published projection: it predicts whether a player is on the same
+        team next season (PROJ-STAY). A pass licenses using it in place of the experience-only leave rate; it does
+        not change the published version'
+      procedure: 'The search''s procedure at t = 2026 (cfb/research/search.py `freeze`): the 40 trials of space
+        v1 under seed 1 are fitted on seasons before 2026 and ranked on 2024 and 2025 by rank correlation within
+        position group; the best 3 are fitted on every earlier season and their predictions averaged. Nothing was
+        chosen by hand after the search of record.'
+      problem: stay
+      space: v1
+      trials: 40
+      seed: 1
+      target: 1 if his team in 2026 is the team he was on in 2025, 0 if he was elsewhere or on no team (cfb/research/targets.py
+        `y_stay`)
+      rows: Every QB, RB, WR and TE who was on a team in 2025 (cfb/research/matrix_problems.py `stay`)
+      outcome_window: Rosters and box-score lines of the 2026 season as held when the vault opens, read as of December
+        3, 2026 (amended 2026-12-03, Matt; see `amended` in this entry; before the amendment the vault opened December
+        7 or 8, 2026). Who was on which team is settled by then; the same file is scored again after the January
+        25, 2027 final and both scores are reported. The first score decides the gate.
+      amended: '2026-12-03 (Matt). The first score reads the 2026 regular season (games through November 28, read
+        as of December 3), not the season through the conference championship games, and the vault opens on Matt''s
+        go once this amendment is merged, not on December 7 or 8. It opens before the next pull of 2026 data (the
+        runner holds the December 2 pull), so every outcome is read from the same games. Reason: the board goes
+        to programs before the January window, and the refit and publication follow the opening; the days gained
+        were judged worth more than the title games. No 2026 outcome had been read by anyone or anything when this
+        was decided, and nothing else in this entry changes: the frozen file and its hash, the rows, the metric,
+        the baselines, the gate and the rescore on the finished season. Measured first on 2025, the same code reading
+        that season before and after its title games (review/cfb-models/early_reading.md; the aggregate files are
+        in cfb/research/output/early_reading/).'
+      metric: Rank correlation within position group, rows as weights, a group under 20 rows left out (cfb/research/search.py
+        `within`)
+      baselines:
+      - eligibility
+      - no_entry
+      pass_gate:
+        beats_baseline:
+        - eligibility
+        - no_entry
+        min_skill: 0.0
+        ci_excludes_zero: true
+        rule: for each baseline named, the 90% interval of the candidate's edge (players resampled) is above zero
+        decided: 'Matt, 2026-12-02: its own test, strict against every baseline within position group'
+      development:
+        search_of_record: cfb/research/output/search_stay.json
+        report: review/cfb-models/search_stay.md
+        trials: 40
+        seed: 1
+        space: v1
+        test_seasons:
+        - 2022
+        - 2023
+        - 2024
+        - 2025
+        selected_within: 0.5502
+        selected_pooled: 0.5201
+        against:
+          eligibility:
+            within: 0.0924
+            edge_within: 0.4579
+            ci90:
+            - 0.4475
+            - 0.467
+          no_entry:
+            within: 0.3654
+            edge_within: 0.1848
+            ci90:
+            - 0.1774
+            - 0.1914
+        between_seeds: 0.0071
+        shuffled_outcomes_within: -0.0085
+        rehearsal:
+          record: cfb/research/output/rehearsal_stay.json
+          season: 2025
+          within: 0.604
+          rows_scored: 7556
+          inputs_compared: 4933
+          sealed_rows_ready: 9224
+      frozen:
+        sha256: 64fb2d70296bf82f24717ec8e2c8d1b94f716d3d799ba315985853250cd49f7b
+        object: vault/cfbm/stay/64fb2d70296bf82f24717ec8e2c8d1b94f716d3d799ba315985853250cd49f7b.csv
+        rows: 9224
+        bytes: 259351
+        frozen_at: '2026-12-02'
+        code: 7fdd49c77fce866f594f145316620c115a6c6764
+        run: '46921183452'
+        record: cfb/research/output/freeze_stay.json
+    candidates_registered: '2026-12-02 (Matt; CFBM-V). Two component tests are registered under `vault.candidates`:
+      the share search and the stay search (review/cfb-models/search_share.md, search_stay.md). Each has its own
+      target, baselines and gate, decided by Matt on Dec 2; neither is a candidate for the published projection,
+      whose registered test (yards by position against carry and share-only) is unchanged and is still scored once
+      on 2026 for the published version.'
 experimental: its QB, RB and WR projections beat both simple baselines (last season's yards; last season's share)
   in a 2021-2025 backtest, but those seasons were also used to find and fix bugs, so the clean test is the 2026
   season (scored in January 2027); its TE projections tied the baselines

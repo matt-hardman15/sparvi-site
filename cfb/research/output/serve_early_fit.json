@@ -1,0 +1,522 @@
+{
+ "dates": {
+  "2024-12-12": {
+   "as_the_source_shows": {
+    "baselines": {
+     "room": {
+      "edge": {
+       "ci90": [
+        null,
+        null
+       ],
+       "est": null
+      },
+      "within": null
+     },
+     "share_before": {
+      "edge": {
+       "ci90": [
+        null,
+        null
+       ],
+       "est": null
+      },
+      "within": null
+     },
+     "translated": {
+      "edge": {
+       "ci90": [
+        null,
+        null
+       ],
+       "est": null
+      },
+      "within": null
+     }
+    },
+    "entered_by_the_date": 10,
+    "may_on_the_same_rows": {
+     "baselines": {
+      "room": {
+       "edge": {
+        "ci90": [
+         null,
+         null
+        ],
+        "est": null
+       },
+       "within": null
+      },
+      "share_before": {
+       "edge": {
+        "ci90": [
+         null,
+         null
+        ],
+        "est": null
+       },
+       "within": null
+      },
+      "translated": {
+       "edge": {
+        "ci90": [
+         null,
+         null
+        ],
+        "est": null
+       },
+       "within": null
+      }
+     },
+     "pooled": 0.5714,
+     "rows": 10,
+     "within": null
+    },
+    "pooled": 0.535,
+    "rank_correlation_with_may": 0.9758,
+    "rows": 10,
+    "within": null
+   },
+   "no_destination_known": {
+    "baselines": {
+     "room": {
+      "edge": {
+       "ci90": [
+        null,
+        null
+       ],
+       "est": null
+      },
+      "within": null
+     },
+     "share_before": {
+      "edge": {
+       "ci90": [
+        null,
+        null
+       ],
+       "est": null
+      },
+      "within": null
+     },
+     "translated": {
+      "edge": {
+       "ci90": [
+        null,
+        null
+       ],
+       "est": null
+      },
+      "within": null
+     }
+    },
+    "entered_by_the_date": 10,
+    "may_on_the_same_rows": {
+     "baselines": {
+      "room": {
+       "edge": {
+        "ci90": [
+         null,
+         null
+        ],
+        "est": null
+       },
+       "within": null
+      },
+      "share_before": {
+       "edge": {
+        "ci90": [
+         null,
+         null
+        ],
+        "est": null
+       },
+       "within": null
+      },
+      "translated": {
+       "edge": {
+        "ci90": [
+         null,
+         null
+        ],
+        "est": null
+       },
+       "within": null
+      }
+     },
+     "pooled": 0.5714,
+     "rows": 10,
+     "within": null
+    },
+    "pooled": 0.535,
+    "rank_correlation_with_may": 0.9758,
+    "rows": 10,
+    "within": null
+   }
+  },
+  "2024-12-20": {
+   "as_the_source_shows": {
+    "baselines": {
+     "room": {
+      "edge": {
+       "ci90": [
+        -0.132,
+        0.1143
+       ],
+       "est": -0.0094
+      },
+      "within": 0.3806
+     },
+     "share_before": {
+      "edge": {
+       "ci90": [
+        -0.1138,
+        0.102
+       ],
+       "est": -0.0097
+      },
+      "within": 0.381
+     },
+     "translated": {
+      "edge": {
+       "ci90": [
+        -0.1337,
+        0.1014
+       ],
+       "est": -0.0134
+      },
+      "within": 0.3847
+     }
+    },
+    "entered_by_the_date": 140,
+    "may_on_the_same_rows": {
+     "baselines": {
+      "room": {
+       "edge": {
+        "ci90": [
+         -0.1282,
+         0.1048
+        ],
+        "est": -0.0148
+       },
+       "within": 0.4005
+      },
+      "share_before": {
+       "edge": {
+        "ci90": [
+         -0.0784,
+         0.12
+        ],
+        "est": 0.0214
+       },
+       "within": 0.3642
+      },
+      "translated": {
+       "edge": {
+        "ci90": [
+         -0.1044,
+         0.1203
+        ],
+        "est": 0.0141
+       },
+       "within": 0.3716
+      }
+     },
+     "pooled": 0.5273,
+     "rows": 140,
+     "within": 0.3856
+    },
+    "pooled": 0.5122,
+    "rank_correlation_with_may": 0.9852,
+    "rows": 140,
+    "within": 0.3713
+   },
+   "no_destination_known": {
+    "baselines": {
+     "room": {
+      "edge": {
+       "ci90": [
+        -0.1324,
+        0.1116
+       ],
+       "est": -0.0092
+      },
+      "within": 0.383
+     },
+     "share_before": {
+      "edge": {
+       "ci90": [
+        -0.1106,
+        0.1029
+       ],
+       "est": -0.0072
+      },
+      "within": 0.381
+     },
+     "translated": {
+      "edge": {
+       "ci90": [
+        -0.1312,
+        0.1041
+       ],
+       "est": -0.0109
+      },
+      "within": 0.3847
+     }
+    },
+    "entered_by_the_date": 140,
+    "may_on_the_same_rows": {
+     "baselines": {
+      "room": {
+       "edge": {
+        "ci90": [
+         -0.1282,
+         0.1048
+        ],
+        "est": -0.0148
+       },
+       "within": 0.4005
+      },
+      "share_before": {
+       "edge": {
+        "ci90": [
+         -0.0784,
+         0.12
+        ],
+        "est": 0.0214
+       },
+       "within": 0.3642
+      },
+      "translated": {
+       "edge": {
+        "ci90": [
+         -0.1044,
+         0.1203
+        ],
+        "est": 0.0141
+       },
+       "within": 0.3716
+      }
+     },
+     "pooled": 0.5273,
+     "rows": 140,
+     "within": 0.3856
+    },
+    "pooled": 0.5114,
+    "rank_correlation_with_may": 0.9848,
+    "rows": 140,
+    "within": 0.3738
+   }
+  },
+  "2025-01-15": {
+   "as_the_source_shows": {
+    "baselines": {
+     "room": {
+      "edge": {
+       "ci90": [
+        0.0,
+        0.1129
+       ],
+       "est": 0.0557
+      },
+      "within": 0.3322
+     },
+     "share_before": {
+      "edge": {
+       "ci90": [
+        -0.0289,
+        0.0647
+       ],
+       "est": 0.0205
+      },
+      "within": 0.3674
+     },
+     "translated": {
+      "edge": {
+       "ci90": [
+        -0.0268,
+        0.0738
+       ],
+       "est": 0.0227
+      },
+      "within": 0.3651
+     }
+    },
+    "entered_by_the_date": 629,
+    "may_on_the_same_rows": {
+     "baselines": {
+      "room": {
+       "edge": {
+        "ci90": [
+         -0.0338,
+         0.0768
+        ],
+        "est": 0.0215
+       },
+       "within": 0.3712
+      },
+      "share_before": {
+       "edge": {
+        "ci90": [
+         -0.0208,
+         0.069
+        ],
+        "est": 0.0256
+       },
+       "within": 0.3671
+      },
+      "translated": {
+       "edge": {
+        "ci90": [
+         -0.0202,
+         0.0781
+        ],
+        "est": 0.0279
+       },
+       "within": 0.3648
+      }
+     },
+     "pooled": 0.4829,
+     "rows": 629,
+     "within": 0.3927
+    },
+    "pooled": 0.4795,
+    "rank_correlation_with_may": 0.9917,
+    "rows": 629,
+    "within": 0.3879
+   },
+   "no_destination_known": {
+    "baselines": {
+     "room": {
+      "edge": {
+       "ci90": [
+        0.0134,
+        0.1276
+       ],
+       "est": 0.0695
+      },
+      "within": 0.3189
+     },
+     "share_before": {
+      "edge": {
+       "ci90": [
+        -0.0287,
+        0.0653
+       ],
+       "est": 0.021
+      },
+      "within": 0.3674
+     },
+     "translated": {
+      "edge": {
+       "ci90": [
+        -0.0263,
+        0.0746
+       ],
+       "est": 0.0232
+      },
+      "within": 0.3651
+     }
+    },
+    "entered_by_the_date": 629,
+    "may_on_the_same_rows": {
+     "baselines": {
+      "room": {
+       "edge": {
+        "ci90": [
+         -0.0338,
+         0.0768
+        ],
+        "est": 0.0215
+       },
+       "within": 0.3712
+      },
+      "share_before": {
+       "edge": {
+        "ci90": [
+         -0.0208,
+         0.069
+        ],
+        "est": 0.0256
+       },
+       "within": 0.3671
+      },
+      "translated": {
+       "edge": {
+        "ci90": [
+         -0.0202,
+         0.0781
+        ],
+        "est": 0.0279
+       },
+       "within": 0.3648
+      }
+     },
+     "pooled": 0.4829,
+     "rows": 629,
+     "within": 0.3927
+    },
+    "pooled": 0.4811,
+    "rank_correlation_with_may": 0.9865,
+    "rows": 629,
+    "within": 0.3884
+   }
+  }
+ },
+ "may": {
+  "baselines": {
+   "room": {
+    "edge": {
+     "ci90": [
+      0.0022,
+      0.0925
+     ],
+     "est": 0.0478
+    },
+    "within": 0.3961
+   },
+   "share_before": {
+    "edge": {
+     "ci90": [
+      0.0318,
+      0.1024
+     ],
+     "est": 0.068
+    },
+    "within": 0.3759
+   },
+   "translated": {
+    "edge": {
+     "ci90": [
+      0.0238,
+      0.1036
+     ],
+     "est": 0.0629
+    },
+    "within": 0.381
+   }
+  },
+  "pooled": 0.4602,
+  "rehearsal_on_record_within": 0.4442,
+  "rows": 1002,
+  "within": 0.4439
+ },
+ "pairs_against_the_matrix": {
+  "cells_that_differ": 0,
+  "inputs_compared": 4171,
+  "inputs_that_differ": 0,
+  "largest_prediction_difference": 0.0,
+  "rows": 1002
+ },
+ "rows": 1002,
+ "season": 2025,
+ "selected": [
+  7,
+  2,
+  25
+ ],
+ "trained_on": [
+  2021,
+  2024
+ ]
+}

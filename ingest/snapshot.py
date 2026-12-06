@@ -15,7 +15,7 @@ import sys
 import pandas as pd
 
 from ingest.common.snapshots import LocalStore, Table, day_after, now_utc, snapshot, store_from_env
-from sparvi.config import RAW, baseball, cfb, nfl
+from sparvi.config import RAW, baseball, cbb, cfb, nfl
 
 
 def baseball_tables() -> list[Table]:
@@ -23,7 +23,15 @@ def baseball_tables() -> list[Table]:
     t = [Table(f"statcast_{lvl}_{s}", RAW / f"statcast_{lvl}_{s}.parquet",
                ("game_pk", "at_bat_number", "pitch_number"), day_after("game_date"))
          for lvl, seasons in (("aaa", cfg.aaa_seasons), ("mlb", cfg.mlb_seasons)) for s in seasons]
-    t.append(Table("batter_heights", RAW / "batter_heights.parquet", ("batter",)))
+    # History seasons (PQ-WINDOW): pulled by hand for model development; a table only where the file exists, so CI
+    # and the refresh, which never pull them, are unaffected.
+    t += [Table(f"statcast_mlb_{s}", RAW / f"statcast_mlb_{s}.parquet", ("game_pk", "at_bat_number", "pitch_number"),
+                day_after("game_date")) for s in cfg.history_seasons if (RAW / f"statcast_mlb_{s}.parquet").exists()]
+    t += [Table(f"statcast_aaa_{s}", RAW / f"statcast_aaa_{s}.parquet", ("game_pk", "at_bat_number", "pitch_number"),
+                day_after("game_date")) for s in cfg.aaa_history_seasons if (RAW / f"statcast_aaa_{s}.parquet").exists()]
+    # Heights are looked up for the batters in whatever seasons are on the machine; one without the history seasons
+    # has fewer, which is not a deletion.
+    t.append(Table("batter_heights", RAW / "batter_heights.parquet", ("batter",), grow_only=True))
     t.append(Table(f"milb_players_{cfg.season}", RAW / f"milb_players_{cfg.season}.parquet", ("player_id", "level", "team_id")))
     t += [Table(f"aaa_affiliates_{s}", RAW / f"aaa_affiliates_{s}.parquet", ("team_id",)) for s in cfg.aaa_seasons]
     rosters = sorted(RAW.glob("rosters_40man_*.parquet"))       # dated files from pull_rosters.py; newest wins
@@ -99,21 +107,32 @@ def _portal_available(df: pd.DataFrame, ingested: pd.Timestamp) -> pd.Series:
 
 
 def cfb_player_tables() -> list[Table]:
-    from ingest.cfb.players import OUT, seasons
+    from ingest.cfb.players import OUT, recruits_done, seasons
     ss = seasons()
     t = []
     for s in ss["season"]:
         end = _by(pd.Timestamp(s + 1, 1, 31))
         t += [Table(f"players_roster_{s}", OUT / f"roster_{s}.parquet", ("id", "team"), _by(pd.Timestamp(s, 9, 1))),
-              Table(f"players_stats_{s}", OUT / f"stats_{s}.parquet", ("playerId", "team", "category", "statType"), end),
-              Table(f"players_usage_{s}", OUT / f"usage_{s}.parquet", ("id", "team"), end),
-              Table(f"players_ppa_{s}", OUT / f"ppa_{s}.parquet", ("id", "team"), end),
-              Table(f"players_wepa_{s}", OUT / f"wepa_{s}.parquet", ("kind", "athleteId", "team"), end)]
+              # Season-to-date numbers: about half the rows change after every Saturday, so the mass-update guard is off
+              # for them (it refused usage, PPA and WEPA every week from Nov 14 to Nov 20 2026; SNAP-GUARD).
+              Table(f"players_stats_{s}", OUT / f"stats_{s}.parquet", ("playerId", "team", "category", "statType"), end, restated=True),
+              Table(f"players_usage_{s}", OUT / f"usage_{s}.parquet", ("id", "team"), end, restated=True),
+              Table(f"players_ppa_{s}", OUT / f"ppa_{s}.parquet", ("id", "team"), end, restated=True),
+              Table(f"players_wepa_{s}", OUT / f"wepa_{s}.parquet", ("kind", "athleteId", "team"), end, restated=True)]
     # Portal entries are public the day after they're filed; each pull records new and changed entries
     # (destination, eligibility), which is the record the January board is graded against.
     t += [Table(f"players_portal_{s}", OUT / f"portal_{s}.parquet", ("firstName", "lastName", "origin", "transferDate"),
                 _portal_available) for s in ss["portal"]]
-    t += [Table(f"players_recruits_{s}", OUT / f"recruits_{s}.parquet", ("id",), _by(pd.Timestamp(s, 2, 15))) for s in ss["recruits"]]
+    # Announcements ahead of the window (PORTAL-ANNOUNCED): each status is recorded when first seen. The coming window only.
+    nxt = ss["portal"][-1]
+    t += [Table(f"players_announced_{nxt}", OUT / f"announced_{nxt}.parquet", ("source", "source_id"))]
+    # A class that is still being recruited is re-ranked by the source in one sweep (the 2027 class on Dec 2 2026, the
+    # start of the signing period: 2,370 of 2,942 rows, mostly rankings shifted by newly ranked players), so the
+    # mass-update guard is off until the class is final. It had the table refused in the weekly refresh, and it would
+    # have stopped the daily portal run, whose snapshot step is not allowed to fail (SNAP-RECRUITS). A finished class is
+    # not pulled again and keeps the guard.
+    t += [Table(f"players_recruits_{s}", OUT / f"recruits_{s}.parquet", ("id",), _by(pd.Timestamp(s, 2, 15)),
+                restated=not recruits_done(s)) for s in ss["recruits"]]
     return t
 
 
@@ -139,11 +158,49 @@ def _play_players_available(games_path, plays_path):
     return f
 
 
+def _kickoff_next_day(df: pd.DataFrame, ingested: pd.Timestamp) -> pd.Series:
+    """The day after the game's kickoff (`startDate`, UTC), as for plays."""
+    return pd.to_datetime(df["startDate"], utc=True).dt.tz_localize(None).dt.normalize() + pd.Timedelta(days=1)
+
+
+def cfb_extra_tables() -> list[Table]:
+    """Research tables for the player models (CFBM-D2): past seasons, pulled once by hand (ingest/cfb/extra.py), a table
+    only where its file exists, so the refresh and CI are unaffected. Every one is the source's current value for a
+    past season, so each takes the date its content was public by, set late where that is uncertain:
+    game tables the day after kickoff; end-of-season numbers January 31; anything that describes the season's roster
+    or membership September 1; the source's returning production September 1 of the season it is for (it is computed
+    from the final roster, so it knows spring departures: not usable for a winter decision about that season); the
+    talent composite December 1 of its season; recruiting February 15 as for the recruits table; the draft May 1."""
+    from ingest.cfb.extra_tables import OUT, SPECS, public
+    out = []
+    for f in sorted(OUT.glob("*_[0-9][0-9][0-9][0-9].parquet")):
+        name, s = f.stem.rsplit("_", 1)
+        s = int(s)
+        if name not in SPECS:
+            continue
+        rule = {"kickoff": _game_available if name == "games_fcs" else _kickoff_next_day,
+                "season_start": _by(pd.Timestamp(s, 9, 1)), "talent": _by(pd.Timestamp(s, 12, 1)),
+                "signing": _by(pd.Timestamp(s, 2, 15)), "draft": _by(pd.Timestamp(s + 1, 5, 1)),
+                "season_end": _by(pd.Timestamp(s + 1, 1, 31))}[public(name)]
+        out.append(Table(f"extra_{name}_{s}", f, SPECS[name].key, rule))
+    return out
+
+
+def _season_over(df: pd.DataFrame, ingested: pd.Timestamp) -> pd.Series:
+    """January 31 after the row's season: who held a job during a season is public by its end."""
+    return pd.to_datetime((df["season"].astype("int64") + 1).astype(str) + "-01-31")
+
+
 def cfb_tables() -> list[Table]:
     cfg = cfb()
     d = RAW / "cfb"
-    t = cfb_player_tables()
+    t = cfb_player_tables() + cfb_extra_tables()
     t.append(Table("coaches", d / "coaches.parquet", ("season", "school", "coach_id"), _coach_available))
+    # Offensive coordinators from Wikipedia's team-season pages (ingest/cfb/coordinators.py; CC BY-SA 4.0), pulled by hand:
+    # a table only where its file exists. The page is today's revision, so a row is served only once its season is over
+    # (CFBM-1d: who coordinated a finished season; never the coming season's coordinator).
+    if (d / "coordinators.parquet").exists():
+        t.append(Table("coordinators", d / "coordinators.parquet", ("season", "school"), _season_over))
     for s in cfg.seasons:
         # Who was on each play (parsed from the cached play text, PLAYER-ADJ): one row per play x role.
         t.append(Table(f"play_players_{s}", d / "players" / f"play_players_{s}.parquet", ("play_id", "role"),
@@ -159,7 +216,85 @@ def cfb_tables() -> list[Table]:
     return t
 
 
-TABLES = {"baseball": baseball_tables, "nfl": nfl_tables, "cfb": cfb_tables}
+def _tipoff_next_day(df: pd.DataFrame, ingested: pd.Timestamp) -> pd.Series:
+    """A box score is known the day after the game."""
+    return pd.to_datetime(df["startDate"], utc=True).dt.tz_localize(None).dt.normalize() + pd.Timedelta(days=1)
+
+
+def _cbb_game_available(df: pd.DataFrame, ingested: pd.Timestamp) -> pd.Series:
+    """A final game's result is known the day after; any other row (scheduled, postponed) when first seen."""
+    first_seen = pd.Series(ingested.tz_localize(None).normalize(), index=df.index)
+    return _tipoff_next_day(df, ingested).where(df["status"].eq("final"), first_seen)
+
+
+def _not_played(df: pd.DataFrame) -> pd.Series:
+    """Games still on the schedule. The source sets a coming game's pre-game Elo to each team's current Elo, so every
+    game a team has left changes each time it plays: 4,031 of 4,434 scheduled games changed between Nov 27 and Nov 30
+    2026, and the mass-update guard refused the table four runs running (SNAP-SCHED). They are recorded like any row;
+    the guard counts the games that have started, which should hold still."""
+    return df["status"].eq("scheduled")
+
+
+def _poll_available(df: pd.DataFrame, ingested: pd.Timestamp) -> pd.Series:
+    d = pd.to_datetime(df["pollDate"], utc=True, errors="coerce").dt.tz_localize(None).dt.normalize() + pd.Timedelta(days=1)
+    return d.fillna(ingested.tz_localize(None).normalize())
+
+
+def _tipoff(df: pd.DataFrame, ingested: pd.Timestamp) -> pd.Series:
+    """A past season's line is taken as known at tip-off (the source keeps one row per game and book, no history)."""
+    return pd.to_datetime(df["startDate"], utc=True).dt.tz_localize(None)
+
+
+def _season_start(season: int):
+    """A past season's attribute tables (teams, rosters) are taken as known from its first day. Approximate: the source
+    keeps one version, so a mid-season change is already in it."""
+    c = cbb()
+    first = pd.Timestamp(c.start) - pd.DateOffset(years=c.season - season)
+    return lambda df, ingested: pd.Series(first, index=df.index)
+
+
+def cbb_history_tables() -> list[Table]:
+    """Past seasons (CBB-HIST): pulled by hand for model development and backtests; a table only where its file exists,
+    so the daily workflow, which never pulls them, is unaffected. No ratings tables: the source overwrites them, so a
+    past season's would be end-of-season values. Game data is known the day after tip-off, as in the current season.
+    Lines are for scoring forecasts only, never a feature."""
+    d, out = RAW / "cbb", []
+    for s in cbb().history_seasons:
+        f = lambda name, s=s: d / f"{name}_{s}.parquet"  # noqa: E731
+        out += [Table(f"cbb_teams_{s}", f("teams"), ("id",), _season_start(s)),
+                Table(f"cbb_games_{s}", f("games"), ("id",), _cbb_game_available),
+                Table(f"cbb_team_games_{s}", f("team_games"), ("gameId", "teamId"), _tipoff_next_day),
+                Table(f"cbb_player_games_{s}", f("player_games"), ("gameId", "teamId", "player_athleteId"), _tipoff_next_day),
+                Table(f"cbb_lines_{s}", f("lines"), ("gameId", "provider"), _tipoff),
+                Table(f"cbb_rankings_{s}", f("rankings"), ("season", "seasonType", "week", "pollType", "teamId"), _poll_available),
+                Table(f"cbb_roster_{s}", f("roster"), ("teamId", "player_id"), _season_start(s)),
+                # No dates at the source and the destination is overwritten: taken as known when the next season starts.
+                Table(f"cbb_portal_{s}", f("portal"), ("id",), _season_start(s + 1))]
+    return [t for t in out if t.path.exists()]
+
+
+def cbb_tables() -> list[Table]:
+    """College basketball (CBB-0a): the current season, then any past seasons on disk (cbb_history_tables). Ratings,
+    lines and rosters are overwritten at the source,
+    so each version is recorded when first seen; that record is why the pull started before there were any pages
+    (The three ratings tables change wholesale every night; at 365 rows they are under the mass-update guard's floor.
+    The games table is the whole schedule: the guard leaves out its games not yet played, see _not_played.)"""
+    s, d = cbb().season, RAW / "cbb"
+    f = lambda name: d / f"{name}_{s}.parquet"  # noqa: E731
+    return cbb_history_tables() + [Table(f"cbb_teams_{s}", f("teams"), ("id",)),
+            Table(f"cbb_games_{s}", f("games"), ("id",), _cbb_game_available, unsettled=_not_played),
+            Table(f"cbb_team_games_{s}", f("team_games"), ("gameId", "teamId"), _tipoff_next_day),
+            Table(f"cbb_player_games_{s}", f("player_games"), ("gameId", "teamId", "player_athleteId"), _tipoff_next_day),
+            Table(f"cbb_lines_{s}", f("lines"), ("gameId", "provider")),
+            Table(f"cbb_rankings_{s}", f("rankings"), ("season", "seasonType", "week", "pollType", "teamId"), _poll_available),
+            Table(f"cbb_ratings_adjusted_{s}", f("ratings_adjusted"), ("teamId",)),
+            Table(f"cbb_ratings_srs_{s}", f("ratings_srs"), ("teamId",)),
+            Table(f"cbb_ratings_elo_{s}", f("ratings_elo"), ("teamId",)),
+            Table(f"cbb_roster_{s}", f("roster"), ("teamId", "player_id"))] + \
+        ([Table(f"cbb_portal_{s}", f("portal"), ("id",))] if f("portal").exists() else [])     # from the spring window
+
+
+TABLES = {"baseball": baseball_tables, "nfl": nfl_tables, "cfb": cfb_tables, "cbb": cbb_tables}
 
 
 def main() -> int:
@@ -168,6 +303,8 @@ def main() -> int:
     ap.add_argument("--require", action="store_true", help="fail if R2 isn't configured")
     ap.add_argument("--local", help="write to this folder instead of R2")
     ap.add_argument("--allow-mass-update", action="store_true", help="accept >20%% of a table's rows changing at once")
+    ap.add_argument("--only", nargs="+", metavar="TABLE", help="snapshot only these tables (use with --allow-mass-update, so an "
+                    "override meant for one table can't record another's)")
     a = ap.parse_args()
 
     store = LocalStore(a.local) if a.local else store_from_env()
@@ -176,7 +313,17 @@ def main() -> int:
         return 1 if a.require else 0
     ingested = now_utc()
     failed = False
-    for t in TABLES[a.sport]():
+    tables = TABLES[a.sport]()
+    if a.only:
+        unknown = sorted(set(a.only) - {t.name for t in tables})
+        if unknown:
+            print(f"not {a.sport} tables: {', '.join(unknown)}")
+            return 2
+        tables = [t for t in tables if t.name in a.only]
+    elif a.allow_mass_update:
+        print("--allow-mass-update needs --only TABLE [TABLE ...]: an override is for the tables you have looked at.")
+        return 2
+    for t in tables:
         if not t.path.exists():
             print(f"  {t.name:<24} missing ({t.path.name}), skipped")
             continue

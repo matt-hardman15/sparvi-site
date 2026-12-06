@@ -1,0 +1,157 @@
+{
+ "as_of": "2025-12-03",
+ "bytes": 59647,
+ "code": "972ceae372b01702bfdd0411aef46f1ae16f509b",
+ "ok": true,
+ "opening": {
+  "coverage": 0.9882,
+  "evaluation": {
+   "baselines": {
+    "champion": {
+     "paired": {
+      "blocks": 751,
+      "bootstrap": 2000,
+      "ci90": [
+       0.051488857854116346,
+       0.19088211150656006
+      ],
+      "est": 0.1210885160122589,
+      "n": 753,
+      "seed": 7
+     },
+     "value": 0.3161811369721866
+    },
+    "profile_only": {
+     "paired": {
+      "blocks": 751,
+      "bootstrap": 2000,
+      "ci90": [
+       0.047542675221172365,
+       0.18369724486343122
+      ],
+      "est": 0.11767291248056921,
+      "n": 753,
+      "seed": 7
+     },
+     "value": 0.31959674050387626
+    },
+    "raw_production": {
+     "paired": {
+      "blocks": 751,
+      "bootstrap": 2000,
+      "ci90": [
+       -0.005241747494664981,
+       0.11017633549935332
+      ],
+      "est": 0.05166426324859108,
+      "n": 753,
+      "seed": 7
+     },
+     "value": 0.3856053897358544
+    },
+    "share_before": {
+     "paired": {
+      "blocks": 751,
+      "bootstrap": 2000,
+      "ci90": [
+       -0.0065329869251698315,
+       0.10563801666642528
+      ],
+      "est": 0.04793862204620675,
+      "n": 753,
+      "seed": 7
+     },
+     "value": 0.38933103093823873
+    },
+    "transfer_rating": {
+     "paired": {
+      "blocks": 751,
+      "bootstrap": 2000,
+      "ci90": [
+       0.15935910007331588,
+       0.3035055596185918
+      ],
+      "est": 0.23194106873069303,
+      "n": 753,
+      "seed": 7
+     },
+     "value": 0.20532858425375244
+    }
+   },
+   "by_fold": {
+    "2025": 0.4372696529844455
+   },
+   "metric": "spearman_r",
+   "n": 753,
+   "point": 0.4372696529844455
+  },
+  "gate": {
+   "checks": {
+    "beats_baseline": true,
+    "ci_excludes_zero": false,
+    "min_skill": true
+   },
+   "gap": 0.04793862204620675,
+   "passed": false,
+   "per_baseline": {
+    "champion": {
+     "ci90_low": 0.051488857854116346,
+     "gap": 0.1210885160122589
+    },
+    "profile_only": {
+     "ci90_low": 0.047542675221172365,
+     "gap": 0.11767291248056921
+    },
+    "raw_production": {
+     "ci90_low": -0.005241747494664981,
+     "gap": 0.05166426324859108
+    },
+    "share_before": {
+     "ci90_low": -0.0065329869251698315,
+     "gap": 0.04793862204620675
+    },
+    "transfer_rating": {
+     "ci90_low": 0.15935910007331588,
+     "gap": 0.23194106873069303
+    }
+   }
+  },
+  "min_coverage": 0.8,
+  "ok": true,
+  "passed": false,
+  "path": "under_card",
+  "rows_in_the_cards_test": 762,
+  "rows_with_a_frozen_prediction": 753,
+  "run": true
+ },
+ "problem": "fit",
+ "rehearsal": {
+  "baselines": {
+   "room": {
+    "pooled": 0.4037,
+    "within": 0.3961
+   },
+   "share_before": {
+    "pooled": 0.4019,
+    "within": 0.3759
+   },
+   "translated": {
+    "pooled": 0.4475,
+    "within": 0.381
+   }
+  },
+  "inputs_absent_from_the_season": 45,
+  "inputs_compared": 6017,
+  "pooled": 0.4602,
+  "rows_frozen": 1002,
+  "rows_scored": 1002,
+  "season": 2025,
+  "selected": [
+   7,
+   2,
+   25
+  ],
+  "within": 0.4439
+ },
+ "season": 2025
+}

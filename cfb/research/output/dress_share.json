@@ -1,0 +1,123 @@
+{
+ "agrees_with_rehearsal": {
+  "baselines": true,
+  "rows": true,
+  "within": true
+ },
+ "as_of": "2025-12-08",
+ "bytes": 391946,
+ "code": "9b621b75b7bbfb5da5ebbce4b61a5b9d35b15eb5",
+ "ok": true,
+ "opening": {
+  "early": {
+   "baselines": {
+    "continues": {
+     "edge": {
+      "ci90": [
+       0.1897,
+       0.2136
+      ],
+      "est": 0.2016
+     },
+     "within": 0.3619
+    },
+    "three_season": {
+     "edge": {
+      "ci90": [
+       0.2024,
+       0.2261
+      ],
+      "est": 0.2145
+     },
+     "within": 0.349
+    },
+    "translated": {
+     "edge": {
+      "ci90": [
+       0.1676,
+       0.1918
+      ],
+      "est": 0.1798
+     },
+     "within": 0.3838
+    }
+   },
+   "passed": true,
+   "pooled": 0.5123,
+   "rows_frozen": 7556,
+   "rows_scored": 7556,
+   "within": 0.5635
+  },
+  "finished": {
+   "baselines": {
+    "continues": {
+     "edge": {
+      "ci90": [
+       0.1912,
+       0.2152
+      ],
+      "est": 0.2032
+     },
+     "within": 0.3595
+    },
+    "three_season": {
+     "edge": {
+      "ci90": [
+       0.2039,
+       0.2276
+      ],
+      "est": 0.216
+     },
+     "within": 0.3467
+    },
+    "translated": {
+     "edge": {
+      "ci90": [
+       0.169,
+       0.1934
+      ],
+      "est": 0.1812
+     },
+     "within": 0.3814
+    }
+   },
+   "passed": true,
+   "pooled": 0.5132,
+   "rows_frozen": 7556,
+   "rows_scored": 7556,
+   "within": 0.5626
+  },
+  "ok": true,
+  "path": "component"
+ },
+ "problem": "share",
+ "rehearsal": {
+  "baselines": {
+   "continues": {
+    "pooled": 0.3725,
+    "within": 0.3595
+   },
+   "three_season": {
+    "pooled": 0.367,
+    "within": 0.3467
+   },
+   "translated": {
+    "pooled": 0.4002,
+    "within": 0.3814
+   }
+  },
+  "inputs_absent_from_the_season": 48,
+  "inputs_compared": 6028,
+  "pooled": 0.5132,
+  "rows_frozen": 7556,
+  "rows_scored": 7556,
+  "season": 2025,
+  "selected": [
+   2,
+   17,
+   21
+  ],
+  "within": 0.5626
+ },
+ "season": 2025
+}

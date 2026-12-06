@@ -1,0 +1,42 @@
+{
+ "code": "9b2f0626929b597510a8c6a542938be0ee5ca316",
+ "problem": "share",
+ "rehearsal": {
+  "baselines": {
+   "continues": {
+    "pooled": 0.3725,
+    "within": 0.3595
+   },
+   "three_season": {
+    "pooled": 0.367,
+    "within": 0.3467
+   },
+   "translated": {
+    "pooled": 0.4002,
+    "within": 0.3814
+   }
+  },
+  "inputs_absent_from_the_season": 48,
+  "inputs_compared": 6028,
+  "pooled": 0.5132,
+  "rows_frozen": 7556,
+  "rows_scored": 7556,
+  "season": 2025,
+  "selected": [
+   2,
+   17,
+   21
+  ],
+  "within": 0.5626
+ },
+ "sealed_by_segment": {
+  "QB": 1373,
+  "RB": 2081,
+  "TE": 1813,
+  "WR": 3957
+ },
+ "sealed_inputs_absent": 36,
+ "sealed_rows": 9224,
+ "sealed_season": 2026,
+ "search_of_record": "cfb/research/output/search_share.json"
+}

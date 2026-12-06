@@ -21,6 +21,7 @@ import sys
 from datetime import date, timedelta
 
 import ingest.common.checks as common
+from ingest.cfb.integrity import classify
 from ingest.common.checks import Checks
 from sparvi.config import RAW, cfb
 from sparvi.io import write_json
@@ -87,6 +88,12 @@ def player_checks(c: Checks, d, cfg) -> None:
         if c.table(f"portal_{s}", d / f"portal_{s}.parquet", "portal") and players.portal_done(s):
             n = c.rows[f"portal_{s}"]
             c.add(f"portal_{s}: entries", n >= MIN_PORTAL_ENTRIES, f"{n:,} entries")
+    # Announced transfers for the coming window (PORTAL-ANNOUNCED): the file is there once the first pull has run.
+    ann = d / f"announced_{ss['portal'][-1]}.parquet"
+    if ann.exists() and c.table(ann.stem, ann, "announced"):
+        bad = c.sql(f"select count(*) from read_parquet('{ann.as_posix()}') where status not in ('announced', 'entered', 'withdrawn') "
+                    f"or try_cast(announced as date) is null or try_cast(announced as date) > current_date + 1")[0]
+        c.add(f"{ann.stem}: statuses and dates", bad == 0, f"{bad} rows with an unknown status or a date that is missing or ahead")
     for s in ss["recruits"]:
         if players.recruits_done(s):
             c.table(f"recruits_{s}", d / f"recruits_{s}.parquet", "recruits")
@@ -140,7 +147,10 @@ def run(today: date | None = None) -> bool:
             through = {"season": s, "week": wk, "last_game": str(last) if last else None}
     player_checks(c, d / "players", cfg)
     ok = c.finish(through)
-    # Listed for /status/: games whose play-by-play is far from the official score (kept in the ratings).
+    # Listed for /status/: games whose play-by-play is far from the official score, with the class the ratings'
+    # integrity rule gives them (int_cfb_game_integrity.sql; the decisions are in cfb_pbp_integrity.json after the build).
+    for x in big_gaps:
+        x["class"] = classify(*map(float, x["result"].split("-")), *map(float, x["pbp"].split("-")))
     st = json.loads((common.STATUS / "cfb.json").read_text(encoding="utf-8"))
     st["score_gaps"] = big_gaps
     write_json(common.STATUS / "cfb.json", st, indent=1)

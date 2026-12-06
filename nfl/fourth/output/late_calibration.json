@@ -1,0 +1,50 @@
+{
+  "seasons": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "late_seconds": 120,
+  "buckets": [
+    {
+      "bucket": "rest of the game",
+      "plays": 212982,
+      "ece": 0.0154,
+      "brier": 0.1621
+    },
+    {
+      "bucket": "last 2:00 of the first half",
+      "plays": 19256,
+      "ece": 0.0161,
+      "brier": 0.1637
+    },
+    {
+      "bucket": "4th quarter, 2:00 to 1:00",
+      "plays": 7207,
+      "ece": 0.0133,
+      "brier": 0.082
+    },
+    {
+      "bucket": "4th quarter, last 1:00",
+      "plays": 5773,
+      "ece": 0.0229,
+      "brier": 0.0849
+    },
+    {
+      "bucket": "overtime",
+      "plays": 1474,
+      "ece": 0.0576,
+      "brier": 0.2202
+    }
+  ],
+  "ece_judged": 0.0154,
+  "ece_late": 0.0109,
+  "leading_late": {
+    "plays": 617,
+    "predicted": 0.9595,
+    "won": 0.9984
+  }
+}

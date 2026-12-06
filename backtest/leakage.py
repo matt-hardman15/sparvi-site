@@ -8,7 +8,8 @@
   averages several shuffles, for models whose single shuffle is noisy). The model
   must then have no skill: the 90% interval of its correlation with the outcome includes zero. For metrics
   other than correlation (board recall), the 90% interval of its edge over the spec's `null_baseline` (random)
-  includes zero.
+  includes zero. Error metrics over several shuffles are one-sided, and their interval counts two sources of
+  chance: which rows are in the test fold and which shuffles were drawn (A5-PERM).
 - too_good: the prediction's correlation with the outcome stays under a ceiling (default 0.9) that no
   honest model of a noisy sports outcome reaches; for other metrics, the metric itself stays under the
   spec's `too_good` ceiling.
@@ -61,19 +62,20 @@ def label_permutation(mod, fold, seed: int = 1, n_boot: int = 1000, spec: dict |
     pred = mod.predict(mod.fit(loader, fold, permute_seed=seed), loader, fold)
     df = pred.merge(mod.outcome(loader, fold), on="entity_id").reset_index(drop=True)
     metric = (spec or {}).get("primary_metric", "pearson_r")
-    if metric != "pearson_r" and int((spec or {}).get("permutation_seeds", 1)) > 1:
+    corr = metric in metrics.CORRELATIONS
+    if not corr and int((spec or {}).get("permutation_seeds", 1)) > 1:
         return _permutation_mean_loss(mod, fold, loader, df, metric, spec, seed, n_boot)
-    if metric != "pearson_r":
+    if not corr:
         null = spec["null_baseline"]
         p = metrics.paired_bootstrap(df, metric, "point", null, "y", spec.get("block"), n=n_boot, seed=seed)
         lo, hi = p["ci90"]
         return {"passed": lo <= 0 <= hi, "edge_over": null, "est": p["est"], "ci90": [lo, hi], "n": int(len(df))}
     seeds = int((spec or {}).get("permutation_seeds", 1))
     if seeds > 1:
-        return _permutation_mean(mod, fold, loader, df, seed, seeds)
+        return _permutation_mean(mod, fold, loader, df, seed, seeds, metric)
     rng = np.random.default_rng(seed)
-    r = metrics.pearson(df["point"], df["y"])
-    draws = [metrics.pearson(*(df.loc[idx, c] for c in ("point", "y"))) for idx in
+    r = metrics.score(metric, df["point"], df["y"])
+    draws = [metrics.score(metric, *(df.loc[idx, c] for c in ("point", "y"))) for idx in
              (rng.integers(0, len(df), len(df)) for _ in range(n_boot))]
     lo, hi = float(np.percentile(draws, 5)), float(np.percentile(draws, 95))
     return {"passed": lo <= 0 <= hi, "r": r, "ci90": [lo, hi], "n": int(len(df))}
@@ -84,11 +86,19 @@ ROW_LOSS = {"brier": lambda p, y: (p - y) ** 2, "mae": lambda p, y: np.abs(p - y
 
 def _permutation_mean_loss(mod, fold, loader, first: pd.DataFrame, metric: str, spec: dict, seed: int, n_boot: int) -> dict:
     """Shuffled-label test over `permutation_seeds` seeds for loss metrics (F4, Matt 2026-11-18): each row's loss minus
-    the null's, averaged over the seeds, then a block bootstrap of that mean. One seed's noise function can line up with
-    a strong real predictor by chance in either direction; a leak lines up in every seed. One-sided (Matt, 2026-11-18):
-    a model fit to noise is worse than a constant on average (its predictions add variance), so the test fails only when
-    the shuffled-label model is significantly *better* than the null (the 90% interval of the loss difference entirely
-    below zero)."""
+    the null's, averaged over the seeds. One seed's noise function can line up with a strong real predictor by chance in
+    either direction; a leak lines up in every seed. One-sided (Matt, 2026-11-18): a model fit to noise is worse than a
+    constant on average (its predictions add variance), so the test fails only when the shuffled-label model is
+    significantly *better* than the null (the 90% interval of the loss difference entirely below zero).
+
+    The interval has two parts, added in quadrature (A5-PERM, 2026-11-22). A block bootstrap of the seed-averaged
+    difference measures the chance in which rows are in the fold. It cannot see the chance in which shuffles were drawn:
+    a shuffled fit makes an error every test row shares (one random slope for everyone), so that error does not average
+    out across rows, only across shuffles. That part is a t interval on the per-shuffle means (seeds - 1 df), as
+    `_permutation_mean` uses for correlations. With the bootstrap alone, the translation's 2026 fold failed on 5
+    shuffles and passed on 20 with nothing wrong either way: per-shuffle values swung by 0.011 inside an interval 0.004
+    wide."""
+    from scipy import stats
     null, block, seeds = spec["null_baseline"], spec.get("block"), int(spec["permutation_seeds"])
     loss = ROW_LOSS[metric]
     key = first[["entity_id"]].copy()
@@ -107,23 +117,28 @@ def _permutation_mean_loss(mod, fold, loader, first: pd.DataFrame, metric: str, 
     rng = np.random.default_rng(seed)
     idx = rng.integers(0, len(sums), size=(n_boot, len(sums)))
     boot = sums[idx].sum(axis=1) / counts[idx].sum(axis=1)
-    lo, hi = float(np.quantile(boot, 0.05)), float(np.quantile(boot, 0.95))
+    est = float(np.nanmean(mean_d))
+    rows_lo, rows_hi = float(np.quantile(boot, 0.05)), float(np.quantile(boot, 0.95))
+    shuffles = float(stats.t.ppf(0.95, seeds - 1) * np.std(per_seed, ddof=1) / np.sqrt(seeds))
+    lo, hi = est - float(np.hypot(est - rows_lo, shuffles)), est + float(np.hypot(rows_hi - est, shuffles))
     return {"passed": hi >= 0, "rule": "one-sided: fail if the shuffled-label model beats the null",
-            "edge_over": null, "est": float(np.nanmean(mean_d)), "ci90": [lo, hi],
+            "edge_over": null, "est": est, "ci90": [lo, hi],
+            "interval": "rows (block bootstrap) and shuffles (t across per-shuffle means), in quadrature",
+            "ci90_rows_only": [rows_lo, rows_hi], "half_width_shuffles": shuffles,
             "seeds": seeds, "per_seed": per_seed, "n": int(len(first))}
 
 
-def _permutation_mean(mod, fold, loader, first: pd.DataFrame, seed: int, seeds: int) -> dict:
+def _permutation_mean(mod, fold, loader, first: pd.DataFrame, seed: int, seeds: int, metric: str = "pearson_r") -> dict:
     """Shuffled-label correlation over `seeds` permutations (the spec's `permutation_seeds`; Matt 2026-11-15). One
     permutation of a model whose rows cluster by player (the profile: ~7 features per player) swings far more than a
     bootstrap of that permutation shows, so a single seed fails often with nothing wrong. A leak shows in every seed:
     pass when the 90% interval of the mean across seeds (t, seeds - 1 df) includes zero."""
     from scipy import stats
-    rs = [metrics.pearson(first["point"], first["y"])]
+    rs = [metrics.score(metric, first["point"], first["y"])]
     for k in range(1, seeds):
         pred = mod.predict(mod.fit(loader, fold, permute_seed=seed + k), loader, fold)
         df = pred.merge(mod.outcome(loader, fold), on="entity_id")
-        rs.append(metrics.pearson(df["point"], df["y"]))
+        rs.append(metrics.score(metric, df["point"], df["y"]))
     m, sd = float(np.mean(rs)), float(np.std(rs, ddof=1))
     half = float(stats.t.ppf(0.95, seeds - 1)) * sd / np.sqrt(seeds)
     lo, hi = m - half, m + half
@@ -147,16 +162,19 @@ def not_applicable(test: str, declared: dict) -> dict | None:
     return {"passed": True, "not_applicable": reason}
 
 
-def run_all(name: str, mod, spec: dict, fold, scored: pd.DataFrame) -> dict:
+def run_all(name: str, mod, spec: dict, fold, scored: pd.DataFrame, clean: pd.DataFrame | None = None) -> dict:
+    """`clean`: the fold's predictions from an unpoisoned loader, when the caller already has them (the runner does, from
+    scoring the fold); fitted here otherwise. A fit is the expensive part of a run, and it is deterministic."""
     loader = Loader()
-    clean = mod.predict(mod.fit(loader, fold), loader, fold)
+    if clean is None:
+        clean = mod.predict(mod.fit(loader, fold), loader, fold)
     na = spec.get("not_applicable") or {}
     out = {"future_poisoning": future_poisoning(mod, fold, clean),
            "label_permutation": not_applicable("label_permutation", na) or label_permutation(mod, fold, spec=spec)}
     metric = spec.get("primary_metric", "pearson_r")
-    if metric == "pearson_r":
+    if metric in metrics.CORRELATIONS:
         ceiling = spec.get("too_good_r", 0.9)
-        r = metrics.pearson(scored["point"], scored["y"])
+        r = metrics.score(metric, scored["point"], scored["y"])
         out["too_good"] = {"passed": abs(r) < ceiling, "r": r, "ceiling": ceiling}
     else:   # too good = beyond the spec's bound in the metric's better direction (above it, or below it for errors)
         bound = spec["too_good"]
