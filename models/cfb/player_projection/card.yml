@@ -337,6 +337,114 @@ backtest:
         code: 7fdd49c77fce866f594f145316620c115a6c6764
         run: '46921183452'
         record: cfb/research/output/freeze_stay.json
+    after_opening:
+    - name: rebuilt_yards_v1
+      problem: yards
+      version: rebuilt_ypt
+      registered: '2026-12-06, after the opening of 2026-12-03 (CFBM-PUBLISH (2)). It is not among the candidates
+        frozen before the opening and is kept apart from them. What had been seen when it was registered: the fit
+        candidate''s frozen share had passed its own test on 2026 (its share at the destination against five baselines;
+        cfb/research/output/vault_2026_first.json), and the published projection had been scored on 2026 by its own
+        registered test on every player. A player''s yards and his share of the work are closely related, so this
+        test is not independent of the first. Not seen: any comparison of yards on 2026 transfers, for the rebuilt
+        yards, the published projection or last season''s yards.'
+      decided_by: 'Matt, 2026-12-06: score it once on 2026 now, from the fit candidate''s frozen file, and not wait
+        for the 2027 season'
+      role: 'a test of the yards a board would show for a transfer if they were built from the fit model''s share
+        (CFBM-PUBLISH (2)). A pass licenses publishing them as the next version of this projection for transfers,
+        labeled experimental until a season no one has seen scores them; it does not validate the projection for
+        returners or freshmen, and nothing is published by this entry'
+      procedure: 'cfb/proj/rebuilt.py `assemble`, version `rebuilt_ypt`, called by cfb/research/vault.py `yards`.
+        Rows: the published projection''s own transfers in its registered 2026 fold (decision date May 1, 2026),
+        each in his position''s own category (QB passing, RB rushing, WR and TE receiving), where the frozen file
+        holds a prediction for him in that position and the destination on record for his portal entry is the program
+        the projection has him at. Yards: the frozen share (limited to 0 to 1) x the program''s projected plays x a
+        rate. QB: projected pass plays x his projected yards per dropback. RB: projected run plays x his projected
+        yards per carry. WR, TE: projected pass plays x his own projected yards per target (his last two seasons, the
+        earlier at half weight, pulled toward his position''s mean by n / (n + K) with a shift per level changed; the
+        mean, the shift and K from seasons before 2026). The plays and the QB and RB rates are the published
+        projection''s own terms for that fold. Nothing is fitted to 2026 and nothing was chosen by hand after the
+        development run of record.'
+      target: His 2026 yards in his position's category, as the published projection's registered test counts them
+        (models/cfb/player_projection/backtest.py `outcome`)
+      outcome_window: 'The reading the opening made: season 2026 through the regular season (games through November
+        28, 2026), read as of December 3, 2026. The season''s tables are served no later than that date
+        (cfb/research/vault.py `read_as_of`), and the reading is refused if a later row is served or if the published
+        projection''s own score in it is not the one the opening recorded (rows within 1%, score within 0.005). Scored
+        again on the full season after the January 25, 2027 final, with the opening''s rescore; both are reported
+        and the first decides the gate.'
+      metric: Rank correlation with the outcome within position, averaged by rows (cfb/proj/rebuilt.py `compare`)
+      baselines:
+      - published
+      - last_season
+      baseline_columns:
+        published: point (the published projection's own prediction for the row)
+        last_season: carry (his yards last season in the category)
+      min_coverage: 0.8
+      coverage: the share of the published projection's 2026 transfers (own category) that are scored; under the
+        minimum the test is reported as not run and nothing passes
+      pass_gate:
+        beats_baseline:
+        - published
+        min_skill: 0.0
+        ci_excludes_zero: true
+        rule: the 90% interval of the rebuilt yards' edge over the published projection (players resampled, 1,000
+          draws, seed 7) is above zero. The edge over last season's yards is reported beside it and does not gate
+        decided: 'Matt, 2026-12-06 (the gate proposed with the development result and the choice to score 2026;
+          merged with this entry). Last season''s yards does not gate: in development the edge over it was
+          +0.0318 with a 90% interval from +0.0012, its low end at zero'
+      development:
+        record: cfb/proj/output/development_rebuilt.json
+        run: '47686867382'
+        seasons:
+        - 2023
+        - 2024
+        - 2025
+        note: exploratory. Every one of these seasons had been seen, the published projection was debugged on them,
+          and the receivers' assembly was corrected on them (the first version held the program's targets per pass
+          play twice)
+        rows: 1839
+        within: 0.4103
+        published_within: 0.2613
+        last_season_within: 0.3785
+        edge_over_published: 0.149
+        ci90:
+        - 0.1139
+        - 0.1833
+        edge_over_last_season: 0.0318
+        ci90_last_season:
+        - 0.0012
+        - 0.0622
+      rehearsal:
+        record: cfb/research/output/dress_fit_yards_2025.json
+        run: '47689196605'
+        what: 'season 2025 frozen as if sealed (the fit''s freeze rehearsal), its bytes read back as a stored file
+          and put through this test''s own code, read as of 2025-12-03 and read finished. One of the development
+          seasons, so not a test: it shows the code joins and scores a frozen file, and what the early reading changes'
+        frozen_rows: 1002
+        published_transfers: 778
+        scored: 765
+        coverage: 0.9833
+        early:
+          within: 0.3851
+          published_within: 0.2369
+          edge_over_published: 0.1482
+          ci90:
+          - 0.0937
+          - 0.1992
+        finished:
+          within: 0.3918
+          published_within: 0.2347
+          edge_over_published: 0.1571
+          ci90:
+          - 0.1015
+          - 0.2081
+      frozen:
+        sha256: 29ed12a060ad2352f6dbea6e1383ceb3f079c19c99e7f4c99549da9c6d1856e8
+        object: vault/cfbm/fit/29ed12a060ad2352f6dbea6e1383ceb3f079c19c99e7f4c99549da9c6d1856e8.csv
+        rows: 1047
+        note: the fit candidate's frozen file (models/cfb/system_fit/card.yml, `search_fit_v1`), frozen 2026-12-02
+          before the opening. No other file is read
     candidates_registered: '2026-12-02 (Matt; CFBM-V). Two component tests are registered under `vault.candidates`:
       the share search and the stay search (review/cfb-models/search_share.md, search_stay.md). Each has its own
       target, baselines and gate, decided by Matt on Dec 2; neither is a candidate for the published projection,

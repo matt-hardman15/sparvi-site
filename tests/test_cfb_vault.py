@@ -217,3 +217,104 @@ def test_a_season_can_be_read_as_the_opening_held_it(tmp_path):
     assert not L.has("extra_box_players_2025")
     with pytest.raises(KeyError, match="hidden"):
         L.load("extra_box_players_2025", "2025-12-03")
+
+
+# ---- the yards test (CFBM-PUBLISH (2); registered after the opening) ---------------------------------------------------
+def _projection_rows(n=240, seed=3) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Made-up scored rows of a published projection with their terms, and a fit prediction for each transfer."""
+    rng = np.random.default_rng(seed)
+    pos = np.repeat(["QB", "RB", "WR", "TE"], n // 4)
+    share = rng.uniform(0.02, 0.6, n)
+    pub = pd.DataFrame({"season": 2025, "player": [f"p{i}" for i in range(n)], "entity_id": [f"e{i}" for i in range(n)], "team": "A", "position": pos,
+                        "pos": pos, "category": pd.Series(pos).map({"QB": "QB", "RB": "RB", "WR": "WR_rec", "TE": "TE_rec"}).to_numpy(),
+                        "group": pd.Series(pos).map({"QB": "QB", "RB": "RB", "WR": "REC", "TE": "REC"}).to_numpy(), "status": "transfer",
+                        "dropbacks": 400.0, "runs": 300.0, "rate": 6.0, "rec_ypd": 7.0, "tpp": 0.7, "ypt": 9.0, "ypt_pos": 9.5, "share": 0.1})
+    pub["y"] = share * 2000 + rng.normal(0, 40, n)
+    pub["point"] = rng.uniform(0, 500, n)                         # a published projection with nothing in it
+    pub["carry"] = pub["y"] * 0.3 + rng.normal(0, 200, n)
+    fs = pd.DataFrame({"season": 2025, "player": pub["player"], "segment": pos, "destination": "A", "fit_share": share})
+    return pub, fs
+
+
+def test_rebuilt_yards_are_assembled_only_where_the_fit_predicted_him_there_in_his_position():
+    from cfb.proj import rebuilt as R
+    pub, fs = _projection_rows()
+    fs.loc[0, "destination"] = "B"                                # predicted at another program
+    fs.loc[1, "segment"] = "RB"                                   # predicted there, as a running back (he is a quarterback)
+    fs = pd.concat([fs, fs.iloc[[2]].assign(segment="TE")], ignore_index=True)     # a second prediction in another position
+    pub = pd.concat([pub, pub.iloc[[5]].assign(status="returner", player="r", entity_id="r")], ignore_index=True)
+    a = R.assemble(pub, fs)
+    assert a["counts"] == {"published_transfers": 240, "with_a_fit_prediction_there": 238, "fit_prediction_in_another_position": 1,
+                           "without_a_term": 0, "scored": 238}
+    m = a["whole"].set_index("player")
+    assert "p0" not in m.index and "p1" not in m.index and "r" not in m.index and m.index.is_unique
+    qb, rb, wr = m[m["position"] == "QB"].iloc[0], m[m["position"] == "RB"].iloc[0], m[m["position"] == "WR"].iloc[0]
+    assert qb[R.REGISTERED] == pytest.approx(qb["fit_share"] * 400 * 6.0) and rb[R.REGISTERED] == pytest.approx(rb["fit_share"] * 300 * 6.0)
+    assert wr[R.REGISTERED] == pytest.approx(wr["fit_share"] * 400 * 9.0)         # his own yards per target, not the program's
+    R_boot, R.N_BOOT = R.N_BOOT, 200
+    try:
+        res = R.compare(a["whole"], R.REGISTERED, ("point", "carry"))
+    finally:
+        R.N_BOOT = R_boot
+    assert res["within"][R.REGISTERED] > 0.9 and res["edge"]["point"]["interval_90"][0] > 0
+    with pytest.raises(AssertionError, match="more than one fit prediction"):
+        R.assemble(pub, pd.concat([fs, fs.iloc[[3]]], ignore_index=True))
+
+
+def test_the_yards_test_is_registered_on_the_fit_candidates_frozen_file():
+    import yaml
+    e = V.registered_yards()
+    fit = V.registered()["fit"]["frozen"]
+    assert all(e["frozen"][k] == fit[k] for k in ("sha256", "object", "rows")) and e["problem"] == "yards"
+    assert e["pass_gate"] == {"beats_baseline": ["published"], "ci_excludes_zero": True, "min_skill": 0.0,
+                              "rule": e["pass_gate"]["rule"], "decided": e["pass_gate"]["decided"]}
+    assert e["baselines"] == ["published", "last_season"] and float(e["min_coverage"]) == V.YARDS_MIN_COVERAGE
+    assert "after the opening" in e["registered"] and e["decided_by"].startswith("Matt, 2026-12-06")
+    dev = json.loads((V.ROOT / e["development"]["record"]).read_text(encoding="utf-8"))["of_record"]
+    assert dev["version"] == e["version"] and dev["edge"]["point"]["point"] == e["development"]["edge_over_published"]
+    assert dev["edge"]["point"]["interval_90"] == e["development"]["ci90"] and dev["rows"] == e["development"]["rows"]
+    reh = json.loads((V.ROOT / e["rehearsal"]["record"]).read_text(encoding="utf-8"))["yards"]
+    for k in ("early", "finished"):
+        assert reh[k]["run"] and reh[k]["edge"]["point"]["point"] == e["rehearsal"][k]["edge_over_published"]
+        assert reh[k]["edge"]["point"]["interval_90"] == e["rehearsal"][k]["ci90"] and reh[k]["coverage"] == e["rehearsal"]["coverage"]
+    assert reh["early"]["within"] != reh["finished"]["within"]                 # the early reading is not the finished season
+    # The candidates frozen before the opening are as they were: this entry is not among them.
+    block = yaml.safe_load((V.ROOT / "models/cfb/player_projection/card.yml").read_text(encoding="utf-8"))["backtest"]["vault"]
+    assert [c["name"] for c in block["candidates"]] == ["search_share_v1", "search_stay_v1"] and [c["name"] for c in block["after_opening"]] == [e["name"]]
+
+
+def test_the_yards_test_reads_once_after_the_opening_it_follows(tmp_path):
+    bucket = LocalStore(tmp_path / "b")
+    entry = V.registered_yards()
+    as_of, held = pd.Timestamp("2026-12-03"), {"completed_games": 1, "last": "2026-11-28"}
+    with pytest.raises(SystemExit, match="first opening has no result on record"):
+        V._yards_reading(bucket, "yards_first", as_of, held, "", tmp_path / "out.json")
+    bucket.put_new(V.RECORD.format(season=V.SEASON, which="first"), json.dumps({"as_of": "2026-12-03", "frozen": {}}).encode())
+    bucket.put_new(V.RESULT.format(season=V.SEASON, which="first"), b"{}")
+    with pytest.raises(SystemExit, match="reads the same date"):
+        V._yards_reading(bucket, "yards_first", pd.Timestamp("2026-12-06"), held, "", tmp_path / "out.json")
+    with pytest.raises(V.NotFrozen, match="not in the bucket"):               # the file is checked before anything is recorded
+        V._yards_reading(bucket, "yards_first", as_of, held, "", tmp_path / "out.json")
+    assert bucket.get(V.RECORD.format(season=V.SEASON, which="yards_first")) is None
+    entries = {"yards": entry}
+    with pytest.raises(V.AlreadyOpened, match="no first opening"):
+        V.record_opening(bucket, V.SEASON, "yards_final", pd.Timestamp("2027-02-01"), entries)
+    V.record_opening(bucket, V.SEASON, "yards_first", as_of, entries)
+    with pytest.raises(V.AlreadyOpened, match="exactly one"):
+        V.record_opening(bucket, V.SEASON, "yards_first", as_of, entries)
+    V.record_opening(bucket, V.SEASON, "yards_final", pd.Timestamp("2027-02-01"), entries)
+
+
+def test_the_yards_reading_serves_the_sealed_seasons_tables_no_later_than_its_date(monkeypatch):
+    """The projection's outcome code asks for a season as of the March after it; the yards test's loader answers with
+    the reading's date for that season's tables and leaves every other table's date alone."""
+    from backtest.asof import Loader
+    asked = []
+    monkeypatch.setattr(Loader, "load", lambda self, table, as_of, columns=None: asked.append((table, pd.Timestamp(as_of))) or pd.DataFrame())
+    L = V.read_as_of(2026, pd.Timestamp("2026-12-03"))
+    L.load("plays_2026", pd.Timestamp("2027-03-01"))
+    L.load("plays_2026", pd.Timestamp("2026-05-01"))
+    L.load("plays_2025", pd.Timestamp("2026-03-01"))
+    L.load("coaches", pd.Timestamp("2027-03-01"))
+    assert asked == [("plays_2026", pd.Timestamp("2026-12-03")), ("plays_2026", pd.Timestamp("2026-05-01")),
+                     ("plays_2025", pd.Timestamp("2026-03-01")), ("coaches", pd.Timestamp("2027-03-01"))]
