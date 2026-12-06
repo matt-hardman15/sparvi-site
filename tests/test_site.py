@@ -689,6 +689,20 @@ def act_cfb_defense(p):
     assert set(p.locator(f"#t tbody tr td:nth-child({col})").all_text_contents()) == {"—"}
     select(p, "#c2", "Level last season", "all"); seg(p, "#c2", "Season totals"); seg(p, "#c", "Edge")
     search(p, "#c2", edge[-1]["name"]); assert rows(p, "#t") >= 1 and edge[-1]["name"] in p.text_content("#t tbody")
+    # DEF-PAGES, in a file written since defenders got pages: names link to pages, a program shows its openings room by
+    # room, and the openings table lists every program. An older file shows none of it and the page still works.
+    if "programs" in d:
+        search(p, "#c2", "")
+        first = p.locator("#t tbody tr td a[href^='/cfb/players/']").first
+        assert first.count() == 1 and first.get_attribute("href") == f"/cfb/players/{edge[0]['url']}/"
+        assert "Team tkl %" in [h.strip() for h in p.locator("#t thead th").all_text_contents()]
+        prog = sorted(x["team"] for x in d["programs"])[0]
+        select(p, "#c2", "Program's openings", prog)
+        assert query(p)["prog"] == prog and prog in p.text_content("#prog") and p.locator("#prog li").count() == 3
+        assert "Front (line and edge)" in p.text_content("#prog") and "not of snaps" in p.text_content("#prog")
+        assert p.locator("#openings").is_visible() and rows(p, "#ot") == min(15, len(d["programs"])) and f"{len(d['programs'])} FBS programs" in p.text_content("#ocap")
+    else:
+        assert p.locator("#openings").is_hidden() and p.locator("#prog").text_content() == "" and p.locator("#t tbody tr td a[href^='/cfb/players/']").count() == 0
 
 
 def act_cfb_portal_coming(p):

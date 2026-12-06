@@ -2,6 +2,17 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-05 · CFB system fit 2.0.4 → 2.0.5 (patch: the defenders' file is put together outside the fit's code; DEF-PAGES)
+**What.** `cfb/portal/export.py`, one of the fit card's code files, no longer decides what the defenders' file holds: it
+writes what `cfb/portal/defense_open.py` (`document`) returns. That file now also carries each defender's season lines,
+his share of his team's tackles and disruption, his page's path, and every FBS program's defensive openings by room.
+
+**Why a version.** `export.py` is in the card's code list, so its hash changed. No model, input, list or number of the
+fit changes: defenders have no model behind them. After this, a change to the defenders' data is not a change to a
+file in the card's list.
+
+**Metrics.** None change: the fitted models and the scoring are the same.
+
 ## 2026-12-04 · CFB system fit 2.0.3 → 2.0.4, CFB player profile 2.0.0 → 2.0.1 (patches: the daily job leaves the record alone)
 **What.** `cfb/portal/served.py` writes its run summary to the record in the repository
 (`cfb/research/output/served_board_fit.json`) only when asked with `--record`, which the development task `serve-board`

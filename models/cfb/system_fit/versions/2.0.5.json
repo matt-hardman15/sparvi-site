@@ -1,0 +1,67 @@
+{
+  "model": "cfb_system_fit",
+  "version": "2.0.5",
+  "status": "champion",
+  "registered": "2026-12-05",
+  "note": "",
+  "code_hash": "a53a513b6c1a0c29af4b5e3ec6f21b4259b848ba7fd1535b9450b3459894715b",
+  "code_files": {
+    "cfb/fit/model.py": "3c9785af11ca7bf354054b5ccd58d888582aa122ffd074bb003c96004152117e",
+    "cfb/fit/labels.py": "a316956e9dacf516f0922bb3f7e19ea787a0906e92e255727aa2b69dc0973b7e",
+    "cfb/fit/systems.py": "f4471a26f6653d09e1e0b5c51c2597328bdd3e7b9f3de4a37f9cb76d3c36463c",
+    "cfb/fit/player_types.py": "4c381109ee158012e9fbf0be15d5db356b9fa0d7f9306de9c88b8cf376da3eb2",
+    "cfb/fit/data.py": "58dff391f57113c66753217c112f80a11d54dcfb06f14cc9c7ae8b6a74247958",
+    "cfb/fit/portal.py": "2180a02232e84b5d113ac6408231afc3562ad55c63fce8d711735c5b5301e8fd",
+    "cfb/portal/board.py": "bdfe26f92d7adb82c0d0771ef21fbbeeb92234d4dd86b69d99210f7e3655dc6e",
+    "cfb/profile/engine.py": "4d993a4d527b7cc8b68979568514f2445e82db5da02a8feb3bcb8e40c427244f",
+    "cfb/profile/events.py": "18100af1fd2f1b842dda1a3fa863876abefb27fdb880cd3a3911941c15f2d926",
+    "cfb/profile/features.yml": "f52e62e8ebb04074e7d43bad45ae1a650bdd34f77dc8cf7871511024e7b92255",
+    "ingest/cfb/play_players.py": "71bf3bacfefaa6ced314f02f869a81d69168885118531cdd16ab5a4813851cec",
+    "football/common/filters.py": "9bfebc5125b691525638b33ceaea2b563148334ae2ea17fe11572571b04f65a2",
+    "cfb/portal/served.py": "c01d3d91a70acf34c2f351bf64afe8ff96080286fb32f32904534166ca318bc3",
+    "cfb/portal/export.py": "f03ab87193d5f79e3cfae4bda9b0df7501e1c46b0813ddb4589a378c1387f157",
+    "cfb/portal/freeze.py": "64887608451365f7e1452ffc69f679c681eff2d5027a5cd05665a900cb17a3d4",
+    "cfb/research/search.py": "e97be4ecf4dea4acf19f04051323edf1a7dab25aa6b8ad76a9abf0b6ef191002",
+    "cfb/research/serve.py": "83186b8678fb36dcb3905e56661bb86bcbd67f9134bf85022c04b21ffc70bf69",
+    "cfb/research/refit.py": "df237cf9a6c0108f0fc37e14452d289d7669642db2b6a77486c4b5cd0b828a35",
+    "cfb/research/matrix_problems.py": "b6ff8e3d772d735a91226e4cd2e042661be859ea7841429c87eca45f87d934de",
+    "cfb/research/store.py": "e6538499f1325e9319743091f86434e96d47d7cc05dfa51a8e56665830f1b52f",
+    "cfb/research/targets.py": "14937649afdf36f09b8dd6d7d33b59e337139772555d9a67aee8fea8e8778db8",
+    "cfb/research/loader.py": "83d87a8f87ef186d1dc39b67eac38969f11c3ae1e16d20dbf5acb7ee55c0fc39",
+    "cfb/research/vault.py": "f946e5f71a6c2bba14bc2e5f14bcce54f208c3567be91bc6a43f5abe708aa18a",
+    "cfb/research/groups/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cfb/research/groups/context.py": "c9d2fd0be4d13f8caabca3b53be57fdc1e03e4ea2815aa09404392f293b71ebc",
+    "cfb/research/groups/destination.py": "fa54a718621bfa5fe711610f6e5c7c3e54051ff63923dff8135194e713a83f08",
+    "cfb/research/groups/novel.py": "a45743289defa4faaa26e793f66a3c493ffadc8d54ca03d73e0ce126d692c18a",
+    "cfb/research/groups/own.py": "b85e124c9f947d11fdfa8ff7c891798182080966c0bb3700133b6afb290606df",
+    "cfb/research/groups/source.py": "00aae730c94caab81ae8999f7593b010be47beee7ece695d42343d718c0716c3",
+    "cfb/research/groups/translate.py": "9a8db889bde0f65b2539ed981f1ac40877c078d5ea150a23bb959be5d9af0809",
+    "cfb/research/groups/who.py": "b4502625c4ed612564213a62c3f5614cc9f3d30925fe58b39aceba01220e868f"
+  },
+  "training_data": "not hashed (raw data not present)",
+  "artifacts": {
+    "cfb/fit/output/f4.json": "63b032718eb8599e3f2ddeb7ab0f1da0917de822e1a8c625999e0245a4691e7e",
+    "cfb/research/output/vault_2026_first.json": "012bf380aeedad5d424db947f8e66b3dc32b796dad43d8ce4c962efb6d0f4d6e",
+    "cfb/research/output/refit_fit.json": "e63746b97426f9061d45f577612dd10a49f33cdd3c94d49b537e5acf89a0bb4b",
+    "cfb/research/output/serve_fit.json": "a8cfdf346a4e87e1f7e59f704d6f82f6098ca2997e686942ca51f22c3e678a76",
+    "cfb/research/output/serve_ranges_fit.json": "f56fb666607958b1aae3eca80d43a74fe287e297d3c780ac01559409b21d3b3b",
+    "cfb/research/output/serve_early_fit.json": "381e1f4e5feb22419cfbbbd16ebb1c99eede1353abbd71d802436c98d3431acc"
+  },
+  "eval": {
+    "set": "The 2026 portal window, read once on December 3, 2026 (the regular season; VAULT-1): every transfer to an FBS program who was on that program's board and has a prediction frozen before the season was read. Until 2.0.0 this was recall at 10 over the successful transfers of the 2021-2024 windows, a score the 2.0.0 procedure was never given and which stopped being the backtest's primary metric on 2026-11-30 (changed with Matt's approval, 2026-12-04).",
+    "set_keys": {
+      "n_signed": 877
+    },
+    "primary": "spearman_r",
+    "higher_is_better": true
+  },
+  "metrics": {
+    "spearman_r": 0.45130174745039237,
+    "spearman_r_champion": 0.36688685288394884,
+    "spearman_r_profile_only": 0.28518466406077164,
+    "spearman_r_raw_production": 0.2979583294320037,
+    "spearman_r_share_before": 0.28246895326679705,
+    "spearman_r_transfer_rating": 0.15904096462776476,
+    "n_signed": 877
+  }
+}
