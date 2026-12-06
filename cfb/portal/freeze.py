@@ -54,8 +54,12 @@ def baselines(b: pd.DataFrame, top: int = B.TOP_FIT) -> dict[str, dict[str, list
 def records(res: dict, version: str, existing: list[dict], day: pd.Timestamp, proj_version: str | None = None) -> list[dict]:
     """Ranking records for each program and position: the fit list (cfb_system_fit) and, with proj_version, the
     projected-yards list (cfb_player_projection, with each player's projection and 80% interval). Each list is
-    written only when it or its baselines changed since that model's last record for it."""
+    written only when it or its baselines changed since that model's last record for it, and once a day at most: a
+    record's id carries the day and the ledger never replaces one, so a list that changed again after the day's first
+    run is recorded by the next day's (until Dec 6 2026 a second run on such a day stopped here, before the board
+    was committed)."""
     t = res["window"]
+    today = {r["forecast_id"] for r in existing}
     served = bool(res.get("served"))
     base = baselines(res["board"])
     last = {}
@@ -82,8 +86,11 @@ def records(res: dict, version: str, existing: list[dict], day: pd.Timestamp, pr
             elif served:
                 detail["projections"] = [[x[0], x[3], x[4], x[5]] for x in lst]   # id, share, lo80, hi80
             one_season = kind == "proj" or served
+            fid = f"cfb-{'portal' if kind == 'fit' else 'proj'}-{t}-{_slug(prog['team'])}-{g.lower()}-{day:%Y%m%d}"
+            if fid in today:
+                continue
             out.append({
-                "forecast_id": f"cfb-{'portal' if kind == 'fit' else 'proj'}-{t}-{_slug(prog['team'])}-{g.lower()}-{day:%Y%m%d}",
+                "forecast_id": fid,
                 "model": model, "model_version": ver, "entity_type": "program_board",
                 "entity_id": f"{t}:{prog['team']}:{g}" + ("" if kind == "fit" else ":proj"),
                 "entity_name": f"{prog['team']} {g} {'board' if kind == 'fit' else 'projected yards'}, {t} window",
