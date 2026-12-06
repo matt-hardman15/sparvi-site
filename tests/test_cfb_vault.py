@@ -298,3 +298,18 @@ def test_the_yards_test_reads_once_after_the_opening_it_follows(tmp_path):
     with pytest.raises(V.AlreadyOpened, match="exactly one"):
         V.record_opening(bucket, V.SEASON, "yards_first", as_of, entries)
     V.record_opening(bucket, V.SEASON, "yards_final", pd.Timestamp("2027-02-01"), entries)
+
+
+def test_the_yards_reading_serves_the_sealed_seasons_tables_no_later_than_its_date(monkeypatch):
+    """The projection's outcome code asks for a season as of the March after it; the yards test's loader answers with
+    the reading's date for that season's tables and leaves every other table's date alone."""
+    from backtest.asof import Loader
+    asked = []
+    monkeypatch.setattr(Loader, "load", lambda self, table, as_of, columns=None: asked.append((table, pd.Timestamp(as_of))) or pd.DataFrame())
+    L = V.read_as_of(2026, pd.Timestamp("2026-12-03"))
+    L.load("plays_2026", pd.Timestamp("2027-03-01"))
+    L.load("plays_2026", pd.Timestamp("2026-05-01"))
+    L.load("plays_2025", pd.Timestamp("2026-03-01"))
+    L.load("coaches", pd.Timestamp("2027-03-01"))
+    assert asked == [("plays_2026", pd.Timestamp("2026-12-03")), ("plays_2026", pd.Timestamp("2026-05-01")),
+                     ("plays_2025", pd.Timestamp("2026-03-01")), ("coaches", pd.Timestamp("2027-03-01"))]

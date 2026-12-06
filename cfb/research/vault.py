@@ -60,6 +60,14 @@ FIT_MIN_COVERAGE = 0.80            # registered in the fit candidate's entry (De
 UNDER_CARD = {"profile": ("feature", 0.99), "fit": ("group", FIT_MIN_COVERAGE)}
 COMPONENT = {"share": "y_share", "stay": "y_stay"}
 YARDS_MIN_COVERAGE = 0.80          # registered in the yards entry (Dec 6 2026)
+# The yards test's reading against the opening's, by the published projection's own test: the rows within 1% and the
+# score within 0.005 (the same games read from a later pull can differ by a restated play; a different season cannot
+# pass for the same one). The dated loader is what fixes the games; this is the check that it did.
+SAME_READING = {"rows": 0.01, "point": 0.005}
+
+
+class NotTheSameReading(RuntimeError):
+    pass
 BOOT, SEED = 2000, 7               # the cards' bootstrap and seed
 
 
@@ -325,17 +333,44 @@ def registered_yards(root=ROOT) -> dict:
     return entry
 
 
-def yards(season: int, as_of: pd.Timestamp, frozen: pd.DataFrame, min_coverage: float = YARDS_MIN_COVERAGE, log=print) -> dict:
+def read_as_of(season: int, as_of: pd.Timestamp):
+    """A backtest loader that serves `season`'s own tables no later than `as_of`. The published projection's outcome
+    code reads a season as of the March after it (cfb/proj/pit.py `season`), which on a runner is every game on file:
+    at the opening that was the regular season, because the runner held the December 2 pull. A later run through this
+    loader reads the same games (a play is public from its game's date), whatever has been pulled since."""
+    from backtest.asof import Loader
+    cap, suffix = pd.Timestamp(as_of), f"_{season}"
+
+    class ReadAsOf(Loader):
+        def load(self, table: str, when, columns: list[str] | None = None) -> pd.DataFrame:
+            return super().load(table, min(pd.Timestamp(when), cap) if table.endswith(suffix) else when, columns)
+    return ReadAsOf()
+
+
+def yards(season: int, as_of: pd.Timestamp, frozen: pd.DataFrame, min_coverage: float = YARDS_MIN_COVERAGE, log=print,
+          published: dict | None = None) -> dict:
     """Projected yards rebuilt from the fit candidate's frozen share, against the published projection, on the
     published projection's own transfers of `season` (cfb/proj/rebuilt.py: the assembly the development runs used,
     the version of record). The published projection's registered fold supplies the rows, its own prediction, last
     season's yards, the program's projected plays and the player's projected rate, all as of its decision date; the
     frozen file supplies the share; the outcome is the season's yards read as of `as_of`. Coverage (the share of the
-    published projection's transfers that are scored) is settled before any score is computed. Aggregates only."""
-    from backtest.asof import Loader
+    published projection's transfers that are scored) is settled before any score is computed. Aggregates only.
+    `published`: the rows and score an earlier reading of the season on record gave the published projection by its
+    own registered test ({"rows", "point"}). This reading must give the same within SAME_READING, and no table of the
+    season may be served past `as_of`, or NotTheSameReading is raised before anything of the candidate's is computed
+    (on the sealed season the record then has no result, and the reading is resumed with a reason once it is put right)."""
     from cfb.proj import rebuilt as R
-    L = Loader()
-    df, _, audit = champion(MODEL["projection"], season, as_of, loader=L)
+    L = read_as_of(season, as_of)
+    df, spec, audit = champion(MODEL["projection"], season, as_of, loader=L)
+    late = [s for s in L.served if s.table.endswith(f"_{season}") and s.max_available_at is not None and s.max_available_at > pd.Timestamp(as_of)]
+    if late:
+        raise NotTheSameReading(f"{late[0].table} was served with rows public after {pd.Timestamp(as_of).date()}")
+    own = judged(df, spec)["evaluation"]
+    same = {"rows": int(len(df)), "point": own["point"], "on_record": published}
+    if published is not None and (abs(len(df) - int(published["rows"])) > SAME_READING["rows"] * int(published["rows"])
+                                  or abs(float(own["point"]) - float(published["point"])) > SAME_READING["point"]):
+        raise NotTheSameReading(f"the published projection scores {own['point']:.4f} on {len(df):,} rows in this reading and "
+                                f"{published['point']:.4f} on {published['rows']:,} on record: nothing more is computed")
     df, terms = R.with_terms(L, df, season, audit["decision_date"], log=lambda s: None)
     dest = R.destinations([season])
     fs = pd.DataFrame({"season": season, "player": frozen["entity"].astype(str), "segment": frozen["segment"].astype(str),
@@ -344,7 +379,8 @@ def yards(season: int, as_of: pd.Timestamp, frozen: pd.DataFrame, min_coverage: 
     a = R.assemble(df, fs)
     n = a["counts"]
     coverage = n["scored"] / n["published_transfers"] if n["published_transfers"] else 0.0
-    out = {"version": R.REGISTERED, "rows_frozen": int(len(frozen)), "frozen_with_a_destination": int(fs["destination"].notna().sum()), "rows": n,
+    out = {"version": R.REGISTERED, "rows_frozen": int(len(frozen)), "frozen_with_a_destination": int(fs["destination"].notna().sum()), "counts": n,
+           "published_by_its_own_test": same,
            "coverage": round(coverage, 4), "min_coverage": min_coverage, "receiver_terms": terms, "timestamps": audit}
     if coverage < min_coverage:
         log(f"yards on {season}: coverage {coverage:.1%} is under {min_coverage:.0%}: NOT RUN")
@@ -483,8 +519,11 @@ def _yards_reading(bucket, which: str, as_of: pd.Timestamp, held: dict, resume: 
     frozen = frozen_file({**entry, "problem": "fit"}, bucket)
     print(f"the fit candidate's frozen file fetched and its hash holds ({len(frozen):,} rows); games on file to {held['last']}", flush=True)
     entries = {"yards": entry}
+    then = json.loads(bucket.get(RESULT.format(season=SEASON, which=base)))["published"][MODEL["projection"]]
     rec = resume_opening(bucket, SEASON, which, as_of, entries, resume) if resume else record_opening(bucket, SEASON, which, as_of, entries)
-    res = {"opening": {**rec, "games": held}, "yards": yards(SEASON, as_of, frozen, float(entry["min_coverage"]), log=lambda s: print(s, flush=True))}
+    res = {"opening": {**rec, "games": held},
+           "yards": yards(SEASON, as_of, frozen, float(entry["min_coverage"]), log=lambda s: print(s, flush=True),
+                          published={"rows": then["rows"], "point": then["evaluation"]["point"]})}
     data = (json.dumps(_plain(res), indent=1, sort_keys=True) + "\n").encode("utf-8")
     key = store_result(bucket, SEASON, which, data)
     path.write_bytes(data)
