@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
 
 from plausibility.common import Suite, sd
@@ -218,6 +219,14 @@ RANGE_HELD = 0.15
 # Defenders' season counts (BOARD-DEFENSE): above anything a college season has held. The FBS records are about 190
 # tackles, 24 sacks and 14 interceptions in a season; the bounds leave room and still catch a column read as another.
 DEF_MAX = {"tkl": 220, "sack": 30, "int": 16}
+# A defender's share of his team's tackles or of its disruption (DEF-PAGES). Among the Dec 5 2026 entrants from FBS teams
+# the largest were 15.6% of a team's tackles and 12.5% of its disruption; a team's leading tackler is rarely above a
+# sixth of its total. The bound leaves room for a star and still catches a share taken within a room or a partial schedule.
+DEF_SHARE_MAX = 0.4
+DEF_ROOMS = {"EDGE": "DL", "DL": "DL", "LB": "LB", "DB": "DB"}
+DEF_MIN_PROGRAMS = 100          # openings are for every FBS program (about 135)
+
+PROJ_RANGE_FROM = (1, 2, 4)   # the projection version from which a range always holds its projection (PROJ-RANGE)
 VALUE_MAX = 400        # index points: four average starters' production in one player
 
 
@@ -342,6 +351,23 @@ def portal(suite: Suite) -> None:
                         sv.append(f"{w['window']}: {g['team']} {pos} {name} list is not shares inside their ranges in order")
     suite.check(PORTAL, "a fit list ranked by projected share gives each player a share inside its range, in order, and says how the range has held", not sv,
                 sv[0] if sv else (f"{n_sv:,} listed shares" if n_sv else "no window is ranked by projected share yet"))
+    # Projected yards (PROJ-RANGE): a listed projection sits inside its own range, and the range does not go below zero.
+    # On a board made by projection PROJ_RANGE_FROM or later: before it, the top of the range could sit under the
+    # projection (125 of 9,916 rows on the board of Dec 5 2026, every one a projection under 100 yards).
+    pj, n_pj, older = [], 0, []
+    for w in idx:
+        b = suite.load(f"site/data/cfb/portal/board_{w['window']}.json")
+        ver = re.search(r"v(\d+)\.(\d+)\.(\d+)", b.get("proj_model") or "")
+        if not ver or tuple(map(int, ver.groups())) < PROJ_RANGE_FROM:
+            older.append(str(w["window"]))
+            continue
+        for g in suite.load(f"site/data/cfb/portal/programs_{w['window']}.json")["programs"]:
+            for pos, lst in g.get("proj", {}).items():
+                n_pj += len(lst)
+                if any(not 0 <= x[2] <= x[1] <= x[3] for x in lst):
+                    pj.append(f"{w['window']}: {g['team']} {pos} lists a projection outside its range")
+    suite.check(PORTAL, "a listed yards projection sits inside its own range", not pj,
+                pj[0] if pj else f"{n_pj:,} listed projections" + (f"; made before the rule: {', '.join(older)}" if older else ""))
     # Defenders (BOARD-DEFENSE): a listing of season counts. Every count is one a season can hold and the counts agree
     # with each other (solo tackles within total tackles, sacks within tackles for loss); a per-game divisor is a real
     # season's games and is absent for FCS teams, whose schedules the games table does not hold; groups are the four
@@ -372,6 +398,49 @@ def portal(suite: Suite) -> None:
                 break
     suite.check(PORTAL, "defenders are a listing: one row a player by group and name, with season counts a season can hold and no grade", not dv,
                 dv[0] if dv else (f"{n_dv:,} defenders" if n_dv else "no window lists defenders yet"))
+    # Defenders' pages and a program's defensive openings (DEF-PAGES), in files written since then. A player: his room
+    # is his group's, his page path is the registry's, his shares of the team's work are ones one player can hold and
+    # absent for an FCS team, his season lines are in order, before the window, hold counts a season can hold, and
+    # last season's add up to the row's own tackles. A program: once, with shares between nothing and everything and
+    # the portal's part inside the whole.
+    reg = suite.load("site/data/cfb/player_urls.json") if suite.path("site/data/cfb/player_urls.json").exists() else {}
+    dp, n_dp = [], 0
+    for w in idx:
+        path = f"site/data/cfb/portal/defense_{w['window']}.json"
+        if not suite.path(path).exists():
+            continue
+        d = suite.load(path)
+        if "programs" not in d:
+            if any("seasons" in r or "tsh" in r for r in d["players"]):
+                dp.append(f"{w['window']}: defenders carry page fields and the file has no programs")
+            continue
+        if d.get("rooms") != ["DL", "LB", "DB"]:
+            dp.append(f"{w['window']}: rooms are {d.get('rooms')}")
+        for r in d["players"]:
+            n_dp += 1
+            lines = r.get("seasons")
+            last = [x for x in lines or [] if x["season"] == w["window"] - 1]
+            bad = (r.get("room") != DEF_ROOMS.get(r["grp"]) or (reg.get(r["id"]) or [None])[-1] != r.get("url") or lines is None
+                   or any(not (0 <= r[k] <= DEF_SHARE_MAX) for k in ("tsh", "hsh") if r.get(k) is not None)
+                   or (r["lvl"] == "FCS" and (r.get("tsh") is not None or r.get("hsh") is not None))
+                   or [x["season"] for x in lines] != sorted(x["season"] for x in lines) or any(x["season"] >= w["window"] for x in lines)
+                   or any(x["tkl"] < 0 or x["tkl"] > DEF_MAX["tkl"] or x["sack"] > DEF_MAX["sack"] or x["int"] > DEF_MAX["int"] or x["solo"] > x["tkl"]
+                          or x["sack"] > x["tfl"] or (x.get("g") is not None and not (1 <= x["g"] <= 16)) for x in lines)
+                   or (r.get("tkl") is not None and abs(sum(x["tkl"] for x in last) - r["tkl"]) > 0.11))
+            if bad:
+                dp.append(f"{w['window']}: {r['name']} ({r['grp']}, room {r.get('room')}, {r.get('url')}) has shares {r.get('tsh')}, {r.get('hsh')} and lines {lines}")
+                break
+        teams = [x["team"] for x in d["programs"]]
+        if len(set(teams)) != len(teams) or len(teams) < DEF_MIN_PROGRAMS:
+            dp.append(f"{w['window']}: {len(teams)} programs with defensive openings, {len(set(teams))} distinct")
+        for x in d["programs"]:
+            for room, o in x["open"].items():
+                if (room not in d.get("rooms", []) or o.get("n", 0) < 1 or "tkl" not in o
+                        or any(not (0 <= o[f"{k}_p"] <= o[k] + 1e-9 <= 1 + 1e-9) for k in ("tkl", "hav") if k in o)):
+                    dp.append(f"{w['window']}: {x['team']} {room} opening is {o}")
+                    break
+    suite.check(PORTAL, "a defender's page fields and a program's defensive openings hold together: rooms, paths, shares one player can hold, season lines that add up", not dp,
+                dp[0] if dp else (f"{n_dp:,} defenders" if n_dp else "no window has defenders' pages yet"))
     suite.check(PORTAL, "a window with no entrants is labeled with when it opens", not unopened,
                 unopened[0] if unopened else ", ".join(f"{w['window']} opens {w['opens']}" for w in idx if w["players"] == 0) or "every window has entrants")
 

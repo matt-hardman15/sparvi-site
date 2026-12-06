@@ -363,6 +363,36 @@ def test_served_fit_list_problems_fail(root):
     assert name in failed(root)                              # a window from the first served one on, without a share
 
 
+def test_projection_outside_its_range_fails(root):
+    """PROJ-RANGE: on a board made by projection 1.2.4 or later, a listed projection is inside its range."""
+    name = "a listed yards projection sits inside its own range"
+    wins = json.loads((root / "site/data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"]
+    win = next(w["window"] for w in wins if w["players"])
+    board, progs = f"site/data/cfb/portal/board_{win}.json", f"site/data/cfb/portal/programs_{win}.json"
+    assert name not in failed(root)                          # the published boards, as they are
+
+    def rows(d, top=None, low=None):                         # every list coherent, then one row doctored
+        first = None
+        for g in d["programs"]:
+            for lst in g.get("proj", {}).values():
+                for x in lst:
+                    x[2], x[3] = min(x[2], x[1]), max(x[3], x[1])
+                    first = first or x
+        if top is not None:
+            first[3] = first[1] + top
+        if low is not None:
+            first[2] = low
+    edit(root, board, lambda d: d.update(proj_model="CFB player projection v1.2.4"))
+    edit(root, progs, rows)
+    assert name not in failed(root)
+    edit(root, progs, lambda d: rows(d, top=-1))
+    assert name in failed(root)                              # the range's top under the projection
+    edit(root, progs, lambda d: rows(d, low=-5))
+    assert name in failed(root)                              # a range that goes below zero
+    edit(root, board, lambda d: d.update(proj_model="CFB player projection v1.2.3"))
+    assert name not in failed(root)                          # a board from before the rule is not judged by it
+
+
 def test_defender_listing_problems_fail(root):
     """BOARD-DEFENSE: the listing is counts a season can hold, consistent with each other, in name order, with no grade."""
     name = "defenders are a listing: one row a player by group and name, with season counts a season can hold and no grade"
@@ -385,6 +415,36 @@ def test_defender_listing_problems_fail(root):
     assert doctored(lambda d: d["players"][0].update(rank=1))                                                # a grade
     assert doctored(lambda d: next(r for r in d["players"] if r["lvl"] == "FCS").update(g=2))                # an FCS team's partial schedule as a divisor
     assert doctored(lambda d: d["players"].pop())                                                            # the index's count no longer holds
+
+
+def test_defender_page_and_opening_problems_fail(root):
+    """DEF-PAGES: rooms, page paths, shares one player can hold, season lines that add up, openings between nothing and everything."""
+    name = "a defender's page fields and a program's defensive openings hold together: rooms, paths, shares one player can hold, season lines that add up"
+    rel = "site/data/cfb/portal/defense_2027.json"
+    if not (root / rel).exists() or "programs" not in json.loads((root / rel).read_text(encoding="utf-8")):
+        pytest.skip("no window has defenders' pages yet")
+    assert name not in failed(root)
+    fresh = json.loads((root / rel).read_text(encoding="utf-8"))
+
+    def doctored(change):
+        (root / rel).unlink()
+        d = json.loads(json.dumps(fresh))
+        change(d)
+        (root / rel).write_text(json.dumps(d), encoding="utf-8")
+        return name in failed(root)
+    i = next(k for k, r in enumerate(fresh["players"]) if r.get("tsh") is not None and r["seasons"])
+    fcs = next(k for k, r in enumerate(fresh["players"]) if r["lvl"] == "FCS")
+    assert doctored(lambda d: d["players"][i].update(tsh=0.9))                                  # nine tenths of a team's tackles
+    assert doctored(lambda d: d["players"][fcs].update(tsh=0.1))                                # a share from an FCS team's two or three games
+    assert doctored(lambda d: d["players"][i].update(room="XX"))                                # not his group's room
+    assert doctored(lambda d: d["players"][i].update(url="someone-else-1"))                     # not the registry's path
+    assert doctored(lambda d: d["players"][i]["seasons"][-1].update(tkl=d["players"][i]["seasons"][-1]["tkl"] + 30))   # the line and the row disagree
+    assert doctored(lambda d: d["players"][i]["seasons"].append({**d["players"][i]["seasons"][-1], "season": 2027}))    # a season not yet played
+    assert doctored(lambda d: d["players"][i].pop("seasons"))                                   # no lines for his page
+    assert doctored(lambda d: next(iter(d["programs"][0]["open"].values())).update(tkl=1.4))    # more than everything leaving
+    assert doctored(lambda d: next(iter(d["programs"][0]["open"].values())).update(tkl_p=0.99, tkl=0.2))   # the portal's part above the whole
+    assert doctored(lambda d: d["programs"].append(d["programs"][0]))                           # a program twice
+    assert doctored(lambda d: d.update(programs=d["programs"][:20]))                            # most programs missing
 
 
 def test_profile_forecast_problems_fail(root):

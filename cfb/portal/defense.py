@@ -13,6 +13,11 @@ Groups, in the order Matt set on Dec 4: edge, defensive backs (corners and safet
 group is the portal entry's position. Entrants are the source's portal entries linked to a roster by name and school;
 the players who have only announced are not listed yet (the announcements table covers the four offensive positions).
 
+Since DEF-PAGES (Matt, Dec 5 2026) each defender also carries what his page needs: his season lines for the last
+HISTORY seasons, and his share of his team's tackles and of its disruption (tackles for loss, passes defended,
+interceptions) last season. A share says how much of the defense's recorded work was his. It is still a count from
+the box score, not playing time, and it ranks nobody: the listing stays in name order.
+
     rows(L, t, as_of) -> list of dicts, one a defender
 """
 from __future__ import annotations
@@ -30,6 +35,38 @@ GROUP_OF = {pos: g for g, ps in GROUPS.items() for pos in ps}
 STATS = {("defensive", "TOT"): "tkl", ("defensive", "SOLO"): "solo", ("defensive", "TFL"): "tfl", ("defensive", "SACKS"): "sack",
          ("defensive", "QB HUR"): "hur", ("defensive", "PD"): "pd", ("interceptions", "INT"): "int"}
 HALVES = ("tkl", "tfl", "sack")              # the source credits half a tackle or sack: one decimal; the rest are whole
+HISTORY = 5                                  # season lines on a defender's page
+# Position rooms, by the position the season statistics give a defender (cfb/portal/defense_open.py says why the front
+# is one room). The listing's four groups are the portal entry's; this is where each falls.
+ROOMS = {"DL": ("DL", "DE", "DT", "NT", "EDGE"), "LB": ("LB",), "DB": ("DB", "CB", "S")}
+ROOM_OF = {pos: r for r, ps in ROOMS.items() for pos in ps}
+ROOM_OF_GROUP = {"EDGE": "DL", "DL": "DL", "LB": "LB", "DB": "DB"}
+KEYS = tuple(dict.fromkeys(STATS.values()))
+
+
+def _fmt(k: str, v) -> float | int:
+    return round(float(v), 1) if k in HALVES else int(round(float(v)))
+
+
+def lines(L, s: int, cut) -> pd.DataFrame:
+    """One row a player and team with a defensive line in season s, as of cut: pid, team, the position the statistics
+    give him, his room (None for a player listed at an offensive or kicking position), the listing's totals, and
+    `hav`, his disruption count (tackles for loss, passes defended and interceptions)."""
+    cols = ["pid", "team", "position", "room", *KEYS, "hav"]
+    name = f"players_stats_{s}"
+    if name not in L.tables:
+        return pd.DataFrame(columns=cols)
+    st = L.load(name, cut, columns=["playerId", "team", "position", "category", "statType", "stat"])
+    key = pd.Series(list(zip(st["category"], st["statType"], strict=True)), index=st.index).map(STATS)
+    st = st[key.notna().to_numpy()].assign(key=key.dropna().to_numpy(), pid=lambda d: d["playerId"].astype(str))
+    if st.empty:
+        return pd.DataFrame(columns=cols)
+    w = (st.pivot_table(index=["pid", "team"], columns="key", values="stat", aggfunc="sum").reindex(columns=list(KEYS)).fillna(0.0))
+    w["position"] = st.groupby(["pid", "team"])["position"].first()
+    w = w.reset_index()
+    w["room"] = w["position"].map(ROOM_OF)
+    w["hav"] = w["tfl"] + w["pd"] + w["int"]
+    return w[cols]
 
 
 def entrants(L, t: int, as_of) -> pd.DataFrame:
@@ -74,6 +111,37 @@ def team_games(L, s: int, as_of) -> pd.Series:
     return pd.concat([g["homeTeam"], g["awayTeam"]]).value_counts()
 
 
+def seasons(L, t: int, as_of, ids: set[str]) -> dict[str, list[dict]]:
+    """player -> his season lines, oldest first, for the HISTORY seasons before window t: season, team, level, his
+    team's games (None for an FCS team, as in the listing) and the listing's totals. A season at two teams is two
+    lines. A season still being played is read as of the board's date."""
+    as_of = pd.Timestamp(as_of)
+    out: dict[str, list[dict]] = {i: [] for i in ids}
+    for s in range(max(M.FIRST_SEASON, t - HISTORY), t):
+        cut = as_of if M.done(s) > as_of else M.done(s)
+        w = lines(L, s, cut)
+        w = w[w["pid"].isin(ids)]
+        if w.empty:
+            continue
+        conf, games = M.season(L, s, as_of)["conf"], team_games(L, s, cut)
+        for r in w.sort_values(["pid", "tkl"], ascending=[True, False]).itertuples():
+            lvl = LB.tier(r.team, s, conf)
+            out[r.pid].append({"season": s, "team": r.team, "lvl": lvl, "g": None if lvl == "FCS" else (int(games.get(r.team, 0)) or None),
+                               **{k: _fmt(k, getattr(r, k)) for k in KEYS}})
+    return out
+
+
+def team_shares(L, s: int, cut) -> dict[tuple[str, str], tuple[float | None, float | None]]:
+    """(player, team) -> his share of that team's tackles and of its disruption in season s, over every player with a
+    defensive line there. None where the team has none of that kind on record."""
+    w = lines(L, s, cut)
+    out = {}
+    tk, hv = w.groupby("team")["tkl"].transform("sum"), w.groupby("team")["hav"].transform("sum")
+    for pid, team, a, at, b, bt in zip(w["pid"], w["team"], w["tkl"], tk, w["hav"], hv, strict=True):
+        out[(pid, team)] = (round(float(a / at), 3) if at > 0 else None, round(float(b / bt), 3) if bt > 0 else None)
+    return out
+
+
 def rows(L, t: int, as_of) -> list[dict]:
     """One dict a defender in the window: who he is, where from and to, last season's totals and his team's games.
 
@@ -93,21 +161,29 @@ def rows(L, t: int, as_of) -> list[dict]:
     exp = D.experience(s, rosters, M.recruits(L, s, as_of))
     ids = set(e["player_id"].astype(str))
     tot, games = totals(L, s, cut, ids), team_games(L, s, cut)
+    hist, shares = seasons(L, t, as_of, ids), team_shares(L, s, cut)
     out = []
     for r in e.itertuples():
         pid = str(r.player_id)
         team = ros["team"].get(pid) or r.origin
         ht, wt = (ros["height"].get(pid), ros["weight"].get(pid)) if pid in ros.index else (None, None)
         filed = pd.Timestamp(r.transferDate)
+        fcs = LB.tier(team, s, prev["conf"]) == "FCS"
+        # His share of his team's recorded work. Not for an FCS team: its statistics here are from its few games against
+        # FBS opponents, so a share would describe two or three games.
+        tsh, hsh = (None, None) if fcs else shares.get((pid, team), (None, None))
         out.append({
-            "id": pid, "name": f"{r.firstName or ''} {r.lastName or ''}".strip(), "grp": r.group, "pos": r.position, "from": team,
+            "id": pid, "name": f"{r.firstName or ''} {r.lastName or ''}".strip(), "grp": r.group, "room": ROOM_OF_GROUP[r.group],
+            "pos": r.position, "from": team,
             "lvl": LB.tier(team, s, prev["conf"]),
             "ht": None if ht is None or pd.isna(ht) or not 62 <= ht <= 84 else int(ht),
             "wt": None if wt is None or pd.isna(wt) or not 140 <= wt <= 400 else int(wt),
             "exp": int(exp.get(pid, 1)),
             # His team's games, for the per-game view. Not for an FCS team: the games table holds only its games against
             # FBS opponents, so a count from it would be two or three and every rate several times too high.
-            "g": None if LB.tier(team, s, prev["conf"]) == "FCS" else (int(games.get(team, 0)) or None), **tot.get(pid, {}),
+            "g": None if fcs else (int(games.get(team, 0)) or None), **tot.get(pid, {}),
+            **({} if tsh is None else {"tsh": tsh}), **({} if hsh is None else {"hsh": hsh}),
+            "seasons": hist.get(pid, []),
             "dest": None if pd.isna(r.destination) else r.destination,
             "entered": None if pd.isna(filed) else str(filed.date())})
     order = {g: i for i, g in enumerate(GROUPS)}

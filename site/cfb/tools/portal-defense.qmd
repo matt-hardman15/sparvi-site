@@ -14,9 +14,15 @@ Every edge rusher, defensive back, linebacker and defensive lineman with a trans
 <div class="explorer">
   <div class="controls" id="c"></div>
   <div class="controls" id="c2"></div>
+  <div id="prog"></div>
   <p class="print-only caption" id="phead"></p>
   <div id="t"><div class="loading">Loading…</div></div>
   <p class="caption" id="tcap"></p>
+</div>
+<div class="explorer no-print" id="openings" hidden>
+  <h3>Defensive openings by program</h3>
+  <div id="ot"></div>
+  <p class="caption" id="ocap"></p>
 </div>
 <script>
 (async () => {
@@ -29,16 +35,24 @@ Every edge rusher, defensive back, linebacker and defensive lineman with a trans
   const GRP = { EDGE: "Edge", DB: "Defensive backs", LB: "Linebackers", DL: "Defensive line" };
   const LVL = { Power: "Power", G5: "Group of Five", FCS: "FCS or below" };       // every team outside FBS: FCS, Division II and III
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  const DEF = { win: String(WINS[0].window), grp: "EDGE", lvl: "all", view: "tot" };
+  const ROOM = { DL: "Front (line and edge)", LB: "Linebackers", DB: "Defensive backs" };       // a program's rooms (DEF-PAGES)
+  const DEF = { win: String(WINS[0].window), grp: "EDGE", lvl: "all", view: "tot", prog: "" };
   const st = { win: WINS.some(w => String(w.window) === U.get("win")) ? U.get("win") : DEF.win, grp: GRP[U.get("grp")] ? U.get("grp") : DEF.grp,
-               lvl: LVL[U.get("lvl")] ? U.get("lvl") : DEF.lvl, view: U.get("view") === "game" ? "game" : DEF.view, q: "" };
+               lvl: LVL[U.get("lvl")] ? U.get("lvl") : DEF.lvl, view: U.get("view") === "game" ? "game" : DEF.view, prog: U.get("prog") || DEF.prog, q: "" };
   const c = document.getElementById("c"), c2 = document.getElementById("c2");
   const team = name => (teams.has(name) ? S.cfbTeamLink(teams.get(name), esc(name)) : esc(name));
   const day = d => (d ? `${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)} ${+d.slice(8, 10)}` : "—");
   const htwt = r => `${r.ht ? `${Math.floor(r.ht / 12)}'${r.ht % 12}"` : "—"} / ${r.wt ?? "—"}`;
   const winName = w => (w.opens ? `${MONTHS[+w.opens.slice(5, 7) - 1]} ${w.opens.slice(0, 4)} window` : `${w.window} season`);
-  let data;
-  async function load() { data = await S.load(`/data/cfb/portal/defense_${st.win}.json`); }
+  let data, programs;
+  async function load() {
+    data = await S.load(`/data/cfb/portal/defense_${st.win}.json`);
+    // A program's defensive openings: in files written since defenders got pages (DEF-PAGES). Older files have none.
+    programs = new Map((data.programs || []).map(x => [x.team, x]));
+    if (!programs.has(st.prog)) st.prog = "";
+  }
+  const player = r => (r.url && S.cfbPlayerLink ? S.cfbPlayerLink(r.url, `<strong>${esc(r.name)}</strong>`) : `<strong>${esc(r.name)}</strong>`);
+  const share = v => (v == null ? "—" : f.pct(v));
 
   function controls() {
     c.replaceChildren(
@@ -47,7 +61,49 @@ Every edge rusher, defensive back, linebacker and defensive lineman with a trans
     c2.replaceChildren(
       S.select("Level last season", [["all", "All levels"], ...Object.entries(LVL)], st.lvl, v => { st.lvl = v; draw(); }),
       S.el("label", {}, "Show", S.seg([["tot", "Season totals"], ["game", "Per team game"]], st.view, v => { st.view = v; draw(); })),
-      S.search("Find a player", "Name or school", v => { st.q = (v || "").toLowerCase(); draw(); }));
+      S.search("Find a player", "Name or school", v => { st.q = (v || "").toLowerCase(); draw(); }),
+      ...(programs.size ? [S.select("Program's openings", [["", "Choose a program"], ...[...programs.keys()].sort().map(x => [x, x])], st.prog,
+                                    v => { st.prog = v; draw(); })] : []));
+  }
+
+  // What a program is losing on defense, room by room: the leaving players' share of the room's tackles and of its
+  // disruption (tackles for loss, passes defended, interceptions), and how much of each is portal entries so far.
+  function openText(o) {
+    if (!o || o.tkl == null) return "no tackles on record";
+    const from = o.tkl_p >= 0.005 ? ` (${f.pct(o.tkl_p)} through the portal so far)` : "";
+    return `about ${f.pct(o.tkl)} of its tackles${from}` + (o.hav == null ? "" : ` and ${f.pct(o.hav)} of its disruption`);
+  }
+  function drawProgram() {
+    const el = document.getElementById("prog"), P = programs.get(st.prog);
+    if (!P) { el.replaceChildren(); return; }
+    el.replaceChildren(S.el("div", { class: "so-what" },
+      S.el("p", {}, S.el("strong", {}, P.team), P.conf ? ` (${P.conf}). ` : ". ", `Expected to leave from last season's defense:`),
+      S.el("ul", {}, ...data.rooms.map(r => S.el("li", {}, S.el("strong", {}, ROOM[r]), `: ${openText(P.open[r])}.`))),
+      S.el("p", { class: "muted" }, `A share is of what the box score credited to that room's players, not of snaps. Leaving means a portal entry so far, `
+        + `or a senior at the rate seniors have left before; underclassmen who haven't entered count as returning. The list below is every program's defenders in the portal, not a list chosen for ${P.team}.`)));
+  }
+  let otable = null;
+  function drawOpenings() {
+    const box = document.getElementById("openings");
+    box.hidden = !programs.size;
+    if (!programs.size) return;
+    const col = (room, k, label, title) => ({ key: `${room}_${k}`, label, title, fmt: share, sortVal: r => (r.open[room] || {})[k] ?? -1,
+                                             get: r => (r.open[room] || {})[k] });
+    const cols = [
+      { key: "team", label: "Program", align: "l", sortVal: r => r.team, html: r => team(r.team) },
+      { key: "conf", label: "Conference", align: "l", fmt: v => v ?? "—" },
+      ...data.rooms.flatMap(r => [
+        { ...col(r, "tkl", `${r} tackles`, `${ROOM[r]}: share of last season's tackles credited to players expected to leave`), fmt: (v, row) => share((row.open[r] || {}).tkl) },
+        { ...col(r, "hav", `${r} disruption`, `${ROOM[r]}: share of last season's tackles for loss, passes defended and interceptions credited to players expected to leave`), fmt: (v, row) => share((row.open[r] || {}).hav) }]),
+    ];
+    if (!otable) otable = S.table(document.getElementById("ot"), cols, { sortKey: `${data.rooms[0]}_tkl`, desc: true, pageSize: 15,
+      csv: () => ["sparvi-portal-defense-openings", st.win, data.as_of].join("-") });
+    otable.update([...programs.values()]);
+    const n = data.numbers || {};
+    document.getElementById("ocap").textContent = `${programs.size} FBS programs, as of ${data.as_of}. DL is the front (line and edge together), LB linebackers, DB defensive backs. `
+      + `Each figure is the share of that room's ${+st.win - 1} tackles, or of its disruption (tackles for loss, passes defended and interceptions), credited to players expected to leave: `
+      + `portal entries so far, plus players past their ${n.underclass === 3 ? "third" : `${n.underclass}th`} season at the rate such players have been gone the next season`
+      + (n.leave_players ? ` (measured on ${f.int(n.leave_players)} players over the ${n.leave_seasons} seasons before)` : ``) + `. Not snaps: the record has none.`;
   }
 
   // A count as a season total, or divided by the games his team played. A player whose team's games aren't all on
@@ -58,7 +114,7 @@ Every edge rusher, defensive back, linebacker and defensive lineman with a trans
     fmt: (v, r) => (r[key] == null ? "—" : st.view === "game" ? (r.g ? (r[key] / r.g).toFixed(2) : "—") : (d ? r[key].toFixed(d) : f.int(r[key]))),
   });
   const cols = () => [
-    { key: "name", label: "Player", align: "l", sortVal: r => r.name, html: r => `<strong>${esc(r.name)}</strong>` },
+    { key: "name", label: "Player", align: "l", sortVal: r => r.name, html: r => player(r) },
     { key: "pos", label: "Pos", align: "l", title: "His position on his portal entry" },
     { key: "from", label: "From", align: "l", sortVal: r => r.from, html: r => team(r.from) },
     { key: "lvl", label: "Level", align: "l", fmt: v => LVL[v] ?? v },
@@ -75,6 +131,8 @@ Every edge rusher, defensive back, linebacker and defensive lineman with a trans
     stat("hur", "Hurries", "Quarterback hurries, as the home team's statisticians recorded them"),
     stat("pd", "PD", "Passes defended (broken up)"),
     stat("int", "INT", "Interceptions"),
+    ...(data.players.some(r => r.tsh != null) ? [{ key: "tsh", label: "Team tkl %", fmt: share, sortVal: r => r.tsh ?? -1,
+      title: "His share of every tackle credited to his team's defenders last season. A count from the box score, not playing time. Blank for FCS teams" }] : []),
     { key: "dest", label: "Destination", align: "l", sortVal: r => r.dest ?? "", html: r => (r.dest ? team(r.dest) : "—") },
     { key: "entered", label: "Entered", align: "l", sortVal: r => r.entered ?? "", fmt: v => day(v) },
   ];
@@ -89,7 +147,8 @@ Every edge rusher, defensive back, linebacker and defensive lineman with a trans
       tableKey = tk;
     }
     table.update(rows);
-    U.set({ win: st.win, grp: st.grp, lvl: st.lvl, view: st.view }, DEF);
+    U.set({ win: st.win, grp: st.grp, lvl: st.lvl, view: st.view, prog: st.prog }, DEF);
+    drawProgram(); drawOpenings();
     const w = WINS.find(x => String(x.window) === st.win), noLine = all.filter(r => r.tkl == null).length;
     document.getElementById("phead").textContent = `Sparvi transfer portal: ${GRP[st.grp].toLowerCase()}, ${winName(w)}, as of ${data.as_of}. sparvi.io/cfb/tools/portal-defense.html. `
       + `A list of what each player did, not a ranking. Nothing here covers health, character, academics or NIL cost. Data provided by CollegeFootballData.com.`;
@@ -113,6 +172,10 @@ Every edge rusher, defensive back, linebacker and defensive lineman with a trans
 **Read each position's counts differently.** Sacks, tackles for loss and hurries show what an edge rusher or lineman did directly. A defensive back's counts can mislead: quarterbacks throw away from a good corner, so few passes defended can mean he was avoided, and many can mean he was targeted. Hurries are recorded by each home team's statisticians and are not kept the same way everywhere.
 
 **Seasons left** is an estimate from his seasons in college under Division I's eligibility clock. No source lists eligibility: confirm it with the player's school.
+
+**A program's openings** show what it is losing on defense. Choose a program above the list, or sort the table under it. For each of three rooms (the front, linebackers, defensive backs) there are two shares of last season's work credited to players expected to leave: the room's tackles, and its disruption, which is tackles for loss, passes defended and interceptions together. A portal entry counts in full. A player past his third season counts at the rate such players have been gone the next season, mostly eligibility running out. Underclassmen who haven't entered the portal count as returning. The front is one room because the season statistics don't separate edge players from interior linemen the same way at every school.
+
+**Team tkl %** is a player's share of every tackle credited to his team's defenders. It hints at how central he was, and it is still a box-score count: a linebacker piles up tackles that a corner or a nose tackle never will.
 
 <details class="method">
 <summary>Method, data, and what this can't tell you</summary>

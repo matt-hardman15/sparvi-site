@@ -126,10 +126,12 @@ def player_rows(pl: pd.DataFrame, t: int, value: pd.DataFrame | None = None) -> 
 def export_defense(L, t: int, as_of: pd.Timestamp) -> int:
     """defense_<t>.json (BOARD-DEFENSE): the window's defenders and what each did last season (cfb/portal/defense.py). A
     listing with no model behind it, so it carries no version and waits on no scored table. Returns how many."""
-    from cfb.portal import defense as DF
-    rows = [{**r, **({} if seasons_left(r["exp"], t) is None else {"left": seasons_left(r["exp"], t)})} for r in DF.rows(L, t, as_of)]
-    write_json(OUT / f"defense_{t}.json", {"window": t, "as_of": str(pd.Timestamp(as_of).date()), "groups": list(DF.GROUPS), "players": rows})
-    return len(rows)
+    # What the file holds is decided in cfb/portal/defense_open.py (`document`), which is not one of the fit card's
+    # code files: a change to the defenders' data is then not a version of the fit model (DEF-PAGES, Dec 5 2026).
+    from cfb.portal import defense_open as DO
+    doc = DO.document(L, t, as_of, left=lambda exp: seasons_left(exp, t), urls=OUT.parent / "player_urls.json")
+    write_json(OUT / f"defense_{t}.json", doc)
+    return len(doc["players"])
 
 
 def export(t: int, as_of: pd.Timestamp) -> dict:

@@ -181,3 +181,57 @@ def test_a_built_page_reads_the_forecast_and_the_fit_lists_kind_from_the_board_f
     new = next(x for x in CP.build(data) if x["h1"] == p["name"])["body"]
     assert "Projected for" in new and "<strong>61st</strong>" in new and "12,345 player-components" in new
     assert "Best landing spots" not in new or ("larger share of the work at his position than his own average" in new and "typical entrant" not in new)
+
+
+def _defender(**kw) -> dict:
+    d = {"id": "900", "name": "Avery Stone", "grp": "LB", "room": "LB", "pos": "LB", "from": "Alpha State", "lvl": "G5", "ht": 74, "wt": 231, "exp": 3, "left": 2,
+         "g": 12, "tkl": 88.5, "solo": 41, "tfl": 9.5, "sack": 3.0, "hur": 4, "pd": 2, "int": 1, "tsh": 0.118, "hsh": 0.097, "dest": None,
+         "entered": "2026-12-02", "url": "avery-stone-900",
+         "seasons": [{"season": 2025, "team": "Alpha State", "lvl": "G5", "g": 13, "tkl": 31.0, "solo": 14, "tfl": 2.0, "sack": 0.0, "hur": 1, "pd": 0, "int": 0},
+                     {"season": 2026, "team": "Alpha State", "lvl": "G5", "g": 12, "tkl": 88.5, "solo": 41, "tfl": 9.5, "sack": 3.0, "hur": 4, "pd": 2, "int": 1}]}
+    d.update(kw)
+    return d
+
+
+def test_a_defender_gets_a_page_of_his_season_lines_with_no_grade(tmp_path):
+    """DEF-PAGES: defenders in the defenders' file get the same kind of page: summary by rule (every number on the page),
+    his season lines, his share of the team's work, and no percentile, projection or fit. A thin line is noindex; a file
+    written before defenders had pages gives none; the index lists them; a defender's old path redirects, not to the index."""
+    data = _site(tmp_path, [_player()])
+    thin = _defender(id="901", name="Cole Reserve", grp="DB", room="DB", pos="CB", tkl=4.0, solo=3, tfl=0.0, sack=0.0, hur=0, pd=1, int=0, tsh=0.006, hsh=None,
+                     dest="Beta Tech", seasons=[{"season": 2026, "team": "Alpha State", "lvl": "G5", "g": 12, "tkl": 4.0, "solo": 3, "tfl": 0.0, "sack": 0.0, "hur": 0, "pd": 1, "int": 0}])
+    blank = _defender(id="902", name="No Line", grp="EDGE", room="DL", pos="EDGE", tkl=None, solo=None, tfl=None, sack=None, hur=None, pd=None, int=None, tsh=None,
+                      hsh=None, seasons=[], lvl="FCS", g=None, **{"from": "Gamma"})
+    f = data / "portal" / "defense_2027.json"
+    f.write_text(json.dumps({"window": 2027, "as_of": "2026-12-04", "groups": ["EDGE", "DB", "LB", "DL"], "players": [{k: v for k, v in _defender().items() if k != "seasons"}]}),
+                 encoding="utf-8")
+    assert {p["path"] for p in CP.build(data)} == {"cfb/players/sam-o-neal-jr-101", "cfb/players"}            # the listing's older file: no pages
+    f.write_text(json.dumps({"window": 2027, "as_of": "2026-12-04", "groups": ["EDGE", "DB", "LB", "DL"], "players": [_defender(), thin, blank]}), encoding="utf-8")
+    pages = {p["path"]: p for p in CP.build(data)}
+    assert {"cfb/players/avery-stone-900", "cfb/players/cole-reserve-901", "cfb/players/no-line-902"} <= set(pages)
+    for d in (_defender(), thin, blank):
+        page = pages[f"cfb/players/{CP.path_for(d)}"]
+        body = page["body"]
+        summary = re.search(r'<p class="page-summary">(.*?)</p>', body, re.S).group(1)
+        text = re.sub(r"<[^>]+>", " ", "".join(re.findall(r"<table.*?</table>", body, re.S)))
+        said = _numbers(re.sub(r"&[a-z#0-9]+;", " ", summary))
+        missing = {n for n in said if n not in _numbers(text) and n.rstrip(".") not in _numbers(text)}
+        assert not missing, (d["name"], missing, summary)
+        assert len(page["title"]) <= CP.TITLE_BUDGET and 120 <= len(page["desc"]) <= 155, (page["title"], len(page["desc"]))
+        assert body.count('<a href="/') >= 3 and "CollegeFootballData.com" in body and "not a grade" in body
+        assert not any(w in body for w in ("percentile", "Projected", "Best landing spots", "Value index", "fit model"))
+    a, t, b = pages["cfb/players/avery-stone-900"], pages["cfb/players/cole-reserve-901"], pages["cfb/players/no-line-902"]
+    assert not a["noindex"] and t["noindex"] and b["noindex"]                     # under ten tackles, or no line: a page, not indexed
+    assert "credited with 88.5 tackles, 9.5 for loss, 3 sacks, 2 passes defended, 1 interception for Alpha State" in a["body"]
+    assert "That was 11.8% of Alpha State&#x27;s tackles." in a["body"] and "<td>88.5</td>" in a["body"] and "<td>31</td>" in a["body"]
+    assert "portal-defense.html?grp=LB" in a["body"] and "Seasons left (estimate)" in a["body"]
+    assert "thrown away from" not in a["body"] and "throw away from a good" in t["body"]                       # the caution is the defensive backs'
+    assert "has committed to Beta Tech" in t["body"] and "He has no defensive statistics on record for 2026." in b["body"]
+    assert "Avery Stone" in pages["cfb/players"]["body"] and "3 defenders" in pages["cfb/players"]["body"]
+    assert CP.dnum(3.0) == "3" and CP.dnum(9.5) == "9.5" and CP.dnum(None) == "—"
+    # One id on both lists keeps the offensive page; a defender's earlier path goes to his page, never to the index.
+    f.write_text(json.dumps({"window": 2027, "as_of": "2026-12-04", "groups": ["EDGE", "DB", "LB", "DL"], "players": [_defender(), _defender(id="101")]}), encoding="utf-8")
+    assert sum(p["path"] == "cfb/players/sam-o-neal-jr-101" for p in CP.build(data)) == 1
+    P.register_urls(data / "player_urls.json", [_defender(name="A. Stone")])
+    P.register_urls(data / "player_urls.json", [_defender()])
+    assert CP.redirects(data)["cfb/players/a-stone-900"] == "cfb/players/avery-stone-900"

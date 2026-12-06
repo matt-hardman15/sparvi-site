@@ -9,6 +9,7 @@ import pytest
 
 from cfb.portal import board as B
 from cfb.portal import freeze as F
+from cfb.proj import pit
 from sparvi import ledger
 from sparvi.config import ROOT
 
@@ -389,3 +390,81 @@ def test_a_components_forecast_is_a_percentile_in_the_better_direction_and_never
     for bad in (None, sc.assign(as_of="2026-12-03"), sc.assign(window=2026)):
         with pytest.raises(B.NotScored):
             P.with_forecast(prof, bad, 2027, "2026-12-04")
+
+
+def _def_stats(rows):
+    """A synthetic season-statistics table: (player, team, position, tackles, tfl, pd, int)."""
+    out = []
+    for pid, team, pos, tkl, tfl, pdef, ints in rows:
+        out += [(pid, team, pos, "defensive", "TOT", tkl), (pid, team, pos, "defensive", "TFL", tfl), (pid, team, pos, "defensive", "PD", pdef),
+                (pid, team, pos, "interceptions", "INT", ints)]
+    return pd.DataFrame(out, columns=["playerId", "team", "position", "category", "statType", "stat"])
+
+
+class _DefLoader:
+    def __init__(self, by_season):
+        self.by, self.tables = by_season, {f"players_stats_{s}": None for s in by_season}
+
+    def load(self, name, as_of, columns=None):
+        return self.by[int(name.rsplit("_", 1)[1])][columns]
+
+
+def test_a_defenders_room_and_shares_come_from_the_season_statistics():
+    """DEF-PAGES: defense.lines gives a row a player and team with the room his statistics position puts him in and his
+    disruption count; defense_open.workload turns them into shares of the room; defense.team_shares into shares of the team."""
+    from cfb.portal import defense as DF
+    from cfb.portal import defense_open as DO
+    L = _DefLoader({2026: _def_stats([("1", "A", "DL", 30.0, 6.0, 1, 0), ("2", "A", "DE", 10.0, 4.0, 0, 0), ("3", "A", "LB", 60.5, 5.0, 2, 1),
+                                      ("4", "A", "CB", 20.0, 0.0, 6, 2), ("5", "A", "WR", 2.0, 0.0, 0, 0), ("6", "B", "S", 40.0, 1.0, 3, 1)])})
+    w = DF.lines(L, 2026, pd.Timestamp("2026-12-04")).set_index("pid")
+    assert w["room"].dropna().to_dict() == {"1": "DL", "2": "DL", "3": "LB", "4": "DB", "6": "DB"} and pd.isna(w.loc["5", "room"])   # a receiver's tackles have no room
+    assert w.loc["3", ["tkl", "tfl", "pd", "int", "hav"]].tolist() == [60.5, 5.0, 2.0, 1.0, 8.0]
+    assert DF.ROOM_OF_GROUP == {"EDGE": "DL", "DL": "DL", "LB": "LB", "DB": "DB"} and set(DF.ROOM_OF_GROUP.values()) == set(DF.ROOMS)
+    wl = DO.workload(L, 2026, pd.Timestamp("2026-12-04")).set_index("pid")
+    assert "5" not in wl.index and wl.loc["1", "tkl_sh"] == 0.75 and wl.loc["2", "tkl_sh"] == 0.25 and wl.loc["2", "hav_sh"] == pytest.approx(4 / 11)
+    assert wl.loc["3", "tkl_sh"] == 1.0 and wl.loc["6", "hav_sh"] == 1.0
+    sh = DF.team_shares(L, 2026, pd.Timestamp("2026-12-04"))
+    assert sh[("3", "A")] == (round(60.5 / 122.5, 3), round(8 / 27, 3)) and sh[("6", "B")] == (1.0, 1.0)     # the receiver's two tackles are the team's too
+    assert DF.lines(_DefLoader({}), 2025, pd.Timestamp("2026-12-04")).empty
+
+
+def test_defensive_openings_count_portal_entries_in_full_seniors_at_their_rate_and_underclassmen_not_at_all(monkeypatch):
+    """DEF-PAGES: cfb/portal/defense_open.py. A room's opening is the share credited to players with a portal entry,
+    plus seniors' shares times the rate seniors have been gone before; an underclassman outside the portal returns."""
+    from cfb.fit import model as M
+    from cfb.portal import defense_open as DO
+    past = _def_stats([(str(i), "A", "LB", 10.0, 1.0, 0, 0) for i in range(10)])
+    nxt = _def_stats([(str(i), "A", "LB", 10.0, 1.0, 0, 0) for i in range(6)])                 # 4 of 10 fifth-year players gone
+    now = _def_stats([("p", "A", "LB", 50.0, 5.0, 0, 0), ("s", "A", "LB", 30.0, 5.0, 0, 0), ("u", "A", "LB", 20.0, 0.0, 0, 0),
+                      ("c", "A", "CB", 10.0, 0.0, 4, 0), ("x", "Z", "LB", 99.0, 9.0, 0, 0)])
+    L = _DefLoader({2024: past, 2025: nxt, 2026: now})
+    monkeypatch.setattr(M, "LEAVE_SEASONS", 2)
+    monkeypatch.setattr(M, "LEAVE_MIN_N", 5)
+    monkeypatch.setattr(M, "FIRST_SEASON", 2024)
+    monkeypatch.setattr(M, "live", lambda loader: loader)
+    monkeypatch.setattr(M, "done", lambda s: pd.Timestamp(s + 1, 1, 20))
+    monkeypatch.setattr(M, "season", lambda loader, s, as_of: {"conf": {"A": "Sun Belt"}})
+    monkeypatch.setattr(DO, "_fbs", lambda loader, s, as_of: {"A"})                          # Z is not an FBS program: no row
+    monkeypatch.setattr(DO, "_links", lambda loader, s, as_of: {"p"} if s == 2027 else set())
+    monkeypatch.setattr(DO, "_exp", lambda loader, s, as_of: pd.Series({**{str(i): 5 for i in range(10)}, "p": 2, "s": 5, "u": 2, "c": 4}))
+    rates, n = DO.leave_rates(L, 2027, pd.Timestamp("2026-12-04"))
+    assert n == 16 and rates[("LB", 5)] == pytest.approx(10 / 16)        # 2024->2025: 4 of 10 gone; 2025->2026: all 6 (none has a 2026 line)
+    progs, numbers = DO.openings(L, 2027, pd.Timestamp("2026-12-04"))
+    assert [x["team"] for x in progs] == ["A"] and progs[0]["conf"] == "Sun Belt"
+    lb, db = progs[0]["open"]["LB"], progs[0]["open"]["DB"]
+    assert lb == {"n": 3, "tkl": round(0.5 + 0.3 * 10 / 16, 3), "tkl_p": 0.5, "hav": round(0.5 + 0.5 * 10 / 16, 3), "hav_p": 0.5}
+    assert db == {"n": 1, "tkl": DO.DEFAULT_RATE, "tkl_p": 0.0, "hav": DO.DEFAULT_RATE, "hav_p": 0.0}       # a room and experience never seen
+    assert "DL" not in progs[0]["open"]                                                       # no line there: no room
+    assert numbers["leave_players"] == 16 and numbers["underclass"] == M.UNDERCLASS and numbers["leave_rates"]["LB"] == {"5": 0.62}
+
+
+def test_a_projection_is_inside_its_own_range():
+    """PROJ-RANGE: a bin whose 90th residual is below zero (most such players finish under their projection) used to
+    put the range's top under the projection. The range holds the point, never goes below zero, and is otherwise the
+    projection plus the bin's residuals."""
+    bins = {"QB": {"edges": [0.0, 100.0], "q10": [-90.0, -200.0], "q90": [-6.0, 300.0]}}
+    c = pit._intervals(pd.DataFrame({"category": ["QB", "QB", "QB", "TE_rec"], "proj": [50.0, 95.0, 400.0, 30.0]}), bins)
+    q = c[c["category"] == "QB"]
+    assert (q["lo80"] <= q["proj"]).all() and (q["proj"] <= q["hi80"]).all() and (q["lo80"] >= 0).all()
+    assert q["hi80"].tolist() == [50.0, 95.0, 700.0] and q["lo80"].tolist() == [0.0, 5.0, 200.0]
+    assert c.loc[c["category"] == "TE_rec", ["lo80", "hi80"]].isna().all().all()      # a category without bins has no range

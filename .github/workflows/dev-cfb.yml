@@ -67,6 +67,7 @@ on:
           - serve-board
           - serve-ranges
           - yards-rebuilt
+          - board-defense
       seasons:
         description: "features: target seasons to rebuild with later data removed (years, space-separated)"
         type: string
@@ -231,7 +232,7 @@ jobs:
         run: echo "id=$(grep -m1 'model name' /proc/cpuinfo | sha1sum | cut -c1-12)" >> "$GITHUB_OUTPUT"
 
       - name: Restore earlier blocks
-        if: inputs.task != 'inventory'
+        if: inputs.task != 'inventory' && inputs.task != 'board-defense'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: data/raw/cfb/research/blocks
@@ -239,11 +240,11 @@ jobs:
           restore-keys: cfb-research-blocks-${{ steps.cpu.outputs.id }}-
 
       - name: Build every feature matrix
-        if: inputs.task != 'inventory'
+        if: inputs.task != 'inventory' && inputs.task != 'board-defense'
         run: uv run python -m cfb.research.features_build
 
       - name: Save the blocks
-        if: ${{ always() && inputs.task != 'inventory' }}    # also after a failure or the time limit, so the next run resumes
+        if: ${{ always() && inputs.task != 'inventory' && inputs.task != 'board-defense' }}    # also after a failure or the time limit, so the next run resumes
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: data/raw/cfb/research/blocks
@@ -443,6 +444,12 @@ jobs:
       - name: Summary of the scored board (aggregate file only)
         if: inputs.task == 'serve-board'
         run: uv run python scripts/dev_results.py emit cfb/research/output/served_board_fit.json
+
+      # DEF-PAGES: the defenders' part of the portal board on this runner's data, with the standing tests and the page
+      # builder on what it wrote (scripts/dev_board_defense.py). Nothing is committed; the log holds counts only.
+      - name: Defenders on the board, a dry run (counts only)
+        if: inputs.task == 'board-defense'
+        run: uv run python scripts/dev_board_defense.py ${AS_OF:+--as-of "$AS_OF"}
 
       # The range a served prediction is shown with: the search's own errors on its test seasons, tabled (aggregates).
       - name: Table the procedure's errors on its test seasons
