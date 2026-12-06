@@ -13,6 +13,29 @@ file in the card's list.
 
 **Metrics.** None change: the fitted models and the scoring are the same.
 
+## 2026-12-05 · CFB player projection 1.2.3 → 1.2.4 (patch: a range holds its projection; PROJ-RANGE)
+**Why.** On the live portal board of December 5, 125 of 9,916 listed projections (quarterbacks and tight ends, every
+one a projection under 100 yards) sat above the top of their own 80% range. The range is the projection plus the 10th
+and 90th residuals of its projected-yards bin on the development seasons (`cfb/proj/output/interval_bins.json`). In the
+smallest bin of four categories the 90th residual is below zero (quarterbacks -5.9 yards, rushing -5.8, tight ends
+-1.3, running backs' receiving -1.6, and that last category's second bin too): nine in ten such players finished
+under their projection, so the projection plus that residual is below the projection. Not new: 120 of 8,818 rows on
+the board before the fit publication. The 2026 window's board has none.
+
+**What changed.** `pit._intervals` keeps the range around the point: the top is never below the projection and the
+bottom never above it. Where the top moves it moves up to the projection, so the range holds at least what it held.
+No projection changes, and the bins on file are the ones fixed before the test. A standing test
+(`plausibility/cfb.py`) requires every listed projection to be inside its range, and no range below zero, on a board
+made by 1.2.4 or later.
+
+**Not changed, and not fixed by this.** The cause is the projection, not the range: the smallest projections run high
+(most such players play little or not at all, and a product of expected volume, share and efficiency does not say
+so). That is row PROJ-HURDLE, and CFBM-PUBLISH (2) rebuilds projected yards. Interval coverage is reported, not gated;
+it can only rise in those bins.
+
+**Record.** Registered on the laptop with the same registered metrics as 1.2.3. The committed board changes at the
+next portal board refresh.
+
 ## 2026-12-04 · CFB system fit 2.0.3 → 2.0.4, CFB player profile 2.0.0 → 2.0.1 (patches: the daily job leaves the record alone)
 **What.** `cfb/portal/served.py` writes its run summary to the record in the repository
 (`cfb/research/output/served_board_fit.json`) only when asked with `--record`, which the development task `serve-board`

@@ -9,6 +9,7 @@ import pytest
 
 from cfb.portal import board as B
 from cfb.portal import freeze as F
+from cfb.proj import pit
 from sparvi import ledger
 from sparvi.config import ROOT
 
@@ -455,3 +456,15 @@ def test_defensive_openings_count_portal_entries_in_full_seniors_at_their_rate_a
     assert db == {"n": 1, "tkl": DO.DEFAULT_RATE, "tkl_p": 0.0, "hav": DO.DEFAULT_RATE, "hav_p": 0.0}       # a room and experience never seen
     assert "DL" not in progs[0]["open"]                                                       # no line there: no room
     assert numbers["leave_players"] == 16 and numbers["underclass"] == M.UNDERCLASS and numbers["leave_rates"]["LB"] == {"5": 0.62}
+
+
+def test_a_projection_is_inside_its_own_range():
+    """PROJ-RANGE: a bin whose 90th residual is below zero (most such players finish under their projection) used to
+    put the range's top under the projection. The range holds the point, never goes below zero, and is otherwise the
+    projection plus the bin's residuals."""
+    bins = {"QB": {"edges": [0.0, 100.0], "q10": [-90.0, -200.0], "q90": [-6.0, 300.0]}}
+    c = pit._intervals(pd.DataFrame({"category": ["QB", "QB", "QB", "TE_rec"], "proj": [50.0, 95.0, 400.0, 30.0]}), bins)
+    q = c[c["category"] == "QB"]
+    assert (q["lo80"] <= q["proj"]).all() and (q["proj"] <= q["hi80"]).all() and (q["lo80"] >= 0).all()
+    assert q["hi80"].tolist() == [50.0, 95.0, 700.0] and q["lo80"].tolist() == [0.0, 5.0, 200.0]
+    assert c.loc[c["category"] == "TE_rec", ["lo80", "hi80"]].isna().all().all()      # a category without bins has no range

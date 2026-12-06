@@ -363,6 +363,36 @@ def test_served_fit_list_problems_fail(root):
     assert name in failed(root)                              # a window from the first served one on, without a share
 
 
+def test_projection_outside_its_range_fails(root):
+    """PROJ-RANGE: on a board made by projection 1.2.4 or later, a listed projection is inside its range."""
+    name = "a listed yards projection sits inside its own range"
+    wins = json.loads((root / "site/data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"]
+    win = next(w["window"] for w in wins if w["players"])
+    board, progs = f"site/data/cfb/portal/board_{win}.json", f"site/data/cfb/portal/programs_{win}.json"
+    assert name not in failed(root)                          # the published boards, as they are
+
+    def rows(d, top=None, low=None):                         # every list coherent, then one row doctored
+        first = None
+        for g in d["programs"]:
+            for lst in g.get("proj", {}).values():
+                for x in lst:
+                    x[2], x[3] = min(x[2], x[1]), max(x[3], x[1])
+                    first = first or x
+        if top is not None:
+            first[3] = first[1] + top
+        if low is not None:
+            first[2] = low
+    edit(root, board, lambda d: d.update(proj_model="CFB player projection v1.2.4"))
+    edit(root, progs, rows)
+    assert name not in failed(root)
+    edit(root, progs, lambda d: rows(d, top=-1))
+    assert name in failed(root)                              # the range's top under the projection
+    edit(root, progs, lambda d: rows(d, low=-5))
+    assert name in failed(root)                              # a range that goes below zero
+    edit(root, board, lambda d: d.update(proj_model="CFB player projection v1.2.3"))
+    assert name not in failed(root)                          # a board from before the rule is not judged by it
+
+
 def test_defender_listing_problems_fail(root):
     """BOARD-DEFENSE: the listing is counts a season can hold, consistent with each other, in name order, with no grade."""
     name = "defenders are a listing: one row a player by group and name, with season counts a season can hold and no grade"

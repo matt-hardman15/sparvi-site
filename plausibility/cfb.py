@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
 
 from plausibility.common import Suite, sd
@@ -224,6 +225,8 @@ DEF_MAX = {"tkl": 220, "sack": 30, "int": 16}
 DEF_SHARE_MAX = 0.4
 DEF_ROOMS = {"EDGE": "DL", "DL": "DL", "LB": "LB", "DB": "DB"}
 DEF_MIN_PROGRAMS = 100          # openings are for every FBS program (about 135)
+
+PROJ_RANGE_FROM = (1, 2, 4)   # the projection version from which a range always holds its projection (PROJ-RANGE)
 VALUE_MAX = 400        # index points: four average starters' production in one player
 
 
@@ -348,6 +351,23 @@ def portal(suite: Suite) -> None:
                         sv.append(f"{w['window']}: {g['team']} {pos} {name} list is not shares inside their ranges in order")
     suite.check(PORTAL, "a fit list ranked by projected share gives each player a share inside its range, in order, and says how the range has held", not sv,
                 sv[0] if sv else (f"{n_sv:,} listed shares" if n_sv else "no window is ranked by projected share yet"))
+    # Projected yards (PROJ-RANGE): a listed projection sits inside its own range, and the range does not go below zero.
+    # On a board made by projection PROJ_RANGE_FROM or later: before it, the top of the range could sit under the
+    # projection (125 of 9,916 rows on the board of Dec 5 2026, every one a projection under 100 yards).
+    pj, n_pj, older = [], 0, []
+    for w in idx:
+        b = suite.load(f"site/data/cfb/portal/board_{w['window']}.json")
+        ver = re.search(r"v(\d+)\.(\d+)\.(\d+)", b.get("proj_model") or "")
+        if not ver or tuple(map(int, ver.groups())) < PROJ_RANGE_FROM:
+            older.append(str(w["window"]))
+            continue
+        for g in suite.load(f"site/data/cfb/portal/programs_{w['window']}.json")["programs"]:
+            for pos, lst in g.get("proj", {}).items():
+                n_pj += len(lst)
+                if any(not 0 <= x[2] <= x[1] <= x[3] for x in lst):
+                    pj.append(f"{w['window']}: {g['team']} {pos} lists a projection outside its range")
+    suite.check(PORTAL, "a listed yards projection sits inside its own range", not pj,
+                pj[0] if pj else f"{n_pj:,} listed projections" + (f"; made before the rule: {', '.join(older)}" if older else ""))
     # Defenders (BOARD-DEFENSE): a listing of season counts. Every count is one a season can hold and the counts agree
     # with each other (solo tackles within total tackles, sacks within tackles for loss); a per-game divisor is a real
     # season's games and is absent for FCS teams, whose schedules the games table does not hold; groups are the four
