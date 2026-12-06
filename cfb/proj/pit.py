@@ -538,6 +538,10 @@ def _interval_bins() -> dict:
 
 
 def _intervals(c: pd.DataFrame, bins: dict) -> pd.DataFrame:
+    """The 80% range around each projection: the projection plus its bin's 10th and 90th development residuals. The
+    range always holds the projection (PROJ-RANGE, 1.2.4): in the smallest bin of some categories the 90th residual is
+    below zero (nine in ten such players finished under their projection), which put the range's top under the point.
+    There the top is the projection, so the range holds at least the 80% it did."""
     c = c.copy()
     c["lo80"], c["hi80"] = np.nan, np.nan
     for cat, b in bins.items():
@@ -546,6 +550,7 @@ def _intervals(c: pd.DataFrame, bins: dict) -> pd.DataFrame:
             continue
         edges = np.array(b["edges"])
         i = np.clip(np.searchsorted(edges, c.loc[m, "proj"], side="right") - 1, 0, len(b["q10"]) - 1)
-        c.loc[m, "lo80"] = (c.loc[m, "proj"].to_numpy() + np.array(b["q10"])[i]).clip(min=0)
-        c.loc[m, "hi80"] = c.loc[m, "proj"].to_numpy() + np.array(b["q90"])[i]
+        p = c.loc[m, "proj"].to_numpy()
+        c.loc[m, "lo80"] = np.minimum(p, (p + np.array(b["q10"])[i]).clip(min=0))
+        c.loc[m, "hi80"] = np.maximum(p, p + np.array(b["q90"])[i])
     return c
