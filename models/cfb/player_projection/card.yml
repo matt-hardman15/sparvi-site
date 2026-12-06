@@ -415,6 +415,30 @@ backtest:
         ci90_last_season:
         - 0.0012
         - 0.0622
+      rehearsal:
+        record: cfb/research/output/dress_fit_yards_2025.json
+        run: '47689196605'
+        what: 'season 2025 frozen as if sealed (the fit''s freeze rehearsal), its bytes read back as a stored file
+          and put through this test''s own code, read as of 2025-12-03 and read finished. One of the development
+          seasons, so not a test: it shows the code joins and scores a frozen file, and what the early reading changes'
+        frozen_rows: 1002
+        published_transfers: 778
+        scored: 765
+        coverage: 0.9833
+        early:
+          within: 0.3851
+          published_within: 0.2369
+          edge_over_published: 0.1482
+          ci90:
+          - 0.0937
+          - 0.1992
+        finished:
+          within: 0.3918
+          published_within: 0.2347
+          edge_over_published: 0.1571
+          ci90:
+          - 0.1015
+          - 0.2081
       frozen:
         sha256: 29ed12a060ad2352f6dbea6e1383ceb3f079c19c99e7f4c99549da9c6d1856e8
         object: vault/cfbm/fit/29ed12a060ad2352f6dbea6e1383ceb3f079c19c99e7f4c99549da9c6d1856e8.csv

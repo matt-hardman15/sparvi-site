@@ -273,6 +273,11 @@ def test_the_yards_test_is_registered_on_the_fit_candidates_frozen_file():
     dev = json.loads((V.ROOT / e["development"]["record"]).read_text(encoding="utf-8"))["of_record"]
     assert dev["version"] == e["version"] and dev["edge"]["point"]["point"] == e["development"]["edge_over_published"]
     assert dev["edge"]["point"]["interval_90"] == e["development"]["ci90"] and dev["rows"] == e["development"]["rows"]
+    reh = json.loads((V.ROOT / e["rehearsal"]["record"]).read_text(encoding="utf-8"))["yards"]
+    for k in ("early", "finished"):
+        assert reh[k]["run"] and reh[k]["edge"]["point"]["point"] == e["rehearsal"][k]["edge_over_published"]
+        assert reh[k]["edge"]["point"]["interval_90"] == e["rehearsal"][k]["ci90"] and reh[k]["coverage"] == e["rehearsal"]["coverage"]
+    assert reh["early"]["within"] != reh["finished"]["within"]                 # the early reading is not the finished season
     # The candidates frozen before the opening are as they were: this entry is not among them.
     block = yaml.safe_load((V.ROOT / "models/cfb/player_projection/card.yml").read_text(encoding="utf-8"))["backtest"]["vault"]
     assert [c["name"] for c in block["candidates"]] == ["search_share_v1", "search_stay_v1"] and [c["name"] for c in block["after_opening"]] == [e["name"]]
