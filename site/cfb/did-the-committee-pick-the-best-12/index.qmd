@@ -2,7 +2,7 @@
 title: "Did the committee pick the best 12?"
 pagetitle: "Did the CFP committee pick the best 12 teams?"
 description: "The College Football Playoff field against a power rating: who the numbers would have picked instead, how sure that is, and whether it matters."
-date: 2026-12-06T00:00:00Z
+date: 2026-12-06
 categories: [College football, ratings]
 image: thumb.png
 card-key: cfb.cfp_overlap_of
