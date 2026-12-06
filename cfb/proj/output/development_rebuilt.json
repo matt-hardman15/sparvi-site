@@ -12,6 +12,513 @@
  "published_transfers": 1868,
  "matched": 1840,
  "fit_pairs_not_in_the_published_projection": 574,
+ "fit_pairs_without_a_published_transfer_row": {
+  "pairs": 574,
+  "why": {
+   "not in the published projection that season": 573,
+   "projected at another program": 1
+  },
+  "by_segment": {
+   "WR": 242,
+   "QB": 142,
+   "RB": 118,
+   "TE": 72
+  }
+ },
+ "share_by_position": {
+  "QB": {
+   "rows": 352,
+   "fit_share_mean": 0.3419,
+   "actual_share_mean": 0.3255,
+   "published_share_mean": 0.3097,
+   "fit_share_vs_actual_share": 0.5109
+  },
+  "RB": {
+   "rows": 370,
+   "fit_share_mean": 0.1934,
+   "actual_share_mean": 0.1824,
+   "published_share_mean": 0.2278,
+   "fit_share_vs_actual_share": 0.3443
+  },
+  "TE": {
+   "rows": 322,
+   "fit_share_mean": 0.0415,
+   "actual_share_mean": 0.0326,
+   "published_share_mean": 0.0425,
+   "fit_share_vs_actual_share": 0.3965
+  },
+  "WR": {
+   "rows": 796,
+   "fit_share_mean": 0.0691,
+   "actual_share_mean": 0.0648,
+   "published_share_mean": 0.0832,
+   "fit_share_vs_actual_share": 0.3583
+  }
+ },
+ "receivers_by_targets": {
+  "terms_by_fold": {
+   "2023": {
+    "k": {
+     "WR": 150,
+     "TE": 100
+    },
+    "position_mean": {
+     "WR": 9.02,
+     "TE": 8.536
+    },
+    "rows_for_k": {
+     "WR": 2816,
+     "TE": 557
+    },
+    "targets_per_pass_play_line": [
+     0.2442,
+     0.5713,
+     0.1081
+    ]
+   },
+   "2024": {
+    "k": {
+     "WR": 100,
+     "TE": 100
+    },
+    "position_mean": {
+     "WR": 9.207,
+     "TE": 8.635
+    },
+    "rows_for_k": {
+     "WR": 3476,
+     "TE": 669
+    },
+    "targets_per_pass_play_line": [
+     0.1914,
+     0.5589,
+     0.1809
+    ]
+   },
+   "2025": {
+    "k": {
+     "WR": 100,
+     "TE": 100
+    },
+    "position_mean": {
+     "WR": 9.465,
+     "TE": 8.773
+    },
+    "rows_for_k": {
+     "WR": 4117,
+     "TE": 793
+    },
+    "targets_per_pass_play_line": [
+     0.0789,
+     0.5708,
+     0.2983
+    ]
+   }
+  },
+  "receivers": {
+   "rows": 1118,
+   "players": 991,
+   "outcome_zero": 0.2317,
+   "within": {
+    "rebuilt_ypt": 0.3818,
+    "rebuilt": 0.3856,
+    "rebuilt_pos": 0.367,
+    "point": 0.2519,
+    "carry": 0.3952
+   },
+   "mae": {
+    "rebuilt_ypt": 160.3,
+    "rebuilt": 162.1,
+    "rebuilt_pos": 161.6,
+    "point": 183.0,
+    "carry": 188.6
+   },
+   "bias": {
+    "rebuilt_ypt": -45.7,
+    "rebuilt": -35.6,
+    "rebuilt_pos": -48.6,
+    "point": -8.0,
+    "carry": 4.4
+   },
+   "mean_outcome": 202.3,
+   "edge": {
+    "rebuilt": {
+     "point": -0.0038,
+     "interval_90": [
+      -0.0142,
+      0.0066
+     ]
+    },
+    "rebuilt_pos": {
+     "point": 0.0148,
+     "interval_90": [
+      0.0074,
+      0.0226
+     ]
+    },
+    "point": {
+     "point": 0.1299,
+     "interval_90": [
+      0.0808,
+      0.1793
+     ]
+    },
+    "carry": {
+     "point": -0.0134,
+     "interval_90": [
+      -0.055,
+      0.0307
+     ]
+    }
+   }
+  },
+  "by_position": {
+   "TE": {
+    "rows": 322,
+    "players": 292,
+    "outcome_zero": 0.2857,
+    "within": {
+     "rebuilt_ypt": 0.3761,
+     "rebuilt": 0.3908,
+     "rebuilt_pos": 0.3563,
+     "point": 0.3345,
+     "carry": 0.4546
+    },
+    "mae": {
+     "rebuilt_ypt": 98.3,
+     "rebuilt": 101.5,
+     "rebuilt_pos": 99.1,
+     "point": 108.0,
+     "carry": 94.9
+    },
+    "bias": {
+     "rebuilt_ypt": -7.1,
+     "rebuilt": 5.1,
+     "rebuilt_pos": -8.3,
+     "point": 7.2,
+     "carry": -10.3
+    },
+    "mean_outcome": 108.6,
+    "edge": {
+     "rebuilt": {
+      "point": -0.0147,
+      "interval_90": [
+       -0.0322,
+       0.0029
+      ]
+     },
+     "rebuilt_pos": {
+      "point": 0.0198,
+      "interval_90": [
+       0.0088,
+       0.0331
+      ]
+     },
+     "point": {
+      "point": 0.0416,
+      "interval_90": [
+       -0.0516,
+       0.1304
+      ]
+     },
+     "carry": {
+      "point": -0.0785,
+      "interval_90": [
+       -0.1622,
+       0.0001
+      ]
+     }
+    }
+   },
+   "WR": {
+    "rows": 796,
+    "players": 699,
+    "outcome_zero": 0.2098,
+    "within": {
+     "rebuilt_ypt": 0.3841,
+     "rebuilt": 0.3835,
+     "rebuilt_pos": 0.3713,
+     "point": 0.2185,
+     "carry": 0.3712
+    },
+    "mae": {
+     "rebuilt_ypt": 185.4,
+     "rebuilt": 186.6,
+     "rebuilt_pos": 186.9,
+     "point": 213.3,
+     "carry": 226.6
+    },
+    "bias": {
+     "rebuilt_ypt": -61.3,
+     "rebuilt": -52.1,
+     "rebuilt_pos": -65.0,
+     "point": -14.1,
+     "carry": 10.4
+    },
+    "mean_outcome": 240.2,
+    "edge": {
+     "rebuilt": {
+      "point": 0.0006,
+      "interval_90": [
+       -0.0122,
+       0.013
+      ]
+     },
+     "rebuilt_pos": {
+      "point": 0.0128,
+      "interval_90": [
+       0.0035,
+       0.0226
+      ]
+     },
+     "point": {
+      "point": 0.1656,
+      "interval_90": [
+       0.1137,
+       0.2174
+      ]
+     },
+     "carry": {
+      "point": 0.0129,
+      "interval_90": [
+       -0.0341,
+       0.062
+      ]
+     }
+    }
+   }
+  },
+  "by_season": {
+   "2023": {
+    "rows": 267,
+    "players": 267,
+    "outcome_zero": 0.2285,
+    "within": {
+     "rebuilt_ypt": 0.3734,
+     "rebuilt": 0.3745,
+     "rebuilt_pos": 0.3718,
+     "point": 0.2614,
+     "carry": 0.37
+    },
+    "mae": {
+     "rebuilt_ypt": 166.0,
+     "rebuilt": 168.5,
+     "rebuilt_pos": 166.7,
+     "point": 175.2,
+     "carry": 186.1
+    },
+    "bias": {
+     "rebuilt_ypt": -22.0,
+     "rebuilt": -11.5,
+     "rebuilt_pos": -21.3,
+     "point": -7.3,
+     "carry": -8.7
+    },
+    "mean_outcome": 208.7,
+    "edge": {
+     "rebuilt": {
+      "point": -0.0011,
+      "interval_90": [
+       -0.0257,
+       0.0245
+      ]
+     },
+     "rebuilt_pos": {
+      "point": 0.0016,
+      "interval_90": [
+       -0.022,
+       0.0256
+      ]
+     },
+     "point": {
+      "point": 0.112,
+      "interval_90": [
+       0.0244,
+       0.2057
+      ]
+     },
+     "carry": {
+      "point": 0.0034,
+      "interval_90": [
+       -0.0887,
+       0.0959
+      ]
+     }
+    }
+   },
+   "2024": {
+    "rows": 368,
+    "players": 368,
+    "outcome_zero": 0.2418,
+    "within": {
+     "rebuilt_ypt": 0.4433,
+     "rebuilt": 0.4489,
+     "rebuilt_pos": 0.431,
+     "point": 0.3003,
+     "carry": 0.4647
+    },
+    "mae": {
+     "rebuilt_ypt": 149.6,
+     "rebuilt": 151.7,
+     "rebuilt_pos": 150.7,
+     "point": 182.6,
+     "carry": 181.2
+    },
+    "bias": {
+     "rebuilt_ypt": -24.3,
+     "rebuilt": -19.0,
+     "rebuilt_pos": -28.3,
+     "point": 26.9,
+     "carry": 16.0
+    },
+    "mean_outcome": 190.5,
+    "edge": {
+     "rebuilt": {
+      "point": -0.0056,
+      "interval_90": [
+       -0.0241,
+       0.0125
+      ]
+     },
+     "rebuilt_pos": {
+      "point": 0.0123,
+      "interval_90": [
+       -0.0007,
+       0.0253
+      ]
+     },
+     "point": {
+      "point": 0.143,
+      "interval_90": [
+       0.0632,
+       0.232
+      ]
+     },
+     "carry": {
+      "point": -0.0214,
+      "interval_90": [
+       -0.086,
+       0.0414
+      ]
+     }
+    }
+   },
+   "2025": {
+    "rows": 483,
+    "players": 483,
+    "outcome_zero": 0.2257,
+    "within": {
+     "rebuilt_ypt": 0.373,
+     "rebuilt": 0.3749,
+     "rebuilt_pos": 0.3583,
+     "point": 0.2461,
+     "carry": 0.3577
+    },
+    "mae": {
+     "rebuilt_ypt": 165.3,
+     "rebuilt": 166.5,
+     "rebuilt_pos": 167.2,
+     "point": 187.6,
+     "carry": 195.7
+    },
+    "bias": {
+     "rebuilt_ypt": -75.1,
+     "rebuilt": -61.6,
+     "rebuilt_pos": -79.2,
+     "point": -35.0,
+     "carry": 2.9
+    },
+    "mean_outcome": 207.8,
+    "edge": {
+     "rebuilt": {
+      "point": -0.0019,
+      "interval_90": [
+       -0.018,
+       0.0136
+      ]
+     },
+     "rebuilt_pos": {
+      "point": 0.0147,
+      "interval_90": [
+       0.004,
+       0.0253
+      ]
+     },
+     "point": {
+      "point": 0.1269,
+      "interval_90": [
+       0.0591,
+       0.1989
+      ]
+     },
+     "carry": {
+      "point": 0.0153,
+      "interval_90": [
+       -0.0437,
+       0.0752
+      ]
+     }
+    }
+   }
+  },
+  "every_position": {
+   "rows": 1840,
+   "players": 1610,
+   "outcome_zero": 0.2255,
+   "within": {
+    "rebuilt_ypt": 0.3969,
+    "rebuilt": 0.3992,
+    "rebuilt_pos": 0.3879,
+    "point": 0.2614,
+    "carry": 0.3789
+   },
+   "mae": {
+    "rebuilt_ypt": 297.0,
+    "rebuilt": 298.1,
+    "rebuilt_pos": 297.8,
+    "point": 325.7,
+    "carry": 319.8
+   },
+   "bias": {
+    "rebuilt_ypt": -13.4,
+    "rebuilt": -7.3,
+    "rebuilt_pos": -15.2,
+    "point": -16.3,
+    "carry": -1.5
+   },
+   "mean_outcome": 350.4,
+   "edge": {
+    "rebuilt": {
+     "point": -0.0023,
+     "interval_90": [
+      -0.0085,
+      0.0041
+     ]
+    },
+    "rebuilt_pos": {
+     "point": 0.009,
+     "interval_90": [
+      0.0041,
+      0.0138
+     ]
+    },
+    "point": {
+     "point": 0.1355,
+     "interval_90": [
+      0.1,
+      0.1713
+     ]
+    },
+    "carry": {
+     "point": 0.018,
+     "interval_90": [
+      -0.014,
+      0.0495
+     ]
+    }
+   }
+  }
+ },
  "share": {
   "rows": 1840,
   "fit_share_vs_actual_share": 0.4668,
@@ -508,6 +1015,6 @@
    }
   }
  },
- "code": "1e8f6e2d1fd9c9e395cb12e4f5dcc05e44ccc565",
- "run": "47604089770"
+ "code": "1aa628031a0c53ec7048a8df0feba817cd457442",
+ "run": "47672004808"
 }
