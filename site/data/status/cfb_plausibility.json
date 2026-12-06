@@ -129,13 +129,13 @@
    "tool": "Portal board",
    "name": "entrant counts match the boards, and shares and percentiles are in range",
    "ok": true,
-   "detail": "2027: 210 entrants, 2026: 1,352 entrants"
+   "detail": "2027: 212 entrants, 2026: 1,352 entrants"
   },
   {
    "tool": "Portal board",
    "name": "announced players have a date, no filing and no destination, and the counts agree",
    "ok": true,
-   "detail": "2027: 18 announced, 2026: 0 announced"
+   "detail": "2027: 20 announced, 2026: 0 announced"
   },
   {
    "tool": "Portal board",
@@ -147,7 +147,7 @@
    "tool": "Portal board",
    "name": "seasons left is the eligibility clock minus seasons in college, only in windows under the rule",
    "ok": true,
-   "detail": "210 players with an estimate"
+   "detail": "212 players with an estimate"
   },
   {
    "tool": "Portal board",
@@ -183,7 +183,7 @@
    "tool": "Portal board",
    "name": "a defender's profile holds together: who has one, rates that are his counts over the plays, percentiles only where graded, and the model's standing stated",
    "ok": true,
-   "detail": "no window has defenders' profiles yet"
+   "detail": "267 defenders"
   },
   {
    "tool": "Portal board",
@@ -195,7 +195,7 @@
    "tool": "Portal board",
    "name": "player records match the board and the page registry",
    "ok": true,
-   "detail": "1,562 players in 2 window(s)"
+   "detail": "1,564 players in 2 window(s)"
   },
   {
    "tool": "Portal board",
