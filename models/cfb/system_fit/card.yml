@@ -3,7 +3,7 @@ name: cfb_system_fit
 title: CFB system fit
 sport: cfb
 status: champion
-version: 2.0.5
+version: 2.0.6
 owner: Matt
 spec: For a transfer-portal entrant and a college program, the share of that program's work at his position (dropbacks,
   carries or targets) projected for him in his first season there, with an 80% range. Ranks each FBS program's portal

@@ -53,6 +53,9 @@ def test_freeze_writes_rankings_only_when_a_list_changes(tmp_path):
     res["programs"][0]["fit"]["QB"] = [["a", None], ["c", "similar"]]
     again = F.records(res, "1.1.0", existing, day + pd.Timedelta(days=1))
     assert [x["entity_id"] for x in again] == ["2027:X:QB"]
+    # A second run on the day a list was recorded writes nothing for it, even changed (the ledger never replaces a
+    # record, and the id carries the day); the next day's run records the change.
+    assert F.records(res, "1.1.0", existing, day) == []
 
 
 def test_site_data_has_no_recruiting_ratings():
