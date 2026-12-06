@@ -703,6 +703,29 @@ def act_cfb_defense(p):
         assert p.locator("#openings").is_visible() and rows(p, "#ot") == min(15, len(d["programs"])) and f"{len(d['programs'])} FBS programs" in p.text_content("#ocap")
     else:
         assert p.locator("#openings").is_hidden() and p.locator("#prog").text_content() == "" and p.locator("#t tbody tr td a[href^='/cfb/players/']").count() == 0
+    # DEF-PROFILE, in a file that describes the profile: a third view with a percentile for each graded part of a player's
+    # game and what he made above a backup, labelled experimental, with the model's standing under the list from the
+    # same file. A file from before the profile has no such view.
+    views = [b.strip() for b in p.locator("#c2 .seg button").all_text_contents()]
+    if d.get("profile"):
+        P = d["profile"]
+        seg(p, "#c", "Linebackers"); seg(p, "#c2", "Profile")
+        lb = [r for r in d["players"] if r["grp"] == "LB"]
+        head = [h.strip() for h in p.locator("#t thead th").all_text_contents()]
+        assert query(p)["view"] == "prof" and {"Compared as", "Plays faced", "Tackles pctl", "Disruption vs backup"} <= set(head) and "Hurries" not in head
+        assert not any("rank" in h.lower() for h in head) and "Experimental" in p.text_content("#tcap")
+        assert f"{sum(1 for r in lb if r.get('prof', {}).get('reg'))} of the {len(lb)} had the {P['min_plays']} plays" in p.text_content("#tcap")
+        assert rows(p, "#t") == min(25, len(lb)) and sorted(r["name"] for r in lb)[0] in p.locator("#t tbody tr").first.text_content()
+        p.locator("#t thead th", has_text="Tackles pctl").click()                  # sorts, best first
+        best = max((c["pct"] for r in lb for c in r.get("prof", {}).get("c", []) if c["k"] == "tkl" and "pct" in c), default=None)
+        if best is not None:
+            col = head.index("Tackles pctl") + 1
+            assert p.locator(f"#t tbody tr:first-child td:nth-child({col})").text_content().startswith(str(best))
+        assert P["model"] in p.text_content("#profile-text") and P["reason"][:40] in p.text_content("#profile-text")
+        assert f"{P['with_profile']:,} of the {len(d['players']):,} defenders" in p.text_content("#profile-text")
+        seg(p, "#c2", "Season totals"); seg(p, "#c", "Edge")
+    else:
+        assert "Profile" not in views and "before defenders had a profile" in p.text_content("#profile-text")
 
 
 def act_cfb_portal_coming(p):

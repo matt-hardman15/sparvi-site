@@ -2,7 +2,8 @@
 
 The daily portal job builds the defenders' file before anything else, so an error there stops the whole board. This
 runs that step for the coming window on the runner's raw data, then the standing tests and the page builder on the
-file it wrote. Nothing is committed: the job that runs it has read-only access, and the files are left on the runner.
+file it wrote. Since DEF-PROFILE the file carries each defender's profile, which reads the per-game box-score tables:
+the task restores the research tables first, and this stops if they are missing, as the daily job does. Nothing is committed: the job that runs it has read-only access, and the files are left on the runner.
 
 It prints counts and distributions only. The repository is public and so are its logs: no player or program is named.
 
@@ -12,10 +13,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import statistics
 import subprocess
 import sys
 import time
+from collections import Counter
 
 import pandas as pd
 
@@ -31,6 +34,7 @@ def main() -> int:
     day = pd.Timestamp(a.as_of) if a.as_of else pd.Timestamp.now(tz="UTC").tz_localize(None).normalize()
     t = max(w for w, _ in X.windows(day))
     t0 = time.time()
+    os.environ["SPARVI_REQUIRE_SCORED"] = "1"            # as in the daily job: no profile tables is a failure, not a kept file
     n = X.export_defense(B.UpcomingLoader(t), t, day)
     d = json.loads((X.OUT / f"defense_{t}.json").read_text(encoding="utf-8"))
     print(f"BOARD-DEFENSE window {t} as of {day.date()}: {n} defenders, {len(d['programs'])} programs, {round(time.time() - t0)} s")
@@ -43,6 +47,26 @@ def main() -> int:
     sh = [r["tsh"] for r in d["players"] if r.get("tsh") is not None]
     print(f"BOARD-DEFENSE players: {sum(1 for r in d['players'] if r['seasons'])} with season lines, {len(sh)} with a team share"
           + (f" (largest {max(sh):.3f})" if sh else "") + f", {sum(1 for r in d['players'] if r.get('tkl') is None)} with no line last season")
+    # The profile (DEF-PROFILE): how the model stands, who has one, and the spread of what the pages will show.
+    P = d["profile"]
+    print("BOARD-DEFENSE profile:", json.dumps({k: P[k] for k in ("model", "state", "season", "games_through", "regulars", "with_profile", "under_minimum",
+                                                                   "value_seasons", "similar_seasons")}))
+    print("BOARD-DEFENSE backups:", json.dumps(P["backups"]))
+    reg = [r for r in d["players"] if r.get("prof", {}).get("reg")]
+    print("BOARD-DEFENSE profiles by listing group and compared position:", sorted(Counter((r["grp"], r["prof"]["pos"]) for r in reg).items()))
+    print("BOARD-DEFENSE profiles by level:", sorted(Counter(r["lvl"] for r in reg).items()),
+          "; no profile by level:", sorted(Counter(r["lvl"] for r in d["players"] if "prof" not in r).items()))
+    for k in ("tkl", "tfl", "hav", "sack", "pd"):
+        v = sorted(c["pct"] for r in reg for c in r["prof"]["c"] if c["k"] == k and "pct" in c)
+        if v:
+            print(f"BOARD-DEFENSE {k} percentile: {len(v)} players, min {v[0]}, quartiles {v[len(v) // 4]} / {v[len(v) // 2]} / {v[3 * len(v) // 4]}, max {v[-1]}")
+    for k in ("dab", "tab"):
+        v = sorted(r["prof"][k] for r in reg if k in r["prof"])
+        if v:
+            print(f"BOARD-DEFENSE {k}: {len(v)} players, min {v[0]}, median {v[len(v) // 2]}, max {v[-1]}")
+    under = [c["ct"] - r[c["k"]] for r in reg for c in r["prof"]["c"] if c["k"] == "tkl" and r.get("tkl") is not None]
+    print(f"BOARD-DEFENSE profile tackles less season tackles: min {min(under)}, median {statistics.median(under)}, max {max(under)}; "
+          f"with similar seasons: {sum(1 for r in reg if r['prof'].get('sim'))} of {len(reg)}")
     # The index states the count the standing tests compare with.
     idx = X.OUT / "index.json"
     wins = json.loads(idx.read_text(encoding="utf-8"))["windows"]
@@ -58,9 +82,13 @@ def main() -> int:
     ids = {r["url"] for r in d["players"]}
     mine = [p for p in pages if p["path"].rsplit("/", 1)[-1] in ids and "portal-defense.html" in p["body"]]
     bad = [p for p in mine if len(p["title"]) > CP.TITLE_BUDGET or not 120 <= len(p["desc"]) <= 155]
+    shown = sum(1 for p in mine if "pbars static" in p["body"])
     print(f"BOARD-DEFENSE pages: {len(pages)} in all, {len(mine)} defenders', {sum(1 for p in mine if not p['noindex'])} indexed, "
-          f"{len(bad)} with a title or description outside its limits")
-    return 1 if code or bad or not mine else 0
+          f"{len(bad)} with a title or description outside its limits, {shown} with profile bars, "
+          f"{sum(1 for p in mine if 'Similar seasons' in p['body'])} with similar seasons, {sum(1 for p in mine if 'experimental' in p['body'])} that say experimental")
+    # A defender who also has an offensive record keeps that page, so only the defenders' own pages are held to it.
+    own = {p["path"].rsplit("/", 1)[-1] for p in mine}
+    return 1 if code or bad or not mine or shown != sum(1 for r in reg if r["url"] in own) else 0
 
 
 if __name__ == "__main__":

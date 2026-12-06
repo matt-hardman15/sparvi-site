@@ -7,6 +7,7 @@ import pytest
 
 from cfb.defense import develop as D
 from cfb.defense import engine as G
+from cfb.defense import publish as PB
 
 TEAMS = [f"T{i:02d}" for i in range(16)]
 S = G.Settings(ridge={k: 100.0 for k in G.COMPONENTS})
@@ -154,3 +155,85 @@ def test_the_cards_test_is_the_registered_one():
     graded = {k: tuple(v) for k, v in reg["graded"].items() if k in G.POSITIONS}
     assert graded == G.GRADED and G.load_settings().hurries == ()             # hurries: a count everywhere (amended)
     assert (G.MIN_PLAYS, G.MIN_GAMES, G.FRONT_CUT, G.FLOOR) == (300, 6, 270, 0.25)
+
+
+def _profiles() -> tuple[dict[int, pd.DataFrame], pd.DataFrame]:
+    """Two synthetic seasons' tables; T00's first edge is far above the rest behind the line."""
+    out = {}
+    for s, seed in ((2025, 7), (2026, 8)):
+        x, ros = season(seed, skill={"T00-0": 0.06})
+        out[s] = G.table(adjusted(x), ros, {}, s, S)
+    return out, ros
+
+
+def test_a_backup_is_a_regular_outside_his_teams_starters_and_sets_the_level_a_player_is_valued_against():
+    profiles, _ = _profiles()
+    b = PB.with_backups(profiles[2026], {"EDGE": 2, "IDL": 2, "LB": 2, "DB": 5})
+    assert b.groupby(["team", "pos"])["backup"].sum().unstack().fillna(0).eq(pd.Series({"DB": 0, "EDGE": 1, "IDL": 0, "LB": 0})).all().all()
+    edge = b[(b["team"] == "T03") & (b["pos"] == "EDGE")].set_index("pid")
+    tk = profiles[2026][(profiles[2026]["component"] == "tkl")].set_index("pid")["count"]
+    assert tk[edge.index[edge["backup"]][0]] == tk[edge.index].min()               # the one of three with the fewest tackles
+    rep = PB.replacement(profiles, {"EDGE": 2, "IDL": 2, "LB": 2, "DB": 5})
+    assert set(rep) == {("EDGE", "FCS")} and rep[("EDGE", "FCS")]["n"] == 32        # sixteen a season; no other room has thirty
+    assert 0 < rep[("EDGE", "FCS")]["hav"] < rep[("EDGE", "FCS")]["tkl"]
+    assert PB.replacement({2026: profiles[2026]}, {"EDGE": 2, "IDL": 2, "LB": 2, "DB": 5}) == {}     # sixteen is too few to set a level
+
+
+def test_a_profile_record_has_every_part_and_a_percentile_only_where_graded():
+    profiles, _ = _profiles()
+    cur = profiles[2026]
+    r = PB.record(cur[cur["pid"] == "T00-0"], S)
+    assert r["pos"] == "EDGE" and r["reg"] and [c["k"] for c in r["c"]] == list(G.COMPONENTS)
+    by = {c["k"]: c for c in r["c"]}
+    assert {k for k, c in by.items() if "pct" in c} == set(G.GRADED["EDGE"]) and by["tfl"]["pct"] == 99 and "shr" not in by["hur"]
+    assert by["tfl"]["raw"] == round(100 * by["tfl"]["ct"] / by["tfl"]["n"], 2) and by["tfl"]["shr"] < by["tfl"]["adj"]
+    thin = cur[cur["pid"] == "T01-0"].assign(regular=False)
+    assert PB.record(thin, S) == {"pos": "EDGE", "plays": int(thin["plays"].iloc[0]), "g": int(thin["games"].iloc[0]), "reg": False}
+
+
+def test_similar_seasons_are_other_players_at_his_position_from_his_level_or_above():
+    profiles, ros = _profiles()
+    who = {s: pd.DataFrame({"name": [f"N {i}" for i in ros.index], "height": 74.0, "weight": ros["weight"]}, index=ros.index) for s in profiles}
+    who[2025].loc["T02-0", "name"] = ""                                             # a season with no name on record is never offered
+    profiles[2025].loc[profiles[2025]["team"] == "T05", "level"] = "Power"
+    profiles[2026].loc[profiles[2026]["pid"] == "T04-1", "level"] = "G5"
+    sim = PB.similar(profiles, who, 2027, {"T00-0", "T04-1", "T09-4"})
+    assert set(sim) == {"T00-0", "T04-1", "T09-4"} and all(len(v) == PB.N_SIMILAR for v in sim.values())
+    edges = {f"{t}-{j}" for t in TEAMS for j in (0, 1, 2)}
+    assert all(x["id"] in edges and x["id"] != "T00-0" and x["name"] for x in sim["T00-0"])
+    assert all(x["id"] != "T02-0" or x["season"] == 2026 for v in sim.values() for x in v)
+    assert {x["lvl"] for x in sim["T04-1"]} <= {"G5", "Power"} and {x["season"] for x in sim["T04-1"]} == {2025}    # only T05's 2025 edges qualify
+    assert all(x["id"].endswith("-4") for x in sim["T09-4"])
+
+
+def test_the_page_says_experimental_only_while_the_card_does():
+    """The defenders' list page states in fixed words that the profile did not pass its test; the reason and the numbers
+    come from the card through the data file. If the card stops being experimental, that paragraph must be rewritten."""
+    import yaml
+
+    from sparvi.config import ROOT
+    card = yaml.safe_load((ROOT / "models/cfb/defender_profile/card.yml").read_text(encoding="utf-8"))
+    page = (ROOT / "site/cfb/tools/portal-defense.qmd").read_text(encoding="utf-8")
+    assert ("**It is experimental.**" in page) == bool(card.get("experimental"))
+    assert "cfb/defense/publish.py" in card["code"]
+
+
+def test_a_machine_without_the_box_scores_keeps_the_published_file_and_the_daily_job_stops(tmp_path, monkeypatch, capsys):
+    """The defenders' file is never written back without its profile: where the per-game tables are missing, the
+    published file is returned as it is; the daily job (SPARVI_REQUIRE_SCORED=1) fails instead."""
+    import json
+    from types import SimpleNamespace
+
+    from cfb.portal import defense_open as DO
+    L = SimpleNamespace(tables={"plays_2026": None})                       # plays, and no box-score lines
+    assert not PB.available(L, 2027)
+    assert PB.available(SimpleNamespace(tables={f"{n}_{s}": None for s in range(2027 - PB.VALUE_SEASONS, 2027) for n in ("plays", "extra_box_players")}), 2027)
+    (tmp_path / "portal").mkdir()
+    old = {"window": 2027, "as_of": "2026-12-06", "profile": {"model": "CFB defender profile v1.1.0"}, "players": [{"id": "1", "prof": {"pos": "LB"}}], "programs": []}
+    (tmp_path / "portal" / "defense_2027.json").write_text(json.dumps(old), encoding="utf-8")
+    monkeypatch.delenv("SPARVI_REQUIRE_SCORED", raising=False)
+    assert DO.document(L, 2027, "2026-12-07", left=lambda e: None, urls=tmp_path / "player_urls.json") == old
+    assert "kept as published" in capsys.readouterr().out
+    monkeypatch.setenv("SPARVI_REQUIRE_SCORED", "1")
+    with pytest.raises(RuntimeError, match="box-score tables"):
+        DO.document(L, 2027, "2026-12-07", left=lambda e: None, urls=tmp_path / "player_urls.json")
