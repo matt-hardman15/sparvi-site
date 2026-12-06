@@ -2,6 +2,19 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-06 · CFB system fit 2.0.5 → 2.0.6 (patch: a second portal run in a day no longer stops at the ledger)
+**Why.** A ranking record's id carries the day, and the ledger never replaces a record. When the portal job ran twice
+in a day and a program's list had changed in between (a new entrant is enough), the second run tried to write the
+day's id again, the ledger refused, and the job stopped before the board was committed. The scheduled run of
+December 5 and a run by hand on December 6 both failed this way, each after an earlier run that day. The site kept
+the morning's board; nothing wrong was written.
+
+**What changed.** `cfb/portal/freeze.py` (`records`) leaves out a list already recorded that day. The change is
+recorded by the next day's run, which compares with the last record as before. The ledger stays append-only and
+nothing in it is edited; a day still has at most one record a program, position and model.
+
+**Metrics.** None change: no model, list or number is different.
+
 ## 2026-12-05 · CFB system fit 2.0.4 → 2.0.5 (patch: the defenders' file is put together outside the fit's code; DEF-PAGES)
 **What.** `cfb/portal/export.py`, one of the fit card's code files, no longer decides what the defenders' file holds: it
 writes what `cfb/portal/defense_open.py` (`document`) returns. That file now also carries each defender's season lines,
