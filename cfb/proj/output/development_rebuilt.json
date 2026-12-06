@@ -38,14 +38,14 @@
    "fit_share_mean": 0.1934,
    "actual_share_mean": 0.1824,
    "published_share_mean": 0.2278,
-   "fit_share_vs_actual_share": 0.3443
+   "fit_share_vs_actual_share": 0.3442
   },
   "TE": {
    "rows": 322,
    "fit_share_mean": 0.0415,
    "actual_share_mean": 0.0326,
    "published_share_mean": 0.0425,
-   "fit_share_vs_actual_share": 0.3965
+   "fit_share_vs_actual_share": 0.3974
   },
   "WR": {
    "rows": 796,
@@ -120,54 +120,64 @@
    "players": 991,
    "outcome_zero": 0.2317,
    "within": {
-    "rebuilt_ypt": 0.3818,
+    "rebuilt_ypt": 0.4037,
+    "rebuilt_team": 0.4025,
+    "rebuilt_pos": 0.3916,
     "rebuilt": 0.3856,
-    "rebuilt_pos": 0.367,
     "point": 0.2519,
     "carry": 0.3952
    },
    "mae": {
-    "rebuilt_ypt": 160.3,
+    "rebuilt_ypt": 169.1,
+    "rebuilt_team": 174.8,
+    "rebuilt_pos": 169.9,
     "rebuilt": 162.1,
-    "rebuilt_pos": 161.6,
     "point": 183.0,
     "carry": 188.6
    },
    "bias": {
-    "rebuilt_ypt": -45.7,
-    "rebuilt": -35.6,
-    "rebuilt_pos": -48.6,
+    "rebuilt_ypt": 20.1,
+    "rebuilt_team": 35.9,
+    "rebuilt_pos": 15.9,
+    "rebuilt": -35.7,
     "point": -8.0,
     "carry": 4.4
    },
    "mean_outcome": 202.3,
    "edge": {
-    "rebuilt": {
-     "point": -0.0038,
+    "rebuilt_team": {
+     "point": 0.0012,
      "interval_90": [
-      -0.0142,
-      0.0066
+      -0.01,
+      0.0128
      ]
     },
     "rebuilt_pos": {
-     "point": 0.0148,
+     "point": 0.0121,
      "interval_90": [
-      0.0074,
-      0.0226
+      0.0039,
+      0.0207
+     ]
+    },
+    "rebuilt": {
+     "point": 0.0181,
+     "interval_90": [
+      0.0084,
+      0.0283
      ]
     },
     "point": {
-     "point": 0.1299,
+     "point": 0.1518,
      "interval_90": [
-      0.0808,
-      0.1793
+      0.1045,
+      0.1993
      ]
     },
     "carry": {
-     "point": -0.0134,
+     "point": 0.0085,
      "interval_90": [
-      -0.055,
-      0.0307
+      -0.0327,
+      0.0513
      ]
     }
    }
@@ -178,54 +188,64 @@
     "players": 292,
     "outcome_zero": 0.2857,
     "within": {
-     "rebuilt_ypt": 0.3761,
+     "rebuilt_ypt": 0.4069,
+     "rebuilt_team": 0.42,
+     "rebuilt_pos": 0.3907,
      "rebuilt": 0.3908,
-     "rebuilt_pos": 0.3563,
-     "point": 0.3345,
+     "point": 0.3343,
      "carry": 0.4546
     },
     "mae": {
-     "rebuilt_ypt": 98.3,
+     "rebuilt_ypt": 110.0,
+     "rebuilt_team": 118.9,
+     "rebuilt_pos": 111.1,
      "rebuilt": 101.5,
-     "rebuilt_pos": 99.1,
      "point": 108.0,
      "carry": 94.9
     },
     "bias": {
-     "rebuilt_ypt": -7.1,
+     "rebuilt_ypt": 34.2,
+     "rebuilt_team": 52.1,
+     "rebuilt_pos": 32.3,
      "rebuilt": 5.1,
-     "rebuilt_pos": -8.3,
      "point": 7.2,
      "carry": -10.3
     },
     "mean_outcome": 108.6,
     "edge": {
-     "rebuilt": {
-      "point": -0.0147,
+     "rebuilt_team": {
+      "point": -0.0131,
       "interval_90": [
-       -0.0322,
-       0.0029
+       -0.0309,
+       0.0044
       ]
      },
      "rebuilt_pos": {
-      "point": 0.0198,
+      "point": 0.0162,
       "interval_90": [
-       0.0088,
-       0.0331
+       0.0046,
+       0.0297
+      ]
+     },
+     "rebuilt": {
+      "point": 0.0161,
+      "interval_90": [
+       -0.0009,
+       0.0351
       ]
      },
      "point": {
-      "point": 0.0416,
+      "point": 0.0726,
       "interval_90": [
-       -0.0516,
-       0.1304
+       -0.0186,
+       0.1618
       ]
      },
      "carry": {
-      "point": -0.0785,
+      "point": -0.0477,
       "interval_90": [
-       -0.1622,
-       0.0001
+       -0.1259,
+       0.0296
       ]
      }
     }
@@ -235,54 +255,64 @@
     "players": 699,
     "outcome_zero": 0.2098,
     "within": {
-     "rebuilt_ypt": 0.3841,
-     "rebuilt": 0.3835,
-     "rebuilt_pos": 0.3713,
+     "rebuilt_ypt": 0.4024,
+     "rebuilt_team": 0.3954,
+     "rebuilt_pos": 0.3919,
+     "rebuilt": 0.3834,
      "point": 0.2185,
      "carry": 0.3712
     },
     "mae": {
-     "rebuilt_ypt": 185.4,
+     "rebuilt_ypt": 193.0,
+     "rebuilt_team": 197.4,
+     "rebuilt_pos": 193.7,
      "rebuilt": 186.6,
-     "rebuilt_pos": 186.9,
      "point": 213.3,
      "carry": 226.6
     },
     "bias": {
-     "rebuilt_ypt": -61.3,
+     "rebuilt_ypt": 14.4,
+     "rebuilt_team": 29.3,
+     "rebuilt_pos": 9.3,
      "rebuilt": -52.1,
-     "rebuilt_pos": -65.0,
      "point": -14.1,
      "carry": 10.4
     },
     "mean_outcome": 240.2,
     "edge": {
-     "rebuilt": {
-      "point": 0.0006,
+     "rebuilt_team": {
+      "point": 0.007,
       "interval_90": [
-       -0.0122,
-       0.013
+       -0.0077,
+       0.0215
       ]
      },
      "rebuilt_pos": {
-      "point": 0.0128,
+      "point": 0.0105,
       "interval_90": [
-       0.0035,
-       0.0226
+       -0.0004,
+       0.0214
+      ]
+     },
+     "rebuilt": {
+      "point": 0.019,
+      "interval_90": [
+       0.007,
+       0.031
       ]
      },
      "point": {
-      "point": 0.1656,
+      "point": 0.1839,
       "interval_90": [
-       0.1137,
-       0.2174
+       0.1302,
+       0.2355
       ]
      },
      "carry": {
-      "point": 0.0129,
+      "point": 0.0312,
       "interval_90": [
-       -0.0341,
-       0.062
+       -0.0146,
+       0.08
       ]
      }
     }
@@ -294,54 +324,64 @@
     "players": 267,
     "outcome_zero": 0.2285,
     "within": {
-     "rebuilt_ypt": 0.3734,
-     "rebuilt": 0.3745,
-     "rebuilt_pos": 0.3718,
-     "point": 0.2614,
+     "rebuilt_ypt": 0.3759,
+     "rebuilt_team": 0.3567,
+     "rebuilt_pos": 0.3771,
+     "rebuilt": 0.3744,
+     "point": 0.2616,
      "carry": 0.37
     },
     "mae": {
-     "rebuilt_ypt": 166.0,
+     "rebuilt_ypt": 180.3,
+     "rebuilt_team": 186.7,
+     "rebuilt_pos": 181.8,
      "rebuilt": 168.5,
-     "rebuilt_pos": 166.7,
      "point": 175.2,
      "carry": 186.1
     },
     "bias": {
-     "rebuilt_ypt": -22.0,
+     "rebuilt_ypt": 44.3,
+     "rebuilt_team": 59.7,
+     "rebuilt_pos": 45.6,
      "rebuilt": -11.5,
-     "rebuilt_pos": -21.3,
      "point": -7.3,
      "carry": -8.7
     },
     "mean_outcome": 208.7,
     "edge": {
-     "rebuilt": {
-      "point": -0.0011,
+     "rebuilt_team": {
+      "point": 0.0192,
       "interval_90": [
-       -0.0257,
-       0.0245
+       -0.0095,
+       0.0496
       ]
      },
      "rebuilt_pos": {
-      "point": 0.0016,
+      "point": -0.0012,
       "interval_90": [
-       -0.022,
-       0.0256
+       -0.0263,
+       0.0262
+      ]
+     },
+     "rebuilt": {
+      "point": 0.0015,
+      "interval_90": [
+       -0.0264,
+       0.0298
       ]
      },
      "point": {
-      "point": 0.112,
+      "point": 0.1143,
       "interval_90": [
-       0.0244,
-       0.2057
+       0.0247,
+       0.2071
       ]
      },
      "carry": {
-      "point": 0.0034,
+      "point": 0.0059,
       "interval_90": [
-       -0.0887,
-       0.0959
+       -0.0864,
+       0.1012
       ]
      }
     }
@@ -351,54 +391,64 @@
     "players": 368,
     "outcome_zero": 0.2418,
     "within": {
-     "rebuilt_ypt": 0.4433,
+     "rebuilt_ypt": 0.4659,
+     "rebuilt_team": 0.4653,
+     "rebuilt_pos": 0.455,
      "rebuilt": 0.4489,
-     "rebuilt_pos": 0.431,
      "point": 0.3003,
      "carry": 0.4647
     },
     "mae": {
-     "rebuilt_ypt": 149.6,
+     "rebuilt_ypt": 163.0,
+     "rebuilt_team": 167.6,
+     "rebuilt_pos": 162.4,
      "rebuilt": 151.7,
-     "rebuilt_pos": 150.7,
      "point": 182.6,
      "carry": 181.2
     },
     "bias": {
-     "rebuilt_ypt": -24.3,
-     "rebuilt": -19.0,
-     "rebuilt_pos": -28.3,
+     "rebuilt_ypt": 38.2,
+     "rebuilt_team": 46.4,
+     "rebuilt_pos": 32.6,
+     "rebuilt": -19.1,
      "point": 26.9,
      "carry": 16.0
     },
     "mean_outcome": 190.5,
     "edge": {
-     "rebuilt": {
-      "point": -0.0056,
+     "rebuilt_team": {
+      "point": 0.0006,
       "interval_90": [
-       -0.0241,
-       0.0125
+       -0.0204,
+       0.0188
       ]
      },
      "rebuilt_pos": {
-      "point": 0.0123,
+      "point": 0.0109,
       "interval_90": [
-       -0.0007,
-       0.0253
+       -0.0036,
+       0.0243
+      ]
+     },
+     "rebuilt": {
+      "point": 0.017,
+      "interval_90": [
+       -0.0025,
+       0.0354
       ]
      },
      "point": {
-      "point": 0.143,
+      "point": 0.1656,
       "interval_90": [
-       0.0632,
-       0.232
+       0.085,
+       0.2505
       ]
      },
      "carry": {
-      "point": -0.0214,
+      "point": 0.0012,
       "interval_90": [
-       -0.086,
-       0.0414
+       -0.0646,
+       0.064
       ]
      }
     }
@@ -408,54 +458,64 @@
     "players": 483,
     "outcome_zero": 0.2257,
     "within": {
-     "rebuilt_ypt": 0.373,
+     "rebuilt_ypt": 0.3935,
+     "rebuilt_team": 0.3887,
+     "rebuilt_pos": 0.3784,
      "rebuilt": 0.3749,
-     "rebuilt_pos": 0.3583,
      "point": 0.2461,
      "carry": 0.3577
     },
     "mae": {
-     "rebuilt_ypt": 165.3,
+     "rebuilt_ypt": 167.6,
+     "rebuilt_team": 173.6,
+     "rebuilt_pos": 169.0,
      "rebuilt": 166.5,
-     "rebuilt_pos": 167.2,
      "point": 187.6,
      "carry": 195.7
     },
     "bias": {
-     "rebuilt_ypt": -75.1,
+     "rebuilt_ypt": -7.0,
+     "rebuilt_team": 14.7,
+     "rebuilt_pos": -13.2,
      "rebuilt": -61.6,
-     "rebuilt_pos": -79.2,
      "point": -35.0,
      "carry": 2.9
     },
     "mean_outcome": 207.8,
     "edge": {
-     "rebuilt": {
-      "point": -0.0019,
+     "rebuilt_team": {
+      "point": 0.0048,
       "interval_90": [
-       -0.018,
-       0.0136
+       -0.0127,
+       0.0209
       ]
      },
      "rebuilt_pos": {
-      "point": 0.0147,
+      "point": 0.0151,
       "interval_90": [
-       0.004,
-       0.0253
+       0.0038,
+       0.0265
+      ]
+     },
+     "rebuilt": {
+      "point": 0.0186,
+      "interval_90": [
+       0.005,
+       0.032
       ]
      },
      "point": {
-      "point": 0.1269,
+      "point": 0.1474,
       "interval_90": [
-       0.0591,
-       0.1989
+       0.0811,
+       0.2158
       ]
      },
      "carry": {
-      "point": 0.0153,
+      "point": 0.0358,
       "interval_90": [
-       -0.0437,
-       0.0752
+       -0.0227,
+       0.0923
       ]
      }
     }
@@ -466,54 +526,64 @@
    "players": 1610,
    "outcome_zero": 0.2255,
    "within": {
-    "rebuilt_ypt": 0.3969,
+    "rebuilt_ypt": 0.4102,
+    "rebuilt_team": 0.4095,
+    "rebuilt_pos": 0.4029,
     "rebuilt": 0.3992,
-    "rebuilt_pos": 0.3879,
-    "point": 0.2614,
+    "point": 0.2613,
     "carry": 0.3789
    },
    "mae": {
-    "rebuilt_ypt": 297.0,
+    "rebuilt_ypt": 302.4,
+    "rebuilt_team": 305.8,
+    "rebuilt_pos": 302.9,
     "rebuilt": 298.1,
-    "rebuilt_pos": 297.8,
     "point": 325.7,
     "carry": 319.8
    },
    "bias": {
-    "rebuilt_ypt": -13.4,
+    "rebuilt_ypt": 26.6,
+    "rebuilt_team": 36.1,
+    "rebuilt_pos": 24.0,
     "rebuilt": -7.3,
-    "rebuilt_pos": -15.2,
     "point": -16.3,
     "carry": -1.5
    },
    "mean_outcome": 350.4,
    "edge": {
-    "rebuilt": {
-     "point": -0.0023,
+    "rebuilt_team": {
+     "point": 0.0007,
      "interval_90": [
-      -0.0085,
-      0.0041
+      -0.0058,
+      0.0077
      ]
     },
     "rebuilt_pos": {
-     "point": 0.009,
+     "point": 0.0073,
      "interval_90": [
-      0.0041,
-      0.0138
+      0.0022,
+      0.0127
+     ]
+    },
+    "rebuilt": {
+     "point": 0.011,
+     "interval_90": [
+      0.0047,
+      0.0169
      ]
     },
     "point": {
-     "point": 0.1355,
+     "point": 0.1489,
      "interval_90": [
-      0.1,
-      0.1713
+      0.1124,
+      0.1826
      ]
     },
     "carry": {
-     "point": 0.018,
+     "point": 0.0313,
      "interval_90": [
-      -0.014,
-      0.0495
+      0.0,
+      0.0622
      ]
     }
    }
@@ -531,7 +601,7 @@
    "outcome_zero": 0.2255,
    "within": {
     "rebuilt": 0.3992,
-    "point": 0.2614,
+    "point": 0.2613,
     "carry": 0.3789
    },
    "mae": {
@@ -547,16 +617,16 @@
    "mean_outcome": 350.4,
    "edge": {
     "point": {
-     "point": 0.1378,
+     "point": 0.1379,
      "interval_90": [
-      0.1009,
-      0.1722
+      0.101,
+      0.1723
      ]
     },
     "carry": {
      "point": 0.0203,
      "interval_90": [
-      -0.0118,
+      -0.0117,
       0.052
      ]
     }
@@ -574,11 +644,11 @@
     },
     "mae": {
      "rebuilt": 757.8,
-     "point": 830.5,
+     "point": 830.4,
      "carry": 745.1
     },
     "bias": {
-     "rebuilt": 37.7,
+     "rebuilt": 37.8,
      "point": -42.4,
      "carry": -29.0
     },
@@ -587,15 +657,15 @@
      "point": {
       "point": 0.2258,
       "interval_90": [
-       0.1397,
-       0.3091
+       0.14,
+       0.3088
       ]
      },
      "carry": {
       "point": 0.0693,
       "interval_90": [
-       0.0146,
-       0.1271
+       0.0148,
+       0.1273
       ]
      }
     }
@@ -606,7 +676,7 @@
     "outcome_zero": 0.1324,
     "within": {
      "rebuilt": 0.3487,
-     "point": 0.2822,
+     "point": 0.2818,
      "carry": 0.2845
     },
     "mae": {
@@ -616,16 +686,16 @@
     },
     "bias": {
      "rebuilt": 35.5,
-     "point": -16.3,
+     "point": -16.4,
      "carry": 6.8
     },
     "mean_outcome": 337.5,
     "edge": {
      "point": {
-      "point": 0.0665,
+      "point": 0.0669,
       "interval_90": [
-       -0.0003,
-       0.14
+       0.0003,
+       0.1401
       ]
      },
      "carry": {
@@ -643,7 +713,7 @@
     "outcome_zero": 0.2857,
     "within": {
      "rebuilt": 0.3908,
-     "point": 0.3345,
+     "point": 0.3343,
      "carry": 0.4546
     },
     "mae": {
@@ -659,17 +729,17 @@
     "mean_outcome": 108.6,
     "edge": {
      "point": {
-      "point": 0.0563,
+      "point": 0.0565,
       "interval_90": [
-       -0.0335,
-       0.1455
+       -0.0332,
+       0.145
       ]
      },
      "carry": {
       "point": -0.0638,
       "interval_90": [
-       -0.1474,
-       0.0158
+       -0.1467,
+       0.016
       ]
      }
     }
@@ -679,7 +749,7 @@
     "players": 699,
     "outcome_zero": 0.2098,
     "within": {
-     "rebuilt": 0.3835,
+     "rebuilt": 0.3834,
      "point": 0.2185,
      "carry": 0.3712
     },
@@ -696,17 +766,17 @@
     "mean_outcome": 240.2,
     "edge": {
      "point": {
-      "point": 0.165,
+      "point": 0.1649,
       "interval_90": [
-       0.1108,
-       0.215
+       0.1107,
+       0.2156
       ]
      },
      "carry": {
-      "point": 0.0123,
+      "point": 0.0122,
       "interval_90": [
-       -0.0332,
-       0.0595
+       -0.0333,
+       0.0593
       ]
      }
     }
@@ -718,13 +788,13 @@
     "players": 443,
     "outcome_zero": 0.2212,
     "within": {
-     "rebuilt": 0.4148,
-     "point": 0.3293,
+     "rebuilt": 0.4149,
+     "point": 0.3295,
      "carry": 0.4101
     },
     "mae": {
-     "rebuilt": 298.5,
-     "point": 306.2,
+     "rebuilt": 298.4,
+     "point": 306.1,
      "carry": 312.0
     },
     "bias": {
@@ -735,16 +805,16 @@
     "mean_outcome": 366.8,
     "edge": {
      "point": {
-      "point": 0.0855,
+      "point": 0.0854,
       "interval_90": [
-       0.0156,
-       0.1519
+       0.0152,
+       0.1515
       ]
      },
      "carry": {
-      "point": 0.0047,
+      "point": 0.0048,
       "interval_90": [
-       -0.0586,
+       -0.0584,
        0.0708
       ]
      }
@@ -755,7 +825,7 @@
     "players": 632,
     "outcome_zero": 0.2294,
     "within": {
-     "rebuilt": 0.4325,
+     "rebuilt": 0.4326,
      "point": 0.2795,
      "carry": 0.4107
     },
@@ -765,24 +835,24 @@
      "carry": 320.0
     },
     "bias": {
-     "rebuilt": 20.2,
+     "rebuilt": 20.1,
      "point": 31.2,
      "carry": 3.2
     },
     "mean_outcome": 350.9,
     "edge": {
      "point": {
-      "point": 0.153,
+      "point": 0.1531,
       "interval_90": [
-       0.0934,
-       0.2154
+       0.0935,
+       0.2155
       ]
      },
      "carry": {
-      "point": 0.0218,
+      "point": 0.0219,
       "interval_90": [
-       -0.0285,
-       0.0676
+       -0.0281,
+       0.0674
       ]
      }
     }
@@ -792,8 +862,8 @@
     "players": 765,
     "outcome_zero": 0.2248,
     "within": {
-     "rebuilt": 0.3801,
-     "point": 0.2347,
+     "rebuilt": 0.38,
+     "point": 0.2346,
      "carry": 0.335
     },
     "mae": {
@@ -811,15 +881,15 @@
      "point": {
       "point": 0.1454,
       "interval_90": [
-       0.0889,
-       0.197
+       0.0887,
+       0.1974
       ]
      },
      "carry": {
-      "point": 0.0451,
+      "point": 0.045,
       "interval_90": [
-       -0.0018,
-       0.0858
+       -0.0012,
+       0.0856
       ]
      }
     }
@@ -833,7 +903,7 @@
    "outcome_zero": 0.2366,
    "within": {
     "rebuilt_or_published": 0.4097,
-    "point": 0.2737,
+    "point": 0.2736,
     "carry": 0.3944
    },
    "mae": {
@@ -842,24 +912,24 @@
     "carry": 315.2
    },
    "bias": {
-    "rebuilt_or_published": -4.8,
+    "rebuilt_or_published": -4.9,
     "point": -13.7,
     "carry": -1.4
    },
    "mean_outcome": 345.2,
    "edge": {
     "point": {
-     "point": 0.136,
+     "point": 0.1361,
      "interval_90": [
-      0.1011,
-      0.1677
+      0.1013,
+      0.1678
      ]
     },
     "carry": {
      "point": 0.0153,
      "interval_90": [
       -0.0165,
-      0.0443
+      0.0445
      ]
     }
    }
@@ -870,34 +940,34 @@
     "players": 302,
     "outcome_zero": 0.3099,
     "within": {
-     "rebuilt_or_published": 0.4929,
+     "rebuilt_or_published": 0.493,
      "point": 0.2703,
      "carry": 0.4326
     },
     "mae": {
-     "rebuilt_or_published": 756.7,
-     "point": 828.7,
+     "rebuilt_or_published": 756.6,
+     "point": 828.6,
      "carry": 738.8
     },
     "bias": {
-     "rebuilt_or_published": 42.6,
-     "point": -36.9,
+     "rebuilt_or_published": 42.7,
+     "point": -36.8,
      "carry": -28.7
     },
     "mean_outcome": 827.2,
     "edge": {
      "point": {
-      "point": 0.2226,
+      "point": 0.2227,
       "interval_90": [
-       0.1417,
-       0.3092
+       0.1414,
+       0.3089
       ]
      },
      "carry": {
-      "point": 0.0603,
+      "point": 0.0604,
       "interval_90": [
-       0.0048,
-       0.1158
+       0.0046,
+       0.1162
       ]
      }
     }
@@ -907,8 +977,8 @@
     "players": 327,
     "outcome_zero": 0.1485,
     "within": {
-     "rebuilt_or_published": 0.3743,
-     "point": 0.3024,
+     "rebuilt_or_published": 0.3744,
+     "point": 0.3021,
      "carry": 0.3093
     },
     "mae": {
@@ -917,24 +987,24 @@
      "carry": 306.4
     },
     "bias": {
-     "rebuilt_or_published": 37.4,
+     "rebuilt_or_published": 37.3,
      "point": -13.5,
      "carry": 7.1
     },
     "mean_outcome": 331.3,
     "edge": {
      "point": {
-      "point": 0.0719,
+      "point": 0.0723,
       "interval_90": [
-       0.0039,
-       0.1377
+       0.0048,
+       0.1384
       ]
      },
      "carry": {
-      "point": 0.065,
+      "point": 0.0651,
       "interval_90": [
-       0.0066,
-       0.1205
+       0.0068,
+       0.1203
       ]
      }
     }
@@ -945,11 +1015,11 @@
     "outcome_zero": 0.2966,
     "within": {
      "rebuilt_or_published": 0.3926,
-     "point": 0.3384,
+     "point": 0.3381,
      "carry": 0.4655
     },
     "mae": {
-     "rebuilt_or_published": 101.2,
+     "rebuilt_or_published": 101.1,
      "point": 107.6,
      "carry": 93.4
     },
@@ -961,17 +1031,17 @@
     "mean_outcome": 107.0,
     "edge": {
      "point": {
-      "point": 0.0542,
+      "point": 0.0545,
       "interval_90": [
-       -0.0385,
-       0.1436
+       -0.0382,
+       0.1444
       ]
      },
      "carry": {
       "point": -0.0729,
       "interval_90": [
-       -0.1557,
-       0.0006
+       -0.1556,
+       0.0012
       ]
      }
     }
@@ -991,7 +1061,7 @@
      "carry": 223.0
     },
     "bias": {
-     "rebuilt_or_published": -49.8,
+     "rebuilt_or_published": -49.9,
      "point": -12.5,
      "carry": 10.1
     },
@@ -1000,21 +1070,21 @@
      "point": {
       "point": 0.1608,
       "interval_90": [
-       0.1075,
-       0.2108
+       0.1071,
+       0.2112
       ]
      },
      "carry": {
       "point": 0.0079,
       "interval_90": [
-       -0.0388,
-       0.0544
+       -0.0387,
+       0.0545
       ]
      }
     }
    }
   }
  },
- "code": "1aa628031a0c53ec7048a8df0feba817cd457442",
- "run": "47672004808"
+ "code": "55d24b56dbf1e47802b780ec58133550836548ff",
+ "run": "47676334390"
 }
