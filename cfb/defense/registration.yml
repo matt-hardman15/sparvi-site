@@ -91,4 +91,18 @@ not_in_the_gate:
     linebackers. "Backup" is defined in Phase 1 on the development seasons.'
   similar_players: 'Nearest player-seasons at his position on the standardized graded components and size, own level or above.'
 
-amended: []
+amended:
+  - date: '2026-12-06'
+    what: 'The model card is written with Phase 2, not Phase 1. Nothing in the `backtest` block changes.'
+    why: 'A pull request that adds a card makes the backtest check run the card''s last fold, which here is the registered
+      test season. The card''s pull request is therefore the registered run itself, and Phase 1 (the engine, the settings
+      chosen on the development seasons, cfb/defense/output/development.json) is merged first without one.'
+  - date: '2026-12-06'
+    what: 'Hurries are a count at every position and are never graded (Matt). `graded.hurries` above is superseded;
+      the stadium term stays in the team fit for hurries, for the adjusted count shown beside the raw one.'
+    why: 'Stricter than the registered rule, and decided before the 2025 outcome season was read. Under that rule,
+      on the development seasons, hurries cleared the floor for linebackers only (split-half after the stadium term
+      0.258; edge 0.242, interior 0.194): a page grading linebackers on hurries and not edge rushers. Among players
+      who changed teams, a linebacker''s hurry rate carried over at 0.11. The first development run, with hurries
+      graded for linebackers, is described in the Phase 1 pull request; cfb/defense/output/development.json is the
+      run after this amendment and reports which positions would have cleared (`hurries_cleared_the_floor`).'

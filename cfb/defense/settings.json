@@ -1,0 +1,24 @@
+{
+ "chosen_on": "outcome seasons 2017 to 2024 (cfb/defense/develop.py; output/development.json)",
+ "ridge": {
+  "tkl": 100.0,
+  "tfl": 300.0,
+  "hav": 100.0,
+  "sack": 100.0,
+  "hur": 300.0,
+  "pd": 100.0,
+  "int": 1000.0
+ },
+ "stadium": {
+  "hur": 30.0
+ },
+ "hurries_graded": [],
+ "starters": {
+  "EDGE": 2,
+  "IDL": 2,
+  "LB": 2,
+  "CB": 3,
+  "S": 2,
+  "DB": 5
+ }
+}
