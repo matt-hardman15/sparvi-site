@@ -128,3 +128,29 @@ def test_development_refuses_the_test_and_the_clean_season():
         with pytest.raises(ValueError):
             D.as_of(s)
     assert D.as_of(2024) == pd.Timestamp(2025, 3, 1)
+
+
+def test_after_adjustment_a_game_follows_the_offense_less():
+    x, _ = season(6, offense_effect={"T00": 2.5, "T01": 2.0, "T02": 0.4, "T03": 0.5}, skill={f"{t}-0": 0.05 for t in TEAMS})
+    raw, adj = G.tracks_offense(adjusted(x), "tfl", S)
+    assert raw > 0.1 and abs(adj) < raw / 2
+
+
+def test_the_cards_test_is_the_registered_one():
+    """The card's backtest block is the registration's, word for word; only what the harness needs is added."""
+    import yaml
+
+    from sparvi.config import ROOT
+    reg = yaml.safe_load((ROOT / "cfb/defense/registration.yml").read_text(encoding="utf-8"))
+    card = yaml.safe_load((ROOT / "models/cfb/defender_profile/card.yml").read_text(encoding="utf-8"))
+    r, c = reg["backtest"], card["backtest"]
+    for k in ("target", "prediction", "rows", "primary_metric", "within", "metric_definition", "block", "bootstrap", "seed",
+              "pass_gate", "test_fold", "reported_not_gated", "if_not_passed"):
+        assert c[k] == r[k], k
+    assert c["baselines"] == list(r["baselines"]) and c["baseline_definitions"] == r["baselines"]
+    assert c["splits"]["first_test"] == c["splits"]["last_test"] == r["test_fold"] == reg["seasons"]["registered_test_outcome"]
+    assert str(c["preregistered_at"]) == str(reg["registered"]) and card["name"] == reg["model"]
+    assert reg["seasons"]["untouched"] not in range(c["splits"]["first_test"] - 1, c["splits"]["last_test"] + 1)
+    graded = {k: tuple(v) for k, v in reg["graded"].items() if k in G.POSITIONS}
+    assert graded == G.GRADED and G.load_settings().hurries == ()             # hurries: a count everywhere (amended)
+    assert (G.MIN_PLAYS, G.MIN_GAMES, G.FRONT_CUT, G.FLOOR) == (300, 6, 270, 0.25)

@@ -2,6 +2,20 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-06 · CFB defender profile 1.0.0 (new model; DEF-PROFILE)
+**What.** A card for the defenders' profile (`cfb_defender_profile`): rates per play faced, adjusted for the offenses
+faced, shrunk toward the position's average and ranked within position (`cfb/defense/engine.py`). Its test was
+registered before anything was fitted (`cfb/defense/registration.yml`): for players who changed teams, last season's
+profile value against last season's plain rate at ordering this season's adjusted rate, outcome season 2025, the
+edge's 90% interval above zero.
+
+**Why now.** The card arrives with the registered run: a pull request that adds a card runs the card's last fold.
+
+**Metrics.** Development only (outcome seasons 2017 to 2024, 813 players who changed teams): rank correlation 0.257
+against 0.265 for the plain rate, edge -0.008 (90% interval -0.018 to +0.005). **The registered test (outcome season 2025, backtest run 47672083577): not passed.** Rank correlation 0.218; edge
+over the plain rate +0.011, 90% interval -0.004 to +0.027, which includes zero. Leakage tests passed. The card
+carries an `experimental:` reason that states this, and nothing of the model is published yet.
+
 ## 2026-12-06 · CFB system fit 2.0.5 → 2.0.6 (patch: a second portal run in a day no longer stops at the ledger)
 **Why.** A ranking record's id carries the day, and the ledger never replaces a record. When the portal job ran twice
 in a day and a program's list had changed in between (a new entrant is enough), the second run tried to write the
