@@ -685,8 +685,7 @@ def build(data: Path) -> list[dict]:
         person["mainEntity"]["affiliation"] = [{"@type": "SportsTeam", "name": p["from"], "sport": "American football"}]
         pages.append({"path": f"{PREFIX}{paths[p['id']]}", "title": title, "h1": p["name"], "desc": desc, "noindex": not p.get("floor"),
                       "body": body(p, head, team_link, player_link, paths[p["id"]]) + "\n" + data_block(p, head, sim_path), "og": og(p),
-                      "ld": {"@graph": [person, jsonld.breadcrumbs([("College football", f"{jsonld.BASE}cfb/"), ("Players", f"{jsonld.BASE}{PREFIX}"),
-                                                                    (p["name"], u)])]}})
+                      "ld": person})
     for p in defenders:
         title, desc = def_titles(p, names[p["name"]] > 1)
         u = f"{jsonld.BASE}{PREFIX}{paths[p['id']]}/"
@@ -694,8 +693,7 @@ def build(data: Path) -> list[dict]:
         person["mainEntity"]["affiliation"] = [{"@type": "SportsTeam", "name": p["from"], "sport": "American football"}]
         pages.append({"path": f"{PREFIX}{paths[p['id']]}", "title": title, "h1": p["name"], "desc": desc,
                       "noindex": not (p.get("tkl") or 0) >= DEF_INDEX_MIN, "body": def_body(p, dhead, team_link, paths.get), "og": def_og(p),
-                      "ld": {"@graph": [person, jsonld.breadcrumbs([("College football", f"{jsonld.BASE}cfb/"), ("Players", f"{jsonld.BASE}{PREFIX}"),
-                                                                    (p["name"], u)])]}})
+                      "ld": person})
     by_team: dict[str, list[dict]] = {}
     for p in [*players, *defenders]:
         by_team.setdefault(p["from"], []).append(p)

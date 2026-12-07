@@ -113,7 +113,7 @@ Measured per point of margin, ten extra points of defeat cost about {{< meta cfb
 
 ## What it means this week
 
-A ranked team that loses a tight game this weekend will probably fall several spots on Tuesday whatever the numbers say. If it played well, the power rating will barely move it, and that gap is one of the places the [poll and the numbers disagree](/cfb/ranked-vs-good/). A win, by contrast, moved a top-12 team up only {{< meta cfb.lc_win_rise >}} spots on average ({{< meta cfb.lc_win_n >}} games): most of a ranking's movement comes from other teams losing.
+A ranked team that loses a tight game this weekend will probably fall several spots on Tuesday whatever the numbers say. If it played well, the power rating will barely move it, and that gap is one of the places the [poll and the numbers disagree](/cfb/ranked-vs-good/). A win, by contrast, moved a top-12 team up only {{< meta cfb.lc_win_rise >}} spots on average ({{< meta cfb.lc_win_n >}} games): most of a ranking's movement comes from other teams losing. Championship week is looked at on its own in [What a conference title game loss costs](/cfb/title-game-loss/), and the final field is set against the power rating in [Did the committee pick the best 12?](/cfb/did-the-committee-pick-the-best-12/).
 
 <details class="method" id="method">
 <summary>Method, data, and limits</summary>

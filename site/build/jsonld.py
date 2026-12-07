@@ -22,6 +22,7 @@ SOURCES = {
     "nfl": ([{"@type": "CreativeWork", "name": "nflverse play-by-play", "url": "https://github.com/nflverse"}],
             "https://creativecommons.org/licenses/by/4.0/"),
     "cfb": ([{"@type": "CreativeWork", "name": "CollegeFootballData.com", "url": "https://collegefootballdata.com"}], None),
+    "cbb": ([{"@type": "CreativeWork", "name": "CollegeBasketballData.com", "url": "https://collegebasketballdata.com"}], None),
 }
 
 

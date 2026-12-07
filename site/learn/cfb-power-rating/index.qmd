@@ -90,6 +90,8 @@ The power rating beat Elo by {{< meta cfb.bt_power_vs_elo >}} points a game (90%
 
 - The [team ratings tool](/cfb/tools/team-ratings.html) has every FBS team by week, with both parts in points.
 - Every [team page](/cfb/teams/) has the team's rating and rank.
+- The [matchup tool](/cfb/tools/matchup.html) turns two teams' ratings into an expected margin and win chance.
+- [Did the committee pick the best 12?](/cfb/did-the-committee-pick-the-best-12/) sets the rating against each season's playoff field.
 - [What a loss costs](/cfb/what-a-loss-costs/) compares the rating with the playoff committee's rankings.
 - Short definitions are in the [glossary](/glossary.html#cfb-power).
 

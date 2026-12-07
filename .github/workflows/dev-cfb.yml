@@ -507,7 +507,7 @@ jobs:
 
       - name: The pieces (aggregate file only)
         if: inputs.task == 'proj-folds'
-        run: uv run python scripts/dev_results.py emit cfb/proj/output/development_1x_folds.json
+        run: uv run python scripts/dev_results.py emit cfb/proj/output/development_1x_folds_fixed.json
 
       # CFBM-PUBLISH (2): the whole board with rebuilt yards, a dry run. The coming window is scored as the daily job
       # scores it, then exported with the standing tests and the page builder on what it wrote

@@ -3,7 +3,7 @@ name: cfb_player_projection
 title: CFB player projection
 sport: cfb
 status: champion
-version: 2.0.1
+version: 2.0.2
 owner: Matt
 spec: 'For every QB, RB, WR, and TE on an FBS team''s projected roster as of May 1, his season yards at that team:
   QB passing yards on dropbacks, RB rushing yards, WR and TE receiving yards (RB receiving is projected as well),
@@ -43,7 +43,13 @@ history: 'New (CFB-PROJ). Developed on seasons 2016-2020 only, each piece leave-
   read projected yards. 2.0.1 (BOARD-YARDS-NO-RANGE, 2026-12-07; Matt''s decision that day): the test''s result
   as a page states it also carries the average size of the miss by position (`rebuilt.test_of_record`, `mae`, from
   the stored result). The pages state that in place of an 80% range beside each projected yards figure; the range
-  is still computed and still recorded in the forecast ledger. No projection changes.'
+  is still computed and still recorded in the forecast ledger. No projection changes. 2.0.2 (PROJ-HS-FILL, 2026-12-07;
+  Matt''s go that day): a fix to the share model. A recruiting rating under 0.5 is read as missing, and a missing
+  rating gets one fill, set from the training rows and used for the predicted and the counterfactual rows. Each
+  table used to take its own lowest rating, and one 2023 rating of 0.07 in the source made the two differ from the
+  2024 fold on (found by PROJ-1X-2026: cfb/proj/output/development_1x_folds.json). The 1.x projection published
+  for 2026 carried the fault; its registered 2026 result is the faulty version''s and is not rescored here. Projections
+  for returners and freshmen change; they are not on the site. The yards the 2027 board shows do not read this share.'
 code:
 - cfb/proj/pit.py
 - cfb/proj/rebuilt.py
@@ -514,4 +520,9 @@ experimental: 'from the 2027 window a transfer''s yards on the board are rebuilt
   does not settle it; the full season is scored again after the January final. The plays and the quarterbacks''
   and running backs'' rates are still the 1.x projection''s, which on its own registered test of the 2026 season
   (5,335 players of every kind, the same reading of December 3) did not beat last season''s yards at quarterback
-  (0.44 vs. 0.50) and tied it at tight end'
+  (0.44 vs. 0.50) and tied it at tight end. A fault has since been found in that projection''s share model and fixed
+  (a missing recruiting rating was filled differently in the rows it learned from and the rows it predicted): on
+  the last fold of its backtest the fault alone turned a win over last season''s yards into a loss at quarterback,
+  and it was present in the projection scored on 2026. The yards on the board do not use that share. The comparison
+  above with the earlier projection was with the faulty one, so the edge over last season''s yards is the sounder
+  measure of these yards'

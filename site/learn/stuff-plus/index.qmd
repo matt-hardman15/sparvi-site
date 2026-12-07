@@ -90,6 +90,7 @@ A grade is useful when it is steadier than results and says something about what
 
 - The [pitch-grade leaderboard](/baseball/tools/stuff-leaderboard.html) has every MLB and Triple-A pitcher and pitch, by week.
 - The [Triple-A explorer](/baseball/tools/triple-a.html) and every [player page](/baseball/players/) show the grades beside results.
+- [Triple-A altitude parks understate Stuff+](/baseball/triple-a-altitude/) covers the {{< meta baseball.alt_n_alt_parks >}} parks where the tracking data reads differently.
 - [How Stuff+ is built and tested](/baseball/stuff-plus/) and [stuff or command?](/baseball/stuff-or-command/) carry the full method and checks.
 - Short definitions of every term are in the [glossary](/glossary.html).
 
