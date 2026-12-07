@@ -44,6 +44,7 @@ PUB_SEASON = 2026          # the article's season; its numbers stay as of that s
 SELECTION_DAY = date(2026, 12, 6)
 BOOT, SEED = 1000, 11
 FIELD_12_FROM = 2024
+BYES = 4                # seeds 1 to 4 skip the first round
 AUTO_BIDS, FIELD_12 = 5, 12
 # Champions the committee put in the field from outside its top 25, in its order (from the bracket it announced).
 UNRANKED_AUTO = {2026: ["Boise State"]}
@@ -170,7 +171,10 @@ def season_view(season, g, r, teams, power) -> dict:
     if final and season >= FIELD_12_FROM:
         played = played_field(g, season)
         if played:      # once the bracket is in the data, the rule must reproduce it exactly
-            assert played == set(fld), f"{season}: field rule {sorted(set(fld) - played)} vs played {sorted(played - set(fld))}"
+            # Before the first round is played the data lists only its games: the four byes (the top seeds) have none yet.
+            waiting = set(fld[:BYES]) if len(played) == len(fld) - BYES else set()
+            assert played | waiting == set(fld) and not played & waiting, (
+                f"{season}: field rule {sorted(set(fld) - played)} vs played {sorted(played - set(fld))}")
     pw = power_at(power, season, sel if final else int(power[power["season"] == season]["week"].max()))
     rank = pw.rank(ascending=False, method="min").astype(int)
     pool = [t for t in pw.index if t not in auto]
@@ -229,12 +233,31 @@ def playoff_games(g: pd.DataFrame, views: dict[int, dict]) -> dict:
             "seasons": [int(d["season"].min()), int(d["season"].max())]}
 
 
+def check_published(power: pd.DataFrame) -> None:
+    """The local ratings must be the ones the site shows, for every week of the article's season both have.
+
+    On selection day 2026 this script ran on a laptop whose cache held two weeks with most games' plays missing; its own
+    refit check agreed with that build, and the article went out with ranks up to a place off and one wrong team.
+    """
+    f = ROOT / "site" / "data" / "cfb" / f"team_week_{PUB_SEASON}.json"
+    if not f.exists():
+        return
+    pub = json.loads(f.read_text(encoding="utf-8"))
+    rows = [(t["id"], w, x) for t in pub["teams"] for w, x in zip(pub["weeks"], t["series"]["all"]["power"], strict=True) if x is not None]
+    m = pd.DataFrame(rows, columns=["team", "week", "published"]).merge(power[power["season"] == PUB_SEASON], on=["team", "week"])
+    gap = (m["power"] - m["published"]).abs()
+    assert not len(m) or gap.max() < 0.051, (
+        f"local power ratings differ from site/data/cfb by up to {gap.max():.2f} points (week {int(m.loc[gap.idxmax(), 'week'])}): "
+        "count the plays per week in the local build before publishing from it")
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     g, r = _cat("games_*.parquet"), _cat("rankings_*.parquet")
     teams = pd.concat([pd.read_parquet(p, columns=["school", "conference"]).assign(season=int(p.stem.split("_")[1]))
                        for p in sorted((RAW / "cfb").glob("teams_*.parquet"))], ignore_index=True)
     power = pd.read_csv(ADJ / "power_team_week.csv")
+    check_published(power)
     metrics = json.loads((ADJ / "metrics.json").read_text(encoding="utf-8"))
     views = {s: season_view(s, g, r, teams, power) for s in CFG.seasons if s <= PUB_SEASON}
 
