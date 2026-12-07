@@ -32,12 +32,14 @@ DATA = SITE / "data"
 SKIP = {"a", "h1", "h2", "h3", "h4", "h5", "h6", "script", "style", "code", "pre", "button", "label", "title", "select", "option"}
 TOKEN = re.compile(r"(<[^>]+>)")
 TAGNAME = re.compile(r"<\s*(/?)\s*([a-zA-Z0-9]+)")
-ENTITY = re.compile(r'href="(?:\.\./)*/?((?:baseball/players/[a-z0-9-]+-\d+|baseball/teams/(?:aaa|mlb)/[a-z]+|nfl/teams/[a-z]+|cfb/teams/[a-z0-9-]+)/)"')
+ENTITY = re.compile(r'href="(?:\.\./)*/?((?:baseball/players/[a-z0-9-]+-\d+|baseball/teams/(?:aaa|mlb)/[a-z]+|nfl/teams/[a-z]+|cfb/teams/[a-z0-9-]+|cbb/teams/[a-z0-9-]+)/)"')
 
 
 def entities() -> dict[str, dict[str, str]]:
     """sport -> {display name: page path}. Baseball players only when the name is unique among current players."""
-    out: dict[str, dict[str, str]] = {"baseball": {}, "nfl": {}, "cfb": {}}
+    # College basketball has no names here: its articles' own links to team pages count for "Mentioned in", but no
+    # name is linked automatically (365 teams share too many names with places and with the other sports' teams).
+    out: dict[str, dict[str, str]] = {"baseball": {}, "nfl": {}, "cfb": {}, "cbb": {}}
     reg = json.loads((DATA / "baseball" / "player_urls.json").read_text(encoding="utf-8"))
     names = {}
     for f in (DATA / "baseball" / "players").glob("*.json"):
@@ -94,7 +96,9 @@ def article_info(h: str, rel: str) -> tuple[str, str, str]:
     title = re.search(r'<h1 class="title">(.*?)</h1>', h, re.S)
     date = re.search(r'<meta name="dcterms.date" content="([^"]*)"', h)
     url = "/" + rel[: -len("index.html")] if rel.endswith("index.html") else "/" + rel
-    return (re.sub(r"<[^>]+>", "", title[1]).strip() if title else url, date[1] if date else "", url)
+    # Plain text: the page's HTML escapes it (and Pandoc writes "vs.&nbsp;"), and mentions_html escapes it once more.
+    text = html.unescape(re.sub(r"<[^>]+>", "", title[1])).replace(" ", " ").strip() if title else url
+    return (text, date[1] if date else "", url)
 
 
 def mentions_html(items: list[tuple[str, str, str]]) -> str:
@@ -114,7 +118,7 @@ def main() -> int:
         h = page.read_text(encoding="utf-8")
         if sport not in ents or 'name="dcterms.date"' not in h:
             continue
-        h, done = link_first_mentions(h, ents[sport])
+        h, done = link_first_mentions(h, ents[sport]) if ents[sport] else (h, [])
         n_links += len(done)
         page.write_text(h, encoding="utf-8", newline="\n")
         info = article_info(h, rel)

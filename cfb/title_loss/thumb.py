@@ -30,4 +30,5 @@ ax.set_ylim(0, max(b["regular"]["drop"] for b in bands) * 1.35)
 ax.set_title("What a loss costs a top-12 team")
 out = ROOT / "site" / "cfb" / "title-game-loss"
 out.mkdir(parents=True, exist_ok=True)
-fig.savefig(out / "thumb.png", metadata={"Software": None})
+ps.credit(fig)
+fig.savefig(out / "thumb.png", metadata={"Software": None, "Credit": "sparvi.io"})

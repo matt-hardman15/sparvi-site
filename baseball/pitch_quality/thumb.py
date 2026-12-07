@@ -28,6 +28,7 @@ ax.scatter(d["stuff_plus"], d["loc_plus"], c=d["rv_plus"].clip(70, 130), cmap=cm
 ax.set_xlabel("Stuff+")
 ax.set_ylabel("Location+")
 ax.set_title("MLB pitchers, colored by results", loc="left")
-fig.savefig(ROOT / "site" / "baseball" / "stuff-or-command" / "thumb.png", dpi=150, metadata={"Software": None})
+ps.credit(fig)
+fig.savefig(ROOT / "site" / "baseball" / "stuff-or-command" / "thumb.png", dpi=150, metadata={"Software": None, "Credit": "sparvi.io"})
 plt.close(fig)
 print("thumb written")

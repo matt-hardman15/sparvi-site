@@ -23,3 +23,9 @@ def apply() -> None:
 def save(fig, path) -> None:
     fig.savefig(path)
     plt.close(fig)
+
+
+def credit(fig, text: str = "sparvi.io") -> None:
+    """A small mark in the figure's bottom right corner, in the muted text color, so a chart image that travels
+    without its page still says where it came from (TRAFFIC-4). Call it just before saving a published image."""
+    fig.text(0.988, 0.012, text, ha="right", va="bottom", fontsize=8, color=MUTED, alpha=0.9)

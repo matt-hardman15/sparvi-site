@@ -128,6 +128,11 @@ table.s-table.cmp input.ask { font: inherit; width: 9.5rem; padding: .15rem .4re
 .sport-strip span.live { border-color: var(--accent); color: var(--accent); font-weight: 600; }
 .loading { color: var(--muted); font-size: .9rem; padding: 1rem 0; }
 figure.plot svg, .plot-host svg { overflow: visible; }
+/* Phones (TRAFFIC-4): touch targets at least 40px tall. */
+@media (max-width: 640px) {
+  .pager button, .date-slider .ds-btn { min-height: 40px; padding: .3rem .8rem; }
+  .date-slider input[type=range] { min-height: 40px; }
+}
 @media (max-width: 640px) { body { font-size: 16px; } .hero h1 { font-size: 2.1rem; } .pbars { grid-template-columns: 7rem 1fr 3.8rem; } }
 
 figure h2, .plot-host h2 { font-family: var(--sans); font-size: .95rem; font-weight: 600; margin: 0 0 .3rem; color: var(--ink); }
@@ -193,6 +198,14 @@ ul.team-index li { margin: .15rem 0; }
 .mentioned-in { margin-top: 2.5rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
 .mentioned-in h2 { font-size: 1.15rem; }
 .mentioned-in ul { padding-left: 1.1rem; }
+
+/* "Keep going": the links that end every article, tool page and team page (site/build/keep_going.py). */
+.keep-going { margin-top: 2.5rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+.mentioned-in + .keep-going { margin-top: 1.5rem; }
+.keep-going h2 { font-size: 1.15rem; margin-top: 0; }
+.keep-going ul { list-style: none; padding-left: 0; margin-bottom: 0; }
+.keep-going li { padding: .3rem 0; overflow-wrap: anywhere; }
+.keep-going .kind { display: inline-block; min-width: 3.6rem; margin-right: .35rem; color: var(--muted); font-size: .72rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 
 /* Matchup tools: the expected score as the headline of the result. */
 .matchup-score { font-family: var(--bs-headings-font-family, serif); font-size: 1.9rem; font-weight: 700; margin: .6rem 0 .2rem; line-height: 1.2; }

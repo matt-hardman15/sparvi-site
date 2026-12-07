@@ -348,8 +348,9 @@
   // The marks for pinned points: open circles at the edge, so nothing silently drops off the chart.
   S.offScaleDots = (rows, opts = {}) => Plot.dot(rows.filter(d => d._off), { x: "_x", y: "_y", r: 4, stroke: "#8a8b8f", fill: "none", clip: false, ...opts });
 
+  // On a phone-width chart the x-axis label and the last tick share one line; a deeper bottom margin puts the label under the ticks.
   S.plotDefaults = (w) => ({
-    width: w, marginLeft: 50, style: { fontFamily: "Inter, sans-serif", fontSize: "12px", background: "transparent", color: "#4d4f55" },
+    width: w, marginLeft: 50, ...(w < 480 ? { marginBottom: 44 } : {}), style: { fontFamily: "Inter, sans-serif", fontSize: "12px", background: "transparent", color: "#4d4f55" },
   });
 
   // ---- percentile bars ----------------------------------------------------
