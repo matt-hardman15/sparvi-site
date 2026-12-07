@@ -91,3 +91,45 @@ def test_unshrunk_or_shifted_ratings_and_bad_league_terms_fail(root, tmp_path):
                  "The league terms are basketball-sized (efficiency 90 to 120, tempo 60 to 76, margin spread 7 to 16)"):
         assert name in f, name
     assert not ok
+
+
+def test_three_point_numbers_that_cannot_be_true_fail(root, tmp_path):
+    def doctor(d):
+        t = d["teams"]
+        d["league"] = 0.45                                       # not a league three-point rate, and not the teams' average
+        t[0]["rank"] += 7                                        # not the rating page's rank
+        t[1]["own"], t[1]["opp_att"] = 0.71, 60.0                # not basketball
+        t[2]["own_exp"] = t[2]["own"] + 0.05                     # expected rate beyond the rate so far
+        t[3]["fade_own"] = -t[3]["fade_own"] - 2                 # the wrong sign: no longer follows from the rates
+        t[4]["fade"] = 21.0                                      # more than threes can be worth, and out of order
+        d["history"]["kept"]["opp"]["check"] = 0.9               # opponents' shooting carrying over more than a team's own
+        d["history"]["rows"] = d["history"]["rows"][:200]
+        d["history"]["margin_slope"]["fit"] = 0.4                # luck helping a team beat its forecast
+    edit(root, "three_point", doctor)
+    ok, results = run(root, tmp_path)
+    f = failed(results)
+    for name in ("Each team's net-rating rank is the ratings page's", "The league makes about a third of its threes (29% to 38%)", "Teams' own rates average to the league rate",
+                 "Every team's rates and attempts are basketball-sized",
+                 "Each expected rate is between the league rate and the rate so far, inside its range",
+                 "Points a game follow from the rates and attempts shown", "No team has more than 16 points a game from three-point luck",
+                 "Teams are listed from most helped to most hurt",
+                 "A team keeps part of its own gap and less of its opponents' (both between 0 and 60%)",
+                 "The past seasons' chart has a point per team-season, in percentage points",
+                 "Shooting luck in a team's results lowered its margin against forecast in past seasons"):
+        assert name in f, name
+    assert not ok
+
+
+def test_three_point_figures_shifted_for_every_team_fail(root, tmp_path):
+    def shift(d):
+        d["teams"].append(dict(d["teams"][0]))                   # a team twice
+        d["through"] = "2026-01-01"                              # long before the ratings' date
+        for t in d["teams"]:
+            t["fade"] = round(t["fade"] + 2, 2)
+            t["fade_own"] = round(t["fade_own"] + 2, 2)
+    edit(root, "three_point", shift)
+    ok, results = run(root, tmp_path)
+    f = failed(results)
+    assert not ok and "Across teams the points a game average near zero" in f and "One row per rated team" in f
+    assert "The three-point file is as recent as the ratings (within three days)" in f
+    assert results["Each team's net-rating rank is the ratings page's"]["ok"] is None      # files from different mornings: not compared

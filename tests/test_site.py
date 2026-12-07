@@ -294,6 +294,29 @@ def act_cbb_ratings(p):
     assert "experimental" in p.text_content(".note") or "validated" in p.text_content(".note")
 
 
+def act_cbb_three_point(p):
+    """CBB-3PT: every listed team on the scatter; the conference filter narrows the table, not the axes; the past
+    seasons' chart keeps one pair of axes for both views."""
+    assert "%" in p.text_content(".finding") and "?meta" not in p.text_content("main")
+    n = p.locator("#scatter svg circle").count()
+    assert n >= 300 and rows(p, "#t") == 25 and "most helped" in p.text_content("#scap")
+    assert p.locator("#t a[href*='/cbb/teams/']").count() == 25
+    first = col_values(p, "#t", "Points a game")
+    assert first[0].startswith("+") and first == sorted(first, key=lambda v: -float(v.replace("−", "-").replace("+", "")))
+    ticks = lambda host, axis: p.eval_on_selector_all(f"{host} svg [aria-label='{axis}-axis tick label'] text", "e => e.map(t => t.textContent).join('|')")  # noqa: E731
+    before = ticks("#scatter", "x")
+    p.select_option("#c select", "Big Ten")
+    wait(p)
+    assert query(p)["conf"] == "Big Ten" and "Big Ten" in p.text_content("#scap") and rows(p, "#t") <= 25
+    assert p.locator("#scatter svg circle").count() == n and ticks("#scatter", "x") == before          # the rest stays, faded
+    assert p.locator("#hist svg circle").count() >= 1500 and "own" not in query(p)
+    hx, hy = ticks("#hist", "x"), ticks("#hist", "y")
+    seg(p, "#c2", "opponents")
+    assert query(p)["side"] == "opp" and "opponents' three-point percentage" in p.text_content("#hcap")
+    assert (ticks("#hist", "x"), ticks("#hist", "y")) == (hx, hy), "both views share one pair of axes"
+    assert p.locator("main a[href*='/cbb/teams/']").count() >= 3 and "validated" in p.text_content("#method") + p.text_content("main")
+
+
 def act_cbb_matchup(p):
     """CBB-MATCHUP: the page's score is the Python forecast's (cbb/ratings/matchup.py) for the same teams and site."""
     import json
@@ -1198,6 +1221,7 @@ PAGES = [
     ("cbb", "/cbb/", act_cbb_hub),
     ("cbb-team-ratings", "/cbb/tools/team-ratings.html", act_cbb_ratings),
     ("cbb-matchup", "/cbb/tools/matchup.html", act_cbb_matchup),
+    ("cbb-three-point-luck", "/cbb/three-point-luck/", act_cbb_three_point),
     ("cbb-teams", "/cbb/teams/", act_cbb_teams_index),
     ("cbb-team", "/cbb/teams/duke/", act_cbb_team),
     ("learn", "/learn/", act_learn_hub),
@@ -1378,6 +1402,7 @@ def _ld_types(rel):
     ("cbb/tools/team-ratings.html", {"BreadcrumbList", "Dataset"}),
     ("cbb/tools/matchup.html", {"BreadcrumbList", "Dataset"}),
     ("cfb/players/drew-mestemaker-5219834/index.html", {"BreadcrumbList", "ProfilePage"}),
+    ("cbb/three-point-luck/index.html", {"BreadcrumbList", "Article"}),
 ])
 def test_structured_data_by_page_type(rel, want):
     _, types = _ld_types(rel)

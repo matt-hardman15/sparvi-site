@@ -2,20 +2,20 @@
  "sport": "cbb",
  "ok": true,
  "data_through": {
-  "last_final_game": "2026-12-06"
+  "last_final_game": "2026-12-07"
  },
  "n_checks": 70,
  "n_failed": 0,
  "rows": {
-  "games_2027": 6072,
-  "lines_2027": 3026,
-  "player_games_2027": 44151,
+  "games_2027": 6073,
+  "lines_2027": 3052,
+  "player_games_2027": 44546,
   "rankings_2027": 400,
   "ratings_adjusted_2027": 365,
   "ratings_elo_2027": 365,
   "ratings_srs_2027": 365,
   "roster_2027": 5583,
-  "team_games_2027": 3948,
+  "team_games_2027": 3986,
   "teams_2027": 365
  },
  "checks": [
@@ -27,7 +27,7 @@
   {
    "name": "teams_2027: row count",
    "ok": true,
-   "detail": "365 rows"
+   "detail": "365 rows (last accepted 365)"
   },
   {
    "name": "teams_2027: one row per id",
@@ -57,7 +57,7 @@
   {
    "name": "games_2027: row count",
    "ok": true,
-   "detail": "6,072 rows"
+   "detail": "6,073 rows (last accepted 6,056)"
   },
   {
    "name": "games_2027: one row per id",
@@ -97,7 +97,7 @@
   {
    "name": "team_games_2027: row count",
    "ok": true,
-   "detail": "3,948 rows"
+   "detail": "3,986 rows (last accepted 2,822)"
   },
   {
    "name": "team_games_2027: one row per gameId + teamId",
@@ -122,7 +122,7 @@
   {
    "name": "team_games_2027: teamStats_possessions missing",
    "ok": true,
-   "detail": "0.51% (limit 2%)"
+   "detail": "0.50% (limit 2%)"
   },
   {
    "name": "player_games_2027: columns and types",
@@ -132,7 +132,7 @@
   {
    "name": "player_games_2027: row count",
    "ok": true,
-   "detail": "44,151 rows"
+   "detail": "44,546 rows (last accepted 31,717)"
   },
   {
    "name": "player_games_2027: one row per gameId + teamId + player_athleteId",
@@ -167,7 +167,7 @@
   {
    "name": "lines_2027: row count",
    "ok": true,
-   "detail": "3,026 rows"
+   "detail": "3,052 rows (last accepted 2,126)"
   },
   {
    "name": "lines_2027: one row per gameId + provider",
@@ -192,7 +192,7 @@
   {
    "name": "rankings_2027: row count",
    "ok": true,
-   "detail": "400 rows"
+   "detail": "400 rows (last accepted 316)"
   },
   {
    "name": "rankings_2027: one row per season + seasonType + week + pollType + teamId",
@@ -222,7 +222,7 @@
   {
    "name": "ratings_adjusted_2027: row count",
    "ok": true,
-   "detail": "365 rows"
+   "detail": "365 rows (last accepted 365)"
   },
   {
    "name": "ratings_adjusted_2027: one row per teamId",
@@ -247,7 +247,7 @@
   {
    "name": "ratings_srs_2027: row count",
    "ok": true,
-   "detail": "365 rows"
+   "detail": "365 rows (last accepted 365)"
   },
   {
    "name": "ratings_srs_2027: one row per teamId",
@@ -272,7 +272,7 @@
   {
    "name": "ratings_elo_2027: row count",
    "ok": true,
-   "detail": "365 rows"
+   "detail": "365 rows (last accepted 365)"
   },
   {
    "name": "ratings_elo_2027: one row per teamId",
@@ -297,7 +297,7 @@
   {
    "name": "roster_2027: row count",
    "ok": true,
-   "detail": "5,583 rows"
+   "detail": "5,583 rows (last accepted 5,583)"
   },
   {
    "name": "roster_2027: one row per teamId + player_id",
@@ -322,32 +322,32 @@
   {
    "name": "games: every final game has both scores",
    "ok": true,
-   "detail": "1,974 final games"
+   "detail": "1,993 final games"
   },
   {
    "name": "games: none left unplayed days after its date",
    "ok": true,
-   "detail": "1 of 1,726 still scheduled or in progress more than 3 days after tip-off (limit 1%)"
+   "detail": "1 of 1,789 still scheduled or in progress more than 3 days after tip-off (limit 1%)"
   },
   {
    "name": "games: the newest final game is recent",
    "ok": true,
-   "detail": "last final game 2026-12-06"
+   "detail": "last final game 2026-12-07"
   },
   {
    "name": "team_games: both sides' box scores for final games",
    "ok": true,
-   "detail": "1,783 of 1,783 (100.0%; bar 98%)"
+   "detail": "1,815 of 1,815 (100.0%; bar 98%)"
   },
   {
    "name": "player_games: a player box score for final games",
    "ok": true,
-   "detail": "1,778 of 1,783 (99.7%; bar 97%)"
+   "detail": "1,808 of 1,815 (99.6%; bar 97%)"
   },
   {
    "name": "team_games: points equal the game's score",
    "ok": true,
-   "detail": "3,948 of 3,948 (100.0%; bar 99%)"
+   "detail": "3,986 of 3,986 (100.0%; bar 99%)"
   },
   {
    "name": "ratings_adjusted: covers the Division I teams",
