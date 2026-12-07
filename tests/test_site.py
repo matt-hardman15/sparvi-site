@@ -277,6 +277,21 @@ def act_stuff_or_command(p):
     assert p.locator("#p2 svg").count() >= 1
 
 
+def act_me(p):
+    """TRAFFIC-1: /me/ turns Umami's counting off and on for this browser (localStorage['umami.disabled']) and says which."""
+    get = lambda: p.evaluate("localStorage.getItem('umami.disabled')")  # noqa: E731
+    assert get() is None and "are counted" in p.text_content("#me-state") and p.locator("#me-on").is_disabled()
+    p.click("#me-off")
+    assert get() == "1" and "not counted" in p.text_content("#me-state") and p.locator("#me-off").is_disabled()
+    p.reload()
+    assert "not counted" in p.text_content("#me-state")                    # kept across loads
+    p.click("#me-on")
+    assert get() is None and "are counted" in p.text_content("#me-state")
+    h = (DOCS / "me" / "index.html").read_text(encoding="utf-8")
+    assert '<meta name="robots" content="noindex">' in h
+    assert all("sparvi.io/me/" not in f.read_text(encoding="utf-8") for f in DOCS.glob("sitemap*.xml"))
+
+
 def act_cbb_hub(p):
     assert p.locator(".card-link").count() >= 1 and "net rating" in p.text_content("main")
 
@@ -1269,6 +1284,7 @@ PAGES = [
     ("learn-opponent-adjusted-epa", "/learn/opponent-adjusted-epa/", act_learn_adjusted),
     ("glossary", "/glossary.html", None),
     ("about", "/about.html", None),
+    ("me", "/me/", act_me),
     ("status", "/status.html", act_status),
 ]
 
