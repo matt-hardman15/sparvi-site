@@ -152,7 +152,7 @@ def run(today: date | None = None) -> bool:
             cutoff = today - timedelta(days=STALE_DAYS)
             stale = c.sql(f"select count(*) from {g} where not completed and startDate::timestamp::date <= '{cutoff}'")[0]
             c.add(f"games_{s}: results are current", stale == 0, f"{stale} games played by {cutoff} without a result" if stale else "")
-            wk, last = c.sql(f"select max(week) filter (where completed and seasonType = 'regular'), max(startDate::timestamp::date) filter (where completed) from {g}")
+            wk, last = c.sql(f"select max(week) filter (where completed and seasonType = 'regular'), max((startDate::timestamptz at time zone 'America/New_York')::date) filter (where completed) from {g}")   # the US day: a night kickoff is the next day in UTC
             through = {"season": s, "week": wk, "last_game": str(last) if last else None}
     player_checks(c, d / "players", cfg)
     ok = c.finish(through)

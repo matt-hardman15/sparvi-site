@@ -8,6 +8,7 @@ project:
   # Canonical URLs, sitemap lastmod from git, sitemap index, robots.txt, and metadata checks.
   post-render:
     - build/player_pages.py   # static player and team pages (PLAN-seo S2); before seo.py, which checks them
+    - build/static_tools.py   # tool pages: a summary, the as-of date and the first rows as HTML before any script (TRAFFIC-2)
     - build/social.py         # 1200x630 preview images (PLAN-seo S3); needs Pillow, so render with `uv run`
     - build/mentions.py       # first-mention entity links in articles + "Mentioned in" lists (PLAN-seo S5)
     - build/perf.py           # Quarto's own scripts load with defer (PERF-1)

@@ -1,0 +1,68 @@
+"""Static first paint for the college basketball tools (TRAFFIC-2): the default views of
+site/cbb/tools/team-ratings.qmd and site/cbb/tools/matchup.qmd, from site/data/cbb."""
+from __future__ import annotations
+
+import math
+
+from static_tools import ROWS, Static, esc, link, load, num, signed_minus
+
+Z80 = 1.2815515655446004
+
+
+def _team(t: dict) -> str:
+    return link(f"/cbb/teams/{t['slug']}/", esc(t["team"]))
+
+
+def _record(t: dict) -> str:
+    return f"{t['w']}–{t['l']}"
+
+
+def ratings() -> Static:
+    """Default view: all of Division I, sorted by rank (the file's own order)."""
+    d, meta = load("cbb/ratings.json"), load("cbb/meta.json")
+    teams = sorted(d["teams"], key=lambda t: t["rank"])
+    n, top = len(teams), teams[0]
+    best_off = min(teams, key=lambda t: t["off_rank"])
+    best_def = min(teams, key=lambda t: t["def_rank"])
+    summary = (f"{_team(top)} has the best net rating of the {n} Division I men's teams in {esc(meta['season_label'])}: "
+               f"{signed_minus(top['net'])} points per 100 possessions against an average team. "
+               f"{_team(best_off)} has the best offense ({signed_minus(best_off['off'])}) and {_team(best_def)} the best defense "
+               f"({signed_minus(best_def['def'])}). The ratings count {meta['games']:,} games; home court is worth "
+               f"{num(meta['home_court_points'])} points of margin.")
+    cols = [("Rank", ""), ("Team", "l"), ("Conference", "l"), ("Record", ""), ("Net", ""), ("Offense", ""), ("Defense", ""), ("Tempo", ""), ("Games", "")]
+    rows = [[str(t["rank"]), _team(t), esc(t["conf"]), _record(t), signed_minus(t["net"]), signed_minus(t["off"]), signed_minus(t["def"]),
+             num(t["tempo"]), str(t["games"])] for t in teams[:ROWS]]
+    return Static(summary, d["through"], cols, rows, asof_label="Through the games of",
+                  caption=f"The top {len(rows)} of {n} teams by net rating. The full table, by conference, loads with the page.")
+
+
+def expected(a: dict, b: dict, site: str, league: dict) -> dict:
+    """cbb/ratings/matchup.py `expected`, restated here because build steps use the standard library only
+    (tests/test_static_tools.py holds the two equal)."""
+    hc = {"a": 1.0, "b": -1.0, "n": 0.0}[site]
+    poss = a["tempo"] + b["tempo"] - league["tempo"]
+    ea = league["efficiency"] + a["off"] - b["def"] + league["home_court"] * hc
+    eb = league["efficiency"] + b["off"] - a["def"] - league["home_court"] * hc
+    pa, pb = poss * ea / 100, poss * eb / 100
+    margin, sd = pa - pb, league["margin_sd"]
+    return {"poss": poss, "a_pts": pa, "b_pts": pb, "margin": margin, "total": pa + pb, "lo80": margin - Z80 * sd, "hi80": margin + Z80 * sd,
+            "p_a": 0.5 * (1 + math.erf(margin / (sd * math.sqrt(2))))}
+
+
+def matchup() -> Static:
+    """Default view: the two top-rated teams on a neutral court; the table is those two teams' ratings."""
+    d, meta = load("cbb/ratings.json"), load("cbb/meta.json")
+    a, b = d["teams"][0], d["teams"][1]
+    x = expected(a, b, "n", meta["matchup"])
+    fav = a if x["margin"] >= 0 else b
+    summary = (f"The two top-rated teams on a neutral court: {_team(a)} {num(x['a_pts'], 0)}, {_team(b)} {num(x['b_pts'], 0)}. "
+               f"{esc(fav['team'])} by {num(abs(x['margin']))}, with a total of {num(x['total'])} points over about {num(x['poss'], 0)} possessions. "
+               f"{esc(a['team'])} wins {num(100 * x['p_a'], 0)}% of the time and {esc(b['team'])} {num(100 * (1 - x['p_a']), 0)}%. "
+               f"Pick any two of the {len(d['teams'])} Division I teams and a site to see the same for them.")
+    cols = [("Team", "l"), ("Conference", "l"), ("Record", ""), ("Net", ""), ("Offense", ""), ("Defense", ""), ("Tempo", ""), ("Rank", "")]
+    rows = [[_team(t), esc(t["conf"]), _record(t), signed_minus(t["net"]), signed_minus(t["off"]), signed_minus(t["def"]), num(t["tempo"]),
+             f"{t['rank']} of {len(d['teams'])}"] for t in sorted((a, b), key=lambda t: t["rank"])]
+    return Static(summary, meta["through"], cols, rows, asof_label="From the ratings through")
+
+
+PAGES = {"cbb/tools/team-ratings.html": ratings, "cbb/tools/matchup.html": matchup}
