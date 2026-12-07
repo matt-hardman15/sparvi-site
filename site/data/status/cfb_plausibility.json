@@ -129,13 +129,13 @@
    "tool": "Portal board",
    "name": "entrant counts match the boards, and shares and percentiles are in range",
    "ok": true,
-   "detail": "2027: 222 entrants, 2026: 1,352 entrants"
+   "detail": "2027: 223 entrants, 2026: 1,352 entrants"
   },
   {
    "tool": "Portal board",
    "name": "announced players have a date, no filing and no destination, and the counts agree",
    "ok": true,
-   "detail": "2027: 19 announced, 2026: 0 announced"
+   "detail": "2027: 20 announced, 2026: 0 announced"
   },
   {
    "tool": "Portal board",
@@ -147,13 +147,13 @@
    "tool": "Portal board",
    "name": "seasons left is the eligibility clock minus seasons in college, only in windows under the rule",
    "ok": true,
-   "detail": "222 players with an estimate, 0 confirmed by hand"
+   "detail": "222 players with an estimate, 1 confirmed by hand"
   },
   {
    "tool": "Portal board",
    "name": "the value index is on a stated scale, inside its range, and its total over seasons left adds up",
    "ok": true,
-   "detail": "129 players with an index"
+   "detail": "130 players with an index"
   },
   {
    "tool": "Portal board",
@@ -171,7 +171,7 @@
    "tool": "Portal board",
    "name": "yards rebuilt from the fit model's share carry that share, and the board says how their range has held",
    "ok": true,
-   "detail": "10,676 players on both of a program's lists"
+   "detail": "10,643 players on both of a program's lists"
   },
   {
    "tool": "Portal board",
@@ -201,7 +201,7 @@
    "tool": "Portal board",
    "name": "player records match the board and the page registry",
    "ok": true,
-   "detail": "1,574 players in 2 window(s)"
+   "detail": "1,575 players in 2 window(s)"
   },
   {
    "tool": "Portal board",
@@ -219,7 +219,7 @@
    "tool": "Portal board",
    "name": "a projected percentile sits inside its range, on a board that says how the range has held",
    "ok": true,
-   "detail": "1,240 projected components"
+   "detail": "1,242 projected components"
   }
  ]
 }
