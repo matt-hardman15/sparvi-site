@@ -565,3 +565,22 @@ def test_the_projection_label_quotes_the_stored_results():
     assert f"({p['evaluation']['n']:,} players of every kind" in reason
     assert f"at quarterback ({seg['QB']['point']:.2f} vs. {seg['QB']['baselines']['carry']['value']:.2f})" in reason
     assert not gate["QB"]["checks"]["beats_baseline"] and gate["TE"]["checks"]["beats_baseline"] and not gate["TE"]["passed"]
+
+
+def test_seasons_left_confirmed_by_hand_replaces_the_estimate(tmp_path):
+    """BOARD-ELIG: a count read from a public report replaces the estimate on that player's row and marks it; nobody
+    else's row changes, a window before the rule gains nothing, and a bad table is refused."""
+    from cfb.portal import eligibility as EL
+    assert all(r["window"] >= 2027 and r["source"] and r["checked"] for r in EL.rows())      # the committed table is well formed
+    f = tmp_path / "e.csv"
+    head = "# a comment\n" + ",".join(EL.COLUMNS) + "\n"
+    f.write_text(head + '2027,7,A B,1,"a report, with a comma",2026-12-07\n2028,7,A B,0,later,2027-12-01\n', encoding="utf-8")
+    known = EL.confirmed(2027, f)
+    assert known == {"7": 1} and EL.confirmed(2028, f) == {"7": 0} and EL.confirmed(2026, f) == {}
+    assert EL.apply({"id": "7", "left": 4}, known) == {"id": "7", "left": 1, "left_by": "hand"}
+    assert EL.apply({"id": "8", "left": 4}, known) == {"id": "8", "left": 4}
+    assert EL.apply({"id": "7"}, known) == {"id": "7"}                                       # no estimate: a window before the rule
+    for bad in ('2027,7,A B,6,x,2026-12-07\n', '2027,7,A B,1,,2026-12-07\n', '2027,7,A B,1,x,2026-12-07\n2027,7,A B,2,y,2026-12-07\n'):
+        f.write_text(head + bad, encoding="utf-8")
+        with pytest.raises(ValueError):
+            EL.rows(f)

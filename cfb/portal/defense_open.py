@@ -63,7 +63,9 @@ def document(L, t: int, as_of, left, urls) -> dict:
             if old.get("profile"):
                 print(f"defenders, {t} window: kept as published (no box-score tables here)")
                 return old
-    rows = [{**r, **({} if left(r["exp"]) is None else {"left": left(r["exp"])})} for r in DF.rows(L, t, as_of)]
+    from cfb.portal import eligibility as EL
+    known = EL.confirmed(t)                 # seasons left confirmed by hand replace the estimate (BOARD-ELIG)
+    rows = [EL.apply({**r, **({} if left(r["exp"]) is None else {"left": left(r["exp"])})}, known) for r in DF.rows(L, t, as_of)]
     reg = P.register_urls(urls, rows)
     rows = [{**r, "url": reg[r["id"]][-1]} for r in rows]
     programs, numbers = openings(L, t, as_of)
