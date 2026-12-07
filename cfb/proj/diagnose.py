@@ -19,6 +19,13 @@ A projection is share x plays x rate (quarterbacks: dropback share x pass plays 
 carry share x run plays x the backs' part of the runs x yards per carry; receivers: share of receiving yards x pass
 plays x the program's receiving yards per pass play).
 
+  the cause     found from the above: the share piece broke in the 2025 fold, for players with no recruiting rating.
+                The share model fills a missing rating with the lowest rating in the table it is handed
+                (cfb/proj/shares.py `design`), and the source's 2023 class holds one rating of 0.07 where every other
+                is about 0.70 or more. That player is in the 2024 season's rows only, so from the 2025 fold on the
+                training rows are filled at 0.07 and the predicted rows at about 0.72. `check` runs every fold again
+                with ratings under RATING_FLOOR treated as missing and nothing else changed.
+
 Counts and statistics only (cfb/proj/output/development_1x_folds.json): the repository is public, so no player or
 program is named.
 
@@ -42,6 +49,7 @@ STATUSES = ("returner", "transfer", "freshman")
 N_BOOT = 1000
 SEED = 7
 SWAPS = ("share", "plays", "rate", "all")
+RATING_FLOOR = 0.5                  # a recruiting rating under this is not a rating (the scale's low end is about 0.70)
 
 
 def _r(a, b) -> float:
@@ -61,6 +69,33 @@ def _rho(a, b) -> float:
 
 def _f(x, k: int = 4):
     return None if x is None or not np.isfinite(x) else round(float(x), k)
+
+
+def ratings(L, last: int, as_of) -> dict:
+    """What the share model's fill for a missing rating rests on: the recruiting ratings on file, counted."""
+    from cfb.proj import pit
+    r = pit._recruits(L, last, as_of)
+    r = r[r["rating"].notna()]
+    low = r[r["rating"] < RATING_FLOOR]
+    return {"ratings": int(len(r)), "under_the_floor": int(len(low)), "under_the_floor_with_a_player_id": int(low["athleteId"].notna().sum()),
+            "lowest": _f(r["rating"].min()), "lowest_at_or_over_the_floor": _f(r.loc[r["rating"] >= RATING_FLOOR, "rating"].min()),
+            "classes_of_those_under": sorted(int(y) for y in low["year"].unique())}
+
+
+def without_low_ratings():
+    """Make the projection read ratings under the floor as missing. Returns the function that undoes it."""
+    from cfb.proj import pit
+    orig = pit._recruits
+
+    def cleaned(L, last, as_of):
+        r = orig(L, last, as_of).copy()
+        r.loc[r["rating"] < RATING_FLOOR, "rating"] = np.nan
+        return r
+    pit._recruits = cleaned
+
+    def undo():
+        pit._recruits = orig
+    return undo
 
 
 def rows(seasons: list[int], log=print) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
@@ -123,6 +158,8 @@ def rows(seasons: list[int], log=print) -> tuple[pd.DataFrame, pd.DataFrame, pd.
         own = np.where(n_act >= need, r_act, np.nan)                         # his own rate, with enough plays to mean something
         df["rate_actual"] = np.where(qb | rb, own, df["team"].map(tm_t["rec_ypd"]).to_numpy(float))
         df["season"] = t
+        df["no_rating"] = df["entity_id"].map(cte.drop_duplicates("entity_id").set_index("entity_id")["hs"]).isna().to_numpy()
+        df["fill_predicted"] = float(st["hs_fill"])                         # the lowest rating among the predicted rows
         out.append(df)
         # One row per program: its projected and actual plays.
         both = vol.index.intersection(tm_t.index)
@@ -258,16 +295,49 @@ def report(d: pd.DataFrame, tm: pd.DataFrame, ld: pd.DataFrame) -> dict:
     return res
 
 
+def rating_rows(d: pd.DataFrame) -> dict:
+    """By position and season: the rows with and without a recruiting rating, the fill the predicted rows got, and how
+    the projection did on each."""
+    out = {}
+    for g in POSITIONS:
+        x = d[d["position"] == g]
+        out[g] = {str(int(s)): {"fill_in_the_predicted_rows": _f(v["fill_predicted"].iloc[0]),
+                                **{k: {"rows": int(len(w)), "r": _f(_r(w["point"], w["y"])), "carry_r": _f(_r(w["carry"], w["y"])),
+                                       "share_mean_projected": _f(w["share"].mean()), "share_mean_actual": _f(w["share_actual"].mean())}
+                                   for k, w in (("with_a_rating", v[~v["no_rating"]]), ("without", v[v["no_rating"]]))}}
+                  for s, v in x.groupby("season")}
+    return out
+
+
+def compact(res: dict) -> dict:
+    return {g: {s: {"rows": v["rows"], "r": v["r"], "edge": v.get("edge"), "share_r": v["pieces"]["share"]["r"],
+                    "named_first": v["leader"].get("named_first")} for s, v in P["by_season"].items()}
+            for g, P in res["positions"].items()}
+
+
 def main() -> int:
+    from backtest.asof import Loader
     seasons = list(range(2021, LAST + 1))
     d, tm, ld = rows(seasons)
     res = {"what": "the 1.x projection on its registered folds: its pieces against what happened, by position, season and kind of player",
            "exploratory": True, "reads_no_season_after": LAST, "seasons": seasons, "rows": int(len(d)), "bootstrap": N_BOOT, "seed": SEED,
-           **report(d, tm, ld), "code": os.environ.get("GITHUB_SHA", ""), "run": os.environ.get("GITHUB_RUN_ID", "")}
+           **report(d, tm, ld), "by_rating": rating_rows(d),
+           "ratings_on_file": ratings(Loader(), LAST, pd.Timestamp(f"{LAST}-05-01"))}
+    del d, tm, ld
+    gc.collect()
+    undo = without_low_ratings()
+    try:
+        d2, tm2, ld2 = rows(seasons)
+    finally:
+        undo()
+    res["check"] = {"what": f"every fold again with recruiting ratings under {RATING_FLOOR} treated as missing; nothing else changed",
+                    "rating_floor": RATING_FLOOR, "rows": int(len(d2)), "positions": compact(report(d2, tm2, ld2)),
+                    "by_rating": rating_rows(d2)}
+    res["code"], res["run"] = os.environ.get("GITHUB_SHA", ""), os.environ.get("GITHUB_RUN_ID", "")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8", newline="\n")
     for g in POSITIONS:
-        print(g, json.dumps({s: v["r"] for s, v in res["positions"][g]["by_season"].items()}), flush=True)
+        print(g, json.dumps({s: [v["r"]["point"], res["check"]["positions"][g][s]["r"]["point"]] for s, v in res["positions"][g]["by_season"].items()}), flush=True)
     return 0
 
 
