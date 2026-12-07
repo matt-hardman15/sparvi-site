@@ -1,0 +1,344 @@
+{
+ "what": "a dry run of the portal board with rebuilt yards: counts and distributions, beside the 1.x projection's yards for the same pairs",
+ "window": 2027,
+ "as_of": "2026-12-07",
+ "export_seconds": 162,
+ "proj_model": "CFB player projection v2.0.0",
+ "proj_state": "experimental",
+ "entrants": 216,
+ "yards": {
+  "kind": "rebuilt",
+  "pairs": 17250,
+  "players": 125,
+  "players_without_a_fit_prediction": 1,
+  "players_predicted_in_another_position": 0,
+  "pairs_without_a_term": 0,
+  "receivers_k": {
+   "WR": 100,
+   "TE": 100
+  },
+  "k_outcome_seasons_through": 2025,
+  "pairs_with_yards": 17112,
+  "players_with_yards": 124,
+  "shown": 125,
+  "players_shown_yards": 124
+ },
+ "head": {
+  "kind": "rebuilt",
+  "unprojected": 1,
+  "range_level": 0.8,
+  "range_rows": 1839,
+  "range_seasons": [
+   2023,
+   2024,
+   2025
+  ],
+  "range_held": 0.7669
+ },
+ "test_on_the_board": {
+  "season": 2026,
+  "as_of": "2026-12-03",
+  "rows": 890,
+  "passed": true,
+  "rho": 0.4407,
+  "rho_published": 0.3173,
+  "rho_last_yards": 0.2865,
+  "edge": 0.1234,
+  "edge_90": [
+   0.0707,
+   0.175
+  ],
+  "positions": {
+   "QB": {
+    "n": 154,
+    "edge_90": [
+     0.1267,
+     0.3426
+    ],
+    "bias": -152.0,
+    "mean": 920.0
+   },
+   "RB": {
+    "n": 199,
+    "edge_90": [
+     0.0213,
+     0.2124
+    ],
+    "bias": 24.7,
+    "mean": 287.1
+   },
+   "TE": {
+    "n": 165,
+    "edge_90": [
+     -0.0153,
+     0.2446
+    ],
+    "bias": 44.7,
+    "mean": 98.4
+   },
+   "WR": {
+    "n": 372,
+    "edge_90": [
+     -0.001,
+     0.1718
+    ],
+    "bias": 13.3,
+    "mean": 229.3
+   }
+  }
+ },
+ "positions": {
+  "QB": {
+   "players": 33,
+   "programs": 138,
+   "pairs": 4554,
+   "rebuilt": {
+    "mean": 697.2,
+    "quantiles": {
+     "5": 232.8,
+     "25": 401.9,
+     "50": 606.7,
+     "75": 915.4,
+     "95": 1457.2
+    },
+    "largest": 2197.9
+   },
+   "published": {
+    "mean": 989.4,
+    "quantiles": {
+     "5": 119.3,
+     "25": 410.7,
+     "50": 963.0,
+     "75": 1474.1,
+     "95": 2050.4
+    },
+    "largest": 3104.6
+   },
+   "share": {
+    "fit_mean": 0.3034,
+    "published_mean": 0.4453,
+    "rank_correlation": 0.0581,
+    "fit_vs_last_season": 0.5201,
+    "published_vs_last_season": 0.2336,
+    "last_season_mean": 0.6713
+   },
+   "rate": {
+    "mean": 5.927
+   },
+   "rebuilt_vs_published": {
+    "pairs": 0.188,
+    "player_means": 0.0819,
+    "within_program_median": 0.0842
+   },
+   "sd_between_players": 330.5,
+   "sd_within_player": 188.0,
+   "published_sd_between_players": 539.2,
+   "published_sd_within_player": 329.1,
+   "range": {
+    "median_width": 1203.1,
+    "low_end_at_zero": 0.7233,
+    "holds_the_projection": true
+   },
+   "a_programs_first": {
+    "rebuilt_median": 1449.0,
+    "published_median": 2160.2
+   },
+   "list": {
+    "programs": 138,
+    "median_length": 25.0,
+    "median_names_shared_with_the_published_list": 19.0
+   }
+  },
+  "RB": {
+   "players": 20,
+   "programs": 138,
+   "pairs": 2760,
+   "rebuilt": {
+    "mean": 293.6,
+    "quantiles": {
+     "5": 139.4,
+     "25": 217.4,
+     "50": 281.7,
+     "75": 357.3,
+     "95": 487.3
+    },
+    "largest": 789.4
+   },
+   "published": {
+    "mean": 320.1,
+    "quantiles": {
+     "5": 117.1,
+     "25": 202.1,
+     "50": 290.3,
+     "75": 411.2,
+     "95": 628.2
+    },
+    "largest": 956.9
+   },
+   "share": {
+    "fit_mean": 0.1701,
+    "published_mean": 0.2571,
+    "rank_correlation": 0.4413,
+    "fit_vs_last_season": 0.5714,
+    "published_vs_last_season": 0.6571,
+    "last_season_mean": 0.4466
+   },
+   "rate": {
+    "mean": 4.412
+   },
+   "rebuilt_vs_published": {
+    "pairs": 0.4862,
+    "player_means": 0.4481,
+    "within_program_median": 0.4301
+   },
+   "sd_between_players": 77.9,
+   "sd_within_player": 72.4,
+   "published_sd_between_players": 120.4,
+   "published_sd_within_player": 99.3,
+   "range": {
+    "median_width": 750.2,
+    "low_end_at_zero": 0.3601,
+    "holds_the_projection": true
+   },
+   "a_programs_first": {
+    "rebuilt_median": 414.5,
+    "published_median": 530.5
+   },
+   "list": {
+    "programs": 138,
+    "median_length": 20.0,
+    "median_names_shared_with_the_published_list": 20.0
+   }
+  },
+  "WR": {
+   "players": 60,
+   "programs": 138,
+   "pairs": 8280,
+   "rebuilt": {
+    "mean": 189.9,
+    "quantiles": {
+     "5": 78.9,
+     "25": 124.8,
+     "50": 170.9,
+     "75": 232.4,
+     "95": 365.8
+    },
+    "largest": 814.2
+   },
+   "published": {
+    "mean": 381.7,
+    "quantiles": {
+     "5": 120.6,
+     "25": 237.0,
+     "50": 367.3,
+     "75": 501.6,
+     "95": 708.7
+    },
+    "largest": 1181.2
+   },
+   "share": {
+    "fit_mean": 0.0737,
+    "published_mean": 0.1449,
+    "rank_correlation": 0.159,
+    "fit_vs_last_season": 0.4424,
+    "published_vs_last_season": 0.6124,
+    "last_season_mean": 0.2147
+   },
+   "rate": {
+    "mean": 6.678
+   },
+   "rebuilt_vs_published": {
+    "pairs": 0.1458,
+    "player_means": 0.1231,
+    "within_program_median": 0.1195
+   },
+   "sd_between_players": 78.2,
+   "sd_within_player": 48.5,
+   "published_sd_between_players": 156.0,
+   "published_sd_within_player": 94.8,
+   "range": {
+    "median_width": 519.6,
+    "low_end_at_zero": 0.5495,
+    "holds_the_projection": true
+   },
+   "a_programs_first": {
+    "rebuilt_median": 495.4,
+    "published_median": 714.1
+   },
+   "list": {
+    "programs": 138,
+    "median_length": 25.0,
+    "median_names_shared_with_the_published_list": 13.0
+   }
+  },
+  "TE": {
+   "players": 11,
+   "programs": 138,
+   "pairs": 1518,
+   "rebuilt": {
+    "mean": 123.0,
+    "quantiles": {
+     "5": 64.4,
+     "25": 87.2,
+     "50": 112.7,
+     "75": 148.0,
+     "95": 219.4
+    },
+    "largest": 346.9
+   },
+   "published": {
+    "mean": 177.1,
+    "quantiles": {
+     "5": 31.6,
+     "25": 106.3,
+     "50": 175.4,
+     "75": 243.3,
+     "95": 340.7
+    },
+    "largest": 518.8
+   },
+   "share": {
+    "fit_mean": 0.0431,
+    "published_mean": 0.0672,
+    "rank_correlation": 0.2007,
+    "fit_vs_last_season": 0.2,
+    "published_vs_last_season": -0.4182,
+    "last_season_mean": 0.0845
+   },
+   "rate": {
+    "mean": 7.567
+   },
+   "rebuilt_vs_published": {
+    "pairs": 0.2033,
+    "player_means": 0.1818,
+    "within_program_median": 0.1727
+   },
+   "sd_between_players": 45.6,
+   "sd_within_player": 21.3,
+   "published_sd_between_players": 87.3,
+   "published_sd_within_player": 46.9,
+   "range": {
+    "median_width": 181.4,
+    "low_end_at_zero": 0.6522,
+    "holds_the_projection": true
+   },
+   "a_programs_first": {
+    "rebuilt_median": 217.6,
+    "published_median": 307.2
+   },
+   "list": {
+    "programs": 138,
+    "median_length": 11.0,
+    "median_names_shared_with_the_published_list": 11.0
+   }
+  }
+ },
+ "best_spots": {
+  "spots": 1055,
+  "with_yards": 620
+ },
+ "plausibility_exit_code": 0,
+ "player_pages": 1849,
+ "code": "5e922e7780f48b78c9d532dba7aa3b203602f793",
+ "run": "47749089812"
+}
