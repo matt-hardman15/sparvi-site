@@ -32,6 +32,7 @@ import numpy as np
 import pandas as pd
 
 from cfb.fit import data as D
+from cfb.fit import labels as LB
 from cfb.fit import model as M
 from cfb.fit.portal import link
 from cfb.portal import defense as DF
@@ -71,7 +72,9 @@ def document(L, t: int, as_of, left, urls) -> dict:
     programs, numbers = openings(L, t, as_of)
     doc = {"window": t, "as_of": str(pd.Timestamp(as_of).date()), "groups": list(DF.GROUPS), "rooms": list(DF.ROOMS), "numbers": numbers}
     if have:
+        from cfb.portal import defense_need as DN
         doc["profile"], rows = profiled(L, t, as_of, rows)
+        doc["need"] = DN.head(rows)             # DEF-NEED: the order a room's players are listed in for any program
     return {**doc, "players": rows, "programs": programs}
 
 
@@ -143,7 +146,8 @@ def leave_rates(L, t: int, as_of) -> tuple[dict[tuple[str, int], float], int]:
 
 
 def openings(L, t: int, as_of) -> tuple[list[dict], dict]:
-    """(one dict an FBS program, the numbers the page quotes). A program: {"team", "conf", "open": {room: {"tkl", "hav",
+    """(one dict an FBS program, the numbers the page quotes). A program: {"team", "conf", "lvl" (Power or G5: what its
+    need lists compare a player's level with, DEF-NEED), "open": {room: {"tkl", "hav",
     "tkl_p", "hav_p", "n"}}}: the shares leaving, the part of each that is portal entries filed so far, and how many
     of the room's players had a line last season. A room with no tackles on record is left out."""
     as_of = pd.Timestamp(as_of)
@@ -173,7 +177,7 @@ def openings(L, t: int, as_of) -> tuple[list[dict], dict]:
                     rec[f"{k}_p"] = round(float(min(1.0, sh.where(r["portal"], 0.0).sum())), 3)
             rooms[room] = rec
         if rooms:
-            out.append({"team": team, "conf": conf.get(team), "open": rooms})
+            out.append({"team": team, "conf": conf.get(team), "lvl": LB.tier(team, s, conf), "open": rooms})
     numbers = {"underclass": M.UNDERCLASS, "leave_seasons": M.LEAVE_SEASONS, "leave_min_share": MIN_SHARE, "leave_players": n_rates,
                "leave_rates": {room: {str(x): round(p_leave[(room, x)], 2) for x in range(M.UNDERCLASS + 1, 7) if (room, x) in p_leave}
                                for room in DF.ROOMS}}

@@ -74,6 +74,13 @@ def main() -> int:
     under = [c["ct"] - r[c["k"]] for r in reg for c in r["prof"]["c"] if c["k"] == "tkl" and r.get("tkl") is not None]
     print(f"BOARD-DEFENSE profile tackles less season tackles: min {min(under)}, median {statistics.median(under)}, max {max(under)}; "
           f"with similar seasons: {sum(1 for r in reg if r['prof'].get('sim'))} of {len(reg)}")
+    # DEF-NEED: the order a room's players are listed in, and one program's lists as the page will make them.
+    from cfb.portal import defense_need as DN
+    print("BOARD-DEFENSE need: players ordered by room", {room: len(v) for room, v in d["need"]["order"].items()},
+          "; programs by level", sorted(Counter(p["lvl"] for p in d["programs"]).items()))
+    big = max(d["programs"], key=lambda p: max((o.get("tkl", 0) for o in p["open"].values()), default=0))
+    for room, share, rows in DN.program_lists(d, big["team"]):
+        print(f"BOARD-DEFENSE need, the program losing the most in one room: {room} losing {share}, {len(rows)} players, by tier {sorted(Counter(x['tier'] for x in rows).items())}")
     # The index states the count the standing tests compare with.
     idx = X.OUT / "index.json"
     wins = json.loads(idx.read_text(encoding="utf-8"))["windows"]

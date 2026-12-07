@@ -236,6 +236,41 @@ DEF_PROF_MAX = {"dab": 40.0, "tab": 150.0, "plays": 1400, "g": 16}
 DEF_LEVELS = {"FCS": 0, "G5": 1, "Power": 2}
 
 
+DEF_NEED_ROOM = {"EDGE": "DL", "IDL": "DL", "LB": "LB", "CB": "DB", "S": "DB", "DB": "DB"}
+DEF_NEED_BY = {"DL": "dab", "LB": "tab", "DB": "dab"}
+
+
+def defender_need_problems(d: dict, window: int) -> tuple[list[str], int]:
+    """(what is wrong with a defenders' file's need lists, how many players they order). The rule (cfb/portal/
+    defense_need.py), checked from the file alone: a room's order holds exactly the players with a profile at a position
+    in that room, each once; it runs from the most production above a backup to the least, a player with no such value
+    last; every program names the level its lists compare with, and it is an FBS level."""
+    N, out = d["need"], []
+    by = {r["id"]: r for r in d["players"]}
+    if N.get("by") != DEF_NEED_BY or set(N.get("order", {})) != set(d["rooms"]) or not (5 <= N.get("shown", 0) <= 50):
+        return [f"{window}: need lists are described as by {N.get('by')}, rooms {sorted(N.get('order', {}))}, {N.get('shown')} shown"], 0
+    n = 0
+    for room, ids in N["order"].items():
+        want = {r["id"] for r in d["players"] if (r.get("prof") or {}).get("reg") and DEF_NEED_ROOM.get(r["prof"]["pos"]) == room}
+        if len(ids) != len(set(ids)) or set(ids) != want:
+            out.append(f"{window}: the {room} order has {len(ids)} players ({len(set(ids))} different) and {len(want)} have a profile there")
+            continue
+        n += len(ids)
+        k = DEF_NEED_BY[room]
+        v = [by[i]["prof"].get(k) for i in ids]
+        seen_none = False
+        for a, b, i in zip(v, v[1:] + [None], ids, strict=True):
+            if a is None:
+                seen_none = True
+            elif seen_none or (b is not None and b > a):
+                out.append(f"{window}: the {room} order is not by {k}, most first, at {by[i]['name']}")
+                break
+    bad = [p["team"] for p in d["programs"] if p.get("lvl") not in ("G5", "Power")]
+    if bad:
+        out.append(f"{window}: {len(bad)} programs have no FBS level for their need lists, e.g. {bad[0]}")
+    return out, n
+
+
 def defender_profile_problems(d: dict, window: int) -> tuple[list[str], int]:
     """(what is wrong with a defenders' file's profile, how many players have one). The file says what the model is and
     how it stands; a player under the minimums has only his position and plays; a regular has every part of his game
@@ -562,6 +597,17 @@ def portal(suite: Suite) -> None:
             pf.append(f"{w['window']}: defenders carry a profile and the file does not say what it is")
     suite.check(PORTAL, "a defender's profile holds together: who has one, rates that are his counts over the plays, percentiles only where graded, and the model's standing stated", not pf,
                 pf[0] if pf else (f"{n_pf:,} defenders" if n_pf else "no window has defenders' profiles yet"))
+    nd, n_nd = [], 0
+    for w in idx:
+        path = f"site/data/cfb/portal/defense_{w['window']}.json"
+        if suite.path(path).exists() and suite.load(path).get("need"):
+            if not suite.load(path).get("profile"):
+                nd.append(f"{w['window']}: need lists and no profile to order them by")
+                continue
+            bad, n = defender_need_problems(suite.load(path), w["window"])
+            nd, n_nd = nd + bad, n_nd + n
+    suite.check(PORTAL, "a program's need lists for defenders follow the stated rule: who is on a room's list, in what order, and against which level", not nd,
+                nd[0] if nd else (f"{n_nd:,} defenders ordered" if n_nd else "no window has need lists for defenders yet"))
     suite.check(PORTAL, "a window with no entrants is labeled with when it opens", not unopened,
                 unopened[0] if unopened else ", ".join(f"{w['window']} opens {w['opens']}" for w in idx if w["players"] == 0) or "every window has entrants")
 

@@ -567,6 +567,42 @@ def test_defender_profile_problems_fail(root):
     assert not doctored(lambda d: ([x.pop("lp") for x in prof(d)["c"] if "lp" in x], prof(d).pop("lvl")))   # none at all is a file a small group gives
 
 
+def test_defender_need_list_problems_fail(root):
+    """DEF-NEED: a room's order holds the players with a profile there, each once, most production above a backup
+    first; every program names an FBS level; need lists never come without a profile."""
+    from cfb.portal import defense_need as DN
+    name = "a program's need lists for defenders follow the stated rule: who is on a room's list, in what order, and against which level"
+    rel = "site/data/cfb/portal/defense_2027.json"
+    if not (root / rel).exists() or not json.loads((root / rel).read_text(encoding="utf-8")).get("profile"):
+        pytest.skip("no window has defenders' profiles")
+    assert name not in failed(root)                              # the committed file, with or without need lists
+    fresh = json.loads((root / rel).read_text(encoding="utf-8"))
+    fresh["need"] = DN.head(fresh["players"])                    # the rule's own output on the committed players
+    for x in fresh["programs"]:
+        x.setdefault("lvl", "Power")
+    lb = fresh["need"]["order"]["LB"]
+    assert len(lb) >= 3
+
+    def doctored(change):
+        (root / rel).unlink()
+        d = json.loads(json.dumps(fresh))
+        change(d)
+        (root / rel).write_text(json.dumps(d), encoding="utf-8")
+        return name in failed(root)
+    by = lambda d: {r["id"]: r for r in d["players"]}            # noqa: E731
+    assert not doctored(lambda d: None)                          # the rule's own lists pass
+    assert doctored(lambda d: d["need"]["order"]["LB"].reverse())                        # least production first
+    assert doctored(lambda d: d["need"]["order"]["LB"].pop())                            # a player with a profile left off
+    assert doctored(lambda d: d["need"]["order"]["LB"].append(d["need"]["order"]["LB"][0]))          # listed twice
+    assert doctored(lambda d: d["need"]["order"]["DL"].append(d["need"]["order"]["LB"][0]))          # a linebacker in the front's list
+    assert doctored(lambda d: d["need"]["order"]["LB"].append(next(r["id"] for r in d["players"] if not (r.get("prof") or {}).get("reg"))))   # no profile
+    assert doctored(lambda d: by(d)[d["need"]["order"]["LB"][-1]]["prof"].update(tab=999.0))         # the last has made the most
+    assert doctored(lambda d: d["need"]["by"].update(LB="dab"))                          # ordered by something the rule does not name
+    assert doctored(lambda d: d["programs"][0].update(lvl="FCS"))                        # a program below FBS
+    assert doctored(lambda d: d["programs"][0].pop("lvl"))                               # a program with no level to compare with
+    assert doctored(lambda d: d.pop("profile") and [r.pop("prof", None) for r in d["players"]])      # lists and nothing to order them by
+
+
 def test_profile_forecast_problems_fail(root):
     """CFBM-PUBLISH 3: a projected percentile is inside its range, only beside a last-season percentile, and only on a
     board that describes the forecast and how its range has held."""
