@@ -255,6 +255,11 @@ def test_seasons_left_problems_fail(root):
     edit(root, f"site/data/cfb/portal/board_{new}.json", lambda d: d["players"][-1].update(left=max(0, 5 - d["players"][-1]["exp"])))
     edit(root, "site/data/cfb/portal/board_2026.json", lambda d: d["players"][0].update(left=2))   # before the rule
     assert name in failed(root)
+    edit(root, "site/data/cfb/portal/board_2026.json", lambda d: d["players"][0].pop("left"))
+    assert name not in failed(root)
+    # BOARD-ELIG: a count marked as confirmed by hand must be the hand-kept table's; nothing else may leave the estimate.
+    edit(root, f"site/data/cfb/portal/board_{new}.json", lambda d: d["players"][0].update(left=0, left_by="hand", id="no-such-player"))
+    assert name in failed(root)
 
 
 def test_value_index_problems_fail(root):

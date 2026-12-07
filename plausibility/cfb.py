@@ -359,9 +359,11 @@ def portal(suite: Suite) -> None:
                 lv[0] if lv else f"{n_lv:,} similar players with a level")
     # Seasons left (BOARD-EXPORT): an estimate from seasons in college, so it is the rule's years minus `exp`, never
     # below zero, on every row of a window under the five-year rule and on none before it.
-    el, n_el = [], 0
+    from cfb.portal import eligibility as EL
+    el, n_el, n_hand = [], 0, 0
     for w in idx:
         b = suite.load(f"site/data/cfb/portal/board_{w['window']}.json")
+        known = EL.confirmed(w["window"])       # counts confirmed by hand: the board may differ from the estimate only by these
         num = suite.load(f"site/data/cfb/portal/programs_{w['window']}.json")["numbers"]
         years, first = num.get("elig_years"), num.get("elig_from")
         if not (isinstance(years, int) and isinstance(first, int)):
@@ -369,12 +371,18 @@ def portal(suite: Suite) -> None:
             continue
         for p in b["players"]:
             want = max(0, years - p["exp"]) if w["window"] >= first else None
+            if p.get("left_by") is not None:
+                n_hand += 1
+                if p["left_by"] != "hand" or want is None or known.get(p["id"]) != p.get("left"):
+                    el.append(f"{w['window']}: {p['name']} has {p.get('left')} seasons left marked {p['left_by']!r}, which the hand-kept table does not give")
+                    break
+                continue
             n_el += want is not None
             if p.get("left") != want or ("left" in p) != (want is not None):
                 el.append(f"{w['window']}: {p['name']} has {p.get('left')} seasons left after {p['exp']} in college (expected {want})")
                 break
     suite.check(PORTAL, "seasons left is the eligibility clock minus seasons in college, only in windows under the rule", not el,
-                el[0] if el else f"{n_el:,} players with an estimate")
+                el[0] if el else f"{n_el:,} players with an estimate, {n_hand} confirmed by hand")
     # Value index (BOARD-VALUE): only on a board that states its scale, only for players who reached the backup minimum
     # (the others have no projection); the range holds the index; nobody is several starters at once (VALUE_MAX: the
     # best season on record is about three times an average starter's); and the index over seasons left is the

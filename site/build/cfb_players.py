@@ -535,7 +535,7 @@ def def_body(p: dict, head: dict, team_link, player_path=lambda pid: None) -> st
     if p.get("exp") is not None:
         facts.append(["Seasons of college football", str(int(p["exp"]))])
     if p.get("left") is not None:
-        facts.append(["Seasons left (estimate)", str(int(p["left"]))])
+        facts.append(["Seasons left (from a public report)" if p.get("left_by") else "Seasons left (estimate)", str(int(p["left"]))])
     if p.get("entered"):
         facts.append(["Entered the portal", e(long_day(p["entered"]))])
     facts.append(["Destination", team_link(p["dest"]) if p.get("dest") else "Not committed"])
@@ -545,7 +545,7 @@ def def_body(p: dict, head: dict, team_link, player_path=lambda pid: None) -> st
         facts.append([f"Share of his team's disruption, {p['window'] - 1}", f"{100 * p['hsh']:.1f}%"])
     out += ["<h2>At a glance</h2>", _table(["", ""], facts)]
     notes = []
-    if p.get("left") is not None:
+    if p.get("left") is not None and not p.get("left_by"):
         notes.append("Seasons left is an estimate from his seasons in college under Division I's eligibility clock: confirm it with his school.")
     if p.get("tsh") is not None or p.get("hsh") is not None:
         notes.append("A share is his part of everything credited to his team's defenders last season: tackles, and disruption "
