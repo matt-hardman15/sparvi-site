@@ -374,7 +374,8 @@ def table_of_record() -> dict:
 
 def test_of_record() -> dict | None:
     """The one-time test's result, cut to what a page states: the rank correlations, the gated edge with its interval,
-    and by position the rows, the edge's interval, and how far off the yards were on average."""
+    and by position the rows, the edge's interval, and how far off the yards were on average (`bias`: with the
+    sign; `mae`: the size of the miss, which is what a page states in place of a range, 2.0.1)."""
     if not TEST.exists():
         return None
     r = json.loads(TEST.read_text(encoding="utf-8"))
@@ -385,7 +386,7 @@ def test_of_record() -> dict | None:
     return {"season": r["opening"]["season"], "as_of": r["opening"]["as_of"], "rows": y["rows"], "passed": bool(y["passed"]),
             "rho": y["within"][v], "rho_published": y["within"]["point"], "rho_last_yards": y["within"]["carry"],
             "edge": y["edge"]["point"]["point"], "edge_90": y["edge"]["point"]["interval_90"],
-            "positions": {g: {"n": p["rows"], "edge_90": p["edge"]["point"]["interval_90"], "bias": p["bias"][v], "mean": p["mean_outcome"]}
+            "positions": {g: {"n": p["rows"], "edge_90": p["edge"]["point"]["interval_90"], "bias": p["bias"][v], "mae": p["mae"][v], "mean": p["mean_outcome"]}
                           for g, p in y["by_position"].items()}}
 
 

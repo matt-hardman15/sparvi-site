@@ -3,7 +3,7 @@ name: cfb_player_projection
 title: CFB player projection
 sport: cfb
 status: champion
-version: 2.0.0
+version: 2.0.1
 owner: Matt
 spec: 'For every QB, RB, WR, and TE on an FBS team''s projected roster as of May 1, his season yards at that team:
   QB passing yards on dropbacks, RB rushing yards, WR and TE receiving yards (RB receiving is projected as well),
@@ -40,7 +40,10 @@ history: 'New (CFB-PROJ). Developed on seasons 2016-2020 only, each piece leave-
   exploratory), registered after the 2026 opening as a one-time test (`backtest.vault.after_opening`, `rebuilt_yards_v1`)
   and passed it. Projections for returners and freshmen (the registered backtest''s rows) are computed as in 1.2.4
   and are not shown on the site. The 2026 window''s board keeps the yards 1.x published. The value index does not
-  read projected yards.'
+  read projected yards. 2.0.1 (BOARD-YARDS-NO-RANGE, 2026-12-07; Matt''s decision that day): the test''s result
+  as a page states it also carries the average size of the miss by position (`rebuilt.test_of_record`, `mae`, from
+  the stored result). The pages state that in place of an 80% range beside each projected yards figure; the range
+  is still computed and still recorded in the forecast ledger. No projection changes.'
 code:
 - cfb/proj/pit.py
 - cfb/proj/rebuilt.py
