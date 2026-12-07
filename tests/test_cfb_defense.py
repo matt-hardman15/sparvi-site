@@ -237,3 +237,10 @@ def test_a_machine_without_the_box_scores_keeps_the_published_file_and_the_daily
     monkeypatch.setenv("SPARVI_REQUIRE_SCORED", "1")
     with pytest.raises(RuntimeError, match="box-score tables"):
         DO.document(L, 2027, "2026-12-07", left=lambda e: None, urls=tmp_path / "player_urls.json")
+
+
+def test_the_through_date_is_the_us_day_of_the_last_kickoff():
+    """Kickoffs are stored in UTC: an evening game in the US is on the next day there, and the pages name the US day."""
+    assert PB.through_day(pd.Series(["2026-11-28T17:00:00.000Z", "2026-12-06T03:00:00.000Z"])) == "2026-12-05"
+    assert PB.through_day(pd.Series(["2026-12-05T17:00:00.000Z"])) == "2026-12-05"
+    assert PB.through_day(pd.Series([], dtype="object")) is None and PB.through_day(pd.Series([None])) is None
