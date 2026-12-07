@@ -1,0 +1,133 @@
+{
+ "opening": {
+  "as_of": "2026-12-03",
+  "code": "2c34fe16de5662034c5f20653a30bba49aad99ac",
+  "frozen": {
+   "value": "4227692cf549d2dfd64fad37553270e6bd6a1a2ea0393ee01556e9eabd4976bb"
+  },
+  "games": {
+   "completed_games": 891,
+   "last": "2026-11-28"
+  },
+  "object": "vault/cfbm/openings/2026_value_first.json",
+  "run": "47936415101",
+  "season": 2026,
+  "which": "value_first"
+ },
+ "value": {
+  "boot": 2000,
+  "check": {
+   "QB": {
+    "B": {
+     "edge": 0.117,
+     "edge_90": [
+      -0.006,
+      0.237
+     ],
+     "passes": false,
+     "rho": 0.546
+    },
+    "n": 70,
+    "rho_last_yards": 0.43,
+    "rho_projection": 0.664,
+    "rho_vor": 0.435
+   },
+   "RB": {
+    "B": {
+     "edge": 0.099,
+     "edge_90": [
+      -0.03,
+      0.234
+     ],
+     "passes": false,
+     "rho": 0.334
+    },
+    "n": 110,
+    "rho_last_yards": 0.234,
+    "rho_projection": 0.398,
+    "rho_vor": 0.212
+   },
+   "TE": {
+    "B": {
+     "edge": -0.018,
+     "edge_90": [
+      -0.089,
+      0.057
+     ],
+     "passes": false,
+     "rho": 0.209
+    },
+    "n": 62,
+    "rho_last_yards": 0.227,
+    "rho_projection": 0.235,
+    "rho_vor": 0.166
+   },
+   "WR": {
+    "B": {
+     "edge": 0.118,
+     "edge_90": [
+      0.024,
+      0.209
+     ],
+     "passes": true,
+     "rho": 0.266
+    },
+    "n": 207,
+    "rho_last_yards": 0.148,
+    "rho_projection": 0.121,
+    "rho_vor": 0.136
+   }
+  },
+  "coverage80": {
+   "QB": 0.871,
+   "RB": 0.818,
+   "TE": 0.661,
+   "WR": 0.821
+  },
+  "inputs": {
+   "by_position": {
+    "QB": 70,
+    "RB": 110,
+    "TE": 62,
+    "WR": 207
+   },
+   "moved_down": 0.0334,
+   "moved_up": 0.5746,
+   "prediction_mean": {
+    "QB": 1162.3,
+    "RB": 356.3,
+    "TE": 134.5,
+    "WR": 313.0
+   },
+   "rows": 449,
+   "with_a_season_before_last": 0.735
+  },
+  "mean_abs_miss": {
+   "QB": 697.7,
+   "RB": 246.4,
+   "TE": 131.4,
+   "WR": 213.3
+  },
+  "mean_outcome": {
+   "QB": 1255.7,
+   "RB": 321.0,
+   "TE": 151.5,
+   "WR": 275.8
+  },
+  "model": "B",
+  "outcome_zero": {
+   "QB": 0.2143,
+   "RB": 0.1455,
+   "TE": 0.0968,
+   "WR": 0.1401
+  },
+  "passed": false,
+  "positions_passing": [
+   "WR"
+  ],
+  "run": true,
+  "seed": 7,
+  "version": "1.0.0",
+  "weights_sha256": "4227692cf549d2dfd64fad37553270e6bd6a1a2ea0393ee01556e9eabd4976bb"
+ }
+}

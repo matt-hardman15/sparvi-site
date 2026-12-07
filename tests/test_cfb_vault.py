@@ -415,3 +415,21 @@ def test_the_value_rehearsal_on_record_reproduced_the_fit_and_read_no_result():
     assert r["fitted_windows"]["again"] == r["fitted_windows"]["on_record"]
     s = r["sealed_window"]
     assert s["season"] == V.SEASON and s["results_read"] is False and s["a_prediction_for_every_row"] and s["rows"] == sum(s["by_position"].values())
+
+
+def test_the_value_cards_reason_quotes_its_clean_tests_stored_result():
+    import yaml
+    card = yaml.safe_load((V.ROOT / V.VALUE_CARD).read_text(encoding="utf-8"))
+    r = json.loads((V.ROOT / card["clean_test"]["opened"]["record"]).read_text(encoding="utf-8"))
+    v, reason = r["value"], " ".join(card["experimental"].split())
+    assert r["opening"]["which"] == "value_first" and r["opening"]["as_of"] == "2026-12-03" and r["opening"]["games"]["last"] == "2026-11-28"
+    assert r["opening"]["frozen"]["value"] == card["clean_test"]["frozen"]["sha256"] == v["weights_sha256"]
+    assert v["passed"] is card["clean_test"]["opened"]["passed"] is False and v["positions_passing"] == card["clean_test"]["opened"]["positions_passing"]
+    assert "did not pass" in reason and f"{v['inputs']['rows']} players" in reason
+    for g in ("QB", "RB", "WR", "TE"):
+        c = v["check"][g]
+        assert f"{c['B']['rho']:.2f} vs. {c['rho_last_yards']:.2f}" in reason, g
+        assert c["B"]["passes"] == (c["B"]["edge_90"][0] > 0) == (g in v["positions_passing"])
+        if g != "TE":
+            assert f"{c['B']['edge_90'][0]:.2f} to {c['B']['edge_90'][1]:.2f}" in reason, g
+    assert f"{v['check']['QB']['n']} quarterbacks, {v['check']['TE']['n']} tight ends" in reason
