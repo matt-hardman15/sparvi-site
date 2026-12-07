@@ -167,6 +167,8 @@ def structured(h: str, url: str, rel: str, modified: str, numbers: dict, teams: 
     elif "/tools/" in rel and sport in jsonld.SOURCES:
         first, last = numbers.get(f"{sport}.first_season"), numbers.get(f"{sport}.season")
         coverage = f"{first}/{last}" if first and last and first != last else last
+        if sport == "cbb" and last:                    # a basketball season is named by the year it ends
+            coverage = f"{int(last) - 1}/{last}"
         out.append(jsonld.dataset(url, title, desc, sport, coverage, modified))
     elif rel.rsplit("/", 1)[0] in teams:
         t = teams[rel.rsplit("/", 1)[0]]

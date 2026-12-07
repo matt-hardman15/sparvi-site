@@ -1355,10 +1355,21 @@ def _ld_types(rel):
     ("glossary.html", {"BreadcrumbList"}),
     ("learn/index.html", {"BreadcrumbList"}),
     ("learn/stuff-plus/index.html", {"BreadcrumbList", "Article"}),
+    ("cbb/tools/team-ratings.html", {"BreadcrumbList", "Dataset"}),
+    ("cbb/tools/matchup.html", {"BreadcrumbList", "Dataset"}),
+    ("cfb/players/drew-mestemaker-5219834/index.html", {"BreadcrumbList", "ProfilePage"}),
 ])
 def test_structured_data_by_page_type(rel, want):
     _, types = _ld_types(rel)
     assert want <= set(types), types
+
+
+def test_one_breadcrumb_per_page():
+    """A generator that writes its own breadcrumb doubles the one the post-render step adds (football player pages did)."""
+    for rel in ["cfb/players/drew-mestemaker-5219834/index.html", "baseball/players/ryan-ramsey-687547/index.html",
+                "cbb/teams/duke/index.html", "cfb/teams/georgia/index.html"]:
+        _, types = _ld_types(rel)
+        assert types.count("BreadcrumbList") == 1, (rel, types)
 
 
 def test_breadcrumb_links_resolve():

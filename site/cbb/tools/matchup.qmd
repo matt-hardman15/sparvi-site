@@ -108,6 +108,6 @@ Model version: [{{< meta models.cbb_team_rating >}}](https://github.com/matt-har
 
 **What it can't tell you.** Who is hurt or suspended, how the teams match up in style, travel, or anything else that isn't in scores and possessions. Early in a season the ratings are mostly last season's. It is not betting advice and uses no betting lines.
 
-Data provided by [CollegeBasketballData.com](https://collegebasketballdata.com). Every team has [its own page](/cbb/teams/).
+Data provided by [CollegeBasketballData.com](https://collegebasketballdata.com). Every team has [its own page](/cbb/teams/). More in [college basketball](/cbb/).
 
 </details>
