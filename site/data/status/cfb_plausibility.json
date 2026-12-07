@@ -129,49 +129,49 @@
    "tool": "Portal board",
    "name": "entrant counts match the boards, and shares and percentiles are in range",
    "ok": true,
-   "detail": "2027: 225 entrants, 2026: 1,352 entrants"
+   "detail": "2027: 243 entrants, 2026: 1,352 entrants"
   },
   {
    "tool": "Portal board",
    "name": "announced players have a date, no filing and no destination, and the counts agree",
    "ok": true,
-   "detail": "2027: 22 announced, 2026: 0 announced"
+   "detail": "2027: 40 announced, 2026: 0 announced"
   },
   {
    "tool": "Portal board",
    "name": "every similar player's level is Power, G5 or FCS, none is left out, and none is below the entrant's own level",
    "ok": true,
-   "detail": "1,740 similar players with a level"
+   "detail": "1,755 similar players with a level"
   },
   {
    "tool": "Portal board",
    "name": "seasons left is the eligibility clock minus seasons in college, only in windows under the rule",
    "ok": true,
-   "detail": "224 players with an estimate, 1 confirmed by hand"
+   "detail": "242 players with an estimate, 1 confirmed by hand"
   },
   {
    "tool": "Portal board",
    "name": "the value index is on a stated scale, inside its range, and its total over seasons left adds up",
    "ok": true,
-   "detail": "132 players with an index"
+   "detail": "138 players with an index"
   },
   {
    "tool": "Portal board",
    "name": "a fit list ranked by projected share gives each player a share inside its range, in order, and says how the range has held",
    "ok": true,
-   "detail": "25,242 listed shares"
+   "detail": "25,653 listed shares"
   },
   {
    "tool": "Portal board",
    "name": "a listed yards projection sits inside its own range",
    "ok": true,
-   "detail": "11,442 listed projections; made before the rule: 2026"
+   "detail": "11,853 listed projections; made before the rule: 2026"
   },
   {
    "tool": "Portal board",
    "name": "yards rebuilt from the fit model's share carry that share, and the board says how their range has held",
    "ok": true,
-   "detail": "10,787 players on both of a program's lists"
+   "detail": "11,212 players on both of a program's lists"
   },
   {
    "tool": "Portal board",
@@ -195,7 +195,7 @@
    "tool": "Portal board",
    "name": "a program's need lists for defenders follow the stated rule: who is on a room's list, in what order, and against which level",
    "ok": true,
-   "detail": "no window has need lists for defenders yet"
+   "detail": "235 defenders ordered"
   },
   {
    "tool": "Portal board",
@@ -207,7 +207,7 @@
    "tool": "Portal board",
    "name": "player records match the board and the page registry",
    "ok": true,
-   "detail": "1,577 players in 2 window(s)"
+   "detail": "1,595 players in 2 window(s)"
   },
   {
    "tool": "Portal board",
@@ -225,7 +225,7 @@
    "tool": "Portal board",
    "name": "a projected percentile sits inside its range, on a board that says how the range has held",
    "ok": true,
-   "detail": "1,265 projected components"
+   "detail": "1,318 projected components"
   }
  ]
 }

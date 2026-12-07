@@ -9,7 +9,7 @@
  "n_checks": 1059,
  "n_failed": 0,
  "rows": {
-  "announced_2027": 119,
+  "announced_2027": 139,
   "games_2014": 868,
   "games_2015": 870,
   "games_2016": 873,
@@ -5043,7 +5043,7 @@
   {
    "name": "announced_2027: row count",
    "ok": true,
-   "detail": "119 rows (last accepted 119)"
+   "detail": "139 rows (last accepted 119)"
   },
   {
    "name": "announced_2027: one row per source + source_id",
