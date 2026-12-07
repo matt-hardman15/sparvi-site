@@ -2,6 +2,20 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-07 · CFB player projection 2.0.0 → 2.0.1 (patch: the test's average miss for the pages; BOARD-YARDS-NO-RANGE)
+**What.** `cfb/proj/rebuilt.py` `test_of_record` also returns, by position, the average size of the miss on the
+one-time test (`mae`, read from `cfb/research/output/vault_2026_yards_first.json`). The board and compare pages no
+longer print an 80% range beside projected yards; the board's how-to-read note states the average miss instead
+(quarterbacks, running backs, wide receivers, tight ends, each beside the position's average yards).
+
+**Why.** Matt, Dec 7: the ranges are wide enough that they read as the projection saying nothing (a quarterback's
+range often runs from zero to more than twice the projection). He chose: projected yards only (the fit list's
+share, the value index and the projected percentiles keep their ranges), and one plain sentence on the typical miss.
+
+**Metrics.** None change. No projected yards figure, range or ledger record changes: the range is still computed
+(`board_yards`), still in the board's data files and still what the forecast ledger records, so the forecasts can
+be scored. The standing check on the range's stated coverage is unchanged.
+
 ## 2026-12-07 · CFB defender profile 1.1.0 → 1.1.1 (patch: the through-date)
 **What.** `cfb/defense/publish.py` states the day the games on record run through as the US day of the last kickoff
 (`through_day`). It was the kickoff's UTC date, so after the title games of December 5 the list and every defender's

@@ -978,7 +978,10 @@ def act_cfb_portal(p):
     select(p, "#c", "Program", "Ohio State"); wait(p, 400)
     assert query(p)["prog"] == "Ohio State" and "Ohio State" in p.text_content("#prog") and "experimental" in p.text_content("#prog")
     # CFB-PROJ: the projected-yards list is the default program view; the fit list is a toggle.
-    assert "Projected yards (80%)" in p.text_content("#t thead") and 1 <= rows(p, "#t") <= 25
+    # No range beside projected yards (Matt, Dec 7 2026): the column is the number alone.
+    head = p.text_content("#t thead")
+    assert "Projected yards" in head and "Projected yards (80%)" not in head and 1 <= rows(p, "#t") <= 25
+    assert re.fullmatch(r"\d[\d,]*", p.locator("#t tbody tr").first.locator("td").nth(4).inner_text().strip())
     assert "projected yards at Ohio State" in p.text_content("#tcap")
     seg(p, "#c", "System fit"); wait(p, 300)
     assert query(p)["list"] == "fit"
@@ -1463,7 +1466,8 @@ def test_small_sample_translation_matches_the_model_and_shows_on_the_tools(brows
 
 def test_portal_board_describes_rebuilt_yards_from_its_own_file(browser, base_url):
     """CFBM-PUBLISH (2): on a board whose yards are rebuilt from the fit model's share (`proj` in the board file), the
-    notes say how the yards are made, how the range has held and what the one test found, all from the file; the
+    notes say how the yards are made and how far they missed on the one test, all from the file (no range: Matt,
+    Dec 7 2026); the
     program's projected-yards list says how many shown players have none. Served here from the published board with
     the description added, so the page is tested before the first board made by 2.0.0 exists."""
     from cfb.proj import rebuilt as RB
@@ -1491,12 +1495,21 @@ def test_portal_board_describes_rebuilt_yards_from_its_own_file(browser, base_ur
         wait(p, 600)
         assert not errs, errs
         assert p.locator(".proj-new").first.is_visible() and not p.locator(".proj-old").first.is_visible()
-        rng, note = p.locator("#proj-range-note").inner_text(), p.locator("#proj-test-note").inner_text()
-        assert "77%" in rng and "1,839" in rng and "2023 to 2025" in rng
-        assert rng.startswith("The 80% range comes from") and f"{test['rows']:,} players" in note
+        # In place of a range: the average miss on the one test, by position, from the file.
+        note = p.locator("#proj-test-note").inner_text()
+        assert p.locator("#proj-range-note").count() == 0 and "80% range" not in note
+        assert note.startswith("Treat a projection as a rough guide.") and f"{test['rows']:,} players" in note
         for g, word in (("QB", "quarterbacks"), ("TE", "tight ends")):
             b = test["positions"][g]
-            assert f"{word} {abs(b['bias']):,.0f} yards {'high' if b['bias'] > 0 else 'low'} on an average of {b['mean']:,.0f}" in note
+            assert f"{b['mae']:,.0f} yards for {word}, who averaged {b['mean']:,.0f}" in note
+        assert re.fullmatch(r"\d[\d,]*", p.locator("#t tbody tr").first.locator("td").nth(4).inner_text().strip())
+        # A file written before the miss was stored says which way the projections leaned.
+        for b in test["positions"].values():
+            b.pop("mae")
+        p.reload(); p.wait_for_selector("#t table.s-table", timeout=15000); wait(p, 600)
+        old = p.locator("#proj-test-note").inner_text()
+        b = test["positions"]["QB"]
+        assert f"quarterbacks {abs(b['bias']):,.0f} yards {'high' if b['bias'] > 0 else 'low'} on an average of {b['mean']:,.0f}" in old
         assert "2 players over the backup minimum have no projected yards" in p.locator("#prog").inner_text()
         assert p.locator("[data-n=last_season]").first.text_content() == str(win - 1) and p.locator("[data-n=proj_last_train]").first.text_content() == "2025"
     finally:
