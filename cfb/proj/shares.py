@@ -174,8 +174,9 @@ def design(c: pd.DataFrame) -> pd.DataFrame:
     x["transfer"], x["freshman"] = (c["status"] == "transfer").astype(float), (c["status"] == "freshman").astype(float)
     x["log_stay"], x["dlvl"] = c["log_stay"], c["dlvl"]
     x["no_hs"] = c["hs"].isna().astype(float)
-    # Missing ratings take the lowest rating in the scored set; a counterfactual row is given the projection's value
-    # ("hs_fill"), so the same player scores the same against any room.
+    # A missing rating takes the value in "hs_fill": the lowest rating among the projection's training rows, the same
+    # for its training, predicted and counterfactual rows (cfb/proj/pit.py; 2.0.2). Without that column (the
+    # development scripts of 2016-2020, one table each) it is the lowest rating in the table handed in.
     x["hs"] = c["hs"].fillna(c["hs_fill"].iloc[0] if "hs_fill" in c else c["hs"].min())
     x["no_eff"] = c["eff"].isna().astype(float)
     x["eff"] = c["eff"].fillna(0.0)

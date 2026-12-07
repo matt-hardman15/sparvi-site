@@ -116,6 +116,29 @@ def test_player_checks_catch_unlinked_stats(raw, monkeypatch, tmp_path):
     assert f"player_stats_{SEASON}: players on the roster" in bad
 
 
+def test_recruit_ratings_off_the_scale_are_counted_and_many_at_once_fail(raw, monkeypatch, tmp_path):
+    """PROJ-HS-FILL: one stray rating is counted and passes (the projection reads it as missing); a class with more
+    than a handful off the composite's scale is a change of scale and fails."""
+    import shutil as sh
+    pd = __import__("pandas")
+    name = f"recruits_{SEASON}: ratings on the composite's scale"
+    for n_bad, ok in ((1, True), (cchecks.MAX_ODD_RATINGS + 1, False)):
+        root = tmp_path / str(n_bad)
+        sh.copytree(raw / "cfb", root / "cfb")
+        f = root / "cfb" / "players" / f"recruits_{SEASON}.parquet"
+        r = pd.read_parquet(f)
+        r["rating"] = 0.85
+        r.loc[r.index[:n_bad], "rating"] = 0.07
+        r.to_parquet(f, index=False)
+        monkeypatch.setattr(cchecks, "RAW", root)
+        monkeypatch.setattr(common, "STATUS", root / "status")
+        monkeypatch.setattr(cchecks, "cfb", lambda: type(cfb())(season=SEASON, first_season=SEASON - 1, call_reserve=100, approve_over=300))
+        cchecks.run(today=date(SEASON + 1, 3, 1))
+        st = __import__("json").loads((root / "status" / "cfb.json").read_text(encoding="utf-8"))
+        got = [c for c in st["checks"] if c["name"] == name]
+        assert len(got) == 1 and got[0]["ok"] is ok and got[0]["detail"].startswith(f"{n_bad} outside"), got
+
+
 def test_cfp_article_ships_only_with_final_numbers():
     """The CFP-12 article goes live once the field is selected, with numbers frozen at selection: its
     results must come from the final committee ranking, and its date can't be before selection day."""

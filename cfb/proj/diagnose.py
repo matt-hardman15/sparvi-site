@@ -26,6 +26,10 @@ plays x the program's receiving yards per pass play).
                 training rows are filled at 0.07 and the predicted rows at about 0.72. `check` runs every fold again
                 with ratings under RATING_FLOOR treated as missing and nothing else changed.
 
+Since projection 2.0.2 (PROJ-HS-FILL) the projection itself reads such a rating as missing and uses one fill, so a
+run of this now writes development_1x_folds_fixed.json and its `check` must equal its main result; the record of the
+fault is development_1x_folds.json, made by the code before the fix (its `code` names the commit).
+
 Counts and statistics only (cfb/proj/output/development_1x_folds.json): the repository is public, so no player or
 program is named.
 
@@ -42,7 +46,8 @@ import pandas as pd
 
 from sparvi.config import ROOT
 
-OUT = ROOT / "cfb" / "proj" / "output" / "development_1x_folds.json"
+OUT = ROOT / "cfb" / "proj" / "output" / "development_1x_folds.json"            # the record before the fix (2.0.1's code)
+OUT_FIXED = ROOT / "cfb" / "proj" / "output" / "development_1x_folds_fixed.json"  # the same folds with PROJ-HS-FILL (2.0.2)
 LAST = 2025                         # the last season this may score: 2026 is read only by the vault
 POSITIONS = ("QB", "RB", "WR", "TE")
 STATUSES = ("returner", "transfer", "freshman")
@@ -334,8 +339,8 @@ def main() -> int:
                     "rating_floor": RATING_FLOOR, "rows": int(len(d2)), "positions": compact(report(d2, tm2, ld2)),
                     "by_rating": rating_rows(d2)}
     res["code"], res["run"] = os.environ.get("GITHUB_SHA", ""), os.environ.get("GITHUB_RUN_ID", "")
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8", newline="\n")
+    OUT_FIXED.parent.mkdir(parents=True, exist_ok=True)
+    OUT_FIXED.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8", newline="\n")
     for g in POSITIONS:
         print(g, json.dumps({s: [v["r"]["point"], res["check"]["positions"][g][s]["r"]["point"]] for s, v in res["positions"][g]["by_season"].items()}), flush=True)
     return 0

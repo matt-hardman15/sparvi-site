@@ -143,8 +143,15 @@ def validate_projection(c: pd.DataFrame) -> None:
         raise ValueError("projection failed range checks:\n" + "\n".join(bad[:20]))
 
 
+RATING_FLOOR = 0.5                  # a recruiting rating under this is not a rating: the scale's low end is about 0.70
+
+
 def _recruits(L, last: int, as_of) -> pd.DataFrame:
-    return M.recruits(L, last, as_of)
+    """The recruiting classes on file, with a rating under the floor read as missing (2.0.2, PROJ-HS-FILL: the source's
+    2023 class holds one rating of 0.07, and the share model's fill for a missing rating was the lowest on file)."""
+    r = M.recruits(L, last, as_of).copy()
+    r.loc[r["rating"] < RATING_FLOOR, "rating"] = np.nan
+    return r
 
 
 def _p_leave(L, t: int, rosters: dict, recruits: pd.DataFrame) -> dict[int, float]:
@@ -326,6 +333,12 @@ def project(L, t: int, as_of, permute_seed: int | None = None, last_train: int |
         for g in S.GROUPS:
             m = (ctr["group"] == g).to_numpy()
             ctr.loc[m, "actual"] = _perm(ctr.loc[m, "actual"].to_numpy(), rng)
+    # One fill for a missing recruiting rating, set from the training rows and used for every row scored with these
+    # weights (2.0.2, PROJ-HS-FILL). Each table used to take its own lowest rating, so the training and the predicted
+    # rows could be filled differently: from the 2025 fold on they were, by 0.64, and players with no rating were
+    # projected for several times the share they got.
+    hs_fill = float(ctr["hs"].min())
+    ctr["hs_fill"], cte["hs_fill"] = hs_fill, hs_fill
     Xtr, Xte = S.design(ctr), S.design(cte)
     cte["share"] = np.nan
     state = {"t": t, "betas": {}, "lam": {}}
@@ -378,7 +391,7 @@ def project(L, t: int, as_of, permute_seed: int | None = None, last_train: int |
     col = {"QB": "pass_yards", "RB": "rb_yards", "REC": "rec_yards"}
     team_prev = [teams[col[g]].get((t - 1, tm), np.nan) for tm, g in zip(cte["team"], cte["group"], strict=True)]
     cte["share_only"] = np.where(cte["status"] == "freshman", 0.0, cte["last_share"] * np.nan_to_num(np.array(team_prev, float)))
-    state.update(vol=vol, ctx=ctx_te, pq=pq, cte=cte.copy(), open=_room_open(cte), hs_fill=float(cte["hs"].min()))
+    state.update(vol=vol, ctx=ctx_te, pq=pq, cte=cte.copy(), open=_room_open(cte), hs_fill=hs_fill)
     L.__dict__.setdefault("_proj_state", {})[(t, as_of, permute_seed, last_train)] = state
     cte = cte[cte["proj"].notna()].reset_index(drop=True)
     validate_projection(cte)
