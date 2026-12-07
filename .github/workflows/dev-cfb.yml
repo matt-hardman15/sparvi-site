@@ -61,6 +61,9 @@ on:
           - vault-recover
           - vault-yards
           - vault-yards-recover
+          - vault-value-rehearse
+          - vault-value
+          - vault-value-recover
           - refit-rehearse
           - refit
           - serve-early
@@ -392,6 +395,38 @@ jobs:
       - name: Record of the yards test (aggregate file only)
         if: inputs.task == 'vault-yards' || inputs.task == 'vault-yards-recover'
         run: uv run python scripts/dev_results.py emit "cfb/research/output/vault_2026_yards_$WHICH.json"
+
+      # BOARD-VALUE-TEST: the value index's clean test (registered after the opening, in its card's `clean_test`). The
+      # rehearsal rebuilds the fitted windows and the sealed window's rows with every table of its results refused.
+      - name: Rehearse the value index's test (no result of the sealed season is read)
+        if: inputs.task == 'vault-value-rehearse'
+        run: uv run python -m cfb.research.vault --value --rehearse --as-of "$AS_OF"
+
+      - name: Record of the value rehearsal (aggregate file only)
+        if: inputs.task == 'vault-value-rehearse'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/vault_value_rehearsal_2026.json
+
+      - name: The value test's one reading of the sealed season
+        if: inputs.task == 'vault-value'
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m cfb.research.vault --value --as-of "$AS_OF" --games-through "$GAMES_THROUGH" --resume "$RESUME" $RESCORE
+
+      - name: Recover the value test's stored result
+        if: inputs.task == 'vault-value-recover'
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m cfb.research.vault --value --as-of "$AS_OF" --recover $RESCORE
+
+      - name: Record of the value test (aggregate file only)
+        if: inputs.task == 'vault-value' || inputs.task == 'vault-value-recover'
+        run: uv run python scripts/dev_results.py emit "cfb/research/output/vault_2026_value_$WHICH.json"
 
       # After VAULT-1. A candidate that passed is a procedure: it is run again with the sealed season among the seasons it
       # learns from, for the season after (cfb/research/refit.py). The rehearsal is the same code one season back, set

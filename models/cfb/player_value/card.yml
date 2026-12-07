@@ -3,7 +3,7 @@ name: cfb_player_value
 title: CFB portal value index
 sport: cfb
 status: champion
-version: 1.0.0
+version: 1.0.1
 owner: Matt
 spec: 'For a transfer-portal entrant at quarterback, running back, wide receiver or tight end who reached last season''s
   backup minimum: the yards a program with an opening should expect from him next season (passing for a quarterback,
@@ -25,7 +25,9 @@ history: New (BOARD-VALUE, Dec 2 2026). A first form, the player projection alon
   the 2022-2025 windows' entrants worse than last season's yards at every position (rank correlation QB 0.17 vs
   0.38, RB 0.09 vs 0.25, WR 0.09 vs 0.24, TE 0.21 vs 0.43) and was not shipped. The form, rows, check and gate of
   this one were written down before any fit (cfb/portal/value_fit.py). A variant with the projection as a fourth
-  term scored at or below this one at every position, so the projection is not in it.
+  term scored at or below this one at every position, so the projection is not in it. 1.0.1 (BOARD-VALUE-TEST, 2026-12-07)
+  lets the row builder make a window's rows with no outcome, for rehearsing the clean test; no weight, row or published
+  number changes.
 code:
 - cfb/portal/value.py
 - cfb/portal/value_fit.py
@@ -63,6 +65,38 @@ eval:
     n_wr: check.WR.n
   primary: edge_min
   higher_is_better: true
+clean_test:
+  problem: value
+  registered_at: '2026-12-07'
+  decided: 'Matt, 2026-12-07: score the index on the 2026 window now, as the yards test was run, with the gate the
+    index has stated since 2026-12-02; rescore after the January final.'
+  registered_after_the_opening: 'The 2026 season was opened on 2026-12-03 (cfb/research/output/vault_2026_first.json)
+    and other results from it have been seen since. The index itself was fixed before that: its weights are those
+    of commit a739bc00 (2026-12-02), an ancestor of the code that opened the season, and that the 2026 window is
+    its clean test was written down with them (cfb/portal/value_fit.py). What is new on 2026-12-07 is only where
+    the test runs. Kept apart from the candidates frozen before the opening.'
+  model: B
+  frozen:
+    version: 1.0.0
+    sha256: 4227692cf549d2dfd64fad37553270e6bd6a1a2ea0393ee01556e9eabd4976bb
+    of: the weights of the model above in cfb/portal/output/value_fit.json (sorted keys), fitted on the 2022-2025
+      windows
+  rows: 'cfb/portal/value_rows.py `window` for the 2026 window, as it built the rows the weights were fitted on:
+    portal entrants who reached the backup minimum and landed at an FBS program other than the one they left, as
+    of May 1, 2026, one row a player.'
+  target: his yards in his position's category in the 2026 season, read as of the opening's date through a loader
+    held to that date (the same games the opening read); a new id at his new school is followed through the rosters.
+  metric: Spearman rank correlation between the frozen weights' prediction and the target, per position
+  baseline: last season's raw yards
+  gate: 'at every position (QB, RB, WR, TE) the edge over the baseline has a 90% interval above zero (bootstrap
+    by player, 2,000 draws, seed 7): cfb/portal/value_fit.py `check`, unchanged.'
+  also_reported: the projection alone and value over replacement (not gating); the 80% range's coverage; rows by
+    position
+  readings: one on the regular season (`value_first`), one after the final (`value_final`, refused before the season's
+    block date); each has its own record and is refused a second time.
+  procedure: cfb/research/vault.py `value`, run by `python -m cfb.research.vault --value` on main
+  rehearsal: 'cfb/research/vault.py `rehearse_value`: the fitted windows rebuilt through the same row builder must
+    give the fit on record, and the 2026 window''s rows are built with every table of its results refused.'
 live_window:
   unit: portal windows
   min: 1
