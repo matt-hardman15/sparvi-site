@@ -1,0 +1,262 @@
+{
+ "seasons": [
+  2016,
+  2025
+ ],
+ "outcome_seasons": [
+  2018,
+  2025
+ ],
+ "not_read": [
+  2026
+ ],
+ "rows": {
+  "2018": {
+   "regulars": 2557,
+   "regular_in_both": 1430,
+   "with_a_second_season_before": 651,
+   "changed_position": 0,
+   "movers": 23,
+   "movers_with_a_second_season_before": 14,
+   "regulars_by_level": {
+    "G5": 1270,
+    "Power": 1287
+   },
+   "regular_in_both_by_level_before": {
+    "G5": 710,
+    "Power": 720
+   },
+   "movers_by_level_before_and_after": {
+    "G5 to G5": 3,
+    "G5 to Power": 5,
+    "Power to G5": 8,
+    "Power to Power": 7
+   },
+   "movers_by_level_change": {
+    "-1": 8,
+    "+0": 10,
+    "+1": 5
+   },
+   "movers_with_no_level": 0
+  },
+  "2019": {
+   "regulars": 2629,
+   "regular_in_both": 1398,
+   "with_a_second_season_before": 659,
+   "changed_position": 0,
+   "movers": 26,
+   "movers_with_a_second_season_before": 21,
+   "regulars_by_level": {
+    "G5": 1314,
+    "Power": 1315
+   },
+   "regular_in_both_by_level_before": {
+    "G5": 672,
+    "Power": 726
+   },
+   "movers_by_level_before_and_after": {
+    "G5 to G5": 7,
+    "G5 to Power": 7,
+    "Power to G5": 7,
+    "Power to Power": 5
+   },
+   "movers_by_level_change": {
+    "-1": 7,
+    "+0": 12,
+    "+1": 7
+   },
+   "movers_with_no_level": 0
+  },
+  "2020": {
+   "regulars": 1734,
+   "regular_in_both": 1024,
+   "with_a_second_season_before": 473,
+   "changed_position": 0,
+   "movers": 29,
+   "movers_with_a_second_season_before": 19,
+   "regulars_by_level": {
+    "G5": 814,
+    "Power": 920
+   },
+   "regular_in_both_by_level_before": {
+    "G5": 457,
+    "Power": 567
+   },
+   "movers_by_level_before_and_after": {
+    "G5 to G5": 5,
+    "G5 to Power": 7,
+    "Power to G5": 5,
+    "Power to Power": 12
+   },
+   "movers_by_level_change": {
+    "-1": 5,
+    "+0": 17,
+    "+1": 7
+   },
+   "movers_with_no_level": 0
+  },
+  "2021": {
+   "regulars": 2689,
+   "regular_in_both": 1202,
+   "with_a_second_season_before": 695,
+   "changed_position": 0,
+   "movers": 68,
+   "movers_with_a_second_season_before": 50,
+   "regulars_by_level": {
+    "G5": 1357,
+    "Power": 1332
+   },
+   "regular_in_both_by_level_before": {
+    "G5": 574,
+    "Power": 628
+   },
+   "movers_by_level_before_and_after": {
+    "G5 to G5": 6,
+    "G5 to Power": 13,
+    "Power to G5": 17,
+    "Power to Power": 32
+   },
+   "movers_by_level_change": {
+    "-1": 17,
+    "+0": 38,
+    "+1": 13
+   },
+   "movers_with_no_level": 0
+  },
+  "2022": {
+   "regulars": 2689,
+   "regular_in_both": 1505,
+   "with_a_second_season_before": 653,
+   "changed_position": 0,
+   "movers": 157,
+   "movers_with_a_second_season_before": 93,
+   "regulars_by_level": {
+    "FCS": 5,
+    "G5": 1351,
+    "Power": 1333
+   },
+   "regular_in_both_by_level_before": {
+    "G5": 729,
+    "Power": 776
+   },
+   "movers_by_level_before_and_after": {
+    "G5 to G5": 22,
+    "G5 to Power": 35,
+    "Power to G5": 28,
+    "Power to Power": 72
+   },
+   "movers_by_level_change": {
+    "-1": 28,
+    "+0": 94,
+    "+1": 35
+   },
+   "movers_with_no_level": 0
+  },
+  "2023": {
+   "regulars": 2826,
+   "regular_in_both": 1582,
+   "with_a_second_season_before": 806,
+   "changed_position": 0,
+   "movers": 226,
+   "movers_with_a_second_season_before": 148,
+   "regulars_by_level": {
+    "FCS": 1,
+    "G5": 1364,
+    "Power": 1461
+   },
+   "regular_in_both_by_level_before": {
+    "FCS": 1,
+    "G5": 748,
+    "Power": 833
+   },
+   "movers_by_level_before_and_after": {
+    "FCS to Power": 1,
+    "G5 to G5": 40,
+    "G5 to Power": 57,
+    "Power to G5": 26,
+    "Power to Power": 102
+   },
+   "movers_by_level_change": {
+    "-1": 26,
+    "+0": 142,
+    "+1": 57,
+    "+2": 1
+   },
+   "movers_with_no_level": 0
+  },
+  "2024": {
+   "regulars": 2844,
+   "regular_in_both": 1581,
+   "with_a_second_season_before": 808,
+   "changed_position": 0,
+   "movers": 306,
+   "movers_with_a_second_season_before": 197,
+   "regulars_by_level": {
+    "FCS": 3,
+    "G5": 1408,
+    "Power": 1433
+   },
+   "regular_in_both_by_level_before": {
+    "G5": 722,
+    "Power": 859
+   },
+   "movers_by_level_before_and_after": {
+    "G5 to G5": 58,
+    "G5 to Power": 74,
+    "Power to G5": 31,
+    "Power to Power": 143
+   },
+   "movers_by_level_change": {
+    "-1": 31,
+    "+0": 201,
+    "+1": 74
+   },
+   "movers_with_no_level": 0
+  },
+  "2025": {
+   "regulars": 2920,
+   "regular_in_both": 1408,
+   "with_a_second_season_before": 649,
+   "changed_position": 0,
+   "movers": 353,
+   "movers_with_a_second_season_before": 185,
+   "regulars_by_level": {
+    "FCS": 9,
+    "G5": 1461,
+    "Power": 1450
+   },
+   "regular_in_both_by_level_before": {
+    "FCS": 1,
+    "G5": 669,
+    "Power": 738
+   },
+   "movers_by_level_before_and_after": {
+    "FCS to G5": 1,
+    "G5 to G5": 88,
+    "G5 to Power": 128,
+    "Power to G5": 22,
+    "Power to Power": 114
+   },
+   "movers_by_level_change": {
+    "-1": 22,
+    "+0": 202,
+    "+1": 129
+   },
+   "movers_with_no_level": 0
+  }
+ },
+ "totals": {
+  "regular_in_both": 11130,
+  "movers": 1188,
+  "one_prior_share": 0.5154,
+  "one_prior_share_movers": 0.388
+ },
+ "movers_by_position": {
+  "EDGE": 184,
+  "IDL": 240,
+  "LB": 271,
+  "CB": 109,
+  "S": 119,
+  "DB": 265
+ }
+}
