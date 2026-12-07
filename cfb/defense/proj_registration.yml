@@ -1,0 +1,88 @@
+# DEF-PROJ: a projection for defenders, written down before anything is fitted (PLAN-defense.md, "The projection").
+# Committed with the Phase 0 count (cfb/defense/proj_phase0.py, output/proj_phase0.json), which read seasons 2016 to
+# 2025 and set no season's rate beside another's. PROPOSED: it becomes the registration on Matt's read of the Phase 0
+# report (decisions P1 to P6 in the plan); `approved` below is filled in then, and Phase 1 does not start before it.
+# A change after approval goes in `amended` with its date and reason.
+
+proposed: '2026-12-07'
+approved: null
+model: cfb_defender_projection          # a card of its own, written with the registered run (as the profile's was)
+
+seasons:
+  development_outcomes: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]   # the first outcome season with two seasons before it on file
+  registered_test_outcome: 2026        # read once, in the backtest workflow; see `test_season_as_of`
+  live: 2027                           # what the pages project
+  what_has_been_read_of_2026: 'The profile (cfb_defender_profile) describes the 2026 season and is published, so its
+    2026 rates and percentiles have been computed and looked at as a description. No 2026 rate has been set beside a
+    rate of an earlier season, by this file''s author or by any code in the repository: the profile''s development
+    read outcome seasons 2017 to 2024 and its registered test outcome season 2025.'
+  outcome_2025: 'It was the profile''s registered test and has been read once for that. It is a development season
+    here: the projection is a different model with a different test season.'
+  test_season_as_of: 'The 2026 season through the conference title games (the per-game tables as refreshed on
+    2026-12-06). Bowl and playoff games are not in the test: the projection is for the January 2027 window, which
+    opens before they are played.'
+
+unit: 'One row a defender, outcome season t and graded component: a player who is a regular (the profile''s rule: 300
+  plays faced and a line in 6 games) in seasons t-1 and t, at the position the profile gives him in t-1.'
+
+scope: 'Players whose season t-1 was at an FBS program (Group of Five or Power). OPEN (decision P1): a player whose
+  last season was below FBS gets no projection. Phase 0 count: the development seasons hold between 0 and 9 regulars a
+  season from below FBS, and 2 moves from there to an FBS program in eight seasons, so no weight for that move can be
+  learned or tested. On December 7, 2026, 155 of the 235 portal entrants with a profile last played below FBS.'
+
+target: 'His season-t opponent-adjusted (not shrunk) rate for the component, from the profile''s engine unchanged
+  (cfb_defender_profile): a rate per play his team''s defense faced, never a count. The record has no snaps, so a
+  count would mostly forecast how many plays his next team faces.'
+
+components: 'The components the profile grades at his position, and no others (hurries and interceptions are never
+  projected).'
+
+method:
+  form: 'Least squares, one set of weights for each component and position (the value index''s form, cfb_player_value):
+    rate_t = b0 + b1 * s1 + b2 * s2 + b3 * (no regular season t-2) + b4 * (s1 * step), where s1 and s2 are his
+    adjusted, shrunk rates in t-1 and t-2 from the profile, each less the position''s mean that season; s2 is zero
+    and the indicator one when he has no regular season t-2; step is the level he plays at in t less the level he
+    played at in t-1 (FCS 0, Group of Five 1, Power 2).'
+  fitted_on: 'Every row of the development outcome seasons, movers and players who stayed alike: movers alone are
+    too few for 5 weights in each of 21 component-and-position cells (Phase 0 count).'
+  plain_step_term: 'OPEN (decision P3): the value index has no plain step term, b5 * step, the average change in a
+    rate for everyone who moves up or down a level. The gate ranks movers within a season, component and position,
+    and movers go in both directions, so such a shift changes the ranking. Recommended: in the form from the start.
+    This line is replaced by Matt''s answer before approval.'
+  chosen_in_phase_1: [whether weights are pooled across positions for a component where a cell is thin]
+  fixed_now: [the unit, the target, the form, the rows it is fitted on, the baseline, the metric, the gate, the test season and its date]
+  range: 'An 80% range for each projection: the 10th and 90th percentile of held-out errors on the development
+    seasons, by component, position and third of the prediction (the value index''s rule).'
+
+backtest:
+  prediction: 'The form''s value for season t, with weights fitted on outcome seasons before t only.'
+  rows: 'Movers: rows whose player played for a different team in season t than in t-1.'
+  baselines:
+    last_season: 'his raw rate in season t-1'
+  primary_metric: spearman_r
+  within: [fold, component, position]
+  metric_definition: 'Rank correlation inside each component, position and season, averaged with each cell''s rows as
+    its weight; a cell under 20 rows is left out. Pearson on the ranks, ties sharing their average rank. The
+    profile''s definition, word for word.'
+  block: player
+  bootstrap: 2000
+  seed: 7
+  pass_gate:
+    beats_baseline: [last_season]
+    ci_excludes_zero: true           # the 90% interval of the edge over the baseline is above zero (strict, as for the profile)
+  development: 'Each development outcome season scored by weights fitted on the others before it is used to judge the
+    form (leave one season out); reported, never the gate.'
+  test_fold: 2026
+  reported_not_gated:
+    - the same for every row, not only movers
+    - against the profile's own value (his t-1 adjusted, shrunk rate) as a second baseline
+    - by position, by component and by the step in level
+    - how often the 80% range holds the outcome
+  if_not_passed: 'The projection ships only with an `experimental:` reason on the card and the pages, with this result
+    stated, or does not ship: Matt decides after the result (P6).'
+
+expected: 'The profile''s shrunk rate did not beat the raw rate for movers on outcome season 2025 (edge +0.011, 90%
+  interval -0.004 to +0.027). A second season and a level term add a little information, so the honest guess is a
+  small edge whose interval includes zero.'
+
+amended: []
