@@ -1322,6 +1322,46 @@ SLIDER_SCATTERS = [
 ]
 
 
+def _static_pages():
+    sys.path.insert(0, str(ROOT / "site" / "build"))
+    import indexable
+    from static_pages import PAGES
+    return indexable, PAGES
+
+
+def test_tool_pages_have_content_before_scripts_run():
+    """TRAFFIC-2: every tool-menu page's HTML, before any script runs, has real content, an as-of date and, where the
+    tool has a table, its first rows."""
+    indexable, pages = _static_pages()
+    bad = []
+    for rel in indexable.tool_pages():
+        m = indexable.measure((DOCS / rel).read_text(encoding="utf-8"))
+        if m["words"] < indexable.MIN_WORDS or not m["date"] or (rel in pages and m["rows"] < 2):
+            bad.append(f"{rel}: {m['words']} words, date {m['date']}, {m['rows']} table rows")
+    assert not bad, "\n".join(bad)
+
+
+@pytest.mark.parametrize("rel", sorted(_static_pages()[1]))
+def test_static_rows_are_the_scripts_default_view(browser, base_url, rel):
+    """TRAFFIC-2: the rows written at build time are the rows the page's script shows on load, cell for cell, so a
+    reader never sees the table change under them and a crawler reads what a reader reads."""
+    from tests.static_view import compare
+    _, pages = _static_pages()
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    try:
+        html = (DOCS / rel).read_text(encoding="utf-8")
+        assert html.count("<!-- static-first -->") == 1 and html.index("<!-- static-first -->") < html.index("<!-- static-rows -->")
+        s, p = pages[rel](), ctx.new_page()
+        if s.mirror:
+            diffs = compare(p, f"{base_url}/{rel}", html, s.host)
+            assert not diffs, "\n".join(diffs)
+        else:                                     # a table of another shape: the script must still take the host over
+            p.goto(f"{base_url}/{rel}", wait_until="networkidle")
+            p.wait_for_function(f"!document.querySelector('#{s.host} table.static-rows') && document.querySelector('#{s.host}').children.length > 0", timeout=20000)
+    finally:
+        ctx.close()
+
+
 @pytest.mark.parametrize("name,path", SLIDER_SCATTERS, ids=[s[0] for s in SLIDER_SCATTERS])
 def test_slider_axes_are_stable(browser, base_url, name, path):
     ctx = browser.new_context(viewport={"width": 1280, "height": 900})
