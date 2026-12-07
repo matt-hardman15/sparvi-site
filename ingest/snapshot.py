@@ -194,6 +194,7 @@ def _season_over(df: pd.DataFrame, ingested: pd.Timestamp) -> pd.Series:
 def cfb_tables() -> list[Table]:
     cfg = cfb()
     d = RAW / "cfb"
+    notes_unversioned_from = 2026          # games tables: the first season whose recorded rows leave `notes` out
     t = cfb_player_tables() + cfb_extra_tables()
     t.append(Table("coaches", d / "coaches.parquet", ("season", "school", "coach_id"), _coach_available))
     # Offensive coordinators from Wikipedia's team-season pages (ingest/cfb/coordinators.py; CC BY-SA 4.0), pulled by hand:
@@ -206,9 +207,12 @@ def cfb_tables() -> list[Table]:
         t.append(Table(f"play_players_{s}", d / "players" / f"play_players_{s}.parquet", ("play_id", "role"),
                        _play_players_available(d / f"games_{s}.parquet", d / f"plays_{s}.parquet")))
         t += [Table(f"plays_{s}", d / f"plays_{s}.parquet", ("id",), _plays_available(d / f"games_{s}.parquet")),
-              # `notes` (playoff/bowl/title-game labels) was added after the first snapshots and is fixed
-              # when a game is scheduled; leaving it out of the versioned columns avoids a mass revision.
-              Table(f"games_{s}", d / f"games_{s}.parquet", ("id",), _game_available, drop=("notes",)),
+              # `notes` (playoff, bowl and title-game labels) is versioned for the seasons to 2025: their rows have been
+              # recorded with it since the first snapshot (Nov 14 2026), so leaving it out changed every row's hash and
+              # the guard refused all twelve tables (Dec 6 2026). The 2026 season's rows were recorded without it, so
+              # it stays out from there on. Checked against the recorded state both ways before this was written.
+              Table(f"games_{s}", d / f"games_{s}.parquet", ("id",), _game_available,
+                    drop=("notes",) if s >= notes_unversioned_from else ()),
               Table(f"teams_{s}", d / f"teams_{s}.parquet", ("id",)),
               Table(f"rankings_{s}", d / f"rankings_{s}.parquet", ("season", "seasonType", "week", "poll", "school")),
               # Lines move until kickoff; each version is recorded when first seen. Benchmark only.
