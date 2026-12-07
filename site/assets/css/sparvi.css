@@ -207,6 +207,27 @@ ul.team-index li { margin: .15rem 0; }
 .keep-going li { padding: .3rem 0; overflow-wrap: anywhere; }
 .keep-going .kind { display: inline-block; min-width: 3.6rem; margin-right: .35rem; color: var(--muted); font-size: .72rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 
+/* ---- ad slots (site/build/ads.py; switched off in site/_ads.yml, and then no page has any of these) ----
+   Every slot reserves its box before an ad arrives, so nothing moves: in-content 300x250 under a 20px label,
+   sidebar 160x600 or 300x600 under the same label. Units are fixed size; nothing here is responsive to the ad. */
+.ad-slot { display: block; box-sizing: content-box; width: 300px; max-width: 100%; height: 280px; min-height: 280px; margin: 2rem auto; overflow: hidden; text-align: center; }
+.ad-slot::before { content: "Advertisement"; display: block; height: 20px; line-height: 20px; font-size: .66rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ad-slot ins { vertical-align: top; }
+.ad-slot.ad-skip { visibility: hidden; }                  /* an in-content slot on the first screen: space kept, no label, never requested */
+.ad-above-keep-going, .ad-tool-below { margin-bottom: 0; }
+/* Phones: at most one in-content unit a page. The loader never asks for a slot that is not displayed. */
+@media (max-width: 767.98px) { .ad-slot.ad-extra { display: none; } }
+/* Desktop sidebar, articles only: the article column is 799px wide and centred, so the margin holds a 160px unit from
+   1200px and a 300px unit from 1480px. The rail spans the article; the unit sticks under the navbar and stops at the footer. */
+.ad-rail { display: none; }
+@media (min-width: 1200px) and (min-height: 720px) {
+  #quarto-content:has(> .ad-rail) { position: relative; }
+  .ad-rail { display: block; position: absolute; top: 1.5rem; bottom: 1.5rem; left: calc(50% + 420px); width: 160px; }
+  .ad-rail .ad-slot { position: sticky; top: 5.5rem; width: 100%; height: 620px; min-height: 620px; margin: 0; }
+}
+@media (min-width: 1480px) and (min-height: 720px) { .ad-rail { width: 300px; } }
+@media print { .ad-slot, .ad-rail { display: none !important; } }
+
 /* Matchup tools: the expected score as the headline of the result. */
 .matchup-score { font-family: var(--bs-headings-font-family, serif); font-size: 1.9rem; font-weight: 700; margin: .6rem 0 .2rem; line-height: 1.2; }
 
