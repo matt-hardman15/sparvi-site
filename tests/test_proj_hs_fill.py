@@ -53,3 +53,22 @@ def test_on_the_registered_folds_the_fix_gives_what_the_diagnosis_expected():
         assert abs(by["2025"]["r"]["point"] - before["check"]["positions"][g]["2025"]["r"]["point"]) < 0.02, g
         no = fixed["by_rating"][g]["2025"]["without"]
         assert no["share_mean_projected"] < 2 * no["share_mean_actual"], g
+
+
+def test_the_rebuilt_yards_still_beat_the_fixed_projection_on_the_development_seasons():
+    """The development comparison run again after the fix (a runner's; the same script and trials, kept under its own
+    name because the registered test cites the first record): the rebuilt yards are the same in every figure, the
+    projection they are compared with is better, and the edge over it is smaller and still clear of zero."""
+    from sparvi.config import ROOT
+    out = ROOT / "cfb" / "proj" / "output"
+    was = json.loads((out / "development_rebuilt.json").read_text(encoding="utf-8"))["of_record"]
+    now_file = json.loads((out / "development_rebuilt_fixed_1x.json").read_text(encoding="utf-8"))
+    now = now_file["of_record"]
+    assert now_file["run"] and now_file["trials"] == 40 and now["rows"] == was["rows"]
+    for k in ("within", "mae", "bias"):
+        assert now[k]["rebuilt_ypt"] == was[k]["rebuilt_ypt"] and now[k]["carry"] == was[k]["carry"]
+    assert now["edge"]["carry"] == was["edge"]["carry"]
+    assert now["within"]["point"] > was["within"]["point"] + 0.05
+    assert 0 < now["edge"]["point"]["interval_90"][0] and now["edge"]["point"]["point"] < was["edge"]["point"]["point"]
+    for s in now["by_season"].values():
+        assert s["edge"]["point"]["interval_90"][0] > 0
