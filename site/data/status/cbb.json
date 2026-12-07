@@ -9,13 +9,13 @@
  "rows": {
   "games_2027": 6073,
   "lines_2027": 3052,
-  "player_games_2027": 44546,
-  "rankings_2027": 400,
+  "player_games_2027": 44612,
+  "rankings_2027": 483,
   "ratings_adjusted_2027": 365,
   "ratings_elo_2027": 365,
   "ratings_srs_2027": 365,
   "roster_2027": 5583,
-  "team_games_2027": 3986,
+  "team_games_2027": 3988,
   "teams_2027": 365
  },
  "checks": [
@@ -27,7 +27,7 @@
   {
    "name": "teams_2027: row count",
    "ok": true,
-   "detail": "365 rows (last accepted 365)"
+   "detail": "365 rows"
   },
   {
    "name": "teams_2027: one row per id",
@@ -57,7 +57,7 @@
   {
    "name": "games_2027: row count",
    "ok": true,
-   "detail": "6,073 rows (last accepted 6,056)"
+   "detail": "6,073 rows"
   },
   {
    "name": "games_2027: one row per id",
@@ -97,7 +97,7 @@
   {
    "name": "team_games_2027: row count",
    "ok": true,
-   "detail": "3,986 rows (last accepted 2,822)"
+   "detail": "3,988 rows"
   },
   {
    "name": "team_games_2027: one row per gameId + teamId",
@@ -132,7 +132,7 @@
   {
    "name": "player_games_2027: row count",
    "ok": true,
-   "detail": "44,546 rows (last accepted 31,717)"
+   "detail": "44,612 rows"
   },
   {
    "name": "player_games_2027: one row per gameId + teamId + player_athleteId",
@@ -167,7 +167,7 @@
   {
    "name": "lines_2027: row count",
    "ok": true,
-   "detail": "3,052 rows (last accepted 2,126)"
+   "detail": "3,052 rows"
   },
   {
    "name": "lines_2027: one row per gameId + provider",
@@ -192,7 +192,7 @@
   {
    "name": "rankings_2027: row count",
    "ok": true,
-   "detail": "400 rows (last accepted 316)"
+   "detail": "483 rows"
   },
   {
    "name": "rankings_2027: one row per season + seasonType + week + pollType + teamId",
@@ -222,7 +222,7 @@
   {
    "name": "ratings_adjusted_2027: row count",
    "ok": true,
-   "detail": "365 rows (last accepted 365)"
+   "detail": "365 rows"
   },
   {
    "name": "ratings_adjusted_2027: one row per teamId",
@@ -247,7 +247,7 @@
   {
    "name": "ratings_srs_2027: row count",
    "ok": true,
-   "detail": "365 rows (last accepted 365)"
+   "detail": "365 rows"
   },
   {
    "name": "ratings_srs_2027: one row per teamId",
@@ -272,7 +272,7 @@
   {
    "name": "ratings_elo_2027: row count",
    "ok": true,
-   "detail": "365 rows (last accepted 365)"
+   "detail": "365 rows"
   },
   {
    "name": "ratings_elo_2027: one row per teamId",
@@ -297,7 +297,7 @@
   {
    "name": "roster_2027: row count",
    "ok": true,
-   "detail": "5,583 rows (last accepted 5,583)"
+   "detail": "5,583 rows"
   },
   {
    "name": "roster_2027: one row per teamId + player_id",
@@ -322,7 +322,7 @@
   {
    "name": "games: every final game has both scores",
    "ok": true,
-   "detail": "1,993 final games"
+   "detail": "1,994 final games"
   },
   {
    "name": "games: none left unplayed days after its date",
@@ -342,12 +342,12 @@
   {
    "name": "player_games: a player box score for final games",
    "ok": true,
-   "detail": "1,808 of 1,815 (99.6%; bar 97%)"
+   "detail": "1,810 of 1,815 (99.7%; bar 97%)"
   },
   {
    "name": "team_games: points equal the game's score",
    "ok": true,
-   "detail": "3,986 of 3,986 (100.0%; bar 99%)"
+   "detail": "3,988 of 3,988 (100.0%; bar 99%)"
   },
   {
    "name": "ratings_adjusted: covers the Division I teams",
