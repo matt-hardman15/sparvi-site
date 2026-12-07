@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-07 · CFB defender profile 1.1.0 → 1.1.1 (patch: the through-date)
+**What.** `cfb/defense/publish.py` states the day the games on record run through as the US day of the last kickoff
+(`through_day`). It was the kickoff's UTC date, so after the title games of December 5 the list and every defender's
+page said December 6, a day on which no game was played.
+
+**Why.** Found on the live pages after the box tables were refreshed (Dec 7).
+
+**Metrics.** None change: the date is a label in the data file's `profile` head. The engine and `settings.json` are
+untouched, so every profile value and the registered test are those of 1.0.0.
+
 ## 2026-12-06 · CFB player projection 1.2.4 → 2.0.0 (new spec for a transfer's yards on the board; CFBM-PUBLISH (2)), CFB system fit 2.0.7 → 2.0.8 (patch: shared code)
 **What.** From the 2027 window, the yards the portal board shows for an entrant at a program are rebuilt from the
 fit model's share (`cfb/proj/rebuilt.py` `board_yards`): the served share for the pair (limited to 0 to 1) x the

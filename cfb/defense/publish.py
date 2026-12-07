@@ -127,6 +127,13 @@ def _per100(v) -> float | None:
     return None if v is None or pd.isna(v) else round(100 * float(v), 2)
 
 
+def through_day(start: pd.Series) -> str | None:
+    """The day of the last game on record, as that game is listed in the US. Kickoffs are stored in UTC, where an evening
+    game falls on the next day: the 2026 title games of December 5 read as December 6."""
+    last = pd.to_datetime(start, utc=True, errors="coerce").max()
+    return None if pd.isna(last) else str(last.tz_convert("America/New_York").date())
+
+
 def record(rows: pd.DataFrame, settings: G.Settings) -> dict:
     """One player's profile from his rows of engine.table()."""
     r0 = rows.iloc[0]
@@ -170,8 +177,7 @@ def build(L, t: int, as_of, ids: set[str]) -> tuple[dict[str, dict], dict]:
                 rec["sim"] = sim[pid]
         out[pid] = rec
     reg = cur[cur["regular"]].drop_duplicates("pid")
-    through = pd.to_datetime(games[t - 1]["startDate"], utc=True, errors="coerce").max()
-    head = {"season": t - 1, "games_through": None if pd.isna(through) else str(through.date()),
+    head = {"season": t - 1, "games_through": through_day(games[t - 1]["startDate"]),
             "min_plays": G.MIN_PLAYS, "min_games": G.MIN_GAMES, "front_cut": G.FRONT_CUT,
             "positions": list(G.POSITIONS), "graded": {p: list(settings.graded(p)) for p in G.POSITIONS},
             "regulars": {p: int((reg["pos"] == p).sum()) for p in G.POSITIONS},

@@ -3,7 +3,7 @@ name: cfb_defender_profile
 title: CFB defender profile
 sport: cfb
 status: champion
-version: 1.1.0
+version: 1.1.1
 owner: Matt
 spec: 'A position-specific profile for college football defenders (edge, interior line, linebackers, cornerbacks,
   safeties): for each part of his game the box score records, a rate per play his team''s defense faced in the games
@@ -34,7 +34,8 @@ history: 'Registered on 2026-12-06 (cfb/defense/registration.yml) before anythin
   (2026-12-06) publishes it: cfb/defense/publish.py makes each portal entrant''s record for the defenders'' list
   and his page, with what he produced above a backup (disruption plays; tackles beside it for linebackers) and his
   nearest seasons, the two outputs the registration names outside the gate. The engine and the settings are unchanged,
-  so the profile values and the test are those of 1.0.0.'
+  so the profile values and the test are those of 1.0.0. 1.1.1 (2026-12-07): the day the games on record run through
+  is the US day of the last kickoff, not its UTC date; no profile value changes.'
 code:
 - cfb/defense/engine.py
 - cfb/defense/settings.json
