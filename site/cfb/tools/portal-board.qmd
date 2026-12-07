@@ -84,8 +84,8 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
     { key: "size", label: "Ht / wt", align: "l", sortVal: r => r.wt ?? 0, fmt: (v, r) => htwt(r) },
     { key: "exp", label: "Yrs", fmt: f.int, title: "Seasons of college football played, including last season" },
     // Seasons left (BOARD-EXPORT): an estimate from `exp`, in windows under the five-year rule (cfb/portal/export.py).
-    { key: "left", label: "Left (est.)", fmt: v => (v == null ? "—" : f.int(v)), sortVal: r => r.left ?? -1,
-      title: "Estimated seasons he can still play: Division I's eligibility clock, less the seasons he has been in college. An estimate: junior-college and prep years can be missed (see the definitions below)" },
+    { key: "left", label: "Left (est.)", fmt: v => (v == null ? "—" : v === 0 ? "?" : f.int(v)), sortVal: r => r.left ?? -1,
+      title: "Estimated seasons he can still play: Division I's eligibility clock, less the seasons he has been in college. An estimate: seasons below FCS, junior-college and prep years can be missed, and a waiver isn't known. A question mark: the count says none, yet he has entered. Confirm it with his school (see the definitions below)" },
     { key: "share", label: "Share", fmt: v => (v == null ? "—" : f.pct(v)), sortVal: r => r.share ?? -1,
       title: "His share of the team's season: dropbacks for QBs, carries for RBs, targets for WRs and TEs" },
     { key: "epa", label: "Adj EPA/play", heat: "pct", heatVal: r => r.epa_pct, fmt: (v, r) => (v == null || r.epa_pct == null ? "—" : f.signed(v, 3)),
@@ -98,7 +98,7 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
       title: "Value index, experimental: the production a program with an opening should expect from him next season, from his last two seasons adjusted for level of competition, on a scale where 100 is an average FBS starter at his position, with an 80% range. Production only, not a price. Compare within a position only" },
     { key: "val_all", label: "Over seasons left", fmt: v => (v == null ? "—" : f.int(v)), sortVal: r => r.val_all ?? -1,
       title: "The value index times his estimated seasons left, each later season counted for less (the share of past transfers still at their program a season later). An assumption, not a tested forecast" },
-    { key: "yds", label: "Yards", fmt: f.int, title: "Passing yards on dropbacks (QB), rushing yards (RB), receiving yards (WR/TE)" },
+    { key: "yds", label: "Charted yards", fmt: f.int, title: "Yards on the plays the play-by-play credits to him: passing yards on dropbacks (QB), rushing yards (RB), receiving yards (WR/TE). Usually a little under his box-score total, which is on his own page" },
     { key: "tier", label: "Tier", fmt: f.int, desc: false, title: "Market tier from public proxies (see the rules below), not NIL dollars" },
     { key: "str", label: "Strengths", align: "l", sortVal: r => r.str.length, html: r => esc(r.str.join(", ")) || "—" },
     { key: "sim", label: "Similar players", align: "l", sortVal: r => r.sim.length,
@@ -221,13 +221,18 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
           P.style ? `Last season's offense: ${P.style.run_pass}, with a ${P.style.spread}. ` : "No offensive style on record. ",
           P.kept_coach == null ? "" : P.kept_coach ? "Kept its head coach. " : "New head coach. ",
           open == null ? "" : openText(open, (P.open_portal || {})[st.pos])),
+        // What the list is and that it is experimental stay in view; the model's test record folds under it. On a phone the
+        // record alone ran two screens above the first name (a reader who follows a link to his program wants the names).
         S.el("p", { class: "muted" }, st.list === "proj"
-          ? `The list below is the top ${programs.top} entrants at ${st.pos} by projected yards here next season (${board.proj_model}). The projection is ${board.proj_state}: ${board.proj_reason}.`
+          ? `The list below is the top ${programs.top} entrants at ${st.pos} by projected yards here next season (${board.proj_model}). The projection is ${board.proj_state}.`
             + (board.proj && board.proj.unprojected ? ` ${board.proj.unprojected} ${board.proj.unprojected === 1 ? "player" : "players"} over the backup minimum ${board.proj.unprojected === 1 ? "has" : "have"} no projected yards (the fit model has no share for ${board.proj.unprojected === 1 ? "him" : "them"}).` : "")
           : board.fit
-            ? `The list below is the top ${programs.top} entrants at ${st.pos} by the share of this program's ${OPP[st.pos]} the fit model projects for each in his first season here (${board.model}). It is ${board.model_state}: ${board.model_reason}.`
+            ? `The list below is the top ${programs.top} entrants at ${st.pos} by the share of this program's ${OPP[st.pos]} the fit model projects for each in his first season here (${board.model}). It is ${board.model_state}.`
               + (board.fit.unscored ? ` ${board.fit.unscored} ${board.fit.unscored === 1 ? "entrant has" : "entrants have"} no projection (not enough on record) and ${board.fit.unscored === 1 ? "is" : "are"} left off the program lists.` : "")
-            : `The list below is the experimental fit model's top ${programs.top} at ${st.pos} for this program (${board.model}). It is ${board.model_state}: ${board.model_reason}.`)));
+            : `The list below is the experimental fit model's top ${programs.top} at ${st.pos} for this program (${board.model}). It is ${board.model_state}.`),
+        S.el("details", { class: "muted why-state" },
+          S.el("summary", {}, `Why it is ${st.list === "proj" ? board.proj_state : board.model_state}: how it was tested`),
+          S.el("p", {}, `${st.list === "proj" ? board.proj_reason : board.model_reason}.`))));
     }
     // Best landing spots: what the order means depends on the window's fit model.
     const bestCol = baseCols.find(x => x.key === "best");
@@ -269,6 +274,8 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
       + `Players with too few plays have no percentile, strengths, or similar players.`;
   }
   await load(); controls(); draw();
+  // A link that names a program (an email, a team page) opens on that program's note and list, not on the introduction above it.
+  if (U.get("prog") && prog.firstChild && !location.hash) prog.scrollIntoView({ block: "start" });
   const rules = document.getElementById("tier-rules");
   // The reading notes below describe every window, so their numbers come from the window shown and, for a number an
   // older window's file does not carry, from the newest window's.

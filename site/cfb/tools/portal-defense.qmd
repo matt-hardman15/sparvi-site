@@ -149,7 +149,7 @@ Every edge rusher, defensive back, linebacker and defensive lineman with a trans
     { key: "lvl", label: "Level", align: "l", fmt: v => LVL[v] ?? v },
     { key: "size", label: "Ht / wt", align: "l", sortVal: r => r.wt ?? 0, fmt: (v, r) => htwt(r) },
     { key: "exp", label: "Yrs", fmt: f.int, title: "Seasons of college football played, including last season" },
-    { key: "left", label: "Left (est.)", fmt: v => (v == null ? "—" : f.int(v)), sortVal: r => r.left ?? -1,
+    { key: "left", label: "Left (est.)", fmt: v => (v == null ? "—" : v === 0 ? "?" : f.int(v)), sortVal: r => r.left ?? -1,
       title: "Estimated seasons he can still play: Division I's eligibility clock, less the seasons he has been in college. An estimate: confirm it with the player's school" },
     { key: "g", label: "Team games", fmt: v => (v == null ? "—" : f.int(v)), sortVal: r => r.g ?? -1,
       title: "Games his team played last season. Not games he played: the record doesn't say. Blank for FCS teams, whose full schedules aren't on record here" },

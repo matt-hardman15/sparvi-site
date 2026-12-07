@@ -1501,3 +1501,40 @@ def test_portal_board_describes_rebuilt_yards_from_its_own_file(browser, base_ur
         assert p.locator("[data-n=last_season]").first.text_content() == str(win - 1) and p.locator("[data-n=proj_last_train]").first.text_content() == "2025"
     finally:
         ctx.close()
+
+
+def test_portal_board_link_to_a_program_opens_on_its_list(browser, base_url):
+    """A link that names a program (the outreach emails, a team page) is read on a phone: it opens on that program's
+    note with the list under it, the model's test record folded, and nothing wider than the screen. An entrant whose
+    estimated seasons left is none shows a question mark, not a zero: he is in the portal, so the count is the doubt."""
+    win = json.loads((DOCS / "data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"][0]["window"]
+    board = json.loads((DOCS / f"data/cfb/portal/board_{win}.json").read_text(encoding="utf-8"))
+    progs = json.loads((DOCS / f"data/cfb/portal/programs_{win}.json").read_text(encoding="utf-8"))
+    team = next(g["team"] for g in progs["programs"] if g["fit"]["QB"])
+    listed = {x[0] for x in next(g for g in progs["programs"] if g["team"] == team)["fit"]["QB"]}
+    zero = next((q for q in board["players"] if q["id"] in listed and q.get("left") == 0), None)
+    ctx = browser.new_context(viewport={"width": 390, "height": 844})
+    p, errs = ctx.new_page(), []
+    p.on("pageerror", lambda e: errs.append(str(e)))
+    try:
+        for page, sel in (("portal-board", f"?win={win}&prog={team.replace(' ', '%20')}&list=fit&pos=QB"), ("portal-defense", ""), ("portal-compare", "")):
+            p.goto(base_url + f"/cfb/tools/{page}.html{sel}")
+            p.wait_for_selector("table.s-table", timeout=15000)
+            wait(p, 600)
+            assert not errs, errs
+            assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"{page} is wider than a phone"
+            if page != "portal-board":
+                continue
+            top = p.evaluate("document.querySelector('#prog').getBoundingClientRect().top")
+            assert p.evaluate("scrollY") > 0 and -60 <= top <= 200, f"the program's note is {top}px from the top of the screen"
+            assert p.evaluate("document.querySelector('#t table').getBoundingClientRect().top") < 2 * 844
+            why = p.locator("#prog details.why-state")
+            assert why.count() == 1 and not why.evaluate("e => e.open") and "experimental" in p.locator("#prog").inner_text()
+            assert board["model_reason"][:60] in why.text_content()
+            head = p.locator("#t thead th").all_text_contents()
+            assert "Charted yards" in head
+            if zero:
+                row = p.locator("#t tbody tr", has_text=zero["name"])
+                assert row.locator("td").nth(head.index("Left (est.)")).inner_text() == "?"
+    finally:
+        ctx.close()
