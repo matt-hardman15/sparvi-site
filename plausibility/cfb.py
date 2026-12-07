@@ -453,12 +453,12 @@ def portal(suite: Suite) -> None:
             continue
         for g in suite.load(f"site/data/cfb/portal/programs_{w['window']}.json")["programs"]:
             for pos, lst in g.get("proj", {}).items():
-                fit = {x[0]: x for k in ("fit", "fit_floor") for x in g.get(k, {}).get(pos, [])}
+                both = [{x[0]: x for x in g.get(k, {}).get(pos, [])} for k in ("fit", "fit_floor")]      # each list is held to it
                 for x in lst:
-                    y = fit.get(x[0])
-                    if not 0 <= x[4] <= 1 or (y is not None and (len(y) < 4 or y[3] != x[4] or y[2] != x[1])):
+                    ys = [f[x[0]] for f in both if x[0] in f]
+                    if not 0 <= x[4] <= 1 or any(len(y) < 4 or y[3] != x[4] or y[2] != x[1] for y in ys):
                         ry.append(f"{w['window']}: {g['team']} {pos}: a listed projection and the fit list disagree on a player's share or yards")
-                    n_ry += y is not None
+                    n_ry += bool(ys)
     suite.check(PORTAL, "yards rebuilt from the fit model's share carry that share, and the board says how their range has held", not ry,
                 ry[0] if ry else (f"{n_ry:,} players on both of a program's lists" if n_ry else "no window's yards are rebuilt from the fit model's share yet"))
     # Defenders (BOARD-DEFENSE): a listing of season counts. Every count is one a season can hold and the counts agree
