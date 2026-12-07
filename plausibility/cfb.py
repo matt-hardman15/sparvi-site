@@ -530,6 +530,18 @@ def portal(suite: Suite) -> None:
         order = [(d["groups"].index(r["grp"]), r["name"], r["id"]) for r in d["players"] if r["grp"] in d["groups"]]
         if order != sorted(order) or len(order) != len(d["players"]) or len({r["id"] for r in d["players"]}) != len(d["players"]):
             dv.append(f"{w['window']}: defenders are not one row a player, by group and then name")
+        # DEF-ANNOUNCED: a player who has only announced has the day he did, no filing date and no destination; the
+        # file's count is its rows'; nobody is still only "announced" a month after the window opens.
+        ann = [r for r in d["players"] if r.get("st") == "announced"]
+        if len(ann) != d.get("announced", 0) or any(r.get("st", "portal") not in ("portal", "announced") for r in d["players"]):
+            dv.append(f"{w['window']}: {len(ann)} defenders are marked announced and the file says {d.get('announced', 0)}")
+        for r in d["players"]:
+            if (r.get("st") == "announced") != ("ann" in r) or (r.get("st") == "announced" and (
+                    not r["ann"] or r["ann"] > d["as_of"] or r.get("entered") or r.get("dest"))):
+                dv.append(f"{w['window']}: {r['name']} is {r.get('st')} with announcement {r.get('ann')}, filed {r.get('entered')}, destination {r.get('dest')}")
+                break
+        if ann and w.get("opens") and d["as_of"][:7] > w["opens"]:
+            dv.append(f"{w['window']}: {len(ann)} defenders still only 'announced' as of {d['as_of']}, after the window")
         for r in d["players"]:
             n_dv += 1
             c = {k: r.get(k) for k in ("tkl", "solo", "tfl", "sack", "hur", "pd", "int")}

@@ -11,7 +11,9 @@ corner is thrown at less, so few passes defended can mean he was avoided. The pa
 
 Groups, in the order Matt set on Dec 4: edge, defensive backs (corners and safeties), linebackers, defensive line. The
 group is the portal entry's position. Entrants are the source's portal entries linked to a roster by name and school;
-the players who have only announced are not listed yet (the announcements table covers the four offensive positions).
+since DEF-ANNOUNCED (Matt, Dec 7 2026) with the players who have said they will transfer and have no portal entry yet,
+as on the offense's board: the site's loader adds them to the entries (board.with_announced), and each row says which
+he is (`st`: "portal" or "announced", with the day he announced in `ann`). The ledger's lists hold no defenders.
 
 Since DEF-PAGES (Matt, Dec 5 2026) each defender also carries what his page needs: his season lines for the last
 HISTORY seasons, and his share of his team's tackles and of its disruption (tackles for loss, passes defended,
@@ -142,6 +144,18 @@ def team_shares(L, s: int, cut) -> dict[tuple[str, str], tuple[float | None, flo
     return out
 
 
+def listed_as(first_name, last_name, added: dict[str, str], first: dict[str, str]) -> tuple[bool, dict]:
+    """(whether the source's entries lack him, his status fields). `added` and `first` are the loader's
+    (board.UpcomingLoader): the players it added from the announcements with the tracker's status for each, and the day
+    each announced. "announced" only for a player the tracker has not seen enter; one it has seen enter before the
+    source did is a portal entry with no filing date yet."""
+    from cfb.portal.board import _full
+    key = _full(first_name, last_name)
+    if added.get(key) == "announced":
+        return True, {"st": "announced", "ann": first.get(key)}
+    return key in added, {"st": "portal"}
+
+
 def rows(L, t: int, as_of) -> list[dict]:
     """One dict a defender in the window: who he is, where from and to, last season's totals and his team's games.
 
@@ -162,12 +176,18 @@ def rows(L, t: int, as_of) -> list[dict]:
     ids = set(e["player_id"].astype(str))
     tot, games = totals(L, s, cut, ids), team_games(L, s, cut)
     hist, shares = seasons(L, t, as_of, ids), team_shares(L, s, cut)
+    # Status, as on the board (PORTAL-ANNOUNCED): the loader says who it added from the announcements and when each
+    # announced. A loader that adds nobody (the ledger's, a test's) has neither, and every row is a portal entry.
+    added, first = getattr(L, "added", {}), getattr(L, "first_announced", {})
     out = []
     for r in e.itertuples():
         pid = str(r.player_id)
         team = ros["team"].get(pid) or r.origin
         ht, wt = (ros["height"].get(pid), ros["weight"].get(pid)) if pid in ros.index else (None, None)
         filed = pd.Timestamp(r.transferDate)
+        unfiled, status = listed_as(r.firstName, r.lastName, added, first)
+        if unfiled:                           # not in the source's entries: the date on his row is the day he announced
+            filed = pd.NaT
         fcs = LB.tier(team, s, prev["conf"]) == "FCS"
         # His share of his team's recorded work. Not for an FCS team: its statistics here are from its few games against
         # FBS opponents, so a share would describe two or three games.
@@ -185,6 +205,7 @@ def rows(L, t: int, as_of) -> list[dict]:
             **({} if tsh is None else {"tsh": tsh}), **({} if hsh is None else {"hsh": hsh}),
             "seasons": hist.get(pid, []),
             "dest": None if pd.isna(r.destination) else r.destination,
-            "entered": None if pd.isna(filed) else str(filed.date())})
+            "entered": None if pd.isna(filed) else str(filed.date()),
+            **status})
     order = {g: i for i, g in enumerate(GROUPS)}
     return sorted(out, key=lambda d: (order[d["grp"]], d["name"], d["id"]))          # by name: the listing ranks nobody

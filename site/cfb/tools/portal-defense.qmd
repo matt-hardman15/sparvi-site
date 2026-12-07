@@ -6,7 +6,7 @@ page-layout: full
 ---
 
 ::: {.no-print}
-Every edge rusher, defensive back, linebacker and defensive lineman with a transfer portal entry, and what the record says each did last season: tackles, tackles for loss, sacks, quarterback hurries, passes defended and interceptions, with his size, level, seasons in college and where he is headed. It is a list of what happened, **not a ranking**. The **Profile** view adds, for players with enough plays, a percentile within his position for each part of his game the box score can grade, adjusted for the offenses he faced. That profile is experimental: [it has not passed its test](#the-profile). There is no projection or fit for defenders. Quarterbacks, running backs, receivers and tight ends are on the [transfer portal board](/cfb/tools/portal-board.html), which does have those.
+Every edge rusher, defensive back, linebacker and defensive lineman in the transfer portal or who has said he will transfer, and what the record says each did last season: tackles, tackles for loss, sacks, quarterback hurries, passes defended and interceptions, with his size, level, seasons in college and where he is headed. It is a list of what happened, **not a ranking**. The **Profile** view adds, for players with enough plays, a percentile within his position for each part of his game the box score can grade, adjusted for the offenses he faced. That profile is experimental: [it has not passed its test](#the-profile). There is no projection or fit for defenders. Quarterbacks, running backs, receivers and tight ends are on the [transfer portal board](/cfb/tools/portal-board.html), which does have those.
 :::
 
 ```{=html}
@@ -233,7 +233,9 @@ label.need-two { display: block; margin: .3rem 0 .6rem; font-size: .9rem; }</sty
     ...(data.players.some(r => r.tsh != null) ? [{ key: "tsh", label: "Team tkl %", fmt: share, sortVal: r => r.tsh ?? -1,
       title: "His share of every tackle credited to his team's defenders last season. A count from the box score, not playing time. Blank for FCS teams" }] : []),
     { key: "dest", label: "Destination", align: "l", sortVal: r => r.dest ?? "", html: r => (r.dest ? team(r.dest) : "—") },
-    { key: "entered", label: "Entered", align: "l", sortVal: r => r.entered ?? "", fmt: v => day(v) },
+    { key: "st", label: "Status", align: "l", sortVal: r => (r.st === "announced" ? `0${r.ann ?? ""}` : `1${r.entered ?? ""}`),
+      fmt: (v, r) => (r.st === "announced" ? `Announced ${day(r.ann)}`.trim() : `In the portal ${day(r.entered)}`.trim()),
+      title: "In the portal: he has a portal entry, filed on that date. Announced: he has said he will transfer and is not in the portal yet" },
   ];
   // The Profile view: where he ranks among players at his position with enough plays, for each graded part of his
   // game, and what he produced above a backup. A player under the minimums, or a part not graded at his position, shows a dash.
@@ -280,7 +282,8 @@ label.need-two { display: block; margin: .3rem 0 .6rem; font-size: .9rem; }</sty
     document.getElementById("phead").textContent = `Sparvi transfer portal: ${GRP[st.grp].toLowerCase()}, ${winName(w)}, as of ${data.as_of}. sparvi.io/cfb/tools/portal-defense.html. `
       + `A list of what each player did, not a ranking. Nothing here covers health, character, academics or NIL cost. Data provided by CollegeFootballData.com.`;
     const P = data.profile, graded = all.filter(r => r.prof && r.prof.reg).length;
-    document.getElementById("tcap").textContent = `${rows.length} of ${all.length} ${GRP[st.grp].toLowerCase()} with a portal entry in the ${winName(w)}, as of ${data.as_of}, in name order: sort by any column. `
+    document.getElementById("tcap").textContent = `${rows.length} of ${all.length} ${GRP[st.grp].toLowerCase()} in the portal or announced for the ${winName(w)}, as of ${data.as_of}, in name order: sort by any column. `
+      + (all.some(r => r.st === "announced") ? `${all.filter(r => r.st === "announced").length} of the ${all.length} have said they will transfer and are not in the portal yet (Status). ` : ``)
       + (st.view === "prof" && P
         ? `Experimental: the profile has not passed its test (see below the list). ${graded} of the ${all.length} had the ${P.min_plays} plays faced and ${P.min_games} games a percentile needs in ${P.season}; the rest show dashes. `
           + (st.rank === "lvl"
@@ -331,7 +334,7 @@ The **Profile** view and each defender's page show where he ranked last season w
 <details class="method">
 <summary>Method, data, and what this can't tell you</summary>
 
-**Data.** Portal entries, rosters and season statistics from CollegeFootballData.com. Each entrant is matched to his previous team's roster by name and school; entrants who can't be matched aren't shown. Players who have said they will transfer but have no portal entry yet are not listed here (the [portal board](/cfb/tools/portal-board.html) lists those at the offensive skill positions). Position is the one on his portal entry: edge, cornerback and safety (shown together as defensive backs), linebacker, defensive line.
+**Data.** Portal entries, rosters and season statistics from CollegeFootballData.com. Each entrant is matched to his previous team's roster by name and school; entrants who can't be matched aren't shown. Players who have said they will transfer and have no portal entry yet are listed too, marked "Announced" in the Status column, from a public tracker of announcements; only who, where from, position and when are taken from it. A program's openings count an announced player as leaving. Position is the one on his portal entry or announcement: edge, cornerback and safety (shown together as defensive backs), linebacker, defensive line.
 
 **Definitions.** Tackles are total tackles, an assist counting as half. Tackles for loss include sacks. Level is the level his team played at last season: Power conference, Group of Five, or "FCS or below", which is every team outside FBS (Division II and III programs included). Team games counts the games his team had played by the date of the list.
 

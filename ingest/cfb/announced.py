@@ -35,7 +35,8 @@ OUT = RAW / "cfb" / "players"
 MANUAL = Path(__file__).with_name("announced_manual.csv")
 WIRE = "https://www.on3.com/transfer-portal/wire/football/{t}/?pos={pos}"
 AGENT = "portal-board-reader/1.0"
-POSITIONS = ("QB", "RB", "WR", "TE")          # the board's positions
+# The board's positions, and since DEF-ANNOUNCED (Matt, Dec 7 2026) the defenders' list's: one request a position.
+POSITIONS = ("QB", "RB", "WR", "TE", "EDGE", "DL", "LB", "CB", "S")
 PAGE = 50                                     # players the wire shows for one position
 PAUSE = 2.0                                   # seconds between requests
 COLUMNS = ["season", "source", "source_id", "firstName", "lastName", "position", "origin", "status", "announced", "withdrawn"]

@@ -102,7 +102,9 @@ def defense() -> Static:
     counts = ", ".join(f"{GRP[g].lower()} {sum(r['grp'] == g for r in everyone)}" for g in d["groups"])
     no_line = sum(r.get("tkl") is None for r in edge)
     prof = d.get("profile")
-    summary = (f"{len(everyone)} defenders have a transfer portal entry in the {esc(_win_name(w))}. By position: {counts}. "
+    ann = sum(r.get("st") == "announced" for r in everyone)
+    summary = (f"{len(everyone)} defenders are in the transfer portal or have said they will transfer, for the {esc(_win_name(w))}"
+               + (f"; {ann} of them have announced and are not in the portal yet" if ann else "") + f". By position: {counts}. "
                f"For each the page lists what the record says he did in the {int(w['window']) - 1} season: tackles, tackles for loss, sacks, "
                f"hurries, passes defended and interceptions. It is a list in name order, not a ranking, and it opens on the {len(edge)} edge players"
                + (f"; {no_line} of them {'has' if no_line == 1 else 'have'} no defensive statistics on record. " if no_line else ". ")
@@ -111,11 +113,13 @@ def defense() -> Static:
     tsh = any(r.get("tsh") is not None for r in everyone)
     cols = [("Player", "l"), ("Pos", "l"), ("From", "l"), ("Level", "l"), ("Ht / wt", "l"), ("Yrs", ""), ("Left (est.)", ""), ("Team games", ""),
             ("Tackles", ""), ("Solo", ""), ("TFL", ""), ("Sacks", ""), ("Hurries", ""), ("PD", ""), ("INT", "")] \
-        + ([("Team tkl %", "")] if tsh else []) + [("Destination", "l"), ("Entered", "l")]
+        + ([("Team tkl %", "")] if tsh else []) + [("Destination", "l"), ("Status", "l")]
     rows = [[_player(r), esc(r.get("pos") or DASH), _team(teams, r["from"]), esc(DEF_LVL.get(r["lvl"], r["lvl"])), _htwt(r), integer(r.get("exp")),
              _left(r), integer(r.get("g")), _stat(r, "tkl", 1), _stat(r, "solo"), _stat(r, "tfl", 1), _stat(r, "sack", 1), _stat(r, "hur"),
              _stat(r, "pd"), _stat(r, "int")] + ([pct(r.get("tsh"))] if tsh else [])
-            + [_team(teams, r["dest"]) if r.get("dest") else DASH, _day(r.get("entered")) or DASH] for r in edge[:ROWS]]
+            + [_team(teams, r["dest"]) if r.get("dest") else DASH,
+               esc((f"Announced {_day(r.get('ann'))}" if r.get("st") == "announced" else f"In the portal {_day(r.get('entered'))}").strip())]
+            for r in edge[:ROWS]]
     return Static(summary, d["as_of"], cols, rows, asof_label="As of",
                   caption=f"The first {len(rows)} of {len(edge)} edge players, in name order. The other positions and each program's defensive openings load with the page.")
 

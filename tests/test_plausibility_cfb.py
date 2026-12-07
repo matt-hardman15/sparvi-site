@@ -458,6 +458,21 @@ def test_defender_listing_problems_fail(root):
     assert doctored(lambda d: d["players"][0].update(rank=1))                                                # a grade
     assert doctored(lambda d: next(r for r in d["players"] if r["lvl"] == "FCS").update(g=2))                # an FCS team's partial schedule as a divisor
     assert doctored(lambda d: d["players"].pop())                                                            # the index's count no longer holds
+    # DEF-ANNOUNCED: a made-up announced player passes; the ways his row can be wrong do not.
+    free = next(i for i, r in enumerate(fresh["players"]) if not r.get("dest"))
+
+    def announce(d, **kw):
+        r = d["players"][free]
+        r.update(st="announced", ann=d["as_of"], entered=None)
+        r.update(kw)
+        d["announced"] = sum(1 for x in d["players"] if x.get("st") == "announced")
+    assert not doctored(announce)
+    assert doctored(lambda d: announce(d, entered="2026-12-01"))                         # announced, with a filing date
+    assert doctored(lambda d: announce(d, dest="Rice"))                                  # announced, with a destination
+    assert doctored(lambda d: announce(d, ann="2031-01-01"))                             # announced after the file's date
+    assert doctored(lambda d: (announce(d), d.update(announced=0)))                      # the file's count does not hold
+    assert doctored(lambda d: d["players"][free].update(st="rumored"))                   # a status the listing does not have
+    assert doctored(lambda d: d["players"][free].update(ann="2026-12-01"))               # a portal entry with an announcement date
 
 
 def test_defender_page_and_opening_problems_fail(root):

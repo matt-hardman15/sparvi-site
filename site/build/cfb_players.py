@@ -493,6 +493,9 @@ def def_profile(p: dict, head: dict, player_path) -> list[str]:
 
 
 def def_status(p: dict) -> str:
+    if p.get("st") == "announced":
+        return f"He said on {long_day(p['ann'])} that he will transfer and is not in the portal yet." if p.get("ann") else \
+            "He has said he will transfer and is not in the portal yet."
     when = f" on {long_day(p['entered'])}" if p.get("entered") else ""
     return f"He entered the transfer portal{when}" + (f" and has committed to {p['dest']}." if p.get("dest") else ".")
 
@@ -548,7 +551,11 @@ def def_body(p: dict, head: dict, team_link, player_path=lambda pid: None) -> st
         facts.append(["Seasons of college football", str(int(p["exp"]))])
     if p.get("left") is not None:
         facts.append(["Seasons left (from a public report)" if p.get("left_by") else "Seasons left (estimate)", str(int(p["left"]))])
-    if p.get("entered"):
+    if p.get("st") == "announced":
+        facts.append(["Portal status", "Said he will transfer; not in the portal yet"])
+        if p.get("ann"):
+            facts.append(["Announced", e(long_day(p["ann"]))])
+    elif p.get("entered"):
         facts.append(["Entered the portal", e(long_day(p["entered"]))])
     facts.append(["Destination", team_link(p["dest"]) if p.get("dest") else "Not committed"])
     if p.get("tsh") is not None:

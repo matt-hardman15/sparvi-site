@@ -35,9 +35,17 @@ def main() -> int:
     t = max(w for w, _ in X.windows(day))
     t0 = time.time()
     os.environ["SPARVI_REQUIRE_SCORED"] = "1"            # as in the daily job: no profile tables is a failure, not a kept file
+    # DEF-ANNOUNCED: the daily job reads the announcements before it builds, so the dry run does too (one request a
+    # position, as there; a refused source keeps the table the runner restored). Counts only are printed.
+    from ingest.cfb import announced as A
+    got = A.pull(t)
+    print("BOARD-DEFENSE announcements:", json.dumps({k: got.get(k) for k in ("rows", "new", "missed", "error", "status")}))
     n = X.export_defense(B.UpcomingLoader(t), t, day)
     d = json.loads((X.OUT / f"defense_{t}.json").read_text(encoding="utf-8"))
     print(f"BOARD-DEFENSE window {t} as of {day.date()}: {n} defenders, {len(d['programs'])} programs, {round(time.time() - t0)} s")
+    said = [r for r in d["players"] if r.get("st") == "announced"]
+    print(f"BOARD-DEFENSE announced and not in the portal yet: {d.get('announced')} ({len(said)} rows), by group {sorted(Counter(r['grp'] for r in said).items())}, "
+          f"by level {sorted(Counter(r['lvl'] for r in said).items())}, with a profile {sum(1 for r in said if (r.get('prof') or {}).get('reg'))}")
     print("BOARD-DEFENSE leave rates:", json.dumps(d["numbers"]))
     for room in d["rooms"]:
         v = [x["open"][room]["tkl"] for x in d["programs"] if "tkl" in x["open"].get(room, {})]
