@@ -50,6 +50,10 @@ a { color: var(--accent); text-underline-offset: 2px; }
 details.method { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: .75rem 0; margin: 2rem 0; }
 details.method summary { cursor: pointer; font-weight: 600; color: var(--ink-2); }
 details.method[open] summary { margin-bottom: .75rem; }
+/* A model's test record, folded under the sentence that names its state (portal board). */
+details.why-state summary { cursor: pointer; }
+details.why-state p { margin: .4rem 0 0; }
+.controls select { max-width: 100%; }
 .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .75rem; margin: 1.25rem 0; }
 .stat { background: #fff; border: 1px solid var(--rule); border-radius: 6px; padding: .7rem .9rem; }
 .stat .v { font-family: var(--serif); font-size: 1.7rem; font-weight: 700; line-height: 1.1; }
@@ -59,12 +63,12 @@ details.method[open] summary { margin-bottom: .75rem; }
 .explorer { background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem 1.1rem; margin: 1.5rem 0; }
 .explorer h3 { margin-top: 0; }
 .controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: end; margin-bottom: .9rem; }
-.controls label { display: flex; flex-direction: column; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); font-weight: 600; gap: .2rem; }
+.controls label { display: flex; flex-direction: column; max-width: 100%; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); font-weight: 600; gap: .2rem; }
 .controls select, .controls input[type=search], .controls input[type=number] {
   font: inherit; font-size: .9rem; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--ink);
   border: 1px solid var(--rule); border-radius: 5px; padding: .3rem .5rem; background: var(--paper); min-width: 7rem; }
 .controls input[type=search] { min-width: 13rem; }
-.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 5px; overflow: hidden; }
+.seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--rule); border-radius: 5px; overflow: hidden; }
 .seg button { font: inherit; font-size: .85rem; border: 0; background: var(--paper); padding: .3rem .7rem; color: var(--ink-2); cursor: pointer; }
 .seg button + button { border-left: 1px solid var(--rule); }
 .seg button.on { background: var(--accent); color: #fff; }

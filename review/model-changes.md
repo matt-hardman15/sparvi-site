@@ -19,6 +19,22 @@ move by at most 0.002 (the fill is now the training rows' lowest rating in every
 rescored. No number on the site changes: returners' and freshmen's projections are not shown, the 2027 board's yards
 use the fit model's share, and the 2026 window's board is frozen.
 
+## 2026-12-07 · CFB system fit 2.0.8 → 2.0.9 (patch: seasons left confirmed by hand; BOARD-ELIG)
+**What.** `cfb/portal/export.py` (in the fit card's code list) reads `cfb/portal/eligibility_manual.csv` through the new
+`cfb/portal/eligibility.py` and, for a player listed there, writes that count of seasons left on his board row in place
+of the estimate, marked `left_by: hand`. The index over his seasons left (`val_all`) uses the same count. The defenders'
+file does the same (`cfb/portal/defense_open.py`, not card code). The pages show a confirmed count with a check mark and
+the standing check allows a row to differ from the estimate only when the table gives that count.
+
+**Why.** The estimate is the eligibility clock less the seasons a player has in the data, and the data starts at FCS.
+Marcus Stokes (three seasons at West Florida in Division II, then one at Memphis) read four seasons left and has one;
+he was a named pick in seven outreach emails on that count (found Dec 7, the day of the first send). Matt asked for the
+table on the board before sending. One row to start: only what a public report states goes in.
+
+**Before / after.** No fit number changes: the fitted models, the scores, the lists' order and every program's list are
+untouched (the version record differs from 2.0.8 only in `export.py`'s hash). On the board, Marcus Stokes's seasons
+left go from 4 to 1 and his index over seasons left falls with it, at the next rebuild.
+
 ## 2026-12-07 · CFB player projection 2.0.0 → 2.0.1 (patch: the test's average miss for the pages; BOARD-YARDS-NO-RANGE)
 **What.** `cfb/proj/rebuilt.py` `test_of_record` also returns, by position, the average size of the miss on the
 one-time test (`mae`, read from `cfb/research/output/vault_2026_yards_first.json`). The board and compare pages no
