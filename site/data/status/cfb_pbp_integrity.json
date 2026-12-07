@@ -17,9 +17,9 @@
   "cfb_pbp_exclude_gap": 1000
  },
  "built": true,
- "games_checked": 11213,
+ "games_checked": 11223,
  "by_class": {
-  "match": 10894,
+  "match": 10904,
   "over": 208,
   "swapped": 8,
   "under": 103
@@ -29,7 +29,7 @@
   "keep_no_score": 1,
   "repair_scores": 7
  },
- "plays": 1525992,
+ "plays": 1527296,
  "plays_in_repaired_games": 881,
  "games": [
   {

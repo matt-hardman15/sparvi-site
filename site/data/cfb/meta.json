@@ -249,10 +249,11 @@
    10,
    11,
    12,
-   13
+   13,
+   14
   ]
  },
- "last_week": 13,
+ "last_week": 14,
  "min_week": 4,
  "trailing_weeks": 4,
  "defs": {
@@ -265,22 +266,22 @@
   }
  },
  "power_model": {
-  "home_points": 2.622534478567861,
-  "points_per_net_epa": 19.768413090568743,
-  "points_per_elo": 0.029001907415853623,
+  "home_points": 2.6225344785678466,
+  "points_per_net_epa": 19.768413090569318,
+  "points_per_elo": 0.029001907415851878,
   "margin_sd": 15.81,
   "components": {
    "season": 2026,
-   "week": 13,
+   "week": 14,
    "n_teams": 138,
-   "sd_power": 11.04212496075491,
-   "sd_epa": 3.363908689198733,
-   "sd_elo": 7.8393511263858295,
-   "share_epa": 0.2943896025598214,
-   "share_elo": 0.7056103974401785,
-   "r_power_elo": 0.9938881492267677,
-   "r_power_epa": 0.9663421569825128,
-   "r_epa_elo": 0.9320365991076812
+   "sd_power": 11.035257806722711,
+   "sd_epa": 3.3536025773775124,
+   "sd_elo": 7.841076960669996,
+   "share_epa": 0.2937382560825845,
+   "share_elo": 0.7062617439174155,
+   "r_power_elo": 0.9939681069637539,
+   "r_power_epa": 0.9665657479614836,
+   "r_epa_elo": 0.9326141900156
   }
  },
  "poll_week": {
@@ -762,7 +763,8 @@
     10,
     11,
     12,
-    13
+    13,
+    14
    ],
    "cfp": [
     1,
@@ -777,12 +779,13 @@
     10,
     11,
     12,
-    13
+    13,
+    14
    ]
   }
  },
  "poll_gaps": {
-  "week": 13,
+  "week": 14,
   "rows": [
    {
     "team": "Houston",
@@ -791,40 +794,40 @@
     "gap": 25
    },
    {
-    "team": "UCLA",
-    "ap": 15,
-    "power": 33,
-    "gap": 18
-   },
-   {
     "team": "Florida",
     "ap": 18,
     "power": 36,
     "gap": 18
    },
    {
+    "team": "UCLA",
+    "ap": 15,
+    "power": 32,
+    "gap": 17
+   },
+   {
     "team": "Boise State",
-    "ap": 23,
+    "ap": 21,
     "power": 34,
-    "gap": 11
+    "gap": 13
    },
    {
     "team": "Washington",
     "ap": 19,
-    "power": 28,
-    "gap": 9
+    "power": 29,
+    "gap": 10
    },
    {
-    "team": "BYU",
-    "ap": 9,
-    "power": 17,
+    "team": "New Mexico",
+    "ap": 25,
+    "power": 33,
     "gap": 8
    },
    {
-    "team": "Texas Tech",
-    "ap": 8,
-    "power": 14,
-    "gap": 6
+    "team": "BYU",
+    "ap": 10,
+    "power": 17,
+    "gap": 7
    },
    {
     "team": "Utah",
@@ -833,9 +836,9 @@
     "gap": 5
    },
    {
-    "team": "Tennessee",
-    "ap": 6,
-    "power": 11,
+    "team": "Texas Tech",
+    "ap": 9,
+    "power": 14,
     "gap": 5
    },
    {
@@ -843,6 +846,18 @@
     "ap": 14,
     "power": 19,
     "gap": 5
+   },
+   {
+    "team": "Texas",
+    "ap": 5,
+    "power": 9,
+    "gap": 4
+   },
+   {
+    "team": "Tennessee",
+    "ap": 7,
+    "power": 11,
+    "gap": 4
    },
    {
     "team": "USC",
@@ -853,20 +868,14 @@
    {
     "team": "Oklahoma",
     "ap": 17,
-    "power": 21,
-    "gap": 4
-   },
-   {
-    "team": "Texas",
-    "ap": 5,
-    "power": 8,
+    "power": 20,
     "gap": 3
    },
    {
-    "team": "Miami",
-    "ap": 4,
-    "power": 6,
-    "gap": 2
+    "team": "Auburn",
+    "ap": 23,
+    "power": 26,
+    "gap": 3
    },
    {
     "team": "Iowa",
@@ -881,9 +890,9 @@
     "gap": 0
    },
    {
-    "team": "Auburn",
-    "ap": 25,
-    "power": 25,
+    "team": "Miami",
+    "ap": 6,
+    "power": 6,
     "gap": 0
    },
    {
@@ -893,34 +902,28 @@
     "gap": -1
    },
    {
-    "team": "Liberty",
-    "ap": 22,
-    "power": 20,
-    "gap": -2
+    "team": "Wake Forest",
+    "ap": 4,
+    "power": 3,
+    "gap": -1
    },
    {
-    "team": "Wake Forest",
-    "ap": 7,
-    "power": 3,
+    "team": "Indiana",
+    "ap": 8,
+    "power": 4,
     "gap": -4
    },
    {
     "team": "Alabama",
     "ap": 13,
-    "power": 9,
-    "gap": -4
-   },
-   {
-    "team": "Indiana",
-    "ap": 10,
-    "power": 4,
-    "gap": -6
+    "power": 8,
+    "gap": -5
    },
    {
     "team": "Oregon",
-    "ap": 21,
+    "ap": 20,
     "power": 13,
-    "gap": -8
+    "gap": -7
    },
    {
     "team": "Ole Miss",
@@ -930,9 +933,9 @@
    },
    {
     "team": "Ohio State",
-    "ap": 20,
+    "ap": 22,
     "power": 5,
-    "gap": -15
+    "gap": -17
    }
   ]
  }
