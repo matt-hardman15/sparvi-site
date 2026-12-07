@@ -278,6 +278,13 @@ def test_a_defender_with_enough_plays_gets_his_profile_and_the_models_standing(t
                                                                    "players": [old, thin, none]}), encoding="utf-8")
     b = {p["path"]: p for p in CP.build(data)}[f"cfb/players/{CP.path_for(star)}"]["body"]
     assert "Within his level" not in b and "<h2>2026 profile</h2>" in b            # a file from before it has no such column
+    # The test never covered players from below FBS, and their backups are nearly all from one season: his page says both.
+    assert "has not been checked for players from his level" not in a and "almost all this last season" not in a
+    low = _defender(prof=prof, lvl="FCS")
+    (data / "portal" / "defense_2027.json").write_text(json.dumps({"window": 2027, "as_of": "2026-12-06", "groups": ["EDGE", "DB", "LB", "DL"],
+                                                                   "profile": head, "players": [low, thin, none]}), encoding="utf-8")
+    c = {p["path"]: p for p in CP.build(data)}[f"cfb/players/{CP.path_for(low)}"]["body"]
+    assert "has not been checked for players from his level" in c and "almost all this last season" in c
     assert "highest mark is the 83rd percentile among linebackers for tackles for loss" in a
     summary = re.search(r'<p class="page-summary">(.*?)</p>', a, re.S).group(1)
     text = re.sub(r"<[^>]+>", " ", "".join(re.findall(r"<table.*?</table>", a, re.S)))

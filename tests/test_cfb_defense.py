@@ -272,3 +272,18 @@ def test_a_percentile_within_his_level_ranks_the_same_rate_among_fewer_players(m
     few.loc[few["pid"].isin(list(power)[:3]), "level"] = "G5"                        # three players are not a group
     w2, p2 = PB.level_percentiles(few)
     assert ("EDGE", "G5") not in p2 and not any(p in w2 for p in list(power)[:3])
+
+
+def test_the_card_says_who_the_test_covered():
+    """The registered test held players from FBS programs (cfb/defense/output/proj_phase0.json: the seasons before 2026
+    hold almost no regulars from below FBS). The card's reason, which every page prints, has to say so while that holds."""
+    import json
+
+    import yaml
+
+    from sparvi.config import ROOT
+    rows = json.loads((ROOT / "cfb/defense/output/proj_phase0.json").read_text(encoding="utf-8"))["rows"]
+    most = max(r["regulars_by_level"].get("FCS", 0) for r in rows.values())
+    card = yaml.safe_load((ROOT / "models/cfb/defender_profile/card.yml").read_text(encoding="utf-8"))
+    assert most < 30 and "nothing here has been checked for players from below FBS" in " ".join(card["experimental"].split())
+    assert "has not been checked for them at all" in (ROOT / "site/cfb/tools/portal-defense.qmd").read_text(encoding="utf-8")

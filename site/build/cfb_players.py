@@ -455,6 +455,8 @@ def def_profile(p: dict, head: dict, player_path) -> list[str]:
                ", the position his school's roster gives him.")
             + (" Players at every level are ranked together, and the adjustment links levels only through the games played between them: read a "
                "percentile from outside the Power conferences as how he did against his own schedule." if p["lvl"] != "Power" else "")
+            + (" The profile's test was run on players from FBS programs: before this season the record held too few games from below FBS, "
+               "so it has not been checked for players from his level." if p["lvl"] == "FCS" else "")
             + (f" Within his level is the same ranking among the {pool:,} {many} with enough plays who played at his level "
                f"({e(LEVEL.get(pr['lvl'], pr['lvl']))}): the comparison that does not lean on how the levels are linked." if own else "") + "</p>"]
     if pr.get("dab") is not None:
@@ -466,7 +468,8 @@ def def_profile(p: dict, head: dict, player_path) -> list[str]:
                 f"the {pr['plays']:,} plays his team's defense faced in his games"
                 + (". Tackles are beside it because a linebacker's job shows up there more than in disruption" if pr.get("tab") is not None else "")
                 + f". A backup is a player with enough plays who is outside his team's top {n} {many} by tackles; the backups' rate is from the {y0} to {y1} "
-                "seasons. A rotation player shares his team's plays with the starters, so this undersells anyone who played part of the snaps.</p>"]
+                "seasons" + (", which for players below FBS is almost all this last season: the earlier ones hold too few of their games" if p["lvl"] == "FCS" else "")
+                + ". A rotation player shares his team's plays with the starters, so this undersells anyone who played part of the snaps.</p>"]
     if pr.get("sim"):
         y0, y1 = hp["similar_seasons"]
 
