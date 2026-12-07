@@ -106,3 +106,13 @@ amended:
       who changed teams, a linebacker''s hurry rate carried over at 0.11. The first development run, with hurries
       graded for linebackers, is described in the Phase 1 pull request; cfb/defense/output/development.json is the
       run after this amendment and reports which positions would have cleared (`hurries_cleared_the_floor`).'
+  - date: '2026-12-07'
+    what: 'A second percentile is shown beside the registered one: the same adjusted, shrunk rate ranked among the
+      regulars at his position who played at his level (Power, Group of Five, FCS), where that group has 30 regulars
+      (Matt). It is outside the gate and has no test of its own. `method.percentile` and the `backtest` block are
+      unchanged, and the registered percentile is still shown and is still what the model card''s result describes.'
+    why: 'The registered percentile ranks every level together, and the adjustment links levels only through the games
+      played between them. On the 2026 season the median percentile was near 50 at every level, so the method treats
+      the levels as close to equal, and the pages told readers to compare within a level without giving them the
+      number. Added after the registered test was read, as a display of the same values: nothing was fitted or chosen
+      on an outcome, and the minimum of 30 is the one the backups'' rate already uses.'

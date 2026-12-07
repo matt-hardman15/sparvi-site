@@ -723,7 +723,23 @@ def act_cfb_defense(p):
             assert p.locator(f"#t tbody tr:first-child td:nth-child({col})").text_content().startswith(str(best))
         assert P["model"] in p.text_content("#profile-text") and P["reason"][:40] in p.text_content("#profile-text")
         assert f"{P['with_profile']:,} of the {len(d['players']):,} defenders" in p.text_content("#profile-text")
+        # 1.2.0, in a file that counts the regulars at each level: the same percentiles among players at his own level.
+        if P.get("level_regulars"):
+            assert p.locator("#rank").is_visible()
+            seg(p, "#rank", "His level")
+            assert query(p)["rank"] == "lvl" and "who played at his level" in p.text_content("#tcap")
+            p.locator("#t thead th", has_text="Tackles pctl").click()
+            own = max((c["lp"] for r in lb for c in r.get("prof", {}).get("c", []) if c["k"] == "tkl" and "lp" in c), default=None)
+            if own is not None:
+                col = [h.strip() for h in p.locator("#t thead th").all_text_contents()].index("Tackles pctl") + 1
+                assert p.locator(f"#t tbody tr:first-child td:nth-child({col})").text_content().startswith(str(own))
+            assert f"{P['level_regulars']['LB|Power']:,} Power" in p.text_content("#profile-text")
+            seg(p, "#rank", "Everyone")
+            assert "rank" not in query(p)
+        else:
+            assert p.locator("#rank").count() == 0
         seg(p, "#c2", "Season totals"); seg(p, "#c", "Edge")
+        assert p.locator("#rank").count() == 0 or not p.locator("#rank").is_visible()      # the choice belongs to the Profile view
     else:
         assert "Profile" not in views and "before defenders had a profile" in p.text_content("#profile-text")
 

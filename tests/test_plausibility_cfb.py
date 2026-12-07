@@ -500,9 +500,10 @@ def _with_profile(d: dict) -> int:
         x.pop("prof", None)
 
     def part(k, n, ct, adj, pct=None):
-        return {"k": k, "n": n, "ct": ct, "raw": round(100 * ct / n, 2), "adj": adj, **({} if pct is None else {"shr": max(adj, 0.3), "pct": pct})}
+        return {"k": k, "n": n, "ct": ct, "raw": round(100 * ct / n, 2), "adj": adj,
+                **({} if pct is None else {"shr": max(adj, 0.3), "pct": pct, "lp": max(1, pct - 7)})}
     tkl = float(min(r["tkl"], 20))
-    r["prof"] = {"pos": "LB", "plays": 700, "g": 11, "reg": True, "dab": 3.1, "tab": 12.0,
+    r["prof"] = {"pos": "LB", "plays": 700, "g": 11, "reg": True, "dab": 3.1, "tab": 12.0, "lvl": r["lvl"],
                  "c": [part("tkl", 700, tkl, round(100 * tkl / 700, 2), 55), part("tfl", 700, 0.0, 0.0, 12), part("hav", 700, 0.0, 0.0, 9),
                        part("sack", 330, 0.0, 0.0, 20), part("hur", 330, 0.0, 0.0), part("pd", 300, 0.0, 0.0), part("int", 300, 0.0, 0.0)],
                  "sim": [{"id": "x1", "name": "Some One", "team": "Alpha", "season": 2025, "lvl": "Power"}]}
@@ -512,6 +513,8 @@ def _with_profile(d: dict) -> int:
                     "positions": ["EDGE", "IDL", "LB", "CB", "S", "DB"],
                     "graded": {"EDGE": ["tkl", "tfl", "hav", "sack"], "IDL": ["tkl", "tfl", "hav", "sack"], "LB": ["tkl", "tfl", "hav", "sack"],
                                "CB": ["tkl", "hav", "pd"], "S": ["tkl", "tfl", "hav"], "DB": ["tkl", "tfl", "hav", "pd"]},
+                    "regulars": {"EDGE": 900, "IDL": 1000, "LB": 1400, "CB": 450, "S": 600, "DB": 1200},
+                    "level_regulars": {f"LB|{r['lvl']}": 480}, "min_level_pool": 30,
                     "n_similar": 3, "similar_seasons": [d["window"] - 3, d["window"] - 1], "with_profile": 1, "under_minimum": 1}
     return i
 
@@ -553,6 +556,15 @@ def test_defender_profile_problems_fail(root):
     assert doctored(lambda d: prof(d)["sim"][0].update(lvl="FCS"))                       # a season below his level
     assert doctored(lambda d: next(r for r in d["players"] if r.get("prof") and not r["prof"]["reg"])["prof"].update(dab=1.0))   # under the minimums, with a value
     assert doctored(lambda d: d["profile"].update(with_profile=5))                       # the file's count does not hold
+    # The percentile within his level (1.2.0).
+    assert doctored(lambda d: prof(d)["c"][0].update(lp=0))                              # outside 1 to 99
+    assert doctored(lambda d: prof(d)["c"][4].update(lp=50))                             # for hurries, which have no percentile
+    assert doctored(lambda d: prof(d)["c"][1].pop("lp"))                                 # on some graded parts and not others
+    assert doctored(lambda d: d["profile"].pop("level_regulars"))                        # from a group the file does not describe
+    assert doctored(lambda d: d["profile"].update(level_regulars={f"LB|{prof(d)['lvl']}": 12}))      # a group under the minimum
+    assert doctored(lambda d: d["profile"].update(level_regulars={f"LB|{prof(d)['lvl']}": 5000}))    # more than the position has
+    assert doctored(lambda d: prof(d).pop("lvl"))                                        # ranked within a level the record does not name
+    assert not doctored(lambda d: ([x.pop("lp") for x in prof(d)["c"] if "lp" in x], prof(d).pop("lvl")))   # none at all is a file a small group gives
 
 
 def test_profile_forecast_problems_fail(root):

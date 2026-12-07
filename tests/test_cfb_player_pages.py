@@ -244,11 +244,13 @@ def test_a_defender_with_enough_plays_gets_his_profile_and_the_models_standing(t
     data = _site(tmp_path, [_player()])
     head = {"model": "CFB defender profile v1.1.0", "state": "experimental", "reason": "its registered test was not passed", "season": 2026,
             "games_through": "2026-11-29", "min_plays": 300, "min_games": 6, "front_cut": 270, "regulars": {"LB": 1314, "S": 547, "EDGE": 830},
-            "starters": {"LB": 2, "S": 2, "EDGE": 2}, "value_seasons": [2022, 2026], "similar_seasons": [2024, 2026], "n_similar": 3}
+            "starters": {"LB": 2, "S": 2, "EDGE": 2}, "value_seasons": [2022, 2026], "similar_seasons": [2024, 2026], "n_similar": 3,
+            "level_regulars": {"LB|G5": 465}, "min_level_pool": 30}
 
     def part(k, n, ct, adj, pct=None):
-        return {"k": k, "n": n, "ct": ct, "raw": round(100 * ct / n, 2), "adj": adj, **({} if pct is None else {"shr": adj - 0.1, "pct": pct})}
-    prof = {"pos": "LB", "plays": 742, "g": 11, "reg": True, "dab": 4.2, "tab": -3.5,
+        return {"k": k, "n": n, "ct": ct, "raw": round(100 * ct / n, 2), "adj": adj,
+                **({} if pct is None else {"shr": adj - 0.1, "pct": pct, "lp": pct + 6})}
+    prof = {"pos": "LB", "plays": 742, "g": 11, "reg": True, "dab": 4.2, "tab": -3.5, "lvl": "G5",
             "c": [part("tkl", 742, 80.0, 10.5, 71), part("tfl", 742, 9.5, 1.2, 83), part("hav", 742, 12.5, 1.6, 64), part("sack", 351, 3.0, 0.8, 41),
                   part("hur", 351, 4.0, 1.1), part("pd", 322, 2.0, 0.6), part("int", 322, 1.0, 0.3)],
             "sim": [{"id": "901", "name": "Cole Reserve", "team": "Alpha State", "season": 2026, "lvl": "G5"},
@@ -266,6 +268,16 @@ def test_a_defender_with_enough_plays_gets_his_profile_and_the_models_standing(t
     assert '<a href="/cfb/players/cole-reserve-901/">Cole Reserve</a> (Alpha State 2026, Group of Five)' in a and "Old Timer (Beta Tech 2024, Power conference)" in a
     assert "CFB defender profile v1.1.0 (experimental: its registered test was not passed)." in a and "has not passed its test" in a and "not a grade" not in a
     assert "against his own schedule" in a                                         # he played outside the Power conferences
+    # 1.2.0: the same ranking within his level, in a column of its own, with the size of that group.
+    assert "<th>Within his level</th>" in a.replace(' class="r"', "").replace(' class="l"', "") or "Within his level</th>" in a
+    assert "<td>83rd</td><td>89th</td>" in re.sub(r'<td[^>]*>', "<td>", a) and "among the 465 linebackers with enough plays who played at his level (Group of Five)" in a
+    old = dict(star, prof={**prof, "c": [{k: v for k, v in c.items() if k != "lp"} for c in prof["c"]]})
+    old["prof"].pop("lvl")
+    (data / "portal" / "defense_2027.json").write_text(json.dumps({"window": 2027, "as_of": "2026-12-06", "groups": ["EDGE", "DB", "LB", "DL"],
+                                                                   "profile": {k: v for k, v in head.items() if k != "level_regulars"},
+                                                                   "players": [old, thin, none]}), encoding="utf-8")
+    b = {p["path"]: p for p in CP.build(data)}[f"cfb/players/{CP.path_for(star)}"]["body"]
+    assert "Within his level" not in b and "<h2>2026 profile</h2>" in b            # a file from before it has no such column
     assert "highest mark is the 83rd percentile among linebackers for tackles for loss" in a
     summary = re.search(r'<p class="page-summary">(.*?)</p>', a, re.S).group(1)
     text = re.sub(r"<[^>]+>", " ", "".join(re.findall(r"<table.*?</table>", a, re.S)))

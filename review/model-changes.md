@@ -2,6 +2,19 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-07 · CFB defender profile 1.1.1 → 1.2.0 (a percentile within his level)
+**What.** `cfb/defense/publish.py` adds, beside each registered percentile, the same adjusted and shrunk rate ranked
+among the regulars at his position who played at his level (`level_percentiles`; Power, Group of Five, FCS), where
+that group has 30 regulars. The list can be sorted by either and each defender's page shows both. The engine and
+`settings.json` are untouched: every registered value and the registered test are those of 1.0.0.
+
+**Why.** Matt, Dec 7. The registered percentile ranks every level together and the adjustment links levels only
+through the games between them; the pages told readers to compare within a level and did not give them the number.
+
+**Registration.** Amended on 2026-12-07 (`cfb/defense/registration.yml`, `amended`): shown, outside the gate, no test
+of its own. Nothing was fitted or chosen on an outcome; the minimum of 30 is the backups' rate's.
+
+**Metrics.** None change. The model stays experimental with the same reason.
 ## 2026-12-07 · CFB player projection 2.0.1 → 2.0.2 (patch: one fill for a missing recruiting rating; PROJ-HS-FILL)
 **What.** In the share model (`cfb/proj/pit.py`, `cfb/proj/shares.py`): a recruiting rating under 0.5 is read as
 missing (`RATING_FLOOR`), and a missing rating gets one fill, the lowest rating among the training rows, used for
