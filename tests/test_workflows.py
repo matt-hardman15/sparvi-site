@@ -36,7 +36,8 @@ def test_the_cfb_research_workflow_lets_only_aggregates_out():
                      'uv run python scripts/dev_results.py emit "cfb/research/output/serve_$PROBLEM.json"',
                      "uv run python scripts/dev_results.py emit cfb/research/output/served_board_fit.json",
                      'uv run python scripts/dev_results.py emit "cfb/research/output/serve_ranges_$PROBLEM.json"',
-                     "uv run python scripts/dev_results.py emit cfb/proj/output/development_rebuilt.json"]
+                     "uv run python scripts/dev_results.py emit cfb/proj/output/development_rebuilt.json cfb/proj/output/development_rebuilt_ranges.json",
+                     "uv run python scripts/dev_results.py emit cfb/proj/output/development_board_yards.json"]
     saved = [s["with"]["path"] for s in steps if "cache/save" in str(s.get("uses"))]
     assert saved == ["data/raw/cfb/research/blocks"]
     # Blocks are reused only on the same model of processor (two processors round a matrix solve differently, and the

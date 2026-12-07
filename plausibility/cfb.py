@@ -291,6 +291,7 @@ def defender_profile_problems(d: dict, window: int) -> tuple[list[str], int]:
         out.append(f"{window}: {reg} with a profile and {under} under the minimums; the file says {P.get('with_profile')} and {P.get('under_minimum')}")
     return out, n
 
+PROJ_REBUILT_FROM = (2, 0, 0)  # the projection version whose yards on the board are rebuilt from the fit model's share
 PROJ_RANGE_FROM = (1, 2, 4)   # the projection version from which a range always holds its projection (PROJ-RANGE)
 VALUE_MAX = 400        # index points: four average starters' production in one player
 
@@ -433,6 +434,33 @@ def portal(suite: Suite) -> None:
                     pj.append(f"{w['window']}: {g['team']} {pos} lists a projection outside its range")
     suite.check(PORTAL, "a listed yards projection sits inside its own range", not pj,
                 pj[0] if pj else f"{n_pj:,} listed projections" + (f"; made before the rule: {', '.join(older)}" if older else ""))
+    # Yards rebuilt from the fit model's share (cfb_player_projection 2.0.0, CFBM-PUBLISH (2)): a board made by that
+    # version says so and how its range has held (the same RANGE_HELD as the share's); the share beside a listed
+    # projection is the fit list's share for the same player at the same program, and the yards beside his name on the
+    # fit list are the projection list's. A board that describes rebuilt yards is one whose fit list is a share.
+    ry, n_ry = [], 0
+    for w in idx:
+        b = suite.load(f"site/data/cfb/portal/board_{w['window']}.json")
+        ver = re.search(r"v(\d+)\.(\d+)\.(\d+)", b.get("proj_model") or "")
+        d = b.get("proj")
+        if ver and tuple(map(int, ver.groups())) >= PROJ_REBUILT_FROM and not d:
+            ry.append(f"{w['window']}: made by {b['proj_model']}, and its board does not say how its yards are made")
+        if not d:
+            continue
+        if not (d.get("kind") == "rebuilt" and b.get("fit") and 0 < d.get("range_level", 0) < 1 and d.get("range_rows", 0) > 0
+                and abs(d.get("range_held", -1) - d["range_level"]) <= RANGE_HELD and isinstance(d.get("unprojected"), int)):
+            ry.append(f"{w['window']}: the yards' description is { {k: v for k, v in d.items() if k != 'test'} }")
+            continue
+        for g in suite.load(f"site/data/cfb/portal/programs_{w['window']}.json")["programs"]:
+            for pos, lst in g.get("proj", {}).items():
+                both = [{x[0]: x for x in g.get(k, {}).get(pos, [])} for k in ("fit", "fit_floor")]      # each list is held to it
+                for x in lst:
+                    ys = [f[x[0]] for f in both if x[0] in f]
+                    if not 0 <= x[4] <= 1 or any(len(y) < 4 or y[3] != x[4] or y[2] != x[1] for y in ys):
+                        ry.append(f"{w['window']}: {g['team']} {pos}: a listed projection and the fit list disagree on a player's share or yards")
+                    n_ry += bool(ys)
+    suite.check(PORTAL, "yards rebuilt from the fit model's share carry that share, and the board says how their range has held", not ry,
+                ry[0] if ry else (f"{n_ry:,} players on both of a program's lists" if n_ry else "no window's yards are rebuilt from the fit model's share yet"))
     # Defenders (BOARD-DEFENSE): a listing of season counts. Every count is one a season can hold and the counts agree
     # with each other (solo tackles within total tackles, sacks within tackles for loss); a per-game divisor is a real
     # season's games and is absent for FCS teams, whose schedules the games table does not hold; groups are the four

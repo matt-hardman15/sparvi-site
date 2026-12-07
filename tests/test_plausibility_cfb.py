@@ -363,6 +363,44 @@ def test_served_fit_list_problems_fail(root):
     assert name in failed(root)                              # a window from the first served one on, without a share
 
 
+def test_rebuilt_yards_that_disagree_with_the_fit_list_fail(root):
+    """CFBM-PUBLISH (2): a board made by projection 2.0.0 or later says its yards are rebuilt from the fit model's
+    share and how the range has held, and a player on both of a program's lists has one share and one projection."""
+    name = "yards rebuilt from the fit model's share carry that share, and the board says how their range has held"
+    wins = json.loads((root / "site/data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"]
+    win = next(w["window"] for w in wins if w["players"])
+    board, progs = f"site/data/cfb/portal/board_{win}.json", f"site/data/cfb/portal/programs_{win}.json"
+    assert name not in failed(root)                          # the published boards, as they are
+    described = {"kind": "rebuilt", "unprojected": 0, "range_level": 0.8, "range_rows": 900, "range_seasons": [2023, 2024, 2025], "range_held": 0.78}
+    fit = {"kind": "share", "unscored": 0, "range_level": 0.8, "range_rows": 3000, "range_seasons": [2023, 2024, 2025], "range_held": 0.79}
+
+    def agree(d, share=0.0, yards=0):                        # every list coherent: the fit list takes the projection list's numbers
+        for g in d["programs"]:
+            for pos, lst in g.get("proj", {}).items():
+                by = {x[0]: x for x in lst}
+                for k in ("fit", "fit_floor"):
+                    for y in g.get(k, {}).get(pos, []):
+                        x = by.get(y[0])
+                        y[2:] = [None if x is None else x[1], 0.2 if x is None else x[4], 0.1, 0.3]
+                        if x is not None and (share or yards):
+                            y[3], y[2] = round(x[4] + share, 3), x[1] + yards
+                            share = yards = 0
+    edit(root, board, lambda d: (d.pop("proj", None), d.update(proj_model="CFB player projection v2.0.0", fit=dict(fit))))
+    assert name in failed(root)                              # made by 2.0.0, and silent about its yards
+    edit(root, board, lambda d: d.update(proj=dict(described)))
+    edit(root, progs, agree)
+    assert name not in failed(root)                          # described, and the two lists agree
+    edit(root, progs, lambda d: agree(d, share=0.05))
+    assert name in failed(root)                              # one player's share differs between the lists
+    edit(root, progs, lambda d: agree(d, yards=40))
+    assert name in failed(root)                              # one player's yards differ
+    edit(root, progs, agree)
+    edit(root, board, lambda d: d["proj"].update(range_held=0.4))
+    assert name in failed(root)                              # a range that held far less often than its level
+    edit(root, board, lambda d: (d["proj"].update(range_held=0.78), d.pop("fit")))
+    assert name in failed(root)                              # rebuilt yards on a board whose fit list is not a share
+
+
 def test_projection_outside_its_range_fails(root):
     """PROJ-RANGE: on a board made by projection 1.2.4 or later, a listed projection is inside its range."""
     name = "a listed yards projection sits inside its own range"

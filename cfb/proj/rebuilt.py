@@ -61,6 +61,12 @@ import pandas as pd
 from sparvi.config import ROOT
 
 OUT = ROOT / "cfb" / "proj" / "output" / "development_rebuilt.json"
+# The range a rebuilt projection is shown with (2.0.0): the procedure's own misses on the development seasons' transfers.
+RANGES = ROOT / "cfb" / "proj" / "output" / "development_rebuilt_ranges.json"
+# The one-time test of the registered procedure on the 2026 season's transfers (cfb/research/vault.py `yards`).
+TEST = ROOT / "cfb" / "research" / "output" / "vault_2026_yards_first.json"
+RANGE_BINS = 5
+RANGE_MIN_ROWS = 30                 # a band of the projection with fewer rows than this is not trusted on its own
 CATEGORY = {"QB": "QB", "RB": "RB", "WR": "WR_rec", "TE": "TE_rec"}
 N_BOOT, SEED = 1000, 7
 REC = ("WR", "TE")
@@ -70,30 +76,9 @@ YPT_MIN_N = 20                      # targets in the outcome season for a row to
 
 def targets(L, s: int) -> dict:
     """Season s: each wide receiver's and tight end's targets and receiving yards on them, and each team's targets per
-    pass play. Cached on the loader."""
-    from cfb.fit import data as D
-    from cfb.fit import labels as LB
-    from cfb.fit import model as M
-    from cfb.profile import engine as G
+    pass play (made with the season's other tables: cfb/proj/pit.py `_targets`)."""
     from cfb.proj import pit
-    cache = L.__dict__.setdefault("_rebuilt_targets", {})
-    if s in cache:
-        return cache[s]
-    ev, pos = D.season_events(L, s, M.done(s))
-    base = pit.season(L, s)
-    tg = ev[ev["opp"] == "target"]
-    tg = tg.assign(pos=tg["player_id"].map(pos).map(G.POSITION_GROUP), cy=tg["yards"].where(tg["complete"] == 1, 0.0))
-    r = tg[tg["pos"].isin(REC)]
-    p = r.groupby("player_id").agg(n=("cy", "size"), yards=("cy", "sum"), team=("offense", lambda x: x.mode().iloc[0]),
-                                   pos=("pos", "first")).reset_index()
-    p["level"] = [pit.LEVEL[LB.tier(t, s, base["conf"])] for t in p["team"]]
-    p["rate"] = p["yards"] / p["n"]
-    team = base["team"].set_index("team")[["pass"]].join(tg.drop_duplicates("play_id").groupby("offense").size().rename("targets")).fillna(0.0)
-    team["tpp"] = (team["targets"] / team["pass"].clip(lower=1)).clip(upper=1.0)
-    cache[s] = {"p": p.assign(season=s), "team": team.reset_index().assign(season=s)}
-    del ev
-    gc.collect()
-    return cache[s]
+    return pit.season(L, s)["tg"]
 
 
 def _ypt(d: pd.DataFrame, tr: pd.DataFrame, k: float) -> np.ndarray:
@@ -132,28 +117,49 @@ def _with_history(rows: pd.DataFrame, p: pd.DataFrame, t_col: str = "season") ->
     return out
 
 
-def receiver_terms(L, t: int, cte: pd.DataFrame, log=print) -> tuple[pd.DataFrame, dict]:
-    """For fold t, from seasons before t only: each projected receiver's yards per target (his own and his position's
-    mean) and each program's projected targets per pass play."""
+def receiver_model(L, t: int, last_train: int | None = None) -> dict:
+    """What a receiver's yards per target for season t are made from, seasons before t only: every past player-season
+    by targets (`p`), the teams' (`teams`), and K by position (`k`). K is chosen with the seasons before the fold as
+    outcomes, each player's rate that season against his history's projection; `last_train` caps those outcome
+    seasons, as it caps the published projection's own training (the board's projection learns from outcomes through
+    2025). The mean and the level shift are read from every season before t, as the published projection's rates are."""
     from cfb.proj import pit
     past = list(range(pit.FIRST_INPUT, t))
     p = pd.concat([targets(L, s)["p"] for s in past], ignore_index=True)
     teams = pd.concat([targets(L, s)["team"] for s in past], ignore_index=True).set_index(["season", "team"])
-    # K: the seasons before the fold as outcomes, each player's rate that season against his history's projection.
-    tr = _with_history(p[(p["season"] >= pit.TRAIN_FIRST) & (p["n"] >= YPT_MIN_N)].rename(columns={"level": "level_t"}), p)
+    last = t - 1 if last_train is None else min(t - 1, last_train)
+    tr = _with_history(p[(p["season"] >= pit.TRAIN_FIRST) & (p["season"] <= last) & (p["n"] >= YPT_MIN_N)].rename(columns={"level": "level_t"}), p)
     tr = tr[tr["n1"] + tr["n2"] > 0]
     ks = {}
     for g in REC:
         x = tr[tr["pos"] == g]
         err = {k: float(np.average((_ypt(x, p, k) - x["rate"].to_numpy()) ** 2, weights=x["n"])) for k in K_GRID}
         ks[g] = min(err, key=err.get)
-    c = cte[cte["pos"].isin(REC) & (cte["group"] == "REC")].assign(season=t)
-    c = _with_history(c[["season", "team", "player_id", "pos", "level_t", "entity_id"]], p)
+    return {"t": t, "p": p, "teams": teams, "k": ks, "rows_for_k": {g: int((tr["pos"] == g).sum()) for g in REC}, "last": last,
+            "position_mean": {g: float(p.loc[p["pos"] == g, "yards"].sum() / p.loc[p["pos"] == g, "n"].sum()) for g in REC}}
+
+
+def yards_per_target(model: dict, rows: pd.DataFrame) -> pd.DataFrame:
+    """rows (player_id, pos, level_t: the level of the program he would play at) with `ypt`, his own projected yards
+    per target for the model's season, and `ypt_pos`, his position's mean. Other positions' rows get neither."""
+    c = _with_history(rows.assign(season=model["t"]), model["p"])
     c["ypt"] = np.nan
     for g in REC:
         m = (c["pos"] == g).to_numpy()
-        c.loc[m, "ypt"] = _ypt(c[m], p, ks[g])
-    c["ypt_pos"] = c["pos"].map({g: float(p.loc[p["pos"] == g, "yards"].sum() / p.loc[p["pos"] == g, "n"].sum()) for g in REC})
+        if m.any():
+            c.loc[m, "ypt"] = _ypt(c[m], model["p"], model["k"][g])
+    c["ypt_pos"] = c["pos"].map(model["position_mean"])
+    return c
+
+
+def receiver_terms(L, t: int, cte: pd.DataFrame, log=print) -> tuple[pd.DataFrame, dict]:
+    """For fold t, from seasons before t only: each projected receiver's yards per target (his own and his position's
+    mean) and each program's projected targets per pass play."""
+    from cfb.proj import pit
+    model = receiver_model(L, t)
+    teams, ks = model["teams"], model["k"]
+    c = cte[cte["pos"].isin(REC) & (cte["group"] == "REC")]
+    c = yards_per_target(model, c[["team", "player_id", "pos", "level_t", "entity_id"]])
     # The program's targets per pass play: a line on its last two seasons, fit on the seasons before the fold.
     def rows(seasons, with_y):
         out = []
@@ -172,7 +178,7 @@ def receiver_terms(L, t: int, cte: pd.DataFrame, log=print) -> tuple[pd.DataFram
     tpp = pd.Series(np.c_[np.ones(len(fte)), fte[["a", "b"]].to_numpy(float)] @ beta, index=fte["team"])
     c["tpp"] = c["team"].map(tpp).to_numpy(float)
     info = {"k": ks, "position_mean": {g: round(float(c.loc[c["pos"] == g, "ypt_pos"].iloc[0]), 3) for g in REC if (c["pos"] == g).any()},
-            "rows_for_k": {g: int((tr["pos"] == g).sum()) for g in REC}, "targets_per_pass_play_line": [round(float(b), 4) for b in beta]}
+            "rows_for_k": model["rows_for_k"], "targets_per_pass_play_line": [round(float(b), 4) for b in beta]}
     log(f"receivers, fold {t}: {json.dumps(info)}")
     return c[["entity_id", "ypt", "ypt_pos", "tpp"]].drop_duplicates("entity_id"), info
 
@@ -190,7 +196,24 @@ def with_terms(L, df: pd.DataFrame, t: int, decision_date, log=print) -> tuple[p
     df["runs"] = df["team"].map(vol["run_pg"]).to_numpy(float) * games
     df["rec_ypd"] = df["team"].map(ctx["rec_ypd_hat"]).to_numpy(float)
     rec, info = receiver_terms(L, t, cte, log=log)
-    return df.merge(rec, on="entity_id", how="left").assign(season=t), info
+    df = df.merge(rec, on="entity_id", how="left").assign(season=t)
+    # Whether he reached last season's backup minimum at his position (dropbacks, carries, targets): the players a
+    # board shows yards for. Not an input to the yards.
+    df["shown"] = at_backup_minimum(L, t, df["entity_id"].map(cte.drop_duplicates("entity_id").set_index("entity_id")["player_id"]), df["pos"])
+    return df, info
+
+
+def at_backup_minimum(L, t: int, player_id: pd.Series, pos: pd.Series) -> np.ndarray:
+    """True where the player had his position's backup minimum in season t-1 (cfb/fit/labels.py BACKUP_MIN: dropbacks,
+    carries, or targets as the fit counts them)."""
+    from cfb.fit import labels as LB
+    from cfb.proj import pit
+    base = pit.season(L, t - 1)
+    p = base["p"]
+    n = {**{("QB", i): v for i, v in p[p["group"] == "QB"].set_index("player_id")["n"].items()},
+         **{("RB", i): v for i, v in p[p["group"] == "RB"].set_index("player_id")["n"].items()},
+         **{(g, i): v for g, i, v in zip(base["tg"]["p"]["pos"], base["tg"]["p"]["player_id"], base["tg"]["p"]["n"], strict=True)}}
+    return np.array([n.get((g, i), 0) >= LB.BACKUP_MIN.get(g, np.inf) for g, i in zip(pos, player_id, strict=True)], dtype=bool)
 
 
 def destinations(seasons) -> dict:
@@ -288,6 +311,124 @@ def rebuild_targets(d: pd.DataFrame, rate: str) -> np.ndarray:
     """Receivers in the fit's own unit (targets per team pass play): share x projected pass plays x yards per target
     (`rate`: his own, his position's or the program's). Other positions keep the first run's yards."""
     return np.where(d["position"].isin(REC), d["fit_share"] * d["dropbacks"] * d[rate], rebuild(d))
+
+
+# ---- the range (2.0.0) ---------------------------------------------------------------------------------------------------
+def range_table(d: pd.DataFrame, col: str = REGISTERED) -> dict:
+    """Per category: bands of the projection (fifths of the rows) and the 10th and 90th percentiles of outcome minus
+    projection in each. The shape of the published projection's own table (cfb/proj/output/interval_bins.json), so
+    cfb/proj/pit.py `_intervals` applies it."""
+    out = {}
+    for g, x in d.groupby("position"):
+        edges = np.unique(np.quantile(x[col], np.linspace(0, 1, RANGE_BINS + 1)))
+        b = np.clip(np.searchsorted(edges, x[col], side="right") - 1, 0, len(edges) - 2)
+        res = (x["y"] - x[col]).to_numpy(float)
+        out[CATEGORY[str(g)]] = {"edges": [round(float(e), 3) for e in edges[:-1]],
+                                 "q10": [round(float(np.quantile(res[b == i], 0.10)), 3) for i in range(len(edges) - 1)],
+                                 "q90": [round(float(np.quantile(res[b == i], 0.90)), 3) for i in range(len(edges) - 1)],
+                                 "rows": [int((b == i).sum()) for i in range(len(edges) - 1)]}
+    return out
+
+
+def with_range(d: pd.DataFrame, table: dict, col: str) -> pd.DataFrame:
+    """d with `lo80` and `hi80` around `col` from a table of ranges (the range always holds the projection)."""
+    from cfb.proj import pit
+    c = pit._intervals(d.assign(proj=d[col].to_numpy(float), category=d["position"].astype(str).map(CATEGORY)), table)
+    return d.assign(lo80=c["lo80"].to_numpy(float), hi80=c["hi80"].to_numpy(float))
+
+
+def ranges(whole: pd.DataFrame, col: str = REGISTERED) -> dict:
+    """The table of record and how often its ranges held on a season it was not made from. Two tables: from every
+    scored transfer, and from those at last season's backup minimum (`shown`: the players a board shows yards for).
+    Each is checked the same way: every season's rows against a table made from the other seasons, on the shown rows."""
+    out = {"level": 0.8, "seasons": sorted(int(s) for s in whole["season"].unique()), "version": col}
+    for name, rows in (("every_transfer", whole), ("shown", whole[whole["shown"]].reset_index(drop=True))):
+        held = []
+        for s in out["seasons"]:
+            te = whole[(whole["season"] == s) & whole["shown"]]
+            r = with_range(te, range_table(rows[rows["season"] != s], col), col)
+            held.append(r.assign(held=(r["y"] >= r["lo80"]) & (r["y"] <= r["hi80"]), width=r["hi80"] - r["lo80"]))
+        h = pd.concat(held, ignore_index=True)
+        out[name] = {"rows": int(len(rows)), "table": range_table(rows, col),
+                     "held_out": {"rows": int(len(h)), "all": round(float(h["held"].mean()), 4),
+                                  "by_position": {str(k): round(float(v), 4) for k, v in h.groupby("position")["held"].mean().items()},
+                                  "by_season": {str(int(k)): round(float(v), 4) for k, v in h.groupby("season")["held"].mean().items()},
+                                  "below": round(float((h["y"] < h["lo80"]).mean()), 4), "above": round(float((h["y"] > h["hi80"]).mean()), 4),
+                                  "median_width": {str(k): round(float(v), 1) for k, v in h.groupby("position")["width"].median().items()}}}
+    thin = [f"{c} band {i + 1}: {n}" for c, b in out["shown"]["table"].items() for i, n in enumerate(b["rows"]) if n < RANGE_MIN_ROWS]
+    # The board's table is the one made from the players it shows, unless a band of it rests on too few rows.
+    out["of_record"] = "every_transfer" if thin else "shown"
+    out["thin_bands"] = thin
+    return out
+
+
+def table_of_record() -> dict:
+    """The ranges file on record, cut to what a board needs: the table and what the page says about it."""
+    if not RANGES.exists():
+        raise FileNotFoundError(f"no table of ranges on record ({RANGES.relative_to(ROOT)})")
+    r = json.loads(RANGES.read_text(encoding="utf-8"))
+    k = r[r["of_record"]]
+    return {"table": {c: {x: b[x] for x in ("edges", "q10", "q90")} for c, b in k["table"].items()}, "level": r["level"],
+            "seasons": r["seasons"], "rows": k["rows"], "held": k["held_out"]["all"], "held_rows": k["held_out"]["rows"], "from": r["of_record"]}
+
+
+def test_of_record() -> dict | None:
+    """The one-time test's result, cut to what a page states: the rank correlations, the gated edge with its interval,
+    and by position the rows, the edge's interval, and how far off the yards were on average."""
+    if not TEST.exists():
+        return None
+    r = json.loads(TEST.read_text(encoding="utf-8"))
+    y = r["yards"]
+    if not y.get("run"):
+        return None
+    v = y["version"]
+    return {"season": r["opening"]["season"], "as_of": r["opening"]["as_of"], "rows": y["rows"], "passed": bool(y["passed"]),
+            "rho": y["within"][v], "rho_published": y["within"]["point"], "rho_last_yards": y["within"]["carry"],
+            "edge": y["edge"]["point"]["point"], "edge_90": y["edge"]["point"]["interval_90"],
+            "positions": {g: {"n": p["rows"], "edge_90": p["edge"]["point"]["interval_90"], "bias": p["bias"][v], "mean": p["mean_outcome"]}
+                          for g, p in y["by_position"].items()}}
+
+
+# ---- the board (2.0.0) ---------------------------------------------------------------------------------------------------
+def board_yards(L, t: int, as_of, entrants: pd.DataFrame, programs: list[str], sc: pd.DataFrame, last_train: int | None = None,
+                table: dict | None = None) -> pd.DataFrame:
+    """Each entrant's rebuilt yards at each program (the registered procedure, `REGISTERED`), in the shape of
+    cfb/proj/pit.py `whatif` and in his position's own category: `proj` (the rebuilt yards), `lo80` and `hi80`, `share`
+    (the fit model's projected share there, inside 0 and 1), and `published` (what the 1.x projection gives the same
+    pair, for comparison; nothing shows it).
+
+    `sc`: the served fit's scored pairs for this window and day (cfb/portal/served.py: player_id, team, segment,
+    prediction). The plays and the quarterbacks' and running backs' rates are the published projection's terms for the
+    same pair (`whatif`); a receiver's rate is his own yards per target at the program's level. A pair the fit has no
+    prediction for, or predicts in another position, has no rebuilt yards and is left out: `attrs` counts those."""
+    from cfb.proj import pit
+    as_of = pd.Timestamp(as_of)
+    w = pit.whatif(L, t, as_of, entrants, programs, last_train=last_train)
+    w = w[w["category"] == w["pos"].map(CATEGORY)].reset_index(drop=True)
+    st = L.__dict__["_proj_state"][(t, as_of, None, last_train)]
+    s = sc.assign(key=sc["player_id"].astype(str), segment=sc["segment"].astype(str)).drop_duplicates(["key", "team"])
+    w = w.merge(s[["key", "team", "segment", "prediction"]], on=["key", "team"], how="left")
+    same = (w["segment"] == w["pos"]).to_numpy()
+    w["fit_share"] = w["prediction"].clip(0.0, 1.0).where(same)
+    games = w["team"].map(st["vol"]["games"]).to_numpy(float)
+    w["dropbacks"] = w["team"].map(st["vol"]["pass_pg"]).to_numpy(float) * games
+    w["runs"] = w["team"].map(st["vol"]["run_pg"]).to_numpy(float) * games
+    w["rec_ypd"] = np.nan                                   # the first run's receiver term: not part of the version of record
+    w["position"] = w["pos"]
+    model = receiver_model(L, t, last_train)
+    w["ypt"] = yards_per_target(model, w[["player_id", "pos", "level_t"]])["ypt"].to_numpy(float)
+    w["published"], w["published_share"] = w["proj"], w["share"]
+    w["proj"], w["share"] = rebuild_targets(w, "ypt"), w["fit_share"]
+    counts = {"pairs": int(len(w)), "players": int(w["key"].nunique()),
+              "players_without_a_fit_prediction": int(w.loc[w["prediction"].isna(), "key"].nunique()),
+              "players_predicted_in_another_position": int(w.loc[w["prediction"].notna() & ~same, "key"].nunique()),
+              "pairs_without_a_term": int((w["fit_share"].notna() & w["proj"].isna()).sum()),
+              "receivers_k": model["k"], "k_outcome_seasons_through": model["last"]}
+    w = w[w["proj"].notna()].reset_index(drop=True)
+    pit.validate_counterfactual(w)
+    w = pit._intervals(w, table_of_record()["table"] if table is None else table)
+    w.attrs["counts"] = {**counts, "pairs_with_yards": int(len(w)), "players_with_yards": int(w["key"].nunique())}
+    return w
 
 
 def unmatched(fs: pd.DataFrame, pub: pd.DataFrame, tr: pd.DataFrame) -> dict:
@@ -393,6 +534,10 @@ def main() -> int:
            "code": os.environ.get("GITHUB_SHA", ""), "run": os.environ.get("GITHUB_RUN_ID", "")}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8", newline="\n")
+    rg = {"what": "the range a rebuilt projection is shown with: outcome minus projection on the development seasons' transfers, by position and band of the projection",
+          **ranges(whole), "trials": a.trials, "seed": 1, "code": res["code"], "run": res["run"]}
+    RANGES.write_text(json.dumps(rg, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print(json.dumps({k: {"rows": rg[k]["rows"], "held_out": rg[k]["held_out"]} for k in ("every_transfer", "shown")} | {"of_record": rg["of_record"], "thin": rg["thin_bands"]}), flush=True)
     print(json.dumps({k: res[k] for k in ("fit_pairs", "published_transfers", "matched", "share")}), flush=True)
     print(json.dumps(res["matched_rows"]["all"]), flush=True)
     return 0

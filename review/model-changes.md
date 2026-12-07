@@ -2,6 +2,47 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-06 · CFB player projection 1.2.4 → 2.0.0 (new spec for a transfer's yards on the board; CFBM-PUBLISH (2)), CFB system fit 2.0.7 → 2.0.8 (patch: shared code)
+**What.** From the 2027 window, the yards the portal board shows for an entrant at a program are rebuilt from the
+fit model's share (`cfb/proj/rebuilt.py` `board_yards`): the served share for the pair (limited to 0 to 1) x the
+program's projected plays x a rate. Quarterbacks: pass plays x yards per dropback. Running backs: run plays x yards
+per carry. Wide receivers and tight ends: pass plays x his own yards per target. The plays and the quarterbacks' and
+running backs' rates are the 1.x projection's terms; its own share model is not used for these yards. Only players
+at last season's backup minimum are shown yards, as before, and a player the fit model has no share for has none.
+The 2026 window's board keeps the yards 1.x published. Returners' and freshmen's projections (the registered
+backtest's rows, not shown on the site) are computed as in 1.2.4: `cfb/proj/pit.py` changed only to keep each season's
+targets beside its other tables, and a run of the 2023 fold before and after gave the same number in every row.
+
+**Why.** Matt, Dec 3 and Dec 6: the fit model's share ranks transfers better than the projection's own. The assembly
+was developed on transfers of 2023-2025 (exploratory), registered as a one-time test after the 2026 opening
+(`backtest.vault.after_opening`, `rebuilt_yards_v1`) and passed it on Dec 6.
+
+**Metrics.** The one-time test, 2026 regular season, 890 of 896 published transfers: rank correlation with yards
+within position 0.4407 against 0.3173 for 1.2.4 and 0.2865 for last season's yards; edge over 1.2.4
++0.1234 (90% interval +0.0707 to +0.175). By position the edge over 1.2.4 is clear of zero for quarterbacks
+and running backs and not for wide receivers or tight ends. Mean absolute error 266.1 yards against 286.7;
+bias -7.0 against -60.5; tight ends +44.7 on a mean of 98.4.
+Development (2023-2025, 1839 transfers): the run of record reproduced exactly (run 47742929343).
+
+**The range.** Outcome minus rebuilt yards on the development transfers, by position and fifth of the projection
+(`cfb/proj/output/development_rebuilt_ranges.json`). The rule was set before the table was seen: the table made from
+players at the backup minimum unless a band of it has under 30 rows, else the table made from every transfer. The
+tight ends' bands had 16 to 17 rows, so the table is from every transfer (1839 rows). On players at the backup minimum
+(875), each season against a table made from the other two, the 80% range held 0.7669 of the time: quarterbacks
+0.7126, running backs 0.7798, wide receivers 0.7594, tight ends 0.881. The ranges are wide: the median for a
+quarterback is 2,554 yards across.
+
+**Known limits, not fixed here.** The share on the board is the refitted fit model's, which no test has scored, at
+every program and not only the one he signs with. A receiver's yards per target are pulled toward a position mean
+pooled over seasons in which the source named the receiver on few incompletions (2021-2024: 10.0 to 11.5 yards per
+recorded target for wide receivers) and seasons in which it names him on most (2025: 8.1), which lifts a low-volume
+receiver's rate; it is the tested procedure and is left as tested (a backlog row covers a corrected mean). The 1.x
+projection, which still supplies the plays and two of the rates, failed its own registered test on 2026 at
+quarterback and tight end (the opening of Dec 3); its card said that test was still to come.
+
+**Fit 2.0.8.** `cfb/portal/board.py` and `cfb/portal/export.py` are in the fit card's code list and changed to call
+the rebuilt yards and describe them in the board file. No fit number, list or served file changes.
+
 ## 2026-12-06 · CFB system fit 2.0.6 → 2.0.7, CFB player profile 2.0.1 → 2.0.2 (patch: shared code; CFBM-PUBLISH (2))
 **What.** `cfb/research/vault.py` and `cfb/research/freeze.py` gained the yards test (rebuilt yards from the fit
 candidate's frozen share against the published projection, on the published projection's own 2026 transfers), its

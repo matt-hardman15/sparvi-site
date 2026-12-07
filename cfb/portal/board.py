@@ -43,6 +43,9 @@ N_SIMILAR, SIMILAR_SEASONS, N_STRENGTHS = 3, 3, 3
 # every entrant at every program by cfb/portal/served.py. That model learned from the 2026 season, so it never ranks
 # the 2026 window: that board stays as version 1.1.16 published it and is not rebuilt (export.FROZEN_WINDOWS).
 SERVED_FROM = 2027
+# From the same window an entrant's projected yards at a program are rebuilt from that share (cfb_player_projection
+# 2.0.0, CFBM-PUBLISH (2); cfb/proj/rebuilt.py `board_yards`): the served share x the program's projected plays x his
+# rate. An earlier window's yards are the 1.x projection's, as published.
 FEATS = {f["id"]: f for f in G.load_features()}
 
 
@@ -322,10 +325,12 @@ def build(t: int, as_of, loader: Loader | None = None, announced: bool = True, o
     fitted = M.fit_fold(L, t, as_of, last_cohort=LAST_COHORT, dims_last=DIMS_LAST)
     b = M.board(fitted, L, t, as_of)
     served = t >= SERVED_FROM
+    sc = None
     if served:
         # The retired model's frame still gives the pairs and the baselines' columns; its score is replaced.
         from cfb.portal import served as SV
-        b = with_served(b, SV.read(t) if scored is None else scored, t, as_of)
+        sc = SV.read(t) if scored is None else scored
+        b = with_served(b, sc, t, as_of)
     e = M.entrants(L, t, as_of)
     pl = entrant_frame(L, t, as_of, e)
     # Status (PORTAL-ANNOUNCED): 'announced' = said he will transfer and is in no portal record yet; else 'portal'.
@@ -354,12 +359,21 @@ def build(t: int, as_of, loader: Loader | None = None, announced: bool = True, o
     # Only entrants who reached last season's backup minimum (Matt, Nov 16): below it the projection rests on too little,
     # and low-usage veterans moving down a level were projected well above what they got (cfb/proj/lowuse.py).
     proven = pl[pl["floor"].astype(bool)]
+    yards = {"kind": "rebuilt" if served else "published"}
     if proven.empty:
         wf = pd.DataFrame(columns=["team", "key", "pos", "proj", "lo80", "hi80", "share", "category"])
+    elif served:
+        # 2.0.0: the served fit's share for the pair x the program's projected plays x his rate (the registered
+        # procedure the 2026 season scored once). A player the fit has no prediction for has no yards.
+        from cfb.proj import rebuilt as RB
+        wf = RB.board_yards(L, t, as_of, proven[["player_id", "group", "team_from"]], sorted(conf_t), sc, last_train=PROJ_LAST_TRAIN)
+        yards.update(wf.attrs["counts"])
+        wf = wf.sort_values(["team", "pos", "proj", "key"], ascending=[True, True, False, True], kind="stable")
     else:
         wf = pit.whatif(L, t, as_of, proven[["player_id", "group", "team_from"]], sorted(conf_t), last_train=PROJ_LAST_TRAIN)
         wf = wf[wf["category"] == wf["pos"].map(PROJ_CATEGORY)].sort_values(["team", "pos", "proj"], ascending=[True, True, False],
                                                                              kind="stable")
+    yards["shown"], yards["players_shown_yards"] = int(len(proven)), int(wf["key"].nunique())
     leaving = {} if own_program else dict(zip(pl["player_id"], pl["team_from"], strict=True))
     proj_lists = {(tm, g): [[k, round(float(p)), round(float(lo)), round(float(hi)), round(float(sh), 3)]
                             for k, p, lo, hi, sh in zip(d["key"], d["proj"], d["lo80"], d["hi80"], d["share"], strict=True)
@@ -397,5 +411,5 @@ def build(t: int, as_of, loader: Loader | None = None, announced: bool = True, o
                 prog[name][g] = lst
         programs.append(prog)
     return {"players": pl, "programs": programs, "fitted": fitted, "board": b, "as_of": as_of, "window": t, "served": served,
-            "unscored": b.attrs.get("unscored", 0),
+            "unscored": b.attrs.get("unscored", 0), "yards": yards, "whatif": wf,
             "membership_from": getattr(L, "membership_from", None)}
