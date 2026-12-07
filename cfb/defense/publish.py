@@ -12,6 +12,11 @@ by any of this: the rates, the adjustment, the shrinkage and the percentiles are
               `starters`, chosen on the development seasons); the backups' rate is their plays-weighted mean of the
               shrunk rate over the VALUE_SEASONS seasons to t-1, and a position and level with under MIN_BACKUPS of
               them has no value shown
+    level     beside each percentile, the same ranking among the regulars at his position who played at his level
+              (registration: amended 2026-12-07, outside the gate). The engine ranks every level together and its
+              adjustment links levels only through the games between them, so this is the comparison the pages tell a
+              reader to make. The same shrunk rate, ranked the same way; a position and level with under
+              MIN_LEVEL_POOL regulars has none
     similar   the N_SIMILAR nearest regular seasons at his position over the SIMILAR_SEASONS seasons to t-1, on the
               shrunk rates of the components graded there plus height and weight, each standardized within the
               position; himself left out, and only seasons at his own level or above
@@ -31,6 +36,7 @@ from cfb.defense import engine as G
 MODEL = "cfb_defender_profile"
 VALUE_SEASONS, SIMILAR_SEASONS, N_SIMILAR = 5, 3, 3
 MIN_BACKUPS = 30                      # backups a position and level needs over VALUE_SEASONS for a rate of its own
+MIN_LEVEL_POOL = 30                   # regulars a position and level needs for a percentile within the level
 LEVEL_ORDER = {"FCS": 0, "G5": 1, "Power": 2}
 VALUE = {"dab": "hav", "tab": "tkl"}  # above a backup: disruption plays for everyone, tackles for linebackers
 TACKLES_FOR = ("LB",)
@@ -134,8 +140,29 @@ def through_day(start: pd.Series) -> str | None:
     return None if pd.isna(last) else str(last.tz_convert("America/New_York").date())
 
 
-def record(rows: pd.DataFrame, settings: G.Settings) -> dict:
-    """One player's profile from his rows of engine.table()."""
+def level_percentiles(cur: pd.DataFrame) -> tuple[dict[str, dict[str, float]], dict[tuple[str, str], int]]:
+    """(player -> component -> his percentile among the regulars at his position and level, (position, level) -> how
+    many regulars that is). For the components the engine gave a percentile, ranked as the engine ranks them (the
+    shrunk rate, ties sharing their average rank); only where the position and level has MIN_LEVEL_POOL regulars."""
+    reg = cur[cur["regular"] & cur["level"].isin(list(LEVEL_ORDER))]
+    size = reg.drop_duplicates("pid").groupby(["pos", "level"]).size()
+    pools = {k: int(v) for k, v in size.items() if v >= MIN_LEVEL_POOL}
+    q = reg[reg["pct"].notna()]
+    q = q[np.array([(p, lv) in pools for p, lv in zip(q["pos"], q["level"], strict=True)], dtype=bool)]
+    out: dict[str, dict[str, float]] = {}
+    if len(q):
+        lp = q.groupby(["pos", "level", "component"])["shrunk"].rank(pct=True) * 100
+        for pid, k, v in zip(q["pid"], q["component"], lp, strict=True):
+            out.setdefault(pid, {})[k] = float(v)
+    return out, pools
+
+
+def _whole(v: float) -> int:
+    return int(min(99, max(1, round(float(v)))))
+
+
+def record(rows: pd.DataFrame, settings: G.Settings, level: dict[str, float] | None = None) -> dict:
+    """One player's profile from his rows of engine.table(). `level`: his percentiles within his level, by component."""
     r0 = rows.iloc[0]
     out = {"pos": r0["pos"], "plays": int(r0["plays"]), "g": int(r0["games"]), "reg": bool(r0["regular"])}
     if not out["reg"]:
@@ -145,9 +172,13 @@ def record(rows: pd.DataFrame, settings: G.Settings) -> dict:
     for r in rows.set_index("component").reindex(list(G.COMPONENTS)).itertuples():
         c = {"k": r.Index, "n": int(r.n), "ct": round(float(r.count), 1), "raw": _per100(r.raw), "adj": _per100(r.adj)}
         if r.Index in graded and pd.notna(r.pct):
-            c.update(shr=_per100(r.shrunk), pct=int(min(99, max(1, round(float(r.pct))))))
+            c.update(shr=_per100(r.shrunk), pct=_whole(r.pct))
+            if level and r.Index in level:
+                c["lp"] = _whole(level[r.Index])
         comps.append(c)
     out["c"] = comps
+    if level:
+        out["lvl"] = r0["level"]
     return out
 
 
@@ -164,9 +195,10 @@ def build(L, t: int, as_of, ids: set[str]) -> tuple[dict[str, dict], dict]:
     who = {s: people(L, s, as_of) for s in range(t - SIMILAR_SEASONS, t)}
     mine = cur[cur["pid"].isin(ids)]
     sim = similar(profiles, who, t, set(mine.loc[mine["regular"], "pid"]))
+    within, pools = level_percentiles(cur)
     out = {}
     for pid, rows in mine.groupby("pid"):
-        rec = record(rows, settings)
+        rec = record(rows, settings, within.get(pid))
         if rec["reg"]:
             base = rep.get((rec["pos"], rows["level"].iloc[0]))
             shr = rows.set_index("component")["shrunk"]
@@ -181,6 +213,7 @@ def build(L, t: int, as_of, ids: set[str]) -> tuple[dict[str, dict], dict]:
             "min_plays": G.MIN_PLAYS, "min_games": G.MIN_GAMES, "front_cut": G.FRONT_CUT,
             "positions": list(G.POSITIONS), "graded": {p: list(settings.graded(p)) for p in G.POSITIONS},
             "regulars": {p: int((reg["pos"] == p).sum()) for p in G.POSITIONS},
+            "level_regulars": {f"{p}|{lv}": v for (p, lv), v in sorted(pools.items())}, "min_level_pool": MIN_LEVEL_POOL,
             "starters": n, "value_seasons": [seasons[0], seasons[-1]], "min_backups": MIN_BACKUPS,
             "backups": {f"{p}|{lv}": {"n": v["n"], **{k: _per100(v[k]) for k in VALUE.values() if k in v}} for (p, lv), v in sorted(rep.items())},
             "similar_seasons": [t - SIMILAR_SEASONS, t - 1], "n_similar": N_SIMILAR, "similar_from": "own level or above",

@@ -240,8 +240,9 @@ def defender_profile_problems(d: dict, window: int) -> tuple[list[str], int]:
     """(what is wrong with a defenders' file's profile, how many players have one). The file says what the model is and
     how it stands; a player under the minimums has only his position and plays; a regular has every part of his game
     with a count inside his season total, a rate that is his count over the plays, an adjusted rate within the engine's
-    limit, and a percentile exactly for the parts graded at his position; what he made above a backup and his similar
-    seasons are ones the method can produce; the file's own counts hold."""
+    limit, and a percentile exactly for the parts graded at his position; a percentile within his level only beside one
+    among everyone, on every graded part or none, from a group the file describes and that is large enough; what he
+    made above a backup and his similar seasons are ones the method can produce; the file's own counts hold."""
     P, out, n = d["profile"], [], 0
     if (not str(P.get("model", "")).startswith("CFB defender profile v") or P.get("state") not in ("experimental", "validated")
             or (P["state"] == "experimental" and not P.get("reason")) or P.get("season") != window - 1 or not P.get("games_through")
@@ -250,6 +251,11 @@ def defender_profile_problems(d: dict, window: int) -> tuple[list[str], int]:
     for k in DEF_PROF_NEVER:
         if any(k in v for v in P["graded"].values()):
             out.append(f"{window}: {k} is graded")
+    pools = P.get("level_regulars") or {}
+    for key, v in pools.items():
+        pos, _, lvl = key.partition("|")
+        if pos not in P["positions"] or lvl not in DEF_LEVELS or v < P.get("min_level_pool", 0) or v > (P.get("regulars") or {}).get(pos, v):
+            out.append(f"{window}: the profile counts {v} regulars at {key}")
     reg = under = 0
     for r in d["players"]:
         pr = r.get("prof")
@@ -279,6 +285,9 @@ def defender_profile_problems(d: dict, window: int) -> tuple[list[str], int]:
         if not bad:
             by = {x["k"]: x for x in c}
             bad = not (by["pd"]["n"] == by["int"]["n"] <= by["sack"]["n"] == by["hur"]["n"] <= by["tkl"]["n"] == pr["plays"])
+        own = [x["k"] for x in c if "lp" in x]
+        bad = bad or any(not (1 <= x["lp"] <= 99) or "pct" not in x for x in c if "lp" in x) or ("lvl" in pr) != bool(own) \
+            or (bool(own) and (sorted(own) != sorted(x["k"] for x in c if "pct" in x) or f"{pr['pos']}|{pr['lvl']}" not in pools))
         bad = bad or abs(pr.get("dab", 0)) > DEF_PROF_MAX["dab"] or abs(pr.get("tab", 0)) > DEF_PROF_MAX["tab"] or ("tab" in pr and pr["pos"] != "LB")
         sim = pr.get("sim") or []
         bad = bad or len(sim) > P["n_similar"] or any(

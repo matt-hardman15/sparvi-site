@@ -60,6 +60,13 @@ def main() -> int:
         v = sorted(c["pct"] for r in reg for c in r["prof"]["c"] if c["k"] == k and "pct" in c)
         if v:
             print(f"BOARD-DEFENSE {k} percentile: {len(v)} players, min {v[0]}, quartiles {v[len(v) // 4]} / {v[len(v) // 2]} / {v[3 * len(v) // 4]}, max {v[-1]}")
+    print("BOARD-DEFENSE regulars by position and level:", json.dumps(P.get("level_regulars")),
+          "; players with a percentile within their level:", sum(1 for r in reg if r["prof"].get("lvl")), "of", len(reg),
+          "; where the listing's level differs from the profile's:", sum(1 for r in reg if r["prof"].get("lvl") not in (None, r["lvl"])))
+    for k in ("tkl", "hav"):
+        v = sorted(c["lp"] - c["pct"] for r in reg for c in r["prof"]["c"] if c["k"] == k and "lp" in c)
+        if v:
+            print(f"BOARD-DEFENSE {k} percentile within his level less among everyone: {len(v)} players, min {v[0]}, median {v[len(v) // 2]}, max {v[-1]}")
     for k in ("dab", "tab"):
         v = sorted(r["prof"][k] for r in reg if k in r["prof"])
         if v:

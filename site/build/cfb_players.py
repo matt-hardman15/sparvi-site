@@ -434,9 +434,14 @@ def def_profile(p: dict, head: dict, player_path) -> list[str]:
     strong = sorted((c for c in graded if c["pct"] >= DEF_STRENGTH), key=lambda c: -c["pct"])
     if strong:
         out.append("<p>Highest: " + e(", ".join(f"{DEF_COMP[c['k']][0].lower()} ({ordinal(c['pct'])})" for c in strong)) + ".</p>")
+    # Since 1.2.0: the same ranking among the regulars at his position who played at his level, where the file has it.
+    pool = (hp.get("level_regulars") or {}).get(f'{pr["pos"]}|{pr.get("lvl")}')
+    own = bool(pool) and any(c.get("lp") is not None for c in pr["c"])
     rows = [[e(DEF_COMP[c["k"]][0]), dnum(c["ct"]), f"{c['n']:,} {DEF_COMP[c['k']][1]}", f"{c['raw']:.2f}", f"{c['adj']:.2f}",
-             f"{c['shr']:.2f}" if c.get("pct") is not None else "—", ordinal(c["pct"]) if c.get("pct") is not None else "not graded"] for c in pr["c"]]
-    out += [_table(["Part of his game", "Count", "Out of", "Per 100", "Adjusted", "Pulled to average", "Percentile"], rows, left=1),
+             f"{c['shr']:.2f}" if c.get("pct") is not None else "—", ordinal(c["pct"]) if c.get("pct") is not None else "not graded",
+             *([ordinal(c["lp"]) if c.get("lp") is not None else "—"] if own else [])] for c in pr["c"]]
+    out += [_table(["Part of his game", "Count", "Out of", "Per 100", "Adjusted", "Pulled to average", "Percentile", *(["Within his level"] if own else [])],
+                   rows, left=1),
             f'<p class="note">Counts are from his {pr["g"]} games with plays on record, through {e(long_day(hp["games_through"]))}, so they can be under the '
             f"season totals above. Out of is what his team's defense faced in those games, not the snaps he played. Adjusted is the rate per 100 "
             "against an average offense; pulled to average is that rate moved toward his position's average by how little one season of it "
@@ -449,7 +454,9 @@ def def_profile(p: dict, head: dict, player_path) -> list[str]:
                ": his school's roster lists him only as a defensive back, so the comparison is with every defensive back." if pr["pos"] == "DB" else
                ", the position his school's roster gives him.")
             + (" Players at every level are ranked together, and the adjustment links levels only through the games played between them: read a "
-               "percentile from outside the Power conferences as how he did against his own schedule." if p["lvl"] != "Power" else "") + "</p>"]
+               "percentile from outside the Power conferences as how he did against his own schedule." if p["lvl"] != "Power" else "")
+            + (f" Within his level is the same ranking among the {pool:,} {many} with enough plays who played at his level "
+               f"({e(LEVEL.get(pr['lvl'], pr['lvl']))}): the comparison that does not lean on how the levels are linked." if own else "") + "</p>"]
     if pr.get("dab") is not None:
         n = hp["starters"][pr["pos"]]
         y0, y1 = hp["value_seasons"]

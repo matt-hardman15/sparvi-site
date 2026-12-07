@@ -244,3 +244,31 @@ def test_the_through_date_is_the_us_day_of_the_last_kickoff():
     assert PB.through_day(pd.Series(["2026-11-28T17:00:00.000Z", "2026-12-06T03:00:00.000Z"])) == "2026-12-05"
     assert PB.through_day(pd.Series(["2026-12-05T17:00:00.000Z"])) == "2026-12-05"
     assert PB.through_day(pd.Series([], dtype="object")) is None and PB.through_day(pd.Series([None])) is None
+
+
+def test_a_percentile_within_his_level_ranks_the_same_rate_among_fewer_players(monkeypatch):
+    """1.2.0: among the regulars at his position who played at his level; the engine's percentile is not touched, and
+    a group under the minimum gets none."""
+    monkeypatch.setattr(PB, "MIN_LEVEL_POOL", 12)                                    # the synthetic season has 48 edge players
+    profiles, _ = _profiles()
+    cur = profiles[2026].copy()
+    edges = sorted(cur.loc[cur["regular"] & (cur["pos"] == "EDGE"), "pid"].unique())
+    assert len(edges) >= 2 * PB.MIN_LEVEL_POOL
+    power = set(edges[::2][:PB.MIN_LEVEL_POOL])
+    cur.loc[cur["pid"].isin(power), "level"] = "Power"
+    within, pools = PB.level_percentiles(cur)
+    assert pools[("EDGE", "Power")] == PB.MIN_LEVEL_POOL and pools[("EDGE", "FCS")] == len(edges) - PB.MIN_LEVEL_POOL
+    assert set(within) >= power and all(set(within[p]) == set(G.GRADED["EDGE"]) for p in power)
+    q = cur[cur["pid"].isin(power) & (cur["component"] == "tfl")].set_index("pid")
+    want = q["shrunk"].rank(pct=True) * 100                                          # the engine's ranking, inside the group
+    assert all(abs(within[p]["tfl"] - want[p]) < 1e-9 for p in power)
+    top = q["shrunk"].idxmax()
+    assert within[top]["tfl"] == 100.0 and q.loc[top, "pct"] <= 100.0
+    r = PB.record(cur[cur["pid"] == top], S, within[top])
+    by = {c["k"]: c for c in r["c"]}
+    assert r["lvl"] == "Power" and by["tfl"]["lp"] == 99 and {k for k, c in by.items() if "lp" in c} == set(G.GRADED["EDGE"])
+    assert "lvl" not in PB.record(cur[cur["pid"] == top], S) and "lp" not in PB.record(cur[cur["pid"] == top], S)["c"][0]
+    few = cur.copy()
+    few.loc[few["pid"].isin(list(power)[:3]), "level"] = "G5"                        # three players are not a group
+    w2, p2 = PB.level_percentiles(few)
+    assert ("EDGE", "G5") not in p2 and not any(p in w2 for p in list(power)[:3])

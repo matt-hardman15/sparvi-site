@@ -1,0 +1,36 @@
+{
+  "model": "cfb_defender_profile",
+  "version": "1.2.0",
+  "status": "champion",
+  "registered": "2026-12-07",
+  "note": "",
+  "code_hash": "19208696984c81d67823cf0e99150f5459ebf1dffba0edccb19001b27b46b304",
+  "code_files": {
+    "cfb/defense/engine.py": "1d868ed919a41416bb86fe319c9ffb00fc507f3d48656f28e72b4f65e01c8ccc",
+    "cfb/defense/settings.json": "2962699ccbf314c77ae728a6ce9c648f0a0e00bf82fb521eee770300ff157efb",
+    "cfb/defense/registration.yml": "199444e573f75670492b9c18eba1dae54002e84b2a74daec782f3eb3996a86d3",
+    "cfb/defense/publish.py": "0578c9c254e22c1038350e574ee3ae34e5507ff6b029f971620f0993d3653217",
+    "cfb/profile/events.py": "18100af1fd2f1b842dda1a3fa863876abefb27fdb880cd3a3911941c15f2d926",
+    "cfb/fit/labels.py": "a316956e9dacf516f0922bb3f7e19ea787a0906e92e255727aa2b69dc0973b7e"
+  },
+  "training_data": "not hashed (raw data not present)",
+  "artifacts": {
+    "cfb/defense/output/phase0.json": "754ddcd4d3c5f19a0cf267547301d52813d79a0c29a284760908100c47df55d4",
+    "cfb/defense/output/development.json": "1a93c419d68f12fb3cfc7f85ab1b0be01579c7569c26d0ac418a51c36652c8a7"
+  },
+  "eval": {
+    "set": "Development, not a test: players who changed teams, outcome seasons 2017 to 2024, every component graded at the player's position; rank correlation of last season's profile value with this season's opponent-adjusted rate, within component, position and season. The settings were chosen on these seasons. The test is the registered backtest on outcome season 2025.",
+    "set_keys": {
+      "n_rows": 3238,
+      "players": 813
+    },
+    "primary": "spearman_r",
+    "higher_is_better": true
+  },
+  "metrics": {
+    "spearman_r": 0.2569,
+    "spearman_r_last_season": 0.2652,
+    "edge": -0.0083,
+    "spearman_r_every_regular": 0.3815
+  }
+}
