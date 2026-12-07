@@ -77,3 +77,56 @@ def test_a_game_without_a_score_or_a_non_division_i_opponent_is_shown_plainly():
     body = ct.body(t, games, {1: "a", 2: "b"}, [], 2, "2026–27", "2026-11-24")
     assert "Score not recorded" in body and "Small &lt;College&gt;" in body and "<a" not in body.split("Small")[1][:40]
     assert "W 70–60" in body and "Neutral" in body and "Postponed" in body and "A &amp; M" in body
+
+
+def test_titles_name_the_team_its_ranking_and_the_season(built):
+    pages, teams, _ = built
+    label = json.loads((DATA / "meta.json").read_text(encoding="utf-8"))["season_label"]
+    by_path = {p["path"]: p for p in pages}
+    for t in teams:
+        p = by_path[f"cbb/teams/{t['slug']}"]
+        assert p["title"].startswith(t["team"]) and label in p["title"], p["title"]
+        assert p["desc"].startswith(t["team"]) and f"{t['w']}–{t['l']}" in p["desc"] and ct.ordinal(t["rank"]) in p["desc"], p["desc"]
+    with_ranking = sum("ranking" in by_path[f"cbb/teams/{t['slug']}"]["title"] for t in teams)
+    assert with_ranking >= 0.9 * len(teams), with_ranking                    # only the longest names fall back
+
+
+def test_ap_rank_is_shown_beside_sparvis_and_labeled(built):
+    """TRAFFIC-3: each team page carries the AP rank with its poll date beside Sparvi's rank, and one sentence comparing them."""
+    pages, teams, _ = built
+    ap_date = json.loads((DATA / "ratings.json").read_text(encoding="utf-8")).get("ap_date")
+    assert ap_date and sum(t.get("ap") is not None for t in teams) >= 23
+    by_path, n = {p["path"]: p for p in pages}, len(teams)
+    for t in teams:
+        p = by_path[f"cbb/teams/{t['slug']}"]
+        line = re.search(r'<p class="rank-line">(.*?)</p>', p["body"]).group(1)
+        assert f"Sparvi rating #{t['rank']} of {n}" in line and ct.day(ap_date) in line
+        assert (f"AP #{t['ap']} " in line) if t.get("ap") else ("AP: not ranked" in line), line
+        assert (f"No. {t['ap']} in the AP poll" in p["desc"]) if t.get("ap") else ("not in the AP Top 25" in p["desc"] or "AP" not in p["desc"])
+        assert ct.poll_sentence(t, ap_date) and ct.e(ct.poll_sentence(t, ap_date)) in p["body"]
+        assert "NET" not in p["title"] and "NET #" not in p["body"]             # the source has no NCAA NET ranking: none is claimed
+
+
+def test_poll_sentence_by_rule():
+    d = "2026-11-30"
+    assert ct.poll_sentence({"ap": 4, "rank": 1}, d) == "The AP poll of November 30, 2026 ranks it 4th; Sparvi's net rating has it 1st, 3 places higher."
+    assert ct.poll_sentence({"ap": 2, "rank": 3}, d).endswith("has it 3rd, 1 place lower.")
+    assert ct.poll_sentence({"ap": 5, "rank": 5}, d).endswith("has it 5th, the same place.")
+    assert ct.poll_sentence({"ap": None, "rank": 11}, d) == "It is not in the AP Top 25 of November 30, 2026; Sparvi's net rating has it 11th."
+    assert ct.poll_sentence({"ap": None, "rank": 80}, d) == "It is not in the AP Top 25 of November 30, 2026."
+    assert ct.poll_sentence({"ap": 3, "rank": 2}, None) == "" and ct.rank_line({"ap": 3, "rank": 2}, 365, None) == "Sparvi rating #2 of 365"
+    assert ct.rank_line({"ap": 19, "rank": 12}, 365, d) == "AP #19 (Nov 30) · Sparvi rating #12 of 365"
+
+
+def test_pages_build_before_the_first_poll(tmp_path):
+    """No poll yet (October): no AP rank, no sentence, and the metadata still fits."""
+    import shutil
+    for f in DATA.glob("*.json"):
+        shutil.copy(f, tmp_path / f.name)
+    r = json.loads((tmp_path / "ratings.json").read_text(encoding="utf-8"))
+    r["ap_date"] = None
+    for t in r["teams"]:
+        t["ap"] = None
+    (tmp_path / "ratings.json").write_text(json.dumps(r), encoding="utf-8")
+    for p in ct.build(tmp_path)[:-1]:
+        assert "AP" not in p["body"].split("<h2>")[0] and "AP" not in p["desc"] and 120 <= len(p["desc"]) <= 155 and len(p["title"]) <= ct.TITLE_BUDGET

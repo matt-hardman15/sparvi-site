@@ -54,6 +54,26 @@ def test_nfl_committed_pages_match_the_generator(nfl_league):
     assert (ROOT / "site" / "nfl" / "teams" / "index.qmd").exists()
 
 
+def front_matter(qmd: str) -> dict:
+    head = qmd.split("\n---\n", 1)[0]
+    return {k: json.loads(v) for k, v in re.findall(r"(?m)^(pagetitle|description): (.*)$", head)}
+
+
+def test_nfl_titles_and_descriptions_are_the_generators(nfl_league):
+    """The team, the season, then what the page shows; the description's record and ranks are the page's own."""
+    from nfl.team_summary import page_description, page_title
+    L, teams = nfl_league
+    for t in teams:
+        fm = front_matter((ROOT / "site" / "nfl" / "teams" / t["slug"] / "index.qmd").read_text(encoding="utf-8"))
+        assert fm == {"pagetitle": page_title(t["name"], SEASON), "description": page_description(L, t["id"], SEASON, nfl().first_season)}
+        assert fm["pagetitle"].startswith(f"{t['name']} {SEASON}") and len(fm["pagetitle"]) <= 51 and 120 <= len(fm["description"]) <= 155
+        page = text_of(static_block(L, t["id"], SEASON, href))
+        tokens = set(NUM.findall(page)) | {str(SEASON), str(nfl().first_season)}
+        for n in NUM.findall(fm["description"].replace(t["name"], "").replace("–", " ")):
+            assert n in tokens, f"{t['name']}: {n} is in the description but not on the page"
+        assert L.record(t["id"]) in fm["description"] and L.record(t["id"]) in page
+
+
 def test_nfl_summaries_are_plain_and_deterministic(nfl_league):
     L, teams = nfl_league
     for t in teams:
@@ -91,6 +111,26 @@ def test_cfb_summary_numbers_are_on_the_page(cfb_pages):
         tokens = set(NUM.findall(page.replace("−", "-")))
         for n in NUM.findall(text.replace(t["name"], "").replace(t["conf"], "").replace("−", "-")):   # "Pac-12" is a name
             assert n in tokens, f"{t['name']}: {n} is in the summary but not in the page's tables"
+
+
+def test_cfb_titles_and_descriptions_are_the_generators(cfb_pages):
+    """The title's season is the one the page opens on: for a team that left FBS, its last FBS season."""
+    pages, meta = cfb_pages
+    season, former = cfb().season, 0
+    for t, L, last in pages:
+        seasons = [s for s in t["seasons"] if s in meta["seasons"]]
+        fm = front_matter((ROOT / "site" / "cfb" / "teams" / t["slug"] / "index.qmd").read_text(encoding="utf-8"))
+        assert fm == {"pagetitle": cfbs.page_title(t["name"], last),
+                      "description": cfbs.page_description(L, t, last, seasons[0], season, meta["seasons"][-1])}, t["name"]
+        title, desc = fm["pagetitle"], fm["description"]
+        assert title.startswith(t["name"]) and str(last) in title.removeprefix(t["name"]) and len(title) <= 51, title
+        assert 120 <= len(desc) <= 155 and L.record(t["id"]) in desc, desc
+        if L.val(t["id"], "power") is not None:
+            assert cfbs.power_str(L.val(t["id"], "power")) in desc and cfbs.power_rank(L, t["id"]) in desc, desc
+        if last != season:
+            former += 1
+            assert str(season) not in title and f"in {last}" in desc and "final power rating" in desc, (title, desc)
+    assert former >= 1
 
 
 def test_cfb_committed_pages_match_the_generator(cfb_pages):

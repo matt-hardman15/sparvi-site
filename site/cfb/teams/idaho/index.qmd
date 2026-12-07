@@ -1,7 +1,7 @@
 ---
 title: "Idaho Vandals"
-pagetitle: "Idaho football: power rating by week"
-description: "Idaho (Sun Belt) college football power rating and opponent-adjusted offense and defense, week by week, with AP and CFP ranks and every game, 2014–2017."
+pagetitle: "Idaho football 2017: power rating by week"
+description: "Idaho (Sun Belt) in 2017, its last FBS season: 4–8, final power rating −11.7, 108th of 130 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full
 ---

@@ -1,7 +1,7 @@
 ---
 title: "College basketball team ratings"
-pagetitle: "College basketball team ratings, updated daily"
-description: "Every Division I men's team's net, offensive and defensive rating and tempo, refit each morning from the season's games, with how the model has tested."
+pagetitle: "College basketball rankings {{< meta cbb.season_label >}} and the AP poll"
+description: "College basketball rankings for every Division I men's team: net, offensive and defensive ratings refit each morning, beside the AP Top 25."
 page-layout: full
 ---
 
@@ -57,6 +57,7 @@ The ratings are refit every morning from this season's games, starting from wher
       { key: "team", label: "Team", align: "l", html: r => S.cbbTeamLink(r.slug, r.team), sortVal: r => r.team },
       { key: "conf", label: "Conference", align: "l" },
       { key: "w", label: "Record", html: r => `${r.w}–${r.l}`, sortVal: r => r.w - r.l, title: "Every game this season, including games the ratings don't count" },
+      { key: "ap", label: "AP", fmt: v => (v == null ? "" : String(v)), sortVal: r => r.ap ?? 99, title: D.ap_date ? `Associated Press Top 25 of ${f.apDate(D.ap_date)}: a weekly vote, shown for comparison and not part of the rating` : "Associated Press Top 25" },
       { key: "net", label: "Net", fmt: sgn, heat: "pct", heatVal: r => pctl(r.rank), title: "Offense plus defense: points per 100 possessions better than an average Division I team" },
       { key: "off", label: "Offense", fmt: sgn, heat: "pct", heatVal: r => pctl(r.off_rank), title: "Points scored above average per 100 possessions" },
       { key: "def", label: "Defense", fmt: sgn, heat: "pct", heatVal: r => pctl(r.def_rank), title: "Points prevented above average per 100 possessions; higher is better" },

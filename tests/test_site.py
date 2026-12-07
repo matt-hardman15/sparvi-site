@@ -1449,6 +1449,28 @@ def test_build_report_within_budget():
     assert r["files"] > 2000 and all(v < 0.6 for v in r["usage"].values()), r["usage"]
 
 
+ENTITY_PAGES = ("baseball/players/", "baseball/teams/aaa/", "baseball/teams/mlb/", "nfl/teams/", "cfb/teams/", "cfb/players/", "cbb/teams/")
+
+
+def test_entity_page_titles_carry_a_season():
+    """Every team and player page's <title> names a season, noindex pages included (the unit tests, tests/test_titles.py,
+    check which season and that the name leads; site/build/seo.py fails the build on a duplicate title). Reads the first
+    few KB of each page: there are thousands, and the title is in the first one."""
+    no_season, entity = [], 0
+    for prefix in ENTITY_PAGES:
+        for f in sorted((DOCS / prefix).glob("*/index.html")):       # one folder under the prefix: not its index
+            with open(f, "rb") as fh:
+                head = fh.read(4096).decode("utf-8", "replace")
+            m = re.search(r"<title>(.*?)</title>", head, re.S)
+            if 'http-equiv="refresh"' in head:                        # a redirect stub from an old path
+                continue
+            entity += 1
+            if m is None or not re.search(r"(?<!\d)(?:19|20)\d\d(?!\d)", m.group(1)):
+                no_season.append((f.relative_to(DOCS).as_posix(), m and m.group(1)))
+    assert not no_season, no_season[:5]
+    assert entity > 3000, entity
+
+
 def test_team_page_numbers_are_in_the_html_without_javascript(browser, base_url):
     """Team pages (SEO-2b) show the summary, tiles, splits, and results as plain HTML."""
     ctx = browser.new_context(java_script_enabled=False)

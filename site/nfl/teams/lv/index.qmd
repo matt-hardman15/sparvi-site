@@ -1,7 +1,7 @@
 ---
 title: "Las Vegas Raiders"
-pagetitle: "Las Vegas Raiders efficiency: EPA by week"
-description: "Las Vegas Raiders (AFC West) offense and defense in EPA per play and success rate, week by week, with pass and run splits and results, 2016–2026."
+pagetitle: "Las Vegas Raiders 2026: efficiency and EPA by week"
+description: "Las Vegas Raiders through week 12 of 2026: 5–7, 16th of 32 on offense and 31st on defense in opponent-adjusted EPA per play. Week by week, with splits."
 image: preview.png
 page-layout: full
 ---

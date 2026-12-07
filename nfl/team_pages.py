@@ -16,7 +16,7 @@ import json
 
 import matplotlib.pyplot as plt
 
-from nfl.team_summary import League, ordinal, static_block, summary
+from nfl.team_summary import League, ordinal, page_description, page_title, static_block, summary
 from sparvi import plotstyle as ps
 from sparvi.config import ROOT, nfl
 
@@ -35,8 +35,8 @@ href = lambda t: f"/nfl/teams/{t['slug']}/"  # noqa: E731
 
 PAGE = """---
 title: "{name}"
-pagetitle: "{name} efficiency: EPA by week"
-description: "{name} ({division}) offense and defense in EPA per play and success rate, week by week, with pass and run splits and results, {first}–{last}."
+pagetitle: {pagetitle}
+description: {description}
 image: preview.png
 page-layout: full
 ---
@@ -73,7 +73,9 @@ for t in teams:
     d.mkdir(parents=True, exist_ok=True)
     rivals = " · ".join(f'<a href="{href(r)}">{html.escape(r["name"])}</a>' for r in teams
                         if r["division"] == t["division"] and r["id"] != t["id"])
-    (d / "index.qmd").write_text(PAGE.format(first=CFG.first_season, last=CFG.season, rivals=rivals,
+    (d / "index.qmd").write_text(PAGE.format(rivals=rivals, pagetitle=json.dumps(page_title(t["name"], CFG.season), ensure_ascii=False),
+                                             description=json.dumps(page_description(L, t["id"], CFG.season, CFG.first_season),
+                                                                    ensure_ascii=False),
                                              summary=html.escape(summary(L, t["id"], CFG.season)),
                                              static=static_block(L, t["id"], CFG.season, href), **t),
                                  encoding="utf-8", newline="\n")

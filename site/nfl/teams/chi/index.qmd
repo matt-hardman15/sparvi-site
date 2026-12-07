@@ -1,7 +1,7 @@
 ---
 title: "Chicago Bears"
-pagetitle: "Chicago Bears efficiency: EPA by week"
-description: "Chicago Bears (NFC North) offense and defense in EPA per play and success rate, week by week, with pass and run splits and results, 2016–2026."
+pagetitle: "Chicago Bears 2026: efficiency and EPA by week"
+description: "Chicago Bears through week 12 of 2026: 9–2, 8th of 32 on offense and 10th on defense in opponent-adjusted EPA per play. Week by week, with splits."
 image: preview.png
 page-layout: full
 ---

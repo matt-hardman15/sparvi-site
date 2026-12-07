@@ -10,7 +10,25 @@ from __future__ import annotations
 
 from football.common.pages import League, game_log, ordinal, ordn, signed, split_fact, splits, tiles
 
-__all__ = ["League", "power_rank", "power_str", "static_block", "summary"]
+__all__ = ["League", "page_description", "page_title", "power_rank", "power_str", "static_block", "summary"]
+
+TITLE_MAX = 60 - len(" – Sparvi")     # site/build/seo.py checks the full <title>
+DESC = (120, 155)
+
+
+def fit(options: list[str], lo: int, hi: int, what: str) -> str:
+    for s in options:
+        if lo <= len(s) <= hi:
+            return s
+    raise ValueError(f"no {what} fits {lo}-{hi} characters: {options}")
+
+
+def page_title(name: str, season: int) -> str:
+    """The page's <title>, without the site's suffix: the team, the season its page opens on (a former FBS team's
+    last FBS season), then what the page shows. The first option that fits; every option keeps the team and season."""
+    return fit([f"{name} football {season}: power rating by week", f"{name} football {season}: power rating",
+                f"{name} {season}: power rating by week", f"{name} football {season}", f"{name} {season}"],
+               1, TITLE_MAX, f"title for {name}")
 
 
 def power_str(x: float | None) -> str:
@@ -56,6 +74,29 @@ def summary(L: League, t: dict, season: int, current_season: int, last_listed: i
         elif fact := split_fact(L, tid):
             s += " " + fact
     return s, {"record": record, "power": power, "rank": rank, "rank_str": power_rank(L, tid, short=True), "n": n, "week": L.week, "current": current}
+
+
+def page_description(L: League, t: dict, season: int, first: int, current_season: int, last_listed: int) -> str:
+    """The meta description: the record, power rating and rank the page's tiles show for the season it opens on, then
+    what else is on the page. A team with no rating yet gets a description of the page instead."""
+    name, conf, tid = t["name"], t["conf"], t["id"]
+    span = f"{first}–{season}" if first != season else str(first)
+    plain = [
+        f"{name} ({conf}) college football power rating and opponent-adjusted offense and defense, week by week, with AP and CFP ranks and every game, {span}.",
+        f"{name} ({conf}) power rating and opponent-adjusted offense and defense, week by week, with AP and CFP ranks and every game, {span}.",
+        f"{name} power rating and opponent-adjusted offense and defense, week by week, with AP and CFP ranks and every game, {span}.",
+        f"{name} football: power rating, adjusted offense and defense, AP and CFP ranks, and every game result by season, {span}."]
+    power = L.val(tid, "power")
+    if power is None:
+        return fit(plain, *DESC, f"description for {name}")
+    current = season == current_season
+    when = (f"through week {L.week} of {season}" if current
+            else f"in {season}" + ("" if season == last_listed else ", its last FBS season"))
+    rating = f"{'power rating' if current else 'final power rating'} {power_str(power)}, {power_rank(L, tid)} of {power_n(L)} FBS teams"
+    now = [f"{name} ({conf}) {when}: {L.record(tid)}, {rating}.", f"{name} {when}: {L.record(tid)}, {rating}."]
+    tails = [f" Offense, defense, AP and CFP ranks and every game by week, {span}.", " Offense, defense, polls and every game by week.",
+             " Week by week, with every game.", " Week by week.", ""]
+    return fit([a + b for a in now for b in tails] + plain, *DESC, f"description for {name}")
 
 
 def static_block(L: League, t: dict, season: int, current: bool, team_href) -> str:

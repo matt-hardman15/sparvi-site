@@ -1,7 +1,7 @@
 ---
 title: "New York Giants"
-pagetitle: "New York Giants efficiency: EPA by week"
-description: "New York Giants (NFC East) offense and defense in EPA per play and success rate, week by week, with pass and run splits and results, 2016–2026."
+pagetitle: "New York Giants 2026: efficiency and EPA by week"
+description: "New York Giants through week 12 of 2026: 7–3–1, 14th of 32 on offense and 11th on defense in opponent-adjusted EPA per play. Week by week, with splits."
 image: preview.png
 page-layout: full
 ---

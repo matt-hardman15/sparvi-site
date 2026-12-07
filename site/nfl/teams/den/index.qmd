@@ -1,7 +1,7 @@
 ---
 title: "Denver Broncos"
-pagetitle: "Denver Broncos efficiency: EPA by week"
-description: "Denver Broncos (AFC West) offense and defense in EPA per play and success rate, week by week, with pass and run splits and results, 2016–2026."
+pagetitle: "Denver Broncos 2026: efficiency and EPA by week"
+description: "Denver Broncos through week 12 of 2026: 8–3, 17th of 32 on offense and 6th on defense in opponent-adjusted EPA per play. Week by week, with splits."
 image: preview.png
 page-layout: full
 ---

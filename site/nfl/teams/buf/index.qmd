@@ -1,7 +1,7 @@
 ---
 title: "Buffalo Bills"
-pagetitle: "Buffalo Bills efficiency: EPA by week"
-description: "Buffalo Bills (AFC East) offense and defense in EPA per play and success rate, week by week, with pass and run splits and results, 2016–2026."
+pagetitle: "Buffalo Bills 2026: efficiency and EPA by week"
+description: "Buffalo Bills through week 12 of 2026: 10–1, 7th of 32 on offense and 13th on defense in opponent-adjusted EPA per play. Week by week, with splits."
 image: preview.png
 page-layout: full
 ---
