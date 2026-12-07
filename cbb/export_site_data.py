@@ -101,6 +101,21 @@ def margin_sd(loader, earlier: list[int], season: int) -> float:
     return S.fixed_from(M.walk(g, earlier[1:], M.PUBLISHED))["margin_sd"]
 
 
+AP_POLL = "AP Top 25"
+
+
+def ap_poll(loader, season: int, as_of) -> tuple[dict[int, int], str | None]:
+    """({team id: rank}, the poll's date) of the latest AP Top 25 known by `as_of`, or ({}, None) before the first one.
+    Teams that only received votes have no rank. Shown beside Sparvi's rank (TRAFFIC-3); never an input to a rating."""
+    r = loader.load(f"cbb_rankings_{season}", as_of, columns=["pollDate", "pollType", "teamId", "ranking"])
+    r = r[(r["pollType"] == AP_POLL) & r["ranking"].notna() & r["pollDate"].notna()]
+    if r.empty:
+        return {}, None
+    last = r["pollDate"].max()                       # ISO timestamps: the latest sorts last
+    r = r[r["pollDate"] == last]
+    return {int(t): int(k) for t, k in zip(r["teamId"], r["ranking"], strict=True)}, str(last)[:10]
+
+
 def build(loader, on: pd.Timestamp, season: int, earlier: list[int]) -> tuple[dict, dict]:
     """(ratings.json, meta.json without the model stamp) for the morning of game day `on`."""
     as_of = on + pd.Timedelta(days=2)
@@ -113,9 +128,10 @@ def build(loader, on: pd.Timestamp, season: int, earlier: list[int]) -> tuple[di
     for col, key in (("net", "rank"), ("offense", "off_rank"), ("defense", "def_rank")):
         d[key] = d[col].rank(ascending=False, method="min").astype(int)
     d = d.sort_values(["rank", "school"]).reset_index(drop=True)
+    ap, ap_date = ap_poll(loader, season, as_of)
     rows = [{"id": int(x.team), "slug": x.slug, "team": x.school, "conf": x.conference, "w": int(x.w), "l": int(x.l), "games": int(x.games),
              "net": round(float(x.net), 1), "off": round(float(x.offense), 1), "def": round(float(x.defense), 1),
-             "tempo": round(float(x.tempo), 1), "rank": int(x["rank"]), "off_rank": int(x.off_rank), "def_rank": int(x.def_rank)}
+             "tempo": round(float(x.tempo), 1), "rank": int(x["rank"]), "off_rank": int(x.off_rank), "def_rank": int(x.def_rank), "ap": ap.get(int(x.team))}
             for _, x in d.iterrows()]
     poss = league["mu_t"]
     meta = {"season": season, "season_label": f"{season - 1}–{str(season)[2:]}", "through": str(league["through"].date()),
@@ -126,7 +142,8 @@ def build(loader, on: pd.Timestamp, season: int, earlier: list[int]) -> tuple[di
             # The league terms the matchup page needs, unrounded enough to redo the forecast (cbb/ratings/matchup.py).
             "matchup": {"efficiency": round(league["mu"], 3), "tempo": round(poss, 3), "home_court": round(league["hca"], 3),
                         "margin_sd": round(margin_sd(loader, earlier, season), 2)}}
-    return {"season": season, "through": meta["through"], "teams": rows}, meta
+    meta["ap_date"] = ap_date
+    return {"season": season, "through": meta["through"], "ap_date": ap_date, "teams": rows}, meta
 
 
 def three_point(loader, on: pd.Timestamp, season: int, ratings: dict) -> dict:

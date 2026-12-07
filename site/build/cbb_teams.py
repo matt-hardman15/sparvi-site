@@ -61,13 +61,37 @@ def summary(t: dict, n: int, label: str, through: str) -> str:
             f"Its {side[0]} ranks higher: {sgn(side[1])}, {ordinal(side[2])}.")
 
 
-def titles(t: dict, label: str) -> tuple[str, str]:
+def rank_line(t: dict, n: int, ap_date: str | None) -> str:
+    """The ranks a search for this team's ranking is after, each labeled with whose it is: "AP #19 (Nov 30) · Sparvi
+    rating #12 of 365". The source has no NCAA NET ranking, so none is shown."""
+    ours = f"Sparvi rating #{t['rank']} of {n}"
+    if ap_date is None:
+        return ours
+    return (f"AP #{t['ap']} ({day(ap_date)})" if t.get("ap") else f"AP: not ranked ({day(ap_date)})") + " · " + ours
+
+
+def poll_sentence(t: dict, ap_date: str | None) -> str:
+    """One sentence, by rule, setting the AP rank beside Sparvi's; empty before the season's first poll."""
+    if ap_date is None:
+        return ""
+    ap, rank = t.get("ap"), t["rank"]
+    if not ap:
+        return (f"It is not in the AP Top 25 of {long_day(ap_date)}" + (f"; Sparvi's net rating has it {ordinal(rank)}." if rank <= 25 else "."))
+    k = abs(ap - rank)
+    gap = "the same place" if k == 0 else f"{k} place{'s' if k > 1 else ''} {'higher' if rank < ap else 'lower'}"
+    return f"The AP poll of {long_day(ap_date)} ranks it {ordinal(ap)}; Sparvi's net rating has it {ordinal(rank)}, {gap}."
+
+
+def titles(t: dict, label: str, n: int, ap_date: str | None = None) -> tuple[str, str]:
+    """Title: the team and what people search for it (its ranking), then the season. Description: its current numbers."""
     name = t["team"]
-    opts = [f"{name} basketball {label}: rating and results", f"{name} basketball {label} rating", f"{name} basketball {label}", name]
+    opts = [f"{name} basketball ranking and ratings, {label}", f"{name} basketball ranking, {label}", f"{name} basketball {label}", name]
     title = next(x for x in opts if len(x) <= TITLE_BUDGET)
-    descs = [f"{name} men's basketball in {label}: net, offensive and defensive rating with Division I ranks, tempo, every result, and the games still to play.",
-             f"{name} men's basketball {label}: net, offensive and defensive rating with Division I ranks, tempo, results, and remaining schedule.",
-             f"{name} men's basketball {label}: ratings with Division I ranks, tempo, every result so far, and the games still on the schedule."]
+    lead = f"{name} is {t['w']}–{t['l']} in {label}: {ordinal(t['rank'])} of {n} in Sparvi's net rating ({sgn(t['net'])})"
+    poll = "" if ap_date is None else f", No. {t['ap']} in the AP poll" if t.get("ap") else ", not in the AP Top 25"
+    descs = [lead + poll + tail for tail in (". Offense, defense and tempo, every result and the games still to play.",
+                                             ". Ratings, every result and the schedule still to play.", ". Ratings, results and schedule.", ".")]
+    descs.append(f"{name} men's basketball {label}: ratings with Division I ranks, tempo, every result so far, and the games still on the schedule.")
     return title, next((x for x in descs if 120 <= len(x) <= 155), descs[-1])
 
 
@@ -76,11 +100,12 @@ def opp_link(g: list, slugs: dict) -> str:
     return f'<a href="/{path(slugs[opp])}/">{e(name)}</a>' if opp in slugs else e(name)
 
 
-def body(t: dict, games: list, slugs: dict, mates: list[dict], n: int, label: str, through: str) -> str:
+def body(t: dict, games: list, slugs: dict, mates: list[dict], n: int, label: str, through: str, ap_date: str | None = None) -> str:
     played = [g for g in games if g[4] in ("final", "no score")]
     ahead = [g for g in games if g[4] in ("scheduled", "postponed")]
     out = [f'<p class="kicker">{e(label)} · {e(t["conf"])}</p>',
-           f'<p class="page-summary">{e(summary(t, n, label, through))}</p>',
+           f'<p class="rank-line">{e(rank_line(t, n, ap_date))}</p>',
+           f'<p class="page-summary">{e(" ".join(x for x in (summary(t, n, label, through), poll_sentence(t, ap_date)) if x))}</p>',
            '<p class="note"><a href="/cbb/tools/team-ratings.html">All team ratings</a> · <a href="/cbb/teams/">All teams</a> · '
            '<a href="/cbb/tools/matchup.html?a=' + t["slug"] + '">Match this team up</a> · '
            '<a href="/cbb/tools/team-ratings.html#method">How the ratings work</a></p>',
@@ -105,6 +130,10 @@ def body(t: dict, games: list, slugs: dict, mates: list[dict], n: int, label: st
         out.append(f'<h2>{e(t["conf"])}</h2><ul class="team-index">' + "".join(
             f'<li><a href="/{path(m["slug"])}/">{e(m["team"])}</a> <span class="muted">{m["w"]}–{m["l"]} · {ordinal(m["rank"])} in net rating</span></li>'
             for m in mates) + "</ul>")
+    if ap_date:
+        out.append(f'<p class="note">The AP rank is the Associated Press Top 25 of {e(long_day(ap_date))}, a weekly vote of writers and '
+                   "broadcasters; it is shown for comparison and is not part of the rating. Sparvi's rank is this team's place among all "
+                   f"{n} Division I teams by net rating.</p>")
     out.append(f'<p class="note">Ratings and records run through the games of {e(long_day(through))} and are refit each morning. '
                f"The ratings count games between two Division I teams with possessions recorded ({t['games']} of this team's games so far); "
                "the record counts every game with a score. Opponents outside Division I have no page. "
@@ -118,18 +147,18 @@ def build(data: Path) -> list[dict]:
     meta = json.loads((data / "meta.json").read_text(encoding="utf-8"))
     games = json.loads((data / "team_games.json").read_text(encoding="utf-8"))["teams"]
     teams = sorted(ratings["teams"], key=lambda t: t["team"])
-    n, label, through = len(teams), meta["season_label"], ratings["through"]
+    n, label, through, ap_date = len(teams), meta["season_label"], ratings["through"], ratings.get("ap_date")
     slugs = {t["id"]: t["slug"] for t in teams}
     by_conf: dict[str, list[dict]] = {}
     for t in teams:
         by_conf.setdefault(t["conf"], []).append(t)
     pages = []
     for t in teams:
-        title, desc = titles(t, label)
+        title, desc = titles(t, label, n, ap_date)
         mates = sorted((m for m in by_conf[t["conf"]] if m["id"] != t["id"]), key=lambda m: m["rank"])
         u = f"{jsonld.BASE}{path(t['slug'])}/"
         pages.append({"path": path(t["slug"]), "title": title, "h1": f"{t['team']} basketball", "desc": desc,
-                      "body": body(t, games.get(str(t["id"]), []), slugs, mates, n, label, through),
+                      "body": body(t, games.get(str(t["id"]), []), slugs, mates, n, label, through, ap_date),
                       "ld": jsonld.sports_team(u, t["team"], "Basketball", t["conf"]),
                       "og": {"title": t["team"], "kicker": f"College basketball · {label}", "sub": f"{t['conf']} · {t['w']}–{t['l']}",
                              "stats": [("Net rating", sgn(t["net"])), ("Rank", f"{t['rank']} of {n}")]}})

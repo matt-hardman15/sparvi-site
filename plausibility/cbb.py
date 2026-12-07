@@ -65,7 +65,27 @@ def run(suite: Suite) -> None:
     suite.within(RATINGS, "Home court is worth between 1 and 6 points", meta["home_court_points"], 1, 6, ".1f", "points")
     suite.check(RATINGS, "The model's version and state are published", meta.get("model", {}).get("state") in ("validated", "experimental")
                 and bool(meta.get("model", {}).get("version")), str(meta.get("model", {}).get("state")))
+    ap_poll(suite, d, rows)
     three_point(suite, {r["id"]: r for r in rows})
+
+
+def ap_poll(suite: Suite, d: dict, rows: list[dict]) -> None:
+    """The AP rank shown beside Sparvi's (TRAFFIC-3): a real Top 25, dated, and not far from the ratings."""
+    ranked = sorted(r["ap"] for r in rows if r.get("ap") is not None)
+    if d.get("ap_date") is None:
+        suite.check(RATINGS, "No AP rank is shown without a poll date", not ranked, f"{len(ranked)} ranked teams")
+        return
+    # A Top 25 has 25 places; ties at the bottom have made it 26, and a ranked team outside Division I's rated teams
+    # would make it fewer. Ranks run 1 to 25 with none skipped at the top.
+    suite.check(RATINGS, "The AP poll is a Top 25 (23 to 27 ranked teams, ranks 1 to 25, a single No. 1)",
+                23 <= len(ranked) <= 27 and ranked[0] == 1 and ranked.count(1) == 1 and ranked[-1] <= 25, f"{len(ranked)} ranked, {ranked[:3]}…{ranked[-1:]}")
+    gap = (date.fromisoformat(d["through"]) - date.fromisoformat(d["ap_date"])).days
+    # Polls come out on Mondays through the season and once after the title game; the ratings run through yesterday.
+    suite.check(RATINGS, "The AP poll's date is not after the ratings' date by more than two days", gap >= -2, f"{d['ap_date']} against {d['through']}")
+    inside = sum(1 for r in rows if r.get("ap") is not None and r["rank"] <= 75)
+    # On Dec 6 2026 every one of the AP's 25 was in the rating's top 60. Fewer than 15 in the top 75 would mean the
+    # ranks were joined to the wrong teams.
+    suite.check(RATINGS, "Most AP-ranked teams are in the rating's top 75", inside >= 15, f"{inside} of {len(ranked)}")
 
 
 def three_point(suite: Suite, rated: dict) -> None:

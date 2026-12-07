@@ -133,3 +133,32 @@ def test_three_point_figures_shifted_for_every_team_fail(root, tmp_path):
     assert not ok and "Across teams the points a game average near zero" in f and "One row per rated team" in f
     assert "The three-point file is as recent as the ratings (within three days)" in f
     assert results["Each team's net-rating rank is the ratings page's"]["ok"] is None      # files from different mornings: not compared
+
+
+def test_an_ap_poll_that_is_not_a_top_25_or_is_joined_to_the_wrong_teams_fails(root, tmp_path):
+    def shuffle(d):                               # the ranks given to the bottom of Division I
+        ranked = [t["ap"] for t in d["teams"] if t.get("ap") is not None]
+        for t in d["teams"]:
+            t["ap"] = None
+        for t, k in zip(d["teams"][-len(ranked):], ranked, strict=True):
+            t["ap"] = k
+    edit(root, "ratings", shuffle)
+    ok, results = run(root, tmp_path)
+    assert not ok and "Most AP-ranked teams are in the rating's top 75" in failed(results)
+
+    def half(d):                                  # twelve teams, two of them No. 1, dated next month
+        seen = 0
+        for t in d["teams"]:
+            if t.get("ap") is not None:
+                seen += 1
+                t["ap"] = 1 if seen <= 2 else t["ap"] if seen <= 12 else None
+        d["ap_date"] = "2027-01-15"
+    edit(root, "ratings", half)
+    f = failed(run(root, tmp_path)[1])
+    assert "The AP poll is a Top 25 (23 to 27 ranked teams, ranks 1 to 25, a single No. 1)" in f
+    assert "The AP poll's date is not after the ratings' date by more than two days" in f
+
+    def undated(d):
+        d["ap_date"] = None
+    edit(root, "ratings", undated)
+    assert "No AP rank is shown without a poll date" in failed(run(root, tmp_path)[1])

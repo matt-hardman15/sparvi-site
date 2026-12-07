@@ -9,7 +9,37 @@ from __future__ import annotations
 
 from football.common.pages import League, game_log, ordinal, ordn, pick, signed, split_fact, splits, tiles
 
-__all__ = ["League", "ordinal", "static_block", "summary"]
+__all__ = ["League", "ordinal", "page_description", "page_title", "static_block", "summary"]
+
+TITLE_MAX = 60 - len(" – Sparvi")     # site/build/seo.py checks the full <title>
+DESC = (120, 155)
+
+
+def page_title(name: str, season: int) -> str:
+    """The page's <title>, without the site's suffix: the team, the season, then what the page shows. The first
+    option that fits; every option keeps the team and the season."""
+    options = [f"{name} {season}: efficiency and EPA by week", f"{name} {season} efficiency, EPA by week",
+               f"{name} {season}: EPA by week", f"{name} {season}"]
+    return next(o for o in options if len(o) <= TITLE_MAX)
+
+
+def page_description(L: League, team: str, season: int, first: int) -> str:
+    """The meta description: the record and the two ranks the page's tiles show, then what else is on the page.
+    Before a team's first game of the season it describes the page instead."""
+    T = L.teams[team]
+    name = T["name"]
+    plain = (f"{name} ({T['division']}) offense and defense in EPA per play and success rate, week by week, with pass and run "
+             f"splits and results, {first}–{season}.")
+    if L.val(team, "off_epa_adj") is None or L.val(team, "def_epa_adj") is None:
+        return plain
+    ro, n = L.field_rank(team, "off_epa_adj")
+    rd, _ = L.field_rank(team, "def_epa_adj", True)
+    now = f"{name} through week {L.week} of {season}: {L.record(team)}, {ordinal(ro)} of {n} on offense and {ordinal(rd)} on defense in "
+    options = [f"{now}opponent-adjusted EPA per play. Every week since {first}, with pass and run splits.",
+               f"{now}opponent-adjusted EPA per play. Week by week, with splits.",
+               f"{now}opponent-adjusted EPA per play. Week by week.", f"{now}opponent-adjusted EPA per play.",
+               f"{now}EPA per play, opponent-adjusted, week by week.", f"{now}EPA per play.", plain]
+    return next((o for o in options if DESC[0] <= len(o) <= DESC[1]), plain)
 
 
 def summary(L: League, team: str, season: int) -> str:

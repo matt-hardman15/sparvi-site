@@ -1,7 +1,7 @@
 ---
 title: "Tennessee Titans"
-pagetitle: "Tennessee Titans efficiency: EPA by week"
-description: "Tennessee Titans (AFC South) offense and defense in EPA per play and success rate, week by week, with pass and run splits and results, 2016–2026."
+pagetitle: "Tennessee Titans 2026: efficiency and EPA by week"
+description: "Tennessee Titans through week 12 of 2026: 1–10, 24th of 32 on offense and 30th on defense in opponent-adjusted EPA per play. Week by week, with splits."
 image: preview.png
 page-layout: full
 ---

@@ -1,7 +1,7 @@
 ---
 title: "San Francisco 49ers"
-pagetitle: "San Francisco 49ers efficiency: EPA by week"
-description: "San Francisco 49ers (NFC West) offense and defense in EPA per play and success rate, week by week, with pass and run splits and results, 2016–2026."
+pagetitle: "San Francisco 49ers 2026 efficiency, EPA by week"
+description: "San Francisco 49ers through week 12 of 2026: 10–1, 1st of 32 on offense and 7th on defense in opponent-adjusted EPA per play. Week by week, with splits."
 image: preview.png
 page-layout: full
 ---

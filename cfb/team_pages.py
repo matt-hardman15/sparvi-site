@@ -23,15 +23,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from PIL import Image  # noqa: E402
 
-from cfb.team_summary import League, power_rank, power_str, static_block, summary  # noqa: E402
+from cfb.team_summary import League, page_description, page_title, power_rank, power_str, static_block, summary  # noqa: E402
 from sparvi import plotstyle as ps  # noqa: E402
 from sparvi.config import ROOT, cfb  # noqa: E402
 
 CFG = cfb()
 DATA = ROOT / "site" / "data" / "cfb"
 PAGES = ROOT / "site" / "cfb" / "teams"
-TITLE_MAX = 60 - len(" – Sparvi")     # site/build/seo.py checks the full <title>
-DESC = (120, 155)
 
 teams = json.loads((DATA / "teams.json").read_text(encoding="utf-8"))
 meta = json.loads((DATA / "meta.json").read_text(encoding="utf-8"))
@@ -43,13 +41,6 @@ def load(season: int):
         week_files[season] = json.loads((DATA / f"team_week_{season}.json").read_text(encoding="utf-8"))
         game_files[season] = json.loads((DATA / f"team_games_{season}.json").read_text(encoding="utf-8"))
     return week_files[season], game_files[season]
-
-
-def fit(options: list[str], lo: int, hi: int, what: str) -> str:
-    for s in options:
-        if lo <= len(s) <= hi:
-            return s
-    raise ValueError(f"no {what} fits {lo}-{hi} characters: {options}")
 
 
 def yaml_str(s: str) -> str:
@@ -96,17 +87,10 @@ plt.rcParams["savefig.bbox"] = "standard"
 for t in teams:
     seasons = [s for s in t["seasons"] if s in meta["seasons"]]
     last, first = seasons[-1], seasons[0]
-    span = f"{first}–{last}" if first != last else str(first)
-    name, conf = t["name"], t["conf"]
-    pagetitle = fit([f"{name} football: power rating by week", f"{name}: power rating by week", f"{name} football ratings"],
-                    1, TITLE_MAX, f"title for {name}")
-    description = fit([
-        f"{name} ({conf}) college football power rating and opponent-adjusted offense and defense, week by week, with AP and CFP ranks and every game, {span}.",
-        f"{name} ({conf}) power rating and opponent-adjusted offense and defense, week by week, with AP and CFP ranks and every game, {span}.",
-        f"{name} power rating and opponent-adjusted offense and defense, week by week, with AP and CFP ranks and every game, {span}.",
-        f"{name} football: power rating, adjusted offense and defense, AP and CFP ranks, and every game result by season, {span}.",
-    ], *DESC, f"description for {name}")
+    name = t["name"]
     L = league(last)
+    pagetitle = page_title(name, last)          # the season the page opens on: a former FBS team's last FBS season
+    description = page_description(L, t, last, first, CFG.season, meta["seasons"][-1])
     current = last == CFG.season
     text, num = summary(L, t, last, CFG.season, meta["seasons"][-1])
     mates = [x for x in teams if x["conf"] == t["conf"] and x["id"] != t["id"] and CFG.season in x["seasons"]]

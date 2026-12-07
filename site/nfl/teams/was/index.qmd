@@ -1,7 +1,7 @@
 ---
 title: "Washington Commanders"
-pagetitle: "Washington Commanders efficiency: EPA by week"
-description: "Washington Commanders (NFC East) offense and defense in EPA per play and success rate, week by week, with pass and run splits and results, 2016–2026."
+pagetitle: "Washington Commanders 2026 efficiency, EPA by week"
+description: "Washington Commanders through week 12 of 2026: 5–5–1, 18th of 32 on offense and 15th on defense in opponent-adjusted EPA per play. Week by week."
 image: preview.png
 page-layout: full
 ---

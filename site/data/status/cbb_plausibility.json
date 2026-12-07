@@ -1,7 +1,7 @@
 {
  "sport": "cbb",
  "ok": true,
- "n_checks": 30,
+ "n_checks": 33,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -100,6 +100,24 @@
    "name": "The model's version and state are published",
    "ok": true,
    "detail": "validated"
+  },
+  {
+   "tool": "Basketball team ratings",
+   "name": "The AP poll is a Top 25 (23 to 27 ranked teams, ranks 1 to 25, a single No. 1)",
+   "ok": true,
+   "detail": "25 ranked, [1, 2, 3]…[25]"
+  },
+  {
+   "tool": "Basketball team ratings",
+   "name": "The AP poll's date is not after the ratings' date by more than two days",
+   "ok": true,
+   "detail": "2026-11-30 against 2026-12-06"
+  },
+  {
+   "tool": "Basketball team ratings",
+   "name": "Most AP-ranked teams are in the rating's top 75",
+   "ok": true,
+   "detail": "25 of 25"
   },
   {
    "tool": "Three-point luck article",

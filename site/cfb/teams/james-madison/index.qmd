@@ -1,7 +1,7 @@
 ---
 title: "James Madison Dukes"
-pagetitle: "James Madison football: power rating by week"
-description: "James Madison (Sun Belt) power rating and opponent-adjusted offense and defense, week by week, with AP and CFP ranks and every game, 2022–2026."
+pagetitle: "James Madison football 2026: power rating by week"
+description: "James Madison (Sun Belt) through week 14 of 2026: 9–3, power rating +10.8, 24th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full
 ---

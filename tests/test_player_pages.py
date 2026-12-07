@@ -116,6 +116,58 @@ def test_titles_and_descriptions_fit_and_are_unique():
     assert t.most_common(1)[0][1] == 1 and d.most_common(1)[0][1] == 1
 
 
+def test_titles_name_the_player_the_page_and_the_season():
+    """The player first, then what his page holds, then the season. A pitcher with no MLB pitch is never given a title
+    that drops the level for a longer phrase when the level fits; a hitter's page is Triple-A data."""
+    season = META["season"]
+    n = Counter(p["name"] for p in PLAYERS)
+    seen = Counter()
+    for p in PLAYERS:
+        fin = sm.final(p)
+        title, _ = pp.titles(p, fin, season, n[p["name"]] > 1)
+        assert title.startswith(p["name"]) and title.endswith(f", {season}"), title
+        pitching, hitting, aaa_only = pp.page_kind(fin)
+        assert ("pitch grades" in title) == pitching or title.endswith(f"{p['name']}, {season}"), title
+        assert "MLB" not in title
+        if "Triple-A" in title:
+            assert aaa_only or (hitting and not pitching), title
+        if not sm.roles(fin) and "MLB" not in fin:          # nothing but the small-sample note on the page
+            assert "Statcast profile" in title, title
+        seen["two-way" if pitching and hitting else "pitcher" if pitching else "hitter" if hitting else "small"] += 1
+    assert all(seen[k] for k in ("two-way", "pitcher", "hitter", "small")), seen
+
+
+def test_every_description_number_is_on_the_page():
+    """A description built from the season's numbers prints them as the page's tiles and tables do."""
+    season, numeric = META["season"], 0
+    n = Counter(p["name"] for p in PLAYERS)
+    for p in PLAYERS:
+        fin = sm.final(p)
+        _, desc = pp.titles(p, fin, season, n[p["name"]] > 1)
+        if not sm.indexable(fin):
+            assert "small" in desc, desc                    # under every threshold: the description says so, as the page does
+            continue
+        assert desc == pp.numbers(p["name"], fin, season, True), desc      # no indexed page falls back to a description without numbers
+        text, tokens = page_text(p), set(NUM.findall(page_text(p)))
+        for x in NUM.findall(desc.replace(p["name"], "")):
+            assert x in tokens or x in text or x == str(season), f"{p['name']}: {x} is in the description but not on the page"
+        numeric += 1
+    assert numeric > 1500
+
+
+def test_archived_page_titles_carry_the_archived_season():
+    """A player with no data this season keeps a page of his last one: its title and description name that season, and
+    do not promise the trend charts an archived page doesn't have."""
+    from sparvi.player_archive import slim
+    last = META["season"] - 1
+    for p in PLAYERS[:400]:
+        old = {**slim(p), "season": last}
+        title, desc = pp.titles(old, sm.final(old), old["season"], False, trends=False)
+        assert title.startswith(p["name"]) and title.endswith(f", {last}") and str(META["season"]) not in title + desc, title
+        assert f"in {last}" in desc or f"small {last}" in desc, desc
+        assert 120 <= len(desc) <= 155 and len(title) <= pp.TITLE_BUDGET and "moved through" not in desc, desc
+
+
 def test_fill_escapes_and_marks_noindex():
     shell = "<head><title>ZZTITLEZZ – Sparvi</title></head><h1>ZZHONEZZ</h1><p>ZZDESCRIPTIONZZ</p>ZZBODYZZ"
     out = pp.fill(shell, 'A "B" & C', "<x>", "d", "<b>body</b>", "https://sparvi.io/baseball/players/a-1/", noindex=True)

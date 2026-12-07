@@ -76,20 +76,117 @@ def first_fit(options: list[str], lo: int, hi: int) -> str | None:
     return next((o for o in options if lo <= len(o) <= hi), None)
 
 
-def titles(p: dict, fin: dict, season: int, dup: bool) -> tuple[str, str]:
-    """(page title, description) within the S1 limits. Duplicate names carry the team."""
+def describe(lead: str, parts: list[tuple[str, str]], tails: list[str]) -> str | None:
+    """A description made of the page's numbers: `lead`, then every part that still fits, in priority order (a "fact"
+    joins the list after the colon, an "also" is a sentence of its own), then one of `tails` if it is still short.
+    None if nothing lands inside the limits."""
+    def render(facts: list[str], also: list[str]) -> str:
+        return lead + (": " + ", ".join(facts) if facts else "") + "." + "".join(f" {x}" for x in also)
+
+    facts: list[str] = []
+    also: list[str] = []
+    for kind, text in parts:
+        trial = (facts + [text], also) if kind == "fact" else (facts, also + [text])
+        if len(render(*trial)) <= DESC_MAX:
+            facts, also = trial
+    out = render(facts, also)
+    return out if DESC_MIN <= len(out) <= DESC_MAX else first_fit([f"{out} {t}" for t in tails], DESC_MIN, DESC_MAX)
+
+
+def page_kind(fin: dict) -> tuple[bool, bool, bool]:
+    """(pitching, hitting, Triple-A only) as the page shows them. Pitching: a pitching section with a real sample, or
+    the MLB arsenal table a page below every threshold still shows. Triple-A only: no MLB pitch on the page at all."""
+    roles = sm.roles(fin)
+    pitching = bool({"AAA", "MLB"} & set(roles)) or (not roles and "MLB" in fin)
+    return pitching, "hitter" in roles, pitching and "MLB" not in fin
+
+
+def title_options(who: str, fin: dict, season: int) -> list[str]:
+    """Titles to try, longest first: the name, what the page holds, the season. Hitting data is Triple-A only; a
+    pitcher's title names the level only when he has no MLB pitches."""
+    pitching, hitting, aaa_only = page_kind(fin)
+    t = []
+    if pitching:
+        lvl = "Triple-A " if aaa_only else ""
+        if hitting:
+            t.append(f"{who} pitch grades and swing decisions, {season}")
+        t += [f"{who} pitch mix, Stuff+ and pitch grades, {season}", f"{who} {lvl}Stuff+ and pitch grades, {season}",
+              f"{who} Stuff+ and pitch grades, {season}", f"{who} {lvl}pitch grades, {season}", f"{who} pitch grades, {season}"]
+    elif hitting:
+        t += [f"{who} swing decisions and contact quality, {season}", f"{who} Triple-A swing decisions, {season}",
+              f"{who} swing decisions, {season}"]
+    else:
+        t.append(f"{who} Statcast profile, {season}")
+    return list(dict.fromkeys(t + [f"{who}, {season}"]))
+
+
+def numbers(name: str, fin: dict, season: int, trends: bool) -> str | None:
+    """The description from the numbers the page's tiles and arsenal table print (same formatting), or None."""
+    roles = sm.roles(fin)
+    if not roles:
+        return None
+
+    def fact(value, text: str) -> list[tuple[str, str]]:
+        return [] if value is None else [("fact", text)]
+
+    def top_pitch(r: dict) -> list[tuple[str, str]]:
+        a = next(iter(r.get("arsenal") or []), None)
+        if not a or a.get("usage_pct") is None:
+            return []
+        grade = "" if a.get("stuff_plus") is None else f", {sm.num(a['stuff_plus'], 0)} Stuff+"
+        return [("also", f"Most-used pitch: {sm.PITCH.get(a['pt'], a['pt'])} ({sm.pct(a['usage_pct'], 0)}{grade}).")]
+
+    def club(r: dict) -> str:
+        return f" for {r['team']}" if r.get("team") else ""
+
+    h, a, m = (fin[k] if k in roles else None for k in ("hitter", "AAA", "MLB"))
+    bat = [("also", f"Also had {h['pa']} Triple-A plate appearances.")] if h else []
+    moved = ", and how each grade moved through the season" if trends else ""
+    pitch_tails = [f"Stuff+, Location+ and Pitching+ for every pitch{moved}.", "Stuff+, Location+ and Pitching+ for every pitch.",
+                   "Grades for every pitch.", "Grades by pitch."]
+    if m:
+        lead = f"{name} threw {sm.intc(m['pitches'])} MLB pitches{club(m)} in {season}"
+        parts = (fact(m.get("stuff_plus"), f"{sm.num(m.get('stuff_plus'), 0)} Stuff+") + top_pitch(m)
+                 + fact(m.get("pitching_plus"), f"{sm.num(m.get('pitching_plus'), 0)} Pitching+")
+                 + fact(m.get("k_pct"), f"{sm.pct(m.get('k_pct'))} strikeout rate") + fact(m.get("bb_pct"), f"{sm.pct(m.get('bb_pct'))} walk rate")
+                 + ([("also", f"Also faced {a['bf']} Triple-A batters.")] if a else []) + bat)
+        return describe(lead, parts, pitch_tails)
+    if a and not (h and h["pa"] >= a["bf"]):      # a position player who also pitched leads with his hitting
+        lead = f"{name} faced {a['bf']} Triple-A batters{club(a)} in {season}"
+        parts = (fact(a.get("stuff_plus"), f"{sm.num(a.get('stuff_plus'), 0)} Stuff+") + top_pitch(a)
+                 + fact(a.get("k_pct"), f"{sm.pct(a.get('k_pct'))} strikeout rate") + fact(a.get("bb_pct"), f"{sm.pct(a.get('bb_pct'))} walk rate")
+                 + bat)
+        return describe(lead, parts, pitch_tails)
+    lead = f"{name} had {h['pa']} Triple-A plate appearances{club(h)} in {season}"
+    parts = (fact(h.get("xwoba"), f"{sm.woba(h.get('xwoba'))} xwOBA") + fact(h.get("chase_pct"), f"{sm.pct(h.get('chase_pct'))} chase rate")
+             + fact(h.get("hard_hit_pct"), f"{sm.pct(h.get('hard_hit_pct'))} hard-hit rate")
+             + fact(h.get("ev90"), f"{sm.num(h.get('ev90'))} mph EV90")
+             + ([("also", f"Also faced {a['bf']} Triple-A batters as a pitcher.")] if a else []))
+    moved = ", and how each moved through the season" if trends else ""
+    return describe(lead, parts, [f"Swing decisions, contact quality and Triple-A percentiles{moved}.",
+                                  "Swing decisions, contact quality and Triple-A percentiles.", "With Triple-A percentiles."])
+
+
+def titles(p: dict, fin: dict, season: int, dup: bool, trends: bool = True) -> tuple[str, str]:
+    """(page title, description) within the S1 limits. The title is the player's name, what the page holds and the
+    season; the description is the season's numbers as the page prints them. Duplicate names carry the team.
+    `trends` is False for an archived season's page, which has no charts."""
     name = p["name"]
     team = next(iter(sm.teams(p, fin)), "").split(" (")[0]
     who = f"{name} ({team})" if dup and team else name
-    pitcher = bool({"AAA", "MLB"} & set(sm.roles(fin)))
-    if pitcher:
-        t = [f"{who} {season} stats: Stuff+ and pitch grades", f"{who} {season} Stuff+ and pitch grades",
-             f"{who} {season} stats and Stuff+", f"{who} {season} stats"]
-    else:
-        t = [f"{who} {season} Triple-A stats and percentiles", f"{who} {season} Triple-A stats", f"{who} {season} stats"]
-    title = first_fit(t, 1, TITLE_BUDGET) or who[:TITLE_BUDGET]
+    title = first_fit(title_options(who, fin, season), 1, TITLE_BUDGET) or who[:TITLE_BUDGET]
+    desc = numbers(name, fin, season, trends)
+    if desc:
+        return title, desc
     where = "; ".join(t.replace(" (", ", ").rstrip(")") for t in sm.teams(p, fin)) or "MLB and Triple-A"
-    if pitcher:
+    if not sm.roles(fin):       # under every threshold: the page says so, and so does its description
+        lv = " and ".join(sm.LEVEL[k] for k in ("AAA", "MLB") if k in fin) or "Triple-A"
+        floor = f"{sm.MIN_PA} plate appearances, {sm.MIN_BF} batters faced or {sm.MIN_MLB_PITCHES} MLB pitches"
+        tails = [f" has a small {season} Statcast sample in {lv}: under the {floor} this site uses for a full profile.",
+                 f" has a small {season} sample in {lv}: under the {floor} this site uses for a full profile.",
+                 f" has a small {season} sample: under the {floor} this site uses for a full profile.",
+                 f" has a small {season} sample: under the {floor} for a full profile."]
+    elif page_kind(fin)[0]:
         tails = [f" {season} Statcast profile: Stuff+, Location+, and Pitching+ by pitch, strikeout and walk rates, and how each moved through the season.",
                  f" {season} Statcast profile: Stuff+, Location+, and Pitching+ by pitch, and how each grade moved through the season.",
                  f" {season} Statcast profile: Stuff+, Location+, and Pitching+ by pitch, plus season trends.",
@@ -103,8 +200,6 @@ def titles(p: dict, fin: dict, season: int, dup: bool) -> tuple[str, str]:
         or first_fit([f"{name}{t}" for t in tails], DESC_MIN, DESC_MAX) \
         or f"{name} ({where}){tails[-1]}"
     return title, desc
-
-
 
 
 def kicker(p: dict, season: int) -> str:
@@ -304,16 +399,19 @@ def main() -> int:
     archives = sorted(DATA.glob("archive/players_*.json"), key=lambda f: -int(f.stem.split("_")[1]))
     loaded = {f: json.loads(f.read_text(encoding="utf-8")) for f in archives}
     n_archived = 0
+    found = {pid: next((f for f in archives if pid in loaded[f] and int(f.stem.split("_")[1]) < season), None)
+             for pid in reg if pid not in current}
+    old_n = Counter((loaded[f][pid]["name"], loaded[f][pid]["season"]) for pid, f in found.items() if f is not None)
     for pid, paths in reg.items():
         if pid in current:
             continue
-        f = next((f for f in archives if pid in loaded[f] and int(f.stem.split("_")[1]) < season), None)
+        f = found[pid]
         if f is None:
             continue
         p = loaded[f][pid]
         fin, last = sm.final(p), p["season"]
         ok = sm.indexable(fin)
-        title, desc = titles(p, fin, last, False)
+        title, desc = titles(p, fin, last, old_n[(p["name"], last)] > 1, trends=False)   # the title's season is the archived one
         ld = jsonld.script(jsonld.profile_page(url(paths[-1]), p["name"], []))
         page = fill(shell, title, p["name"], desc, body(p, last, fin, current=season), url(paths[-1]), noindex=not ok, head=ld)
         og.append(og_spec(p, fin, last, f"{PREFIX}{paths[-1]}/index.html", False))

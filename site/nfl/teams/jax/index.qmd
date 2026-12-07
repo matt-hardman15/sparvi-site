@@ -1,7 +1,7 @@
 ---
 title: "Jacksonville Jaguars"
-pagetitle: "Jacksonville Jaguars efficiency: EPA by week"
-description: "Jacksonville Jaguars (AFC South) offense and defense in EPA per play and success rate, week by week, with pass and run splits and results, 2016–2026."
+pagetitle: "Jacksonville Jaguars 2026 efficiency, EPA by week"
+description: "Jacksonville Jaguars through week 12 of 2026: 8–3, 6th of 32 on offense and 5th on defense in opponent-adjusted EPA per play. Week by week, with splits."
 image: preview.png
 page-layout: full
 ---

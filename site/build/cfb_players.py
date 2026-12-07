@@ -154,12 +154,20 @@ def summary(p: dict) -> str:
     return " ".join(out)
 
 
+def portal_title(who: str, p: dict) -> str:
+    """The page's <title>, without the site's suffix: the player first, then the portal window his page is about (the
+    year in the kicker's "January 2027 window"; his record's own window, so a page kept from an earlier window names
+    that one). The first option that fits; every option keeps the name and the window."""
+    w = p["window"]
+    opts = [f"{who}, {p['from']} {p['pos']}: {w} transfer portal profile", f"{who} {w} transfer portal profile and stats",
+            f"{who} {w} transfer portal profile", f"{who}: {w} transfer portal", f"{who}: {w} portal", f"{who}, {w}"]
+    return next((x for x in opts if len(x) <= TITLE_BUDGET), who[:TITLE_BUDGET])
+
+
 def titles(p: dict, dup: bool) -> tuple[str, str]:
     one, _ = POS[p["pos"]]
     who = f"{p['name']} ({p['from']})" if dup else p["name"]
-    opts = [f"{who}, {p['from']} {p['pos']}: transfer portal profile", f"{who} transfer portal profile and stats",
-            f"{who} transfer portal profile", f"{who}: transfer portal", who]
-    title = next((x for x in opts if len(x) <= TITLE_BUDGET), opts[-1][:TITLE_BUDGET])
+    title = portal_title(who, p)
     descs = [f"{p['name']}, {p['from']} {one}, in the transfer portal: season-by-season stats, opponent-adjusted efficiency, percentile profile, similar players and best-fit programs.",
              f"{p['name']}, {p['from']} {one}, in the transfer portal: season stats, opponent-adjusted efficiency, percentile profile, similar players and best fits.",
              f"{p['name']}, {p['from']} {one}: transfer portal status, season stats, opponent-adjusted efficiency, percentile profile and best-fit programs.",
@@ -514,9 +522,7 @@ def def_summary(p: dict) -> str:
 def def_titles(p: dict, dup: bool) -> tuple[str, str]:
     one, _ = DEF_POS[p["pos"]]
     who = f"{p['name']} ({p['from']})" if dup else p["name"]
-    opts = [f"{who}, {p['from']} {p['pos']}: transfer portal profile", f"{who} transfer portal profile and stats",
-            f"{who} transfer portal profile", f"{who}: transfer portal", who]
-    title = next((x for x in opts if len(x) <= TITLE_BUDGET), opts[-1][:TITLE_BUDGET])
+    title = portal_title(who, p)
     descs = [f"{p['name']}, {p['from']} {one}, in the transfer portal: tackles, tackles for loss, sacks and passes defended by season, with his size, level and status.",
              f"{p['name']}, {p['from']} {one}, in the transfer portal: tackles, sacks and passes defended by season, with size, level and portal status.",
              f"{p['name']} ({p['pos']}) in the transfer portal: tackles, tackles for loss, sacks and passes defended by season, with size, level and status.",

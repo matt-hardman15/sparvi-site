@@ -4,13 +4,17 @@ from __future__ import annotations
 
 import math
 
-from static_tools import ROWS, Static, esc, link, load, num, signed_minus
+from static_tools import ROWS, Static, esc, link, load, long_date, num, signed_minus
 
 Z80 = 1.2815515655446004
 
 
 def _team(t: dict) -> str:
     return link(f"/cbb/teams/{t['slug']}/", esc(t["team"]))
+
+
+def _ordinal(n: int) -> str:
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
 def _record(t: dict) -> str:
@@ -29,8 +33,15 @@ def ratings() -> Static:
                f"{_team(best_off)} has the best offense ({signed_minus(best_off['off'])}) and {_team(best_def)} the best defense "
                f"({signed_minus(best_def['def'])}). The ratings count {meta['games']:,} games; home court is worth "
                f"{num(meta['home_court_points'])} points of margin.")
-    cols = [("Rank", ""), ("Team", "l"), ("Conference", "l"), ("Record", ""), ("Net", ""), ("Offense", ""), ("Defense", ""), ("Tempo", ""), ("Games", "")]
-    rows = [[str(t["rank"]), _team(t), esc(t["conf"]), _record(t), signed_minus(t["net"]), signed_minus(t["off"]), signed_minus(t["def"]),
+    if d.get("ap_date"):
+        ranked = [t for t in teams if t.get("ap") is not None]
+        both = sum(1 for t in ranked if t["rank"] <= 25)
+        one = next((t for t in ranked if t["ap"] == 1), None)
+        summary += (f" Of the {len(ranked)} teams in the AP Top 25 of {long_date(d['ap_date'])}, {both} are in the top 25 by net rating"
+                    + (f"; the AP's No. 1, {_team(one)}, is {_ordinal(one['rank'])}." if one else "."))
+    cols = [("Rank", ""), ("Team", "l"), ("Conference", "l"), ("Record", ""), ("AP", ""), ("Net", ""), ("Offense", ""), ("Defense", ""), ("Tempo", ""), ("Games", "")]
+    rows = [[str(t["rank"]), _team(t), esc(t["conf"]), _record(t), "" if t.get("ap") is None else str(t["ap"]),
+             signed_minus(t["net"]), signed_minus(t["off"]), signed_minus(t["def"]),
              num(t["tempo"]), str(t["games"])] for t in teams[:ROWS]]
     return Static(summary, d["through"], cols, rows, asof_label="Through the games of",
                   caption=f"The top {len(rows)} of {n} teams by net rating. The full table, by conference, loads with the page.")
