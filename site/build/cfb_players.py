@@ -353,6 +353,7 @@ def load(data: Path) -> tuple[list[dict], dict[str, dict]]:
 
 # ---- defenders (DEF-PAGES) -------------------------------------------------------------------------------------------
 DEF_LIST = "/cfb/tools/portal-defense.html"
+DEF_COMPARE = "/cfb/tools/portal-compare-defense.html"
 DEF_POS = {"EDGE": ("edge rusher", "edge rushers"), "CB": ("cornerback", "cornerbacks"), "S": ("safety", "safeties"),
            "LB": ("linebacker", "linebackers"), "DL": ("defensive lineman", "defensive linemen")}
 DEF_INDEX_MIN = 10        # tackles last season for a defender's page to be indexed: under it the page has little to say
@@ -535,7 +536,9 @@ def def_body(p: dict, head: dict, team_link, player_path=lambda pid: None) -> st
     one, many = DEF_POS[p["pos"]]
     out = [f'<p class="kicker">{e(one.capitalize())} · Transfer portal, {e(window_label(head["opens"]))}</p>',
            f'<p class="page-summary">{e(def_summary(p))}</p>',
-           f'<p class="note"><a href="{DEF_LIST}?grp={e(p["grp"])}">Portal defenders</a> · <a href="/cfb/players/">All portal players</a> · '
+           f'<p class="note"><a href="{DEF_LIST}?grp={e(p["grp"])}">Portal defenders</a> · '
+           + (f'<a href="{DEF_COMPARE}?p={quote(p["url"])}">Compare with other defenders</a> · ' if p.get("url") else "")
+           + '<a href="/cfb/players/">All portal players</a> · '
            '<a href="/cfb/tools/portal-board.html">Transfer portal board</a> · '
            f'<a href="{DEF_LIST}#how-to-read-it">How to read these numbers</a></p>']
     facts = [["From", team_link(p["from"]) + f' <span class="muted">{e(LEVEL.get(p["lvl"], p["lvl"]))}</span>'], ["Position", e(one.capitalize())]]

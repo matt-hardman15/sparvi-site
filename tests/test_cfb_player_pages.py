@@ -225,6 +225,7 @@ def test_a_defender_gets_a_page_of_his_season_lines_with_no_grade(tmp_path):
     assert "credited with 88.5 tackles, 9.5 for loss, 3 sacks, 2 passes defended, 1 interception for Alpha State" in a["body"]
     assert "That was 11.8% of Alpha State&#x27;s tackles." in a["body"] and "<td>88.5</td>" in a["body"] and "<td>31</td>" in a["body"]
     assert "portal-defense.html?grp=LB" in a["body"] and "Seasons left (estimate)" in a["body"]
+    assert 'href="/cfb/tools/portal-compare-defense.html?p=avery-stone-900"' in a["body"]         # DEF-COMPARE
     assert "thrown away from" not in a["body"] and "throw away from a good" in t["body"]                       # the caution is the defensive backs'
     assert "has committed to Beta Tech" in t["body"] and "He has no defensive statistics on record for 2026." in b["body"]
     assert "Avery Stone" in pages["cfb/players"]["body"] and "3 defenders" in pages["cfb/players"]["body"]

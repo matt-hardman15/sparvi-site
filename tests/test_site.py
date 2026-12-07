@@ -950,6 +950,60 @@ def compare_paths(n=2, pos="QB", window=None):
     return [r["url"] for r in rows if r["pos"] == pos and r.get("url")][:n]
 
 
+def act_cfb_compare_defense(p):
+    """DEF-COMPARE: with no players asked for, the first two of the group; add, remove, position groups; a program's
+    need rows where the file has need lists; the address keeps the players; experimental wherever a percentile shows."""
+    d = json.loads((DATA / "cfb" / "portal" / "defense_2027.json").read_text(encoding="utf-8"))
+    cols = lambda: p.locator("#t table.cmp thead th").count() - 1  # noqa: E731
+    assert cols() == 2 and "p" not in query(p)
+    text = p.text_content("#t table.cmp")
+    for sec in ("At a glance", "2026 season, as the record has it", "Season by season"):
+        assert sec in text, sec
+    assert p.locator("#t table.cmp thead a[href^='/cfb/players/']").count() == 2
+    shown = [a.get_attribute("href").strip("/").split("/")[-1] for a in p.locator("#t table.cmp thead a[href^='/cfb/players/']").all()]
+    edge = [r for r in d["players"] if r["grp"] == "EDGE" and r.get("url")]
+    assert set(shown) <= {r["url"] for r in edge}
+    if d.get("profile"):
+        assert "Profile, 2026 (experimental)" in text and "experimental" in p.text_content("#tcap") and d["profile"]["model"] in p.text_content("#tcap")
+        assert "Disruption plays above a backup" in text
+        if d.get("need"):
+            mine = {r["id"]: r for r in edge}
+            first = [mine[i] for i in d["need"]["order"]["DL"] if i in mine][:2]         # the group's own room, in the rule's order
+            assert len(first) < 2 or shown == [r["url"] for r in first]
+            assert p.locator("#t table.cmp td[style*='background']").count() >= 4
+    else:
+        assert "no profile" in p.text_content("#tcap") and "Profile," not in text
+    # Add a third, then the list is full; remove one.
+    add = p.locator("#c2 label", has_text="Add a player").locator("select")
+    third = next(r for r in sorted(edge, key=lambda r: r["name"]) if r["url"] not in shown)
+    add.select_option(third["url"]); wait(p)
+    assert cols() == 3 and query(p)["p"].split(",") == [*shown, third["url"]]
+    assert p.locator("#c2 label", has_text="Add a player").locator("select").is_disabled()
+    p.locator("#t table.cmp thead button.cmp-x").first.click(); wait(p)
+    assert cols() == 2 and query(p)["p"].split(",") == [shown[1], third["url"]]
+    # A program's need rows, in a file with need lists: his room there, what it is losing, his group and his place.
+    if d.get("need"):
+        from cfb.portal import defense_need as DN
+        prog = next(x["team"] for x in d["programs"] if x["team"] not in {third["from"], *[r["from"] for r in edge if r["url"] == shown[1]]})
+        select(p, "#c", "Program", prog)
+        text = p.text_content("#t table.cmp")
+        assert query(p)["prog"] == prog and f"{prog}'s need (not scheme fit)" in text and "never scheme fit" in p.text_content("#tcap")
+        if third.get("prof", {}).get("reg") and not (third.get("dest") and third["dest"] != prog):
+            room = DN.ROOM[third["prof"]["pos"]]
+            lst = dict((r, rows_) for r, _, rows_ in DN.program_lists(d, prog))[room]
+            k = [x["id"] for x in lst].index(third["id"])
+            n = k + 1
+            suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+            assert f"{n}{suffix} of {len(lst)}" in text
+        select(p, "#c", "Program", "")
+        assert "prog" not in query(p) and "need (not scheme fit)" not in p.text_content("#t table.cmp")
+    else:
+        assert p.locator("#c label", has_text="Program").count() == 0
+    seg(p, "#c", "Linebackers")
+    assert query(p)["grp"] == "LB" and cols() == 2 and "p" not in query(p)
+    seg(p, "#c", "Edge")
+
+
 def act_cfb_compare(p):
     """BOARD-COMPARE: with no players asked for, the two with the most value at the position; add, remove, a program's
     rows, position tabs; the address keeps the players."""
@@ -1264,6 +1318,7 @@ PAGES = [
     ("cfb-cfp-12", "/cfb/did-the-committee-pick-the-best-12/", act_cfp),
     ("cfb-portal-defense", "/cfb/tools/portal-defense.html", act_cfb_defense),
     ("cfb-portal-compare", "/cfb/tools/portal-compare.html", act_cfb_compare),
+    ("cfb-portal-compare-defense", "/cfb/tools/portal-compare-defense.html", act_cfb_compare_defense),
     ("cfb-portal-compare-link", lambda: "/cfb/tools/portal-compare.html?p=" + ",".join(compare_paths(3, "RB", 2026)), act_cfb_compare_link),
     ("cfb-players", "/cfb/players/", act_cfb_players_index),
     ("cfb-player", "/cfb/players/drew-mestemaker-5219834/", act_cfb_player),
@@ -1695,7 +1750,7 @@ def test_portal_board_link_to_a_program_opens_on_its_list(browser, base_url):
     p, errs = ctx.new_page(), []
     p.on("pageerror", lambda e: errs.append(str(e)))
     try:
-        for page, sel in (("portal-board", f"?win={win}&prog={team.replace(' ', '%20')}&list=fit&pos=QB"), ("portal-defense", ""), ("portal-compare", "")):
+        for page, sel in (("portal-board", f"?win={win}&prog={team.replace(' ', '%20')}&list=fit&pos=QB"), ("portal-defense", ""), ("portal-compare", ""), ("portal-compare-defense", "")):
             p.goto(base_url + f"/cfb/tools/{page}.html{sel}")
             p.wait_for_selector("table.s-table", timeout=15000)
             wait(p, 600)

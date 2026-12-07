@@ -173,6 +173,7 @@ label.need-two { display: block; margin: .3rem 0 .6rem; font-size: .9rem; }</sty
       html += `</tbody></table></div><p class="caption" data-more="${L.room}">${show.length} of ${all.length} shown` + (all.length > show.length ? `; the rest follow in the same order.` : `.`) + `</p>`;
     }
     const PF = data.profile;
+    html += `<p class="caption"><a href="/cfb/tools/portal-compare-defense.html?win=${st.win}&prog=${encodeURIComponent(P.team)}">Compare defenders side by side for ${esc(P.team)}</a></p>`;
     html += `<p class="caption" id="ncap">A match of what ${esc(P.team)} is losing with what each player produced last season. Not scheme fit: the record has no fronts, coverages or alignments. `
       + `Rooms are in order of the share of tackles leaving. Players are portal entrants with a profile, not committed elsewhere, in three labelled groups by the level they played at, and inside a group in order of `
       + `production above a backup at their own level (tackles for linebackers). Inside a group the order is the same for every program. Seasons left never changes the order. `
@@ -310,6 +311,8 @@ label.need-two { display: block; margin: .3rem 0 .6rem; font-size: .9rem; }</sty
 **A program's openings** show what it is losing on defense. Choose a program above the list, or sort the table under it. For each of three rooms (the front, linebackers, defensive backs) there are two shares of last season's work credited to players expected to leave: the room's tackles, and its disruption, which is tackles for loss, passes defended and interceptions together. A portal entry counts in full. A player past his third season counts at the rate such players have been gone the next season, mostly eligibility running out. Underclassmen who haven't entered the portal count as returning. The front is one room because the season statistics don't separate edge players from interior linemen the same way at every school.
 
 **A program's need lists** appear when a program is chosen, in a window whose defenders have a profile. They follow a rule that is written under them, and nothing in them is a forecast. The rooms come in order of what the program is losing. Under each room are the portal defenders with a profile who play there, leaving out the program's own players and anyone committed elsewhere. Players who last played at the program's level or above come first; players from a level below come after, in their own labelled group, because nothing tested says how production carries up a level. Inside a group the order is production above a backup at his own level: disruption plays, or tackles for a linebacker. That order is the same for every program, so the lists differ between programs in which room comes first and who counts as a step up. It is a match of need and production. It is not scheme fit: the record has no fronts, coverages or alignments.
+
+**To put two or three defenders side by side,** with a program's need beside them, use [Compare portal defenders](/cfb/tools/portal-compare-defense.html).
 
 **Team tkl %** is a player's share of every tackle credited to his team's defenders. It hints at how central he was, and it is still a box-score count: a linebacker piles up tackles that a corner or a nose tackle never will.
 
