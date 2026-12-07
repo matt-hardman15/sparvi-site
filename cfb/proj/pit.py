@@ -87,9 +87,26 @@ def season(L, s: int) -> dict:
     team["rec_ypd"] = team["rec_yards"] / team["pass"].clip(lower=1)
     validate_season(s, team, p, S.work(ev, pos))
     cache[s] = {"p": p, "team": team, "conf": conf, "work": S.work(ev, pos), "eff": S.efficiency(ev, pos),
+                "tg": _targets(ev, grp, team, conf, s),
                 "roster": L.load(f"players_roster_{s}", as_of),
                 "played": ev.groupby("player_id")["offense"].agg(lambda x: x.mode().iloc[0]).to_dict()}
     return cache[s]
+
+
+def _targets(ev: pd.DataFrame, grp: pd.Series, team: pd.DataFrame, conf: dict, s: int) -> dict:
+    """Season s by targets (2.0.0, the unit of the fit model's share for a receiver): each wide receiver's and tight
+    end's targets and the receiving yards on them, and each team's targets per pass play. A target is a pass whose
+    text names the receiver, which under-counts incompletions. No projection of 1.x reads this."""
+    tg = ev[ev["opp"] == "target"]
+    tg = tg.assign(pos=grp[tg.index], cy=tg["yards"].where(tg["complete"] == 1, 0.0))
+    r = tg[tg["pos"].isin(["WR", "TE"])]
+    p = r.groupby("player_id").agg(n=("cy", "size"), yards=("cy", "sum"), team=("offense", lambda x: x.mode().iloc[0]),
+                                   pos=("pos", "first")).reset_index()
+    p["level"] = [LEVEL[LB.tier(t, s, conf)] for t in p["team"]]
+    p["rate"] = p["yards"] / p["n"]
+    tm = team.set_index("team")[["pass"]].join(tg.drop_duplicates("play_id").groupby("offense").size().rename("targets")).fillna(0.0)
+    tm["tpp"] = (tm["targets"] / tm["pass"].clip(lower=1)).clip(upper=1.0)
+    return {"p": p.assign(season=s), "team": tm.reset_index().assign(season=s)}
 
 
 # ---- range assertions (DATA-QA, Matt Nov 16): a value outside these fails the build instead of reaching a model ---------

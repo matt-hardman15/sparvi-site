@@ -159,6 +159,13 @@ def export(t: int, as_of: pd.Timestamp) -> dict:
         rg = SV.ranges()
         head["fit"] = {"kind": "share", "unscored": int(res.get("unscored", 0)), "range_level": rg["level"], "range_rows": rg["rows"],
                        "range_seasons": rg["seasons"], "range_held": rg["held_out"]["all"]}
+        # Projected yards from this window on (cfb_player_projection 2.0.0): rebuilt from that share, with a range
+        # from the procedure's own misses on past seasons' transfers (cfb/proj/rebuilt.py).
+        from cfb.proj import rebuilt as RB
+        yr, y = RB.table_of_record(), res["yards"]
+        head["proj"] = {"kind": y["kind"], "unprojected": int(y["shown"] - y["players_shown_yards"]), "range_level": yr["level"],
+                        "range_rows": yr["rows"], "range_seasons": yr["seasons"], "range_held": yr["held"],
+                        "test": RB.test_of_record()}
         # The same for the profile's forecast on each player's page (cfb_player_profile 2.0.0).
         pr, pst2 = SV.ranges(SV.PROFILE_RANGES), require_passing(PROFILE_MODEL)
         head["profile"] = {"model": registry.stamp(PROFILE_MODEL)["label"], "state": pst2["state"], "reason": pst2.get("reason"),
@@ -179,7 +186,7 @@ def export(t: int, as_of: pd.Timestamp) -> dict:
     write_json(OUT / f"players_{t}.json", {"window": t, "as_of": str(as_of.date()), "players": P.records(L, t, as_of, rows, forecast=bool(res.get("served")))})
     numbers = {"horizon_years": B.HORIZON_YEARS, "strengths_n": B.N_STRENGTHS, "similar_seasons": B.SIMILAR_SEASONS, "last_cohort": B.LAST_COHORT,
                "backup_min": dict(LB.BACKUP_MIN), "elig_years": ELIGIBILITY_YEARS, "elig_from": ELIGIBILITY_FROM,
-               "served_from": B.SERVED_FROM}
+               "served_from": B.SERVED_FROM, "proj_last_train": B.PROJ_LAST_TRAIN, "last_season": t - 1}
     if value_check():
         numbers["value_check"] = value_check()
     write_json(OUT / f"programs_{t}.json", {**head, "top": B.TOP_FIT, "numbers": numbers, "programs": res["programs"]})

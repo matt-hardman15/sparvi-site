@@ -353,7 +353,8 @@ def test_the_board_file_itself_says_its_fit_list_is_a_projected_share(monkeypatc
     Dec 4 2026, before the first refresh)."""
     from cfb.portal import export as X
     pl = pd.DataFrame({c: pd.Series(dtype=object) for c in ("group", "vor", "player_id", "status")})
-    res = {"players": pl, "programs": [], "served": True, "unscored": 3, "window": 2027}
+    res = {"players": pl, "programs": [], "served": True, "unscored": 3, "window": 2027,
+           "yards": {"kind": "rebuilt", "shown": 9, "players_shown_yards": 7}}
     wrote = {}
     monkeypatch.setattr(X.B, "build", lambda t, as_of, loader=None: res)
     monkeypatch.setattr(X.V, "for_board", lambda *a, **k: (None, None))
@@ -368,9 +369,15 @@ def test_the_board_file_itself_says_its_fit_list_is_a_projected_share(monkeypatc
     assert wrote["programs_2027.json"]["fit"] == wrote["board_2027.json"]["fit"] and 0 < wrote["board_2027.json"]["fit"]["range_held"] < 1
     hp = wrote["board_2027.json"]["profile"]                                      # the profile's forecast is described there too
     assert hp["model"].startswith("CFB player profile v") and 0 < hp["range_held"] < 1 and hp["range_rows"] > 0
+    # Projected yards rebuilt from that share (cfb_player_projection 2.0.0): the board says so, how its range has held,
+    # how many shown players have none, and what the one test of the procedure found.
+    pj = wrote["board_2027.json"]["proj"]
+    assert pj["kind"] == "rebuilt" and pj["unprojected"] == 2 and 0 < pj["range_held"] < 1 and pj["range_rows"] > 0
+    assert pj["test"]["passed"] is True and pj["test"]["edge_90"][0] > 0 and set(pj["test"]["positions"]) == {"QB", "RB", "WR", "TE"}
+    assert wrote["programs_2027.json"]["numbers"]["proj_last_train"] == X.B.PROJ_LAST_TRAIN
     res["served"] = False
     X.export(2027, pd.Timestamp("2026-12-04"))
-    assert "fit" not in wrote["board_2027.json"]
+    assert "fit" not in wrote["board_2027.json"] and "proj" not in wrote["board_2027.json"]
 
 
 def test_a_components_forecast_is_a_percentile_in_the_better_direction_and_never_silent():

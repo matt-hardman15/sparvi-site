@@ -69,6 +69,7 @@ on:
           - serve-board
           - serve-ranges
           - yards-rebuilt
+          - board-yards
           - board-defense
       seasons:
         description: "features: target seasons to rebuild with later data removed (years, space-separated)"
@@ -88,7 +89,7 @@ on:
         type: string
         default: "60"
       as_of:
-        description: "vault, vault-rehearse, refit, serve-board: the date the season is read as of (YYYY-MM-DD)"
+        description: "vault, vault-rehearse, refit, serve-board, board-yards: the date the season is read as of (YYYY-MM-DD)"
         type: string
         default: ""
       games_through:
@@ -495,4 +496,24 @@ jobs:
 
       - name: The comparison (aggregate file only)
         if: inputs.task == 'yards-rebuilt'
-        run: uv run python scripts/dev_results.py emit cfb/proj/output/development_rebuilt.json
+        run: uv run python scripts/dev_results.py emit cfb/proj/output/development_rebuilt.json cfb/proj/output/development_rebuilt_ranges.json
+
+      # CFBM-PUBLISH (2): the whole board with rebuilt yards, a dry run. The coming window is scored as the daily job
+      # scores it, then exported with the standing tests and the page builder on what it wrote
+      # (scripts/dev_board_yards.py). Nothing is committed; the file that leaves holds counts and distributions.
+      - name: Score the coming window with the served fit (dry run of the board)
+        if: inputs.task == 'board-yards'
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m cfb.portal.served ${AS_OF:+--as-of "$AS_OF"}
+
+      - name: The board with rebuilt yards, a dry run (counts only)
+        if: inputs.task == 'board-yards'
+        run: uv run python scripts/dev_board_yards.py ${AS_OF:+--as-of "$AS_OF"}
+
+      - name: Summary of the dry run (aggregate file only)
+        if: inputs.task == 'board-yards'
+        run: uv run python scripts/dev_results.py emit cfb/proj/output/development_board_yards.json
