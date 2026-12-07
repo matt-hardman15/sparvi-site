@@ -120,11 +120,11 @@ Put two or three defenders from the [portal defenders list](/cfb/tools/portal-de
     sections.push(["At a glance", [
       row("From", r => team(r.from)),
       row("Level last season", r => LVL[r.lvl] ?? r.lvl),
-      row("Position on his portal entry", r => esc(r.pos)),
+      row("Position on his entry or announcement", r => esc(r.pos)),
       row("Height / weight", r => htwt(r)),
       row("Seasons played", r => count(r.exp), "Seasons of college football played, including last season"),
       row("Seasons left (est.)", r => count(r.left), "An estimate from his seasons in college: confirm it with the player's school"),
-      row("Entered the portal", r => day(r.entered)),
+      row("Portal status", r => (r.st === "announced" ? `Said he will transfer${r.ann ? ` (${day(r.ann)})` : ``}; not in the portal yet` : `In the portal${r.entered ? ` since ${day(r.entered)}` : ``}`)),
       row("Destination", r => (r.dest ? team(r.dest) : "Not committed")),
     ]]);
     sections.push([`${+st.win - 1} season, as the record has it`, [

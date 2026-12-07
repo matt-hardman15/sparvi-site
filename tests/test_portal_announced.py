@@ -51,7 +51,7 @@ def test_frame_matches_the_contract():
 def test_pull_is_a_union_that_keeps_the_first_date_and_survives_a_refusal(tmp_path, monkeypatch):
     monkeypatch.setattr(A, "OUT", tmp_path)
     monkeypatch.setattr(A, "MANUAL", tmp_path / "none.csv")
-    by_pos = {"QB": page(QB[:2]), "RB": page([]), "WR": page([]), "TE": page([])}
+    by_pos = {pos: page([]) for pos in A.POSITIONS} | {"QB": page(QB[:2])}      # one request a position, defenders' included
     get = lambda url: by_pos[url.rsplit("=", 1)[1]]  # noqa: E731
     s = A.pull(2027, get=get, pause=0)
     assert (s["rows"], s["new"], s["missed"], s["error"]) == (2, 2, 0, None)
@@ -117,3 +117,16 @@ def test_the_ledger_board_is_built_without_announced_players(monkeypatch):
     monkeypatch.setattr(F, "records", lambda res, *a: [])
     monkeypatch.setattr(F, "cfb", lambda: SimpleNamespace(season=2026))
     assert F.main() == 0 and built == [False]
+
+
+def test_a_defender_who_has_only_announced_is_listed_as_announced_with_his_day():
+    """DEF-ANNOUNCED: the defenders' list reads the same loader marks as the board. Announced and not yet seen in the
+    portal: status and day, no filing date. Seen in the portal by the tracker before the source lists him: a portal
+    entry with no filing date. In the source's own entries: a portal entry."""
+    from cfb.portal import defense as DF
+    added, first = {"al arm": "announced", "ed early": "entered"}, {"al arm": "2026-11-24", "ed early": "2026-11-20", "bo back": "2026-11-25"}
+    assert DF.listed_as("Al", "Arm", added, first) == (True, {"st": "announced", "ann": "2026-11-24"})
+    assert DF.listed_as("Ed", "Early", added, first) == (True, {"st": "portal"})
+    assert DF.listed_as("Bo", "Back", added, first) == (False, {"st": "portal"})
+    assert DF.listed_as("Bo", "Back", {}, {}) == (False, {"st": "portal"})               # a loader that adds nobody
+    assert set(A.POSITIONS) >= {"QB", "RB", "WR", "TE"} | set(DF.GROUP_OF)               # every listed position is read from the wire

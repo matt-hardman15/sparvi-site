@@ -732,6 +732,17 @@ def act_cfb_defense(p):
     assert not any("rank" in h.lower() or "fit" in h.lower() for h in head) and {"Tackles", "TFL", "Sacks", "Hurries", "PD", "INT"} <= {h.strip() for h in head}
     assert rows(p, "#t") == min(25, len(edge)) and edge[0]["name"] in p.locator("#t tbody tr").first.text_content()
     assert "not a ranking" in p.text_content("main") and f"of {len(edge)} edge" in p.text_content("#tcap")
+    # DEF-ANNOUNCED: every row says whether he is in the portal or has only announced, and the caption counts the latter.
+    ann = [r for r in edge if r.get("st") == "announced"]
+    assert "Status" in [h.strip() for h in head] and "Entered" not in [h.strip() for h in head]
+    assert ("have said they will transfer and are not in the portal yet" in p.text_content("#tcap")) == bool(ann)
+    if ann:
+        assert f"{len(ann)} of the {len(edge)} have said" in p.text_content("#tcap")
+        p.locator("#t thead th", has_text="Status").click(); wait(p)                       # announced first, earliest first
+        assert "Announced" in p.locator("#t tbody tr").first.text_content()
+        p.locator("#t thead th", has_text="Player").click(); wait(p)
+        if "Announced" not in p.locator("#t tbody tr").first.text_content() and edge[0].get("st") != "announced":
+            assert "In the portal" in p.locator("#t tbody tr").first.text_content()
     seg(p, "#c", "Defensive backs"); assert query(p)["grp"] == "DB" and "thrown at less" in p.text_content("#tcap")
     seg(p, "#c2", "Per team game"); assert query(p)["view"] == "game" and "not the games he played" in p.text_content("#tcap")
     select(p, "#c2", "Level last season", "FCS")

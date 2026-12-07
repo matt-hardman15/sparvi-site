@@ -70,7 +70,8 @@ def document(L, t: int, as_of, left, urls) -> dict:
     reg = P.register_urls(urls, rows)
     rows = [{**r, "url": reg[r["id"]][-1]} for r in rows]
     programs, numbers = openings(L, t, as_of)
-    doc = {"window": t, "as_of": str(pd.Timestamp(as_of).date()), "groups": list(DF.GROUPS), "rooms": list(DF.ROOMS), "numbers": numbers}
+    doc = {"window": t, "as_of": str(pd.Timestamp(as_of).date()), "groups": list(DF.GROUPS), "rooms": list(DF.ROOMS), "numbers": numbers,
+           "announced": sum(1 for r in rows if r.get("st") == "announced")}       # DEF-ANNOUNCED: listed, and not in the portal yet
     if have:
         from cfb.portal import defense_need as DN
         doc["profile"], rows = profiled(L, t, as_of, rows)

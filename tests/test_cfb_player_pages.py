@@ -292,3 +292,18 @@ def test_a_defender_with_enough_plays_gets_his_profile_and_the_models_standing(t
     assert not {x for x in _numbers(re.sub(r"&[a-z#0-9]+;", " ", summary)) if x not in _numbers(text) and x.rstrip(".") not in _numbers(text)}
     assert "a line in 3 games" in t and "under the 300 plays and 6 games a percentile needs" in t and "pbars" not in t and "not a grade" in t
     assert "He has no profile for 2026" in n and "Above a backup" not in n
+
+
+def test_a_defender_who_has_only_announced_says_so_on_his_page(tmp_path):
+    """DEF-ANNOUNCED: no filing date to state, so the page gives the day he said he would transfer and that he is not
+    in the portal yet; a player with a portal entry reads as before."""
+    data = _site(tmp_path, [_player()])
+    said = _defender(st="announced", ann="2026-12-03", entered=None)
+    filed = _defender(id="901", name="Cole Reserve", url="cole-reserve-901", st="portal")
+    (data / "portal" / "defense_2027.json").write_text(json.dumps({"window": 2027, "as_of": "2026-12-06", "groups": ["EDGE", "DB", "LB", "DL"],
+                                                                   "announced": 1, "players": [said, filed]}), encoding="utf-8")
+    pages = {p["path"]: p for p in CP.build(data)}
+    a, b = (pages[f"cfb/players/{CP.path_for(d)}"]["body"] for d in (said, filed))
+    assert "He said on December 3, 2026 that he will transfer and is not in the portal yet." in a and "He entered the transfer portal" not in a
+    assert "Said he will transfer; not in the portal yet" in a and "<td>December 3, 2026</td>" in re.sub(r"<td[^>]*>", "<td>", a)
+    assert "He entered the transfer portal on December 2, 2026." in b and "not in the portal yet" not in b
