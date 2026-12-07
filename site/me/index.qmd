@@ -1,0 +1,38 @@
+---
+# For the site's owner: leave this browser out of the visit counts (Umami reads localStorage['umami.disabled']).
+# Linked from nowhere, noindex, so it stays out of the sitemap. No ads here, ever.
+title: "This browser"
+pagetitle: "Leave this browser out of the visit counts"
+description: "Turn Sparvi's visit counting off or on for this browser. It sets one value in this browser's local storage and nothing else."
+no-chart-libs: true
+include-in-header:
+  - text: '<meta name="robots" content="noindex">'
+---
+
+Sparvi counts visits with Umami ([what it records](/about.html#privacy)). This page turns that counting off for the browser it is opened in, by setting one value in the browser's local storage. Nothing is sent anywhere, and it applies to this browser on this device only.
+
+```{=html}
+<p id="me-state" class="finding" aria-live="polite">Checking…</p>
+<p>
+  <button type="button" id="me-off">Don't count this browser</button>
+  <button type="button" id="me-on">Count this browser again</button>
+</p>
+<script>
+(function () {
+  var KEY = "umami.disabled", state = document.getElementById("me-state");
+  var read = function () { try { return localStorage.getItem(KEY); } catch (e) { return undefined; } };
+  function show() {
+    var v = read();
+    state.textContent = v === undefined ? "This browser doesn't allow local storage here, so the setting can't be kept."
+      : v ? "Visits from this browser are not counted." : "Visits from this browser are counted.";
+    document.getElementById("me-off").disabled = v === undefined || !!v;
+    document.getElementById("me-on").disabled = v === undefined || !v;
+  }
+  document.getElementById("me-off").addEventListener("click", function () { try { localStorage.setItem(KEY, "1"); } catch (e) { /* shown below */ } show(); });
+  document.getElementById("me-on").addEventListener("click", function () { try { localStorage.removeItem(KEY); } catch (e) { /* shown below */ } show(); });
+  show();
+})();
+</script>
+```
+
+The setting is lost if the browser's site data is cleared, and private windows keep their own. Cloudflare's page counts are separate and are not affected.
