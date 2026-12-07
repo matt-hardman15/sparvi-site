@@ -478,3 +478,90 @@ def test_a_projection_is_inside_its_own_range():
     assert (q["lo80"] <= q["proj"]).all() and (q["proj"] <= q["hi80"]).all() and (q["lo80"] >= 0).all()
     assert q["hi80"].tolist() == [50.0, 95.0, 700.0] and q["lo80"].tolist() == [0.0, 5.0, 200.0]
     assert c.loc[c["category"] == "TE_rec", ["lo80", "hi80"]].isna().all().all()      # a category without bins has no range
+
+
+def test_board_yards_are_the_served_share_times_the_programs_plays_times_his_rate(monkeypatch):
+    """cfb/proj/rebuilt.py `board_yards` (cfb_player_projection 2.0.0): the registered assembly on the board's pairs.
+    The share is the served fit's, inside 0 and 1; the plays and the passer's and runner's rates are the projection's;
+    a receiver's rate is his own yards per target. A pair the fit predicts in another position has no yards."""
+    from cfb.proj import rebuilt as R
+    day, nan = pd.Timestamp("2026-12-06"), float("nan")
+    w = pd.DataFrame({"team": ["X", "X", "X", "X", "Y"], "player_id": ["q", "r", "w", "e", "q"], "key": ["q", "r", "w", "e", "q"],
+                      "pos": ["QB", "RB", "WR", "TE", "QB"], "group": ["QB", "RB", "REC", "REC", "QB"],
+                      "category": ["QB", "RB", "WR_rec", "TE_rec", "QB"], "share": [0.5, 0.3, 0.2, 0.1, 0.4], "rate": [7.0, 5.0, nan, nan, 7.0],
+                      "proj": [1000.0, 300.0, 400.0, 100.0, 900.0], "level_t": [2, 2, 2, 2, 1], "lo80": 0.0, "hi80": 0.0})
+    monkeypatch.setattr(pit, "whatif", lambda L, t, as_of, entrants, programs, last_train=None: w.copy())
+
+    class Loader_:
+        pass
+    L = Loader_()
+    L._proj_state = {(2027, day, None, 2025): {"vol": pd.DataFrame({"pass_pg": [30.0, 40.0], "run_pg": [35.0, 30.0], "games": [12.0, 12.0]}, index=["X", "Y"])}}
+    hist = pd.DataFrame({"season": 2026, "player_id": ["w", "z", "e"], "pos": ["WR", "WR", "TE"], "n": [100.0, 100.0, 50.0],
+                         "yards": [1000.0, 600.0, 300.0], "level": [2, 2, 2], "team": "A"})
+    hist["rate"] = hist["yards"] / hist["n"]
+    seen = {}
+
+    def model(L, t, last_train=None):
+        seen["last_train"] = last_train
+        return {"t": t, "p": hist, "k": {"WR": 100, "TE": 100}, "last": last_train, "position_mean": {"WR": 8.0, "TE": 6.0}}
+    monkeypatch.setattr(R, "receiver_model", model)
+    sc = pd.DataFrame({"player_id": ["q", "q", "r", "w", "e"], "team": ["X", "Y", "X", "X", "X"], "segment": ["QB", "QB", "RB", "WR", "WR"],
+                       "prediction": [0.6, 1.3, 0.25, 0.2, 0.1]})
+    table = {c: {"edges": [0.0], "q10": [-100.0], "q90": [200.0]} for c in R.CATEGORY.values()}
+    out = R.board_yards(L, 2027, day, None, ["X", "Y"], sc, last_train=2025, table=table).set_index(["key", "team"])
+    assert seen["last_train"] == 2025
+    # QB: share x pass plays x yards per dropback (a share above 1 is shown as 1); RB: share x run plays x yards per carry
+    assert out.loc[("q", "X"), "proj"] == pytest.approx(0.6 * 360 * 7.0) and out.loc[("q", "Y"), "proj"] == pytest.approx(1.0 * 480 * 7.0)
+    assert out.loc[("r", "X"), "proj"] == pytest.approx(0.25 * 420 * 5.0)
+    # WR: his 10 yards a target over 100 targets, pulled halfway to the position's 8 (K 100): 9 a target
+    assert out.loc[("w", "X"), "proj"] == pytest.approx(0.2 * 360 * 9.0) and out.loc[("w", "X"), "share"] == 0.2
+    assert ("e", "X") not in out.index                                           # predicted as a receiver, listed as a tight end
+    assert (out["lo80"] == out["proj"] - 100).all() and (out["hi80"] == out["proj"] + 200).all()
+    assert out.loc[("q", "X"), "published"] == 1000.0 and out.loc[("q", "X"), "published_share"] == 0.5
+    c = out.attrs["counts"]
+    assert (c["players"], c["players_with_yards"], c["players_predicted_in_another_position"], c["players_without_a_fit_prediction"]) == (4, 3, 1, 0)
+
+
+def test_the_rebuilt_yards_range_is_tabled_from_misses_and_checked_on_a_season_left_out():
+    """cfb/proj/rebuilt.py `ranges`: outcome minus projection by position and band of the projection; how often the
+    range held is measured on each season with a table made from the others, on the players a board shows. The table
+    made from those players is the one of record unless a band of it is thin."""
+    from cfb.proj import rebuilt as R
+    rng = np.random.default_rng(3)
+    n = 2400
+    d = pd.DataFrame({"season": rng.choice([2023, 2024, 2025], n), "position": rng.choice(["QB", "RB", "WR", "TE"], n),
+                      R.REGISTERED: rng.uniform(0, 1000, n), "shown": rng.random(n) < 0.6})
+    d["y"] = (d[R.REGISTERED] + rng.normal(0, 150, n)).clip(lower=0)
+    r = R.ranges(d)
+    assert r["of_record"] == "shown" and not r["thin_bands"] and r["seasons"] == [2023, 2024, 2025]
+    t = r["shown"]["table"]
+    assert set(t) == set(R.CATEGORY.values()) and all(len(b["q10"]) == R.RANGE_BINS and sum(b["rows"]) > 0 for b in t.values())
+    assert sum(sum(b["rows"]) for b in t.values()) == int(d["shown"].sum()) == r["shown"]["rows"]
+    assert 0.7 < r["shown"]["held_out"]["all"] < 0.9 and r["shown"]["held_out"]["rows"] == int(d["shown"].sum())
+    w = R.with_range(d, t, R.REGISTERED)
+    assert ((w["lo80"] <= w[R.REGISTERED]) & (w[R.REGISTERED] <= w["hi80"]) & (w["lo80"] >= 0)).all()
+    few = d.assign(shown=d["shown"] & (rng.random(n) < 0.1))                    # under 30 rows a band
+    r2 = R.ranges(few)
+    assert r2["of_record"] == "every_transfer" and r2["thin_bands"]
+
+
+def test_the_projection_label_quotes_the_stored_results():
+    """The board prints the projection card's `experimental:` reason above every projected-yards list. Its numbers are
+    the stored ones (2.0.0, CFBM-PUBLISH (2)): the rebuilt yards' one score on the 2026 season's transfers, and the 1.x
+    projection's own registered test on that season, which the plays and two of the rates still come from."""
+    import yaml
+    reason = " ".join(yaml.safe_load((ROOT / "models/cfb/player_projection/card.yml").read_text(encoding="utf-8"))["experimental"].split())
+    y = json.loads((ROOT / "cfb/research/output/vault_2026_yards_first.json").read_text(encoding="utf-8"))["yards"]
+    v, e, bp = y["version"], y["edge"]["point"], y["by_position"]
+    assert y["run"] and y["passed"] and f"({y['rows']} players, read once" in reason
+    assert (f"rank correlation {y['within'][v]:.2f} vs. the earlier projection {y['within']['point']:.2f} and last season's yards "
+            f"{y['within']['carry']:.2f}") in reason
+    assert f"was {e['point']:.2f} (90% interval {e['interval_90'][0]:.2f} to {e['interval_90'][1]:.2f})" in reason and e["interval_90"][0] > 0
+    clear = {g for g, p in bp.items() if p["edge"]["point"]["interval_90"][0] > 0}
+    assert clear == {"QB", "RB"} and "clear of zero for quarterbacks and running backs and not for wide receivers or tight ends" in reason
+    assert bp["TE"]["bias"][v] > 0 and f"tight ends came out {bp['TE']['bias'][v]:.0f} yards high on an average of {bp['TE']['mean_outcome']:.0f}" in reason
+    p = json.loads((ROOT / "cfb/research/output/vault_2026_first.json").read_text(encoding="utf-8"))["published"]["cfb_player_projection"]
+    seg, gate = p["evaluation"]["segments"], p["gate"]["per_segment"]
+    assert f"({p['evaluation']['n']:,} players of every kind" in reason
+    assert f"at quarterback ({seg['QB']['point']:.2f} vs. {seg['QB']['baselines']['carry']['value']:.2f})" in reason
+    assert not gate["QB"]["checks"]["beats_baseline"] and gate["TE"]["checks"]["beats_baseline"] and not gate["TE"]["passed"]

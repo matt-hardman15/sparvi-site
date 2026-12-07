@@ -1,7 +1,7 @@
 {
  "sport": "cfb",
  "ok": true,
- "n_checks": 35,
+ "n_checks": 36,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -166,6 +166,12 @@
    "name": "a listed yards projection sits inside its own range",
    "ok": true,
    "detail": "11,030 listed projections; made before the rule: 2026"
+  },
+  {
+   "tool": "Portal board",
+   "name": "yards rebuilt from the fit model's share carry that share, and the board says how their range has held",
+   "ok": true,
+   "detail": "no window's yards are rebuilt from the fit model's share yet"
   },
   {
    "tool": "Portal board",
