@@ -46,7 +46,12 @@ def position(w: pd.DataFrame, lists: list[list], old_lists: dict) -> dict:
             "rebuilt": {"mean": round(float(w["proj"].mean()), 1), "quantiles": _q(w["proj"]), "largest": round(float(w["proj"].max()), 1)},
             "published": {"mean": round(float(w["published"].mean()), 1), "quantiles": _q(w["published"]), "largest": round(float(w["published"].max()), 1)},
             "share": {"fit_mean": round(float(w["share"].mean()), 4), "published_mean": round(float(w["published_share"].mean()), 4),
-                      "rank_correlation": _rho(w["share"], w["published_share"])},
+                      "rank_correlation": _rho(w["share"], w["published_share"]),
+                      # each model's share for a player (his mean over programs) against his share last season
+                      "fit_vs_last_season": _rho(per["share"].mean(), per["last_share"].first()),
+                      "published_vs_last_season": _rho(per["published_share"].mean(), per["last_share"].first()),
+                      "last_season_mean": round(float(per["last_share"].first().mean()), 4)},
+            "rate": {"mean": round(float(w["ypt"].mean() if w["ypt"].notna().any() else w["rate"].mean()), 3)},
             "rebuilt_vs_published": {"pairs": _rho(w["proj"], w["published"]), "player_means": _rho(per["proj"].mean(), per["published"].mean()),
                                      # inside a program: does the order of its list change
                                      "within_program_median": round(float(np.nanmedian([_rho(d["proj"], d["published"]) for _, d in w.groupby("team")])), 4)},
@@ -58,7 +63,7 @@ def position(w: pd.DataFrame, lists: list[list], old_lists: dict) -> dict:
                       "holds_the_projection": bool(((w["lo80"] <= w["proj"]) & (w["proj"] <= w["hi80"])).all())},
             "a_programs_first": {"rebuilt_median": round(float(top["proj"].first().median()), 1),
                                  "published_median": round(float(w.sort_values("published", ascending=False).groupby("team")["published"].first().median()), 1)},
-            "list": {"programs": len(lists), "median_length": float(np.median([len(x) for x in lists])) if lists else 0.0,
+            "list": {"programs": len(lists), "median_length": float(np.median([len(x) for _, x in lists])) if lists else 0.0,
                      "median_names_shared_with_the_published_list": float(np.median([len(set(a) & set(old_lists.get(tm, []))) for tm, a in lists])) if lists else 0.0}}
 
 
