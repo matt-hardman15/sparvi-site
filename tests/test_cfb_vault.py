@@ -318,3 +318,100 @@ def test_the_yards_reading_serves_the_sealed_seasons_tables_no_later_than_its_da
     L.load("coaches", pd.Timestamp("2027-03-01"))
     assert asked == [("plays_2026", pd.Timestamp("2026-12-03")), ("plays_2026", pd.Timestamp("2026-05-01")),
                      ("plays_2025", pd.Timestamp("2026-03-01")), ("coaches", pd.Timestamp("2027-03-01"))]
+
+
+# ---- BOARD-VALUE-TEST: the value index's clean test ------------------------------------------------------------------------
+def test_the_value_test_is_registered_on_the_weights_fitted_before_the_opening(tmp_path):
+    import shutil
+    e = V.registered_value()
+    fit = json.loads((V.ROOT / "cfb/portal/output/value_fit.json").read_text(encoding="utf-8"))
+    assert e["problem"] == "value" and e["model"] == fit["chosen"] == "B" and e["frozen"]["sha256"] == V.weights_hash(fit["weights_B"])
+    assert e["decided"].startswith("Matt, 2026-12-07") and "every position" in e["gate"] and "90% interval above zero" in e["gate"]
+    assert "2022-2025" in e["frozen"]["of"] and fit["windows"] == list(V.VALUE_WINDOWS) and 2026 not in fit["windows"]
+    # Weights that are not the registered ones are refused before anything is read.
+    root = tmp_path / "r"
+    for f in (V.VALUE_CARD, "cfb/portal/output/value_fit.json"):
+        (root / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(V.ROOT / f, root / f)
+    assert V.registered_value(root)["frozen"] == e["frozen"]
+    fit["weights_B"]["QB"]["y1"] += 0.001
+    (root / "cfb/portal/output/value_fit.json").write_text(json.dumps(fit), encoding="utf-8")
+    with pytest.raises(V.NotFrozen, match="not the ones the entry names"):
+        V.registered_value(root)
+
+
+def test_the_value_test_reads_once_the_same_games_as_the_opening_it_follows(tmp_path, monkeypatch):
+    bucket = LocalStore(tmp_path / "b")
+    as_of, held = pd.Timestamp("2026-12-03"), {"completed_games": 891, "last": "2026-11-28"}
+    calls = []
+    monkeypatch.setattr(V, "value", lambda season, when, entry, log=print: calls.append(when) or {"run": True, "passed": False})
+    out = tmp_path / "out.json"
+    monkeypatch.setattr(V, "ROOT", tmp_path)            # the reading names its file relative to the repository
+    with pytest.raises(SystemExit, match="first opening has no result on record"):
+        V._value_reading(bucket, "value_first", as_of, held, "", out)
+    bucket.put_new(V.RECORD.format(season=V.SEASON, which="first"), json.dumps({"as_of": "2026-12-03", "frozen": {}}).encode())
+    bucket.put_new(V.RESULT.format(season=V.SEASON, which="first"), json.dumps({"opening": {"games": held}}).encode())
+    with pytest.raises(SystemExit, match="reads the same date"):
+        V._value_reading(bucket, "value_first", pd.Timestamp("2026-12-07"), held, "", out)
+    with pytest.raises(SystemExit, match="nothing is read"):                 # a later pull's games are not the opening's
+        V._value_reading(bucket, "value_first", as_of, {"completed_games": 901, "last": "2026-12-05"}, "", out)
+    assert not calls and bucket.get(V.RECORD.format(season=V.SEASON, which="value_first")) is None
+    assert V._value_reading(bucket, "value_first", as_of, held, "", out) == 0
+    res = json.loads(out.read_text(encoding="utf-8"))
+    assert calls == [as_of] and res["value"] == {"run": True, "passed": False} and res["opening"]["which"] == "value_first"
+    assert json.loads(bucket.get(V.RESULT.format(season=V.SEASON, which="value_first"))) == res
+    with pytest.raises(V.AlreadyOpened, match="exactly one"):
+        V._value_reading(bucket, "value_first", as_of, held, "", out)
+    assert calls == [as_of]
+
+
+def test_the_value_rehearsal_cannot_read_the_sealed_seasons_results(monkeypatch):
+    from backtest.asof import Loader
+    asked = []
+    monkeypatch.setattr(Loader, "load", lambda self, table, as_of, columns=None: asked.append(table) or pd.DataFrame())
+    L = V.no_outcomes(2026)
+    for t in ("plays_2026", "games_2026", "players_play_players_2026"):
+        with pytest.raises(V.OutcomeRead):
+            L.load(t, pd.Timestamp("2027-03-01"))
+    for t in ("teams_2026", "players_portal_2026", "plays_2025", "players_roster_2025", "coaches"):
+        L.load(t, pd.Timestamp("2026-05-01"))
+    assert asked == ["teams_2026", "players_portal_2026", "plays_2025", "players_roster_2025", "coaches"]
+
+
+def test_the_value_test_scores_the_frozen_weights_by_the_registered_check(monkeypatch):
+    """Made-up rows: an index that orders players better than last season's yards at every position passes, and the
+    result holds the registered check's figures by position. No season is read."""
+    from cfb.portal import value as PV
+    rng = np.random.default_rng(5)
+    n = 800
+    pos = np.repeat(list(PV.POSITIONS), n // 4)
+    y1, y2, d1 = rng.gamma(2, 300, n), rng.gamma(2, 250, n), rng.integers(-1, 2, n).astype(float)
+    fit = json.loads(PV.FIT.read_text(encoding="utf-8"))
+    d = pd.DataFrame({"window": 2026, "pos": pos, "y1": y1, "y2": y2, "d1": d1, "has2": True, "proj": rng.gamma(2, 300, n), "vor": rng.normal(size=n)})
+    truth = PV.predict(d, fit["weights_B"], PV.COLS["B"])
+    d["actual"] = np.maximum(truth + rng.normal(0, 60, n), 0.0)
+
+    class Quiet:
+        served = []
+    monkeypatch.setattr(V, "read_as_of", lambda season, as_of: Quiet())
+    monkeypatch.setattr(V, "_value_rows", lambda L, t, outcome: d.copy())
+    r = V.value(2026, pd.Timestamp("2026-12-03"), V.registered_value(), log=lambda s: None)
+    assert r["run"] and r["model"] == "B" and r["inputs"]["rows"] == n and set(r["check"]) == set(PV.POSITIONS)
+    for g in PV.POSITIONS:
+        c = r["check"][g]
+        assert c["n"] == n // 4 and c["B"]["rho"] > c["rho_last_yards"] and c["B"]["edge_90"][0] <= c["B"]["edge"] <= c["B"]["edge_90"][1]
+        assert c["B"]["passes"] == (c["B"]["edge_90"][0] > 0)
+    assert r["passed"] == all(r["check"][g]["B"]["passes"] for g in PV.POSITIONS) and r["passed"]
+    # The same rows with the outcome shuffled: nothing passes.
+    d["actual"] = rng.permutation(d["actual"].to_numpy())
+    assert not V.value(2026, pd.Timestamp("2026-12-03"), V.registered_value(), log=lambda s: None)["passed"]
+
+
+def test_the_value_rehearsal_on_record_reproduced_the_fit_and_read_no_result():
+    r = json.loads((V.ROOT / "cfb/research/output/vault_value_rehearsal_2026.json").read_text(encoding="utf-8"))
+    fit = json.loads((V.ROOT / "cfb/portal/output/value_fit.json").read_text(encoding="utf-8"))
+    assert r["ready"] and r["weights_sha256"] == V.registered_value()["frozen"]["sha256"]
+    assert r["fitted_windows"]["reproduced"] and r["fitted_windows"]["weights_reproduced"] and r["fitted_windows"]["rows"] == fit["rows"]
+    assert r["fitted_windows"]["again"] == r["fitted_windows"]["on_record"]
+    s = r["sealed_window"]
+    assert s["season"] == V.SEASON and s["results_read"] is False and s["a_prediction_for_every_row"] and s["rows"] == sum(s["by_position"].values())

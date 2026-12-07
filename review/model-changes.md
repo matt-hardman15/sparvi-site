@@ -2,6 +2,20 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-07 · CFB portal value index 1.0.0 → 1.0.1, CFB player profile 2.0.2 → 2.0.3, CFB system fit 2.0.9 → 2.0.10 (patches: the value index's clean test; BOARD-VALUE-TEST)
+**What.** The value index's test on the 2026 window is registered in its card (`clean_test`) and given a place in the
+vault module (`cfb/research/vault.py` `value`, `rehearse_value`; `python -m cfb.research.vault --value`), with its own
+record, read once on the regular season and once after the final. `cfb/portal/value_rows.py` `window` can build a
+window's rows with no outcome, for the rehearsal. The vault module is in the profile's and the fit model's code
+lists, so each takes a patch.
+
+**Why.** Matt, Dec 7: score the index on 2026 now, as the yards test was run. Its weights were fixed on Dec 2, before
+the season was opened, and the 2026 window was named its clean test then; the gate is the one it has stated since
+(beat last season's yards at every position, 90% interval above zero).
+
+**Metrics.** None change. No weight, row, published index, profile value or fit share changes; the test's result is
+recorded when it is read.
+
 ## 2026-12-07 · CFB defender profile 1.1.1 → 1.2.0 (a percentile within his level)
 **What.** `cfb/defense/publish.py` adds, beside each registered percentile, the same adjusted and shrunk rate ranked
 among the regulars at his position who played at his level (`level_percentiles`; Power, Group of Five, FCS), where

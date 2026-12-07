@@ -29,6 +29,8 @@ def test_the_cfb_research_workflow_lets_only_aggregates_out():
                      'uv run python scripts/dev_results.py emit "cfb/research/output/dress_$PROBLEM.json"',
                      'uv run python scripts/dev_results.py emit "cfb/research/output/vault_2026_$WHICH.json"',
                      'uv run python scripts/dev_results.py emit "cfb/research/output/vault_2026_yards_$WHICH.json"',
+                     "uv run python scripts/dev_results.py emit cfb/research/output/vault_value_rehearsal_2026.json",
+                     'uv run python scripts/dev_results.py emit "cfb/research/output/vault_2026_value_$WHICH.json"',
                      'uv run python scripts/dev_results.py emit "cfb/research/output/refit_rehearsal_${PROBLEM}_${AS_OF//-/}.json"',
                      'uv run python scripts/dev_results.py emit "cfb/research/output/refit_$PROBLEM.json"',
                      "uv run python scripts/dev_results.py emit cfb/research/output/serve_early_fit.json",

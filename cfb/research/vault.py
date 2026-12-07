@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import hashlib
 import io
 import json
 import os
@@ -394,6 +395,152 @@ def yards(season: int, as_of: pd.Timestamp, frozen: pd.DataFrame, min_coverage: 
     return {**out, "run": True, "passed": passed, **res}
 
 
+# ---- 5d: the value index's clean test (BOARD-VALUE-TEST; registered Dec 7 2026, after the opening) -------------------------
+VALUE_CARD = "models/cfb/player_value/card.yml"
+VALUE_WINDOWS = (2022, 2023, 2024, 2025)      # the windows the weights were fitted on: the rehearsal rebuilds them
+SAME_FIT = 0.005                               # the rehearsal's rank correlations against the fit on record
+
+
+def weights_hash(weights: dict) -> str:
+    """The identity of a set of weights, whatever the file's line endings."""
+    return hashlib.sha256(json.dumps(weights, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def registered_value(root=ROOT) -> dict:
+    """The value index's entry (`clean_test` in its card: registered after the opening, apart from the candidates frozen
+    before it). The weights it names are the ones in the fit file on record, fitted before the season was read."""
+    entry = yaml.safe_load((root / VALUE_CARD).read_text(encoding="utf-8")).get("clean_test")
+    if not isinstance(entry, dict) or entry.get("problem") != "value":
+        raise NotFrozen(f"value: no entry is registered in {VALUE_CARD}")
+    fit = json.loads((root / "cfb/portal/output/value_fit.json").read_text(encoding="utf-8"))
+    frozen = entry.get("frozen") or {}
+    if fit["version"] != frozen.get("version") or weights_hash(fit[f"weights_{entry['model']}"]) != frozen.get("sha256"):
+        raise NotFrozen("value: the weights on file are not the ones the entry names")
+    return entry
+
+
+class OutcomeRead(RuntimeError):
+    """A rehearsal asked for a table that holds the sealed season's results."""
+
+
+def no_outcomes(season: int):
+    """A backtest loader that refuses the plays and games of `season`: for building a window's rows as they stood on
+    May 1 without any chance of reading what happened next."""
+    from backtest.asof import Loader
+    suffix = f"_{season}"
+
+    class NoOutcomes(Loader):
+        def load(self, table: str, when, columns: list[str] | None = None) -> pd.DataFrame:
+            if table.endswith(suffix) and (table.startswith(("plays", "games")) or "play_players" in table):
+                raise OutcomeRead(f"{table}: a rehearsal reads no result of season {season}")
+            return super().load(table, when, columns)
+    return NoOutcomes()
+
+
+def _value_rows(L, t: int, outcome: bool) -> pd.DataFrame:
+    from cfb.portal import value_rows as VR
+    return VR.window(L, t, outcome=outcome)
+
+
+def _value_inputs(d: pd.DataFrame, pred: np.ndarray) -> dict:
+    return {"rows": int(len(d)), "by_position": {str(g): int(n) for g, n in d["pos"].value_counts().sort_index().items()},
+            "moved_up": round(float((d["d1"] > 0).mean()), 4), "moved_down": round(float((d["d1"] < 0).mean()), 4),
+            "with_a_season_before_last": round(float(d["has2"].mean()), 4),
+            "prediction_mean": {str(g): round(float(pred[(d["pos"] == g).to_numpy()].mean()), 1) for g in sorted(d["pos"].unique())}}
+
+
+def value(season: int, as_of: pd.Timestamp, entry: dict, log=print) -> dict:
+    """The value index's registered test on `season`: the window's entrants who reached the backup minimum and landed
+    at an FBS program, as of May 1 (cfb/portal/value_rows.py, the rows the weights were fitted on, one window on); the
+    frozen weights' prediction against his yards that season, read as of `as_of`; the check, baseline, bootstrap and
+    gate of cfb/portal/value_fit.py. Aggregates only."""
+    from cfb.portal import value as V
+    from cfb.portal import value_fit as VF
+    L = read_as_of(season, as_of)
+    d = _value_rows(L, season, True)
+    late = [s for s in L.served if s.table.endswith(f"_{season}") and s.max_available_at is not None and s.max_available_at > pd.Timestamp(as_of)]
+    if late:
+        raise NotTheSameReading(f"{late[0].table} was served with rows public after {pd.Timestamp(as_of).date()}")
+    fit = json.loads(V.FIT.read_text(encoding="utf-8"))
+    m = entry["model"]
+    pred = V.predict(d, fit[f"weights_{m}"], V.COLS[m])
+    res = VF.check(d, {m: pred}, np.random.default_rng(VF.SEED))
+    lo, hi = V.band(pred, d["pos"], fit["resid"])
+    held = (d["actual"] >= lo) & (d["actual"] <= hi)
+    passed = all(res[g][m]["passes"] for g in V.POSITIONS)
+    log(f"value on {season}: {len(d):,} rows; " + "; ".join(f"{g} {res[g][m]['rho']} vs {res[g]['rho_last_yards']}" for g in V.POSITIONS)
+        + f"; gate {'passed' if passed else 'not passed'}")
+    return {"version": fit["version"], "model": m, "weights_sha256": weights_hash(fit[f"weights_{m}"]), "run": True, "passed": passed,
+            "positions_passing": [g for g in V.POSITIONS if res[g][m]["passes"]], "check": res, "inputs": _value_inputs(d, pred),
+            "outcome_zero": {str(g): round(float((x["actual"] == 0).mean()), 4) for g, x in d.groupby("pos")},
+            "mean_outcome": {str(g): round(float(x["actual"].mean()), 1) for g, x in d.groupby("pos")},
+            "mean_abs_miss": {str(g): round(float((x["actual"] - pred[x.index.to_numpy()]).abs().mean()), 1) for g, x in d.reset_index(drop=True).groupby("pos")},
+            "coverage80": {str(g): round(float(held[(d["pos"] == g).to_numpy()].mean()), 3) for g in V.POSITIONS},
+            "boot": VF.BOOT, "seed": VF.SEED}
+
+
+def rehearse_value(season: int, log=print) -> dict:
+    """The value test's code before its one reading. (1) The windows the weights were fitted on, rebuilt through the
+    same row builder: the rows and the leave-one-window-out rank correlations must be the fit's on record. (2) The
+    sealed window's rows as of May 1, with every table of its results refused: how many rows, and that a prediction
+    comes out for each. Nothing of the sealed season's results is read."""
+    from backtest.asof import Loader
+    from cfb.portal import value as V
+    from cfb.portal import value_fit as VF
+    entry = registered_value()
+    fit = json.loads(V.FIT.read_text(encoding="utf-8"))
+    m = entry["model"]
+    L = Loader()
+    d = pd.concat([_value_rows(L, t, True) for t in VALUE_WINDOWS], ignore_index=True)
+    pred = VF.held_out(d, V.COLS[m])
+    again = {g: {"n": int((d["pos"] == g).sum()), "rho": round(VF._rho(pred[(d["pos"] == g).to_numpy()], d.loc[d["pos"] == g, "actual"]), 3),
+                 "rho_last_yards": round(VF._rho(d.loc[d["pos"] == g, "y1"], d.loc[d["pos"] == g, "actual"]), 3)} for g in V.POSITIONS}
+    record = {g: {"n": fit["check"][g]["n"], "rho": fit["check"][g][m]["rho"], "rho_last_yards": fit["check"][g]["rho_last_yards"]} for g in V.POSITIONS}
+    same = all(again[g]["n"] == record[g]["n"] and abs(again[g]["rho"] - record[g]["rho"]) <= SAME_FIT
+               and abs(again[g]["rho_last_yards"] - record[g]["rho_last_yards"]) <= SAME_FIT for g in V.POSITIONS)
+    refit = VF.fit(d, V.COLS[m])
+    weights_same = all(abs(refit[g][c] - fit[f"weights_{m}"][g][c]) <= 1e-4 * max(1.0, abs(fit[f"weights_{m}"][g][c])) for g in V.POSITIONS for c in refit[g])
+    log(f"the fitted windows rebuilt: {len(d):,} rows (on record {fit['rows']:,}); the fit on record {'reproduced' if same and weights_same else 'NOT reproduced'}")
+    N = no_outcomes(season)
+    x = _value_rows(N, season, False)
+    px = V.predict(x, fit[f"weights_{m}"], V.COLS[m])
+    ok = bool(x["actual"].isna().all() and np.isfinite(px).all() and len(x) > 0)
+    log(f"window {season} as of May 1, no result read: {len(x):,} rows, a prediction for each: {ok}")
+    return {"what": "the value index's clean test, rehearsed: the fitted windows rebuilt through the test's row builder, and the sealed window's rows with no result read",
+            "model": m, "weights_sha256": weights_hash(fit[f"weights_{m}"]),
+            "fitted_windows": {"windows": list(VALUE_WINDOWS), "rows": int(len(d)), "rows_on_record": int(fit["rows"]), "again": again, "on_record": record,
+                               "reproduced": bool(same), "weights_reproduced": bool(weights_same)},
+            "sealed_window": {"season": season, "results_read": False, **_value_inputs(x, px), "a_prediction_for_every_row": ok},
+            "ready": bool(same and weights_same and ok and len(d) == fit["rows"])}
+
+
+def _value_reading(bucket, which: str, as_of: pd.Timestamp, held: dict, resume: str, path) -> int:
+    """The value test's one reading of the sealed season for `which` ("value_first" or "value_final"): refused before
+    the opening it follows has its result on record, for another date or other games than that opening's, and a
+    second time."""
+    entry = registered_value()
+    base = which.removeprefix("value_")
+    first = bucket.get(RECORD.format(season=SEASON, which=base))
+    then = bucket.get(RESULT.format(season=SEASON, which=base))
+    if first is None or then is None:
+        raise SystemExit(f"season {SEASON}'s {base} opening has no result on record: the value test reads what that opening read")
+    if json.loads(first)["as_of"] != str(as_of.date()):
+        raise SystemExit(f"the {base} opening read the season as of {json.loads(first)['as_of']}; the value test reads the same date")
+    games = json.loads(then)["opening"]["games"]
+    if games["last"] != held["last"] or int(games["completed_games"]) != int(held["completed_games"]):
+        raise SystemExit(f"the {base} opening read {games['completed_games']} finished games to {games['last']}; this reading holds "
+                         f"{held['completed_games']} to {held['last']}: nothing is read")
+    print(f"the weights on file are the ones registered; games on file to {held['last']}, as at the opening", flush=True)
+    entries = {"value": entry}
+    rec = resume_opening(bucket, SEASON, which, as_of, entries, resume) if resume else record_opening(bucket, SEASON, which, as_of, entries)
+    res = {"opening": {**rec, "games": held}, "value": value(SEASON, as_of, entry, log=lambda s: print(s, flush=True))}
+    data = (json.dumps(_plain(res), indent=1, sort_keys=True) + "\n").encode("utf-8")
+    key = store_result(bucket, SEASON, which, data)
+    path.write_bytes(data)
+    print(f"wrote {path.relative_to(ROOT)}; the same file is stored as {key}")
+    return 0
+
+
 # ---- the dress rehearsal: one candidate through the opening's scoring, on a finished season ---------------------------------
 def dress(name: str, frozen: pd.DataFrame, season: int, as_of: pd.Timestamp, entry: dict | None = None, log=print) -> dict:
     """VAULT-DRESS. `frozen` is a finished season's predictions made as if it were sealed (the freeze's rehearsal), read
@@ -540,16 +687,21 @@ def main() -> int:
     ap.add_argument("--resume", default="", help="an opening on record died before its result: run it again, with what happened (kept on record)")
     ap.add_argument("--recover", action="store_true", help="write out the stored result of a finished opening; nothing is read or scored")
     ap.add_argument("--yards", action="store_true", help="the yards test (registered after the opening): its own record, read once; needs the opening's")
+    ap.add_argument("--value", action="store_true", help="the value index's clean test (registered after the opening): its own record, read once; needs the opening's")
     a = ap.parse_args()
     as_of = pd.Timestamp(a.as_of)
     OUT.mkdir(parents=True, exist_ok=True)
+    if a.value and a.rehearse:
+        res = rehearse_value(SEASON, log=lambda s: print(s, flush=True))
+        (OUT / f"vault_value_rehearsal_{SEASON}.json").write_text(json.dumps(_plain(res), indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+        return 0 if res["ready"] else 1
     if a.rehearse:
         res = rehearse(SEASON - 1, as_of)
         (OUT / f"vault_rehearsal_{SEASON - 1}.json").write_text(json.dumps(_plain(res), indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
         return 0
     if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("GITHUB_REF") != "refs/heads/main":
         raise SystemExit("the vault is opened by an Actions run on main, with the private bucket")
-    which = ("yards_" if a.yards else "") + ("final" if a.rescore else "first")
+    which = ("yards_" if a.yards else "value_" if a.value else "") + ("final" if a.rescore else "first")
     if a.rescore and as_of < store.block_date(SEASON):
         raise SystemExit(f"the rescore is read on or after {store.block_date(SEASON).date()}, when the season is finished")
     from ingest.common.snapshots import store_from_env
@@ -571,6 +723,8 @@ def main() -> int:
         raise SystemExit(f"finished games on file run to {held['last']}, not to {a.games_through}: nothing is opened on part of the season")
     if a.yards:
         return _yards_reading(bucket, which, as_of, held, a.resume, path)
+    if a.value:
+        return _value_reading(bucket, which, as_of, held, a.resume, path)
     entries = registered()
     files = {p: frozen_file(e, bucket) for p, e in entries.items()}
     print(f"{len(files)} frozen files fetched and their hashes hold: {', '.join(sorted(files))}; games on file to {held['last']}", flush=True)
