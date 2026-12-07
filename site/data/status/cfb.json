@@ -120,7 +120,7 @@
   "portal_2024": 3378,
   "portal_2025": 4499,
   "portal_2026": 4484,
-  "portal_2027": 683,
+  "portal_2027": 710,
   "rankings_2014": 1050,
   "rankings_2015": 951,
   "rankings_2016": 950,
@@ -2043,7 +2043,7 @@
   {
    "name": "games_2026: row count",
    "ok": true,
-   "detail": "942 rows (last accepted 902)"
+   "detail": "942 rows (last accepted 942)"
   },
   {
    "name": "games_2026: one row per id",
@@ -2083,7 +2083,7 @@
   {
    "name": "plays_2026: row count",
    "ok": true,
-   "detail": "289,778 rows (last accepted 286,387)"
+   "detail": "289,778 rows (last accepted 289,778)"
   },
   {
    "name": "plays_2026: one row per id",
@@ -2143,7 +2143,7 @@
   {
    "name": "rankings_2026: row count",
    "ok": true,
-   "detail": "901 rows (last accepted 826)"
+   "detail": "901 rows (last accepted 901)"
   },
   {
    "name": "rankings_2026: one row per season + seasonType + week + poll + school",
@@ -2168,7 +2168,7 @@
   {
    "name": "lines_2026: row count",
    "ok": true,
-   "detail": "2,471 rows (last accepted 2,462)"
+   "detail": "2,471 rows (last accepted 2,471)"
   },
   {
    "name": "lines_2026: one row per game_id + provider",
@@ -4103,7 +4103,7 @@
   {
    "name": "player_stats_2026: row count",
    "ok": true,
-   "detail": "166,447 rows (last accepted 165,959)"
+   "detail": "166,447 rows (last accepted 166,447)"
   },
   {
    "name": "player_stats_2026: one row per playerId + team + category + statType",
@@ -4133,7 +4133,7 @@
   {
    "name": "player_usage_2026: row count",
    "ok": true,
-   "detail": "5,604 rows (last accepted 5,602)"
+   "detail": "5,604 rows (last accepted 5,604)"
   },
   {
    "name": "player_usage_2026: one row per id + team",
@@ -4158,7 +4158,7 @@
   {
    "name": "player_ppa_2026: row count",
    "ok": true,
-   "detail": "5,604 rows (last accepted 5,602)"
+   "detail": "5,604 rows (last accepted 5,604)"
   },
   {
    "name": "player_ppa_2026: one row per id + team",
@@ -4178,7 +4178,7 @@
   {
    "name": "player_wepa_2026: row count",
    "ok": true,
-   "detail": "924 rows (last accepted 920)"
+   "detail": "924 rows (last accepted 924)"
   },
   {
    "name": "player_wepa_2026: one row per kind + athleteId + team",
@@ -4758,7 +4758,7 @@
   {
    "name": "play_players_2026: row count",
    "ok": true,
-   "detail": "315,365 rows (last accepted 311,619)"
+   "detail": "315,365 rows (last accepted 315,365)"
   },
   {
    "name": "play_players_2026: one row per play_id + role",
@@ -5013,7 +5013,7 @@
   {
    "name": "portal_2027: row count",
    "ok": true,
-   "detail": "683 rows (last accepted 683)"
+   "detail": "710 rows (last accepted 683)"
   },
   {
    "name": "portal_2027: one row per firstName + lastName + origin + transferDate",
@@ -5043,7 +5043,7 @@
   {
    "name": "announced_2027: row count",
    "ok": true,
-   "detail": "115 rows (last accepted 114)"
+   "detail": "115 rows (last accepted 115)"
   },
   {
    "name": "announced_2027: one row per source + source_id",
