@@ -289,16 +289,12 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
   document.querySelectorAll(".proj-new").forEach(el => { el.hidden = !projLive; });
   document.querySelectorAll(".proj-old").forEach(el => { el.hidden = projLive; });
   const pn = document.getElementById("proj-range-note"), bp = board.proj || newest.board.proj;
-  if (pn && bp) pn.textContent = `The range is a ${f.pct(bp.range_level, 0)} range from how far the same procedure missed on transfers of the ${bp.range_seasons[0]} to ${bp.range_seasons[bp.range_seasons.length - 1]} seasons (${f.int(bp.range_rows)} players); a season's results fell inside a range made from the other seasons ${f.pct(bp.range_held, 0)} of the time.`;
+  if (pn && bp) pn.textContent = `The ${f.pct(bp.range_level, 0)} range comes from how far the same procedure missed on transfers of the ${bp.range_seasons[0]} to ${bp.range_seasons[bp.range_seasons.length - 1]} seasons (${f.int(bp.range_rows)} players); a season's results fell inside a range made from the other seasons ${f.pct(bp.range_held, 0)} of the time.`;
   const pt = document.getElementById("proj-test-note"), k = bp && bp.test;
   if (pt && k) {
     const W = { QB: "quarterbacks", RB: "running backs", WR: "wide receivers", TE: "tight ends" }, G = Object.keys(W).filter(g => k.positions[g]);
-    const clear = G.filter(g => k.positions[g].edge_90[0] > 0), not = G.filter(g => !(k.positions[g].edge_90[0] > 0));
-    const list = a => (a.length > 1 ? `${a.slice(0, -1).map(g => W[g]).join(", ")} and ${W[a[a.length - 1]]}` : W[a[0]]);
     const off = G.map(g => { const p = k.positions[g]; return `${W[g]} ${f.int(Math.abs(p.bias))} yards ${p.bias > 0 ? "high" : "low"} on an average of ${f.int(p.mean)}`; }).join("; ");
-    pt.textContent = `It has one test on a season it was not built on, and that test was registered after other results from the same season had been seen. On the ${k.season} regular season's transfers (${f.int(k.rows)} players, scored once), the rank correlation between projected and actual yards within position was ${k.rho.toFixed(2)}, against ${k.rho_published.toFixed(2)} for the projection it replaces and ${k.rho_last_yards.toFixed(2)} for last season's yards alone; the edge over the earlier projection was ${k.edge.toFixed(2)} (90% interval ${k.edge_90[0].toFixed(2)} to ${k.edge_90[1].toFixed(2)}). `
-      + (clear.length ? `Position by position that edge is clear of zero for ${list(clear)}` + (not.length ? ` and not for ${list(not)}. ` : ". ") : `Position by position that edge is not clear of zero for any group. `)
-      + `On average the projections came out: ${off}. That test scored every transfer who signed; the board shows yards only for players over the backup minimum, at programs most of them will not sign with.`;
+    pt.textContent = `In its one test on a season it was not built on (the ${k.season} regular season's transfers, ${f.int(k.rows)} players; the result is under its status below), the projections came out on average: ${off}.`;
   }
   if (rules) rules.replaceChildren(...Object.entries(board.tier_rules).map(([k, v]) => S.el("li", {}, S.el("strong", {}, `Tier ${k}: `), v)));
 })();

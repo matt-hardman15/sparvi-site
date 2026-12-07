@@ -1459,3 +1459,45 @@ def test_small_sample_translation_matches_the_model_and_shows_on_the_tools(brows
         assert "50+" in cap and "small-sample" in cap
     finally:
         ctx.close()
+
+
+def test_portal_board_describes_rebuilt_yards_from_its_own_file(browser, base_url):
+    """CFBM-PUBLISH (2): on a board whose yards are rebuilt from the fit model's share (`proj` in the board file), the
+    notes say how the yards are made, how the range has held and what the one test found, all from the file; the
+    program's projected-yards list says how many shown players have none. Served here from the published board with
+    the description added, so the page is tested before the first board made by 2.0.0 exists."""
+    from cfb.proj import rebuilt as RB
+    win = json.loads((DOCS / "data/cfb/portal/index.json").read_text(encoding="utf-8"))["windows"][0]["window"]
+    board = json.loads((DOCS / f"data/cfb/portal/board_{win}.json").read_text(encoding="utf-8"))
+    progs = json.loads((DOCS / f"data/cfb/portal/programs_{win}.json").read_text(encoding="utf-8"))
+    if not board.get("fit"):
+        pytest.skip("the newest board is not a served one")
+    test = RB.test_of_record()
+    board["proj"] = {"kind": "rebuilt", "unprojected": 2, "range_level": 0.8, "range_rows": 1839, "range_seasons": [2023, 2024, 2025],
+                     "range_held": 0.77, "test": test}
+    progs["proj"] = board["proj"]
+    progs["numbers"].update(proj_last_train=2025, last_season=win - 1)
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    p = ctx.new_page()
+    errs = []
+    p.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+    p.on("pageerror", lambda e: errs.append(str(e)))
+    p.route(f"**/data/cfb/portal/board_{win}.json", lambda r: r.fulfill(json=board))
+    p.route(f"**/data/cfb/portal/programs_{win}.json", lambda r: r.fulfill(json=progs))
+    team = progs["programs"][0]["team"]
+    try:
+        p.goto(base_url + f"/cfb/tools/portal-board.html?win={win}&prog={team.replace(' ', '%20')}&list=proj")
+        p.wait_for_selector("#t table.s-table", timeout=15000)
+        wait(p, 600)
+        assert not errs, errs
+        assert p.locator(".proj-new").first.is_visible() and not p.locator(".proj-old").first.is_visible()
+        rng, note = p.locator("#proj-range-note").inner_text(), p.locator("#proj-test-note").inner_text()
+        assert "77%" in rng and "1,839" in rng and "2023 to 2025" in rng
+        assert rng.startswith("The 80% range comes from") and f"{test['rows']:,} players" in note
+        for g, word in (("QB", "quarterbacks"), ("TE", "tight ends")):
+            b = test["positions"][g]
+            assert f"{word} {abs(b['bias']):,.0f} yards {'high' if b['bias'] > 0 else 'low'} on an average of {b['mean']:,.0f}" in note
+        assert "2 players over the backup minimum have no projected yards" in p.locator("#prog").inner_text()
+        assert p.locator("[data-n=last_season]").first.text_content() == str(win - 1) and p.locator("[data-n=proj_last_train]").first.text_content() == "2025"
+    finally:
+        ctx.close()
