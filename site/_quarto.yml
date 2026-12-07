@@ -11,6 +11,7 @@ project:
     - build/static_tools.py   # tool pages: a summary, the as-of date and the first rows as HTML before any script (TRAFFIC-2)
     - build/social.py         # 1200x630 preview images (PLAN-seo S3); needs Pillow, so render with `uv run`
     - build/mentions.py       # first-mention entity links in articles + "Mentioned in" lists (PLAN-seo S5)
+    - build/keep_going.py     # "Keep going": 3 to 5 links at the end of articles, tool pages and team pages (TRAFFIC-4)
     - build/perf.py           # Quarto's own scripts load with defer (PERF-1)
     - build/assets_version.py # the site's own scripts and stylesheet get an address that changes with their content
     - build/seo.py            # canonical URLs, sitemaps, JSON-LD, metadata checks

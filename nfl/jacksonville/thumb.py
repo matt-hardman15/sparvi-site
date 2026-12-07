@@ -22,6 +22,7 @@ ax.barh(top["team"], top["net"], color=["#0f5257" if t == R["team"] else "#c9c7c
 ax.set_xlabel("Net EPA/play, opponent-adjusted")
 ax.set_title(f"NFL through week {R['week']}, {R['season']}")
 ax.grid(axis="y", visible=False)
-fig.savefig(ROOT / "site" / "nfl" / "is-jacksonville-the-best" / "thumb.png", metadata={"Software": None})
+ps.credit(fig)
+fig.savefig(ROOT / "site" / "nfl" / "is-jacksonville-the-best" / "thumb.png", metadata={"Software": None, "Credit": "sparvi.io"})
 plt.close(fig)
 print("thumb.png written")

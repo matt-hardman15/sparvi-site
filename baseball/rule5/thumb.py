@@ -25,6 +25,7 @@ ax.scatter(top["stuff_plus"], 100 * top["k_bb_pct"], s=46, color=ps.ORANGE, edge
 ax.set_xlabel("Stuff+")
 ax.set_ylabel("K−BB%")
 ax.set_title("Unprotected Triple-A pitchers", loc="left")
-fig.savefig(ROOT / "site" / "baseball" / "rule-5" / "thumb.png", dpi=150, metadata={"Software": None})
+ps.credit(fig)
+fig.savefig(ROOT / "site" / "baseball" / "rule-5" / "thumb.png", dpi=150, metadata={"Software": None, "Credit": "sparvi.io"})
 plt.close(fig)
 print("thumb written")

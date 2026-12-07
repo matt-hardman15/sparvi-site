@@ -1396,6 +1396,33 @@ def test_tool_pages_have_content_before_scripts_run():
     assert not bad, "\n".join(bad)
 
 
+def test_keep_going_block_on_articles_tools_and_team_pages():
+    """TRAFFIC-4: every article, tool-menu page and team page ends with one "Keep going" block of 3 to 5 internal links,
+    none of them tagged; no other page has one."""
+    sys.path.insert(0, str(ROOT / "site" / "build"))
+    import keep_going
+    menu, bad, n = set(keep_going.menu()), [], 0
+    assert menu
+    for page in sorted(DOCS.rglob("*.html")):
+        rel = page.relative_to(DOCS).as_posix()
+        if rel.split("/")[0] in ("site_libs", "assets", "data"):
+            continue
+        h = page.read_text(encoding="utf-8")
+        navs = re.findall(r'<nav class="keep-going" aria-label="Keep going">(.*?)</nav>', h, re.S)
+        sport = rel.split("/")[0] in keep_going.SPORTS
+        article = sport and rel.count("/") == 2 and rel.endswith("/index.html") and 'name="dcterms.date"' in h
+        if not (article or rel in menu or keep_going.TEAM.match(rel)):
+            if navs:
+                bad.append(f"{rel}: a block on a page that should have none")
+            continue
+        n += 1
+        hrefs = re.findall(r'<a href="([^"]*)"', navs[0]) if len(navs) == 1 else []
+        if not 3 <= len(hrefs) <= 5 or len(set(hrefs)) != len(hrefs) or not all(u.startswith("/") and "utm_" not in u for u in hrefs) \
+                or h.index("keep-going") > h.index("</main>"):
+            bad.append(f"{rel}: {len(navs)} blocks, links {hrefs}")
+    assert n > 100 and not bad, "\n".join(bad[:20])
+
+
 @pytest.mark.parametrize("rel", sorted(_static_pages()[1]))
 def test_static_rows_are_the_scripts_default_view(browser, base_url, rel):
     """TRAFFIC-2: the rows written at build time are the rows the page's script shows on load, cell for cell, so a

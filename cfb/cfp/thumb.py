@@ -23,6 +23,7 @@ ax.barh([t["team"] for t in rows], [t["power"] for t in rows],
 ax.set_xlabel("Power rating at selection (points)")
 ax.set_title(f"{cs['season']} playoff: at-large candidates")
 ax.grid(axis="y", visible=False)
-fig.savefig(ROOT / "site" / "cfb" / "did-the-committee-pick-the-best-12" / "thumb.png", metadata={"Software": None})
+ps.credit(fig)
+fig.savefig(ROOT / "site" / "cfb" / "did-the-committee-pick-the-best-12" / "thumb.png", metadata={"Software": None, "Credit": "sparvi.io"})
 plt.close(fig)
 print("thumb.png written")
