@@ -744,7 +744,8 @@ def act_cfb_portal_coming(p):
         assert ("Value index" in head) == bool(b27.get("value"))
         note = p.text_content("#value-note")
         assert ("The scale for this window: 100 is" in note) if b27.get("value") else ("before the index existed" in note)
-        assert left and all(x in list("?1234") for x in left)     # none left shows a question mark: he has entered
+        # none left shows a question mark (he has entered); a count confirmed by hand carries a check mark (BOARD-ELIG)
+        assert left and all(re.fullmatch(r"[?1-4]|[0-5] ✓", x) for x in left), left
     if w27 and w27["players"] and w27.get("announced"):
         # PORTAL-ANNOUNCED: before the window opens, the players who have said they will transfer are listed.
         assert "have said they will transfer" in p.text_content("#tcap") and "Status" in p.text_content("#t thead")

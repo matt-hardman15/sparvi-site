@@ -155,7 +155,7 @@ Put two or three players from the [transfer portal board](/cfb/tools/portal-boar
       row("Height / weight", r => esc(htwt(r))),
       row("Seasons played", r => (r.exp == null ? null : f.int(r.exp)), "Seasons of college football, including last season"),
     ];
-    if (P.some(r => r.left != null)) glance.push(row("Seasons left (est.)", r => (r.left == null ? null : f.int(r.left)),
+    if (P.some(r => r.left != null)) glance.push(row("Seasons left (est.)", r => (r.left == null ? null : r.left_by ? `${f.int(r.left)} (from a public report)` : f.int(r.left)),
       "An estimate from his seasons in college under Division I's eligibility clock; check it with the school"));
     glance.push(
       row("Portal status", r => esc(r.st === "announced" ? `Announced ${day(r.ann)}` : `In the portal${r.entered ? ` ${day(r.entered)}` : ""}`)),

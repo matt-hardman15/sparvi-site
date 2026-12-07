@@ -84,8 +84,8 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
     { key: "size", label: "Ht / wt", align: "l", sortVal: r => r.wt ?? 0, fmt: (v, r) => htwt(r) },
     { key: "exp", label: "Yrs", fmt: f.int, title: "Seasons of college football played, including last season" },
     // Seasons left (BOARD-EXPORT): an estimate from `exp`, in windows under the five-year rule (cfb/portal/export.py).
-    { key: "left", label: "Left (est.)", fmt: v => (v == null ? "—" : v === 0 ? "?" : f.int(v)), sortVal: r => r.left ?? -1,
-      title: "Estimated seasons he can still play: Division I's eligibility clock, less the seasons he has been in college. An estimate: seasons below FCS, junior-college and prep years can be missed, and a waiver isn't known. A question mark: the count says none, yet he has entered. Confirm it with his school (see the definitions below)" },
+    { key: "left", label: "Left (est.)", fmt: (v, r) => (v == null ? "—" : r.left_by ? `${f.int(v)} ✓` : v === 0 ? "?" : f.int(v)), sortVal: r => r.left ?? -1,
+      title: "Estimated seasons he can still play: Division I's eligibility clock, less the seasons he has been in college. A check mark: read from a public report, not estimated. An estimate: seasons below FCS, junior-college and prep years can be missed, and a waiver isn't known. A question mark: the count says none, yet he has entered. Confirm it with his school (see the definitions below)" },
     { key: "share", label: "Share", fmt: v => (v == null ? "—" : f.pct(v)), sortVal: r => r.share ?? -1,
       title: "His share of the team's season: dropbacks for QBs, carries for RBs, targets for WRs and TEs" },
     { key: "epa", label: "Adj EPA/play", heat: "pct", heatVal: r => r.epa_pct, fmt: (v, r) => (v == null || r.epa_pct == null ? "—" : f.signed(v, 3)),

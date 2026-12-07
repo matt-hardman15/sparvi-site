@@ -23,6 +23,7 @@ from backtest.gate import require_passing
 from cfb.fit import labels as LB
 from cfb.fit import model as M
 from cfb.portal import board as B
+from cfb.portal import eligibility as EL
 from cfb.portal import players as P
 from cfb.portal import value as V
 from ingest.cfb.players import seasons
@@ -98,22 +99,28 @@ def value_check() -> dict | None:
 
 def player_rows(pl: pd.DataFrame, t: int, value: pd.DataFrame | None = None) -> list[dict]:
     """One row a player. `left` (estimated seasons left, seasons_left) is written only for a window under the
-    five-year rule; an older window's rows have no such key. `val`, `val_lo`, `val_hi` (the value index and its range,
+    five-year rule; an older window's rows have no such key. A count confirmed by hand (cfb/portal/eligibility.py)
+    replaces the estimate and the row says so (`left_by: hand`). `val`, `val_lo`, `val_hi` (the value index and its range,
     cfb/portal/value.py) are written for the players `value` has: those over the backup minimum; `val_all` (the index over
     his seasons left, later seasons discounted) where he also has `left`."""
     rows = []
     val = {} if value is None else {k: {c: int(v) for c, v in r.items()} for k, r in value.to_dict("index").items()}
     f = V.fitted()
+    known = EL.confirmed(t)                 # seasons left confirmed by hand replace the estimate (BOARD-ELIG)
+
+    def left_of(r) -> dict:
+        est = seasons_left(r.exp, t)
+        return {} if est is None else EL.apply({"id": r.player_id, "left": est}, known)
 
     def over_seasons(r) -> dict:
-        left = seasons_left(r.exp, t)
+        left = left_of(r).get("left")
         if f is None or left is None or r.player_id not in val:
             return {}
         return {"val_all": int(round(val[r.player_id]["val"] * V.seasons_factor(left, f["discount"])))}
     for r in pl.sort_values(["group", "vor", "player_id"], ascending=[True, False, True]).itertuples():
         rows.append({"id": r.player_id, "name": r.name, "pos": r.group, "from": r.team_from, "lvl": r.level,
                      "ht": _r(r.height, 0), "wt": _r(r.weight, 0), "exp": int(r.exp),
-                     **({} if seasons_left(r.exp, t) is None else {"left": seasons_left(r.exp, t)}), "share": _r(r.share, 3),
+                     **{k: v for k, v in left_of(r).items() if k != "id"}, "share": _r(r.share, 3),
                      "epa": _r(r.epa_adj, 3), "epa_pct": _r(r.epa_pct, 0), "vor": _r(r.vor, 1), "yds": _r(r.yards, 0),
                      **val.get(r.player_id, {}), **over_seasons(r),
                      "tier": int(r.tier), "floor": bool(r.floor), "str": list(r.strengths), "sim": list(r.similar),

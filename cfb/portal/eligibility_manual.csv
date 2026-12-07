@@ -1,0 +1,4 @@
+# Seasons left confirmed by hand (cfb/portal/eligibility.py). One row per player and window; only what a public report states.
+# window: the season he transfers into. left: seasons he can still play from that season on. checked: the day it was read.
+window,player_id,name,left,source,checked
+2027,5165807,Marcus Stokes,1,"Three seasons at West Florida (Division II) before Memphis; reported entering the portal with one year of eligibility (Heavy, citing On3, Dec 2026)",2026-12-07
