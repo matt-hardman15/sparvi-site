@@ -42,6 +42,18 @@ def test_no_unresolved_prose_numbers():
     assert not bad, f"pages with unresolved {{{{< meta >}}}} values: {bad}"
 
 
+def test_no_ads_while_switched_off():
+    """site/_ads.yml is committed off: no page has a slot, the loader or the provider's host, and there is no ads.txt."""
+    sys.path.insert(0, str(ROOT / "site" / "build"))
+    import ads
+    if ads.is_on(ads.load_config()):
+        pytest.skip("ads are on in site/_ads.yml")
+    bad = [p.relative_to(DOCS).as_posix() for p in DOCS.rglob("*.html")
+           if re.search("ad-slot|adsbygoogle|googlesyndication", p.read_text(encoding="utf-8"))]
+    assert not bad, f"pages with ad markup while ads are off: {bad[:20]}"
+    assert not (DOCS / "ads.txt").exists(), "docs/ads.txt exists while ads are off"
+
+
 def test_site_data_is_utf8_json():
     for p in DATA.rglob("*.json"):
         json.loads(p.read_bytes().decode("utf-8"))  # raises on cp1252 bytes or bad JSON

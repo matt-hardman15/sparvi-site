@@ -1,0 +1,14 @@
+# Ad slots (TRAFFIC-6). Built and switched off: with `enabled: false`, or with no `client`, site/build/ads.py writes
+# no ad markup, no script and no ads.txt, and the rendered site is what it was without this file.
+# Turning it on changes the About page's copy too (ads.py), and tests/test_ads.py fails until it is edited on purpose.
+# Kept flat on purpose: ads.py reads it with the standard library (scalars, one-level maps, [a, b] lists).
+enabled: false
+provider: adsense
+client: ""          # publisher id, ca-pub-…
+slots:              # ad unit ids, filled by the owner
+  article_in_content: ""
+  sidebar: ""
+  tool_below: ""
+# Baseball pages carry no ads until Matt confirms the Statcast and MLB Stats API terms allow it; remove the entry to include them.
+exclude_sports: [baseball]
+# pages that never carry ads: see site/build/ads.py
