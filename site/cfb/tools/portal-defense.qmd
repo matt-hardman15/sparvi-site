@@ -82,7 +82,8 @@ Every edge rusher, defensive back, linebacker and defensive lineman with a trans
         + `a player listed only as a defensive back is compared with every defensive back.`),
       S.el("p", {}, S.el("strong", {}, "Above a backup. "), `His disruption rate less that of backups at his position and level, times the plays his team's defense faced in his games; tackles beside it for linebackers. `
         + `A backup is a player with enough plays who is outside his team's top few at the position by tackles (${P.positions.map(k => `${P.starters[k]} ${PMANY[k]}`).join(", ")}). `
-        + `The backups' rates are from the ${span(...P.value_seasons)} seasons, and a position and level with fewer than ${P.min_backups} backups has none.`),
+        + `The backups' rates are from the ${span(...P.value_seasons)} seasons, and a position and level with fewer than ${P.min_backups} backups has none. `
+        + `For players below FBS nearly all of those backups are from the last season: the earlier ones hold too few of their games.`),
       S.el("p", {}, S.el("strong", {}, "Where it stands. "), `${P.model} is ${P.state}${P.reason ? `: ${P.reason}` : ""}.`));
   }
   const player = r => (r.url && S.cfbPlayerLink ? S.cfbPlayerLink(r.url, `<strong>${esc(r.name)}</strong>`) : `<strong>${esc(r.name)}</strong>`);
@@ -254,7 +255,7 @@ Every edge rusher, defensive back, linebacker and defensive lineman with a trans
 
 The **Profile** view and each defender's page show where he ranked last season within his position, for each part of his game the box score can grade. Each number starts as a rate: his count over the plays his team's defense faced in the games he has a line in (sacks per opponent dropback, passes defended per pass attempt, the rest per play). Each game's count is adjusted for what that offense gives up to everyone, the season's rate is pulled toward the position's average where the sample is thin, and the result is ranked among players at his position with enough plays. Higher is always better.
 
-**It is experimental.** The test set before anything was fitted asked whether last season's profile orders players who changed teams better than their plain rate per play does. It did not, within the margin the test required. Read a percentile as a description of what he did last season against the offenses he faced, not as a forecast of what he will do somewhere else.
+**It is experimental.** The test set before anything was fitted asked whether last season's profile orders players who changed teams better than their plain rate per play does. It did not, within the margin the test required. The test's players came from FBS programs: before last season the record held too few games from below FBS for those players to qualify, so the profile has not been checked for them at all. Read a percentile as a description of what he did last season against the offenses he faced, not as a forecast of what he will do somewhere else.
 
 **The denominator is his team's plays, not his snaps.** A starter and a rotation player on one defense share it, so a low rate can mean a lesser player or fewer snaps. A cornerback who is avoided looks worse than he is: passes defended need a throw his way. Players at every level are ranked together, and the adjustment links levels only through the games played between them, so a percentile from outside the Power conferences says most about how he did against his own schedule. For that reason each percentile is also given within his level: the same rate, ranked only among players at his position who played at that level. The list can be sorted by either (**Ranked among**), and his page shows both.
 

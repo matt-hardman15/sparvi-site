@@ -142,4 +142,6 @@ experimental: 'its registered test was not passed. Run once on outcome season 20
   0.218, an edge of +0.011 over last season''s plain per-play rate with a 90% interval of -0.004 to +0.027, which
   includes zero. On the development seasons (2017 to 2024) the edge was -0.008 (-0.018 to +0.005). The percentiles
   describe what he did last season, per play his team faced and within his position; they are not shown to carry
-  over a change of team better than the plain rate does'
+  over a change of team better than the plain rate does. The test and the development seasons held players from
+  FBS programs almost only: before 2026 the record has too few games from below FBS for a player there to reach
+  the minimums (cfb/defense/output/proj_phase0.json), so nothing here has been checked for players from below FBS'
