@@ -1,7 +1,7 @@
 {
  "sport": "cfb",
  "ok": true,
- "n_checks": 36,
+ "n_checks": 37,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -190,6 +190,12 @@
    "name": "a defender's profile holds together: who has one, rates that are his counts over the plays, percentiles only where graded, and the model's standing stated",
    "ok": true,
    "detail": "278 defenders"
+  },
+  {
+   "tool": "Portal board",
+   "name": "a program's need lists for defenders follow the stated rule: who is on a room's list, in what order, and against which level",
+   "ok": true,
+   "detail": "no window has need lists for defenders yet"
   },
   {
    "tool": "Portal board",

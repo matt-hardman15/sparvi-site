@@ -10,11 +10,14 @@ Every edge rusher, defensive back, linebacker and defensive lineman with a trans
 :::
 
 ```{=html}
-<style>@media print { @page { size: landscape; margin: 10mm; } }</style>
+<style>@media print { @page { size: landscape; margin: 10mm; } }
+table.s-table.need th { cursor: default; position: static; } table.s-table.need .why { white-space: normal; min-width: 18rem; }
+label.need-two { display: block; margin: .3rem 0 .6rem; font-size: .9rem; }</style>
 <div class="explorer">
   <div class="controls" id="c"></div>
   <div class="controls" id="c2"></div>
   <div id="prog"></div>
+  <div id="need" class="no-print" hidden></div>
   <p class="print-only caption" id="phead"></p>
   <div id="t"><div class="loading">Loading…</div></div>
   <p class="caption" id="tcap"></p>
@@ -118,7 +121,64 @@ Every edge rusher, defensive back, linebacker and defensive lineman with a trans
       S.el("p", {}, S.el("strong", {}, P.team), P.conf ? ` (${P.conf}). ` : ". ", `Expected to leave from last season's defense:`),
       S.el("ul", {}, ...data.rooms.map(r => S.el("li", {}, S.el("strong", {}, ROOM[r]), `: ${openText(P.open[r])}.`))),
       S.el("p", { class: "muted" }, `A share is of what the box score credited to that room's players, not of snaps. Leaving means a portal entry so far, `
-        + `or a senior at the rate seniors have left before; underclassmen who haven't entered count as returning. The list below is every program's defenders in the portal, not a list chosen for ${P.team}.`)));
+        + `or a senior at the rate seniors have left before; underclassmen who haven't entered count as returning. `
+        + (data.need && P.lvl ? `Under this box are ${P.team}'s need lists, made by a stated rule; the table after them is still every program's defenders.`
+                              : `The list below is every program's defenders in the portal, not a list chosen for ${P.team}.`))));
+  }
+  // DEF-NEED: a program's need lists. The file carries one order a room (need.order: production above a backup, most
+  // first) and each program's level; a program's list leaves out its own players and anyone committed elsewhere and
+  // puts players from a lower level after the rest, in labelled tiers. A rule, not a model, and never scheme fit.
+  const TIER = ["Played at this level or above", "One level below", "Two levels below"];
+  const LVN = { FCS: 0, G5: 1, Power: 2 };
+  function needLists(P) {
+    const by = new Map(data.players.map(r => [r.id, r]));
+    const rooms = [...data.rooms].sort((a, b) => ((P.open[b] || {}).tkl ?? -1) - ((P.open[a] || {}).tkl ?? -1) || data.rooms.indexOf(a) - data.rooms.indexOf(b));
+    return rooms.map(room => {
+      const rows = data.need.order[room].map(id => by.get(id)).filter(r => r.from !== P.team && !(r.dest && r.dest !== P.team))
+        .map(r => ({ r, tier: Math.max(0, LVN[P.lvl] - LVN[r.lvl]) }));
+      return { room, open: P.open[room], rows: [0, 1, 2].flatMap(t => rows.filter(x => x.tier === t)) };
+    });
+  }
+  // The reason for a line, in words: the numbers are in the columns beside it.
+  function why(x, room, team) {
+    const pr = x.r.prof, k = data.need.by[room], what = k === "tab" ? "tackles" : "disruption plays";
+    const than = v => (v > 0 ? "More" : v < 0 ? "Fewer" : "As many");
+    const made = pr[k] == null ? `No backups' rate at his position and level to compare with`
+      : `${than(pr[k])} ${what} than a backup at his level would have made on the same plays`
+        + (k === "tab" && pr.dab != null ? `, and ${than(pr.dab).toLowerCase()} disruption plays` : ``);
+    const left = x.r.left == null ? `seasons left not known` : `${x.r.left === 0 ? "no" : x.r.left} ${x.r.left === 1 ? "season" : "seasons"} left by the estimate`;
+    const lvl = x.tier === 0 ? `played at ${team}'s level or above` : `played ${x.tier === 1 ? "one level" : "two levels"} below ${team}, so listed after players who did not`;
+    return `${made}; ${left}; ${lvl}.`;
+  }
+  function drawNeed() {
+    const box = document.getElementById("need"), P = programs.get(st.prog);
+    if (!P || !data.need || !data.profile || !P.lvl) { box.hidden = true; box.replaceChildren(); return; }
+    box.hidden = false;
+    const cell = (html, cls) => `<td${cls ? ` class="${cls}"` : ""}>${html}</td>`;
+    let html = `<h3>${esc(P.team)}: need lists</h3>`
+      + `<label class="need-two"><input type="checkbox" id="two"${st.two ? " checked" : ""}> Only players with at least two seasons left (est.)</label>`;
+    for (const L of needLists(P)) {
+      const all = L.rows.filter(x => !st.two || (x.r.left ?? 0) >= 2), show = all.slice(0, data.need.shown), lb = data.need.by[L.room] === "tab";
+      html += `<h4 data-room="${L.room}">${esc(ROOM[L.room])}: ${L.open && L.open.tkl != null ? `losing about ${f.pct(L.open.tkl)} of the room's tackles` : `no tackles on record`}</h4>`;
+      if (!show.length) { html += `<p class="muted">No portal defender with a profile fits this room${st.two ? " with two seasons left" : ""}.</p>`; continue; }
+      html += `<div class="s-table-wrap"><table class="s-table need" data-room="${L.room}"><thead><tr><th class="l">Player</th><th class="l">From</th><th class="l">Level</th><th class="l">Compared as</th>`
+        + `<th>${lb ? "Tackles vs backup" : "Disruption vs backup"}</th>${lb ? "<th>Disruption vs backup</th>" : ""}<th>Left (est.)</th><th class="l why">Why he is here</th></tr></thead><tbody>`;
+      let tier = -1;
+      for (const x of show) {
+        if (x.tier !== tier) { tier = x.tier; html += `<tr class="cmp-sec"><th class="l" colspan="${lb ? 8 : 7}">${TIER[tier]}</th></tr>`; }
+        const pr = x.r.prof, v = k => (pr[k] == null ? "—" : f.signed(pr[k], 1));
+        html += `<tr data-id="${esc(x.r.id)}">` + cell(player(x.r) + (x.r.dest ? ` <span class="muted">(committed)</span>` : ``), "l") + cell(team(x.r.from), "l") + cell(LVL[x.r.lvl] ?? x.r.lvl, "l") + cell(PPOS[pr.pos], "l")
+          + cell(v(data.need.by[L.room])) + (lb ? cell(v("dab")) : ``) + cell(x.r.left == null ? "—" : f.int(x.r.left)) + `<td class="l why">${esc(why(x, L.room, P.team))}</td></tr>`;
+      }
+      html += `</tbody></table></div><p class="caption" data-more="${L.room}">${show.length} of ${all.length} shown` + (all.length > show.length ? `; the rest follow in the same order.` : `.`) + `</p>`;
+    }
+    const PF = data.profile;
+    html += `<p class="caption" id="ncap">A match of what ${esc(P.team)} is losing with what each player produced last season. Not scheme fit: the record has no fronts, coverages or alignments. `
+      + `Rooms are in order of the share of tackles leaving. Players are portal entrants with a profile, not committed elsewhere, in three labelled groups by the level they played at, and inside a group in order of `
+      + `production above a backup at their own level (tackles for linebackers). Inside a group the order is the same for every program. Seasons left never changes the order. `
+      + `The production figures are from ${esc(PF.model)}, which is ${esc(PF.state)}: see "The profile" below.</p>`;
+    box.innerHTML = html;
+    document.getElementById("two").addEventListener("change", e => { st.two = e.target.checked; drawNeed(); });
   }
   let otable = null;
   function drawOpenings() {
@@ -214,7 +274,7 @@ Every edge rusher, defensive back, linebacker and defensive lineman with a trans
     }
     table.update(rows);
     U.set({ win: st.win, grp: st.grp, lvl: st.lvl, view: st.view, rank: st.view === "prof" ? st.rank : DEF.rank, prog: st.prog }, DEF);
-    drawProgram(); drawOpenings();
+    drawProgram(); drawNeed(); drawOpenings();
     const w = WINS.find(x => String(x.window) === st.win), noLine = all.filter(r => r.tkl == null).length;
     document.getElementById("phead").textContent = `Sparvi transfer portal: ${GRP[st.grp].toLowerCase()}, ${winName(w)}, as of ${data.as_of}. sparvi.io/cfb/tools/portal-defense.html. `
       + `A list of what each player did, not a ranking. Nothing here covers health, character, academics or NIL cost. Data provided by CollegeFootballData.com.`;
@@ -248,6 +308,8 @@ Every edge rusher, defensive back, linebacker and defensive lineman with a trans
 **Seasons left** is an estimate from his seasons in college under Division I's eligibility clock. No source lists eligibility: confirm it with the player's school.
 
 **A program's openings** show what it is losing on defense. Choose a program above the list, or sort the table under it. For each of three rooms (the front, linebackers, defensive backs) there are two shares of last season's work credited to players expected to leave: the room's tackles, and its disruption, which is tackles for loss, passes defended and interceptions together. A portal entry counts in full. A player past his third season counts at the rate such players have been gone the next season, mostly eligibility running out. Underclassmen who haven't entered the portal count as returning. The front is one room because the season statistics don't separate edge players from interior linemen the same way at every school.
+
+**A program's need lists** appear when a program is chosen, in a window whose defenders have a profile. They follow a rule that is written under them, and nothing in them is a forecast. The rooms come in order of what the program is losing. Under each room are the portal defenders with a profile who play there, leaving out the program's own players and anyone committed elsewhere. Players who last played at the program's level or above come first; players from a level below come after, in their own labelled group, because nothing tested says how production carries up a level. Inside a group the order is production above a backup at his own level: disruption plays, or tackles for a linebacker. That order is the same for every program, so the lists differ between programs in which room comes first and who counts as a step up. It is a match of need and production. It is not scheme fit: the record has no fronts, coverages or alignments.
 
 **Team tkl %** is a player's share of every tackle credited to his team's defenders. It hints at how central he was, and it is still a box-score count: a linebacker piles up tackles that a corner or a nose tackle never will.
 

@@ -765,6 +765,30 @@ def act_cfb_defense(p):
         assert p.locator("#rank").count() == 0 or not p.locator("#rank").is_visible()      # the choice belongs to the Profile view
     else:
         assert "Profile" not in views and "before defenders had a profile" in p.text_content("#profile-text")
+    # DEF-NEED, in a file with need lists: choosing a program shows its rooms, the one losing the most first, each
+    # with the rule's players in labelled level groups; the page's lists are the rule's (cfb/portal/defense_need.py).
+    if d.get("need"):
+        from cfb.portal import defense_need as DN
+        P = max(d["programs"], key=lambda x: sum(1 for r in d["players"] if r["from"] == x["team"]))    # a program losing players of its own
+        want = DN.program_lists(d, P["team"])
+        select(p, "#c2", "Program's openings", P["team"])
+        assert p.locator("#need").is_visible() and [h.get_attribute("data-room") for h in p.locator("#need h4").all()] == [room for room, _, _ in want]
+        for room, _, lines in want:
+            got = [tr.get_attribute("data-id") for tr in p.locator(f'#need table[data-room="{room}"] tbody tr[data-id]').all()]
+            assert got == [x["id"] for x in lines[:d["need"]["shown"]]]
+            if lines:
+                assert f"{min(len(lines), d['need']['shown'])} of {len(lines)} shown" in p.locator(f'#need [data-more="{room}"]').text_content()
+        mine = {r["id"] for r in d["players"] if r["from"] == P["team"]}
+        assert not mine & {tr.get_attribute("data-id") for tr in p.locator("#need tr[data-id]").all()}       # never a player it is losing
+        assert "Not scheme fit" in p.text_content("#ncap") and "experimental" in p.text_content("#ncap") and "rank" not in p.text_content("#need thead").lower()
+        p.locator("#two").check(); wait(p)
+        by = {r["id"]: r for r in d["players"]}
+        assert all((by[tr.get_attribute("data-id")].get("left") or 0) >= 2 for tr in p.locator("#need tr[data-id]").all())
+        p.locator("#two").uncheck(); wait(p)
+        select(p, "#c2", "Program's openings", "")
+        assert not p.locator("#need").is_visible()
+    else:
+        assert not p.locator("#need").is_visible()
 
 
 def act_cfb_portal_coming(p):
