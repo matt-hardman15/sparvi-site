@@ -140,3 +140,7 @@ Once the bracket is set, the games decide it. Across the {{< meta cfb.cfp_g_n >}
 
 Code: [`cfb/cfp/`](https://github.com/matt-hardman15/sparvi-site/tree/main/cfb/cfp) · Data provided by CollegeFootballData.com. Sparvi is not affiliated with the NCAA, the College Football Playoff, any conference, or any school.
 </details>
+
+::: {.correction}
+*Corrected Dec. 7, 2026:* As first published on Dec. 6, this page named Tennessee, BYU and Texas Tech as the at-large picks the power rating would leave out. The third is Iowa, not Tennessee. The ratings behind the first version were built from play-by-play that was missing most games of two November weeks, which also put eight of the twelve teams' power-rating ranks off by one to three places and moved the resampled shares slightly. The count of picks the rating agrees with, the three teams it would add, and every number for earlier seasons are unchanged. The numbers now match the [team ratings tool](/cfb/tools/team-ratings.html).
+:::
