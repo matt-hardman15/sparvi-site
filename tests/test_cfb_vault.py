@@ -404,3 +404,13 @@ def test_the_value_test_scores_the_frozen_weights_by_the_registered_check(monkey
     # The same rows with the outcome shuffled: nothing passes.
     d["actual"] = rng.permutation(d["actual"].to_numpy())
     assert not V.value(2026, pd.Timestamp("2026-12-03"), V.registered_value(), log=lambda s: None)["passed"]
+
+
+def test_the_value_rehearsal_on_record_reproduced_the_fit_and_read_no_result():
+    r = json.loads((V.ROOT / "cfb/research/output/vault_value_rehearsal_2026.json").read_text(encoding="utf-8"))
+    fit = json.loads((V.ROOT / "cfb/portal/output/value_fit.json").read_text(encoding="utf-8"))
+    assert r["ready"] and r["weights_sha256"] == V.registered_value()["frozen"]["sha256"]
+    assert r["fitted_windows"]["reproduced"] and r["fitted_windows"]["weights_reproduced"] and r["fitted_windows"]["rows"] == fit["rows"]
+    assert r["fitted_windows"]["again"] == r["fitted_windows"]["on_record"]
+    s = r["sealed_window"]
+    assert s["season"] == V.SEASON and s["results_read"] is False and s["a_prediction_for_every_row"] and s["rows"] == sum(s["by_position"].values())

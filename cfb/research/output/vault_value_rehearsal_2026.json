@@ -1,0 +1,83 @@
+{
+ "fitted_windows": {
+  "again": {
+   "QB": {
+    "n": 210,
+    "rho": 0.438,
+    "rho_last_yards": 0.391
+   },
+   "RB": {
+    "n": 246,
+    "rho": 0.283,
+    "rho_last_yards": 0.2
+   },
+   "TE": {
+    "n": 88,
+    "rho": 0.458,
+    "rho_last_yards": 0.471
+   },
+   "WR": {
+    "n": 461,
+    "rho": 0.309,
+    "rho_last_yards": 0.206
+   }
+  },
+  "on_record": {
+   "QB": {
+    "n": 210,
+    "rho": 0.438,
+    "rho_last_yards": 0.391
+   },
+   "RB": {
+    "n": 246,
+    "rho": 0.283,
+    "rho_last_yards": 0.2
+   },
+   "TE": {
+    "n": 88,
+    "rho": 0.458,
+    "rho_last_yards": 0.471
+   },
+   "WR": {
+    "n": 461,
+    "rho": 0.309,
+    "rho_last_yards": 0.206
+   }
+  },
+  "reproduced": true,
+  "rows": 1005,
+  "rows_on_record": 1005,
+  "weights_reproduced": true,
+  "windows": [
+   2022,
+   2023,
+   2024,
+   2025
+  ]
+ },
+ "model": "B",
+ "ready": true,
+ "sealed_window": {
+  "a_prediction_for_every_row": true,
+  "by_position": {
+   "QB": 70,
+   "RB": 110,
+   "TE": 62,
+   "WR": 207
+  },
+  "moved_down": 0.0334,
+  "moved_up": 0.5746,
+  "prediction_mean": {
+   "QB": 1162.3,
+   "RB": 356.3,
+   "TE": 134.5,
+   "WR": 313.0
+  },
+  "results_read": false,
+  "rows": 449,
+  "season": 2026,
+  "with_a_season_before_last": 0.735
+ },
+ "weights_sha256": "4227692cf549d2dfd64fad37553270e6bd6a1a2ea0393ee01556e9eabd4976bb",
+ "what": "the value index's clean test, rehearsed: the fitted windows rebuilt through the test's row builder, and the sealed window's rows with no result read"
+}
