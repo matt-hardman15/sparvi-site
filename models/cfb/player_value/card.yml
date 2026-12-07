@@ -95,6 +95,14 @@ clean_test:
   readings: one on the regular season (`value_first`), one after the final (`value_final`, refused before the season's
     block date); each has its own record and is refused a second time.
   procedure: cfb/research/vault.py `value`, run by `python -m cfb.research.vault --value` on main
+  opened:
+    which: value_first
+    read_on: '2026-12-07'
+    as_of: '2026-12-03'
+    run: '47936415101'
+    record: cfb/research/output/vault_2026_value_first.json
+    passed: false
+    positions_passing: [WR]
   rehearsal: 'cfb/research/vault.py `rehearse_value`: the fitted windows rebuilt through the same row builder must
     give the fit on record, and the 2026 window''s rows are built with every table of its results refused.'
 live_window:
@@ -107,4 +115,8 @@ experimental: its registered check (2022-2025 portal windows, 1,005 players, eac
   on the others) was to beat last season's yards at every position with a 90% interval above zero, and it did so
   only for wide receivers (rank correlation 0.31 vs. 0.21); for quarterbacks (0.44 vs. 0.39), running backs (0.28
   vs. 0.20) and tight ends (0.46 vs. 0.47) the difference is not distinguishable from zero. Shipped on Matt's decision
-  (Dec 2 2026); the 2026 window is its clean test
+  (Dec 2 2026). Its clean test, the 2026 window (449 players who landed at an FBS program; the regular season, read
+  once on December 7, 2026), gave the same answer and did not pass. It was ahead of last season's yards for wide receivers
+  (0.27 vs. 0.15; 90% interval of the edge 0.02 to 0.21), ahead by an amount not distinguishable from zero for quarterbacks
+  (0.55 vs. 0.43; -0.01 to 0.24) and running backs (0.33 vs. 0.23; -0.03 to 0.23), and level for tight ends (0.21 vs. 0.23).
+  One window is small (70 quarterbacks, 62 tight ends); the full season is scored again after the January final
