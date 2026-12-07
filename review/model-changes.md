@@ -13,9 +13,9 @@ class holds one rating of 0.07. That player is in the 2024 season's rows only, s
 were filled at 0.07 and the training rows at 0.70, and from the 2025 fold on the other way round. Quarterbacks with no
 rating were projected for 28.4% of their program's dropbacks in the 2025 fold and got 7.3%.
 
-**Metrics.** Registered folds, r with yards, before → after (runs 47850058116 and __RUN__;
-`cfb/proj/output/development_1x_folds.json`, `development_1x_folds_fixed.json`): __METRICS__ Folds 2021 to 2023
-__EARLY__. The 2026 result on record (`vault_2026_first.json`, `published`) is the faulty version's and is not
+**Metrics.** Registered folds, r with yards, before → after (runs 47850058116 and 47855294084;
+`cfb/proj/output/development_1x_folds.json`, `development_1x_folds_fixed.json`): quarterbacks 2024 0.547 → 0.603, 2025 0.351 → 0.631, all five folds 0.532 → 0.599 (edge over last season's yards +0.106, 90% +0.083 to +0.130); running backs 2024 0.518 → 0.568, 2025 0.380 → 0.447, all five folds 0.514 → 0.536 (edge over last season's yards +0.136, 90% +0.117 to +0.155); wide receivers 2024 0.460 → 0.526, 2025 0.369 → 0.491, all five folds 0.489 → 0.528 (edge over last season's yards +0.098, 90% +0.085 to +0.111); tight ends 2024 0.472 → 0.531, 2025 0.283 → 0.460, all five folds 0.441 → 0.495 (edge over last season's yards +0.049, 90% +0.025 to +0.072). Folds 2021 to 2023
+move by at most 0.002 (the fill is now the training rows' lowest rating in every fold). The 2026 result on record (`vault_2026_first.json`, `published`) is the faulty version's and is not
 rescored. No number on the site changes: returners' and freshmen's projections are not shown, the 2027 board's yards
 use the fit model's share, and the 2026 window's board is frozen.
 
