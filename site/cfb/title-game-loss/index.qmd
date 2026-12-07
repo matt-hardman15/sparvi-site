@@ -137,7 +137,7 @@ The margin still counts for something. A title game lost by 7 points or fewer co
 ```{=html}
 <div class="explorer">
   <div id="field"><div class="loading">Loading…</div></div>
-  <p class="caption">Every title-game loser that was inside the playoff field before its game. The field is the top four before {{< meta cfb.tl_twelve_from >}}. From then on it is the five highest-ranked conference champions and the next seven teams; before the games, the higher-ranked team in each title game is treated as the champion.</p>
+  <p class="caption">Every title-game loser that was inside the playoff field before its game. The field is the top four before {{< meta cfb.tl_twelve_from >}}. From then on it is the five highest-ranked conference champions and the next seven teams; before the games, the higher-ranked team in each title game is treated as the champion. The field the committee chose is compared with the power rating in <a href="/cfb/did-the-committee-pick-the-best-12/">Did the committee pick the best 12?</a></p>
 </div>
 ```
 

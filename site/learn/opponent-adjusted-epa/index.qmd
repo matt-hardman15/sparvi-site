@@ -92,6 +92,7 @@ Plays after a game is decided are left out, because teams play differently then.
 
 - The [college team ratings tool](/cfb/tools/team-ratings.html) shows adjusted or raw numbers for every FBS team, and they feed the [power rating](/learn/cfb-power-rating/).
 - The [NFL team efficiency tool](/nfl/tools/team-efficiency.html) does the same for all 32 teams.
+- The matchup tools ([NFL](/nfl/tools/matchup.html), [college football](/cfb/tools/matchup.html)) turn two teams' ratings into an expected margin and win chance.
 - Every [college team page](/cfb/teams/) and [NFL team page](/nfl/teams/) carries the adjusted numbers by week.
 - Short definitions are in the [glossary](/glossary.html#nfl-adjusted).
 
