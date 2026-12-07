@@ -61,7 +61,7 @@
     }
   ],
   "lambda": 50,
-  "line_sign_check_r": 0.6615757462687958,
+  "line_sign_check_r": 0.6615757462687957,
   "backtest": {
     "ours": {
       "mae": 13.0137674936854,
