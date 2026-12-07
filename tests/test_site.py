@@ -999,6 +999,16 @@ def act_cfb_portal(p):
     """SC-3a: position tabs, filters, search, best landing spots, and a program's projected-yards and fit lists."""
     assert rows(p, "#t") == 25 and "Value over repl." in p.text_content("#t thead")
     assert "quarterbacks in the" in p.text_content("#tcap")
+    # BOARD-VOR (Matt, Dec 7 2026): the list starts ordered by level, then value over replacement inside each level.
+    assert "sorted by level, then value over replacement" in p.text_content("#tcap")
+    assert "sorted" in (p.locator("#t thead th", has_text="Level").first.get_attribute("class") or "")
+    hdr = [h.strip() for h in p.locator("#t thead th").all_text_contents()]
+    li, vi = hdr.index("Level"), hdr.index("Value over repl.")
+    order = {"Power": 2, "Group of Five": 1, "FCS": 0}
+    got = [(order[c[li].strip()], float(c[vi].replace("−", "-").replace("+", "")))
+           for c in (r.locator("td").all_text_contents() for r in p.locator("#t tbody tr").all())]
+    assert got == sorted(got, key=lambda x: (-x[0], -x[1])), got
+    assert got[0][0] == 2 and got[0][1] == max(v for lv, v in got if lv == 2)      # a Power player leads, the best of them
     assert "Left (est.)" not in p.text_content("#t thead")           # the 2026 window is before the five-year rule
     portal_download_and_print(p)
     # Every number a visible note prints is filled (notes about a model no board has been made by yet stay hidden).
