@@ -32,6 +32,8 @@ BIG_GAP = 9
 STALE_DAYS = 3
 MIN_STATS_IN_ROSTER = 0.95     # player stats whose player id is on that season's roster
 TEAM_MIN_MATCH, TEAM_MIN_ROWS = 0.8, 100           # per FBS team-season and role (DATA-QA)
+RATING_RANGE = (0.5, 1.0)      # a recruiting rating: the composite runs from about 0.70 to 1.0
+MAX_ODD_RATINGS = 5            # a class with more ratings outside that range than this is a change of scale, not a typo
 MIN_PORTAL_ENTRIES = 1000      # a finished portal year (2021-25 had ~2,500-4,500)
 
 
@@ -96,7 +98,14 @@ def player_checks(c: Checks, d, cfg) -> None:
         c.add(f"{ann.stem}: statuses and dates", bad == 0, f"{bad} rows with an unknown status or a date that is missing or ahead")
     for s in ss["recruits"]:
         if players.recruits_done(s):
-            c.table(f"recruits_{s}", d / f"recruits_{s}.parquet", "recruits")
+            f = d / f"recruits_{s}.parquet"
+            if c.table(f"recruits_{s}", f, "recruits"):
+                # PROJ-HS-FILL (Dec 7 2026): one 2023 rating of 0.07 broke the projection's share model. A stray value is
+                # read as missing there (cfb/proj/pit.py RATING_FLOOR) and counted here; many at once stop the refresh.
+                odd = c.sql(f"select count(*) from read_parquet('{f.as_posix()}') "
+                            f"where rating is not null and (rating < {RATING_RANGE[0]} or rating > {RATING_RANGE[1]})")[0]
+                c.add(f"recruits_{s}: ratings on the composite's scale", odd <= MAX_ODD_RATINGS,
+                      f"{odd} outside {RATING_RANGE[0]} to {RATING_RANGE[1]}")
 
 
 def run(today: date | None = None) -> bool:

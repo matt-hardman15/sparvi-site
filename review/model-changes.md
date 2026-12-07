@@ -2,6 +2,23 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-07 · CFB player projection 2.0.1 → 2.0.2 (patch: one fill for a missing recruiting rating; PROJ-HS-FILL)
+**What.** In the share model (`cfb/proj/pit.py`, `cfb/proj/shares.py`): a recruiting rating under 0.5 is read as
+missing (`RATING_FLOOR`), and a missing rating gets one fill, the lowest rating among the training rows, used for
+the training, predicted and counterfactual rows alike. `ingest/cfb/checks.py` counts ratings outside 0.5 to 1.0 in
+each class and fails a class with more than five (a change of scale).
+
+**Why.** PROJ-1X-2026 (sparvi-site #245): each table took its own lowest rating as the fill, and the source's 2023
+class holds one rating of 0.07. That player is in the 2024 season's rows only, so in the 2024 fold the predicted rows
+were filled at 0.07 and the training rows at 0.70, and from the 2025 fold on the other way round. Quarterbacks with no
+rating were projected for 28.4% of their program's dropbacks in the 2025 fold and got 7.3%.
+
+**Metrics.** Registered folds, r with yards, before → after (runs 47850058116 and __RUN__;
+`cfb/proj/output/development_1x_folds.json`, `development_1x_folds_fixed.json`): __METRICS__ Folds 2021 to 2023
+__EARLY__. The 2026 result on record (`vault_2026_first.json`, `published`) is the faulty version's and is not
+rescored. No number on the site changes: returners' and freshmen's projections are not shown, the 2027 board's yards
+use the fit model's share, and the 2026 window's board is frozen.
+
 ## 2026-12-07 · CFB player projection 2.0.0 → 2.0.1 (patch: the test's average miss for the pages; BOARD-YARDS-NO-RANGE)
 **What.** `cfb/proj/rebuilt.py` `test_of_record` also returns, by position, the average size of the miss on the
 one-time test (`mae`, read from `cfb/research/output/vault_2026_yards_first.json`). The board and compare pages no
