@@ -1,0 +1,239 @@
+---
+title: "Compare portal defenders"
+pagetitle: "Compare transfer portal defenders side by side"
+description: "Two or three transfer portal defenders side by side: size, seasons left, last season's counts, percentile profile, value above a backup, a program's need."
+page-layout: full
+---
+
+::: {.no-print}
+Put two or three defenders from the [portal defenders list](/cfb/tools/portal-defense.html) next to each other: who each is, what the record says he did last season, where he ranked at his position in each part of his game, and what he made above a backup. Pick a **program** to add where each stands on its need lists. The address of the page keeps the players you chose, so a comparison can be sent as a link or printed. The percentiles are experimental and describe last season; nothing here is a forecast.
+:::
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c"></div>
+  <div class="controls" id="c2"></div>
+  <p class="print-only caption" id="phead"></p>
+  <div id="t"><div class="loading">Loading…</div></div>
+  <div class="pager" id="tools"></div>
+  <p class="caption" id="tcap"></p>
+</div>
+<script>
+(async () => {
+  const S = Sparvi, f = S.fmt, U = S.urlState;
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  const MAX = 3;
+  const index = await S.load("/data/cfb/portal/index.json");
+  const teams = new Map((await S.load("/data/cfb/teams.json")).map(t => [t.id, t]));
+  const WINS = index.windows.filter(w => w.defenders != null);
+  const GRP = { EDGE: "Edge", DB: "Defensive backs", LB: "Linebackers", DL: "Defensive line" };
+  const ONE = { EDGE: "edge players", DB: "defensive backs", LB: "linebackers", DL: "defensive linemen" };
+  const LVL = { Power: "Power", G5: "Group of Five", FCS: "FCS or below" };
+  const LVN = { FCS: 0, G5: 1, Power: 2 };
+  const PPOS = { EDGE: "Edge", IDL: "Interior line", LB: "Linebacker", CB: "Cornerback", S: "Safety", DB: "Defensive back" };
+  const PROOM = { EDGE: "DL", IDL: "DL", LB: "LB", CB: "DB", S: "DB", DB: "DB" };
+  const ROOM = { DL: "Front (line and edge)", LB: "Linebackers", DB: "Defensive backs" };
+  const COMP = { tkl: "Tackles", tfl: "Tackles for loss", hav: "Disruption", sack: "Sacks", pd: "Passes defended" };
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const day = d => (d ? `${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)} ${+d.slice(8, 10)}` : "");
+  const winName = w => (w.opens ? `${MONTHS[+w.opens.slice(5, 7) - 1]} ${w.opens.slice(0, 4)} window` : `${w.window} season`);
+  const team = name => (name ? (teams.has(name) ? S.cfbTeamLink(teams.get(name), esc(name)) : esc(name)) : "—");
+  const ord = n => `${n}${n % 100 >= 10 && n % 100 <= 20 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th")}`;
+  const okPath = x => /^[a-z0-9-]+$/.test(x);            // a player's page path: the only thing taken from the address
+  const DEF = { win: String(WINS[0].window), grp: "EDGE", p: "", prog: "" };
+  const st = { win: WINS.some(w => String(w.window) === U.get("win")) ? U.get("win") : DEF.win, grp: GRP[U.get("grp")] ? U.get("grp") : DEF.grp,
+               paths: [...new Set((U.get("p") || "").split(",").filter(okPath))].slice(0, MAX), prog: U.get("prog") || DEF.prog, q: "" };
+  const asked = st.paths.length > 0;
+  const c = document.getElementById("c"), c2 = document.getElementById("c2"), host = document.getElementById("t");
+  let data, programs, byUrl, missing = [];
+  async function load() {
+    data = await S.load(`/data/cfb/portal/defense_${st.win}.json`);
+    programs = new Map((data.programs || []).map(x => [x.team, x]));
+    byUrl = new Map(data.players.filter(r => r.url).map(r => [r.url, r]));
+    if (!programs.has(st.prog)) st.prog = "";
+  }
+  // With no players asked for, the page opens on the first two of the group in its own room's need-list order
+  // (production above a backup, among players compared at a position in that room), or the first two by name in a
+  // window whose defenders have no profile.
+  const GROOM = { EDGE: "DL", DL: "DL", LB: "LB", DB: "DB" };
+  function starters() {
+    const pool = data.players.filter(r => r.grp === st.grp && r.url);
+    if (data.need) {
+      const mine = new Map(pool.map(r => [r.id, r]));
+      const got = data.need.order[GROOM[st.grp]].filter(id => mine.has(id)).map(id => mine.get(id));
+      if (got.length >= 2) return got.slice(0, 2).map(r => r.url);
+    }
+    return [...pool].sort((a, b) => a.name.localeCompare(b.name)).slice(0, 2).map(r => r.url);
+  }
+  const addHost = S.el("span", { style: "display:contents" });
+  c2.replaceChildren(S.search("Find a player", "Name or school", v => { st.q = (v || "").toLowerCase(); picker(); }), addHost);
+  function picker() {
+    const chosen = new Set(st.paths);
+    const pool = data.players.filter(r => r.grp === st.grp && r.url && !chosen.has(r.url)
+      && (!st.q || r.name.toLowerCase().includes(st.q) || (r.from || "").toLowerCase().includes(st.q))).sort((a, b) => a.name.localeCompare(b.name));
+    const full = st.paths.length >= MAX;
+    const add = S.select("Add a player", [["", full ? `${MAX} players is the most` : `Choose from ${pool.length.toLocaleString()} ${ONE[st.grp]}`],
+      ...pool.map(r => [r.url, `${r.name} (${r.from})`])], "", v => { if (v && st.paths.length < MAX) { st.paths.push(v); picker(); draw(); } });
+    if (full) add.querySelector("select").disabled = true;
+    addHost.replaceChildren(add);
+  }
+  function controls() {
+    c.replaceChildren(
+      S.select("Window", WINS.map(w => [String(w.window), `${winName(w)} (as of ${w.as_of})`]), st.win,
+        async v => { st.win = v; await load(); st.paths = starters(); DEF.p = st.paths.join(","); controls(); draw(); }),
+      S.el("label", {}, "Position", S.seg(data.groups.map(g => [g, GRP[g]]), st.grp, v => { st.grp = v; st.paths = starters(); DEF.p = st.paths.join(","); picker(); draw(); })),
+      ...(programs.size && data.need ? [S.select("Program", [["", "No program"], ...[...programs.keys()].sort().map(x => [x, x])], st.prog, v => { st.prog = v; draw(); })] : []));
+    picker();
+  }
+
+  const htwt = r => `${r.ht ? `${Math.floor(r.ht / 12)}'${r.ht % 12}"` : "—"} / ${r.wt ? `${r.wt} lb` : "—"}`;
+  const heat = (pct, text) => {
+    if (pct == null) return { html: text };
+    const bg = S.pctColor(pct);
+    return { html: text, style: `background:${bg};color:${S.textOn(bg)};font-weight:600` };
+  };
+  const cell = x => (x && typeof x === "object" ? x : { html: x == null || x === "" ? "—" : x });
+  const part = (r, k) => (r.prof && r.prof.c ? r.prof.c.find(x => x.k === k) : null);
+  const count = (v, d = 0) => (v == null ? null : d ? v.toFixed(d) : f.int(v));
+  // A program's list for a room, as the defenders' list makes it (DEF-NEED): the file's order, without the program's
+  // own players or anyone committed elsewhere, players from a lower level after the rest.
+  function needList(G, room) {
+    const by = new Map(data.players.map(r => [r.id, r]));
+    const rows = data.need.order[room].map(id => by.get(id)).filter(r => r.from !== G.team && !(r.dest && r.dest !== G.team))
+      .map(r => ({ r, tier: Math.max(0, LVN[G.lvl] - LVN[r.lvl]) }));
+    return [0, 1, 2].flatMap(t => rows.filter(x => x.tier === t));
+  }
+
+  function draw() {
+    missing = st.paths.filter(p => !byUrl.has(p));
+    st.paths = st.paths.filter(p => byUrl.has(p));
+    const P = st.paths.map(p => byUrl.get(p));
+    U.set({ win: st.win, grp: st.grp, p: st.paths.join(","), prog: st.prog }, DEF);
+    const w = WINS.find(x => String(x.window) === st.win), PF = data.profile;
+    if (!P.length) {
+      host.replaceChildren(S.el("p", { class: "note" }, "No players chosen. Add one above."));
+      document.getElementById("tcap").textContent = missing.length ? `No defender in this window has the page ${missing.join(", ")}.` : "";
+      return;
+    }
+    const sections = [];
+    const row = (label, fn, title) => ({ label, title, cells: P.map(r => cell(fn(r))) });
+    sections.push(["At a glance", [
+      row("From", r => team(r.from)),
+      row("Level last season", r => LVL[r.lvl] ?? r.lvl),
+      row("Position on his portal entry", r => esc(r.pos)),
+      row("Height / weight", r => htwt(r)),
+      row("Seasons played", r => count(r.exp), "Seasons of college football played, including last season"),
+      row("Seasons left (est.)", r => count(r.left), "An estimate from his seasons in college: confirm it with the player's school"),
+      row("Entered the portal", r => day(r.entered)),
+      row("Destination", r => (r.dest ? team(r.dest) : "Not committed")),
+    ]]);
+    sections.push([`${+st.win - 1} season, as the record has it`, [
+      row("Tackles", r => count(r.tkl, 1), "Total tackles, an assist counting as half"),
+      row("Solo tackles", r => count(r.solo)),
+      row("Tackles for loss", r => count(r.tfl, 1), "Sacks included"),
+      row("Sacks", r => count(r.sack, 1)),
+      row("Hurries", r => count(r.hur), "As the home team's statisticians recorded them"),
+      row("Passes defended", r => count(r.pd)),
+      row("Interceptions", r => count(r.int)),
+      row("Share of his team's tackles", r => (r.tsh == null ? null : f.pct(r.tsh)), "Blank for teams below FBS, whose full schedules are not on record"),
+    ]]);
+    if (PF) {
+      const none = r => (!r.prof ? "No profile" : !r.prof.reg ? `Under the ${PF.min_plays} plays and ${PF.min_games} games a percentile needs` : null);
+      const kinds = Object.keys(COMP).filter(k => P.some(r => (part(r, k) || {}).pct != null));
+      sections.push([`Profile, ${PF.season} (experimental)`, [
+        row("Compared as", r => (r.prof ? PPOS[r.prof.pos] : "No profile"), "The position his percentiles are within, from his school's roster"),
+        row("Games and plays faced", r => (r.prof ? `${r.prof.g} games, ${f.int(r.prof.plays)} plays` : null), "Plays his team's defense faced in the games he has a line in. Not his snaps: the record has none"),
+        ...kinds.map(k => row(COMP[k], r => {
+          const x = part(r, k);
+          if (none(r)) return none(r);
+          if (!x || x.pct == null) return "Not graded at his position";
+          return heat(x.pct, `${ord(x.pct)}` + (x.lp != null ? ` · ${ord(x.lp)} at his level` : ``));
+        }, "His percentile among players at his position with enough plays, then among those who played at his level. Higher is better")),
+        row("Disruption plays above a backup", r => (r.prof && r.prof.dab != null ? f.signed(r.prof.dab, 1) : none(r)),
+          "Tackles for loss, passes defended and interceptions above what a backup at his position and level would have made on the plays his team faced"),
+        ...(P.some(r => r.prof && r.prof.tab != null) ? [row("Tackles above a backup", r => (r.prof && r.prof.tab != null ? f.signed(r.prof.tab, 1) : r.prof && r.prof.reg ? "Linebackers only" : none(r)))] : []),
+        row("Similar seasons", r => (r.prof && r.prof.sim ? r.prof.sim.map(x => `${esc(x.name)} (${esc(x.team)} ${x.season})`).join("; ") : none(r)),
+          "The nearest seasons at his position on the graded rates, height and weight, from his own level or above"),
+      ]]);
+    }
+    const G = data.need && PF ? programs.get(st.prog) : null;
+    if (G && G.lvl) {
+      const lists = new Map(data.rooms.map(room => [room, needList(G, room)]));
+      const room = r => (r.prof && r.prof.reg ? PROOM[r.prof.pos] : null);
+      const mine = r => (r.from === G.team ? "His current program" : r.dest && r.dest !== G.team ? `Committed to ${esc(r.dest)}` : !room(r) ? "No profile to place him by" : null);
+      const at = r => lists.get(room(r)).findIndex(x => x.r.id === r.id);
+      sections.push([`${G.team}'s need (not scheme fit)`, [
+        row("His room there", r => (room(r) ? ROOM[room(r)] : "—")),
+        row("What that room is losing", r => { const o = room(r) ? G.open[room(r)] : null; return o && o.tkl != null ? `about ${f.pct(o.tkl)} of its tackles` : room(r) ? "no tackles on record" : null; },
+          "The share of last season's tackles credited to players expected to leave: portal entries, and players past their third season at the rate such players have left before"),
+        row("His group on its list", r => mine(r) || (() => { const t = lists.get(room(r))[at(r)].tier; return t === 0 ? "Played at its level or above" : t === 1 ? "One level below" : "Two levels below"; })(),
+          "Players from a lower level are listed after the rest: nothing tested says how production carries up a level"),
+        row("His place on its list", r => mine(r) || `${ord(at(r) + 1)} of ${lists.get(room(r)).length}`,
+          "Inside a group the order is production above a backup at his own level. It is the same order for every program"),
+      ]]);
+    }
+    const years = [...new Set(P.flatMap(r => (r.seasons || []).map(s => s.season)))].sort();
+    if (years.length) sections.push(["Season by season", years.map(y => row(String(y), r => {
+      const s = (r.seasons || []).find(x => x.season === y);
+      return s ? `${esc(s.team)}: ${count(s.tkl ?? 0, 1)} tackles, ${count(s.tfl ?? 0, 1)} for loss, ${count(s.sack ?? 0, 1)} sacks, ${count(s.pd ?? 0)} passes defended, ${count(s.int ?? 0)} INT` : null;
+    }))]);
+
+    const table = S.el("table", { class: "s-table static cmp" });
+    const head = S.el("tr", {}, S.el("th", { class: "l" }, ""), P.map((r, i) => {
+      const th = S.el("th", { class: "l" });
+      th.innerHTML = `<strong>${S.cfbPlayerLink(r.url, esc(r.name))}</strong><br><span class="muted">${esc(r.from)} · ${esc(r.pos)}</span> `;
+      th.append(S.el("button", { type: "button", class: "cmp-x no-print", title: `Remove ${r.name}`, "aria-label": `Remove ${r.name}`,
+        onclick: () => { st.paths.splice(i, 1); picker(); draw(); } }, "×"));
+      return th;
+    }));
+    const body = S.el("tbody", {});
+    sections.forEach(([name, rows]) => {
+      body.append(S.el("tr", { class: "cmp-sec" }, S.el("th", { class: "l", colspan: String(P.length + 1) }, name)));
+      rows.forEach(r => body.append(S.el("tr", {}, S.el("th", { class: "l", scope: "row", title: r.title || "" }, r.label), r.cells.map(x => {
+        const td = S.el("td", { class: "l", ...(x.style ? { style: x.style } : {}) });
+        td.innerHTML = x.html;
+        return td;
+      }))));
+    });
+    table.append(S.el("thead", {}, head), body);
+    host.replaceChildren(S.el("div", { class: "s-table-wrap" }, table));
+    const limits = "Nothing here covers health, character, academics, scheme or NIL cost.";
+    document.getElementById("phead").textContent = `Sparvi transfer portal comparison, defenders: ${P.map(r => `${r.name} (${r.from})`).join(", ")}, as of ${data.as_of}. `
+      + `sparvi.io/cfb/tools/portal-compare-defense.html. ${limits} Data provided by CollegeFootballData.com.`;
+    document.getElementById("tcap").textContent = `${P.length} of up to ${MAX} defenders in the ${winName(w)}, as of ${data.as_of}. `
+      + (PF ? `The profile is ${PF.state}: ${PF.model}; the defenders' list says how it was tested and what the test did not cover. Color ranks a rate among players at his position with enough plays (orange better, blue worse), `
+              + `and beside it is the same rank among those who played at his level. Plays faced are his team's, not his snaps, so a low rate can mean a lesser player or fewer snaps. `
+            : `This window's defenders have no profile, so only counts are shown. `)
+      + (P.some(r => r.prof && P[0].prof && r.prof.pos !== P[0].prof.pos) ? "These players are compared at different positions: each percentile is within his own. " : "")
+      + (G && G.lvl ? `The ${G.team} rows follow the need lists' rule on the defenders' list: a match of what it is losing with what each produced, never scheme fit. ` : "")
+      + limits + (missing.length ? ` No defender in this window has the page ${missing.join(", ")}.` : "");
+  }
+
+  await load();
+  if (asked) {
+    // Arriving with players in the address: the position group follows the first of them that is in this window.
+    const first = st.paths.map(p => byUrl.get(p)).find(Boolean);
+    if (first) st.grp = first.grp;
+  } else { st.paths = starters(); DEF.p = st.paths.join(","); }
+  document.getElementById("tools").replaceChildren(S.el("span", {}, ""),
+    S.el("span", {}, S.el("button", { type: "button", class: "t-print", onclick: () => window.print() }, "Print")));
+  controls(); draw();
+})();
+</script>
+```
+
+::: {.no-print}
+## How to read it
+
+Each column is one defender, and each row is the same thing for all of them. **At a glance** is who he is and where he stands in the portal. **The season as the record has it** is his counts: they are not adjusted for the offenses he faced or for how much he played, and the record has no snap counts for defenders.
+
+**Profile** gives, for each part of his game the box score can grade at his position, his percentile among players at that position with enough plays, and beside it the same rank among those who played at his level. A rate is his count over the plays his team's defense faced in his games, adjusted for the offenses he faced and pulled toward average where the sample is thin. **It is experimental,** and it was never checked for players from below FBS: the [defenders list](/cfb/tools/portal-defense.html#the-profile) states the test, its result and what it did not cover. Read a percentile as a description of last season, not a forecast of the next one somewhere else. A player under the minimums has counts and no percentile.
+
+**Above a backup** is what he made over a backup at his own position and level on the plays his team faced: disruption plays for everyone, tackles as well for a linebacker. A rotation player shares his team's plays with the starters, so it undersells anyone who played part of the snaps.
+
+Pick a **program** and a block is added for it: the room each player would be in there, how much of that room's tackles the program is losing, whether he played at its level or a level below, and his place on its need list. The lists follow a stated rule that the [defenders list](/cfb/tools/portal-defense.html#how-to-read-it) writes out. It is a match of need and production. It is not scheme fit: the record has no fronts, coverages or alignments. Inside a level group the order is the same for every program.
+
+Nothing here knows about health, makeup, academics or money, and nothing here is on film. For quarterbacks, running backs, receivers and tight ends, use [Compare portal players](/cfb/tools/portal-compare.html) and the [transfer portal board](/cfb/tools/portal-board.html).
+
+Data provided by [CollegeFootballData.com](https://collegefootballdata.com). Sparvi is not affiliated with the NCAA, any conference, or any school.
+:::

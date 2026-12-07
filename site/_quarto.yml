@@ -77,6 +77,8 @@ website:
             href: cfb/tools/portal-compare.qmd
           - text: Portal defenders
             href: cfb/tools/portal-defense.qmd
+          - text: Compare portal defenders
+            href: cfb/tools/portal-compare-defense.qmd
           - text: "---"
           - text: College Basketball
           - text: Team ratings
