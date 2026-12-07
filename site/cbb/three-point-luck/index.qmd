@@ -1,0 +1,184 @@
+---
+title: "Hot three-point starts mostly don't last"
+pagetitle: "Three-point luck in college basketball, by team"
+description: "Early three-point shooting, a team's own and its opponents', mostly fails to carry over. Which college basketball starts lean on it this season."
+date: 2026-12-07
+categories: [College basketball, Shooting]
+image: thumb.png
+card-key: cbb.luck_keep_opp
+card-prefix: ""
+card-suffix: ""
+card-label: "of opponents' cold shooting carries over"
+---
+
+::: {.finding}
+{{< meta cbb.luck_cut >}} games into a season, a team keeps about {{< meta cbb.luck_keep_own >}} of the gap between its three-point percentage and the league's over the rest of the season, and about {{< meta cbb.luck_keep_opp >}} of the gap in what its opponents shoot ({{< meta cbb.luck_fit_team_seasons >}} team-seasons, {{< meta cbb.luck_fit_first >}} to {{< meta cbb.luck_fit_last >}}). In {{< meta cbb.luck_check >}}, a season those figures were not fitted on, teams kept {{< meta cbb.luck_kept_own_check >}} and {{< meta cbb.luck_kept_opp_check >}}. When one team's results held far more of that shooting than its opponent's, it came in {{< meta cbb.luck_top_miss_check >}} points under the [ratings](/cbb/tools/team-ratings.html)' forecast on average (90% interval {{< meta cbb.luck_top_miss_check_ci >}}; {{< meta cbb.luck_top_games_check >}} games in {{< meta cbb.luck_check >}}).
+:::
+
+::: {.so-what}
+- **Trust what opponents have shot against a team least.** By December, knowing it adds almost nothing to giving every defense the league rate.
+- **Take about a third of the shooting gap off a forecast.** For each point a game of three-point shooting that isn't expected to last, a team's margins ran {{< meta cbb.luck_slope_check >}} points under what the ratings expected in {{< meta cbb.luck_check >}} (90% interval {{< meta cbb.luck_slope_check_ci >}}).
+- **This season, {{< meta cbb.luck_n_big_up >}} teams have {{< meta cbb.luck_big >}} or more points a game of it in their results and {{< meta cbb.luck_n_big_down >}} have that much against them.** The table below lists every team.
+:::
+
+## This season: who the threes have helped and hurt
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c"></div>
+  <div id="scatter" class="plot-host"></div>
+  <p class="caption" id="scap"></p>
+  <div id="t"><div class="loading">Loading…</div></div>
+  <p class="caption" id="tcap"></p>
+</div>
+```
+
+Through {{< meta cbb.through >}}, Division I teams have made {{< meta cbb.luck_league >}} of their threes. [{{< meta cbb.luck_top_team >}}](/cbb/teams/{{< meta cbb.luck_top_slug >}}/) has the most three-point shooting in its results that history says won't continue: {{< meta cbb.luck_top_fade >}} points a game over {{< meta cbb.luck_top_games >}} games. It has made {{< meta cbb.luck_top_own >}} of its threes, where a team with that record so far would be expected to make {{< meta cbb.luck_top_own_exp >}} from here, and its opponents have made {{< meta cbb.luck_top_opp >}}, where {{< meta cbb.luck_top_opp_exp >}} would be expected. At the other end, [{{< meta cbb.luck_bottom_team >}}](/cbb/teams/{{< meta cbb.luck_bottom_slug >}}/) has shot {{< meta cbb.luck_bottom_own >}} and allowed {{< meta cbb.luck_bottom_opp >}}, which has cost it {{< meta cbb.luck_bottom_fade >}} points a game against expectation.
+
+None of this says a team is good or bad. It says how much of the scoreboard so far came from made and missed threes at rates that teams have not sustained in the past. A highly rated team near the top of the list is probably still good, and somewhat less good than its results.
+
+## How much of a hot or cold start carries over
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c2"></div>
+  <div id="hist" class="plot-host"></div>
+  <p class="caption" id="hcap"></p>
+</div>
+<script>
+(async () => {
+  const S = Sparvi, f = S.fmt, U = S.urlState;
+  const D = await S.load("/data/cbb/three_point.json");
+  const all = D.teams, n = all.length;
+  const confs = [...new Set(all.map(d => d.conf))].sort();
+  const DEF = { conf: "all", side: "own" };
+  const st = { conf: confs.includes(U.get("conf")) ? U.get("conf") : DEF.conf, side: U.get("side") === "opp" ? "opp" : DEF.side, q: "" };
+  const sgn = (v, d = 1) => (v > 0 ? "+" : v < 0 ? "−" : "") + f.num(Math.abs(v), d);
+  const pct = v => f.num(100 * v, 1) + "%";
+  const through = new Date(D.through + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+  const label = s => `${s - 1}–${String(s).slice(2)}`;
+
+  // ---- This season: one pair of axes whatever the filter; every listed team sets the scale. ----
+  const lim = Math.ceil(Math.max(...all.flatMap(d => [Math.abs(d.fade_own), Math.abs(d.fade_opp)])));
+  const clim = Math.max(...all.map(d => Math.abs(d.fade)));
+  const byFade = [...all].sort((a, b) => b.fade - a.fade);
+  byFade.forEach((d, i) => { d.pctl = 100 * (1 - i / (n - 1)); });
+  document.getElementById("c").replaceChildren(
+    S.select("Conference", [["all", "All of Division I"], ...confs.map(c => [c, c])], st.conf, v => { st.conf = v; draw(); }),
+    S.search("Find a team", "Team", v => { st.q = v; draw(); }, st.q));
+  let table = null;
+  function draw() {
+    const shown = all.filter(d => st.conf === "all" || d.conf === st.conf);
+    const found = st.q ? shown.filter(d => d.team.toLowerCase().includes(st.q)).slice(0, 6) : [];
+    const ids = new Set(shown.map(d => d.id));
+    S.plot(document.getElementById("scatter"), w => Plot.plot({ ...S.plotDefaults(w), height: Math.min(520, Math.max(360, w * 0.6)), grid: true, marginBottom: 45,
+      x: { label: "From the team's own threes (points a game above expected) →", domain: [-lim, lim] },
+      y: { label: "↑ From opponents' missed threes (points a game)", domain: [-lim, lim] },
+      color: { type: "diverging", domain: [-clim, clim], pivot: 0, range: ["#2a78d6", "#d9d8d3", "#eb6834"], legend: true, label: "Points a game, both together" },
+      marks: [
+        Plot.ruleX([0], { stroke: "#8a8b8f", strokeDasharray: "3,3" }), Plot.ruleY([0], { stroke: "#8a8b8f", strokeDasharray: "3,3" }),
+        Plot.dot(all, { x: "fade_own", y: "fade_opp", r: 4, fill: "fade", fillOpacity: d => (ids.has(d.id) ? (found.length ? 0.3 : 0.9) : 0.08), clip: true }),
+        Plot.dot(found, { x: "fade_own", y: "fade_opp", r: 7, fill: "fade", stroke: "#16181d", strokeWidth: 1.5 }),
+        Plot.text(found, { x: "fade_own", y: "fade_opp", text: "team", dy: -13, fontWeight: 600 }),
+        Plot.tip(shown, Plot.pointer({ x: "fade_own", y: "fade_opp", title: d => `${d.team} (${d.conf}), ${d.w}–${d.l}, net rating rank ${d.rank}\n`
+          + `Own threes: ${pct(d.own)} so far, ${pct(d.own_exp)} expected from here (${pct(d.own_lo)} to ${pct(d.own_hi)})\n`
+          + `Opponents: ${pct(d.opp)} so far, ${pct(d.opp_exp)} expected (${pct(d.opp_lo)} to ${pct(d.opp_hi)})\n`
+          + `Points a game not expected to last: ${sgn(d.fade)} (${sgn(d.fade_own)} own, ${sgn(d.fade_opp)} opponents)` }))] }));
+    const top = shown[0], low = shown[shown.length - 1];
+    document.getElementById("scap").textContent = `${shown.length} teams${st.conf === "all" ? "" : " in the " + st.conf + " (the rest of Division I is faded)"} with at least ${D.min_games} rated games, through ${through}. `
+      + `Right: the team has made more threes than expected. Up: its opponents have made fewer. Orange teams' results have been helped by shooting that is not expected to last, blue teams' hurt. `
+      + `${top.team} is the most helped of those shown (${sgn(top.fade)} points a game) and ${low.team} the most hurt (${sgn(low.fade)}). Search for a team or hover for its numbers.`;
+    const cols = [
+      { key: "team", label: "Team", align: "l", html: r => S.cbbTeamLink(r.slug, r.team), sortVal: r => r.team },
+      { key: "w", label: "Record", html: r => `${r.w}–${r.l}`, sortVal: r => r.w - r.l, title: "Every game this season" },
+      { key: "rank", label: "Net rank", fmt: f.int, title: "Rank by net rating among all of Division I" },
+      { key: "fade", label: "Points a game", fmt: v => sgn(v), heat: "pct", heatVal: r => r.pctl, title: "Own plus opponents: points a game of margin from three-point shooting that is not expected to last" },
+      { key: "fade_own", label: "Own", fmt: v => sgn(v), title: "Points a game from its own threes above the expected rate" },
+      { key: "fade_opp", label: "Opp.", fmt: v => sgn(v), title: "Points a game from opponents' threes below the expected rate" },
+      { key: "own", label: "3P%", fmt: pct, title: "Threes made so far, in the games the ratings count" },
+      { key: "own_exp", label: "Expected", html: r => `${pct(r.own_exp)} <span class="muted">(${f.num(100 * r.own_lo, 1)}–${f.num(100 * r.own_hi, 1)})</span>`, sortVal: r => r.own_exp, title: "The rate expected from here, with the 80% range of the team's underlying rate" },
+      { key: "opp", label: "Opp. 3P%", fmt: pct, title: "Threes made by its opponents so far" },
+      { key: "opp_exp", label: "Expected", html: r => `${pct(r.opp_exp)} <span class="muted">(${f.num(100 * r.opp_lo, 1)}–${f.num(100 * r.opp_hi, 1)})</span>`, sortVal: r => r.opp_exp, title: "The rate its opponents are expected to shoot from here, with the 80% range" },
+      { key: "conf", label: "Conference", align: "l" },
+    ];
+    table ||= S.table(document.getElementById("t"), cols, { sortKey: "fade", desc: true, pageSize: 25 });
+    table.update(st.q ? shown.filter(d => d.team.toLowerCase().includes(st.q)) : shown);
+    document.getElementById("tcap").textContent = `The league has made ${pct(D.league)} of its threes so far. "Expected" is the rate from here for a team with that many makes and attempts; the range is where its underlying rate sits four times in five. `
+      + `"Points a game" is scoring margin from three-point shooting that is not expected to last, with the parts from the team's own shooting and its opponents' beside it: positive means shooting has helped the team's results (orange), negative that it has hurt them (blue). Click a column to sort.`;
+    U.set({ conf: st.conf, side: st.side }, DEF);
+  }
+
+  // ---- Past seasons: the gap from the league after `cut` games against the gap over the rest of the season. ----
+  const H = D.history, SIDES = { own: "A team's own shooting", opp: "Its opponents' shooting" };
+  const pts = H.rows.map(r => ({ season: r[0], own: [r[1], r[2]], opp: [r[3], r[4]] }));
+  // One pair of axes for both views, so the toggle shows the difference in slope instead of rescaling it away.
+  const xd = S.stableDomain(pts.flatMap(p => [p.own[0], p.opp[0]]), { q: [0.005, 0.995] });
+  const yd = S.stableDomain(pts.flatMap(p => [p.own[1], p.opp[1]]), { q: [0.005, 0.995] });
+  const xl = Math.ceil(Math.max(Math.abs(xd[0]), Math.abs(xd[1]))), yl = Math.ceil(Math.max(Math.abs(yd[0]), Math.abs(yd[1])));
+  const c2 = document.getElementById("c2");
+  function controls2() {
+    c2.replaceChildren(S.el("label", {}, "Show", S.seg(Object.entries(SIDES), st.side, v => { st.side = v; hist(); })));
+  }
+  function hist() {
+    const k = st.side, kept = H.kept[k];
+    const data = S.onScale(pts.map(p => ({ season: p.season, x: p[k][0], y: p[k][1], check: p.season === H.check })), "x", "y", [-xl, xl], [-yl, yl]);
+    const line = (slope) => [{ x: -xl, y: -xl * slope }, { x: xl, y: xl * slope }];
+    S.plot(document.getElementById("hist"), w => Plot.plot({ ...S.plotDefaults(w), height: Math.min(480, Math.max(340, w * 0.55)), grid: true, clip: true, marginBottom: 45,
+      x: { label: `Gap from the league's three-point rate after ${H.cut} games (percentage points) →`, domain: [-xl, xl] },
+      y: { label: "↑ Gap over the rest of the season", domain: [-yl, yl] },
+      marks: [
+        Plot.ruleX([0], { stroke: "#8a8b8f" }), Plot.ruleY([0], { stroke: "#8a8b8f" }),
+        Plot.dot(data.filter(d => !d._off), { x: "_x", y: "_y", r: 2.5, fill: "#8a8b8f", fillOpacity: 0.35 }),
+        S.offScaleDots(data),
+        Plot.line(line(1), { x: "x", y: "y", stroke: "#8a8b8f", strokeDasharray: "4,4" }),
+        Plot.line(line(kept.fit), { x: "x", y: "y", stroke: "#0f5257", strokeWidth: 2.5 }),
+        Plot.tip(data, Plot.pointer({ x: "_x", y: "_y", title: d => `A team in ${label(d.season)}\nAfter ${H.cut} games: ${sgn(d.x)} points from the league rate\nRest of the season: ${sgn(d.y)}` })),
+      ] }));
+    document.getElementById("hcap").textContent = `Each dot is one team in one season, ${label(H.fit[0])} to ${label(H.check)}: how far ${k === "own" ? "its three-point percentage" : "its opponents' three-point percentage"} was from the league's after ${H.cut} games, and how far it was over the rest of that season. `
+      + `If shooting so far carried over in full, the dots would follow the dashed line. The teal line is what happened in ${label(H.fit[0])} to ${label(H.fit[H.fit.length - 1])}: ${f.num(100 * kept.fit, 0)}% of the gap was kept (${f.num(100 * kept.check, 0)}% in ${label(H.check)}). `
+      + `Switch views: the line for opponents' shooting is flatter still. Hollow dots are beyond the axes.`;
+    U.set({ conf: st.conf, side: st.side }, DEF);
+  }
+  draw(); controls2(); hist();
+})();
+</script>
+```
+
+Three-point percentage is a noisy number. A team takes about {{< meta cbb.luck_attempts_per_game >}} threes a game, so after {{< meta cbb.luck_cut >}} games it has taken about {{< meta cbb.luck_cut_attempts >}}, and over that many attempts the difference between a good-shooting stretch and a bad one is mostly chance. The estimate used here puts that in one number per side: the attempts it takes before half of a team's gap from the league rate can be expected to continue. For a team's own shooting that is about {{< meta cbb.luck_k_own >}} attempts (90% interval {{< meta cbb.luck_k_own_ci >}}), roughly {{< meta cbb.luck_k_own_games >}} games, which is longer than a season. For its opponents' shooting it is about {{< meta cbb.luck_k_opp >}} ({{< meta cbb.luck_k_opp_ci >}}), roughly {{< meta cbb.luck_k_opp_games >}} games.
+
+So some of a team's own shooting is skill, and it shows slowly. Very little of what opponents shoot against a team is the defense's doing, at least not in a way that {{< meta cbb.luck_cut >}} games can show. A defense can limit how many threes its opponents take; whether those shots go in has been close to chance.
+
+The check season makes the same point in a different way. Predicting each team's rest-of-season three-point percentage in {{< meta cbb.luck_check >}}, the estimate missed by {{< meta cbb.luck_rmse_own >}} percentage points (root mean squared error) for a team's own shooting, against {{< meta cbb.luck_rmse_own_face >}} for taking the percentage so far at face value and {{< meta cbb.luck_rmse_own_league >}} for giving every team the league rate. For opponents' shooting the three figures were {{< meta cbb.luck_rmse_opp >}}, {{< meta cbb.luck_rmse_opp_face >}} and {{< meta cbb.luck_rmse_opp_league >}}: knowing what a defense had allowed added almost nothing to knowing the league rate.
+
+## What it does to a forecast
+
+The [team ratings](/cbb/tools/team-ratings.html) are fitted to points scored and allowed, so a team that has made a lot of threes, or watched opponents miss them, carries that in its rating. The test here is whether the ratings then expect too much of it.
+
+They do, by about a third of the gap. Across {{< meta cbb.luck_slope_fit_games >}} games in {{< meta cbb.luck_fit_first >}} to {{< meta cbb.luck_fit_last >}}, each forecast from games before its date, a team's margin came in {{< meta cbb.luck_slope_fit >}} points under the ratings' forecast for each point a game of shooting in its results that its opponent did not have (90% interval {{< meta cbb.luck_slope_fit_ci >}}). In {{< meta cbb.luck_check >}} the figure was {{< meta cbb.luck_slope_check >}} ({{< meta cbb.luck_slope_check_ci >}}; {{< meta cbb.luck_slope_check_games >}} games). In the tenth of games with the largest gaps, {{< meta cbb.luck_top_gap >}} points a game or more, the helped side missed its forecast by {{< meta cbb.luck_top_miss_fit >}} points on average ({{< meta cbb.luck_top_miss_fit_ci >}}) and by {{< meta cbb.luck_top_miss_check >}} in {{< meta cbb.luck_check >}} ({{< meta cbb.luck_top_miss_check_ci >}}).
+
+It is a third and not all of it for two reasons. The ratings already hold back: each one is pulled toward where the team finished last season, so early results move it only part of the way. And a team that is shooting well is often better than its rating in other ways too. Early in a season, when the less-played team had {{< meta cbb.luck_early_from >}} to {{< meta cbb.luck_early_to >}} games behind it, the effect was smaller, {{< meta cbb.luck_slope_early_fit >}} points per point of gap, and {{< meta cbb.luck_slope_early_check >}} in {{< meta cbb.luck_check >}} ({{< meta cbb.luck_slope_early_check_ci >}}).
+
+The ratings page and the [matchup tool](/cbb/tools/matchup.html) show the ratings as fitted, without this correction. The forecasts Sparvi records each morning before tip-off do include a three-point term of the same kind, along with availability, continuity and recent form; they will be graded in public once enough games are in. A typical game still misses its forecast by about {{< meta cbb.dev_mae >}} points, so even the largest shooting gaps move a forecast by less than its usual error.
+
+<details class="method" id="method">
+<summary>Method, data, and limits</summary>
+
+**Data.** Team box scores from [CollegeBasketballData.com](https://collegebasketballdata.com) for every game between two teams in a Division I conference with a final score and possessions recorded: the same games the [team ratings](/cbb/tools/team-ratings.html#method) count. This season's numbers run through {{< meta cbb.through >}} and list the {{< meta cbb.luck_n_teams >}} teams with at least {{< meta cbb.luck_min_games >}} such games. A small share of past games have no team box score at the source and are left out.
+
+**The estimate.** A team has made *m* of *a* threes and the league is making them at rate *p*. Its expected rate from here is (*m* + *K*·*p*) / (*a* + *K*), so it keeps *a* / (*a* + *K*) of its gap from the league. *K* is one number for a team's own shooting and another for its opponents'. Each was chosen to predict the rest-of-season rate best (least squares, weighted by attempts) from several points in the season, after {{< meta cbb.luck_cuts >}} games, across {{< meta cbb.luck_fit_team_seasons >}} team-seasons in {{< meta cbb.luck_fit_first >}} to {{< meta cbb.luck_fit_last >}}. Intervals for *K* come from {{< meta cbb.luck_boot >}} resamples of team-seasons. The league rate for a past season is the rate over every team's games to the same point; this season it is the rate so far.
+
+**The check.** {{< meta cbb.luck_check >}} ({{< meta cbb.luck_check_team_seasons >}} teams) was not read when *K* was chosen. Every figure in this article is given for it separately. The share of a gap kept after {{< meta cbb.luck_cut >}} games was {{< meta cbb.luck_kept_own_fit >}} (own) and {{< meta cbb.luck_kept_opp_fit >}} (opponents) in the fitted seasons and {{< meta cbb.luck_kept_own_check >}} and {{< meta cbb.luck_kept_opp_check >}} in the check season.
+
+**Ranges.** The range beside each expected rate is the middle 80% of the team's underlying rate given its makes and attempts. Tested on the rest-of-season rates of {{< meta cbb.luck_check >}}, with the chance in the remaining attempts added, such ranges held {{< meta cbb.luck_cover_own >}} of teams' own rates and {{< meta cbb.luck_cover_opp >}} of their opponents': a little narrow, because a team's shooting also changes during a season.
+
+**Points a game.** Threes made above the expected rate, times three, per game, for the team; the same for its opponents with the sign reversed; and their sum. It is the part of a team's average margin that the estimate does not expect to continue. A gap of {{< meta cbb.luck_big >}} points a game or more is called large here: one team in ten had that much either way after {{< meta cbb.luck_cut >}} games.
+
+**The forecast test.** Every game of those seasons was forecast from the ratings as they stood that morning (games before that date only; the ratings alone, without the recorded forecasts' second stage). The forecast's error was regressed on the difference between the two teams' points a game as defined above, also from earlier games only, for games where both teams had played at least {{< meta cbb.luck_margin_min_games >}}. Intervals come from {{< meta cbb.luck_boot >}} resamples of game dates.
+
+**What it can't tell you.** The estimate knows makes and attempts, not who took the shots, how open they were, or where they came from. A team with better shooters than last year, or one whose best shooter is hurt, is treated like any other team with the same totals. Every team starts from the league rate; nothing here uses last season's shooting. Opponents' percentages are not adjusted for which opponents a team has played. A made three is counted as three points over a miss, which ignores offensive rebounds. Free throws, two-point shooting and turnovers also swing early results and are not measured here. And the forecast test measures an association: teams with hot shooting in their results did worse than forecast on average, with a wide spread from game to game.
+
+Code: [`cbb/three_point_luck/`](https://github.com/matt-hardman15/sparvi-site/tree/main/cbb/three_point_luck) · Data provided by [CollegeBasketballData.com](https://collegebasketballdata.com). Sparvi is not affiliated with the NCAA, any conference, or any school.
+
+**Model version.** [{{< meta models.cbb_team_rating >}}](https://github.com/matt-hardman15/sparvi-site/tree/main/models/cbb/team_rating/card.yml) ({{< meta models.cbb_team_rating_status >}}).
+
+</details>

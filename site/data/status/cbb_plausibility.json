@@ -1,7 +1,7 @@
 {
  "sport": "cbb",
  "ok": true,
- "n_checks": 16,
+ "n_checks": 30,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -33,7 +33,7 @@
    "tool": "Basketball team ratings",
    "name": "Net ratings spread like team strength does (4 to 25 points per 100 possessions)",
    "ok": true,
-   "detail": "sd 15.1 (allowed 4 to 25)"
+   "detail": "sd 15.2 (allowed 4 to 25)"
   },
   {
    "tool": "Basketball team ratings",
@@ -81,25 +81,109 @@
    "tool": "Basketball matchup tool",
    "name": "The league terms are basketball-sized (efficiency 90 to 120, tempo 60 to 76, margin spread 7 to 16)",
    "ok": true,
-   "detail": "{'efficiency': 107.228, 'tempo': 68.634, 'home_court': 2.255, 'margin_sd': 11.51}"
+   "detail": "{'efficiency': 107.25, 'tempo': 68.622, 'home_court': 2.175, 'margin_sd': 11.51}"
   },
   {
    "tool": "Basketball matchup tool",
    "name": "The top team is expected to beat a middle team on a neutral court, by a basketball score",
    "ok": true,
-   "detail": "Illinois 98, Delaware 62"
+   "detail": "Illinois 101, Western Michigan 65"
   },
   {
    "tool": "Basketball team ratings",
    "name": "Home court is worth between 1 and 6 points",
    "ok": true,
-   "detail": "points 3.1 (allowed 1 to 6)"
+   "detail": "points 3.0 (allowed 1 to 6)"
   },
   {
    "tool": "Basketball team ratings",
    "name": "The model's version and state are published",
    "ok": true,
    "detail": "validated"
+  },
+  {
+   "tool": "Three-point luck article",
+   "name": "One row per rated team",
+   "ok": true,
+   "detail": "365 teams"
+  },
+  {
+   "tool": "Three-point luck article",
+   "name": "The three-point file is as recent as the ratings (within three days)",
+   "ok": true,
+   "detail": "2026-12-06 against 2026-12-06"
+  },
+  {
+   "tool": "Three-point luck article",
+   "name": "Each team's net-rating rank is the ratings page's",
+   "ok": true,
+   "detail": "365 teams"
+  },
+  {
+   "tool": "Three-point luck article",
+   "name": "The league makes about a third of its threes (29% to 38%)",
+   "ok": true,
+   "detail": "rate 0.330 (allowed 0.29 to 0.38)"
+  },
+  {
+   "tool": "Three-point luck article",
+   "name": "Teams' own rates average to the league rate",
+   "ok": true,
+   "detail": "0.330 against 0.330"
+  },
+  {
+   "tool": "Three-point luck article",
+   "name": "Every team's rates and attempts are basketball-sized",
+   "ok": true,
+   "detail": "365 teams"
+  },
+  {
+   "tool": "Three-point luck article",
+   "name": "Each expected rate is between the league rate and the rate so far, inside its range",
+   "ok": true,
+   "detail": "365 teams"
+  },
+  {
+   "tool": "Three-point luck article",
+   "name": "Points a game follow from the rates and attempts shown",
+   "ok": true,
+   "detail": "365 teams"
+  },
+  {
+   "tool": "Three-point luck article",
+   "name": "No team has more than 16 points a game from three-point luck",
+   "ok": true,
+   "detail": "largest 10.0 (allowed 0 to 16)"
+  },
+  {
+   "tool": "Three-point luck article",
+   "name": "Across teams the points a game average near zero",
+   "ok": true,
+   "detail": "mean -0.06 (allowed -0.75 to 0.75)"
+  },
+  {
+   "tool": "Three-point luck article",
+   "name": "Teams are listed from most helped to most hurt",
+   "ok": true,
+   "detail": "10.01 to -9.09"
+  },
+  {
+   "tool": "Three-point luck article",
+   "name": "A team keeps part of its own gap and less of its opponents' (both between 0 and 60%)",
+   "ok": true,
+   "detail": "{'own': {'fit': 0.165, 'check': 0.162}, 'opp': {'fit': 0.079, 'check': 0.067}}"
+  },
+  {
+   "tool": "Three-point luck article",
+   "name": "The past seasons' chart has a point per team-season, in percentage points",
+   "ok": true,
+   "detail": "1812 points"
+  },
+  {
+   "tool": "Three-point luck article",
+   "name": "Shooting luck in a team's results lowered its margin against forecast in past seasons",
+   "ok": true,
+   "detail": "{'fit': -0.316, 'check': -0.347}"
   }
  ]
 }

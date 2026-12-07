@@ -6,12 +6,15 @@ Division I it averages about zero, and no team is 80 points per 100 possessions 
 """
 from __future__ import annotations
 
+from datetime import date
+
 from plausibility.common import Suite, sd, wmean
 
 DATA = "site/data/cbb"
 RATINGS = "Basketball team ratings"
 TEAMS = "Basketball team pages"
 MATCHUP = "Basketball matchup tool"
+THREES = "Three-point luck article"
 
 
 def run(suite: Suite) -> None:
@@ -62,3 +65,58 @@ def run(suite: Suite) -> None:
     suite.within(RATINGS, "Home court is worth between 1 and 6 points", meta["home_court_points"], 1, 6, ".1f", "points")
     suite.check(RATINGS, "The model's version and state are published", meta.get("model", {}).get("state") in ("validated", "experimental")
                 and bool(meta.get("model", {}).get("version")), str(meta.get("model", {}).get("state")))
+    three_point(suite, {r["id"]: r for r in rows})
+
+
+def three_point(suite: Suite, rated: dict) -> None:
+    """The three-point article's file (CBB-3PT). Bounds: Division I teams make about a third of their threes (33.6% to
+    34.0% in each of the five past seasons, 33.0% through Dec 6 2026); a team's season rate has run from the low 20s to
+    the high 40s early in a season; the largest points-a-game figure after eight games in 2021-22 to 2024-25 was 10.8."""
+    d = suite.load(f"{DATA}/three_point.json")
+    rows = d["teams"]
+    ids = [r["id"] for r in rows]
+    suite.check(THREES, "One row per rated team", len(ids) == len(set(ids)) and 300 <= len(ids) <= 400 and set(ids) <= set(rated),
+                f"{len(ids)} teams")
+    # The export writes this file and the ratings in one run. A pull request can carry one a day older than the other
+    # until the next morning's run; more than three days apart means the article's file has stopped updating.
+    ratings_through = suite.load(f"{DATA}/ratings.json")["through"]
+    apart = abs((date.fromisoformat(d["through"]) - date.fromisoformat(ratings_through)).days)
+    suite.check(THREES, "The three-point file is as recent as the ratings (within three days)", apart <= 3, f"{d['through']} against {ratings_through}")
+    name = "Each team's net-rating rank is the ratings page's"
+    if apart == 0:
+        bad = [r["team"] for r in rows if r["rank"] != rated[r["id"]]["rank"] or (r["w"], r["l"]) != (rated[r["id"]]["w"], rated[r["id"]]["l"])]
+        suite.check(THREES, name, not bad, f"e.g. {bad[0]}" if bad else f"{len(rows)} teams")
+    else:
+        suite.not_run(THREES, name, f"not run here: the two files are from different mornings ({d['through']}, {ratings_through})")
+    suite.within(THREES, "The league makes about a third of its threes (29% to 38%)", d["league"], 0.29, 0.38, ".3f", "rate")
+    mean = wmean([r["own"] for r in rows], [r["att"] * r["games"] for r in rows])
+    suite.check(THREES, "Teams' own rates average to the league rate", abs(mean - d["league"]) < 0.005, f"{mean:.3f} against {d['league']:.3f}")
+    odd = [r["team"] for r in rows if not (0.12 <= r["own"] <= 0.60 and 0.12 <= r["opp"] <= 0.60 and 8 <= r["att"] <= 45 and 8 <= r["opp_att"] <= 45)]
+    suite.check(THREES, "Every team's rates and attempts are basketball-sized", not odd, f"e.g. {odd[0]}" if odd else f"{len(rows)} teams")
+    # The expected rate sits between the league rate and the team's rate so far, inside its own range.
+    between = lambda lo, x, hi: min(lo, hi) - 0.0011 <= x <= max(lo, hi) + 0.0011  # noqa: E731
+    bad = [r["team"] for r in rows for s in ("own", "opp")
+           if not (between(d["league"], r[f"{s}_exp"], r[s]) and r[f"{s}_lo"] < r[f"{s}_exp"] < r[f"{s}_hi"] and r[f"{s}_hi"] - r[f"{s}_lo"] < 0.12)]
+    suite.check(THREES, "Each expected rate is between the league rate and the rate so far, inside its range", not bad,
+                f"e.g. {bad[0]}" if bad else f"{len(rows)} teams")
+    # Points a game: the sign follows the gap (own above expected helps, opponents above expected hurts), and the size is
+    # three points for each make above the expected rate.
+    def redo(r, s):
+        return (1 if s == "own" else -1) * 3 * (r[s] - r[f"{s}_exp"]) * r["att" if s == "own" else "opp_att"]
+    bad = [r["team"] for r in rows if abs(r["fade"] - (r["fade_own"] + r["fade_opp"])) > 0.011
+           or any(abs(r[f"fade_{s}"] - redo(r, s)) > 0.25 for s in ("own", "opp"))]
+    suite.check(THREES, "Points a game follow from the rates and attempts shown", not bad, f"e.g. {bad[0]}" if bad else f"{len(rows)} teams")
+    big = max(abs(r["fade"]) for r in rows)
+    suite.within(THREES, "No team has more than 16 points a game from three-point luck", big, 0, 16, ".1f", "largest")
+    suite.within(THREES, "Across teams the points a game average near zero", wmean([r["fade"] for r in rows]), -0.75, 0.75, ".2f", "mean")
+    order = [r["fade"] for r in rows]
+    suite.check(THREES, "Teams are listed from most helped to most hurt", order == sorted(order, reverse=True), f"{order[0]} to {order[-1]}")
+    h = d["history"]
+    kept = h["kept"]
+    suite.check(THREES, "A team keeps part of its own gap and less of its opponents' (both between 0 and 60%)",
+                all(0 <= kept["opp"][k] < kept["own"][k] <= 0.6 for k in ("fit", "check")), str(kept))
+    suite.check(THREES, "The past seasons' chart has a point per team-season, in percentage points",
+                len(h["rows"]) >= 1500 and all(len(x) == 5 and max(abs(v) for v in x[1:]) <= 30 for x in h["rows"])
+                and {x[0] for x in h["rows"]} == {*h["fit"], h["check"]}, f"{len(h['rows'])} points")
+    suite.check(THREES, "Shooting luck in a team's results lowered its margin against forecast in past seasons",
+                all(-1 < h["margin_slope"][k] < 0 for k in ("fit", "check")), str(h["margin_slope"]))
