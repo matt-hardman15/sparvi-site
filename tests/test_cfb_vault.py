@@ -346,6 +346,7 @@ def test_the_value_test_reads_once_the_same_games_as_the_opening_it_follows(tmp_
     calls = []
     monkeypatch.setattr(V, "value", lambda season, when, entry, log=print: calls.append(when) or {"run": True, "passed": False})
     out = tmp_path / "out.json"
+    monkeypatch.setattr(V, "ROOT", tmp_path)            # the reading names its file relative to the repository
     with pytest.raises(SystemExit, match="first opening has no result on record"):
         V._value_reading(bucket, "value_first", as_of, held, "", out)
     bucket.put_new(V.RECORD.format(season=V.SEASON, which="first"), json.dumps({"as_of": "2026-12-03", "frozen": {}}).encode())

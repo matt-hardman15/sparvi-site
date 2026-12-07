@@ -537,7 +537,7 @@ def _value_reading(bucket, which: str, as_of: pd.Timestamp, held: dict, resume: 
     data = (json.dumps(_plain(res), indent=1, sort_keys=True) + "\n").encode("utf-8")
     key = store_result(bucket, SEASON, which, data)
     path.write_bytes(data)
-    print(f"wrote {path.name}; the same file is stored as {key}")
+    print(f"wrote {path.relative_to(ROOT)}; the same file is stored as {key}")
     return 0
 
 
