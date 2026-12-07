@@ -70,6 +70,7 @@ on:
           - serve-ranges
           - yards-rebuilt
           - board-yards
+          - proj-folds
           - board-defense
       seasons:
         description: "features: target seasons to rebuild with later data removed (years, space-separated)"
@@ -497,6 +498,16 @@ jobs:
       - name: The comparison (aggregate file only)
         if: inputs.task == 'yards-rebuilt'
         run: uv run python scripts/dev_results.py emit cfb/proj/output/development_rebuilt.json cfb/proj/output/development_rebuilt_ranges.json
+
+      # PROJ-1X-2026: the 1.x projection's registered folds (2021 to 2025) with its pieces set against what happened
+      # (cfb/proj/diagnose.py). It refuses a season after 2025. Counts and statistics only.
+      - name: The 1.x projection's pieces on its registered folds
+        if: inputs.task == 'proj-folds'
+        run: uv run python -m cfb.proj.diagnose
+
+      - name: The pieces (aggregate file only)
+        if: inputs.task == 'proj-folds'
+        run: uv run python scripts/dev_results.py emit cfb/proj/output/development_1x_folds.json
 
       # CFBM-PUBLISH (2): the whole board with rebuilt yards, a dry run. The coming window is scored as the daily job
       # scores it, then exported with the standing tests and the page builder on what it wrote
