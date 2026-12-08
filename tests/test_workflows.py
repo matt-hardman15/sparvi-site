@@ -38,6 +38,8 @@ def test_the_cfb_research_workflow_lets_only_aggregates_out():
                      'uv run python scripts/dev_results.py emit "cfb/research/output/serve_$PROBLEM.json"',
                      "uv run python scripts/dev_results.py emit cfb/research/output/served_board_fit.json",
                      "uv run python scripts/dev_results.py emit cfb/research/output/served_board_share.json",
+                     "uv run python scripts/dev_results.py emit cfb/research/output/share_early_table.json",
+                     "uv run python scripts/dev_results.py emit cfb/research/output/share_early.json",
                      'uv run python scripts/dev_results.py emit "cfb/research/output/serve_ranges_$PROBLEM.json"',
                      "uv run python scripts/dev_results.py emit cfb/proj/output/development_rebuilt.json cfb/proj/output/development_rebuilt_ranges.json",
                      "uv run python scripts/dev_results.py emit cfb/proj/output/development_1x_folds_fixed.json",
