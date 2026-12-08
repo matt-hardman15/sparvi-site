@@ -154,21 +154,99 @@ def summary(p: dict) -> str:
     return " ".join(out)
 
 
-def portal_title(who: str, p: dict) -> str:
-    """The page's <title>, without the site's suffix: the player first, then the portal window his page is about (the
-    year in the kicker's "January 2027 window"; his record's own window, so a page kept from an earlier window names
-    that one). The first option that fits; every option keeps the name and the window."""
-    w = p["window"]
-    opts = [f"{who}, {p['from']} {p['pos']}: {w} transfer portal profile", f"{who} {w} transfer portal profile and stats",
-            f"{who} {w} transfer portal profile", f"{who}: {w} transfer portal", f"{who}: {w} portal", f"{who}, {w}"]
+def portal_title(who: str, p: dict, current: bool = False, what: str = "best fits") -> str:
+    """The page's <title>, without the site's suffix; the first option that fits. A player in the newest window
+    (`current`) takes the search's own words, "<player> transfer portal: stats and best fits" (GROWTH-2, Matt's brief of
+    Dec 8 2026; `what` is "profile" for a defender, who has no fit list), with no year: the newest window is the one a
+    search means. A page kept from an earlier window names that window's year, so the two never read alike."""
+    if current:
+        opts = [f"{who} transfer portal: stats and {what}", f"{who} transfer portal stats and {what}", f"{who} transfer portal: stats, {what}",
+                f"{who} transfer portal: {what}", f"{who} transfer portal stats", f"{who} transfer portal"]
+    else:
+        w = p["window"]
+        opts = [f"{who}, {p['from']} {p['pos']}: {w} transfer portal profile", f"{who} {w} transfer portal profile and stats",
+                f"{who} {w} transfer portal profile", f"{who}: {w} transfer portal", f"{who}: {w} portal", f"{who}, {w}"]
     return next((x for x in opts if len(x) <= TITLE_BUDGET), who[:TITLE_BUDGET])
 
 
-def titles(p: dict, dup: bool) -> tuple[str, str]:
+def count(n, one: str, many: str | None = None) -> str:
+    return f"{n:,} {one if n == 1 else many or one + 's'}"
+
+
+def lower_first(label: str) -> str:
+    """A component's label inside a sentence: "Touchdown rate" -> "touchdown rate", "EPA per dropback" unchanged."""
+    return label if label[:2].isupper() else label[:1].lower() + label[1:]
+
+
+def listing(parts: list[str]) -> str:
+    """Clauses of one sentence: a comma between them and ", and" before the last."""
+    return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + ", and " + parts[-1]
+
+
+def stat_line(p: dict, s: dict | None) -> str | None:
+    """Last season's production in a phrase, for the page's description."""
+    if not s:
+        return None
+    line = {"QB": s.get("pass"), "RB": s.get("rush"), "WR": s.get("rec"), "TE": s.get("rec")}[p["pos"]]
+    if not line:
+        return None
+    if p["pos"] == "QB":
+        return f"{line.get('yds', 0):,} passing yards and {count(line.get('td', 0), 'touchdown')} in {s['season']}"
+    if p["pos"] == "RB":
+        return f"{line.get('yds', 0):,} rushing yards and {count(line.get('td', 0), 'touchdown')} in {s['season']}"
+    return f"{count(line.get('rec', 0), 'catch', 'catches')} for {line.get('yds', 0):,} yards in {s['season']}"
+
+
+def takeaway(p: dict) -> str:
+    """One sentence by template from his own record (GROWTH-2), so two pages do not read alike: how his efficiency
+    ranked and on what share of the work, his strongest part, and where the fit model pointed. Every number in it is in
+    the page's tables; the bands are the percentile bars' (under 35, over 65), with 90 and up named apart."""
+    _, many = POS[p["pos"]]
+    s = last_season(p)
+    parts = []
+    if s and s.get("epa_pct") is not None:
+        pct = int(s["epa_pct"])
+        rank = "was among the best of" if pct >= 90 else "was better than most" if pct > 65 else "was below most" if pct < 35 else "was near the middle of"
+        on = f", on {100 * s['share']:.1f}% of {s['team']}'s {WORK[p['pos']]}" if s.get("share") is not None and s.get("team") else ""
+        lvl = f" at the {LEVEL[s['lvl']]} level" if s.get("lvl") in ("G5", "FCS") else ""
+        parts.append(f"In {s['season']} his efficiency per play {rank} {many} with enough plays "
+                     f"({ordinal(pct)} percentile after adjusting for opponents){on}{lvl}")
+    elif s:
+        parts.append(f"He had too few plays in {s['season']} to be ranked against other {many}")
+    else:
+        parts.append(f"He has no plays on record to rank him against other {many}")
+    if p.get("str"):
+        parts.append(f"his strongest area was {lower_first(p['str'][0])}")
+    best = p.get("best") or []
+    if p.get("dest"):
+        among = "one of the programs" if p["dest"] in {t for t, _ in best} else "which was not among the programs"
+        parts.append(f"he has committed to {p['dest']}" + (f", {among} the fit model ranked highest for him" if best else ""))
+    elif best:
+        t, y = best[0]
+        parts.append(f"the fit model ranked {t} as his top landing spot" + (f", projecting {y:,} yards there" if y is not None else ""))
+    return listing(parts) + "."
+
+
+def titles(p: dict, dup: bool, current: bool = False) -> tuple[str, str]:
+    """(title, description). The description leads with his own numbers where he has a line last season (GROWTH-2),
+    longest first; the general ones after them are for a player without one."""
     one, _ = POS[p["pos"]]
     who = f"{p['name']} ({p['from']})" if dup else p["name"]
-    title = portal_title(who, p)
-    descs = [f"{p['name']}, {p['from']} {one}, in the transfer portal: season-by-season stats, opponent-adjusted efficiency, percentile profile, similar players and best-fit programs.",
+    title = portal_title(who, p, current)
+    s = last_season(p)
+    stat = stat_line(p, s)
+    rank = f", {ordinal(int(s['epa_pct']))} percentile in adjusted EPA per play" if s and s.get("epa_pct") is not None else ""
+    lead = f"{p['name']}, {p['from']} {one}, in the transfer portal: {stat}"
+    brief = f", {ordinal(int(s['epa_pct']))} percentile in efficiency" if rank else ""
+    short = f"{p['name']} ({p['pos']}, {p['from']}) in the transfer portal: {stat}"
+    own = [f"{lead}{rank}. Season stats, percentile profile and best-fit programs.", f"{lead}{rank}. Stats, profile and best fits.",
+           *([f"{lead}{rank}. Stats and best fits.", f"{lead}{brief}. Stats, profile and best fits.", f"{lead}{brief}. Stats and best fits.",
+              f"{short}{brief}. Stats and best fits."] if rank else []),
+           f"{lead}. Season stats, percentile profile, similar players and best-fit programs.", f"{lead}. Stats, profile and best fits.",
+           f"{p['name']} ({p['pos']}) in the transfer portal: {stat}{rank}. Stats, profile and best fits.",
+           f"{p['name']} ({p['pos']}) in the transfer portal: {stat}. Season stats, percentile profile and best-fit programs."] if stat else []
+    descs = [*own,
+             f"{p['name']}, {p['from']} {one}, in the transfer portal: season-by-season stats, opponent-adjusted efficiency, percentile profile, similar players and best-fit programs.",
              f"{p['name']}, {p['from']} {one}, in the transfer portal: season stats, opponent-adjusted efficiency, percentile profile, similar players and best fits.",
              f"{p['name']}, {p['from']} {one}: transfer portal status, season stats, opponent-adjusted efficiency, percentile profile and best-fit programs.",
              f"{p['name']} ({p['pos']}) in the transfer portal: season-by-season stats, opponent-adjusted efficiency, percentile profile, similar players and best fits.",
@@ -237,6 +315,17 @@ def forecast_section(p: dict, head: dict, many: str, last: dict | None) -> list[
 COMPARE = "/cfb/tools/portal-compare.html"
 
 
+def typical_miss(p: dict, head: dict) -> str:
+    """How far off a projection has been, in place of a range beside each number (Matt, Dec 7 2026): the average miss
+    at his position on the projection's one test, from the board's file. Nothing for a board whose file has no test."""
+    k = (head.get("proj") or {}).get("test") or {}
+    x = (k.get("positions") or {}).get(p["pos"]) or {}
+    if x.get("mae") is None or x.get("mean") is None:
+        return ""
+    return (f" Treat a projection as a rough guide: on its one test on a season it was not built on (the {k['season']} regular season's "
+            f"transfers), it missed a player's yards by an average of {x['mae']:,.0f} for {POS[p['pos']][1]}, who averaged {x['mean']:,.0f}.")
+
+
 def data_block(p: dict, head: dict, sim_path) -> str:
     """His record as data inside his page, for the comparison tool: the board's row, his seasons, the profile
     components the page shows (those with a percentile), each similar player's page path where he has one, and the
@@ -253,6 +342,7 @@ def body(p: dict, head: dict, team_link, player_link, path: str | None = None) -
     s = last_season(p)
     out = [f'<p class="kicker">{e(one.capitalize())} · Transfer portal, {e(window_label(head["opens"]))}</p>',
            f'<p class="page-summary">{e(summary(p))}</p>',
+           f'<p class="takeaway"><strong>Takeaway.</strong> {e(takeaway(p))}</p>',
            '<p class="note"><a href="/cfb/tools/portal-board.html">Transfer portal board</a> · <a href="/cfb/players/">All portal players</a> · '
            + (f'<a href="{COMPARE}?p={quote(path)}">Compare with other players</a> · ' if path else "")
            + '<a href="/cfb/tools/portal-board.html#method">How these numbers are made</a></p>']
@@ -309,7 +399,7 @@ def body(p: dict, head: dict, team_link, player_link, path: str | None = None) -
                    "The programs where he fits the system better than a typical entrant at his position does, best fit first, ")
                 + "among programs with an opening that sign transfers; never the program he is leaving. Projected yards are shown "
                 f"for players who reached last season's backup minimum. Fit: {e(head['model'])} ({e(head['model_state'])}). "
-                f"Projection: {e(head['proj_model'])} ({e(head['proj_state'])}).</p>"]
+                f"Projection: {e(head['proj_model'])} ({e(head['proj_state'])}).{typical_miss(p, head) if projected else ''}</p>"]
     out.append('<p class="note">What this can\'t tell you: nothing here knows about health, makeup, academics or money, and the numbers '
                "describe what he did in the offense he played in, against the opponents he faced. Statistics are per player and season; "
                'no recruiting ratings are shown. Data provided by <a href="https://collegefootballdata.com">CollegeFootballData.com</a>.</p>')
@@ -343,7 +433,7 @@ def load(data: Path) -> tuple[list[dict], dict[str, dict]]:
         heads[t] = {**{k: board[k] for k in ("as_of", "model", "model_state", "proj_model", "proj_state", "tier_rules")}, "opens": wins[t]["opens"],
                     # What a board made by the served models says about them (CFBM-PUBLISH): the fit list as a projected
                     # share, the profile's forecast. Left out here at first, so no page showed the forecast (Dec 5 2026).
-                    **{k: board[k] for k in ("fit", "profile") if board.get(k)}}
+                    **{k: board[k] for k in ("fit", "profile", "proj") if board.get(k)}}
         for p in json.loads(f.read_text(encoding="utf-8"))["players"]:
             if p["id"] not in seen:
                 seen.add(p["id"])
@@ -523,11 +613,53 @@ def def_summary(p: dict) -> str:
     return " ".join(out)
 
 
-def def_titles(p: dict, dup: bool) -> tuple[str, str]:
+def def_takeaway(p: dict) -> str:
+    """One sentence by template from his own record (GROWTH-2): what the experimental profile rates highest (or that
+    there is none and why), his share of his team's tackles, and where he stands. Every number is in the page's tables."""
+    season = p["window"] - 1
+    g, pr, s = def_graded(p), p.get("prof"), def_last(p)
+    parts = []
+    if g:
+        many = PROF_POS[pr["pos"]][1]
+        strong = sorted((c for c in g if c["pct"] >= DEF_STRENGTH), key=lambda c: -c["pct"])[:2]
+        if strong:
+            parts.append(f"An experimental profile of his {season} season rates him above most {many} for "
+                         + " and ".join(f"{DEF_COMP[c['k']][0].lower()} ({ordinal(c['pct'])} percentile)" for c in strong))
+        else:
+            b = def_best(p)
+            parts.append(f"An experimental profile of his {season} season rates no part of his game above most {many}; his highest mark is "
+                         f"the {ordinal(b['pct'])} percentile for {DEF_COMP[b['k']][0].lower()}")
+    elif pr:
+        parts.append(f"He played too little in {season} for the experimental profile to rank him")
+    elif s and p.get("tkl") is not None:
+        parts.append(f"His page is a record of what he was credited with in {season}, with no profile to rank it")
+    else:
+        parts.append(f"He has no defensive statistics on record for {season} to rank him by")
+    if s and p.get("tsh") is not None:
+        parts.append(f"he was credited with {100 * p['tsh']:.1f}% of {s['team']}'s tackles")
+    if p.get("dest"):
+        parts.append(f"he has committed to {p['dest']}")
+    elif p.get("left") is not None:
+        parts.append(f"he has {count(int(p['left']), 'season')} left" + ("" if p.get("left_by") else " by an estimate"))
+    return listing(parts) + "."
+
+
+def def_titles(p: dict, dup: bool, current: bool = False) -> tuple[str, str]:
     one, _ = DEF_POS[p["pos"]]
     who = f"{p['name']} ({p['from']})" if dup else p["name"]
-    title = portal_title(who, p)
-    descs = [f"{p['name']}, {p['from']} {one}, in the transfer portal: tackles, tackles for loss, sacks and passes defended by season, with his size, level and status.",
+    title = portal_title(who, p, current, "profile")
+    s = def_last(p)
+    own = []
+    if s and p.get("tkl") is not None:
+        extra = [f"{dnum(s[k])} {word}" for k, word in (("tfl", "for loss"), ("sack", "sack" if s.get("sack") == 1 else "sacks")) if s.get(k)]
+        said = [f"{dnum(s['tkl'])} {'tackle' if s['tkl'] == 1 else 'tackles'}", *extra]
+        stat = (", ".join(said[:-1]) + " and " + said[-1] if len(said) > 1 else said[0]) + f" in {s['season']}"
+        lead = f"{p['name']}, {p['from']} {one}, in the transfer portal: {stat}"
+        own = [f"{lead}. Season-by-season stats, size, level of competition and an experimental profile.", f"{lead}. Season stats, size, level and profile.",
+               f"{p['name']} ({p['pos']}) in the transfer portal: {stat}. Season-by-season stats, size, level of competition and profile.",
+               f"{p['name']} ({p['pos']}) in the transfer portal: {stat}. Season stats, size, level and profile."]
+    descs = [*own,
+             f"{p['name']}, {p['from']} {one}, in the transfer portal: tackles, tackles for loss, sacks and passes defended by season, with his size, level and status.",
              f"{p['name']}, {p['from']} {one}, in the transfer portal: tackles, sacks and passes defended by season, with size, level and portal status.",
              f"{p['name']} ({p['pos']}) in the transfer portal: tackles, tackles for loss, sacks and passes defended by season, with size, level and status.",
              f"{p['name']} ({p['pos']}): transfer portal status and season-by-season tackles, tackles for loss, sacks, passes defended and interceptions.",
@@ -539,6 +671,7 @@ def def_body(p: dict, head: dict, team_link, player_path=lambda pid: None) -> st
     one, many = DEF_POS[p["pos"]]
     out = [f'<p class="kicker">{e(one.capitalize())} · Transfer portal, {e(window_label(head["opens"]))}</p>',
            f'<p class="page-summary">{e(def_summary(p))}</p>',
+           f'<p class="takeaway"><strong>Takeaway.</strong> {e(def_takeaway(p))}</p>',
            f'<p class="note"><a href="{DEF_LIST}?grp={e(p["grp"])}">Portal defenders</a> · '
            + (f'<a href="{DEF_COMPARE}?p={quote(p["url"])}">Compare with other defenders</a> · ' if p.get("url") else "")
            + '<a href="/cfb/players/">All portal players</a> · '
@@ -603,6 +736,7 @@ def def_og(p: dict) -> dict:
     return {"title": p["name"], "kicker": "College football · Transfer portal", "sub": f"{p['from']} · {DEF_POS[p['pos']][0].capitalize()}", "stats": stats}
 
 
+INDEX_POS = [*POS, "EDGE", "DL", "LB", "CB", "S"]    # the index's position order: the offense, then the defense front to back
 TEAM_SLOT = '<div id="team-portal"></div>'          # in site/cfb/teams/_team.qmd; player_pages.py fills it after render
 TEAM_DEF_ORDER = ["EDGE", "DL", "LB", "CB", "S"]    # defenders on a team page: front to back, after the offense
 
@@ -697,6 +831,7 @@ def build(data: Path) -> list[dict]:
     names: dict[str, int] = {}
     for p in [*players, *defenders]:
         names[p["name"]] = names.get(p["name"], 0) + 1
+    newest_window = max([*heads, *([dhead["window"]] if dhead else [])])      # the window a title without a year means
 
     def team_link(team: str | None) -> str:
         if not team:
@@ -714,7 +849,7 @@ def build(data: Path) -> list[dict]:
     pages = []
     for p in players:
         head = heads[p["window"]]
-        title, desc = titles(p, names[p["name"]] > 1)
+        title, desc = titles(p, names[p["name"]] > 1, p["window"] == newest_window)
         u = f"{jsonld.BASE}{PREFIX}{paths[p['id']]}/"
         person = jsonld.profile_page(u, p["name"], [])
         person["mainEntity"]["affiliation"] = [{"@type": "SportsTeam", "name": p["from"], "sport": "American football"}]
@@ -722,33 +857,38 @@ def build(data: Path) -> list[dict]:
                       "body": body(p, head, team_link, player_link, paths[p["id"]]) + "\n" + data_block(p, head, sim_path), "og": og(p),
                       "ld": person})
     for p in defenders:
-        title, desc = def_titles(p, names[p["name"]] > 1)
+        title, desc = def_titles(p, names[p["name"]] > 1, p["window"] == newest_window)
         u = f"{jsonld.BASE}{PREFIX}{paths[p['id']]}/"
         person = jsonld.profile_page(u, p["name"], [])
         person["mainEntity"]["affiliation"] = [{"@type": "SportsTeam", "name": p["from"], "sport": "American football"}]
         pages.append({"path": f"{PREFIX}{paths[p['id']]}", "title": title, "h1": p["name"], "desc": desc,
                       "noindex": not (p.get("tkl") or 0) >= DEF_INDEX_MIN, "body": def_body(p, dhead, team_link, paths.get), "og": def_og(p),
                       "ld": person})
-    by_team: dict[str, list[dict]] = {}
-    for p in [*players, *defenders]:
-        by_team.setdefault(p["from"], []).append(p)
-    blocks = "".join(
-        f"<h2>{team_link(team)}</h2><ul class=\"team-index\">" + "".join(
-            f'<li><a href="/{PREFIX}{paths[p["id"]]}/">{e(p["name"])}</a> <span class="muted">{e(p["pos"])}'
-            f'{" · to " + e(p["dest"]) if p.get("dest") else ""}</span></li>'
-            for p in sorted(ps, key=lambda p: (p["pos"], p["name"]))) + "</ul>"
-        for team, ps in sorted(by_team.items()))
+    # The index (GROWTH-2): one table, in order of school, then position, then name, which a click on a heading re-sorts
+    # (site/assets/js/sort-table.js; without the script it is the same table in its first order).
+    opens = {t: h["opens"] for t, h in heads.items()} | ({dhead["window"]: dhead["opens"]} if dhead else {})
+    listed = sorted([*players, *defenders], key=lambda p: (p["from"], INDEX_POS.index(p["pos"]), p["name"], p["id"]))
+    rows = "".join(
+        f'<tr><td><a href="/{PREFIX}{paths[p["id"]]}/">{e(p["name"])}</a></td>'
+        f'<td data-k="{INDEX_POS.index(p["pos"]):02d}">{e(p["pos"])}</td><td>{team_link(p["from"])}</td>'
+        f'<td>{e(LEVEL.get(p["lvl"], p["lvl"]))}</td><td data-k="{p["window"]}">{e(window_label(opens[p["window"]]))}</td>'
+        f'<td>{team_link(p["dest"]) if p.get("dest") else "—"}</td></tr>' for p in listed)
+    blocks = ('<p class="note">Sorted by school. Select a column heading to sort by it; select it again to reverse.</p>'
+              '<div class="s-table-wrap"><table class="s-table static lefts sortable" id="players"><thead><tr>'
+              + "".join(f'<th{' class="sorted asc" aria-sort="ascending"' if h == "School" else ""} scope="col">{h}</th>'
+                        for h in ("Player", "Position", "School", "Level", "Window", "Committed to"))
+              + f'</tr></thead><tbody>{rows}</tbody></table></div><script defer src="/assets/js/sort-table.js"></script>')
     newest = heads[max(heads)]
     also = (f' Also {len(defenders):,} defenders from the <a href="{DEF_LIST}">portal defenders list</a>, each with a page of his season lines.'
             if defenders else "")
     pages.append({"path": PREFIX.rstrip("/"), "title": "College football transfer portal players", "h1": "Transfer portal players",
-                  "desc": "Every quarterback, running back, receiver and tight end on the transfer portal board, by the program he played for, "
-                          "with a page of stats and fit for each.",
+                  "desc": "Every quarterback, running back, receiver, tight end and defender on the transfer portal board, sortable by position "
+                          "and school, each with his own page.",
                   "og": {"title": "Transfer portal players", "kicker": "College football",
                          "sub": f"{len(players):,} quarterbacks, running backs, receivers and tight ends, by program."},
                   "noindex": False,
                   "body": f'<p>{len(players):,} quarterbacks, running backs, receivers and tight ends who are on the '
-                          f'<a href="/cfb/tools/portal-board.html">transfer portal board</a>, listed under the program each played for, as of '
+                          f'<a href="/cfb/tools/portal-board.html">transfer portal board</a>, with the program each played for, as of '
                           f'{e(long_day(newest["as_of"]))}. Each has a page with his seasons, his percentile profile, similar players and the '
                           f'programs he fits best.{also} Team pages: <a href="/cfb/teams/">all FBS teams</a>.</p>' + blocks})
     return pages

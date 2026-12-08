@@ -73,17 +73,25 @@ def cfb_teams():
 
 
 def cfb_players():
-    """A portal player's page is about one portal window (its kicker says so): the window of the record it is made from."""
+    """A portal player's page is about one portal window (its kicker says so): the window of the record it is made from.
+    A page in the newest window is of its own kind ("cfb portal now"): its title has no year (GROWTH-2)."""
     cp = load("cfb_players")
-    players, _ = cp.load(DATA / "cfb")
-    defenders, _ = cp.def_load(DATA / "cfb")
-    window = {}
-    for p in [*defenders, *players]:                      # a player with both records keeps his offensive page
-        window[p["name"]] = window.get(p["name"], set()) | {p["window"]}
+    players, heads = cp.load(DATA / "cfb")
+    defenders, dhead = cp.def_load(DATA / "cfb")
+    newest = max([*heads, *([dhead["window"]] if dhead else [])])
+    mine = {p["id"] for p in players}
+    window = {cp.path_for(p) if not p.get("url") else p["url"]: p["window"] for p in [*players, *(d for d in defenders if d["id"] not in mine)]}
+    reg = json.loads((DATA / "cfb" / "player_urls.json").read_text(encoding="utf-8"))
+    for p in [*players, *defenders]:                      # a registered path wins, as in the build
+        if reg.get(p["id"]) and p["id"] in mine | {d["id"] for d in defenders if d["id"] not in mine}:
+            window[reg[p["id"]][-1]] = p["window"]
     out = []
     for t in cp.build(DATA / "cfb"):
-        index = t["path"] == "cfb/players"
-        out.append(("cfb player", "" if index else t["h1"], None if index else window[t["h1"]], t["title"], t["desc"]))
+        if t["path"] == "cfb/players":
+            out.append(("cfb player", "", None, t["title"], t["desc"]))
+            continue
+        w = window[t["path"].removeprefix(cp.PREFIX)]
+        out.append(("cfb portal now" if w == newest else "cfb player", t["h1"], w, t["title"], t["desc"]))
     return out
 
 
@@ -103,7 +111,7 @@ def pages():
 def test_every_generator_is_built(pages):
     n = Counter(p[0] for p in pages)
     assert n["baseball player"] > 1500 and n["baseball team"] == 61 and n["nfl team"] == 32 and n["cfb team"] > 130
-    assert n["cfb player"] > 200
+    assert n["cfb player"] > 200 and n["cfb portal now"] > 200
 
 
 def test_titles_and_descriptions_fit(pages):
@@ -126,6 +134,10 @@ def test_titles_start_with_the_name_and_carry_the_season(pages):
         if not name:                                      # an index page
             continue
         assert title.startswith(name), (kind, name, title)
+        if kind == "cfb portal now":                      # the newest window's players: the search's words, no year
+            assert not YEAR.search(title.removeprefix(name)) and "transfer portal" in title, title
+            checked += 1
+            continue
         years = {int(y) for y in YEAR.findall(title.removeprefix(name))}
         want = season if isinstance(season, set) else {season} if season else None
         assert years and (want is None or years & want), (kind, title, season)
@@ -154,6 +166,13 @@ def test_fallbacks_keep_the_name_and_the_season():
     assert cp.portal_title("Sam Example-Lee", p) == "Sam Example-Lee 2031 transfer portal profile"
     assert cp.portal_title(long, p) == f"{long}: 2031 portal"
     assert cp.portal_title(f"{long} (Alpha State)", p).startswith(long)
+    # The newest window (GROWTH-2): the brief's title, then shorter ones that keep the name and "transfer portal".
+    assert cp.portal_title("Sam Lee", p, True) == "Sam Lee transfer portal: stats and best fits"
+    assert cp.portal_title("Sam Lee", p, True, "profile") == "Sam Lee transfer portal: stats and profile"
+    assert cp.portal_title("Sam Example-Lee", p, True) == "Sam Example-Lee transfer portal stats and best fits"
+    assert cp.portal_title(long, p, True) == f"{long} transfer portal"
+    assert cp.portal_title(f"{long} (Alpha State)", p, True).startswith(long)
+    assert all(len(cp.portal_title(w, p, True, what)) <= TITLE_MAX for w in ("Sam Lee", long, long * 2) for what in ("best fits", "profile"))
 
 
 def test_leaderboard_title_takes_its_year_from_the_config():
