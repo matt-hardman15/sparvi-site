@@ -408,7 +408,7 @@ def test_a_new_table_runs_its_own_sports_models_only():
     assert ci.table_sports(src, "def broken(:") is None and ci.table_sports("x = 1", src) is None
 
     names = lambda new, files: sorted(m.name for m in ci.selected(files, None, src, new))  # noqa: E731
-    cfb = ["cfb_defender_profile", "cfb_player_profile", "cfb_player_projection", "cfb_system_fit"]
+    cfb = ["cfb_defender_profile", "cfb_player_profile", "cfb_player_projection", "cfb_player_share", "cfb_system_fit"]
     assert names(inside("cfb_extra_tables"), ["ingest/snapshot.py", "cfb/research/store.py"]) == cfb
     assert names(src, ["ingest/snapshot.py"]) == []                                   # a comment-only edit: nothing
     assert names(inside("cfb_extra_tables"), ["ingest/snapshot.py", "baseball/aaa_translation/develop.py"]) == ["aaa_translation", *cfb]
