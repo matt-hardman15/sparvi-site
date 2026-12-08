@@ -604,12 +604,15 @@ def def_og(p: dict) -> dict:
 
 
 TEAM_SLOT = '<div id="team-portal"></div>'          # in site/cfb/teams/_team.qmd; player_pages.py fills it after render
+TEAM_DEF_ORDER = ["EDGE", "DL", "LB", "CB", "S"]    # defenders on a team page: front to back, after the offense
 
 
 def team_sections(data: Path) -> dict[str, str]:
     """Team page slug -> its block for the newest portal window that has entrants: the quarterbacks, running backs,
-    receivers and tight ends leaving the program and those committed to it, each linked to his page. A team with
-    neither has no block. Written into the rendered team page, so it is as fresh as the board at every deploy."""
+    receivers, tight ends and (DEF-TEAM) defenders leaving the program and those committed to it, each linked to his
+    page. A team with neither has no block. Written into the rendered team page, so it is as fresh as the board at
+    every deploy. Defenders come from the defenders' file when it is for the same window; a team on that file's list of
+    programs gets a link to its defensive openings there."""
     players, heads = load(data)
     idx = data / "portal" / "index.json"
     if not players or not idx.exists():
@@ -624,6 +627,14 @@ def team_sections(data: Path) -> dict[str, str]:
     pf = data / "portal" / f"programs_{t}.json"
     programs = {x["team"] for x in json.loads(pf.read_text(encoding="utf-8"))["programs"]} if pf.exists() else set()
     now = sorted((p for p in players if p["window"] == t), key=lambda p: (list(POS).index(p["pos"]), p["name"]))
+    defenders, dhead = def_load(data)
+    def_programs, need = set(), False
+    if dhead.get("window") == t:
+        doc = json.loads((data / "portal" / f"defense_{t}.json").read_text(encoding="utf-8"))
+        def_programs, need = {x["team"] for x in doc.get("programs") or []}, bool(doc.get("need"))
+        mine = {p["id"] for p in now}                  # one who also has an offensive record is listed once, there
+        now += sorted((p for p in defenders if p["id"] not in mine), key=lambda p: (TEAM_DEF_ORDER.index(p["pos"]), p["name"]))
+    listed = dhead.get("window") == t
 
     def link(p: dict, other: str | None, word: str) -> str:
         where = ""
@@ -644,7 +655,12 @@ def team_sections(data: Path) -> dict[str, str]:
             parts.append(f'<p><strong>Committed here ({len(arriving)})</strong></p><ul class="team-index">' + "".join(link(p, p["from"], "from") for p in arriving) + "</ul>")
         board = (f' <a href="/cfb/tools/portal-board.html?prog={quote(team)}">{e(team)} on the portal board</a>: its openings and the entrants who fit it.'
                  if team in programs else ' <a href="/cfb/tools/portal-board.html">Transfer portal board</a>.')
-        parts.append(f'<p class="caption">Quarterbacks, running backs, receivers and tight ends only, in the portal or announced, as of {e(long_day(head["as_of"]))}.'
+        if team in def_programs:
+            board += (f' <a href="{DEF_LIST}?prog={quote(team)}">{e(team)}\'s defensive openings</a>'
+                      + (" and the portal defenders listed against them by rule." if need else "."))
+        who = ("Quarterbacks, running backs, receivers, tight ends and defenders only" if listed
+               else "Quarterbacks, running backs, receivers and tight ends only")
+        parts.append(f'<p class="caption">{who}, in the portal or announced, as of {e(long_day(head["as_of"]))}.'
                      f'{board}</p></div>')
         out[s] = "".join(parts)
     return out
