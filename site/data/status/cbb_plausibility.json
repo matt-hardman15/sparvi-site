@@ -39,7 +39,7 @@
    "tool": "Basketball team ratings",
    "name": "No team is implausibly far from average",
    "ok": true,
-   "detail": "largest net 47.7"
+   "detail": "largest net 47.9"
   },
   {
    "tool": "Basketball team ratings",
@@ -81,7 +81,7 @@
    "tool": "Basketball matchup tool",
    "name": "The league terms are basketball-sized (efficiency 90 to 120, tempo 60 to 76, margin spread 7 to 16)",
    "ok": true,
-   "detail": "{'efficiency': 107.25, 'tempo': 68.622, 'home_court': 2.175, 'margin_sd': 11.51}"
+   "detail": "{'efficiency': 107.285, 'tempo': 68.621, 'home_court': 2.146, 'margin_sd': 11.51}"
   },
   {
    "tool": "Basketball matchup tool",
@@ -93,7 +93,7 @@
    "tool": "Basketball team ratings",
    "name": "Home court is worth between 1 and 6 points",
    "ok": true,
-   "detail": "points 3.0 (allowed 1 to 6)"
+   "detail": "points 2.9 (allowed 1 to 6)"
   },
   {
    "tool": "Basketball team ratings",
@@ -111,7 +111,7 @@
    "tool": "Basketball team ratings",
    "name": "The AP poll's date is not after the ratings' date by more than two days",
    "ok": true,
-   "detail": "2026-12-07 against 2026-12-06"
+   "detail": "2026-12-07 against 2026-12-07"
   },
   {
    "tool": "Basketball team ratings",
@@ -129,7 +129,7 @@
    "tool": "Three-point luck article",
    "name": "The three-point file is as recent as the ratings (within three days)",
    "ok": true,
-   "detail": "2026-12-06 against 2026-12-06"
+   "detail": "2026-12-07 against 2026-12-07"
   },
   {
    "tool": "Three-point luck article",
@@ -141,13 +141,13 @@
    "tool": "Three-point luck article",
    "name": "The league makes about a third of its threes (29% to 38%)",
    "ok": true,
-   "detail": "rate 0.330 (allowed 0.29 to 0.38)"
+   "detail": "rate 0.331 (allowed 0.29 to 0.38)"
   },
   {
    "tool": "Three-point luck article",
    "name": "Teams' own rates average to the league rate",
    "ok": true,
-   "detail": "0.330 against 0.330"
+   "detail": "0.331 against 0.331"
   },
   {
    "tool": "Three-point luck article",
@@ -177,13 +177,13 @@
    "tool": "Three-point luck article",
    "name": "Across teams the points a game average near zero",
    "ok": true,
-   "detail": "mean -0.06 (allowed -0.75 to 0.75)"
+   "detail": "mean -0.05 (allowed -0.75 to 0.75)"
   },
   {
    "tool": "Three-point luck article",
    "name": "Teams are listed from most helped to most hurt",
    "ok": true,
-   "detail": "10.01 to -9.09"
+   "detail": "10.01 to -9.08"
   },
   {
    "tool": "Three-point luck article",
@@ -207,7 +207,7 @@
    "tool": "Basketball forecast record",
    "name": "Every graded game is counted once in each breakdown",
    "ok": true,
-   "detail": "240 games on 6 days, 14 pending"
+   "detail": "240 games on 6 days, 57 pending"
   },
   {
    "tool": "Basketball forecast record",
@@ -261,7 +261,7 @@
    "tool": "Basketball forecast record",
    "name": "The record is graded up to within a week of the ratings",
    "ok": true,
-   "detail": "2026-12-06 against 2026-12-06"
+   "detail": "2026-12-06 against 2026-12-07"
   }
  ]
 }
