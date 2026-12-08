@@ -10,7 +10,8 @@ those announcements and keeps one private table:
 
 Source: On3's transfer wire (Matt, Nov 30 2026: use whatever source has it), read with ordinary requests under a
 plain client name; no login, no key. Only facts are kept (who, where from, position, when, status): none of the
-source's ratings or valuations. A row in `MANUAL` (a file in this folder) adds or corrects a player by hand.
+source's ratings or valuations. A row in `MANUAL` (a file in this folder) adds a player by hand, or corrects or
+leaves out one of the wire's rows (`corrected`).
 
 The wire shows the newest 50 players of a position and its further pages are not reachable this way, so the table is
 kept as a union: a player once seen stays, with the status the source last showed for him. Daily pulls miss nothing
@@ -88,13 +89,47 @@ def parse(html: str, t: int) -> tuple[list[dict], int]:
         raise SourceChanged(f"the page's data has a different shape ({type(e).__name__}: {e})") from e
 
 
-def manual(t: int) -> pd.DataFrame:
-    """Hand entries for window t: same columns, source 'manual', source_id = any stable text (e.g. name-school)."""
+FIX = "on3:"            # a hand row whose source_id is on3:<the wire's id> corrects that wire row instead of adding a player
+NOT_LISTED = "not_listed"   # ... and with this status the wire's row is left out of the table
+
+
+def _hand(t: int) -> pd.DataFrame:
     if not MANUAL.exists():
         return pd.DataFrame(columns=COLUMNS)
     m = pd.read_csv(MANUAL, dtype=str, comment="#").assign(source="manual")
     m["season"] = m["season"].astype(int)
     return m[m["season"] == t].reindex(columns=COLUMNS)
+
+
+def manual(t: int) -> pd.DataFrame:
+    """Hand entries for window t: same columns, source 'manual', source_id = any stable text (e.g. name-school)."""
+    m = _hand(t)
+    return m[~m["source_id"].fillna("").str.startswith(FIX)]
+
+
+def corrected(df: pd.DataFrame, t: int) -> pd.DataFrame:
+    """The table with the hand corrections to wire rows applied (Dec 8 2026). The wire's name or school for a player
+    can differ from the roster's, and the board links an entry it cannot place at its school to the one roster player
+    in the country with that name: a Purdue edge the wire calls by his first name and the rosters by another became a
+    running back somewhere else. A correction row names the wire's id; its filled fields replace the wire's (so he
+    matches the entry the board already has), or `not_listed` leaves the wire's row out: for a player from a school
+    with no roster here, whose name belongs to someone else on one. Applied on every pull, since the wire's row comes
+    back with each read."""
+    fix = _hand(t)
+    fix = fix[fix["source_id"].fillna("").str.startswith(FIX)]
+    if fix.empty or df.empty:
+        return df
+    out = df.copy()
+    for r in fix.itertuples():
+        hit = (out["source"] == "on3") & (out["source_id"] == r.source_id[len(FIX):])
+        if r.status == NOT_LISTED:
+            out = out[~hit]
+            continue
+        for c in ("firstName", "lastName", "position", "origin", "status", "announced", "withdrawn"):
+            v = getattr(r, c)
+            if isinstance(v, str) and v:
+                out.loc[hit, c] = v
+    return frame(out)
 
 
 def frame(rows: list[dict] | pd.DataFrame) -> pd.DataFrame:
@@ -130,8 +165,11 @@ def pull(t: int, get=fetch, pause: float = PAUSE) -> dict:
             # Players the source counts that have never been seen here: beyond the page, and added since the last pull.
             missed += max(0, count - len({r["source_id"] for r in got} | {i for i in known if _pos(old, i) == pos}))
     except (SourceChanged, OSError) as e:
-        return {"window": t, "rows": len(old), "new": 0, "missed": None, "error": f"{type(e).__name__}: {e}"}
-    out = merge(old, pd.concat([frame(rows), frame(manual(t))], ignore_index=True))
+        kept = corrected(old, t)              # a correction made by hand does not wait for the source to answer
+        if path.exists() and not kept.equals(old):
+            kept.to_parquet(path, index=False)
+        return {"window": t, "rows": len(kept), "new": 0, "missed": None, "error": f"{type(e).__name__}: {e}"}
+    out = corrected(merge(old, pd.concat([frame(rows), frame(manual(t))], ignore_index=True)), t)
     OUT.mkdir(parents=True, exist_ok=True)
     out.to_parquet(path, index=False)
     return {"window": t, "rows": len(out), "new": len(out) - len(old), "missed": missed, "error": None,
