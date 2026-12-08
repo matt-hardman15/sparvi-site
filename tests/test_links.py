@@ -73,3 +73,21 @@ def test_linkcheck_fails_on_a_broken_link_and_an_orphan(tmp_path, monkeypatch, c
     assert linkcheck.main() == 1 and "orphan: https://sparvi.io/lone/" in capsys.readouterr().err
     (tmp_path / "ok" / "index.html").write_text('<a href="/missing/">x</a><a href="/lone/">l</a>', encoding="utf-8")
     assert linkcheck.main() == 1 and "broken: /missing/" in capsys.readouterr().err
+
+
+def test_internal_links_drop_index_html():
+    """GROWTH-1: a link to a folder's page uses its canonical address in the HTML itself, not only after Quarto's script
+    has run; other sites' links, other files and a second pass are left alone."""
+    cl = load("clean_links")
+    for href, want in [("../index.html", "../"), ("index.html", "./"), ("../cbb/index.html", "../cbb/"),
+                       ("/nfl/teams/min/index.html", "/nfl/teams/min/"), ("../cfb/index.html#tools", "../cfb/#tools"),
+                       ("index.html?x=1", "./?x=1"), ("https://sparvi.io/cbb/index.html", "https://sparvi.io/cbb/"),
+                       ("https://example.com/a/index.html", "https://example.com/a/index.html"),
+                       ("//example.com/index.html", "//example.com/index.html"), ("tools/matchup.html", "tools/matchup.html"),
+                       ("../cbb/", "../cbb/"), ("x/index.html.md", "x/index.html.md"), ("#top", "#top")]:
+        assert cl.clean(href) == want, href
+        assert cl.clean(want) == want
+    h = '<link rel="canonical" href="https://sparvi.io/cbb/"><a class="nav-link" href="../index.html">Home</a> <a href="a/index.html#b" id="x">A</a>'
+    out, n = cl.clean_page(h)
+    assert n == 2 and 'href="../"' in out and 'href="a/#b" id="x"' in out and cl.clean_page(out) == (out, 0)
+
