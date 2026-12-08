@@ -1,3 +1,11 @@
 # Announced transfers added or corrected by hand (PORTAL-ANNOUNCED; ingest/cfb/announced.py). One row per player.
 # status: announced | entered | withdrawn. announced/withdrawn: YYYY-MM-DD. origin: the school as CFBD names it.
+# To correct one of the wire's rows, give source_id as on3:<the wire's id>: filled fields replace the wire's, and the
+# status not_listed leaves the row out (a player whose school has no roster here and whose name is someone else's).
+# on3:17394  the wire's "Calvin Smith", Purdue edge, is Trey Smith on Purdue's roster and in CFBD's portal entries; as
+#            "Calvin" he was linked to the only Calvin Smith on a roster, a running back at SE Louisiana (Dec 8 2026).
+# on3:317213 the wire's Hank Brown is a receiver from Sioux Falls (Division II, no roster here); he was linked to the
+#            only Hank Brown on a roster, Iowa's quarterback (Dec 8 2026).
 season,source_id,firstName,lastName,position,origin,status,announced,withdrawn
+2027,on3:17394,Trey,Smith,,,,,
+2027,on3:317213,,,,,not_listed,,

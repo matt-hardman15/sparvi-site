@@ -93,8 +93,10 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
       title: "Announced: he has said he will transfer and no portal record has him yet. In the portal: a portal record has him, with the date it was filed" },
     // The list's default order (BOARD-VOR, Matt Dec 7 2026): level first, then value over replacement. That number
     // measures a player against backups at his own level, so on its own it put FCS players at the top of every list.
-    { key: "lvl", label: "Level", align: "l", fmt: v => LVL[v] ?? v, sortVal: r => (LVL_RANK[r.lvl] ?? -1) * 1e6 + (r.vor ?? 0),
-      title: "The level he played at last season. The list starts in this order: Power conferences, Group of Five, FCS, and by value over replacement inside each" },
+    // Inside a level, players who reached the backup minimum come first (BOARD-SORT-MIN, Matt Dec 8 2026): a player with
+    // a handful of plays has a value near zero, which put him above every regular who was below replacement.
+    { key: "lvl", label: "Level", align: "l", fmt: v => LVL[v] ?? v, sortVal: r => (LVL_RANK[r.lvl] ?? -1) * 1e7 + (r.floor ? 1e6 : 0) + (r.vor ?? 0),
+      title: "The level he played at last season. The list starts in this order: Power conferences, Group of Five, FCS; inside each, players who reached the backup minimum first, by value over replacement" },
     { key: "size", label: "Ht / wt", align: "l", sortVal: r => r.wt ?? 0, fmt: (v, r) => htwt(r) },
     { key: "exp", label: "Yrs", fmt: f.int, title: "Seasons of college football played, including last season" },
     // Seasons left (BOARD-EXPORT): an estimate from `exp`, in windows under the five-year rule (cfb/portal/export.py).
@@ -311,7 +313,7 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
           ? `, ranked among entrants with at least ${bm} ${OPP[st.pos]} last season. ` : ", as the model ranks them (this is the list frozen in the forecast record). "))
       : `${rows.length} ${POS[st.pos].toLowerCase()} in the ${st.win} portal window, as of ${w.as_of}`
         + (board.announced ? ` (${board.announced} of the ${board.entrants} players on the board have said they will transfer and aren't in the portal yet${opensIn(w) && w.as_of.slice(0, 7) < w.opens ? `; the window opens in ${opensIn(w)}` : ""})` : "") + (st.min === "floor" ? ` with at least ${bm} ${OPP[st.pos]} last season` : "")
-        + `; sorted by level, then value over replacement. `)
+        + `; sorted by level, then value over replacement, with players under the backup minimum last in each level. `)
       + `Statistics are from the ${+st.win - 1} season. Color on adjusted EPA/play ranks him among players at his position (orange better, blue worse). `
       + `Players with too few plays have no percentile, strengths, or similar players.`;
   }
@@ -371,7 +373,7 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
 ::: {.no-print}
 ## How to read it
 
-**Value over replacement** compares each player with what his team would get from its next man up: the average opponent-adjusted EPA per play of backups at his position and competition level that season, weighted by how often they played. Both his number and the backups' are regressed toward the position's average the same way, more for players with fewer plays. A positive number means he was better than a typical backup at his level; a big one usually means he was good *and* played a lot. Because each player is measured against his own level, the number does not compare a Power-conference player with an FCS one, so the list is ordered by level first and by this number inside each level; click any column to order by it instead.
+**Value over replacement** compares each player with what his team would get from its next man up: the average opponent-adjusted EPA per play of backups at his position and competition level that season, weighted by how often they played. Both his number and the backups' are regressed toward the position's average the same way, more for players with fewer plays. A positive number means he was better than a typical backup at his level; a big one usually means he was good *and* played a lot. Because each player is measured against his own level, the number does not compare a Power-conference player with an FCS one, so the list is ordered by level first and by this number inside each level, with players who did not reach the backup minimum after the rest of their level (on few plays the number sits near zero whatever the player did); click any column to order by it instead.
 
 **Market tiers** are rough price levels from public information only. Sparvi doesn't know what anyone is paid. The rules:
 
