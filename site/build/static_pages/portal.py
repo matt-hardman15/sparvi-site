@@ -57,12 +57,13 @@ def _win_name(w: dict) -> str:
 
 
 def board() -> Static:
-    """Default view: the newest window with entrants, quarterbacks, no program; sorted by level, then value over replacement."""
+    """Default view: the newest window with entrants, quarterbacks, no program; sorted by level, then players at the backup minimum, then
+    value over replacement (the page's own order: portal-board.qmd, the Level column's sort value)."""
     index, teams = load("cfb/portal/index.json"), _teams()
     w = next((x for x in index["windows"] if x["players"] != 0), index["windows"][0])
     b = load(f"cfb/portal/board_{w['window']}.json")
     everyone = b["players"]
-    qbs = sorted((r for r in everyone if r["pos"] == "QB"), key=lambda r: LVL_RANK.get(r["lvl"], -1) * 1e6 + (r.get("vor") or 0), reverse=True)
+    qbs = sorted((r for r in everyone if r["pos"] == "QB"), key=lambda r: LVL_RANK.get(r["lvl"], -1) * 1e7 + (1e6 if r.get("floor") else 0) + (r.get("vor") or 0), reverse=True)
     counts = ", ".join(f"{sum(r['pos'] == k for r in everyone)} {POS[k].lower()}" for k in POS)
     before = bool(w.get("opens")) and w["as_of"][:7] < w["opens"]
     announced = (f" {b['announced']} of them have said they will transfer and are not in the portal yet"
@@ -70,7 +71,7 @@ def board() -> Static:
     top = qbs[0]
     summary = (f"The board for the {esc(_win_name(w))} lists {len(everyone)} players: {counts}.{announced} "
                f"It opens on the quarterbacks, in order of the level each played at last season (Power conferences, Group of Five, FCS) "
-               f"and by value over replacement inside each level. The first of the {len(qbs)} is {_player(top)} of {_team(teams, top['from'])} "
+               f"and by value over replacement inside each level, with players under the backup minimum after the rest of their level. The first of the {len(qbs)} is {_player(top)} of {_team(teams, top['from'])} "
                f"({esc(LVL.get(top['lvl'], top['lvl']))}), at {signed(top['vor'])}. Value over replacement measures a player against backups "
                f"at his own level, so it does not compare levels. Statistics are from the {int(w['window']) - 1} season.")
     cols = [("Player", "l"), ("From", "l"), ("Status", "l"), ("Level", "l"), ("Ht / wt", "l"), ("Yrs", ""), ("Left (est.)", ""), ("Share", ""),
