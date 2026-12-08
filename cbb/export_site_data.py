@@ -11,6 +11,10 @@ Writes:
     site/data/cbb/three_point.json  the three-point luck article (CBB-3PT): each team's three-point rate so far, for and
                                  against, the rate expected from here, and the points per game not expected to continue;
                                  with the past seasons' results from cbb/three_point_luck/output/results.json
+    site/data/cbb/graded.json    the live record (CBB-PAGES-2, cbb/graded.py): the ledger's resolved forecasts against their
+                                 baselines, overall, by month and by game type; the favorite's chance against how often
+                                 it won; the record day by day; the closing line as two averages over the same games;
+                                 and the registered backtest's numbers, labeled as a backtest
     site/_generated/cbb.yml      every number quoted in basketball prose
     site/data/status/cbb.json    the data checks' result for /status/ (check names, pass or fail, row counts: no data),
                                  copied from where ingest/cbb/checks.py writes it beside the raw files
@@ -18,21 +22,26 @@ Writes:
 The ratings are the published team rating's (cbb/ratings/daily.py `morning`): this season's counted games before today,
 with last season's final ratings as the prior. Only our own ratings, team names, conferences and win-loss records are
 written, and for the three-point article each team's season-to-date three-point rates and attempts per game: no box
-scores, no lines, none of the source's ratings (no raw data in site/ or the repo).
+scores, no lines, none of the source's ratings (no raw data in site/ or the repo). The live record holds averages over
+games and no game's forecast, score or line.
+
+    python cbb/export_site_data.py --graded  # the live record alone (it needs only the ledger and this season's lines)
 """
 from __future__ import annotations
 
 import json
+import sys
 
 import pandas as pd
 
 from backtest.asof import Loader
 from backtest.gate import require_passing
+from cbb import graded as G
 from cbb.ratings import daily as D
 from cbb.ratings import model as M
 from cbb.ratings import scoring as S
 from cbb.three_point_luck import analysis as TP
-from sparvi import registry
+from sparvi import ledger, registry
 from sparvi.config import RAW, ROOT, cbb
 from sparvi.io import SchemaError, StaleProse, write_json, write_numbers
 from sparvi.urls import slug
@@ -249,8 +258,34 @@ def three_point_numbers(tp: dict) -> dict:
     return N
 
 
+def backtest_reference() -> dict:
+    """The registered backtest of the published version, for the live record's page: a backtest, labeled as one."""
+    m = registry.get(MODEL)
+    rep = json.loads((ROOT / "models" / "cbb" / "team_rating" / "backtest" / f"{m.version}.json").read_text(encoding="utf-8"))
+    ev = rep["evaluation"]
+    return {"version": rep["version"], "seasons": rep["folds"], "games": int(ev["n"]), "mae": round(ev["point"], 3),
+            **{f"mae_{b}": round(ev["baselines"][b]["value"], 3) for b in G.BASELINES}}
+
+
+def graded(loader, season: int, as_of) -> dict:
+    """The live record from the forecast ledger. The lines are read for two averages only (cbb/graded.py `market`)."""
+    forecasts, resolutions = ledger.read("cbb", season)
+    doc = G.document(forecasts, resolutions, season, S.closing(loader, [season], as_of))
+    G.check(doc)
+    doc["season_label"] = f"{season - 1}–{str(season)[2:]}"
+    doc["model"] = registry.stamp(MODEL)
+    doc["backtest"] = backtest_reference()
+    return doc
+
+
 def main() -> None:
     cfg = cbb()
+    if "--graded" in sys.argv[1:]:
+        now = pd.Timestamp.now(tz="UTC").tz_localize(None)
+        doc = graded(Loader(), cfg.season, (now - M.UTC_TO_GAME_DAY).normalize() + pd.Timedelta(days=2))
+        write_json(OUT / "graded.json", doc, indent=1)
+        print(f"cbb: {doc['games']} graded games on {doc['days']} days through {doc['through']}")
+        return
     status = require_passing(MODEL)       # ships only with a passing backtest or the card's experimental flag (the page says which)
     now = pd.Timestamp.now(tz="UTC").tz_localize(None)
     on = (now - M.UTC_TO_GAME_DAY).normalize()
@@ -270,6 +305,7 @@ def main() -> None:
 
     tp = three_point(loader, on, cfg.season, ratings)
     write_json(OUT / "three_point.json", tp)
+    write_json(OUT / "graded.json", graded(loader, cfg.season, as_of), indent=1)
 
     dev = json.loads(DEV.read_text(encoding="utf-8"))
     p = dev["development"]["pooled"]

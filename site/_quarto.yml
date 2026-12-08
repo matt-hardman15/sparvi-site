@@ -88,6 +88,8 @@ website:
             href: cbb/tools/team-ratings.qmd
           - text: Matchup tool
             href: cbb/tools/matchup.qmd
+          - text: Forecast record
+            href: cbb/tools/forecast-record.qmd
       - text: Learn
         href: learn/index.qmd
       - text: Glossary

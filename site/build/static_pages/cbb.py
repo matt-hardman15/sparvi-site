@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from static_tools import ROWS, Static, esc, link, load, long_date, num, signed_minus
+from static_tools import ROWS, Static, esc, integer, link, load, long_date, num, pct, signed, signed_minus
 
 Z80 = 1.2815515655446004
 
@@ -76,4 +76,38 @@ def matchup() -> Static:
     return Static(summary, meta["through"], cols, rows, asof_label="From the ratings through")
 
 
-PAGES = {"cbb/tools/team-ratings.html": ratings, "cbb/tools/matchup.html": matchup}
+def _versus(e: dict, name: str) -> str:
+    """The page's `versus`: how the forecast's average miss compares with a simpler forecast's, with the range."""
+    if e["lo"] is None:
+        return f"{num(abs(e['est']), 2)} points {'closer than' if e['est'] >= 0 else 'farther off than'} {name} (one day of games: no range)"
+    rng = f"90% range {signed(e['lo'], 2)} to {signed(e['hi'], 2)}"
+    if e["lo"] > 0:
+        return f"{num(e['est'], 2)} points closer than {name} ({rng})"
+    if e["hi"] < 0:
+        return f"{num(-e['est'], 2)} points farther off than {name} ({rng})"
+    return f"no clear difference from {name} ({signed(e['est'], 2)} points, {rng})"
+
+
+def record() -> Static:
+    """Default view: every slice of the live record, in the file's order."""
+    d = load("cbb/graded.json")
+    a = d["slices"][0]
+    summary = (f"Sparvi recorded a forecast before tip-off for {integer(a['games'])} finished college basketball games in "
+               f"{esc(d['season_label'])}, on {a['days']} game days from {long_date(d['first'])}. The forecast margin missed by "
+               f"{num(a['mae'])} points on average: {_versus(a['edge_ratings'], 'the ratings alone')}; "
+               f"{_versus(a['edge_prior'], "last season's ratings")}; {_versus(a['edge_home'], 'home court alone')}. "
+               f"The real margin landed inside the forecast's 80% range in {pct(a['inside80'], 0)} of games, and the team given "
+               f"the better chance ({pct(a['p_fav'], 0)} on average) won {pct(a['fav_won'], 0)} of the time.")
+    m = d.get("market")
+    if m:
+        summary += (f" The betting market's closing line missed by {num(m['mae_line'])} points on the {integer(m['games'])} games "
+                    f"that had one, against {num(m['mae'])} for the forecast on the same games.")
+    cols = [("Games", "l"), ("Count", ""), ("Days", ""), ("Forecast", ""), ("Ratings alone", ""), ("Last season", ""), ("Home court", ""),
+            ("In 80% range", ""), ("Favorite won", ""), ("Chance given", ""), ("Total", "")]
+    rows = [[esc(s["label"]), integer(s["games"]), integer(s["days"]), num(s["mae"]), num(s["mae_ratings"]), num(s["mae_prior"]), num(s["mae_home"]),
+             pct(s["inside80"], 0), pct(s["fav_won"], 0), pct(s["p_fav"], 0), num(s["total_mae"])] for s in d["slices"][:ROWS]]
+    return Static(summary, d["through"], cols, rows, asof_label="Graded through",
+                  caption="Average misses of the forecast margin, in points; lower is better. Live forecasts only.")
+
+
+PAGES = {"cbb/tools/team-ratings.html": ratings, "cbb/tools/matchup.html": matchup, "cbb/tools/forecast-record.html": record}

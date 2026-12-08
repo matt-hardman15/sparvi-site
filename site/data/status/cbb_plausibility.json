@@ -1,7 +1,7 @@
 {
  "sport": "cbb",
  "ok": true,
- "n_checks": 33,
+ "n_checks": 43,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -202,6 +202,66 @@
    "name": "Shooting luck in a team's results lowered its margin against forecast in past seasons",
    "ok": true,
    "detail": "{'fit': -0.316, 'check': -0.347}"
+  },
+  {
+   "tool": "Basketball forecast record",
+   "name": "Every graded game is counted once in each breakdown",
+   "ok": true,
+   "detail": "240 games on 6 days, 14 pending"
+  },
+  {
+   "tool": "Basketball forecast record",
+   "name": "The months and the game types each average to the overall record",
+   "ok": true,
+   "detail": "seven measures"
+  },
+  {
+   "tool": "Basketball forecast record",
+   "name": "The running record ends at the overall record, on the last graded day",
+   "ok": true,
+   "detail": "2026-11-26 to 2026-12-06"
+  },
+  {
+   "tool": "Basketball forecast record",
+   "name": "Shares are shares, a favorite has at least an even chance, and no forecast is perfect",
+   "ok": true,
+   "detail": "5 slices"
+  },
+  {
+   "tool": "Basketball forecast record",
+   "name": "Each comparison is the difference of the two averages shown, inside its range",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "tool": "Basketball forecast record",
+   "name": "Each group of favorites holds chances from its own band",
+   "ok": true,
+   "detail": "5 bands"
+  },
+  {
+   "tool": "Basketball forecast record",
+   "name": "The forecast's average miss is basketball-sized (6.5 to 13 points)",
+   "ok": true,
+   "detail": "miss 9.48 (allowed 6.5 to 13)"
+  },
+  {
+   "tool": "Basketball forecast record",
+   "name": "The 80% range holds between 65% and 92% of results",
+   "ok": true,
+   "detail": "share 0.746 (allowed 0.65 to 0.92)"
+  },
+  {
+   "tool": "Basketball forecast record",
+   "name": "The closing line's average is over graded games only, and is a line's (7 to 12 points)",
+   "ok": true,
+   "detail": "240 games, 9.077"
+  },
+  {
+   "tool": "Basketball forecast record",
+   "name": "The record is graded up to within a week of the ratings",
+   "ok": true,
+   "detail": "2026-12-06 against 2026-12-06"
   }
  ]
 }
