@@ -129,13 +129,13 @@
    "tool": "Portal board",
    "name": "entrant counts match the boards, and shares and percentiles are in range",
    "ok": true,
-   "detail": "2027: 248 entrants, 2026: 1,352 entrants"
+   "detail": "2027: 249 entrants, 2026: 1,352 entrants"
   },
   {
    "tool": "Portal board",
    "name": "announced players have a date, no filing and no destination, and the counts agree",
    "ok": true,
-   "detail": "2027: 45 announced, 2026: 0 announced"
+   "detail": "2027: 46 announced, 2026: 0 announced"
   },
   {
    "tool": "Portal board",
@@ -147,7 +147,7 @@
    "tool": "Portal board",
    "name": "seasons left is the eligibility clock minus seasons in college, only in windows under the rule",
    "ok": true,
-   "detail": "247 players with an estimate, 1 confirmed by hand"
+   "detail": "248 players with an estimate, 1 confirmed by hand"
   },
   {
    "tool": "Portal board",
@@ -177,25 +177,25 @@
    "tool": "Portal board",
    "name": "defenders are a listing: one row a player by group and name, with season counts a season can hold and no rank",
    "ok": true,
-   "detail": "385 defenders"
+   "detail": "388 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a defender's page fields and a program's defensive openings hold together: rooms, paths, shares one player can hold, season lines that add up",
    "ok": true,
-   "detail": "385 defenders"
+   "detail": "388 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a defender's profile holds together: who has one, rates that are his counts over the plays, percentiles only where graded, and the model's standing stated",
    "ok": true,
-   "detail": "328 defenders"
+   "detail": "330 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a program's need lists for defenders follow the stated rule: who is on a room's list, in what order, and against which level",
    "ok": true,
-   "detail": "275 defenders ordered"
+   "detail": "276 defenders ordered"
   },
   {
    "tool": "Portal board",
@@ -207,7 +207,7 @@
    "tool": "Portal board",
    "name": "player records match the board and the page registry",
    "ok": true,
-   "detail": "1,600 players in 2 window(s)"
+   "detail": "1,601 players in 2 window(s)"
   },
   {
    "tool": "Portal board",
