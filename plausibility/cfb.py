@@ -759,6 +759,34 @@ def portal_players(suite: Suite) -> None:
                 fc[0] if fc else (f"{n_fc:,} projected components" if n_fc else "no window carries the profile's forecast yet"))
 
 
+LINKS_FROM = 2027     # the first window the name-only links were reviewed for (PORTAL-LINK); earlier boards are as published
+LINKS = "Nobody is listed as transferring on the strength of his name alone, unless someone has checked him"
+
+
+def portal_links(suite: Suite) -> None:
+    """PORTAL-LINK (Dec 8 2026). An entry that cannot be placed at its own school is linked to the one roster player in
+    the country with that name, which is right when the two sources spell a school differently and wrong when the
+    entry is another man (that day: an SE Louisiana running back shown for a Purdue edge, Iowa's quarterback for a
+    Division II receiver). Every player on the board or the defenders' list who is linked that way must be covered by
+    a row of `cfb/portal/link_reviewed.csv`. Build only: it needs the entries and rosters, which are raw tables."""
+    from cfb.portal import board as B
+    from cfb.portal import links as LK
+    wins = [w for w in suite.load("site/data/cfb/portal/index.json")["windows"] if w["window"] >= LINKS_FROM and w["players"]]
+    loaders = {w["window"]: B.UpcomingLoader(w["window"]) for w in wins}
+    if not suite.needs(PORTAL, LINKS, *[p for t, L in loaders.items() for p in LK.tables(L, t)]):
+        return
+    rev, bad, said = LK.reviewed(), [], []
+    for w in wins:
+        t = w["window"]
+        published = {str(p["id"]) for p in suite.load(f"site/data/cfb/portal/board_{t}.json")["players"]}
+        if suite.path(f"site/data/cfb/portal/defense_{t}.json").exists():
+            published |= {str(p["id"]) for p in suite.load(f"site/data/cfb/portal/defense_{t}.json")["players"]}
+        b, n = LK.unreviewed(LK.by_name_alone(loaders[t], t, w["as_of"]), published, rev)
+        bad += [f"{t}: {x}" for x in b]
+        said.append(f"{t}: {n} of {len(published):,} players linked by name alone, each reviewed")
+    suite.check(PORTAL, LINKS, not bad, f"{len(bad)} not reviewed, e.g. {bad[0]}" if bad else (", ".join(said) or "no window to check yet"))
+
+
 def matchup_tool(suite: Suite) -> None:
     meta = suite.load("site/data/cfb/meta.json")
     pm = meta.get("power_model", {})
@@ -783,3 +811,4 @@ def run(suite: Suite) -> None:
     pbp(suite)
     portal(suite)
     portal_players(suite)
+    portal_links(suite)

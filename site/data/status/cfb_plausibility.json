@@ -1,9 +1,9 @@
 {
  "sport": "cfb",
  "ok": true,
- "n_checks": 38,
+ "n_checks": 39,
  "n_failed": 0,
- "n_not_run": 0,
+ "n_not_run": 1,
  "checks": [
   {
    "tool": "Team ratings",
@@ -232,6 +232,12 @@
    "name": "a projected percentile sits inside its range, on a board that says how the range has held",
    "ok": true,
    "detail": "1,329 projected components"
+  },
+  {
+   "tool": "Portal board",
+   "name": "Nobody is listed as transferring on the strength of his name alone, unless someone has checked him",
+   "ok": null,
+   "detail": "not run here: build-only test, left out of this run"
   }
  ]
 }
