@@ -2,6 +2,33 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-08 · CFB player share 1.0.0 (new: a program's returning room; CFBM-PUBLISH 4)
+**What.** A new model card, `cfb_player_share`: the share candidate of the CFB models program (registered on
+2026-12-02 in the projection's card as `search_share_v1`), refitted with the 2026 season and kept as fitted models in
+the private bucket, scored each day by the portal job (`cfb/portal/room.py`) for every skill-position player who was on
+a team last season. The board's program view shows a program's room at a position: last season's players who are not
+on the board, the top 8 by projected share, each with last season's share and an 80% range, and the committed
+high-school recruits by name (no rating, no stars; a recruit has no projected share). Its own module and its own file
+(`rooms_<window>.json`, read when a program is picked), so the board's export and the fit model's code do not change.
+The weekly backtest restates the candidate's stored result (`backtest/runner.py` `_research_scored` arranges the
+research scorer's record as a report and computes nothing).
+
+**Why.** Matt, Dec 3: publish the candidates that passed the vault. Matt, Dec 8: this one as its own model, on the
+board's program view. A program reading the board saw what is leaving its room and not who is still in it.
+
+**Metrics.** The one clean test (the 2026 regular season, read once on December 3, 2026; 9,224 players): rank
+correlation within position group 0.546, against 0.357 for his share last season
+(edge +0.189, 90% +0.178 to +0.201), 0.355 for his share over three seasons
+(+0.191, +0.180 to +0.202) and 0.382 for his share adjusted for a change of level (+0.164,
++0.152 to +0.174). Passed. The range (run 47978520341; the search's own misses on 2022 to 2025,
+30,353 players, each season against a table made from the others) held 78.7% of results: quarterbacks
+81.5%, running backs 80.7%, wide receivers 75.8%, tight ends 80.2%.
+
+**Limits, stated in the card.** Experimental. One season. The version served has 2026 among the seasons it learns
+from and no test of its own. The tested predictions were made as of May 1; the board reads the model in December,
+and that reading has not been scored (on December 3, 2025 the same procedure ordered the 2026 players within a
+position much as the tested predictions did, and nothing more is known).
+
 ## 2026-12-07 · CFB portal value index 1.0.0 → 1.0.1, CFB player profile 2.0.2 → 2.0.3, CFB system fit 2.0.9 → 2.0.10 (patches: the value index's clean test; BOARD-VALUE-TEST)
 **What.** The value index's test on the 2026 window is registered in its card (`clean_test`) and given a place in the
 vault module (`cfb/research/vault.py` `value`, `rehearse_value`; `python -m cfb.research.vault --value`), with its own
