@@ -307,3 +307,38 @@ def test_a_defender_who_has_only_announced_says_so_on_his_page(tmp_path):
     assert "He said on December 3, 2026 that he will transfer and is not in the portal yet." in a and "He entered the transfer portal" not in a
     assert "Said he will transfer; not in the portal yet" in a and "<td>December 3, 2026</td>" in re.sub(r"<td[^>]*>", "<td>", a)
     assert "He entered the transfer portal on December 2, 2026." in b and "not in the portal yet" not in b
+
+
+def test_a_team_page_lists_its_defenders_too_and_links_its_defensive_openings(tmp_path):
+    """DEF-TEAM: defenders join the same two lists, after the offense and front to back; a team with only defenders
+    moving gets a block; a program on the defenders' file links its openings; a defenders' file for another window adds
+    nobody."""
+    data = _site(tmp_path, [_player()])
+    idx = data / "portal" / "index.json"
+    idx.write_text(json.dumps({"windows": [{"window": 2027, "as_of": "2026-12-04", "opens": "2027-01", "players": 4}]}), encoding="utf-8")
+    lb = _defender()                                                                       # leaving Alpha State, uncommitted
+    cb = _defender(id="901", name="Cole Corner", url="cole-corner-901", pos="CB", grp="DB", room="DB", dest="Alpha State", **{"from": "Beta Tech"})
+    edge = _defender(id="902", name="Zed Rush", url="zed-rush-902", pos="EDGE", grp="EDGE", room="DL", st="announced", ann="2026-12-03", entered=None)
+    both = _defender(id="101", name="Sam O'Neal Jr.")                                      # also on the offense's records: once
+    doc = {"window": 2027, "as_of": "2026-12-04", "groups": ["EDGE", "DB", "LB", "DL"], "players": [lb, cb, edge, both],
+           "programs": [{"team": "Alpha State", "lvl": "G5"}], "need": {"by": {}, "shown": 15, "order": {}}}
+    f = data / "portal" / "defense_2027.json"
+    f.write_text(json.dumps(doc), encoding="utf-8")
+    b = CP.team_sections(data)
+    a, t = b["alpha-state"], b["beta-tech"]
+    assert "Leaving (3)" in a and "Committed here (1)" in a and a.count("Sam O") == 1
+    assert a.index("Sam O") < a.index("Zed Rush") < a.index("Avery Stone") < a.index("Cole Corner")
+    assert '<a href="/cfb/players/zed-rush-902/">Zed Rush</a> <span class="muted">EDGE</span>' in a
+    assert '<a href="/cfb/players/cole-corner-901/">Cole Corner</a> <span class="muted">CB, from <a href="/cfb/teams/beta-tech/">Beta Tech</a>' in a
+    assert "tight ends and defenders only" in a and "portal-defense.html?prog=Alpha%20State" in a and "listed against them by rule" in a
+    assert "Leaving (1)" in t and "portal-defense.html?prog=" not in t                      # only a defender moving: still a block
+    pages = {p["path"] for p in CP.build(data)}
+    assert {"cfb/players/zed-rush-902", "cfb/players/avery-stone-900", "cfb/players/cole-corner-901"} <= pages   # every link has a page
+    doc.pop("need")
+    f.write_text(json.dumps(doc), encoding="utf-8")
+    assert "defensive openings</a>." in CP.team_sections(data)["alpha-state"]
+    f.rename(data / "portal" / "defense_2026.json")                                        # an older window's defenders are not in the portal now
+    idx.write_text(json.dumps({"windows": [{"window": 2027, "as_of": "2026-12-04", "opens": "2027-01", "players": 4},
+                                           {"window": 2026, "as_of": "2026-01-20", "opens": "2026-01", "players": 4}]}), encoding="utf-8")
+    b = CP.team_sections(data)
+    assert "Leaving (1)" in b["alpha-state"] and "defenders" not in b["alpha-state"] and "beta-tech" not in b
