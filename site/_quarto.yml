@@ -15,6 +15,7 @@ project:
     - build/ads.py            # ad slots, switched off in _ads.yml: writes nothing while off (TRAFFIC-6)
     - build/perf.py           # Quarto's own scripts load with defer (PERF-1)
     - build/assets_version.py # the site's own scripts and stylesheet get an address that changes with their content
+    - build/clean_links.py    # internal links to x/index.html become x/, the canonical address (GROWTH-1)
     - build/seo.py            # canonical URLs, sitemaps, JSON-LD, metadata checks
     - build/linkcheck.py      # every internal link resolves; no orphan pages (PLAN-seo S5)
     - build/check_budget.py   # hosting budget: file count and size of docs/

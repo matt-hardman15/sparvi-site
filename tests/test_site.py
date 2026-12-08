@@ -1878,3 +1878,15 @@ def test_portal_board_link_to_a_program_opens_on_its_list(browser, base_url):
                 assert row.locator("td").nth(head.index("Left (est.)")).inner_text() == "?"
     finally:
         ctx.close()
+
+
+def test_no_page_links_to_index_html():
+    """GROWTH-1: every internal link uses the canonical address (x/, never x/index.html) in the HTML itself; the navbar's
+    links were followed at both addresses by anything that does not run Quarto's script."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("clean_links", ROOT / "site" / "build" / "clean_links.py")
+    cl = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cl)
+    bad = cl.remaining(DOCS)
+    assert not bad, f"{len(bad)} pages, e.g. {bad[:3]}"
+
