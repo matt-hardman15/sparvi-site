@@ -34,8 +34,10 @@ def entries(rows):
 
 def test_the_listing_is_the_entries_placed_by_name_alone_with_both_schools():
     """A player on his own school's roster is not listed, nor one with no roster player of his name, nor an entry
-    filed after the date; the one linked across schools is, with what each source says of him."""
-    r = roster([[1, "Al", "Adams", "Purdue", "DE"], [2, "Cal", "Smith", "SE State", "RB"], [3, "Hank", "Brown", "Iowa", "QB"],
+    filed after the date; the one linked across schools is, with what each source says of him. Since the rule itself
+    checks such a link (cfb/fit/portal.py `plausible`), a man at another school and another position is no longer
+    linked at all, so he is not listed either."""
+    r = roster([[1, "Al", "Adams", "Purdue", "DE"], [2, "Cal", "Smith", "SE State", "DE"], [3, "Hank", "Brown", "Iowa", "QB"],
                 [4, "Tim", "Late", "Ohio", "WR"]])
     L = FakeLoader(entries([["Al", "Adams", "EDGE", "Purdue", "2026-12-01T00:00:00.000Z"],
                             ["Cal", "Smith", "EDGE", "Purdue", "2026-12-02T00:00:00.000Z"],
@@ -44,8 +46,7 @@ def test_the_listing_is_the_entries_placed_by_name_alone_with_both_schools():
                             ["Tim", "Late", "WR", "Ohio U", "2026-12-20T00:00:00.000Z"]]), {T - 2: r.iloc[:0], T - 1: r})
     got = LK.by_name_alone(L, T, "2026-12-08")
     assert got.to_dict("records") == [
-        {"player_id": "2", "name": "Cal Smith", "position": "EDGE", "entry_school": "Purdue", "roster_school": "SE State", "roster_position": "RB"},
-        {"player_id": "3", "name": "Hank Brown", "position": "WR", "entry_school": "Sioux Falls", "roster_school": "Iowa", "roster_position": "QB"}]
+        {"player_id": "2", "name": "Cal Smith", "position": "EDGE", "entry_school": "Purdue", "roster_school": "SE State", "roster_position": "DE"}]
     assert LK.by_name_alone(FakeLoader(entries([]).reindex(columns=["season", "firstName", "lastName", "position", "origin", "transferDate"]),
                                        {T - 2: r, T - 1: r}), T, "2026-12-08").empty
 
