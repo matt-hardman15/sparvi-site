@@ -1634,8 +1634,10 @@ ENTITY_PAGES = ("baseball/players/", "baseball/teams/aaa/", "baseball/teams/mlb/
 def test_entity_page_titles_carry_a_season():
     """Every team and player page's <title> names a season, noindex pages included (the unit tests, tests/test_titles.py,
     check which season and that the name leads; site/build/seo.py fails the build on a duplicate title). Reads the first
-    few KB of each page: there are thousands, and the title is in the first one."""
-    no_season, entity = [], 0
+    few KB of each page: there are thousands, and the title is in the first one. One exception (GROWTH-2): a college
+    football player in the newest portal window is titled "<player> transfer portal ..." with no year; the unit tests
+    hold that to the newest window, and an earlier window's pages keep their year."""
+    no_season, entity, portal_now = [], 0, 0
     for prefix in ENTITY_PAGES:
         for f in sorted((DOCS / prefix).glob("*/index.html")):       # one folder under the prefix: not its index
             with open(f, "rb") as fh:
@@ -1645,9 +1647,12 @@ def test_entity_page_titles_carry_a_season():
                 continue
             entity += 1
             if m is None or not re.search(r"(?<!\d)(?:19|20)\d\d(?!\d)", m.group(1)):
+                if m and prefix == "cfb/players/" and " transfer portal" in m.group(1):
+                    portal_now += 1
+                    continue
                 no_season.append((f.relative_to(DOCS).as_posix(), m and m.group(1)))
     assert not no_season, no_season[:5]
-    assert entity > 3000, entity
+    assert entity > 3000 and 0 < portal_now < entity / 2, (entity, portal_now)
 
 
 def test_team_page_numbers_are_in_the_html_without_javascript(browser, base_url):
