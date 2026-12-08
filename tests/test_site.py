@@ -322,6 +322,26 @@ def act_cbb_ratings(p):
     assert "experimental" in p.text_content(".note") or "validated" in p.text_content(".note")
 
 
+def act_cbb_record(p):
+    """CBB-PAGES-2: the live record's numbers are the data file's; choosing a slice changes the bars and not their scale;
+    no game, score or line is on the page."""
+    import json
+    d = json.loads((ROOT / "site/data/cbb/graded.json").read_text(encoding="utf-8"))
+    a = d["slices"][0]
+    assert rows(p, "#t") == len(d["slices"]) and p.locator("#bars svg rect").count() >= 4
+    assert f"{a['games']:,} game" in p.text_content("#bcap") and f"{a['mae']:.1f} points" in p.text_content("#bcap")
+    assert p.locator("#run svg path").count() >= 4 and p.locator("#cal svg circle").count() == sum(c["games"] > 0 for c in d["calibration"])
+    assert "backtest (not live forecasts)" in p.text_content("#tcap") and "betting advice" in p.text_content("main")
+    ticks = p.locator("#bars svg [aria-label='x-axis tick label'] text").all_text_contents()
+    other = d["slices"][-1]
+    p.select_option("#c select", other["key"])
+    assert query(p)["games"] == other["key"] and other["label"] in p.text_content("#bcap") and f"{other['games']:,} game" in p.text_content("#bcap")
+    assert p.locator("#bars svg [aria-label='x-axis tick label'] text").all_text_contents() == ticks
+    text = p.text_content("main")
+    assert " vs. " not in text and "spread of" not in text and "?meta" not in text
+    assert "experimental" in p.text_content(".note") or "validated" in p.text_content(".note")
+
+
 def act_cbb_three_point(p):
     """CBB-3PT: every listed team on the scatter; the conference filter narrows the table, not the axes; the past
     seasons' chart keeps one pair of axes for both views."""
@@ -1383,6 +1403,7 @@ PAGES = [
     ("cbb", "/cbb/", act_cbb_hub),
     ("cbb-team-ratings", "/cbb/tools/team-ratings.html", act_cbb_ratings),
     ("cbb-matchup", "/cbb/tools/matchup.html", act_cbb_matchup),
+    ("cbb-forecast-record", "/cbb/tools/forecast-record.html", act_cbb_record),
     ("cbb-three-point-luck", "/cbb/three-point-luck/", act_cbb_three_point),
     ("cbb-teams", "/cbb/teams/", act_cbb_teams_index),
     ("cbb-team", "/cbb/teams/duke/", act_cbb_team),
@@ -1653,6 +1674,7 @@ def _ld_types(rel):
     ("learn/stuff-plus/index.html", {"BreadcrumbList", "Article"}),
     ("cbb/tools/team-ratings.html", {"BreadcrumbList", "Dataset"}),
     ("cbb/tools/matchup.html", {"BreadcrumbList", "Dataset"}),
+    ("cbb/tools/forecast-record.html", {"BreadcrumbList", "Dataset"}),
     ("cfb/players/drew-mestemaker-5219834/index.html", {"BreadcrumbList", "ProfilePage"}),
     ("cbb/three-point-luck/index.html", {"BreadcrumbList", "Article"}),
 ])

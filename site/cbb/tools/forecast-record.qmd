@@ -1,0 +1,170 @@
+---
+title: "College basketball forecast record"
+pagetitle: "College basketball forecast record, graded daily"
+description: "Every college basketball forecast Sparvi recorded before tip-off, graded against the final score and against simpler forecasts, by month and game type."
+page-layout: full
+---
+
+Every morning the [team ratings](/cbb/tools/team-ratings.html) forecast that day's Division I games, and each forecast is written to a public ledger before tip-off: the margin with an 80% range, the home team's chance to win, and the total. This page grades those forecasts once the games are final. Nothing here was forecast after the fact, and no finished game is left out.
+
+A forecast is only worth reading if it beats something simpler, so each one is graded beside three simpler forecasts made the same morning: the **ratings alone** (without the adjustments the full forecast adds, such as [three-point luck](/cbb/three-point-luck/)), **last season's ratings** never updated, and **home court** alone. The measure is the average miss: how many points the forecast margin was from the real one. Lower is better.
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c"></div>
+  <div id="bars" class="plot-host"></div>
+  <p class="caption" id="bcap"></p>
+  <div id="t"><div class="loading">Loading…</div></div>
+  <p class="caption" id="tcap"></p>
+</div>
+
+<h2 id="over-time">The record day by day</h2>
+<div class="explorer">
+  <div id="run" class="plot-host"></div>
+  <p class="caption" id="rcap"></p>
+</div>
+
+<h2 id="win-chance">Were the win chances honest?</h2>
+<div class="explorer">
+  <div id="cal" class="plot-host"></div>
+  <p class="caption" id="ccap"></p>
+</div>
+<script>
+(async () => {
+  const S = Sparvi, f = S.fmt, U = S.urlState;
+  const D = await S.load("/data/cbb/graded.json");
+  const TEAL = "#0f5257", GRAY = "#8a8b8f";
+  const WHO = [["mae", "Sparvi's forecast"], ["mae_ratings", "Ratings alone"], ["mae_prior", "Last season's ratings"], ["mae_home", "Home court alone"]];
+  const date = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+  const short = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  const games = n => `${f.int(n)} game${n === 1 ? "" : "s"}`;
+  const days = n => `${n} game day${n === 1 ? "" : "s"}`;
+  const slices = D.slices.map((s, i) => ({ ...s, i }));
+  const DEF = { games: "all" };
+  const st = { games: slices.some(s => s.key === U.get("games")) ? U.get("games") : DEF.games };
+  // Against a simpler forecast: how much closer, with the interval, in plain words.
+  const versus = (e, name) => {
+    if (e.lo == null) return `${f.num(Math.abs(e.est), 2)} points ${e.est >= 0 ? "closer than" : "farther off than"} ${name} (one day of games: no range)`;
+    const range = `90% range ${f.signed(e.lo, 2)} to ${f.signed(e.hi, 2)}`;
+    if (e.lo > 0) return `${f.num(e.est, 2)} points closer than ${name} (${range})`;
+    if (e.hi < 0) return `${f.num(-e.est, 2)} points farther off than ${name} (${range})`;
+    return `no clear difference from ${name} (${f.signed(e.est, 2)} points, ${range})`;
+  };
+  // One scale for every slice, so switching slices compares like with like.
+  const top = Math.ceil(d3.max(slices, s => d3.max(WHO, ([k]) => s[k])) + 1);
+  document.getElementById("c").replaceChildren(
+    S.select("Games", slices.map(s => [s.key, `${s.label} (${f.int(s.games)})`]), st.games, v => { st.games = v; draw(); }));
+  let table = null;
+  function draw() {
+    const s = slices.find(x => x.key === st.games);
+    const rows = WHO.map(([k, name]) => ({ name, miss: s[k], ours: k === "mae" }));
+    S.plot(document.getElementById("bars"), w => Plot.plot({ ...S.plotDefaults(w), height: 240, marginLeft: w < 480 ? 130 : 170, marginBottom: 44,
+      x: { label: w < 480 ? "Average miss, points →" : "Average miss of the forecast margin, in points (lower is better) →", labelOffset: 38, domain: [0, top], grid: true },
+      y: { label: null, domain: rows.map(r => r.name) },
+      marks: [
+        Plot.barX(rows, { x: "miss", y: "name", fill: r => (r.ours ? TEAL : GRAY), fillOpacity: r => (r.ours ? 1 : 0.55) }),
+        Plot.text(rows, { x: "miss", y: "name", text: r => f.num(r.miss, 1), dx: 6, textAnchor: "start", fontWeight: 600 }),
+        Plot.tip(rows, Plot.pointerY({ x: "miss", y: "name", title: r => `${r.name}\nMissed by ${f.num(r.miss, 2)} points on average\n${s.label}: ${games(s.games)} on ${days(s.days)}` })),
+        Plot.ruleX([0])] }));
+    document.getElementById("bcap").textContent = `${s.label}: ${games(s.games)} on ${days(s.days)}, ${date(D.first)} to ${date(D.through)}. `
+      + `Sparvi's forecast missed the margin by ${f.num(s.mae, 1)} points on average: ${versus(s.edge_ratings, "the ratings alone")}; `
+      + `${versus(s.edge_prior, "last season's ratings")}; ${versus(s.edge_home, "home court alone")}. `
+      + `A range that includes zero means the games so far can't tell the two apart. `
+      + (s.thin ? `Fewer than ${D.thin} games: these averages will move a lot. ` : "")
+      + `Ranges come from resampling game days, and ${days(s.days)} is few: read them as rough.`;
+    const cols = [
+      { key: "label", label: "Games", align: "l", sortVal: r => r.i },
+      { key: "games", label: "Count", fmt: f.int },
+      { key: "days", label: "Days", fmt: f.int, title: "Game days with a graded forecast" },
+      { key: "mae", label: "Forecast", fmt: v => f.num(v, 1), title: "Average miss of Sparvi's forecast margin, in points" },
+      { key: "mae_ratings", label: "Ratings alone", fmt: v => f.num(v, 1), title: "The ratings without the full forecast's adjustments" },
+      { key: "mae_prior", label: "Last season", fmt: v => f.num(v, 1), title: "Last season's final ratings, never updated" },
+      { key: "mae_home", label: "Home court", fmt: v => f.num(v, 1), title: "The home team by the usual home margin; even on a neutral court" },
+      { key: "inside80", label: "In 80% range", fmt: v => f.pct(v, 0), title: "Share of games whose margin landed inside the forecast's 80% range. About 80% is right; lower means the ranges were too narrow" },
+      { key: "fav_won", label: "Favorite won", fmt: v => f.pct(v, 0), title: "How often the team the forecast gave the better chance won" },
+      { key: "p_fav", label: "Chance given", fmt: v => f.pct(v, 0), title: "The average chance the forecast gave its favorite. Close to 'Favorite won' means the chances were honest" },
+      { key: "total_mae", label: "Total", fmt: v => f.num(v, 1), title: "Average miss of the forecast total points" },
+    ];
+    table ||= S.table(document.getElementById("t"), cols, { sortKey: "label", desc: false, pageSize: 25 });
+    table.update(slices);
+    const m = D.market, b = D.backtest;
+    document.getElementById("tcap").textContent = `Average misses are in points; lower is better. `
+      + (m ? `The betting market's closing line, the hardest forecast to beat, missed by ${f.num(m.mae_line, 1)} points on the ${games(m.games)} that had one, against ${f.num(m.mae, 1)} for Sparvi's forecast on the same games: ${m.forecast_minus_line.lo > 0 ? "the line was closer" : m.forecast_minus_line.hi < 0 ? "the forecast was closer" : "no clear difference"} (forecast minus line ${f.signed(m.forecast_minus_line.est, 2)} points, 90% range ${f.signed(m.forecast_minus_line.lo, 2)} to ${f.signed(m.forecast_minus_line.hi, 2)}). Lines are used only for this after-the-fact average. ` : "")
+      + `For scale, a backtest (not live forecasts): on the ${b.seasons.map(y => `${y - 1}–${String(y).slice(2)}`).join(" and ")} season the same model missed by ${f.num(b.mae, 1)} points over ${games(b.games)}, the ratings alone by ${f.num(b.mae_ratings, 1)}, last season's ratings by ${f.num(b.mae_prior, 1)} and home court by ${f.num(b.mae_home, 1)}. `
+      + (D.pending ? `${games(D.pending)} forecast and not yet graded. ` : "") + `Click a column to sort.`;
+    U.set({ games: st.games }, DEF);
+  }
+  draw();
+
+  // The running record: every game through each day. One scale for the season so far.
+  const run = D.by_day.flatMap(d => WHO.map(([k, name]) => ({ date: new Date(d.date + "T12:00:00Z"), iso: d.date, name, miss: d.to_date[k], n: d.to_date.games, day: d.games, ours: k === "mae" })));
+  const ext = d3.extent(run, r => r.miss);
+  const ydom = [Math.floor(ext[0] - 0.5), Math.ceil(ext[1] + 0.5)];
+  // Labels at the line ends, moved apart where two lines finish together (the lines themselves are not moved).
+  const ends = run.filter(r => r.iso === D.through).sort((a, b) => a.miss - b.miss).map(r => ({ ...r, at: r.miss }));
+  const gap = (ydom[1] - ydom[0]) * 16 / 250;
+  ends.forEach((e, i) => { if (i && e.at - ends[i - 1].at < gap) e.at = ends[i - 1].at + gap; });
+  S.plot(document.getElementById("run"), w => Plot.plot({ ...S.plotDefaults(w), height: 300, marginRight: w < 480 ? 20 : 150,
+    x: { label: null, type: "utc" },
+    y: { label: "↑ Average miss so far, in points (lower is better)", domain: ydom, grid: true },
+    marks: [
+      Plot.lineY(run, { x: "date", y: "miss", z: "name", stroke: r => (r.ours ? TEAL : GRAY), strokeWidth: r => (r.ours ? 2.5 : 1.5), strokeOpacity: r => (r.ours ? 1 : 0.7) }),
+      Plot.dot(run, { x: "date", y: "miss", fill: r => (r.ours ? TEAL : GRAY), r: 3 }),
+      ...(w < 480 ? [] : [Plot.text(ends, { x: "date", y: "at", text: "name", dx: 8, textAnchor: "start", fill: r => (r.ours ? TEAL : "#5b5d63"), fontWeight: r => (r.ours ? 600 : 400) })]),
+      Plot.tip(run, Plot.pointer({ x: "date", y: "miss", title: r => `${r.name}\nThrough ${short(r.iso)}: missed by ${f.num(r.miss, 2)} points on average\n${games(r.n)} so far, ${r.day} that day` }))] }));
+  const last = D.by_day[D.by_day.length - 1].to_date;
+  document.getElementById("rcap").textContent = `Each point is the average miss over every graded game through that day, so early points rest on few games and swing widely. `
+    + `Sparvi's forecast is the teal line; the gray lines are the three simpler forecasts. Through ${date(D.through)} (${games(last.games)}): forecast ${f.num(last.mae, 1)}, ratings alone ${f.num(last.mae_ratings, 1)}, last season's ratings ${f.num(last.mae_prior, 1)}, home court ${f.num(last.mae_home, 1)}. Hover for any day.`;
+
+  // The favorite's chance against how often the favorite won.
+  const cal = D.calibration.filter(c => c.games > 0).map(c => ({ ...c, band: `${Math.round(100 * c.lo)}–${Math.round(100 * c.hi)}%` }));
+  S.plot(document.getElementById("cal"), w => Plot.plot({ ...S.plotDefaults(w), height: Math.min(380, Math.max(300, w * 0.5)), grid: true, marginBottom: 46,
+    x: { label: "Chance the forecast gave its favorite →", labelOffset: 40, domain: [0.5, 1], tickFormat: v => Math.round(100 * v) + "%" },
+    y: { label: "↑ How often the favorite won", domain: [0.3, 1], tickFormat: v => Math.round(100 * v) + "%" },
+    r: { range: [4, 14], domain: [0, d3.max(cal, c => c.games)] },
+    marks: [
+      Plot.line([[0.5, 0.5], [1, 1]], { stroke: GRAY, strokeDasharray: "4,3" }),
+      Plot.dot(cal, { x: "predicted", y: "won", r: "games", fill: TEAL, fillOpacity: 0.85, clip: true }),
+      Plot.text(cal, { x: "predicted", y: "won", text: c => String(c.games), dy: -18, fontSize: 11 }),
+      Plot.tip(cal, Plot.pointer({ x: "predicted", y: "won", title: c => `Favorites given ${c.band}\n${games(c.games)}: average chance ${f.pct(c.predicted, 0)}, won ${f.pct(c.won, 0)}` }))] }));
+  const all = slices[0];
+  document.getElementById("ccap").textContent = `Games grouped by the chance the forecast gave its favorite; the number above each dot is how many games are in the group. `
+    + `On the dashed line the chances were exactly right; a dot below it means favorites of that kind won less often than forecast. `
+    + `Over all ${games(all.games)} the favorite was given ${f.pct(all.p_fav, 0)} on average and won ${f.pct(all.fav_won, 0)}. `
+    + `With this few games in a group, a dot can sit well off the line by chance alone.`;
+})();
+</script>
+```
+
+## How to read it
+
+**Average miss.** For each game, the forecast margin minus the real margin, ignoring the sign, averaged over games. College basketball is noisy: this model missed a typical game by about {{< meta cbb.dev_mae >}} points in testing, so differences between forecasts are small next to that and take many games to show.
+
+**The simpler forecasts.** They are made each morning with the forecast and recorded in the same ledger line, so the comparison is on the same games with the same information. If the forecast can't beat the ratings alone, its adjustments aren't earning their place. If it can't beat last season's ratings, this season's games aren't being read well. Home court alone is the floor.
+
+**The 80% range.** Each forecast margin carries a range meant to hold the real margin 80% of the time. The table shows how often it did.
+
+**The betting market.** A closing line carries information no public model has, such as injuries and lineups, and is the hardest forecast to beat. It appears here as one average over finished games, as a yardstick. This page never shows a line for a game, and nothing on it is betting advice.
+
+::: {.note}
+Model version: [{{< meta models.cbb_team_rating >}}](https://github.com/matt-hardman15/sparvi-site/tree/main/models/cbb/team_rating/card.yml) ({{< meta models.cbb_team_rating_status >}}). The forecasts: [`forecasts/cbb/`](https://github.com/matt-hardman15/sparvi-site/tree/main/forecasts/cbb).
+:::
+
+<details class="method" id="method">
+<summary>Method, checks and caveats</summary>
+
+**Data.** The forecast ledger: one line per game, written by a scheduled job before tip-off and never edited, and one line per result once the game is final. Both files are public in the site's repository, so every number here can be recomputed. Games are those between two teams in a Division I conference. A game with no forecast (the job did not run that morning, or the game was added late) is not graded, and nothing is forecast after it has been played.
+
+**What is graded.** The forecast margin against the final margin (average miss, and the average signed miss to check for a lean toward home or away); the 80% range (how often it held the result); the home team's win chance (how often the favorite won, against the chance it was given); and the forecast total.
+
+**Comparisons.** The difference between the forecast's miss and a simpler forecast's is given with a 90% range from resampling game days. Days are resampled, not games, because one day's forecasts share that morning's ratings and are not independent. With few game days these ranges are themselves uncertain.
+
+**Slices.** By calendar month of the game, and by whether the two teams share a conference. A slice with few games is marked in the chart's caption, and its numbers should not be compared with the others yet.
+
+**The backtest.** The numbers labeled as a backtest come from the model's registered test on a past season, run before any live forecast. They are shown for scale and are not part of the live record.
+
+**What it can't tell you.** A short record cannot separate two good forecasts; the ranges say when it can't. The record covers only the days the job ran. A model that has done well so far can still do worse from here, and the reverse.
+
+Data provided by [CollegeBasketballData.com](https://collegebasketballdata.com). More in [college basketball](/cbb/). Sparvi is not affiliated with the NCAA or any school. Code: [`cbb/graded.py`](https://github.com/matt-hardman15/sparvi-site/blob/main/cbb/graded.py).
+
+</details>

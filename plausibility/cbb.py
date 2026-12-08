@@ -15,6 +15,7 @@ RATINGS = "Basketball team ratings"
 TEAMS = "Basketball team pages"
 MATCHUP = "Basketball matchup tool"
 THREES = "Three-point luck article"
+RECORD = "Basketball forecast record"
 
 
 def run(suite: Suite) -> None:
@@ -140,3 +141,57 @@ def three_point(suite: Suite, rated: dict) -> None:
                 and {x[0] for x in h["rows"]} == {*h["fit"], h["check"]}, f"{len(h['rows'])} points")
     suite.check(THREES, "Shooting luck in a team's results lowered its margin against forecast in past seasons",
                 all(-1 < h["margin_slope"][k] < 0 for k in ("fit", "check")), str(h["margin_slope"]))
+    record(suite, ratings_through)
+
+
+def record(suite: Suite, ratings_through: str) -> None:
+    """The live record (CBB-PAGES-2, site/data/cbb/graded.json): averages over the ledger's graded games."""
+    d = suite.load(f"{DATA}/graded.json")
+    by = {s["key"]: s for s in d["slices"]}
+    a = by["all"]
+    parts = {g: [s for s in d["slices"] if s["group"] == g] for g in ("month", "type")}
+    ok = (a["games"] == d["games"] and d["games"] + d["pending"] + d["voided"] == d["forecasts"]
+          and all(sum(s["games"] for s in v) == d["games"] for v in parts.values())
+          and sum(c["games"] for c in d["calibration"]) == d["games"] and sum(x["games"] for x in d["by_day"]) == d["games"]
+          and len(d["by_day"]) == d["days"] == a["days"] and all(1 <= s["days"] <= s["games"] for s in d["slices"]))
+    suite.check(RECORD, "Every graded game is counted once in each breakdown", ok, f"{d['games']} games on {d['days']} days, {d['pending']} pending")
+    # An average over all games is the games-weighted average of its parts (the file is rounded to three decimals).
+    bad = [f"{g}/{k}" for g, v in parts.items() for k in ("mae", "mae_ratings", "mae_prior", "mae_home", "inside80", "fav_won", "total_mae")
+           if abs(wmean([s[k] for s in v], [s["games"] for s in v]) - a[k]) > 0.002]
+    suite.check(RECORD, "The months and the game types each average to the overall record", not bad, f"e.g. {bad[0]}" if bad else "seven measures")
+    last = d["by_day"][-1]
+    suite.check(RECORD, "The running record ends at the overall record, on the last graded day",
+                last["date"] == d["through"] and d["by_day"][0]["date"] == d["first"] and last["to_date"]["games"] == d["games"]
+                and all(abs(last["to_date"][k] - a[k]) < 1e-9 for k in ("mae", "mae_ratings", "mae_prior", "mae_home"))
+                and [x["date"] for x in d["by_day"]] == sorted({x["date"] for x in d["by_day"]}), f"{d['first']} to {d['through']}")
+    bad = [s["key"] for s in d["slices"] if not (all(0 <= s[k] <= 1 for k in ("inside80", "fav_won")) and 0.5 <= s["p_fav"] <= 1
+                                                  and min(s[k] for k in ("mae", "mae_ratings", "mae_prior", "mae_home", "total_mae")) > 0)]
+    suite.check(RECORD, "Shares are shares, a favorite has at least an even chance, and no forecast is perfect", not bad,
+                f"e.g. {bad[0]}" if bad else f"{len(d['slices'])} slices")
+    # The difference from a baseline is the two averages' difference, and its range holds it.
+    bad = [f"{s['key']}/{b}" for s in d["slices"] for b in ("ratings", "prior", "home")
+           if abs(s[f"edge_{b}"]["est"] - (s[f"mae_{b}"] - s["mae"])) > 0.002
+           or (s[f"edge_{b}"]["lo"] is not None and not s[f"edge_{b}"]["lo"] <= s[f"edge_{b}"]["est"] <= s[f"edge_{b}"]["hi"])
+           or ((s[f"edge_{b}"]["lo"] is None) != (s["days"] < 2))]
+    suite.check(RECORD, "Each comparison is the difference of the two averages shown, inside its range", not bad, f"e.g. {bad[0]}" if bad else "")
+    bad = [c for c in d["calibration"] if c["games"] and not (c["lo"] - 0.0006 <= c["predicted"] <= c["hi"] + 0.0006 and 0 <= c["won"] <= 1)]
+    suite.check(RECORD, "Each group of favorites holds chances from its own band", not bad, f"{bad[0]}" if bad else f"{len(d['calibration'])} bands")
+    # The registered backtest missed by 9.1 points over a season and the closing line by 8.8 on the development seasons;
+    # the card calls anything under 8.0 over a season too good to be true. A hundred games move the average by about a
+    # point, so 6.5 to 13 holds a short honest record and not a leak or a broken forecast.
+    name, cover = "The forecast's average miss is basketball-sized (6.5 to 13 points)", "The 80% range holds between 65% and 92% of results"
+    if a["games"] >= 100:
+        suite.within(RECORD, name, a["mae"], 6.5, 13, ".2f", "miss")
+        suite.within(RECORD, cover, a["inside80"], 0.65, 0.92, ".3f", "share")
+    else:
+        for n in (name, cover):
+            suite.not_run(RECORD, n, f"not run here: {a['games']} graded games, under 100")
+    m = d["market"]
+    suite.check(RECORD, "The closing line's average is over graded games only, and is a line's (7 to 12 points)",
+                m is None or (d["thin"] <= m["games"] <= d["games"] and 7 <= m["mae_line"] <= 12
+                              and abs(m["forecast_minus_line"]["est"] - (m["mae"] - m["mae_line"])) < 0.002),
+                "no line average shown" if m is None else f"{m['games']} games, {m['mae_line']}")
+    # Forecasts are resolved the morning after. A pull request can carry a record a few days older than the ratings;
+    # more than a week apart during a season means games have stopped being graded.
+    apart = (date.fromisoformat(ratings_through) - date.fromisoformat(d["through"])).days
+    suite.check(RECORD, "The record is graded up to within a week of the ratings", -1 <= apart <= 7, f"{d['through']} against {ratings_through}")
