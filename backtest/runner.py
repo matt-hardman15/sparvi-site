@@ -186,7 +186,10 @@ def stored(m, spec: dict, root=ROOT) -> dict:
     s = spec["stored_result"]
     path = Path(root, s["record"])
     data = path.read_bytes()
-    c = json.loads(data)["candidates"][s["candidate"]]
+    rec = json.loads(data)
+    c = rec["candidates"][s["candidate"]]
+    if "evaluation" not in c:
+        c = {**c, **_research_scored(c, spec, rec["opening"]["season"])}
     ev = c["evaluation"]
     return {
         "run_id": uuid.uuid4().hex[:12], "model": m.name, "version": tested_version(m), "kind": "stored",
@@ -197,6 +200,24 @@ def stored(m, spec: dict, root=ROOT) -> dict:
         "stored": {"record": s["record"], "candidate": s["candidate"], "sha256": hashlib.sha256(data).hexdigest(), "run": c.get("run")},
         "revision_safe": None, "approximate_tables": [],
     }
+
+
+def _research_scored(c: dict, spec: dict, season: int) -> dict:
+    """A stored result in the research scorer's own shape, restated in a report's (first used by cfb_player_share 1.0.0,
+    CFBM-PUBLISH 4). A component with no published version behind it (the share model) was scored by the vault without
+    the harness's evaluation: its record holds the score (`within`: rank correlation within position group), each
+    baseline's score and the edge over it with a 90% interval, and the verdict. Nothing is computed here but the
+    arrangement, and the verdict is the record's: if the edges on record do not give it, this stops."""
+    base = {b: {"value": v["within"], "paired": {"est": v["edge"]["est"], "ci90": list(v["edge"]["ci90"]), "n": c["rows_scored"]}}
+            for b, v in c["baselines"].items()}
+    per = {b: {"gap": v["paired"]["est"], "ci90_low": v["paired"]["ci90"][0]} for b, v in base.items()}
+    checks = {"beats_baseline": all(v["gap"] > 0 for v in per.values()), "ci_excludes_zero": all(v["ci90_low"] > 0 for v in per.values()),
+              "min_skill": True}
+    if all(checks.values()) != bool(c["passed"]):
+        raise ValueError("the stored result's verdict does not follow from the edges on record")
+    return {"evaluation": {"metric": spec["primary_metric"], "n": c["rows_scored"], "point": c["within"], "by_fold": {str(season): c["within"]},
+                           "baselines": base},
+            "gate": {"checks": checks, "gap": min(v["gap"] for v in per.values()), "passed": bool(c["passed"]), "per_baseline": per}}
 
 
 def run(name: str, fast: bool = False, loader: Loader | None = None, write: bool = True, leakage: bool = True) -> dict:

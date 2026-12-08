@@ -671,3 +671,31 @@ def test_a_block_with_a_stored_result_reports_the_record_and_fits_nothing():
     assert rep["passed"] is bool(rec["passed"]) and rep["evaluation"] == rec["evaluation"] and rep["gate"] == rec["gate"]
     assert rep["primary"]["point"] == rec["evaluation"]["point"] and set(rep["primary"]) >= set(rec["evaluation"]["baselines"])
     assert rep["stored"]["sha256"] == hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+
+
+def test_a_stored_result_in_the_research_scorers_shape_is_restated_and_its_verdict_must_follow():
+    """runner._research_scored (cfb_player_share 1.0.0): the share candidate's opening holds its score, each baseline's
+    and the edges, not a harness evaluation. The report arranges them and computes nothing; a verdict the edges on
+    record do not give is refused."""
+    import copy
+    from types import SimpleNamespace
+
+    from backtest import runner
+    from sparvi.config import ROOT
+    rel = "cfb/research/output/vault_2026_first.json"
+    rec = json.loads((ROOT / rel).read_text(encoding="utf-8"))
+    c = rec["candidates"]["share"]
+    m = SimpleNamespace(name="cfb_player_share", version="1.0.0", card={"backtest": {}})
+    spec = {"preregistered_at": "2026-12-02", "primary_metric": "spearman_r", "stored_result": {"record": rel, "candidate": "share"}}
+    rep = runner.stored(m, spec)
+    ev = rep["evaluation"]
+    assert rep["kind"] == "stored" and rep["folds"] == [2026] and rep["passed"] is True and rep["gate"]["passed"] is True
+    assert ev["point"] == c["within"] and ev["n"] == c["rows_scored"] and set(ev["baselines"]) == set(c["baselines"])
+    for b, v in c["baselines"].items():
+        assert ev["baselines"][b]["value"] == v["within"] and ev["baselines"][b]["paired"]["ci90"] == v["edge"]["ci90"]
+        assert rep["gate"]["per_baseline"][b] == {"gap": v["edge"]["est"], "ci90_low": v["edge"]["ci90"][0]}
+        assert rep["primary"][b] == v["within"]
+    bad = copy.deepcopy(c)
+    bad["baselines"]["continues"]["edge"]["ci90"][0] = -0.01               # an interval that reaches zero, and a pass claimed
+    with pytest.raises(ValueError, match="does not follow"):
+        runner._research_scored(bad, spec, 2026)

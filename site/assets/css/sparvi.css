@@ -53,6 +53,10 @@ details.method[open] summary { margin-bottom: .75rem; }
 /* A model's test record, folded under the sentence that names its state (portal board). */
 details.why-state summary { cursor: pointer; }
 details.why-state p { margin: .4rem 0 0; }
+details.room > summary { cursor: pointer; }
+details.room[open] > summary { margin-bottom: .6rem; }
+table.room-t { width: 100%; margin: .2rem 0 .7rem; }
+table.room-t td, table.room-t th { white-space: normal; }
 .controls select { max-width: 100%; }
 .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .75rem; margin: 1.25rem 0; }
 .stat { background: #fff; border: 1px solid var(--rule); border-radius: 6px; padding: .7rem .9rem; }

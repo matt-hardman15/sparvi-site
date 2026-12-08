@@ -116,6 +116,17 @@ jobs:
           SPARVI_REQUIRE_SCORED: "1"
         run: uv run python cfb/portal/freeze.py
 
+      # CFBM-PUBLISH (4): each program's returning room, from the share model (cfb_player_share). After the board: a room
+      # leaves out the players the board just listed. It reads the inputs the served fit built for the same day.
+      - name: Returning rooms, scored by the served share model
+        env:
+          SPARVI_REQUIRE_SCORED: "1"
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m cfb.portal.room
+
       # The standing tests on the board just written. A failure stops here: the board is not committed and the run
       # ends red. Their status file changes with the board, so it is committed with it (the first refresh with
       # entrants, Nov 30 2026, left it stale and every pull request failed its pipeline check).

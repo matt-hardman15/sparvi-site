@@ -340,6 +340,60 @@ PROJ_RANGE_FROM = (1, 2, 4)   # the projection version from which a range always
 VALUE_MAX = 400        # index points: four average starters' production in one player
 
 
+ROOM_GROUPS = ("QB", "RB", "WR", "TE")
+
+
+def room_problems(doc: dict, board: dict, programs: dict) -> tuple[list[str], int]:
+    """(what is wrong with a window's returning rooms, how many players they show). The rule (cfb/portal/room.py): a
+    room for every program on the board at every position; at most `top` players, each with a name, shares inside 0 to
+    1 and a range that holds his projection, in order of projected share; nobody who is on the board (a program's room
+    never holds a player it is losing); recruits by name only, in name order; and the model's standing stated."""
+    bad, n, w = [], 0, doc.get("window")
+    if doc.get("state") != "validated" and not doc.get("reason"):
+        bad.append(f"{w}: the share model is {doc.get('state')} and the file gives no reason")
+    if not (0.5 <= (doc.get("range_level") or 0) <= 0.95) or not (0.5 <= (doc.get("range_held") or 0) <= 1.0):
+        bad.append(f"{w}: the range's level or how often it held is missing or out of bounds")
+    if doc.get("window") != board.get("window") or doc.get("as_of") != board.get("as_of"):
+        bad.append(f"{w}: rooms as of {doc.get('as_of')} beside a board as of {board.get('as_of')}")
+    on_board = {str(p["id"]) for p in board["players"]}
+    teams = {p["team"] for p in programs["programs"]}
+    if set(doc["programs"]) != teams:
+        bad.append(f"{w}: rooms for {len(doc['programs'])} programs, the board has {len(teams)}")
+    top = doc.get("top") or 0
+    for team, rooms in doc["programs"].items():
+        if tuple(rooms) != ROOM_GROUPS:
+            bad.append(f"{w} {team}: rooms for {list(rooms)}")
+            continue
+        for g, room in rooms.items():
+            rows = room["players"]
+            n += len(rows)
+            where = f"{w} {team} {g}"
+            if len(rows) > top or room["more"] < 0 or (room["more"] and len(rows) < top):
+                bad.append(f"{where}: {len(rows)} shown and {room['more']} more, with {top} shown at most")
+            for pid, name, last, proj, lo, hi in rows:
+                if str(pid) in on_board:
+                    bad.append(f"{where}: {name} is on the board and in the room he is leaving")
+                if not str(name or "").strip():
+                    bad.append(f"{where}: a player with no name")
+                if None in (last, proj, lo, hi) or not (0 <= last <= 1 and 0 <= lo <= proj <= hi <= 1):
+                    bad.append(f"{where}: {name} has share {last}, projected {proj} in {lo} to {hi}")
+            proj = [r[3] for r in rows if r[3] is not None]
+            if proj != sorted(proj, reverse=True):
+                bad.append(f"{where}: not in order of projected share")
+            # The shares of one team's work at one position: the players shown cannot hold much more than all of it.
+            # (A quarterback room's projections are not forced to add to one: each is a forecast on its own.)
+            if sum(proj) > ROOM_SUM_MAX:
+                bad.append(f"{where}: the projected shares shown add to {sum(proj):.2f}")
+            s = room["signees"]
+            if any(not isinstance(x, str) or not x.strip() for x in s) or s != sorted(set(s)):
+                bad.append(f"{where}: recruits not a list of distinct names in name order")
+    return bad, n
+
+
+# Calibrated on the first rooms scored (run in the PR of CFBM-PUBLISH 4): see the comment where it is set below.
+ROOM_SUM_MAX = 1.6
+
+
 def portal(suite: Suite) -> None:
     idx = suite.load("site/data/cfb/portal/index.json")["windows"]
     years = [w["window"] for w in idx]
@@ -620,6 +674,18 @@ def portal(suite: Suite) -> None:
             nd, n_nd = nd + bad, n_nd + n
     suite.check(PORTAL, "a program's need lists for defenders follow the stated rule: who is on a room's list, in what order, and against which level", not nd,
                 nd[0] if nd else (f"{n_nd:,} defenders ordered" if n_nd else "no window has need lists for defenders yet"))
+    # Returning rooms (CFBM-PUBLISH 4, cfb_player_share), in the windows that have them.
+    rp, n_rp = [], 0
+    ridx = "site/data/cfb/portal/rooms_index.json"
+    for t in (suite.load(ridx)["windows"] if suite.path(ridx).exists() else []):
+        doc = suite.load(f"site/data/cfb/portal/rooms_{t}.json")
+        if suite.load(ridx).get("about", {}).get(str(t)) != {k: v for k, v in doc.items() if k not in ("programs", "left_out")}:
+            rp.append(f"{t}: the rooms index does not describe the model as the window's file does")
+        bad, n = room_problems(suite.load(f"site/data/cfb/portal/rooms_{t}.json"), suite.load(f"site/data/cfb/portal/board_{t}.json"),
+                               suite.load(f"site/data/cfb/portal/programs_{t}.json"))
+        rp, n_rp = rp + bad, n_rp + n
+    suite.check(PORTAL, "a program's returning room holds together: nobody who is on the board, shares and ranges inside 0 to 1 and in order, recruits by name only, and the model's standing stated", not rp,
+                rp[0] if rp else (f"{n_rp:,} players shown" if n_rp else "no window has returning rooms yet"))
     suite.check(PORTAL, "a window with no entrants is labeled with when it opens", not unopened,
                 unopened[0] if unopened else ", ".join(f"{w['window']} opens {w['opens']}" for w in idx if w["players"] == 0) or "every window has entrants")
 

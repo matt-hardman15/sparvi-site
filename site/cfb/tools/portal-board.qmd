@@ -26,6 +26,16 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
   const S = Sparvi, f = S.fmt, U = S.urlState;
   const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
   const index = await S.load("/data/cfb/portal/index.json");
+  // Returning rooms (CFBM-PUBLISH 4, cfb_player_share): a file for each window this index lists (cfb/portal/room.py),
+  // read when a program is first picked (the page opens on all entrants and does not need it). The index says what
+  // the model is and how it was tested, for the notes.
+  const roomIndex = await S.load("/data/cfb/portal/rooms_index.json");
+  const roomWindows = roomIndex.windows.map(String), roomCache = {};
+  function roomsFor(win) {
+    if (!roomWindows.includes(win)) return null;
+    if (!(win in roomCache)) { roomCache[win] = null; S.load(`/data/cfb/portal/rooms_${win}.json`).then(d => { roomCache[win] = d; draw(); }); }
+    return roomCache[win];
+  }
   const teams = new Map((await S.load("/data/cfb/teams.json")).map(t => [t.id, t]));
   const WINDOWS = index.windows.map(w => String(w.window));
   // Default: the newest window with entrants (the coming window is listed before it opens, with programs only).
@@ -127,6 +137,33 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
       : `No one at ${st.pos} has entered the portal so far. Expected to open up anyway: about ${f.pct(open)} of last season's ${what}, from ${usual}.`;
     return `Expected to open up: about ${f.pct(open)} of last season's ${what}: ${f.pct(portal)} from portal entries filed so far, the rest from ${usual}.`;
   };
+  // A program's returning room at the position shown: last season's players who are not on the board, by the share the
+  // share model projects for each, and the recruits committed there. Two models stand behind a program's view (this one
+  // for its own players, the fit model for an entrant), so the panel says the shares are not made to add up.
+  function roomPanel(team, rooms) {
+    const room = (rooms.programs[team] || {})[st.pos] || { players: [], more: 0, signees: [] };
+    const pct = v => f.pct(v, 0);
+    // Folded on a phone: the panel sat two screens above the entrants' names there (as the models' test records did).
+    const box = S.el("details", { class: "so-what room", id: "room", ...(window.matchMedia("(min-width: 700px)").matches ? { open: "" } : {}) });
+    const n = room.players.length + room.more;
+    const rowsHtml = room.players.map(([, name, last, proj, lo, hi]) =>
+      `<tr><td class="l">${esc(name)}</td><td>${pct(last)}</td><td>${pct(proj)} <span class="muted">(${pct(lo)}–${pct(hi)})</span></td></tr>`).join("");
+    box.innerHTML = `<summary><strong>${esc(team)}'s room at ${st.pos}</strong>: ${n} ${n === 1 ? "player" : "players"} from last season's roster`
+      + (rooms.recruit_class == null ? "" : `, ${room.signees.length} committed ${room.signees.length === 1 ? "recruit" : "recruits"}`) + `</summary>`
+      + `<p>Players on its roster last season who have not entered the portal, by the share of its ${OPP[st.pos]} the share model projects for each next season `
+      + `(${esc(rooms.model)}; it is ${esc(rooms.state)})${rooms.as_of !== board.as_of ? `, as of ${esc(rooms.as_of)}` : ""}.</p>`
+      + (room.players.length
+        ? `<table class="s-table static room-t"><thead><tr><th class="l">Player</th><th>Last season</th><th>Projected (${pct(rooms.range_level)} range)</th></tr></thead><tbody>${rowsHtml}</tbody></table>`
+        : `<p class="muted">No player at ${st.pos} from last season's roster is on record here.</p>`)
+      + `<p class="muted">${room.more ? `${room.more} more ${room.more === 1 ? "player" : "players"} at the position ${room.more === 1 ? "is" : "are"} not shown. ` : ""}`
+      + `A projected share counts the chance that he is not on the team or does not play, so a senior out of eligibility is listed with a small one. `
+      + `These shares and an entrant's in the list below come from two models and are not made to add to 100%: this is not a depth chart. `
+      + (rooms.recruit_class == null ? "" : room.signees.length
+        ? `Committed high-school recruits, class of ${rooms.recruit_class}: ${room.signees.map(esc).join(", ")}. They have no projected share: the model reads college seasons.`
+        : `No committed high-school recruit at ${st.pos} in the class of ${rooms.recruit_class} is on record (a recruit listed as an athlete is not counted).`)
+      + `</p><details class="muted why-state"><summary>Why the share model is ${esc(rooms.state)}: how it was tested</summary><p>${esc(rooms.reason || "")}.</p></details>`;
+    return box;
+  }
   let table = null, tableKey = "";
   // The value index's scale and its check on past windows, in words, from the numbers the files carry.
   function valueNote() {
@@ -236,6 +273,8 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
         S.el("details", { class: "muted why-state" },
           S.el("summary", {}, `Why it is ${st.list === "proj" ? board.proj_state : board.model_state}: how it was tested`),
           S.el("p", {}, `${st.list === "proj" ? board.proj_reason : board.model_reason}.`))));
+      const rooms = roomsFor(st.win);                // null until its file has come; the load draws again
+      if (rooms) prog.append(roomPanel(P.team, rooms));
     }
     // Best landing spots: what the order means depends on the window's fit model.
     const bestCol = baseCols.find(x => x.key === "best");
@@ -294,6 +333,16 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
   // The range beside a projected share: where it comes from and how often it has held, from the window's own file.
   const rn = document.getElementById("fit-range-note"), bf = board.fit || newest.board.fit;
   if (rn && bf) rn.textContent = `The range is a ${f.pct(bf.range_level, 0)} range from how far the same procedure missed on the ${bf.range_seasons[0]} to ${bf.range_seasons[bf.range_seasons.length - 1]} seasons (${f.int(bf.range_rows)} transfers), each predicted without being seen; a season's results fell inside a range made from the other seasons ${f.pct(bf.range_held, 0)} of the time.`;
+  // A program's room (cfb_player_share): the note is shown once a window has rooms, with the numbers of its file.
+  const newestRooms = (roomIndex.about || {})[st.win] || (roomWindows.length ? roomIndex.about[roomWindows[0]] : null);
+  document.querySelectorAll(".room-new").forEach(el => { el.hidden = !newestRooms; });
+  const rmn = document.getElementById("room-note");
+  if (rmn && newestRooms) {
+    const k = newestRooms.test, rs = newestRooms.range_seasons;
+    rmn.textContent = `The model was tested once: on the ${k.season} season, read as of ${k.read_as_of}, it ordered ${f.int(k.rows)} players within their position by that share with a rank correlation of ${f.num(k.within, 2)}, `
+      + `against ${f.num(k.baselines.continues.within, 2)} for a player's share the season before. The range is a ${f.pct(newestRooms.range_level, 0)} range from how far the same procedure missed on the ${rs[0]} to ${rs[rs.length - 1]} seasons `
+      + `(${f.int(newestRooms.range_rows)} players), each predicted without being seen; a season's result fell inside a range made from the other seasons ${f.pct(newestRooms.range_held, 0)} of the time.`;
+  }
   // The same for projected yards (cfb_player_projection 2.0.0): the notes follow the newest board, the numbers its file.
   const projLive = !!newest.board.proj;
   document.querySelectorAll(".proj-new").forEach(el => { el.hidden = !projLive; });
@@ -340,6 +389,10 @@ It measures production only. Leadership, makeup, health, academics, blocking and
 
 ::: {.fit-new hidden=""}
 **The fit list is experimental.** From the <span data-n="served_from"></span> window on, it ranks a program's entrants by the share of that program's work at his position (dropbacks, carries or targets) that a model projects for him in his first season there, with a range beside it. <span id="fit-range-note"></span> The model reads his own seasons, the room he would join, the program and its staff, and the jump in competition. Its status: {{< meta models.cfb_system_fit_status >}}. A projected share is mostly about the player: a proven starter projects high nearly everywhere, so the same names lead many programs' lists. It is not a statement about scheme. So treat it as a starting point for a conversation, not a recommendation. In windows before <span data-n="served_from"></span> the list is an earlier model's, which ranked entrants by the chance of winning the job and playing above his level's starters within <span data-n="horizon_years"></span> seasons; each window's board names the version that made it. From the January portal window on, every program's list and the simple rankings beside it are frozen each day in Sparvi's [public forecast record](https://github.com/matt-hardman15/sparvi-site/tree/main/forecasts), so how the fit list actually does will be on the record.
+:::
+
+::: {.room-new hidden=""}
+**A program's room is experimental.** Pick a program and the page lists, above the entrants, the players on its roster last season who have not entered the portal, with each one's share of the team's work last season and the share a model projects for him next season. <span id="room-note"></span> Its status: {{< meta models.cfb_player_share_status >}}. The model reads college seasons only, so a committed high-school recruit is listed by name with no share. The shares in a room and an entrant's projected share at that program come from two models and are not made to add to 100%; a staff's own depth chart knows what neither does.
 :::
 
 <details class="method">

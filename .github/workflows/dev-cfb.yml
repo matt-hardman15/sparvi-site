@@ -75,6 +75,7 @@ on:
           - board-yards
           - proj-folds
           - board-defense
+          - board-room
       seasons:
         description: "features: target seasons to rebuild with later data removed (years, space-separated)"
         type: string
@@ -514,6 +515,22 @@ jobs:
       - name: Defenders on the board, a dry run (counts only)
         if: inputs.task == 'board-defense'
         run: uv run python scripts/dev_board_defense.py ${AS_OF:+--as-of "$AS_OF"}
+
+      # CFBM-PUBLISH (4): the returning rooms as the daily board job will make them, on this runner's data, for the date
+      # of the board on file, with the standing tests on what it wrote (scripts/dev_board_room.py). Nothing is committed:
+      # the rooms file names players and stays on the runner; the summary holds counts and distributions.
+      - name: Returning rooms, a dry run (counts only)
+        if: inputs.task == 'board-room'
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python scripts/dev_board_room.py
+
+      - name: Summary of the scored rooms (aggregate file only)
+        if: inputs.task == 'board-room'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/served_board_share.json
 
       # The range a served prediction is shown with: the search's own errors on its test seasons, tabled (aggregates).
       - name: Table the procedure's errors on its test seasons
