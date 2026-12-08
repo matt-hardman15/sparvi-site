@@ -2,6 +2,37 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-08 · CFB system fit 2.0.10 → 2.0.11, CFB player projection 2.0.2 → 2.0.3 (patches: a unique name is no longer enough to link a portal entry; PORTAL-LINK)
+**Why.** A portal entry has no athlete id. When its player is not on its school's roster, rule 3 of `cfb/fit/portal.py`
+linked it to the one roster player in the country with that full name. The rule was written for a school spelled
+differently. On December 8, 2026 it had put two other men on the live site as announced transfers: an FCS running
+back for a Big Ten edge the wire called by another first name, and a Big Ten quarterback for a Division II receiver.
+Both were corrected by hand (sparvi-site #267); the rule could do it again.
+
+**What changed.** From the 2027 window on, a rule-3 link stands only when the entry's school is the roster's team
+with words added or dropped and is not itself a team on that season's rosters, or when the entry's position and the
+roster's are in the same family (quarterback; running back; receiver or tight end; offensive line; defensive front
+and linebackers; defensive backs; specialists). Likeness of spelling is not used: it would take one directional
+school for another. A refused link leaves the entry unlinked, as the hand rule already does for a name two players
+share; it does not go on to rule 4, which has only ever been tried for a name no roster holds exactly once. Windows
+before 2027 keep their links (`CHECKED_FROM`): the published models were fitted and tested on them.
+
+**Evidence** (`python -m cfb.qa.portal_link`, counts only). On the 2021 to 2026 windows, 227 rule-3 links have a
+destination on the next season's rosters; a link is counted right when the linked player is on that roster. 168
+were right. The check would have refused 42 of them, 1 of them right, and kept 185, 167 of them right. By kind:
+at another school with the position agreeing 147 of 164 right, differing 1 of 36, missing 0 of 6; at the same school
+respelled 19 of 19 with the position agreeing, 1 of 1 differing, 0 of 1 missing.
+
+**Metrics.** None change. No link of the 2021 to 2026 windows is different (compared entry by entry with the
+previous code), so no fitted model, backtest or stored result moves. On the 2027 window, with the wire's rows as
+they arrive, 2 of 1,013 entries lose their link: the two men above, already removed by hand. 18 rule-3 links
+remain.
+
+**Not done here.** The fitted models learned from the earlier windows' links, the 42 doubtful ones among about
+12,400: cleaning them changes training rows and belongs with the next refit (row PORTAL-LINK-TRAIN). Rule 4 (first
+initial and last name at the entry's school) shows the same pattern on a small count: 310 of 338 right with the
+position agreeing, 7 of 17 differing.
+
 ## 2026-12-08 · CFB player share 1.0.0 (new: a program's returning room; CFBM-PUBLISH 4)
 **What.** A new model card, `cfb_player_share`: the share candidate of the CFB models program (registered on
 2026-12-02 in the projection's card as `search_share_v1`), refitted with the 2026 season and kept as fitted models in
