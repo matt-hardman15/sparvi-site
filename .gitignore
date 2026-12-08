@@ -52,3 +52,5 @@ nfl/fourth/output/grid_*.json
 
 # Result files fetched from a dev-baseball run (scripts/dev_results.py): compared, then copied by hand
 dev_results/
+# Team share kits (site/build/team_kit.py, GROWTH-3): made on request, handed to a writer, never part of the site.
+team-kit/
