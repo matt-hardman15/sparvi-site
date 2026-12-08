@@ -1116,15 +1116,27 @@ def act_cfb_portal(p):
     assert rows(p, "#t") == 25 and "Value over repl." in p.text_content("#t thead")
     assert "quarterbacks in the" in p.text_content("#tcap")
     # BOARD-VOR (Matt, Dec 7 2026): the list starts ordered by level, then value over replacement inside each level.
-    assert "sorted by level, then value over replacement" in p.text_content("#tcap")
+    assert "sorted by level, then value over replacement, with players under the backup minimum last in each level" in p.text_content("#tcap")
     assert "sorted" in (p.locator("#t thead th", has_text="Level").first.get_attribute("class") or "")
     hdr = [h.strip() for h in p.locator("#t thead th").all_text_contents()]
     li, vi = hdr.index("Level"), hdr.index("Value over repl.")
     order = {"Power": 2, "Group of Five": 1, "FCS": 0}
     got = [(order[c[li].strip()], float(c[vi].replace("−", "-").replace("+", "")))
            for c in (r.locator("td").all_text_contents() for r in p.locator("#t tbody tr").all())]
-    assert got == sorted(got, key=lambda x: (-x[0], -x[1])), got
-    assert got[0][0] == 2 and got[0][1] == max(v for lv, v in got if lv == 2)      # a Power player leads, the best of them
+    # BOARD-SORT-MIN (Matt, Dec 8 2026): inside a level, players who reached the backup minimum come first. The whole
+    # list is read from the board's file in that order and the first page must be its head.
+    board = json.loads((ROOT / "site/data/cfb/portal/board_2026.json").read_text(encoding="utf-8"))["players"]
+    qbs = sorted((r for r in board if r["pos"] == "QB"), key=lambda r: (-order[{"G5": "Group of Five"}.get(r["lvl"], r["lvl"])], not r.get("floor"), -r["vor"]))
+    power = [r for r in qbs if r["lvl"] == "Power"]
+    cut = sum(bool(r.get("floor")) for r in power)
+    assert 0 < cut < len(power) and max(r["vor"] for r in power[cut:]) > min(r["vor"] for r in power[:cut]), "the rule should change this list's order"
+    assert [v for _, v in got] == [round(r["vor"], 1) for r in qbs[:len(got)]], got
+    assert got[0][0] == 2 and got[0][1] == max(r["vor"] for r in power[:cut])      # a Power player leads, the best of the regulars
+    p.locator("#t .pager button", has_text="Next").first.click() if cut >= len(got) else None
+    got2 = [float(c[vi].replace("−", "-").replace("+", "")) for c in (r.locator("td").all_text_contents() for r in p.locator("#t tbody tr").all())]
+    if cut >= len(got):                              # the second page crosses from the regulars to the players under the minimum
+        assert got2 == [round(r["vor"], 1) for r in qbs[len(got):len(got) + len(got2)]], got2
+        p.locator("#t .pager button", has_text="Prev").first.click()
     assert "Left (est.)" not in p.text_content("#t thead")           # the 2026 window is before the five-year rule
     portal_download_and_print(p)
     # Every number a visible note prints is filled (notes about a model no board has been made by yet stay hidden).
