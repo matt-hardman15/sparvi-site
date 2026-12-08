@@ -60,12 +60,12 @@ def test_site_data_is_utf8_json():
 
 
 def cfb_parts(gz: dict) -> dict:
-    """{(part, year): gzipped bytes}: a season's team files, a portal window's files, and everything else. A new kind of
+    """{(part, year): gzipped bytes}: a season's team files, a portal window's files (its board, programs and returning rooms), and everything else. A new kind of
     dated file must be named here before it counts as a season's (so it can't hide in a per-season allowance)."""
     out: dict = {}
     for p, v in gz.items():
         m = re.fullmatch(r"(team_week|team_games)_(\d{4})(_last4)?\.json", p.name)
-        w = re.fullmatch(r"(board|programs)_(\d{4})\.json", p.name) if p.parent.name == "portal" else None
+        w = re.fullmatch(r"(board|programs|rooms)_(\d{4})\.json", p.name) if p.parent.name == "portal" else None
         key = ("season", m.group(2)) if m and p.parent.name == "cfb" else ("window", w.group(2)) if w else ("other", "files")
         out[key] = out.get(key, 0) + v
     return out
@@ -75,8 +75,9 @@ def test_cfb_budget_parts():
     """The parts are told apart by name, and a dated file of an unknown kind counts against the small remainder."""
     gz = {DATA / "cfb" / "team_week_2025.json": 3, DATA / "cfb" / "team_week_2025_last4.json": 2, DATA / "cfb" / "team_games_2025.json": 1,
           DATA / "cfb" / "team_week_2026.json": 5, DATA / "cfb" / "portal" / "board_2027.json": 7, DATA / "cfb" / "portal" / "programs_2027.json": 1,
-          DATA / "cfb" / "meta.json": 1, DATA / "cfb" / "new_thing_2026.json": 4, DATA / "cfb" / "portal" / "index.json": 1}
-    assert cfb_parts(gz) == {("season", "2025"): 6, ("season", "2026"): 5, ("window", "2027"): 8, ("other", "files"): 6}
+          DATA / "cfb" / "meta.json": 1, DATA / "cfb" / "new_thing_2026.json": 4, DATA / "cfb" / "portal" / "index.json": 1,
+          DATA / "cfb" / "portal" / "rooms_2027.json": 2, DATA / "cfb" / "portal" / "rooms_index.json": 1}
+    assert cfb_parts(gz) == {("season", "2025"): 6, ("season", "2026"): 5, ("window", "2027"): 10, ("other", "files"): 7}
 
 
 def test_site_data_within_budget():
@@ -1867,7 +1868,7 @@ def test_portal_board_link_to_a_program_opens_on_its_list(browser, base_url):
             top = p.evaluate("document.querySelector('#prog').getBoundingClientRect().top")
             assert p.evaluate("scrollY") > 0 and -60 <= top <= 200, f"the program's note is {top}px from the top of the screen"
             assert p.evaluate("document.querySelector('#t table').getBoundingClientRect().top") < 2 * 844
-            why = p.locator("#prog details.why-state")
+            why = p.locator("#prog details.why-state:not(#room details)")       # the fit's; the returning room has its own
             assert why.count() == 1 and not why.evaluate("e => e.open") and "experimental" in p.locator("#prog").inner_text()
             assert board["model_reason"][:60] in why.text_content()
             head = p.locator("#t thead th").all_text_contents()
