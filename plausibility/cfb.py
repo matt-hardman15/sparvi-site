@@ -390,8 +390,11 @@ def room_problems(doc: dict, board: dict, programs: dict) -> tuple[list[str], in
     return bad, n
 
 
-# Calibrated on the first rooms scored (run in the PR of CFBM-PUBLISH 4): see the comment where it is set below.
-ROOM_SUM_MAX = 1.6
+# Calibrated on the first rooms scored (the board of Dec 8 2026, dev-cfb run 47996713208; 138 programs): the shown
+# shares of a room added to 0.67 at the median quarterback room and 0.94 at the 95th percentile, 1.19 at the largest;
+# running backs 0.91 at the largest, wide receivers 0.76, tight ends 0.26. Each share is a forecast on its own, so a
+# room can pass 1; one near 1.5 would mean the model had stopped spreading a team's work across its players.
+ROOM_SUM_MAX = 1.4
 
 
 def portal(suite: Suite) -> None:
