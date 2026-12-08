@@ -847,6 +847,28 @@ def act_cfb_portal_coming(p):
         assert ("The scale for this window: 100 is" in note) if b27.get("value") else ("before the index existed" in note)
         # none left shows a question mark (he has entered); a count confirmed by hand carries a check mark (BOARD-ELIG)
         assert left and all(re.fullmatch(r"[?1-4]|[0-5] ✓", x) for x in left), left
+    # CFBM-PUBLISH (4): a program's returning room, in a window that has rooms: the players the file holds for the
+    # program and position, in its order, with the model's standing; no panel in a window without them.
+    ridx = json.loads((DATA / "cfb" / "portal" / "rooms_index.json").read_text(encoding="utf-8"))["windows"]
+    if w27:
+        progs = json.loads((DATA / "cfb" / "portal" / "programs_2027.json").read_text(encoding="utf-8"))["programs"]
+        if 2027 in ridx:
+            rm = json.loads((DATA / "cfb" / "portal" / "rooms_2027.json").read_text(encoding="utf-8"))
+            prog = next(t["team"] for t in progs if rm["programs"][t["team"]]["QB"]["players"])
+            select(p, "#c", "Program", prog); wait(p, 400)
+            room = rm["programs"][prog]["QB"]
+            assert f"{prog}'s room at QB" in p.text_content("#room") and "not a depth chart" in p.text_content("#room")
+            assert [x.strip() for x in p.locator("#room tbody tr td:first-child").all_text_contents()] == [r[1] for r in room["players"]]
+            assert f"{round(100 * room['players'][0][3])}%" in p.locator("#room tbody tr").first.text_content()
+            assert rm["state"] in p.text_content("#room") and p.locator("#room details.why-state").count() == 1
+            assert not p.locator(".room-new").first.is_hidden() and "rank correlation of" in p.text_content("#room-note")
+            seg(p, "#c", "WR"); assert f"{prog}'s room at WR" in p.text_content("#room")
+            seg(p, "#c", "QB")
+        else:
+            select(p, "#c", "Program", progs[0]["team"]); wait(p, 400)
+            assert p.locator("#room").count() == 0 and p.locator(".room-new").first.is_hidden()
+        select(p, "#c", "Program", ""); wait(p, 400)
+        assert p.locator("#room").count() == 0
     if w27 and w27["players"] and w27.get("announced"):
         # PORTAL-ANNOUNCED: before the window opens, the players who have said they will transfer are listed.
         assert "have said they will transfer" in p.text_content("#tcap") and "Status" in p.text_content("#t thead")

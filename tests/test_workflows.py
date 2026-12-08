@@ -37,6 +37,7 @@ def test_the_cfb_research_workflow_lets_only_aggregates_out():
                      "uv run python scripts/dev_results.py emit cfb/research/output/serve_levels_fit.json",
                      'uv run python scripts/dev_results.py emit "cfb/research/output/serve_$PROBLEM.json"',
                      "uv run python scripts/dev_results.py emit cfb/research/output/served_board_fit.json",
+                     "uv run python scripts/dev_results.py emit cfb/research/output/served_board_share.json",
                      'uv run python scripts/dev_results.py emit "cfb/research/output/serve_ranges_$PROBLEM.json"',
                      "uv run python scripts/dev_results.py emit cfb/proj/output/development_rebuilt.json cfb/proj/output/development_rebuilt_ranges.json",
                      "uv run python scripts/dev_results.py emit cfb/proj/output/development_1x_folds_fixed.json",
@@ -54,6 +55,11 @@ def test_the_cfb_research_workflow_lets_only_aggregates_out():
     portal = (ROOT / ".github/workflows/portal.yml").read_text(encoding="utf-8")
     assert "run: uv run python -m cfb.portal.served\n" in portal and "--record" not in portal
     assert "changed and not committed by this job" in portal
+    # CFBM-PUBLISH (4): the returning rooms are made after the board (a room leaves out the board's players) and before
+    # the standing tests, with a missing scored table a failure; the summary on record is left alone here too.
+    room, freeze, tests = (portal.index(x) for x in ("run: uv run python -m cfb.portal.room\n", "run: uv run python cfb/portal/freeze.py", "run: uv run python -m plausibility cfb"))
+    assert freeze < room < tests and portal.count('SPARVI_REQUIRE_SCORED: "1"') == 2
+    assert "run: uv run python scripts/dev_board_room.py\n" in text
 
 
 def test_actions_are_pinned_to_commit_shas():

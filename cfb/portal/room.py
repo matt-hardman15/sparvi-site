@@ -1,0 +1,264 @@
+"""A program's returning room on the portal board (CFBM-PUBLISH 4, `cfb_player_share`): the players on its roster last
+season who have not entered the portal, each with his share of the team's work last season and the share the served
+share model projects for him next season, and the high-school recruits committed to it at the position.
+
+The model is the share candidate that passed the one opening of the 2026 season, refitted with that season and kept in
+the private bucket (cfb/research/serve.py `from_refit`; its record is cfb/research/output/serve_share.json, and nothing
+else is ever loaded). Each day the coming season's rows are built as of that day, the way the refit's rows were
+(cfb/research/matrix_problems.py `vault_rows`), from the same day's inputs the served fit builds, and scored.
+
+What a projected share is: the model's target is a player's share of his team's dropbacks, carries or targets next
+season, 0 when he is on no team or has no work. So a senior who is out of eligibility is not removed from a room: his
+projected share is small, and the list is ordered by it.
+
+Its own module and its own file (rooms_<t>.json), so that the board's export (cfb/portal/export.py, the fit model's
+code) does not change with it. The scored table is row-level and private; the site file holds, per program and
+position, the names and shares shown. A recruit is listed by name only: never a rating or a star count (Matt, Nov 15).
+
+    python -m cfb.portal.room                      # the coming window as of today: score, then write the site file
+    python -m cfb.portal.room --as-of 2026-12-08 --record
+"""
+from __future__ import annotations
+
+import argparse
+import gc
+import json
+import os
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from sparvi.config import RAW, ROOT, cfb
+
+MODEL = "cfb_player_share"
+MODEL_RECORD = ROOT / "cfb" / "research" / "output" / "serve_share.json"
+RANGES_RECORD = ROOT / "cfb" / "research" / "output" / "serve_ranges_share.json"
+VAULT_RECORD = ROOT / "cfb" / "research" / "output" / "vault_2026_first.json"
+PRIVATE = RAW / "cfb" / "research" / "served"
+SUMMARY = ROOT / "cfb" / "research" / "output" / "served_board_share.json"
+OUT = ROOT / "site" / "data" / "cfb" / "portal"
+GROUPS = ("QB", "RB", "WR", "TE")
+TOP = 8                            # players shown per program and position, by projected share
+# A recruit's listed position to the board's groups. "ATH" names no position and is left out (the page says so).
+RECRUIT_GROUP = {"QB": "QB", "RB": "RB", "WR": "WR", "TE": "TE"}
+COLS = ["player_id", "segment", "team", "name", "prediction", "lo80", "hi80", "share_l1"]
+
+
+class NotScored(RuntimeError):
+    pass
+
+
+def path(t: int) -> Path:
+    return PRIVATE / f"share_{t}.parquet"
+
+
+def read(t: int) -> pd.DataFrame | None:
+    """The scored table for season t, or None when this machine has none."""
+    return pd.read_parquet(path(t)) if path(t).exists() else None
+
+
+def ranges() -> dict:
+    from cfb.portal import served as SV
+    return SV.ranges(RANGES_RECORD)
+
+
+# ---- scoring (the daily job; a machine with the research tables and the bucket) -----------------------------------------
+def score(m: dict, t: int, as_of: pd.Timestamp, log=print) -> pd.DataFrame:
+    """Every skill-position player who was on a team in season t - 1, with the model's projected share of his team's
+    work in season t: player_id, segment, team (the one he was on), name, prediction, share_l1. From inputs built as of
+    `as_of`: the folder the served fit made for the same day when it is there, made here otherwise."""
+    from cfb.research import matrix_problems as MP
+    from cfb.research import refit as R
+    from cfb.research import serve
+    from cfb.research.groups import context as C
+    as_of = pd.Timestamp(as_of)
+    folder = R.PRIVATE / f"board_{t}_as_of_{as_of.date()}"
+    t0 = time.time()
+    if not (folder / f"features_{t}.parquet").exists():
+        R.features_apart(t - 1, as_of, folder)                   # in its own process: the memory comes back
+        log(f"served share: season {t} inputs as of {as_of.date()} built ({time.time() - t0:.0f}s)")
+    with R.rolled(t - 1, as_of) as ctx:
+        rows = MP.vault_rows("share", t, ctx, features=folder)
+        team = C.team_in(ctx, t - 1)
+        r = ctx.roster(t - 1)
+        names = (r["firstName"].fillna("").astype(str).str.strip() + " " + r["lastName"].fillna("").astype(str).str.strip()).str.strip()
+        names.index = r["id"].astype(str)
+    del ctx
+    gc.collect()
+    absent = [c for c in m["inputs"] if c not in rows.columns]
+    if absent:                                                   # an input the season does not have is missing for every row, as in a freeze
+        rows = pd.concat([rows, pd.DataFrame(np.nan, index=rows.index, columns=absent)], axis=1)
+    pred = serve.apply(m, rows) if len(rows) else np.array([])
+    ids = rows["entity"].astype(str)
+    out = pd.DataFrame({"player_id": ids.to_numpy(), "segment": rows["segment"].astype(str).to_numpy(),
+                        "team": ids.map(team).to_numpy(), "name": ids.map(names[~names.index.duplicated()]).to_numpy(),
+                        "prediction": pred, "share_l1": rows["share_l1"].to_numpy(float)})
+    log(f"served share: {len(out):,} players scored, {int(out['team'].notna().sum()):,} with a team ({time.time() - t0:.0f}s)")
+    return out
+
+
+def summary(sc: pd.DataFrame, t: int, as_of: pd.Timestamp, m: dict, fbs: list[str]) -> dict:
+    """Counts and distributions only: what leaves the job."""
+    d = sc[sc["team"].isin(fbs)]
+    room = d.assign(p=d["prediction"].clip(0, 1)).groupby(["team", "segment"])["p"].sum()
+    out = {"window": t, "as_of": str(pd.Timestamp(as_of).date()), "model_sha256": m["sha256"], "selected": m["selected"],
+           "trained_on": m["trained_on"], "players": int(len(sc)), "players_at_fbs_programs": int(len(d)), "programs": int(d["team"].nunique()),
+           "unnamed": int(d["name"].isna().sum() + (d["name"] == "").sum()), "positions": {}}
+    for g, x in d.groupby("segment"):
+        q = x["prediction"].quantile([0.05, 0.25, 0.5, 0.75, 0.95])
+        rs = room.xs(g, level="segment")
+        out["positions"][str(g)] = {
+            "players": int(len(x)), "mean": round(float(x["prediction"].mean()), 4),
+            "quantiles": {f"{int(k * 100)}": round(float(v), 4) for k, v in q.items()},
+            "below_zero": round(float((x["prediction"] < 0).mean()), 4), "above_one": round(float((x["prediction"] > 1).mean()), 4),
+            "rank_correlation_with_share_before": round(float(x["prediction"].rank().corr(x["share_l1"].rank())), 4),
+            # A room's projected shares added up, entrants still in it: near what a team's returning players keep.
+            "room_sum": {f"{int(k * 100)}": round(float(v), 4) for k, v in rs.quantile([0.05, 0.25, 0.5, 0.75, 0.95]).items()}}
+    return out
+
+
+def run(t: int, as_of: pd.Timestamp, bucket, log=print) -> dict:
+    """Score season t's players and keep the table (private). Refused by the refit's own gate unless the opening's
+    stored result says the share candidate passed."""
+    from cfb.portal import served as SV
+    from cfb.research import refit as R
+    from cfb.research import serve, targets
+    as_of = pd.Timestamp(as_of)
+    R.cleared(bucket, "share", targets.VAULT, as_of)
+    m = SV.model(bucket, MODEL_RECORD)
+    sc = score(m, t, as_of, log)
+    lo, hi = serve.range_of(ranges()["table"], sc["segment"], sc["prediction"])
+    sc = sc.assign(lo80=lo, hi80=hi, window=t, as_of=str(as_of.date()), model_sha256=m["sha256"])
+    PRIVATE.mkdir(parents=True, exist_ok=True)
+    sc.to_parquet(path(t), index=False)
+    from cfb.portal import board as B
+    fbs = sorted(B.UpcomingLoader(t).load(f"teams_{t}", as_of, columns=["school"])["school"].unique())
+    return summary(sc, t, as_of, m, fbs)
+
+
+# ---- the site file ------------------------------------------------------------------------------------------------------
+def _r(v, d=3):
+    return None if v is None or pd.isna(v) else round(float(v), d)
+
+
+def test_of_record() -> dict:
+    """The share candidate's one clean test, as its record holds it: what the page and the card's reason state."""
+    rec = json.loads(VAULT_RECORD.read_text(encoding="utf-8"))
+    c = rec["candidates"]["share"]
+    return {"read_as_of": rec["opening"]["as_of"], "season": rec["opening"]["season"], "rows": c["rows_scored"], "passed": bool(c["passed"]),
+            "within": c["within"], "baselines": {k: {"within": v["within"], "edge": v["edge"]["est"], "edge_90": v["edge"]["ci90"]}
+                                                 for k, v in c["baselines"].items()}}
+
+
+def head(t: int, as_of: pd.Timestamp) -> dict:
+    from backtest.gate import require_passing
+    from sparvi import registry
+    st, rg = require_passing(MODEL), ranges()
+    return {"window": t, "as_of": str(pd.Timestamp(as_of).date()), "model": registry.stamp(MODEL)["label"], "state": st["state"],
+            "reason": st.get("reason"), "top": TOP, "range_level": rg["level"], "range_rows": rg["rows"], "range_seasons": rg["seasons"],
+            "range_held": rg["held_out"]["all"], "test": test_of_record()}
+
+
+def signees(recruits: pd.DataFrame, fbs: set[str]) -> dict[tuple[str, str], list[str]]:
+    """(program, position group) -> the names of the class's recruits committed there, in name order. Names only."""
+    r = recruits[recruits["committedTo"].isin(fbs) & recruits["position"].isin(RECRUIT_GROUP) & recruits["name"].notna()]
+    r = r.assign(group=r["position"].map(RECRUIT_GROUP), name=r["name"].astype(str).str.strip())
+    r = r[r["name"] != ""].drop_duplicates(["committedTo", "group", "name"])
+    return {k: sorted(g["name"]) for k, g in r.groupby(["committedTo", "group"])}
+
+
+def rooms(sc: pd.DataFrame, entrants: set[str], fbs: list[str], recruits: pd.DataFrame | None = None, top: int = TOP) -> dict:
+    """Per FBS program and position: `players` (the `top` by projected share among last season's players who are not on
+    the board: id, name, last season's share, projected share, the range's ends), `more` (how many others) and `signees`.
+    A player on the board is never in the room of the program he is leaving. A program with nobody at a position has an
+    empty list there."""
+    d = sc[sc["team"].isin(set(fbs)) & ~sc["player_id"].astype(str).isin(entrants) & sc["name"].notna() & (sc["name"] != "")]
+    d = d.assign(p=d["prediction"].clip(0, 1)).sort_values(["team", "segment", "p", "name", "player_id"], ascending=[True, True, False, True, True])
+    sg = signees(recruits, set(fbs)) if recruits is not None else {}
+    by = {k: g for k, g in d.groupby(["team", "segment"])}
+    out = {}
+    for team in sorted(fbs):
+        out[team] = {}
+        for g in GROUPS:
+            x = by.get((team, g))
+            shown = [] if x is None else [[str(r.player_id), r.name, _r(r.share_l1), _r(r.p), _r(r.lo80), _r(r.hi80)] for r in x.head(top).itertuples()]
+            out[team][g] = {"players": shown, "more": 0 if x is None else max(0, len(x) - top), "signees": sg.get((team, g), [])}
+    return out
+
+
+def document(t: int, as_of: pd.Timestamp, sc: pd.DataFrame, board: dict, fbs: list[str], recruits: pd.DataFrame | None) -> dict:
+    """rooms_<t>.json. `board` is the window's board file as just written: its players are the ones a room leaves out."""
+    if str(sc["as_of"].iloc[0]) != str(pd.Timestamp(as_of).date()) or int(sc["window"].iloc[0]) != t:
+        raise NotScored(f"the scored rooms on this machine are for window {int(sc['window'].iloc[0])} as of {sc['as_of'].iloc[0]}, "
+                        f"not window {t} as of {pd.Timestamp(as_of).date()}")
+    if board["window"] != t or board["as_of"] != str(pd.Timestamp(as_of).date()):
+        raise NotScored(f"the board on file is window {board['window']} as of {board['as_of']}, not window {t} as of {pd.Timestamp(as_of).date()}")
+    entrants = {str(p["id"]) for p in board["players"]}
+    return {**head(t, as_of), "left_out": len(entrants), "recruit_class": t if recruits is not None else None,
+            "programs": rooms(sc, entrants, fbs, recruits)}
+
+
+def export(t: int, as_of: pd.Timestamp) -> dict:
+    """Write rooms_<t>.json and list the window in rooms_index.json. NotScored without the day's scored table."""
+    from cfb.portal import board as B
+    from sparvi.io import write_json
+    sc = read(t)
+    if sc is None or not len(sc):
+        raise NotScored(f"no scored rooms for window {t} on this machine")
+    board = json.loads((OUT / f"board_{t}.json").read_text(encoding="utf-8"))
+    L = B.UpcomingLoader(t)
+    fbs = sorted(L.load(f"teams_{t}", as_of, columns=["school"])["school"].unique())
+    from ingest.cfb.players import seasons
+    rec = L.load(f"players_recruits_{t}", as_of) if t in seasons()["recruits"] else None
+    doc = document(t, as_of, sc, board, fbs, rec)
+    write_json(OUT / f"rooms_{t}.json", doc)
+    # The index: which windows have rooms, and for each what the page's notes say about the model (the rooms file
+    # itself is read only when a program is picked).
+    idx = OUT / "rooms_index.json"
+    old = json.loads(idx.read_text(encoding="utf-8")) if idx.exists() else {}
+    about = {**old.get("about", {}), str(t): {k: v for k, v in doc.items() if k not in ("programs", "left_out")}}
+    write_json(idx, {"windows": sorted(set(old.get("windows", [])) | {t}, reverse=True), "about": about})
+    n = sum(len(v["players"]) for p in doc["programs"].values() for v in p.values())
+    return {"window": t, "as_of": doc["as_of"], "programs": len(doc["programs"]), "shown": n,
+            "signees": sum(len(v["signees"]) for p in doc["programs"].values() for v in p.values())}
+
+
+def export_or_keep(t: int, as_of: pd.Timestamp) -> dict | None:
+    """export, or None with the published file kept when this machine has no scored table and is not required to
+    (SPARVI_REQUIRE_SCORED=1 in the refresh workflows, as for the board)."""
+    try:
+        return export(t, as_of)
+    except NotScored as e:
+        if os.environ.get("SPARVI_REQUIRE_SCORED") == "1":
+            raise
+        print(f"returning rooms, {t} window: kept as published ({e})")
+        return None
+
+
+def main() -> int:
+    from cfb.research import vault as V
+    from ingest.common.snapshots import store_from_env
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--window", type=int)
+    ap.add_argument("--as-of")
+    ap.add_argument("--no-score", action="store_true", help="write the site file from the scored table already on this machine")
+    # As for the served fit: the summary on record is a development run's. The daily job leaves it alone.
+    ap.add_argument("--record", action="store_true", help="write the scoring run's summary to the record in the repository")
+    a = ap.parse_args()
+    day = pd.Timestamp(a.as_of) if a.as_of else pd.Timestamp.now(tz="UTC").tz_localize(None).normalize()
+    t = a.window or cfb().season + 1
+    if not a.no_score:
+        t0 = time.time()
+        res = run(t, day, store_from_env())
+        print(f"served share: {res['players']:,} players, {res['players_at_fbs_programs']:,} at {res['programs']} FBS programs ({time.time() - t0:.0f}s in all)")
+        if a.record:
+            SUMMARY.write_text(json.dumps(V._plain(res), indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+            print(f"wrote {SUMMARY.relative_to(ROOT)}")
+    print(export_or_keep(t, day))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,7 +1,7 @@
 {
  "sport": "cfb",
  "ok": true,
- "n_checks": 37,
+ "n_checks": 38,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -196,6 +196,12 @@
    "name": "a program's need lists for defenders follow the stated rule: who is on a room's list, in what order, and against which level",
    "ok": true,
    "detail": "276 defenders ordered"
+  },
+  {
+   "tool": "Portal board",
+   "name": "a program's returning room holds together: nobody who is on the board, shares and ranges inside 0 to 1 and in order, recruits by name only, and the model's standing stated",
+   "ok": true,
+   "detail": "no window has returning rooms yet"
   },
   {
    "tool": "Portal board",
