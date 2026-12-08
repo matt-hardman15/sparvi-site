@@ -130,3 +130,39 @@ def test_a_defender_who_has_only_announced_is_listed_as_announced_with_his_day()
     assert DF.listed_as("Bo", "Back", added, first) == (False, {"st": "portal"})
     assert DF.listed_as("Bo", "Back", {}, {}) == (False, {"st": "portal"})               # a loader that adds nobody
     assert set(A.POSITIONS) >= {"QB", "RB", "WR", "TE"} | set(DF.GROUP_OF)               # every listed position is read from the wire
+
+
+def test_a_hand_row_corrects_or_leaves_out_one_of_the_wires_rows(tmp_path, monkeypatch):
+    """Dec 8 2026: the wire's name for a player differed from the roster's and he was linked to another man of that
+    name. A hand row naming the wire's id replaces the fields it fills, or leaves the row out; it is never a player of
+    its own, it holds on every later pull, and it is applied even when the source refuses."""
+    monkeypatch.setattr(A, "OUT", tmp_path)
+    monkeypatch.setattr(A, "MANUAL", tmp_path / "none.csv")
+    by_pos = {pos: page([]) for pos in A.POSITIONS} | {"QB": page(QB[:2])}
+    get = lambda url: by_pos[url.rsplit("=", 1)[1]]  # noqa: E731
+    A.pull(2027, get=get, pause=0)
+    before = pd.read_parquet(tmp_path / "announced_2027.parquet").set_index("source_id")
+    m = tmp_path / "manual.csv"
+    m.write_text("season,source_id,firstName,lastName,position,origin,status,announced,withdrawn\n"
+                 "2027,on3:1,Albert,,,,,,\n2027,on3:2,,,,,not_listed,,\n2026,on3:1,Wrong,Window,,,,,\n", encoding="utf-8")
+    monkeypatch.setattr(A, "MANUAL", m)
+
+    def refused(url):
+        raise OSError("HTTP Error 403: Forbidden")
+    for g in (refused, get, get):
+        s = A.pull(2027, get=g, pause=0)
+        df = pd.read_parquet(tmp_path / "announced_2027.parquet").set_index("source_id")
+        assert list(df.index) == ["1"] and s["rows"] == 1 and set(df["source"]) == {"on3"}
+        assert df.loc["1", "firstName"] == "Albert"
+        assert df.loc["1", ["lastName", "position", "origin", "status", "announced"]].tolist() == \
+            before.loc["1", ["lastName", "position", "origin", "status", "announced"]].tolist()
+
+
+def test_the_hand_corrections_on_file_name_a_wire_id_and_a_reason():
+    """Every correction row in the committed file is explained in a comment beside it."""
+    text = A.MANUAL.read_text(encoding="utf-8")
+    rows = pd.read_csv(A.MANUAL, dtype=str, comment="#")
+    fixes = rows[rows["source_id"].str.startswith(A.FIX)]
+    assert len(fixes) == fixes["source_id"].nunique()
+    for i in fixes["source_id"]:
+        assert i[len(A.FIX):].isdigit() and f"# {i} " in text, i
