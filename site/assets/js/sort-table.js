@@ -1,0 +1,37 @@
+// A plain HTML table with class "sortable": select a column heading to sort by it, again to reverse. For generated
+// pages that load no chart library (the college football players index). A cell sorts on its data-k attribute where it
+// has one (a position's place in the depth order, a window's year), otherwise on its text; numbers inside text compare
+// as numbers. The sort is stable, so sorting by school and then by position gives each position in school order.
+(function () {
+  "use strict";
+  document.querySelectorAll("table.sortable").forEach(function (table) {
+    var body = table.tBodies[0];
+    var heads = Array.prototype.slice.call(table.querySelectorAll("thead th"));
+    function key(row, i) {
+      var c = row.cells[i];
+      return c.getAttribute("data-k") || c.textContent.trim();
+    }
+    function sortBy(th, i) {
+      var dir = th.getAttribute("aria-sort") === "ascending" ? -1 : 1;
+      var rows = Array.prototype.slice.call(body.rows);
+      rows.sort(function (a, b) {
+        return dir * key(a, i).localeCompare(key(b, i), "en", { numeric: true, sensitivity: "base" });
+      });
+      var frag = document.createDocumentFragment();
+      rows.forEach(function (r) { frag.appendChild(r); });
+      body.appendChild(frag);
+      heads.forEach(function (h) { h.removeAttribute("aria-sort"); h.classList.remove("sorted", "asc"); });
+      th.setAttribute("aria-sort", dir === 1 ? "ascending" : "descending");
+      th.classList.add("sorted");
+      if (dir === 1) th.classList.add("asc");
+    }
+    heads.forEach(function (th, i) {
+      th.tabIndex = 0;
+      th.setAttribute("role", "columnheader");
+      th.addEventListener("click", function () { sortBy(th, i); });
+      th.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); sortBy(th, i); }
+      });
+    });
+  });
+})();

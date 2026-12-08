@@ -976,14 +976,32 @@ def act_cfb_article(p):
 
 
 def act_cfb_players_index(p):
-    """CFB-PLAYER-PAGES: every board player by the program he played for, each linked to his page."""
-    assert p.locator("ul.team-index > li").count() >= 1000 and p.locator("ul.team-index a[href*='/cfb/players/']").count() >= 1000
+    """CFB-PLAYER-PAGES: every board player with the program he played for, each linked to his page. GROWTH-2: one
+    table, in school order, that a heading re-sorts: by position (the offense first, in depth-chart order) and back."""
+    rows = p.locator("#players tbody tr")
+    assert rows.count() >= 1000 and p.locator("#players tbody a[href*='/cfb/players/']").count() >= 1000
+    col = lambda i: p.eval_on_selector_all(f"#players tbody tr td:nth-child({i})", "els => els.map(e => e.textContent.trim())")  # noqa: E731
+    schools = col(3)
+    assert schools == sorted(schools) and len(set(schools)) > 100                           # the first order is the builder's: by school
+    assert p.locator("#players th[aria-sort='ascending']").text_content() == "School"
+    p.locator("#players th", has_text="Position").click(); wait(p, 300)
+    pos = col(2)
+    assert pos[0] == "QB" and pos[-1] == "S" and pos.index("RB") > max(i for i, x in enumerate(pos) if x == "QB")
+    assert p.locator("#players th[aria-sort='ascending']").text_content() == "Position"
+    p.locator("#players th", has_text="Position").click(); wait(p, 300)
+    assert col(2)[0] == "S" and p.locator("#players th[aria-sort='descending']").text_content() == "Position"
+    p.locator("#players th", has_text="School").press("Enter"); wait(p, 300)                 # the keyboard sorts too
+    again = col(3)
+    assert again[0][0] in "AaBb" and again[-1][0] in "WwYy"
+    assert rows.count() >= 1000 and p.locator("#players th[aria-sort]").count() == 1
     assert p.locator("a[href*='/cfb/tools/portal-board.html']").count() >= 1
 
 
 def act_cfb_player(p):
     """CFB-PLAYER-PAGES: a player page is plain HTML: summary, seasons, percentile bars, landing spots; no chart library."""
     assert "Drew Mestemaker" in p.locator("h1").text_content() and "quarterback from North Texas" in p.text_content(".page-summary")
+    take = p.text_content("p.takeaway")                                                    # GROWTH-2: one sentence from his own numbers
+    assert take.startswith("Takeaway. ") and "percentile after adjusting for opponents" in take and take.count(". ") == 1
     assert p.locator("table.s-table").count() >= 3 and p.locator("table.s-table a[href*='/cfb/teams/']").count() >= 3
     assert p.locator(".pbars.static .track").count() >= 8 and p.locator("script[src*='plot']").count() == 0
     assert "experimental" in p.text_content("main") and "CollegeFootballData.com" in p.text_content("main")
@@ -1616,8 +1634,10 @@ ENTITY_PAGES = ("baseball/players/", "baseball/teams/aaa/", "baseball/teams/mlb/
 def test_entity_page_titles_carry_a_season():
     """Every team and player page's <title> names a season, noindex pages included (the unit tests, tests/test_titles.py,
     check which season and that the name leads; site/build/seo.py fails the build on a duplicate title). Reads the first
-    few KB of each page: there are thousands, and the title is in the first one."""
-    no_season, entity = [], 0
+    few KB of each page: there are thousands, and the title is in the first one. One exception (GROWTH-2): a college
+    football player in the newest portal window is titled "<player> transfer portal ..." with no year; the unit tests
+    hold that to the newest window, and an earlier window's pages keep their year."""
+    no_season, entity, portal_now = [], 0, 0
     for prefix in ENTITY_PAGES:
         for f in sorted((DOCS / prefix).glob("*/index.html")):       # one folder under the prefix: not its index
             with open(f, "rb") as fh:
@@ -1627,9 +1647,12 @@ def test_entity_page_titles_carry_a_season():
                 continue
             entity += 1
             if m is None or not re.search(r"(?<!\d)(?:19|20)\d\d(?!\d)", m.group(1)):
+                if m and prefix == "cfb/players/" and " transfer portal" in m.group(1):
+                    portal_now += 1
+                    continue
                 no_season.append((f.relative_to(DOCS).as_posix(), m and m.group(1)))
     assert not no_season, no_season[:5]
-    assert entity > 3000, entity
+    assert entity > 3000 and 0 < portal_now < entity / 2, (entity, portal_now)
 
 
 def test_team_page_numbers_are_in_the_html_without_javascript(browser, base_url):
