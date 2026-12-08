@@ -149,11 +149,17 @@ def test_fallbacks_keep_the_name_and_the_season():
     assert cfbs.page_title(long, 2031) == f"{long} football 2031"
     cp = load("cfb_players")
     p = {"from": "Alpha State", "pos": "QB", "window": 2031}
-    assert cp.portal_title("Sam Lee", {**p, "from": "Ohio"}) == "Sam Lee, Ohio QB: 2031 transfer portal profile"
-    assert cp.portal_title("Sam Lee", p) == "Sam Lee 2031 transfer portal profile and stats"
-    assert cp.portal_title("Sam Example-Lee", p) == "Sam Example-Lee 2031 transfer portal profile"
+    assert cp.portal_title("Sam Lee", p) == "Sam Lee 2031 transfer portal: stats and best fits"       # GROWTH-2
+    assert cp.portal_title("Sam Lee", p, fits=False) == "Sam Lee 2031 transfer portal: stats and profile"
+    assert cp.portal_title("Sam Example", p) == "Sam Example 2031 transfer portal: stats, best fits"
+    assert cp.portal_title("Sam Example-Lee", p) == "Sam Example-Lee 2031 transfer portal stats and fits"
+    assert cp.portal_title("Sam Example-Lee", p, fits=False) == "Sam Example-Lee 2031 transfer portal stats, profile"
+    assert cp.portal_title("Samuel Example-Lee III", p) == "Samuel Example-Lee III 2031 transfer portal stats"
     assert cp.portal_title(long, p) == f"{long}: 2031 portal"
     assert cp.portal_title(f"{long} (Alpha State)", p).startswith(long)
+    assert cp.team_title("Alabama", 2031) == "Alabama transfer portal and 2031 power rating"
+    assert cp.team_title("Florida International", 2031) == "Florida International transfer portal, 2031 rating"
+    assert cp.team_title(long, 2031) == f"{long} portal, 2031 rating"
 
 
 def test_leaderboard_title_takes_its_year_from_the_config():

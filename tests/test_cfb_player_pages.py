@@ -59,6 +59,7 @@ def test_every_number_in_a_summary_is_in_the_pages_tables(tmp_path):
         body = page["body"]
         summary = re.search(r'<p class="page-summary">(.*?)</p>', body, re.S).group(1)
         tables = "".join(re.findall(r"<table.*?</table>", body, re.S))
+        tables += "".join(re.findall(r'<div class="val">.*?</div>', body, re.S))     # the takeaway's percentile is a bar's
         text = re.sub(r"<[^>]+>", " ", tables)
         said = _numbers(re.sub(r"&[a-z#0-9]+;", " ", summary))
         missing = {n for n in said if n not in _numbers(text) and n.rstrip(".") not in _numbers(text)}
@@ -76,7 +77,7 @@ def test_every_number_in_a_summary_is_in_the_pages_tables(tmp_path):
     assert "November 30, 2026" in w["body"]                                    # the day he announced, in the table
     said = CP.status_sentence(_player(st="announced", ann="2026-11-30", entered=None))
     assert said == "He said on November 30, 2026 that he will transfer and is not in the portal yet."
-    assert "Sam O&#x27;Neal Jr." in pages["cfb/players"]["body"] and pages["cfb/players"]["body"].count("<li>") == 2
+    assert "Sam O&#x27;Neal Jr." in pages["cfb/players"]["body"] and pages["cfb/players"]["body"].count("<tr><td") == 2
     # BOARD-COMPARE: each page links to the comparison with its own path and carries its record as data: the row, the
     # seasons, only the profile components the page shows, and nothing that could close the block early.
     for p in players:
@@ -307,6 +308,75 @@ def test_a_defender_who_has_only_announced_says_so_on_his_page(tmp_path):
     assert "He said on December 3, 2026 that he will transfer and is not in the portal yet." in a and "He entered the transfer portal" not in a
     assert "Said he will transfer; not in the portal yet" in a and "<td>December 3, 2026</td>" in re.sub(r"<td[^>]*>", "<td>", a)
     assert "He entered the transfer portal on December 2, 2026." in b and "not in the portal yet" not in b
+
+
+def test_titles_descriptions_and_the_takeaway_come_from_the_players_own_record(tmp_path):
+    """GROWTH-2: the title says what the page holds (best fits only where it has a fit list), the description quotes
+    last season's line, and the summary ends on the part of his game the Strengths list puts first."""
+    thin = _player(id="102", name="Lee Catch", pos="WR", floor=False, profile=[], best=[], sim=[], str=[],
+                   seasons=[{"season": 2025, "team": "Beta Tech", "lvl": "Power", "rec": {"rec": 1, "yds": 9, "td": 1}, "pos": "WR", "share": 0.004,
+                             "plays": 2, "epa": 0.1, "epa_pct": None, "vor": 0.0, "yds": 9}], **{"from": "Beta Tech"})
+    none = _player(id="103", name="No Line", seasons=[], profile=[], best=[], sim=[], str=[])
+    pages = {p["path"]: p for p in CP.build(_site(tmp_path, [_player(), thin, none]))}
+    q, w, n = pages["cfb/players/sam-o-neal-jr-101"], pages["cfb/players/lee-catch-102"], pages["cfb/players/no-line-103"]
+    assert q["title"] == "Sam O'Neal Jr. 2027 transfer portal stats and fits" and w["title"] == "Lee Catch 2027 transfer portal: stats and profile"
+    assert "3,104 passing yards, 24 touchdowns and 9 interceptions in 2025" in q["desc"] and "best" in q["desc"]
+    assert "1 catch for 9 yards and 1 touchdown in 2025" in w["desc"] and "best" not in w["desc"]
+    assert " in 20" not in n["desc"] and 120 <= len(n["desc"]) <= 155                 # no line: the page-only wording
+    summary = re.search(r'<p class="page-summary">(.*?)</p>', q["body"], re.S).group(1)
+    assert summary.endswith("His best mark in 2025 was success rate, at the 77th percentile of quarterbacks.")
+    assert "best mark" not in w["body"] and "best mark" not in n["body"]
+    assert CP.lower_first("EPA per dropback") == "EPA per dropback" and CP.lower_first("3rd-down conversion") == "3rd-down conversion"
+    d = CP.def_titles({**_defender(), "window": 2027}, False)
+    assert d[0] == "Avery Stone 2027 transfer portal: stats and profile" and " tackles" in d[1] and " in 2026" in d[1] and 120 <= len(d[1]) <= 155
+
+
+def test_the_index_is_one_table_with_a_sort_key_in_every_cell(tmp_path):
+    """GROWTH-2: every player once, the newest window first, then school, position in football order and name; each
+    cell carries the key its column sorts by, and a player with no destination sorts after every program."""
+    rb = _player(id="103", name="Ray Back", pos="RB", dest="Beta Tech")
+    wr = _player(id="102", name="Ámos Catch", pos="WR", **{"from": "Beta Tech"})
+    body = {p["path"]: p for p in CP.build(_site(tmp_path, [wr, rb, _player()]))}["cfb/players"]["body"]
+    rows = re.findall(r"<tr>(<td.*?)</tr>", body)
+    assert [re.search(r">([^<]+)</a>", r).group(1) for r in rows] == ["Sam O&#x27;Neal Jr.", "Ray Back", "Ámos Catch"]
+    keys = [re.findall(r'data-k="([^"]*)"', r) for r in rows]
+    assert all(len(k) == 6 for k in keys) and len(re.findall(r"<th[ >]", body)) == 6 and body.count('<button type="button"') == 6
+    assert keys[0] == ["sam o&#x27;neal jr.", "00", "alpha state", "g5", "~", "2027"]
+    assert keys[1][1] == "01" and keys[1][4] == "beta tech" and keys[2][0] == "amos catch" and keys[2][1] == "02"
+    assert 'id="portal-index"' in body and body.count("<script>") == 1
+
+
+def test_a_program_with_nobody_moving_says_so_and_its_title_names_the_portal(tmp_path):
+    """GROWTH-2: every program on the board has a block; a current team's page with a block is retitled, and its
+    description keeps the rating sentence and adds the block's counts."""
+    data = _site(tmp_path, [_player()])
+    (data / "teams.json").write_text(json.dumps([
+        {"id": "Alpha State", "slug": "alpha-state", "name": "Alpha State", "seasons": [2025, 2026]},
+        {"id": "Beta Tech", "slug": "beta-tech", "name": "Beta Tech", "seasons": [2025, 2026]},
+        {"id": "Gamma", "slug": "gamma", "name": "Gamma", "seasons": [2025, 2026]},
+        {"id": "Old U", "slug": "old-u", "name": "Old U", "seasons": [2025]}]), encoding="utf-8")
+    (data / "meta.json").write_text(json.dumps({"seasons": [2025, 2026]}), encoding="utf-8")
+    (data / "portal" / "index.json").write_text(json.dumps({"windows": [{"window": 2027, "as_of": "2026-12-04", "opens": "2027-01", "players": 1}]}),
+                                                encoding="utf-8")
+    (data / "portal" / "programs_2027.json").write_text(json.dumps({"programs": [{"team": "Beta Tech"}, {"team": "Old U"}]}), encoding="utf-8")
+    b = CP.team_sections(data)
+    assert set(b) == {"alpha-state", "beta-tech", "old-u"}                       # Gamma: no one moving, not on the board
+    assert "No Beta Tech player is listed as leaving" in b["beta-tech"] and "portal-board.html?prog=Beta%20Tech" in b["beta-tech"]
+    assert "<li>" not in b["beta-tech"] and "Leaving (1)" in b["alpha-state"]
+    heads = CP.team_heads(data)
+    assert heads == {"alpha-state": ("Alpha State transfer portal and 2026 power rating", 1, 0),
+                     "beta-tech": ("Beta Tech transfer portal and 2026 power rating", 0, 0)}     # Old U left FBS: its title stays
+    old = "Alpha State (Sun Belt) through week 14 of 2026: 8–5, power rating +5.5, 38th of 138 FBS teams. Offense, defense, polls and every game by week."
+    new = CP.team_description(old, 1, 2)
+    assert new.startswith(old.split(". ")[0] + ". Transfer portal: 1 player leaving, 2 committed.") and 120 <= len(new) <= 155
+    assert "Transfer portal: its openings" in CP.team_description(old, 0, 0)
+    assert CP.team_description("Short.", 1, 0) == "Short."                     # nothing fits: the page keeps what it had
+    page = ('<head><title>Alpha State football 2026: power rating by week – Sparvi</title>\n<meta name="description" content="A &amp; B. Tail.">\n'
+            '<meta property="og:title" content="Alpha State football 2026: power rating by week">\n<meta property="og:description" content="A &amp; B. Tail.">'
+            '<meta name="twitter:title" content="Alpha State football 2026: power rating by week"></head>')
+    out = CP.retitle(page, "Alpha State transfer portal", lambda d: d.replace("Tail", "Portal > all"))
+    assert "<title>Alpha State transfer portal – Sparvi</title>" in out and out.count('content="Alpha State transfer portal"') == 2
+    assert out.count('content="A &amp; B. Portal &gt; all."') == 2 and "power rating by week" not in out
 
 
 def test_a_team_page_lists_its_defenders_too_and_links_its_defensive_openings(tmp_path):

@@ -13,6 +13,7 @@ import os
 import re
 import sys
 import threading
+import unicodedata
 
 import pytest
 
@@ -976,8 +977,21 @@ def act_cfb_article(p):
 
 
 def act_cfb_players_index(p):
-    """CFB-PLAYER-PAGES: every board player by the program he played for, each linked to his page."""
-    assert p.locator("ul.team-index > li").count() >= 1000 and p.locator("ul.team-index a[href*='/cfb/players/']").count() >= 1000
+    """CFB-PLAYER-PAGES: every board player in one table, each linked to his page. GROWTH-2: a heading sorts by its
+    column (position in football order, so quarterbacks first), and again to reverse."""
+    rows = p.locator("#portal-index tbody tr")
+    assert rows.count() >= 1000 and p.locator("#portal-index tbody td:first-child a[href*='/cfb/players/']").count() == rows.count()
+    pos = lambda: p.locator("#portal-index tbody tr td:nth-child(2)").all_text_contents()      # noqa: E731
+    school = lambda: p.locator("#portal-index tbody tr td:nth-child(3)").all_text_contents()   # noqa: E731
+    p.get_by_role("button", name="Position").click()
+    got = pos()
+    assert got[0] == "QB" and got[-1] == "S" and len(got) == rows.count()
+    assert p.locator("#portal-index th[aria-sort='ascending']").count() == 1
+    p.get_by_role("button", name="Position").click()
+    assert pos()[0] == "S" and p.locator("#portal-index th[aria-sort='descending']").count() == 1
+    p.get_by_role("button", name="School").click()
+    got = school()
+    assert got == sorted(got, key=lambda s: unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()) and len(set(got)) > 100
     assert p.locator("a[href*='/cfb/tools/portal-board.html']").count() >= 1
 
 
@@ -1223,6 +1237,8 @@ def act_cfb_team(p):
     assert len(p.locator("#quarto-content p").first.text_content()) > 40, "the summary paragraph renders without JS"
     # The portal slot (CFB-PLAYER-PAGES): once on the page; filled only when the open window has this team's players.
     assert p.locator("#team-portal").count() == 1
+    if p.locator("#team-portal h3").count():                 # GROWTH-2: a page with the block names the portal in its title
+        assert "transfer portal" in p.title() and "ransfer portal" in p.locator("meta[name='description']").get_attribute("content")
     if p.locator("#team-portal li").count():
         assert p.locator("#team-portal li a[href^='/cfb/players/']").count() == p.locator("#team-portal li").count()
     tiles = p.locator(".stat-row .stat").all_text_contents()
