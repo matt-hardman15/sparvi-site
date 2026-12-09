@@ -393,6 +393,68 @@ def test_a_defender_who_has_only_announced_says_so_on_his_page(tmp_path):
     assert "He entered the transfer portal on December 2, 2026." in b and "not in the portal yet" not in b
 
 
+def test_a_program_with_nobody_moving_says_so_and_its_title_names_the_portal(tmp_path):
+    """Every program on the board has a block; a current team's page with a block is retitled, and its description
+    keeps the rating sentence and adds the block's counts."""
+    data = _site(tmp_path, [_player()])
+    (data / "teams.json").write_text(json.dumps([
+        {"id": "Alpha State", "slug": "alpha-state", "name": "Alpha State", "seasons": [2025, 2026]},
+        {"id": "Beta Tech", "slug": "beta-tech", "name": "Beta Tech", "seasons": [2025, 2026]},
+        {"id": "Gamma", "slug": "gamma", "name": "Gamma", "seasons": [2025, 2026]},
+        {"id": "Old U", "slug": "old-u", "name": "Old U", "seasons": [2025]}]), encoding="utf-8")
+    (data / "meta.json").write_text(json.dumps({"seasons": [2025, 2026]}), encoding="utf-8")
+    (data / "portal" / "index.json").write_text(json.dumps({"windows": [{"window": 2027, "as_of": "2026-12-04", "opens": "2027-01", "players": 1}]}),
+                                                encoding="utf-8")
+    (data / "portal" / "programs_2027.json").write_text(json.dumps({"programs": [{"team": "Beta Tech"}, {"team": "Old U"}]}), encoding="utf-8")
+    b = CP.team_sections(data)
+    assert set(b) == {"alpha-state", "beta-tech", "old-u"}                       # Gamma: no one moving, not on the board
+    assert "No Beta Tech player is listed as leaving" in b["beta-tech"] and "portal-board.html?prog=Beta%20Tech" in b["beta-tech"]
+    assert "<li>" not in b["beta-tech"] and "Leaving (1)" in b["alpha-state"]
+    heads = CP.team_heads(data)
+    assert heads == {"alpha-state": ("Alpha State transfer portal and 2026 power rating", 1, 0),
+                     "beta-tech": ("Beta Tech transfer portal and 2026 power rating", 0, 0)}     # Old U left FBS: its title stays
+    old = "Alpha State (Sun Belt) through week 14 of 2026: 8–5, power rating +5.5, 38th of 138 FBS teams. Offense, defense, polls and every game by week."
+    new = CP.team_description(old, 1, 2)
+    assert new.startswith(old.split(". ")[0] + ". Transfer portal: 1 player leaving, 2 committed.") and 120 <= len(new) <= 155
+    assert "Transfer portal: its openings" in CP.team_description(old, 0, 0)
+    assert CP.team_description("Short.", 1, 0) == "Short."                     # nothing fits: the page keeps what it had
+    page = ('<head><title>Alpha State football 2026: power rating by week – Sparvi</title>\n<meta name="description" content="A &amp; B. Tail.">\n'
+            '<meta property="og:title" content="Alpha State football 2026: power rating by week">\n<meta property="og:description" content="A &amp; B. Tail.">'
+            '<meta name="twitter:title" content="Alpha State football 2026: power rating by week"></head>')
+    out = CP.retitle(page, "Alpha State transfer portal", lambda d: d.replace("Tail", "Portal > all"))
+    assert "<title>Alpha State transfer portal – Sparvi</title>" in out and out.count('content="Alpha State transfer portal"') == 2
+    assert out.count('content="A &amp; B. Portal &gt; all."') == 2 and "power rating by week" not in out
+    long = "Bartholomew Fitzgerald-Montana"
+    assert CP.team_title("Florida International", 2031) == "Florida International transfer portal, 2031 rating"
+    assert CP.team_title(long, 2031) == f"{long} portal, 2031 rating"
+
+
+def test_every_current_teams_new_title_and_description_fit_and_are_unique():
+    """On the committed data: each retitled page's title fits the site's limit and starts with the team, each
+    description built from the team's own one is 120 to 155 characters, and no two teams share either."""
+    from cfb import team_summary as S
+    from sparvi.config import cfb
+    data = ROOT / "site" / "data" / "cfb"
+    teams = json.loads((data / "teams.json").read_text(encoding="utf-8"))
+    meta = json.loads((data / "meta.json").read_text(encoding="utf-8"))
+    last = meta["seasons"][-1]
+    L = S.League(json.loads((data / f"team_week_{last}.json").read_text(encoding="utf-8")),
+                 json.loads((data / f"team_games_{last}.json").read_text(encoding="utf-8")), teams)
+    heads = CP.team_heads(data)
+    titles, descs = set(), set()
+    for t in teams:
+        if t["slug"] not in heads:
+            continue
+        title, leaving, arriving = heads[t["slug"]]
+        seasons = [s for s in t["seasons"] if s in meta["seasons"]]
+        desc = CP.team_description(S.page_description(L, t, last, seasons[0], cfb().season, last), leaving, arriving)
+        assert title.startswith(t["name"]) and len(title) <= CP.TITLE_BUDGET and str(last) in title and "portal" in title, title
+        assert 120 <= len(desc) <= 155 and "ransfer portal" in desc, desc
+        titles.add(title)
+        descs.add(desc)
+    assert len(titles) == len(descs) == len(heads) and (not heads or len(heads) > 100)
+
+
 def test_a_team_page_lists_its_defenders_too_and_links_its_defensive_openings(tmp_path):
     """DEF-TEAM: defenders join the same two lists, after the offense and front to back; a team with only defenders
     moving gets a block; a program on the defenders' file links its openings; a defenders' file for another window adds
