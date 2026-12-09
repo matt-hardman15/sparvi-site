@@ -541,6 +541,71 @@ def _value_reading(bucket, which: str, as_of: pd.Timestamp, held: dict, resume: 
     return 0
 
 
+# ---- 5e: the share of a player who is back (SHARE-LEVEL; registered Dec 9 2026, after the opening) ----------------------
+SHARE_BACK_CARD = "models/cfb/player_share/card.yml"
+
+
+def registered_share_back(root=ROOT) -> dict:
+    """The entry of the share given that a player is back (`clean_test` in the share card: registered after the opening,
+    apart from the candidates frozen before it). It must name its frozen file."""
+    entry = yaml.safe_load((root / SHARE_BACK_CARD).read_text(encoding="utf-8")).get("clean_test")
+    if not isinstance(entry, dict) or entry.get("problem") != "share_back":
+        raise NotFrozen(f"share_back: no entry is registered in {SHARE_BACK_CARD}")
+    f = entry.get("frozen")
+    if not isinstance(f, dict) or len(str(f.get("sha256", ""))) != 64 or not f.get("object"):
+        raise NotFrozen("share_back: the entry has no frozen file; nothing is read before it has one")
+    return entry
+
+
+def share_back(season: int, as_of: pd.Timestamp, entry: dict, frozen: pd.DataFrame, log=print) -> dict:
+    """The registered test: the frozen predictions of players who were then on the same team in `season` (read as of
+    `as_of`), against their share of its work, by `component` (rank correlation within position against each registered
+    baseline, players resampled). Beside it, not gating: the level by last season's share, and the same score over
+    every frozen row. Aggregates only."""
+    from cfb.research import share_back as SB
+    with opened(season, as_of) as ctx:
+        store.load_groups()
+        y = targets.outcomes(ctx, season)
+    stay = frozen["entity"].map(y["y_stay"])
+    back = frozen[(stay == 1).to_numpy()].reset_index(drop=True)
+    res = component(entry, back, y["y_share"], season)
+    t = back.assign(y=back["entity"].map(y["y_share"]), pred=back["prediction"], share_l1=back["continues"])
+    res.update({"run": True, "rows_frozen": int(len(frozen)), "were_back": round(float((stay == 1).mean()), 4),
+                "not_on_a_team_the_season_before": int(stay.isna().sum()), "level": SB.level(t[t["y"].notna()]),
+                "every_frozen_row": component(entry, frozen, y["y_share"], season), "boot": BOOT, "seed": SEED})
+    log(f"share_back on {season}: {res['rows_scored']:,} of {len(frozen):,} frozen rows were back; within {res.get('within')}; "
+        f"gate {'passed' if res['passed'] else 'not passed'}")
+    return res
+
+
+def _share_back_reading(bucket, which: str, as_of: pd.Timestamp, held: dict, resume: str, path) -> int:
+    """The test's one reading of the sealed season for `which` ("share_back_first" or "share_back_final"): refused
+    before the opening it follows has its result on record, for another date or other games than that opening's, and
+    a second time."""
+    entry = registered_share_back()
+    base = which.removeprefix("share_back_")
+    first = bucket.get(RECORD.format(season=SEASON, which=base))
+    then = bucket.get(RESULT.format(season=SEASON, which=base))
+    if first is None or then is None:
+        raise SystemExit(f"season {SEASON}'s {base} opening has no result on record: this test reads what that opening read")
+    if json.loads(first)["as_of"] != str(as_of.date()):
+        raise SystemExit(f"the {base} opening read the season as of {json.loads(first)['as_of']}; this test reads the same date")
+    games = json.loads(then)["opening"]["games"]
+    if games["last"] != held["last"] or int(games["completed_games"]) != int(held["completed_games"]):
+        raise SystemExit(f"the {base} opening read {games['completed_games']} finished games to {games['last']}; this reading holds "
+                         f"{held['completed_games']} to {held['last']}: nothing is read")
+    frozen = frozen_file(entry, bucket)
+    print(f"the frozen file is the one registered ({len(frozen):,} rows); games on file to {held['last']}, as at the opening", flush=True)
+    entries = {"share_back": entry}
+    rec = resume_opening(bucket, SEASON, which, as_of, entries, resume) if resume else record_opening(bucket, SEASON, which, as_of, entries)
+    res = {"opening": {**rec, "games": held}, "share_back": share_back(SEASON, as_of, entry, frozen, log=lambda s: print(s, flush=True))}
+    data = (json.dumps(_plain(res), indent=1, sort_keys=True) + "\n").encode("utf-8")
+    key = store_result(bucket, SEASON, which, data)
+    path.write_bytes(data)
+    print(f"wrote {path.relative_to(ROOT)}; the same file is stored as {key}")
+    return 0
+
+
 # ---- the dress rehearsal: one candidate through the opening's scoring, on a finished season ---------------------------------
 def dress(name: str, frozen: pd.DataFrame, season: int, as_of: pd.Timestamp, entry: dict | None = None, log=print) -> dict:
     """VAULT-DRESS. `frozen` is a finished season's predictions made as if it were sealed (the freeze's rehearsal), read
@@ -688,6 +753,7 @@ def main() -> int:
     ap.add_argument("--recover", action="store_true", help="write out the stored result of a finished opening; nothing is read or scored")
     ap.add_argument("--yards", action="store_true", help="the yards test (registered after the opening): its own record, read once; needs the opening's")
     ap.add_argument("--value", action="store_true", help="the value index's clean test (registered after the opening): its own record, read once; needs the opening's")
+    ap.add_argument("--share-back", action="store_true", help="the share of a player who is back (registered after the opening): its own record, read once; needs the opening's")
     a = ap.parse_args()
     as_of = pd.Timestamp(a.as_of)
     OUT.mkdir(parents=True, exist_ok=True)
@@ -701,7 +767,7 @@ def main() -> int:
         return 0
     if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("GITHUB_REF") != "refs/heads/main":
         raise SystemExit("the vault is opened by an Actions run on main, with the private bucket")
-    which = ("yards_" if a.yards else "value_" if a.value else "") + ("final" if a.rescore else "first")
+    which = ("yards_" if a.yards else "value_" if a.value else "share_back_" if a.share_back else "") + ("final" if a.rescore else "first")
     if a.rescore and as_of < store.block_date(SEASON):
         raise SystemExit(f"the rescore is read on or after {store.block_date(SEASON).date()}, when the season is finished")
     from ingest.common.snapshots import store_from_env
@@ -725,6 +791,8 @@ def main() -> int:
         return _yards_reading(bucket, which, as_of, held, a.resume, path)
     if a.value:
         return _value_reading(bucket, which, as_of, held, a.resume, path)
+    if a.share_back:
+        return _share_back_reading(bucket, which, as_of, held, a.resume, path)
     entries = registered()
     files = {p: frozen_file(e, bucket) for p, e in entries.items()}
     print(f"{len(files)} frozen files fetched and their hashes hold: {', '.join(sorted(files))}; games on file to {held['last']}", flush=True)

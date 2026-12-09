@@ -1,6 +1,7 @@
 """A share model for players who are back: development folds only (SHARE-LEVEL, Dec 9 2026).
 
     python -m cfb.research.share_back --trials 40        -> cfb/research/output/share_back.json (aggregates)
+    python -m cfb.research.share_back --freeze --trials 40   -> cfb/research/output/freeze_share_back.json (the frozen file goes to the bucket)
     python -m cfb.research.share_back --rule             -> cfb/research/output/share_back_rule.json (who the rule gets wrong)
 
 `cfb_player_share` 1.0.0 projects a player's share of his team's work next season with 0 for anyone who is on no team
@@ -71,7 +72,8 @@ def _miss_edge(g: pd.DataFrame, rng: np.random.Generator) -> dict:
 
 
 def level(t: pd.DataFrame, seed: int = SEED) -> list[dict]:
-    """`t`: segment, entity, share_l1, continues, pred, y, held. One line a position and band of last season's share."""
+    """`t`: segment, entity, share_l1, continues, pred, y, and for the range's columns lo, hi, held. One line a position
+    and band of last season's share."""
     rng, out = np.random.default_rng(seed), []
     t = t.assign(band=bucket(t["share_l1"]))
     for seg, s in t.groupby("segment"):
@@ -86,8 +88,8 @@ def level(t: pd.DataFrame, seed: int = SEED) -> list[dict]:
                         "actual": round(float(y.mean()), 4), "projected_median": round(float(g["pred"].median()), 4),
                         "actual_median": round(float(np.median(y)), 4), "actual_under_a_tenth": round(float((y < LOW).mean()), 4),
                         "actual_median_of_the_rest": round(float(np.median(rest)), 4) if len(rest) else None,
-                        "range_held": round(float(g["held"].mean()), 4), "range_width": round(float((g["hi"] - g["lo"]).mean()), 4),
-                        **_miss_edge(g, rng)})
+                        **({"range_held": round(float(g["held"].mean()), 4), "range_width": round(float((g["hi"] - g["lo"]).mean()), 4)}
+                           if "held" in g.columns else {}), **_miss_edge(g, rng)})
     return out
 
 
@@ -187,6 +189,48 @@ def rule(log=print) -> dict:
             "code": os.environ.get("GITHUB_SHA", ""), "run": os.environ.get("GITHUB_RUN_ID", "")}
 
 
+def not_filed(rows: pd.DataFrame) -> pd.DataFrame:
+    """A season's share rows built with no outcome, without the players who had filed a portal entry by the date."""
+    return rows[rows["who_portal_in"].astype(float).fillna(0.0) == 0].reset_index(drop=True)
+
+
+def problem(d: pd.DataFrame) -> S.Problem:
+    """The share problem on the players who were back with no entry filed (`back`)."""
+    from cfb.research import matrix_problems as MP
+    return dataclasses.replace(MP.share(d[back(d)]), name="share_back")
+
+
+def freeze(n_trials: int, seed: int, bucket, log=print) -> dict:
+    """The registered procedure on the sealed season (CFBM-V's freeze, for this problem): the search's trials ranked on
+    the two seasons before it, the best three fitted on every finished season's players who were back and averaged,
+    for every share row of the sealed season with no portal entry filed by its decision date. No outcome of that
+    season exists in the rows (a frame that carries one is refused, search.py `freeze`). First the same thing one
+    season back, as if that season were sealed, scored on its players who were back: the rehearsal."""
+    from cfb.research import freeze as FZ
+    from cfb.research import matrix_problems as MP
+    from cfb.research import store, targets
+    store.load_groups()
+    last = targets.VAULT - 1
+    p = problem(MP.frames(last, ctx=store.Ctx()))
+    blind, _ = FZ.aligned(p, not_filed(MP.vault_rows("share", last)))
+    reh = S.freeze(p, blind, n_trials, seed, before=last)
+    known = p.rows.loc[p.rows["season"] == last, ["entity", "segment", "season", "y"]]
+    r = reh["_predictions"].merge(known, on=["entity", "segment"], how="inner")
+    rehearsal = {"season": last, "rows_frozen": int(len(reh["_predictions"])), "rows_scored": int(len(r)), "selected": reh["summary"]["selected"],
+                 "within": round(S.within(r, r["prediction"].to_numpy(float)), 4),
+                 "baselines": {b: round(S.within(r, r[b].to_numpy(float)), 4) for b in p.baselines}}
+    log(f"share_back: rehearsal on {last}: within {rehearsal['within']:.4f} on {rehearsal['rows_scored']:,} of {rehearsal['rows_frozen']:,} frozen rows")
+    del reh, r, blind
+    vault, added = FZ.aligned(p, not_filed(MP.vault_rows("share", targets.VAULT)))
+    fz = S.freeze(p, vault, n_trials, seed, consume=True)
+    data = S.frozen_bytes(fz["_predictions"])
+    rec = FZ.keep("share_back", data, bucket, log=log)
+    return {"problem": "share_back", "freeze": fz["summary"], "rehearsal": rehearsal, **rec, "bytes": len(data), "sealed_inputs_absent": added,
+            "by_segment": {str(k): int(v) for k, v in fz["_predictions"]["segment"].value_counts().sort_index().items()},
+            "code": os.environ.get("GITHUB_SHA", ""), "run": os.environ.get("GITHUB_RUN_ID", ""),
+            "development_record": "cfb/research/output/share_back.json"}
+
+
 def run(n_trials: int, seed: int = 1, log=print) -> dict:
     from cfb.research import matrix_problems as MP
     from cfb.research import serve, store, targets
@@ -202,9 +246,8 @@ def run(n_trials: int, seed: int = 1, log=print) -> dict:
               ["season", "segment", "share_l1", "y_stay", "y_share"]].assign(
         left=d[elig].astype(float), filed=d["who_portal_in"].astype(float).fillna(0.0))
     a = a[a["left"].notna()]
-    keep = back(d)
-    log(f"share rows {int((d['on_team_last_season'] == 1).sum()):,}; back with no entry filed {int(keep.sum()):,}")
-    p = dataclasses.replace(MP.share(d[keep]), name="share_back")
+    log(f"share rows {int((d['on_team_last_season'] == 1).sum()):,}; back with no entry filed {int(back(d).sum()):,}")
+    p = problem(d)
     del d
     r = S.run(p, n_trials, seed, log=log)
     pred = r["_predictions"]
@@ -230,11 +273,20 @@ def run(n_trials: int, seed: int = 1, log=print) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--trials", type=int, default=40)
+    ap.add_argument("--freeze", action="store_true", help="the procedure frozen on the sealed season's rows (no outcome read) -> freeze_share_back.json")
     ap.add_argument("--rule", action="store_true", help="the rule alone at FBS programs, no search -> share_back_rule.json")
     a = ap.parse_args()
-    ap_out = OUT.with_name("share_back_rule.json") if a.rule else OUT
+    ap_out = OUT.with_name("share_back_rule.json") if a.rule else OUT.with_name("freeze_share_back.json") if a.freeze else OUT
     from cfb.research import vault as V
-    res = rule(log=lambda s: print(s, flush=True)) if a.rule else run(a.trials, log=lambda s: print(s, flush=True))
+    say = lambda s: print(s, flush=True)      # noqa: E731
+    if a.freeze:
+        from ingest.common.snapshots import store_from_env
+        bucket = store_from_env()
+        if bucket is None and os.environ.get("GITHUB_ACTIONS"):
+            raise SystemExit("no bucket: a freeze on a runner must store its file")
+        res = freeze(a.trials, 1, bucket, log=say)
+    else:
+        res = rule(log=say) if a.rule else run(a.trials, log=say)
     ap_out.write_text(json.dumps(V._plain(res), indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     print(f"wrote {ap_out.relative_to(ROOT)}")
     return 0
