@@ -151,6 +151,19 @@ backtest:
     ci_excludes_zero: true
   gate_decided: 'Matt, 2026-12-02: its own test, strict against every baseline within position group: for each baseline
     named, the 90% interval of the candidate''s edge (players resampled) is above zero'
+  covers: 'it has one clean test, and the board reads it earlier than that test did. The procedure behind this version
+    was frozen before the 2026 season was read and scored once, on the regular season, on December 3, 2026 (9,224
+    players): it ranked players within a position by their share of their team''s work better than every registered
+    baseline (rank correlation 0.55 vs. his share last season 0.36, his share over three seasons 0.36 and his share
+    adjusted for a change of level 0.38, each edge''s 90% interval above zero). One season does not settle it; the
+    full season is scored again after the January final. The version on the board is that procedure run again with
+    2026 among the seasons it learns from, which no test has scored yet. And the tested predictions were made as
+    of May 1, after the transfer window; the board reads the model in December. Read on December 3, 2025, the same
+    procedure ordered the 2026 players within a position much as the tested predictions did (rank correlation 0.94),
+    and that reading was not scored'
+  covers_added: '2026-12-09 (Matt: validated stands, VALIDATED-COVERS). What the passing report covers and what
+    it does not, printed beside "validated" wherever the status is cited. It is this card''s experimental reason,
+    word for word; change the two together. The test, its rows and its gate are unchanged'
   limits: One season. The tested predictions were made as of May 1; the board reads the model in December, before
     the transfer window, and that reading has not been scored. A share says who gets the work, not how well he plays.
   stored_result:

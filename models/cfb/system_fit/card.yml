@@ -156,6 +156,18 @@ backtest:
     and profile only, the 90% interval of the edge (bootstrap by player) must be above zero. Matt, 2026-11-30 (G-FIT):
     the same rule on the rank correlation with year-one share, and against his share before the move as a fourth
     baseline'
+  covers: 'it has one clean test, and the board reads it earlier than that test did. The procedure behind this version
+    was frozen before the 2026 season was read and scored once, on the regular season, on December 3, 2026 (877
+    signed transfers): it ranked them by their year-one share of the new team''s work better than every registered
+    baseline and than the version it replaces: rank correlation 0.45 vs. the earlier version 0.37, raw production
+    0.30, profile only 0.29, share before the move 0.28 and transfer rating 0.16, each edge''s 90% interval above
+    zero. One season does not settle it; the full season is scored again after the January final. The version on
+    the board is that procedure run again with 2026 among the seasons it learns from, which no test has scored yet.
+    And that test read a window after it closed: read on January 15 of the 2025 window, as the board reads one,
+    the same procedure''s edge over a player''s share before the move could not be told from zero (629 signed transfers)'
+  covers_added: '2026-12-09 (Matt: validated stands, VALIDATED-COVERS). What the passing report covers and what
+    it does not, printed beside "validated" wherever the status is cited. It is this card''s experimental reason,
+    word for word; change the two together. The test, its rows and its gate are unchanged'
   amended: '2026-11-30 (Matt, G-FIT; PLAN-cfb-models, Phase 0 decision 2). The primary metric changes from recall
     at 10 over successful transfers to the rank correlation of the score with a signee''s year-one share of the
     team''s work, and a fourth baseline is added (his share before the move). Reason, from the Phase 0 power analysis
