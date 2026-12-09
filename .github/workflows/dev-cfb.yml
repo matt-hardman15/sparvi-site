@@ -76,6 +76,9 @@ on:
           - proj-folds
           - board-defense
           - board-room
+          - share-early-table
+          - share-early
+          - board-specialists
       seasons:
         description: "features: target seasons to rebuild with later data removed (years, space-separated)"
         type: string
@@ -106,7 +109,7 @@ on:
         type: boolean
         default: false
       dates:
-        description: "serve-early: dates in the last finished window, comma-separated (YYYY-MM-DD,YYYY-MM-DD)"
+        description: "serve-early, share-early: dates in the last finished window, comma-separated (YYYY-MM-DD,YYYY-MM-DD); share-early refits as of the first"
         type: string
         default: ""
       resume:
@@ -197,7 +200,7 @@ jobs:
       # refit lost its runner three times. A lost runner takes its log with it. Swap on the runner's disk gives the
       # same arithmetic room to finish, more slowly while it is used.
       - name: More swap for the trials
-        if: inputs.task == 'refit' || inputs.task == 'refit-rehearse'
+        if: inputs.task == 'refit' || inputs.task == 'refit-rehearse' || inputs.task == 'share-early'
         run: |
           sudo fallocate -l 24G /swap_trials
           sudo chmod 600 /swap_trials
@@ -240,7 +243,7 @@ jobs:
         run: echo "id=$(grep -m1 'model name' /proc/cpuinfo | sha1sum | cut -c1-12)" >> "$GITHUB_OUTPUT"
 
       - name: Restore earlier blocks
-        if: inputs.task != 'inventory' && inputs.task != 'board-defense'
+        if: inputs.task != 'inventory' && inputs.task != 'board-defense' && inputs.task != 'board-specialists'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: data/raw/cfb/research/blocks
@@ -248,11 +251,11 @@ jobs:
           restore-keys: cfb-research-blocks-${{ steps.cpu.outputs.id }}-
 
       - name: Build every feature matrix
-        if: inputs.task != 'inventory' && inputs.task != 'board-defense'
+        if: inputs.task != 'inventory' && inputs.task != 'board-defense' && inputs.task != 'board-specialists'
         run: uv run python -m cfb.research.features_build
 
       - name: Save the blocks
-        if: ${{ always() && inputs.task != 'inventory' && inputs.task != 'board-defense' }}    # also after a failure or the time limit, so the next run resumes
+        if: ${{ always() && inputs.task != 'inventory' && inputs.task != 'board-defense' && inputs.task != 'board-specialists' }}    # also after a failure or the time limit, so the next run resumes
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: data/raw/cfb/research/blocks
@@ -516,6 +519,12 @@ jobs:
         if: inputs.task == 'board-defense'
         run: uv run python scripts/dev_board_defense.py ${AS_OF:+--as-of "$AS_OF"}
 
+      # ST-PAGES: the kickers' and punters' step of the daily board job on this runner's data, with the standing tests
+      # and the page builder on what it wrote (scripts/dev_board_specialists.py). Nothing is committed; counts only.
+      - name: Kickers and punters on the board, a dry run (counts only)
+        if: inputs.task == 'board-specialists'
+        run: uv run python scripts/dev_board_specialists.py ${AS_OF:+--as-of "$AS_OF"}
+
       # CFBM-PUBLISH (4): the returning rooms as the daily board job will make them, on this runner's data, for the date
       # of the board on file, with the standing tests on what it wrote (scripts/dev_board_room.py). Nothing is committed:
       # the rooms file names players and stays on the runner; the summary holds counts and distributions.
@@ -531,6 +540,26 @@ jobs:
       - name: Summary of the scored rooms (aggregate file only)
         if: inputs.task == 'board-room'
         run: uv run python scripts/dev_results.py emit cfb/research/output/served_board_share.json
+
+      # SHARE-EARLY: the share procedure read in December, scored on the last finished season (cfb/research/share_early.py).
+      # Two runs: the table of ranges from the seasons before that one, then (with that file committed to the branch)
+      # the procedure refitted as of the first date and read on each. Nothing of the sealed season is read and nothing
+      # is stored; the two files hold counts and statistics.
+      - name: The ranges a December reading would have had (the search's errors on earlier seasons)
+        if: inputs.task == 'share-early-table'
+        run: uv run python -m cfb.research.share_early --table --trials "$TRIALS"
+
+      - name: The table (aggregate file only)
+        if: inputs.task == 'share-early-table'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/share_early_table.json
+
+      - name: The share procedure read in December, scored on the finished season
+        if: inputs.task == 'share-early'
+        run: uv run python -m cfb.research.share_early --dates "$DATES" --trials "$TRIALS"
+
+      - name: The readings, scored (aggregate file only)
+        if: inputs.task == 'share-early'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/share_early.json
 
       # The range a served prediction is shown with: the search's own errors on its test seasons, tabled (aggregates).
       - name: Table the procedure's errors on its test seasons

@@ -72,6 +72,10 @@ table.room-t td, table.room-t th { white-space: normal; }
   font: inherit; font-size: .9rem; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--ink);
   border: 1px solid var(--rule); border-radius: 5px; padding: .3rem .5rem; background: var(--paper); min-width: 7rem; }
 .controls input[type=search] { min-width: 13rem; }
+/* The portal's one list (/cfb/players/): a tick box beside its words, the compare line above the table, a tick in a name's cell. */
+.controls label.check { flex-direction: row; align-items: center; gap: .35rem; text-transform: none; letter-spacing: 0; font-size: .85rem; font-weight: 400; }
+#cmp.pager { justify-content: flex-start; flex-wrap: wrap; gap: .3rem .6rem; margin: 0 0 .6rem; }
+#players input.cmp { margin-right: .45rem; vertical-align: middle; }
 .seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--rule); border-radius: 5px; overflow: hidden; }
 .seg button { font: inherit; font-size: .85rem; border: 0; background: var(--paper); padding: .3rem .7rem; color: var(--ink-2); cursor: pointer; }
 .seg button + button { border-left: 1px solid var(--rule); }

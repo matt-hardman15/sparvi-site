@@ -6,6 +6,8 @@ page-layout: full
 ---
 
 ::: {.no-print}
+[Transfer portal: every player on one list](/cfb/players/)
+
 Put two or three players from the [transfer portal board](/cfb/tools/portal-board.html) next to each other: who each is, what he did last season, where he ranks at his position in each part of his game, and where he fits. Pick a **program** to add what each is projected to do there. The address of the page keeps the players you chose, so a comparison can be sent as a link or printed. Every player also has [a page of his own](/cfb/players/); team pages: [all FBS teams](/cfb/).
 :::
 

@@ -1,0 +1,547 @@
+{
+  "run_id": "c82ccb270403",
+  "model": "cfb_defender_profile",
+  "version": "1.2.0",
+  "kind": "full",
+  "ran_at": "2026-12-09T16:54:44Z",
+  "code_sha": "77f99634c27a9288e49df19d0b552445b2a18b34",
+  "lockfile": "acc95e9b1b0bd1f0",
+  "preregistered_at": "2026-12-06",
+  "spec": {
+    "preregistered_at": "2026-12-06",
+    "registration": "cfb/defense/registration.yml",
+    "module": "models/cfb/defender_profile/backtest.py",
+    "target": "For every graded component and position: the season-t opponent-adjusted (not shrunk) rate of a regular in seasons t-1 and t, standardized within component, position and season.",
+    "prediction": "His season t-1 opponent-adjusted, shrunk rate.",
+    "rows": "Movers: regulars in both seasons who played for a different team in season t than in t-1.",
+    "decision_dates": "February 1 of the outcome season (after the bowls of season t-1)",
+    "splits": {
+      "type": "walk_forward",
+      "first_test": 2025,
+      "last_test": 2025,
+      "train_window": 1,
+      "predictor_lag": 1,
+      "decision": "02-01",
+      "resolve": "+1:03-01",
+      "fast_folds": 1
+    },
+    "group_by": "none: the profile has no fitted weights; each season's values come from that season's lines and plays alone",
+    "baselines": [
+      "last_season"
+    ],
+    "baseline_definitions": {
+      "last_season": "his raw rate in season t-1"
+    },
+    "primary_metric": "spearman_r",
+    "within": [
+      "fold",
+      "component",
+      "position"
+    ],
+    "metric_definition": "Rank correlation inside each component, position and season, averaged with each cell's rows as its weight; a cell under 20 rows is left out. Pearson on the ranks, ties sharing their average rank.",
+    "block": "player",
+    "bootstrap": 2000,
+    "seed": 7,
+    "permutation_seeds": 10,
+    "pass_gate": {
+      "beats_baseline": [
+        "last_season"
+      ],
+      "ci_excludes_zero": true
+    },
+    "gate_decided": "Matt, 2026-12-06 (D2): strict. The 90% interval of the edge over the baseline is above zero.",
+    "test_fold": 2025,
+    "reported_not_gated": [
+      "the same for every regular, not only movers",
+      "by position and by component",
+      "split-half reliability, adjusted against raw",
+      "whether a player's game values still track the opposing offense after adjustment"
+    ],
+    "if_not_passed": "The profile ships only with an `experimental:` reason on the card and the pages, with this result stated.",
+    "harness_fields": "Added when the registration's block was copied here, for the harness and nothing else: `module`, `registration`, `splits` (the one fold `test_fold` names; the outcome is read after the bowls), `decision_dates`, `group_by`, `baselines` as the list the harness reads (its wording is under `baseline_definitions`), `permutation_seeds` (the label-permutation test averages ten shuffles, as the offensive profile's does) and `gate_decided`. Target, prediction, rows, baseline, metric, block, bootstrap, seed and gate are the registration's, word for word.",
+    "amended": "2026-12-06, before the test season was read (cfb/defense/registration.yml, `amended`): hurries are a count at every position and are not among the graded components (Matt); and this card was written with the registered run, because a pull request that adds a card runs the card's last fold.",
+    "vault": {
+      "seasons": [],
+      "accesses": 0,
+      "note": "Season 2026 is not read by this model's test. It is kept clean for the defenders' projection (DEF-PROJ)."
+    }
+  },
+  "folds": [
+    2025
+  ],
+  "evaluation": {
+    "metric": "spearman_r",
+    "n": 1334,
+    "point": 0.21787904645297346,
+    "baselines": {
+      "last_season": {
+        "value": 0.20664681592942596,
+        "paired": {
+          "est": 0.011232230523547493,
+          "ci90": [
+            -0.003722782965815502,
+            0.026699372928666174
+          ],
+          "n": 1334,
+          "blocks": 353,
+          "bootstrap": 2000,
+          "seed": 7
+        }
+      }
+    },
+    "by_fold": {
+      "2025": 0.21787904645297346
+    },
+    "within": [
+      "fold",
+      "component",
+      "position"
+    ],
+    "pooled": {
+      "point": 0.23295827975789116,
+      "last_season": 0.226183695898224
+    },
+    "secondary": {
+      "movers_adjustment_alone": {
+        "n": 1334,
+        "players": 353,
+        "adjusted_only": 0.2108,
+        "last_season": 0.2066,
+        "edge": 0.0041
+      },
+      "by_position": {
+        "CB": {
+          "n": 108,
+          "players": 36,
+          "point": 0.1444,
+          "last_season": 0.1234,
+          "edge": 0.021
+        },
+        "DB": {
+          "n": 288,
+          "players": 72,
+          "point": 0.2042,
+          "last_season": 0.1856,
+          "edge": 0.0186
+        },
+        "EDGE": {
+          "n": 252,
+          "players": 63,
+          "point": 0.2296,
+          "last_season": 0.246,
+          "edge": -0.0164
+        },
+        "IDL": {
+          "n": 276,
+          "players": 69,
+          "point": 0.2109,
+          "last_season": 0.2108,
+          "edge": 0.0001
+        },
+        "LB": {
+          "n": 284,
+          "players": 71,
+          "point": 0.2843,
+          "last_season": 0.2496,
+          "edge": 0.0348
+        },
+        "S": {
+          "n": 126,
+          "players": 42,
+          "point": 0.1543,
+          "last_season": 0.1416,
+          "edge": 0.0128
+        }
+      },
+      "by_component": {
+        "hav": {
+          "n": 353,
+          "players": 353,
+          "point": 0.2404,
+          "last_season": 0.2307,
+          "edge": 0.0097
+        },
+        "pd": {
+          "n": 108,
+          "players": 108,
+          "point": 0.1923,
+          "last_season": 0.1594,
+          "edge": 0.0329
+        },
+        "sack": {
+          "n": 203,
+          "players": 203,
+          "point": 0.173,
+          "last_season": 0.1628,
+          "edge": 0.0102
+        },
+        "tfl": {
+          "n": 317,
+          "players": 317,
+          "point": 0.2202,
+          "last_season": 0.203,
+          "edge": 0.0173
+        },
+        "tkl": {
+          "n": 353,
+          "players": 353,
+          "point": 0.2269,
+          "last_season": 0.2255,
+          "edge": 0.0014
+        }
+      },
+      "predictor_season": 2024,
+      "every_regular": {
+        "n": 5332,
+        "players": 1408,
+        "point": 0.3206,
+        "last_season": 0.3227,
+        "edge": -0.0021
+      },
+      "stayers": {
+        "n": 3998,
+        "players": 1055,
+        "point": 0.358,
+        "last_season": 0.3644,
+        "edge": -0.0064
+      },
+      "split_half": {
+        "tkl": {
+          "CB": {
+            "raw": 0.55,
+            "adjusted": 0.533,
+            "players": 256
+          },
+          "DB": {
+            "raw": 0.695,
+            "adjusted": 0.664,
+            "players": 535
+          },
+          "EDGE": {
+            "raw": 0.632,
+            "adjusted": 0.576,
+            "players": 417
+          },
+          "IDL": {
+            "raw": 0.463,
+            "adjusted": 0.408,
+            "players": 580
+          },
+          "LB": {
+            "raw": 0.813,
+            "adjusted": 0.767,
+            "players": 719
+          },
+          "S": {
+            "raw": 0.737,
+            "adjusted": 0.72,
+            "players": 337
+          }
+        },
+        "tfl": {
+          "CB": {
+            "raw": 0.172,
+            "adjusted": 0.161,
+            "players": 256
+          },
+          "DB": {
+            "raw": 0.335,
+            "adjusted": 0.306,
+            "players": 535
+          },
+          "EDGE": {
+            "raw": 0.419,
+            "adjusted": 0.419,
+            "players": 417
+          },
+          "IDL": {
+            "raw": 0.274,
+            "adjusted": 0.254,
+            "players": 580
+          },
+          "LB": {
+            "raw": 0.433,
+            "adjusted": 0.42,
+            "players": 719
+          },
+          "S": {
+            "raw": 0.36,
+            "adjusted": 0.343,
+            "players": 337
+          }
+        },
+        "hav": {
+          "CB": {
+            "raw": 0.362,
+            "adjusted": 0.379,
+            "players": 256
+          },
+          "DB": {
+            "raw": 0.366,
+            "adjusted": 0.339,
+            "players": 535
+          },
+          "EDGE": {
+            "raw": 0.436,
+            "adjusted": 0.458,
+            "players": 417
+          },
+          "IDL": {
+            "raw": 0.286,
+            "adjusted": 0.283,
+            "players": 580
+          },
+          "LB": {
+            "raw": 0.503,
+            "adjusted": 0.495,
+            "players": 719
+          },
+          "S": {
+            "raw": 0.427,
+            "adjusted": 0.445,
+            "players": 337
+          }
+        },
+        "sack": {
+          "CB": {
+            "raw": 0.171,
+            "adjusted": 0.207,
+            "players": 256
+          },
+          "DB": {
+            "raw": 0.133,
+            "adjusted": 0.106,
+            "players": 535
+          },
+          "EDGE": {
+            "raw": 0.369,
+            "adjusted": 0.365,
+            "players": 417
+          },
+          "IDL": {
+            "raw": 0.241,
+            "adjusted": 0.196,
+            "players": 580
+          },
+          "LB": {
+            "raw": 0.338,
+            "adjusted": 0.272,
+            "players": 719
+          },
+          "S": {
+            "raw": 0.039,
+            "adjusted": 0.043,
+            "players": 337
+          }
+        },
+        "hur": {
+          "CB": {
+            "raw": 0.214,
+            "adjusted": 0.211,
+            "players": 256
+          },
+          "DB": {
+            "raw": 0.084,
+            "adjusted": 0.06,
+            "players": 535
+          },
+          "EDGE": {
+            "raw": 0.295,
+            "adjusted": 0.225,
+            "players": 417
+          },
+          "IDL": {
+            "raw": 0.286,
+            "adjusted": 0.264,
+            "players": 580
+          },
+          "LB": {
+            "raw": 0.278,
+            "adjusted": 0.238,
+            "players": 719
+          },
+          "S": {
+            "raw": 0.236,
+            "adjusted": 0.221,
+            "players": 337
+          }
+        },
+        "pd": {
+          "CB": {
+            "raw": 0.293,
+            "adjusted": 0.294,
+            "players": 256
+          },
+          "DB": {
+            "raw": 0.25,
+            "adjusted": 0.236,
+            "players": 535
+          },
+          "EDGE": {
+            "raw": 0.17,
+            "adjusted": 0.194,
+            "players": 417
+          },
+          "IDL": {
+            "raw": 0.128,
+            "adjusted": 0.114,
+            "players": 580
+          },
+          "LB": {
+            "raw": 0.193,
+            "adjusted": 0.186,
+            "players": 719
+          },
+          "S": {
+            "raw": 0.306,
+            "adjusted": 0.271,
+            "players": 337
+          }
+        },
+        "int": {
+          "CB": {
+            "raw": 0.368,
+            "adjusted": 0.335,
+            "players": 256
+          },
+          "DB": {
+            "raw": 0.061,
+            "adjusted": 0.061,
+            "players": 535
+          },
+          "EDGE": {
+            "raw": -0.035,
+            "adjusted": -0.036,
+            "players": 417
+          },
+          "IDL": {
+            "raw": -0.018,
+            "adjusted": -0.018,
+            "players": 580
+          },
+          "LB": {
+            "raw": 0.068,
+            "adjusted": 0.069,
+            "players": 719
+          },
+          "S": {
+            "raw": 0.286,
+            "adjusted": 0.261,
+            "players": 337
+          }
+        }
+      },
+      "tracks_offense": {
+        "tkl": {
+          "raw": 0.0744,
+          "adjusted": -0.2481
+        },
+        "tfl": {
+          "raw": 0.081,
+          "adjusted": 0.0168
+        },
+        "hav": {
+          "raw": 0.0928,
+          "adjusted": 0.0054
+        },
+        "sack": {
+          "raw": 0.1225,
+          "adjusted": 0.073
+        },
+        "hur": {
+          "raw": 0.0976,
+          "adjusted": 0.0804
+        },
+        "pd": {
+          "raw": 0.0939,
+          "adjusted": 0.0562
+        },
+        "int": {
+          "raw": 0.1049,
+          "adjusted": 0.0989
+        }
+      }
+    }
+  },
+  "gate": {
+    "checks": {
+      "beats_baseline": true,
+      "min_skill": true,
+      "ci_excludes_zero": false
+    },
+    "passed": false,
+    "gap": 0.011232230523547493,
+    "per_baseline": {
+      "last_season": {
+        "gap": 0.011232230523547493,
+        "ci90_low": -0.003722782965815502
+      }
+    }
+  },
+  "leakage": {
+    "timestamp": {
+      "passed": true,
+      "folds": [
+        {
+          "fold": 2025,
+          "fit_max_available_at": null,
+          "train_until": "2023-12-31 23:59:59",
+          "predict_max_available_at": "2025-02-01 00:00:00",
+          "decision_date": "2025-02-01 00:00:00",
+          "passes": true
+        }
+      ]
+    },
+    "future_poisoning": {
+      "passed": true,
+      "cutoff": "2025-02-01 00:00:00",
+      "n": 10783
+    },
+    "label_permutation": {
+      "passed": true,
+      "r": -0.008594371886004142,
+      "ci90": [
+        -0.02576137526011999,
+        0.008572631488111708
+      ],
+      "seeds": 10,
+      "r_by_seed": [
+        -0.024,
+        -0.0582,
+        -0.0291,
+        -0.0185,
+        -0.0183,
+        -0.0021,
+        0.0234,
+        0.0286,
+        0.0353,
+        -0.023
+      ],
+      "n": 1334
+    },
+    "too_good": {
+      "passed": true,
+      "r": 0.23295827975789116,
+      "ceiling": 0.9
+    },
+    "entity_overlap": {
+      "passed": true,
+      "not_applicable": "group_by: none: the profile has no fitted weights; each season's values come from that season's lines and plays alone"
+    },
+    "universe": {
+      "passed": true,
+      "predicted": 10783,
+      "scored": 1334,
+      "no_outcome": 9449,
+      "note": "entities without an outcome (retired, injured, too few pitches) can't be scored; they're counted here so survivorship is visible"
+    }
+  },
+  "passed": false,
+  "primary": {
+    "metric": "spearman_r",
+    "point": 0.21787904645297346,
+    "last_season": 0.20664681592942596
+  },
+  "revision_safe": false,
+  "approximate_tables": []
+}

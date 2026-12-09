@@ -77,8 +77,16 @@ def measure(html: str) -> dict:
             "hosts": p.hosts, "text": text}
 
 
+# Tools that are not in the navbar's menu: the portal's four are reached from its one page, /cfb/players/ (PORTAL-HOME,
+# Dec 9 2026). They are still tools to everything that asks (static content, keep-going, ad slots), in the place the
+# menu had them: after the page named here.
+OFF_MENU = {"cfb/tools/matchup.html": ["cfb/tools/portal-board.html", "cfb/tools/portal-compare.html", "cfb/tools/portal-defense.html",
+                                       "cfb/tools/portal-compare-defense.html"]}
+
+
 def tool_pages() -> list[str]:
-    """The tool menu's pages as output paths (from _quarto.yml: every href under the navbar's Tools menu), plus EXTRA_PAGES."""
+    """The tool menu's pages as output paths (from _quarto.yml: every href under the navbar's Tools menu), each followed
+    by the tools OFF_MENU puts after it, plus EXTRA_PAGES."""
     lines = (SITE / "_quarto.yml").read_text(encoding="utf-8").split("\n")
     start = next(i for i, ln in enumerate(lines) if ln.strip() == "- text: Tools")
     indent = len(lines[start]) - len(lines[start].lstrip())
@@ -89,6 +97,10 @@ def tool_pages() -> list[str]:
         m = re.search(r"href:\s*([\w/.-]+\.qmd)", ln)
         if m:
             out.append(m.group(1)[:-4] + ".html")
+            out += OFF_MENU.get(out[-1], [])
+    missing = [a for a in OFF_MENU if a not in out]
+    if missing:
+        raise SystemExit(f"indexable.tool_pages: OFF_MENU follows a page the Tools menu no longer has: {missing}")
     return list(dict.fromkeys(out + EXTRA_PAGES))
 
 

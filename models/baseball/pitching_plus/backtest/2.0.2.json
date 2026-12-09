@@ -1,10 +1,10 @@
 {
-  "run_id": "cf514fe0284e",
+  "run_id": "54e7c81ba279",
   "model": "pitching_plus",
   "version": "2.0.2",
   "kind": "full",
-  "ran_at": "2026-12-01T19:12:52Z",
-  "code_sha": "0e82d993ad613e40021324a06cce8844625cd756",
+  "ran_at": "2026-12-09T17:18:45Z",
+  "code_sha": "77f99634c27a9288e49df19d0b552445b2a18b34",
   "lockfile": "acc95e9b1b0bd1f0",
   "preregistered_at": "2026-11-25",
   "spec": {

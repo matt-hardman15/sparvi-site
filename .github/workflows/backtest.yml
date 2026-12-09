@@ -414,12 +414,14 @@ jobs:
 
       # What the last job needs from this one: the result row, and after a full run the report files it wrote and the
       # lines it added to the run log (the log is one file; each job hands over its own lines).
+      # The patterns end in /*: git matches a quoted pattern against the whole path, so 'models/*/*/backtest' named no
+      # file and no report was committed from Dec 1 to Dec 9 2026 (tests/test_workflows.py runs these commands).
       - name: Collect the result, reports and run-log lines
         if: ${{ !cancelled() }}
         run: |
           mkdir -p out/tree
           if [ "${{ github.event_name }}" != "pull_request" ]; then
-            { git ls-files -m -- 'models/*/*/backtest'; git ls-files -o --exclude-standard -- 'models/*/*/backtest'; } | sort -u \
+            { git ls-files -m -- 'models/*/*/backtest/*'; git ls-files -o --exclude-standard -- 'models/*/*/backtest/*'; } | sort -u \
               | while read -r f; do mkdir -p "out/tree/$(dirname "$f")"; cp "$f" "out/tree/$f"; done
             git diff -U0 -- backtest/runs/runs.jsonl | grep '^+[^+]' | cut -c2- > out/runs.jsonl || true
           fi
