@@ -986,7 +986,8 @@ def act_cfb_players_index(p):
     assert p.locator("#players th[aria-sort='ascending']").text_content() == "School"
     p.locator("#players th", has_text="Position").click(); wait(p, 300)
     pos = col(2)
-    assert pos[0] == "QB" and pos[-1] == "S" and pos.index("RB") > max(i for i, x in enumerate(pos) if x == "QB")
+    order = ["QB", "RB", "WR", "TE", "EDGE", "DL", "LB", "CB", "S", "K", "P"]              # cfb_players.INDEX_POS
+    assert pos[0] == "QB" and pos == sorted(pos, key=order.index) and "S" in pos
     assert p.locator("#players th[aria-sort='ascending']").text_content() == "Position"
     p.locator("#players th", has_text="Position").click(); wait(p, 300)
     assert col(2)[0] == "S" and p.locator("#players th[aria-sort='descending']").text_content() == "Position"
@@ -1307,7 +1308,10 @@ def act_cfb_team(p):
     assert len(p.locator("#quarto-content p").first.text_content()) > 40, "the summary paragraph renders without JS"
     # The portal slot (CFB-PLAYER-PAGES): once on the page; filled only when the open window has this team's players.
     assert p.locator("#team-portal").count() == 1
-    if p.locator("#team-portal h3").count():                 # a page with the block names the portal in its title
+    if p.locator("#team-portal a[href^='/cfb/portal/']").count():      # a program with a portal page: that page has the portal's title
+        assert "transfer portal" not in p.title().lower() and "power rating" in p.title()
+        assert p.locator("#team-portal a[href^='/cfb/portal/']").first.get_attribute("href") == "/cfb/portal/" + p.url.rstrip("/").split("/")[-1] + "/"
+    elif p.locator("#team-portal h3").count():               # a block and no portal page: the team page names the portal in its title
         assert "transfer portal" in p.title() and "ransfer portal" in p.locator("meta[name='description']").get_attribute("content")
     if p.locator("#team-portal li").count():
         assert p.locator("#team-portal li a[href^='/cfb/players/']").count() == p.locator("#team-portal li").count()
@@ -1960,8 +1964,9 @@ def test_portal_board_link_to_a_program_opens_on_its_list(browser, base_url):
             assert p.evaluate("scrollY") > 0 and -60 <= top <= 200, f"the program's note is {top}px from the top of the screen"
             assert p.evaluate("document.querySelector('#t table').getBoundingClientRect().top") < 2 * 844
             why = p.locator("#prog details.why-state:not(#room details)")       # the fit's; the returning room has its own
-            assert why.count() == 1 and not why.evaluate("e => e.open") and "experimental" in p.locator("#prog").inner_text()
-            assert board["model_reason"][:60] in why.text_content()
+            assert why.count() == 1 and not why.evaluate("e => e.open") and board["model_state"] in p.locator("#prog").inner_text()
+            assert (board["model_reason"][:60] if board["model_reason"] else "passing backtest on record") in why.text_content()
+            assert "null" not in why.text_content()
             head = p.locator("#t thead th").all_text_contents()
             assert "Charted yards" in head
             if zero:
