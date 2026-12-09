@@ -1,0 +1,498 @@
+{
+ "absent": [
+  {
+   "last_season": "half or more",
+   "not_back": {
+    "drafted": 23,
+    "no_team_fewer": 13,
+    "no_team_four_or_more_roster_seasons": 17,
+    "on_another_team": 8
+   },
+   "position": "QB",
+   "taken_to_be_back": 282,
+   "were_back": 0.7837,
+   "were_back_by_seasons_left": {
+    "1": {
+     "n": 91,
+     "were_back": 0.6484
+    },
+    "2": {
+     "n": 109,
+     "were_back": 0.7982
+    },
+    "3 or more": {
+     "n": 82,
+     "were_back": 0.9146
+    }
+   },
+   "were_back_by_seasons_since_first_roster": {
+    "1": {
+     "n": 21,
+     "were_back": 0.9524
+    },
+    "2": {
+     "n": 59,
+     "were_back": 0.9153
+    },
+    "3": {
+     "n": 82,
+     "were_back": 0.7317
+    },
+    "4": {
+     "n": 75,
+     "were_back": 0.8
+    },
+    "5 or more": {
+     "n": 45,
+     "were_back": 0.6
+    }
+   },
+   "were_back_not_drafted": 0.8533
+  },
+  {
+   "last_season": "under half",
+   "not_back": {
+    "drafted": 0,
+    "no_team_fewer": 319,
+    "no_team_four_or_more_roster_seasons": 125,
+    "on_another_team": 88
+   },
+   "position": "QB",
+   "taken_to_be_back": 1659,
+   "were_back": 0.6793,
+   "were_back_by_seasons_left": {
+    "1": {
+     "n": 124,
+     "were_back": 0.371
+    },
+    "2": {
+     "n": 258,
+     "were_back": 0.5465
+    },
+    "3 or more": {
+     "n": 1277,
+     "were_back": 0.7361
+    }
+   },
+   "were_back_by_seasons_since_first_roster": {
+    "1": {
+     "n": 683,
+     "were_back": 0.7423
+    },
+    "2": {
+     "n": 437,
+     "were_back": 0.7529
+    },
+    "3": {
+     "n": 295,
+     "were_back": 0.6678
+    },
+    "4": {
+     "n": 160,
+     "were_back": 0.4188
+    },
+    "5 or more": {
+     "n": 84,
+     "were_back": 0.3214
+    }
+   },
+   "were_back_not_drafted": 0.6793
+  },
+  {
+   "last_season": "all",
+   "not_back": {
+    "drafted": 23,
+    "no_team_fewer": 332,
+    "no_team_four_or_more_roster_seasons": 142,
+    "on_another_team": 96
+   },
+   "position": "QB",
+   "taken_to_be_back": 1941,
+   "were_back": 0.6945,
+   "were_back_by_seasons_left": {
+    "1": {
+     "n": 215,
+     "were_back": 0.4884
+    },
+    "2": {
+     "n": 367,
+     "were_back": 0.6213
+    },
+    "3 or more": {
+     "n": 1359,
+     "were_back": 0.7469
+    }
+   },
+   "were_back_by_seasons_since_first_roster": {
+    "1": {
+     "n": 704,
+     "were_back": 0.7486
+    },
+    "2": {
+     "n": 496,
+     "were_back": 0.7722
+    },
+    "3": {
+     "n": 377,
+     "were_back": 0.6817
+    },
+    "4": {
+     "n": 235,
+     "were_back": 0.5404
+    },
+    "5 or more": {
+     "n": 129,
+     "were_back": 0.4186
+    }
+   },
+   "were_back_not_drafted": 0.7028
+  },
+  {
+   "last_season": "half or more",
+   "not_back": {
+    "drafted": 29,
+    "no_team_fewer": 7,
+    "no_team_four_or_more_roster_seasons": 9,
+    "on_another_team": 0
+   },
+   "position": "RB",
+   "taken_to_be_back": 89,
+   "were_back": 0.4944,
+   "were_back_by_seasons_left": {
+    "1": {
+     "n": 34,
+     "were_back": 0.3235
+    },
+    "2": {
+     "n": 39,
+     "were_back": 0.4615
+    }
+   },
+   "were_back_by_seasons_since_first_roster": {
+    "2": {
+     "n": 21,
+     "were_back": 0.9048
+    },
+    "3": {
+     "n": 36,
+     "were_back": 0.3333
+    },
+    "4": {
+     "n": 27,
+     "were_back": 0.4074
+    }
+   },
+   "were_back_not_drafted": 0.7333
+  },
+  {
+   "last_season": "under half",
+   "not_back": {
+    "drafted": 36,
+    "no_team_fewer": 551,
+    "no_team_four_or_more_roster_seasons": 276,
+    "on_another_team": 129
+   },
+   "position": "RB",
+   "taken_to_be_back": 3356,
+   "were_back": 0.7044,
+   "were_back_by_seasons_left": {
+    "1": {
+     "n": 429,
+     "were_back": 0.4988
+    },
+    "2": {
+     "n": 735,
+     "were_back": 0.6667
+    },
+    "3 or more": {
+     "n": 2192,
+     "were_back": 0.7573
+    }
+   },
+   "were_back_by_seasons_since_first_roster": {
+    "1": {
+     "n": 1169,
+     "were_back": 0.8015
+    },
+    "2": {
+     "n": 855,
+     "were_back": 0.7357
+    },
+    "3": {
+     "n": 669,
+     "were_back": 0.6981
+    },
+    "4": {
+     "n": 441,
+     "were_back": 0.551
+    },
+    "5 or more": {
+     "n": 222,
+     "were_back": 0.3964
+    }
+   },
+   "were_back_not_drafted": 0.712
+  },
+  {
+   "last_season": "all",
+   "not_back": {
+    "drafted": 65,
+    "no_team_fewer": 558,
+    "no_team_four_or_more_roster_seasons": 285,
+    "on_another_team": 129
+   },
+   "position": "RB",
+   "taken_to_be_back": 3445,
+   "were_back": 0.699,
+   "were_back_by_seasons_left": {
+    "1": {
+     "n": 463,
+     "were_back": 0.486
+    },
+    "2": {
+     "n": 774,
+     "were_back": 0.6563
+    },
+    "3 or more": {
+     "n": 2208,
+     "were_back": 0.7586
+    }
+   },
+   "were_back_by_seasons_since_first_roster": {
+    "1": {
+     "n": 1171,
+     "were_back": 0.8019
+    },
+    "2": {
+     "n": 876,
+     "were_back": 0.7397
+    },
+    "3": {
+     "n": 705,
+     "were_back": 0.6794
+    },
+    "4": {
+     "n": 468,
+     "were_back": 0.5427
+    },
+    "5 or more": {
+     "n": 225,
+     "were_back": 0.3911
+    }
+   },
+   "were_back_not_drafted": 0.7124
+  },
+  {
+   "last_season": "under half",
+   "not_back": {
+    "drafted": 50,
+    "no_team_fewer": 519,
+    "no_team_four_or_more_roster_seasons": 370,
+    "on_another_team": 99
+   },
+   "position": "TE",
+   "taken_to_be_back": 3355,
+   "were_back": 0.6906,
+   "were_back_by_seasons_left": {
+    "1": {
+     "n": 433,
+     "were_back": 0.3672
+    },
+    "2": {
+     "n": 696,
+     "were_back": 0.6264
+    },
+    "3 or more": {
+     "n": 2226,
+     "were_back": 0.7736
+    }
+   },
+   "were_back_by_seasons_since_first_roster": {
+    "1": {
+     "n": 1034,
+     "were_back": 0.7921
+    },
+    "2": {
+     "n": 829,
+     "were_back": 0.7708
+    },
+    "3": {
+     "n": 724,
+     "were_back": 0.721
+    },
+    "4": {
+     "n": 469,
+     "were_back": 0.5224
+    },
+    "5 or more": {
+     "n": 299,
+     "were_back": 0.3077
+    }
+   },
+   "were_back_not_drafted": 0.7011
+  },
+  {
+   "last_season": "all",
+   "not_back": {
+    "drafted": 50,
+    "no_team_fewer": 519,
+    "no_team_four_or_more_roster_seasons": 370,
+    "on_another_team": 99
+   },
+   "position": "TE",
+   "taken_to_be_back": 3355,
+   "were_back": 0.6906,
+   "were_back_by_seasons_left": {
+    "1": {
+     "n": 433,
+     "were_back": 0.3672
+    },
+    "2": {
+     "n": 696,
+     "were_back": 0.6264
+    },
+    "3 or more": {
+     "n": 2226,
+     "were_back": 0.7736
+    }
+   },
+   "were_back_by_seasons_since_first_roster": {
+    "1": {
+     "n": 1034,
+     "were_back": 0.7921
+    },
+    "2": {
+     "n": 829,
+     "were_back": 0.7708
+    },
+    "3": {
+     "n": 724,
+     "were_back": 0.721
+    },
+    "4": {
+     "n": 469,
+     "were_back": 0.5224
+    },
+    "5 or more": {
+     "n": 299,
+     "were_back": 0.3077
+    }
+   },
+   "were_back_not_drafted": 0.7011
+  },
+  {
+   "last_season": "under half",
+   "not_back": {
+    "drafted": 92,
+    "no_team_fewer": 1125,
+    "no_team_four_or_more_roster_seasons": 533,
+    "on_another_team": 261
+   },
+   "position": "WR",
+   "taken_to_be_back": 6393,
+   "were_back": 0.6854,
+   "were_back_by_seasons_left": {
+    "1": {
+     "n": 805,
+     "were_back": 0.436
+    },
+    "2": {
+     "n": 1316,
+     "were_back": 0.6398
+    },
+    "3 or more": {
+     "n": 4272,
+     "were_back": 0.7465
+    }
+   },
+   "were_back_by_seasons_since_first_roster": {
+    "1": {
+     "n": 2240,
+     "were_back": 0.7612
+    },
+    "2": {
+     "n": 1559,
+     "were_back": 0.7492
+    },
+    "3": {
+     "n": 1303,
+     "were_back": 0.6884
+    },
+    "4": {
+     "n": 847,
+     "were_back": 0.5549
+    },
+    "5 or more": {
+     "n": 444,
+     "were_back": 0.3198
+    }
+   },
+   "were_back_not_drafted": 0.6954
+  },
+  {
+   "last_season": "all",
+   "not_back": {
+    "drafted": 92,
+    "no_team_fewer": 1125,
+    "no_team_four_or_more_roster_seasons": 533,
+    "on_another_team": 261
+   },
+   "position": "WR",
+   "taken_to_be_back": 6393,
+   "were_back": 0.6854,
+   "were_back_by_seasons_left": {
+    "1": {
+     "n": 805,
+     "were_back": 0.436
+    },
+    "2": {
+     "n": 1316,
+     "were_back": 0.6398
+    },
+    "3 or more": {
+     "n": 4272,
+     "were_back": 0.7465
+    }
+   },
+   "were_back_by_seasons_since_first_roster": {
+    "1": {
+     "n": 2240,
+     "were_back": 0.7612
+    },
+    "2": {
+     "n": 1559,
+     "were_back": 0.7492
+    },
+    "3": {
+     "n": 1303,
+     "were_back": 0.6884
+    },
+    "4": {
+     "n": 847,
+     "were_back": 0.5549
+    },
+    "5 or more": {
+     "n": 444,
+     "were_back": 0.3198
+    }
+   },
+   "were_back_not_drafted": 0.6954
+  }
+ ],
+ "code": "553e6ab72ee5a7503d5d6a98b15133d17a521eb9",
+ "decision_date": "May 1",
+ "development_only": true,
+ "estimate_gives_none_left": 1064,
+ "filed_by_the_date": 3509,
+ "level": "FBS programs",
+ "players": 19707,
+ "problem": "share_back_rule",
+ "run": "48386692105",
+ "seasons": [
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "taken_to_be_back": 15134
+}

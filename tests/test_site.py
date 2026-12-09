@@ -1957,9 +1957,10 @@ def test_portal_board_link_to_a_program_opens_on_its_list(browser, base_url):
             assert p.evaluate("scrollY") > 0 and -60 <= top <= 200, f"the program's note is {top}px from the top of the screen"
             assert p.evaluate("document.querySelector('#t table').getBoundingClientRect().top") < 2 * 844
             why = p.locator("#prog details.why-state:not(#room details)")       # the fit's; the returning room has its own
-            assert why.count() == 1 and not why.evaluate("e => e.open") and board["model_state"] in p.locator("#prog").inner_text()
-            assert (board["model_reason"][:60] if board["model_reason"] else "passing backtest on record") in why.text_content()
-            assert "null" not in why.text_content()
+            # The standing is the board's own (experimental with its reason, or validated once its backtest passes: Dec 9 2026).
+            assert why.count() == 1 and not why.evaluate("e => e.open") and f"It is {board['model_state']}." in p.locator("#prog").inner_text()
+            assert (board["model_reason"][:60] if board.get("model_reason") else "passed its registered test") in why.text_content()
+            assert "null" not in why.text_content() and "None." not in why.text_content()
             head = p.locator("#t thead th").all_text_contents()
             assert "Charted yards" in head
             if zero:

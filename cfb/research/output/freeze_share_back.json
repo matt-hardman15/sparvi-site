@@ -1,0 +1,66 @@
+{
+ "by_segment": {
+  "QB": 1132,
+  "RB": 1791,
+  "TE": 1597,
+  "WR": 3380
+ },
+ "bytes": 382476,
+ "code": "f36064ca7d657ec955f0cb596a6b1e0ff7956dd8",
+ "development_record": "cfb/research/output/share_back.json",
+ "freeze": {
+  "baselines": [
+   "continues",
+   "three_season",
+   "translated"
+  ],
+  "players": 7900,
+  "problem": "share_back",
+  "rank_by": "within",
+  "ranked_on": [
+   2024,
+   2025
+  ],
+  "rows": 7900,
+  "season": 2026,
+  "seed": 1,
+  "segments": 4,
+  "selected": [
+   27,
+   17,
+   31
+  ],
+  "selected_score_on_ranking_seasons": {
+   "17": 0.7188,
+   "27": 0.72,
+   "31": 0.7145
+  },
+  "space": "v1",
+  "trained_on": [
+   2018,
+   2025
+  ],
+  "trials": 40
+ },
+ "object": "vault/cfbm/share_back/cd1d5c73cabea35d2e691b4c5e7b2928603bd114d73dcca0e0c79c548e6c2646.csv",
+ "problem": "share_back",
+ "rehearsal": {
+  "baselines": {
+   "continues": 0.6609,
+   "three_season": 0.656,
+   "translated": 0.6609
+  },
+  "rows_frozen": 6339,
+  "rows_scored": 3792,
+  "season": 2025,
+  "selected": [
+   31,
+   17,
+   27
+  ],
+  "within": 0.7053
+ },
+ "run": "48390455550",
+ "sealed_inputs_absent": 36,
+ "sha256": "cd1d5c73cabea35d2e691b4c5e7b2928603bd114d73dcca0e0c79c548e6c2646"
+}
