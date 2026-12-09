@@ -60,6 +60,16 @@ def test_every_builder_returns_content_from_the_data(rel):
     assert m["date"] and m["rows"] == len(s.rows) + 1 and m["words"] >= I.MIN_WORDS, m
 
 
+def test_the_portals_tools_are_still_tools_though_the_menu_has_one_portal_entry():
+    """PORTAL-HOME: the four portal tools are off the navbar and keep their place in the list of tools, so each still
+    gets its static content, its keep-going block and its ad slot."""
+    pages = I.tool_pages()
+    i = pages.index("cfb/tools/matchup.html")
+    assert pages[i + 1:i + 5] == ["cfb/tools/portal-board.html", "cfb/tools/portal-compare.html", "cfb/tools/portal-defense.html",
+                                  "cfb/tools/portal-compare-defense.html"]
+    assert len(pages) == len(set(pages))
+
+
 def test_every_tool_menu_page_has_a_builder_or_is_already_static():
     assert set(I.tool_pages()) - set(I.EXTRA_PAGES) == set(PAGES), "a page in the tool menu needs a builder in site/build/static_pages"
 

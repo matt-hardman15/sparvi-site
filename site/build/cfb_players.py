@@ -5,7 +5,10 @@
   percentile profile, similar players, and the programs he fits best with his projected yards there. Plain HTML: the
   page has no charts and loads no chart library. Each page also carries its record as data (data_block), which the
   comparison tool reads (BOARD-COMPARE): what the page shows and no more, so no second copy is published.
-- /cfb/players/: every player with a page, by the program he played for.
+- /cfb/players/: every player with a page, by the program he played for. Since PORTAL-HOME (Matt, Dec 9 2026) it is
+  the portal's one way in: the hub and the navbar link here, the list filters by side of the ball, position, window
+  and commitment (site/assets/js/portal-index.js), and two or three ticked players open in the comparison for their
+  side. The program board and the defenders' list are linked from it as the views by program.
 
 Reads site/data/cfb/portal/players_<window>.json (cfb/portal/players.py) and the board's own files. A player on two
 windows' boards gets his page from the newer one. Paths come from site/data/cfb/player_urls.json, which only grows
@@ -1151,31 +1154,42 @@ def build(data: Path) -> list[dict]:
     opens = ({t: h["opens"] for t, h in heads.items()} | ({dhead["window"]: dhead["opens"]} if dhead else {})
              | ({shead["window"]: shead["opens"]} if shead else {}))
     listed = sorted([*players, *defenders, *specialists], key=lambda p: (p["from"], INDEX_POS.index(p["pos"]), p["name"], p["id"]))
+    side = {**dict.fromkeys(POS, "o"), **dict.fromkeys(DEF_POS, "d"), **dict.fromkeys(SP_POS, "k")}
     rows = "".join(
-        f'<tr><td><a href="/{PREFIX}{paths[p["id"]]}/">{e(p["name"])}</a></td>'
+        f'<tr data-side="{side[p["pos"]]}" data-cur="{int(p["window"] == newest_window)}" data-path="{e(paths[p["id"]])}">'
+        f'<td><a href="/{PREFIX}{paths[p["id"]]}/">{e(p["name"])}</a></td>'
         f'<td data-k="{INDEX_POS.index(p["pos"]):02d}">{e(p["pos"])}</td><td>{team_link(p["from"])}</td>'
         f'<td>{e(LEVEL.get(p["lvl"], p["lvl"]))}</td><td data-k="{p["window"]}">{e(window_label(opens[p["window"]]))}</td>'
         f'<td>{team_link(p["dest"]) if p.get("dest") else "—"}</td></tr>' for p in listed)
-    blocks = ('<p class="note">Sorted by school. Select a column heading to sort by it; select it again to reverse.</p>'
+    by_program = ('<p>By program: the <a href="/cfb/tools/portal-board.html">portal board</a> has each program\'s offense, its open roles and the '
+                  "entrants who fit them"
+                  + (f', and the <a href="{DEF_LIST}">defenders\' list</a> has each program\'s defensive openings' if defenders else "")
+                  + '. Team pages: <a href="/cfb/teams/">all FBS teams</a>.</p>')
+    blocks = (by_program + '<div class="controls" id="pf"></div><p class="pager" id="cmp" aria-live="polite"></p>'
+              '<p class="note">Sorted by school. Select a column heading to sort by it; select it again to reverse.</p>'
               '<div class="s-table-wrap"><table class="s-table static lefts sortable" id="players"><thead><tr>'
               + "".join(f'<th{' class="sorted asc" aria-sort="ascending"' if h == "School" else ""} scope="col">{h}</th>'
                         for h in ("Player", "Position", "School", "Level", "Window", "Committed to"))
-              + f'</tr></thead><tbody>{rows}</tbody></table></div><script defer src="/assets/js/sort-table.js"></script>')
+              + f'</tr></thead><tbody>{rows}</tbody></table></div><script defer src="/assets/js/sort-table.js"></script>'
+                '<script defer src="/assets/js/portal-index.js"></script>')
     newest = heads[max(heads)]
-    also = (f' Also {len(defenders):,} defenders from the <a href="{DEF_LIST}">portal defenders list</a>, each with a page of his season lines.'
-            if defenders else "")
-    if specialists:
-        also += f" And {count(len(specialists), 'kicker or punter', 'kickers and punters')}, each with a page of his kicking and punting by season."
-    pages.append({"path": PREFIX.rstrip("/"), "title": "College football transfer portal players", "h1": "Transfer portal players",
+    now = [p for p in listed if p["window"] == newest_window]
+    n_side = {k: sum(1 for p in now if side[p["pos"]] == k) for k in "odk"}
+    said = [x for x in (f"{n_side['o']:,} quarterbacks, running backs, receivers and tight ends" if n_side["o"] else None,
+                        count(n_side["d"], "defender") if n_side["d"] else None,
+                        count(n_side["k"], "kicker or punter", "kickers and punters") if n_side["k"] else None) if x]
+    older = len(listed) - len(now)
+    lead = (f"<p>Every player in the transfer portal with a page here, as of {e(long_day(newest['as_of']))}: {listing(said)} in the "
+            f"{e(window_label(opens[newest_window]))}" + (f", and {older:,} from earlier windows" if older else "") + ".</p>"
+            "<p>Filter the list by side of the ball, position or school, open any player's page, or tick two or three players to set them side "
+            "by side. A page has the player's seasons; on offense it also has his percentile profile, similar players and the programs he fits best.</p>")
+    pages.append({"path": PREFIX.rstrip("/"), "title": "College football transfer portal players", "h1": "Transfer portal",
                   "desc": ("Every quarterback, running back, receiver, tight end, defender, kicker and punter in the transfer portal, sortable by "
                            "position or school, each with a page." if specialists else
-                           "Every quarterback, running back, receiver, tight end and defender on the transfer portal board, sortable by position "
-                           "and school, each with his own page."),
+                           "Every quarterback, running back, receiver, tight end and defender in the transfer portal: filter by position or school, "
+                           "compare two or three."),
                   "og": {"title": "Transfer portal players", "kicker": "College football",
                          "sub": f"{len(players):,} quarterbacks, running backs, receivers and tight ends, by program."},
                   "noindex": False,
-                  "body": f'<p>{len(players):,} quarterbacks, running backs, receivers and tight ends who are on the '
-                          f'<a href="/cfb/tools/portal-board.html">transfer portal board</a>, with the program each played for, as of '
-                          f'{e(long_day(newest["as_of"]))}. Each has a page with his seasons, his percentile profile, similar players and the '
-                          f'programs he fits best.{also} Team pages: <a href="/cfb/teams/">all FBS teams</a>.</p>' + blocks})
+                  "body": lead + blocks})
     return pages

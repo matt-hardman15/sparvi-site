@@ -75,14 +75,8 @@ website:
             href: cfb/tools/team-ratings.qmd
           - text: Matchup tool
             href: cfb/tools/matchup.qmd
-          - text: Transfer portal board
-            href: cfb/tools/portal-board.qmd
-          - text: Compare portal players
-            href: cfb/tools/portal-compare.qmd
-          - text: Portal defenders
-            href: cfb/tools/portal-defense.qmd
-          - text: Compare portal defenders
-            href: cfb/tools/portal-compare-defense.qmd
+          - text: Transfer portal
+            href: /cfb/players/
           - text: "---"
           - text: College Basketball
           - text: Team ratings
