@@ -1174,11 +1174,15 @@ def team_portal(data: Path) -> dict[str, dict]:
         parts = [f'<div class="explorer" id="team-portal"><h3>Transfer portal, {e(window_label(head["opens"]))}</h3>']
         if not leaving and not arriving:
             parts.append(f"<p>No {e(team)} player is listed as leaving, and none has committed to it, so far.</p>")
-        if leaving:
-            parts.append(f'<p><strong>Leaving ({len(leaving)})</strong></p><ul class="team-index">' + "".join(link(p, p.get("dest"), "to") for p in leaving) + "</ul>")
-        if arriving:
-            parts.append(f'<p><strong>Committed here ({len(arriving)})</strong></p><ul class="team-index">' + "".join(link(p, p["from"], "from") for p in arriving) + "</ul>")
-        board = (f' <a href="/cfb/tools/portal-board.html?prog={quote(team)}">{e(team)} on the portal board</a>: its openings and the entrants who fit it.'
+        # The two lists are also given on their own: the program's portal page shows them (site/build/cfb_programs.py).
+        gone = (f'<p><strong>Leaving ({len(leaving)})</strong></p><ul class="team-index">' + "".join(link(p, p.get("dest"), "to") for p in leaving) + "</ul>"
+                if leaving else "")
+        came = (f'<p><strong>Committed here ({len(arriving)})</strong></p><ul class="team-index">' + "".join(link(p, p["from"], "from") for p in arriving) + "</ul>"
+                if arriving else "")
+        parts += [x for x in (gone, came) if x]
+        # A program on the board has its own portal page (PORTAL-PROGRAM): offense and defense together. It comes first.
+        board = (f' <a href="/cfb/portal/{s}/">{e(team)}\'s transfer portal page</a>: what opens at each position, its returning room and the entrants who fit.'
+                 f' <a href="/cfb/tools/portal-board.html?prog={quote(team)}">{e(team)} on the portal board</a>: its openings and the entrants who fit it.'
                  if team in programs else ' <a href="/cfb/players/">Transfer portal</a>.')
         if team in def_programs:
             board += (f' <a href="{DEF_LIST}?prog={quote(team)}">{e(team)}\'s defensive openings</a>'
@@ -1189,7 +1193,8 @@ def team_portal(data: Path) -> dict[str, dict]:
                   else "".join(f", {x}" for x in more[:-1]) + (f" and {more[-1]}" if more else "")) + " only")
         parts.append(f'<p class="caption">{who}, in the portal or announced, as of {e(long_day(head["as_of"]))}.'
                      f'{board}</p></div>')
-        out[s] = {"html": "".join(parts), "leaving": len(leaving), "arriving": len(arriving)}
+        out[s] = {"html": "".join(parts), "leaving": len(leaving), "arriving": len(arriving), "leaving_html": gone, "arriving_html": came, "who": who,
+                  "program": team in programs}
     return out
 
 
@@ -1231,15 +1236,17 @@ def retitle(page: str, title: str, describe) -> str:
 
 
 def team_heads(data: Path) -> dict[str, tuple[str, int, int]]:
-    """Team page slug -> (title, leaving, arriving) for every current team's page that carries a portal block. A team
-    that has left FBS keeps its own title: its page opens on an old season, and the portal is not what it is about."""
+    """Team page slug -> (title, leaving, arriving) for a current team's page that carries a portal block and has no
+    portal page of its own. A program on the board has one (PORTAL-PROGRAM, cfb_programs.py), and that page is the one
+    about the program's portal: the team page keeps its ratings title, so the two do not answer the same search. A
+    team that has left FBS keeps its own title too: its page opens on an old season."""
     blocks = team_portal(data)
     if not blocks:
         return {}
     seasons = set(json.loads((data / "meta.json").read_text(encoding="utf-8"))["seasons"])
     out = {}
     for t in json.loads((data / "teams.json").read_text(encoding="utf-8")):
-        if t["slug"] in blocks and max(seasons) in t["seasons"]:
+        if t["slug"] in blocks and max(seasons) in t["seasons"] and not blocks[t["slug"]].get("program"):
             b = blocks[t["slug"]]
             out[t["slug"]] = (team_title(t["name"], max(seasons)), b["leaving"], b["arriving"])
     return out
@@ -1291,13 +1298,13 @@ def build(data: Path) -> list[dict]:
 
     tp = team_portal(data)
 
-    def program_href(team: str, side: str = "o") -> str:
-        return f"/cfb/tools/{'portal-defense' if side == 'd' else 'portal-board'}.html?prog={quote(team, safe=JS_SAFE)}"
+    def program_href(team: str) -> str:
+        return f"/cfb/portal/{slugs[team]}/"
 
-    def portal_link(team: str | None, side: str = "o") -> str:
-        """In the list of portal players: a current program's name goes to its view of the board for the player's side
-        (`Sparvi.cfbProgramLink`); any other school as everywhere else."""
-        return f'<a href="{e(program_href(team, side))}">{e(team)}</a>' if team and slugs.get(team) in tp else team_link(team)
+    def portal_link(team: str | None) -> str:
+        """In the list of portal players: a current program's name goes to its transfer portal page
+        (`Sparvi.cfbProgramLink`; site/build/cfb_programs.py); any other school as everywhere else."""
+        return f'<a href="{program_href(team)}">{e(team)}</a>' if team and slugs.get(team) in tp and tp[slugs[team]].get("program") else team_link(team)
 
     def player_link(x: dict) -> str:
         pid = by_key.get((x["name"], x["team"]))
@@ -1346,9 +1353,9 @@ def build(data: Path) -> list[dict]:
     rows = "".join(     # a lineman is on the offense's side of the list and has no comparison: data-cmp="0", and the script gives him no tick
         f'<tr data-side="{side[p["pos"]]}"{' data-cmp="0"' if p["pos"] in OL_POS else ""} data-cur="{int(p["window"] == newest_window)}" data-path="{e(paths[p["id"]])}">'
         f'<td><a href="/{PREFIX}{paths[p["id"]]}/">{e(p["name"])}</a></td>'
-        f'<td data-k="{INDEX_POS.index(p["pos"]):02d}">{e(p["pos"])}</td><td>{portal_link(p["from"], side[p["pos"]])}</td>'
+        f'<td data-k="{INDEX_POS.index(p["pos"]):02d}">{e(p["pos"])}</td><td>{portal_link(p["from"])}</td>'
         f'<td>{e(LEVEL.get(p["lvl"], p["lvl"]))}</td><td data-k="{p["window"]}">{e(window_label(opens[p["window"]]))}</td>'
-        f'<td>{portal_link(p["dest"], side[p["pos"]]) if p.get("dest") else "—"}</td></tr>' for p in listed)
+        f'<td>{portal_link(p["dest"]) if p.get("dest") else "—"}</td></tr>' for p in listed)
     # The two boards, named for their side, are the page's main ways on (Matt, Dec 9 2026): large cards under the title,
     # then a program's portal page one choice away. The list of players comes after them.
     ways = ('<div class="cards portal-ways">'
@@ -1364,16 +1371,16 @@ def build(data: Path) -> list[dict]:
         def moving(b: dict) -> str:
             said = [x for x in (f"{b['leaving']} leaving" if b["leaving"] else None, f"{b['arriving']} committed" if b["arriving"] else None) if x]
             return ", ".join(said) or "nobody listed yet"
-        teams = sorted(tp, key=lambda sl: names[sl])
+        teams = sorted((sl for sl in tp if tp[sl].get("program")), key=lambda sl: names[sl])      # a program has a portal page
         most = sorted(teams, key=lambda sl: (-(tp[sl]["leaving"] + tp[sl]["arriving"]), names[sl]))[:TEAM_NAV_MOST]
         ways += ('<div class="explorer portal-teams"><h2>By program</h2>'
-                 "<p>A program's view of the offense board: its offense, its open roles, the entrants who fit them and its returning room. "
-                 "Who is leaving it and who has committed to it is also on its team page.</p>"
+                 "<p>Every program has a transfer portal page: who is leaving it, who has committed to it, what opens at each position on "
+                 'offense and defense, its returning room and the entrants who fit. <a href="/cfb/portal/">The list of programs</a>.</p>'
                  '<div class="controls"><label>Program <select id="pf-team"><option value="">Choose a program</option>'
-                 + "".join(f'<option value="{e(program_href(names[sl]))}">{e(names[sl])}: {moving(tp[sl])}</option>' for sl in teams)
+                 + "".join(f'<option value="{program_href(names[sl])}">{e(names[sl])}: {moving(tp[sl])}</option>' for sl in teams)
                  + "</select></label></div>"
                  "<p>Most movement so far: "
-                 + ", ".join(f'<a href="{e(program_href(names[sl]))}">{e(names[sl])}</a> ({tp[sl]["leaving"] + tp[sl]["arriving"]})' for sl in most
+                 + ", ".join(f'<a href="{program_href(names[sl])}">{e(names[sl])}</a> ({tp[sl]["leaving"] + tp[sl]["arriving"]})' for sl in most
                              if tp[sl]["leaving"] + tp[sl]["arriving"])
                  + '. <a href="/cfb/teams/">All FBS teams</a>.</p></div>')
     else:

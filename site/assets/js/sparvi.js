@@ -380,15 +380,15 @@
   // CFB team pages: /cfb/teams/<slug>/, one per team in /data/cfb/teams.json (t = that file's entry).
   S.cfbTeamHref = (t, qs = "") => `/cfb/teams/${t.slug}/${qs ? "?" + qs : ""}`;
   S.cfbTeamLink = (t, label, qs = "") => (t ? `<a href="${S.cfbTeamHref(t, qs)}">${label ?? t.name}</a>` : (label ?? ""));
-  // From a portal page, a current FBS program's name goes to its view of the portal board (side "d": of the defenders'
-  // list). `teams` is the Map of /data/cfb/teams.json by id; a school that has left FBS keeps its team page, and one
-  // with no page is plain text.
-  S.cfbProgramHref = (name, side = "o") => `/cfb/tools/${side === "d" ? "portal-defense" : "portal-board"}.html?prog=${encodeURIComponent(name)}`;
-  S.cfbProgramLink = (teams, name, label, side = "o") => {
+  // From a portal page, a current FBS program's name goes to its transfer portal page, /cfb/portal/<slug>/ (offense and
+  // defense together; site/build/cfb_programs.py). `teams` is the Map of /data/cfb/teams.json by id; a school that has
+  // left FBS keeps its team page, and one with no page is plain text.
+  S.cfbProgramHref = (t) => `/cfb/portal/${t.slug}/`;
+  S.cfbProgramLink = (teams, name, label) => {
     const t = teams.get(name);
     if (!t) return label ?? name;
     teams.lastSeason ??= Math.max(...[...teams.values()].map(x => Math.max(...x.seasons)));
-    return t.seasons.includes(teams.lastSeason) ? `<a href="${S.cfbProgramHref(name, side)}">${label ?? name}</a>` : S.cfbTeamLink(t, label ?? name);
+    return t.seasons.includes(teams.lastSeason) ? `<a href="${S.cfbProgramHref(t)}">${label ?? name}</a>` : S.cfbTeamLink(t, label ?? name);
   };
   // CFB player pages: /cfb/players/<path>/, the path a board row carries as `url` (CFB-PLAYER-PAGES). No path, no link.
   S.cfbPlayerHref = (path) => `/cfb/players/${path}/`;

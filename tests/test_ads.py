@@ -67,6 +67,8 @@ PAGES = {
     "cfb/teams/index.html": page("Teams", EXPLORER),
     "cfb/teams/alabama/index.html": page("Alabama", sec(1) + sec(2) + sec(3)),
     "cfb/players/a-b-1/index.html": page("A B", sec(1) + sec(2) + sec(3), date="2026-12-01", kg=False),
+    "cfb/portal/kansas/index.html": page("Kansas in the transfer portal", sec(1) + sec(2) + sec(3), date="2026-12-01", kg=False),
+    "cfb/portal/index.html": page("Transfer portal by program", sec(1) + sec(2) + sec(3), date="2026-12-01", kg=False),
     "cbb/tools/team-ratings.html": page("Basketball ratings", EXPLORER),
     "cbb/teams/index.html": page("Basketball teams", EXPLORER),
     "nfl/teams/jax/index.html": page("Jacksonville Jaguars", sec(1) + sec(2) + sec(3)),
@@ -163,7 +165,7 @@ def test_allowed_follows_exclude_sports():
     assert A.allowed(farm, PAGES[farm], tools=TOOLS) == {"article_in_content", "above_keep_going", "sidebar"}, "a tool that is an article"
     assert A.allowed("cfb/tools/matchup.html", PAGES["cfb/tools/matchup.html"], tools=TOOLS, exclude_sports=["cfb"]) == set()
     # never, whatever the list says: portal pages, player and team pages, noindex pages, pages outside the sport folders
-    for rel in ("cfb/tools/portal-board.html", "cfb/players/a-b-1/index.html", "baseball/players/a-b-2/index.html", "cfb/hidden/index.html",
+    for rel in ("cfb/tools/portal-board.html", "cfb/portal/kansas/index.html", "cfb/portal/index.html", "cfb/players/a-b-1/index.html", "baseball/players/a-b-2/index.html", "cfb/hidden/index.html",
                 "cfb/teams/alabama/index.html", "learn/epa/index.html", "me/index.html", "index.html", "about.html", "glossary.html"):
         assert A.allowed(rel, PAGES[rel], tools=TOOLS + [rel]) == set(), rel
 

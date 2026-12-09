@@ -1,0 +1,97 @@
+"""PORTAL-PROGRAM (site/build/cfb_programs.py): a program's transfer portal page, offense and defense together, and the
+list of programs. The pieces on made-up data, then every page on the committed data."""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "site" / "build"))
+
+import cfb_players as CP  # noqa: E402
+import cfb_programs as G  # noqa: E402
+
+DATA = ROOT / "site" / "data" / "cfb"
+
+
+def test_a_title_leads_with_the_program_and_the_portal_and_fits():
+    assert G.title("Kansas") == "Kansas transfer portal: openings and fits"          # the longest wording that fits the budget
+    assert G.title("Kansas").startswith("Kansas transfer portal") and len(G.title("Kansas")) <= CP.TITLE_BUDGET
+    long = "Bartholomew Fitzgerald-Montana State Polytechnic"
+    assert G.title(long) == f"{long} transfer portal"                    # nothing shorter keeps both; the name is never cut
+    d = G.description("Kansas", "January 2027 window", 9, 0)
+    assert d.startswith("Kansas transfer portal, January 2027 window: 9 players leaving and 0 committed") and G.DESC_MIN <= len(d) <= G.DESC_MAX
+    assert "nobody leaving or committed yet" in G.description("Kansas", "January 2027 window", 0, 0)
+    assert "1 player leaving" in G.description("Kansas", "January 2027 window", 1, 2)
+
+
+def test_the_openings_are_said_as_the_boards_say_them():
+    assert G.open_text("QB", 0.035, 0.0) == ("No one at QB has entered the portal so far. Expected to open up anyway: about 3.5% of last season's "
+                                             "dropbacks at QB, from players in their later seasons.")
+    assert G.open_text("WR", 0.447, 0.108).startswith("Expected to open up: about 44.7% of last season's targets at WR: 10.8% from portal entries filed so far")
+    assert "went to underclassmen, who count as returning" in G.open_text("TE", 0.001, 0.0)
+    assert G.open_text("RB", None, None) == "No estimate of what opens at RB."
+    assert G.defense_text({"tkl": 0.504, "tkl_p": 0.158, "hav": 0.419}) == "about 50.4% of its tackles (15.8% through the portal so far) and 41.9% of its disruption"
+    assert G.defense_text({"tkl": 0.611, "tkl_p": 0.0, "hav": None}) == "about 61.1% of its tackles"
+    assert G.defense_text(None) == G.defense_text({"tkl": None}) == "no tackles on record"
+
+
+def test_a_room_names_recruits_and_never_rates_them():
+    rooms = {"range_level": 0.8, "recruit_class": 2027,
+             "programs": {"Alpha State": {"QB": {"players": [["1", "Sam <Q>", 0.893, 0.401, 0.0, 0.908]], "more": 2, "signees": ["A One", "B Two"]}}}}
+    h = G.room_html("Alpha State", "QB", rooms)
+    assert "3 players from last season" in h and "Sam &lt;Q&gt;" in h and "89%" in h and "40% <span class=\"muted\">(0%–91%)</span>" in h
+    assert "The first 1 by projected share; 2 more follow." in h and "Committed recruits (2027 class): A One, B Two." in h
+    assert "star" not in h.lower() and "rating" not in h.lower()
+    assert G.room_html("Alpha State", "QB", None) == ""                                    # no rooms file: the section is left out
+    assert "0 players from last season" in G.room_html("Alpha State", "RB", rooms)         # a room with nobody listed says so
+
+
+def test_every_program_has_a_page_from_the_committed_data():
+    pages = G.build(DATA)
+    idx = next(p for p in pages if p["path"] == "cfb/portal")
+    progs = [p for p in pages if p is not idx]
+    t = max(w["window"] for w in json.loads((DATA / "portal" / "index.json").read_text(encoding="utf-8"))["windows"] if w.get("players"))
+    on_file = json.loads((DATA / "portal" / f"programs_{t}.json").read_text(encoding="utf-8"))["programs"]
+    slugs = {x["id"]: x["slug"] for x in json.loads((DATA / "teams.json").read_text(encoding="utf-8"))}
+    assert {p["path"] for p in progs} == {f"cfb/portal/{slugs[x['team']]}" for x in on_file} and len(progs) > 100
+    # Titles and descriptions: unique, in range, the program and the portal first.
+    assert len({p["title"] for p in pages}) == len({p["desc"] for p in pages}) == len(pages)
+    for p in pages:
+        assert len(p["title"]) <= CP.TITLE_BUDGET and G.DESC_MIN <= len(p["desc"]) <= G.DESC_MAX, (p["path"], len(p["title"]), len(p["desc"]))
+        assert not p["noindex"] and p["og"]["title"]
+    for p in progs:
+        team = p["h1"].removesuffix(" in the transfer portal")
+        assert p["title"].startswith(f"{team} transfer portal") and p["desc"].startswith(f"{team} transfer portal")
+        b = p["body"]
+        text = re.sub(r"<[^>]+>", " ", b)
+        assert "None" not in text and "null" not in text and "nan" not in text.lower().split() and len(text.split()) >= 300, p["path"]
+        # One page: who is moving, the offense position by position, the defense, how to read it.
+        ids = re.findall(r'<h[23] id="([a-z]+)"', b)
+        assert ids[:6] == ["moves", "offense", "qb", "rb", "wr", "te"] and ids[-1] == "read", (p["path"], ids)
+        links = re.findall(r'href="([^"]+)"', b)
+        assert all(x.startswith(("/", "https://collegefootballdata.com")) for x in links)
+        assert f"/cfb/teams/{p['path'].split('/')[-1]}/" in links and "/cfb/portal/" in links and "/cfb/players/" in links
+        assert sum("portal-board.html?prog=" in x for x in links) >= 5                    # the board's view of the program, and of each position
+        assert "CollegeFootballData.com" in b and "No recruiting ratings are shown" in b
+    # Every entrant named on a page has a page of his own, or is plain text.
+    named = {x for p in progs for x in re.findall(r'href="(/cfb/players/[^"/]+/)"', p["body"])}
+    reg = json.loads((DATA / "player_urls.json").read_text(encoding="utf-8"))
+    known = {f"/cfb/players/{u}/" for v in reg.values() for u in v}
+    assert named and named <= known
+    # The list of programs links every one of them.
+    assert {f"/{p['path']}/" for p in progs} <= set(re.findall(r'href="([^"]+)"', idx["body"]))
+    assert idx["h1"] == "Transfer portal by program" and len(progs) == idx["body"].count("<tr><td>")
+
+
+def test_program_links_from_the_portals_pages_come_here():
+    js = (ROOT / "site/assets/js/sparvi.js").read_text(encoding="utf-8")
+    assert "S.cfbProgramHref = (t) => `/cfb/portal/${t.slug}/`;" in js
+    for f in ("portal-board", "portal-defense", "portal-compare", "portal-compare-defense"):
+        assert "S.cfbProgramLink(teams, name, esc(name))" in (ROOT / f"site/cfb/tools/{f}.qmd").read_text(encoding="utf-8"), f
+    from static_pages import portal as SP
+    teams = {"Alpha State": {"slug": "alpha-state", "seasons": [2025, 2026]}, "Old U": {"slug": "old-u", "seasons": [2025]}}
+    assert SP._team(teams, "Alpha State") == '<a href="/cfb/portal/alpha-state/">Alpha State</a>'        # a clean address: static rows can link it
+    assert SP._team(teams, "Old U") == '<a href="/cfb/teams/old-u/">Old U</a>' and SP._team(teams, "Gamma & Co") == "Gamma &amp; Co"

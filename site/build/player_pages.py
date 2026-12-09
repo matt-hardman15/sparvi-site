@@ -35,6 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import baseball_teams as bt  # noqa: E402
 import cbb_teams as ct  # noqa: E402
 import cfb_players as cp  # noqa: E402
+import cfb_programs as cg  # noqa: E402
 import jsonld  # noqa: E402
 import summarize as sm  # noqa: E402
 
@@ -257,7 +258,7 @@ def libs(shell: str, team: bool) -> str:
 
 
 def fill(shell: str, title: str, h1: str, desc: str, body_html: str, canonical: str, noindex: bool, head: str = "") -> str:
-    out = libs(shell, team=canonical.startswith((f"{BASE}baseball/teams/", f"{BASE}{ct.PREFIX}", f"{BASE}{cp.PREFIX}")))
+    out = libs(shell, team=canonical.startswith((f"{BASE}baseball/teams/", f"{BASE}{ct.PREFIX}", f"{BASE}{cp.PREFIX}", f"{BASE}{cg.PREFIX}")))
     out = out.replace("ZZTITLEZZ", e(title)).replace("ZZHONEZZ", e(h1)).replace("ZZDESCRIPTIONZZ", e(desc))
     out = out.replace("ZZBODYZZ", body_html)
     head = f'<link rel="canonical" href="{canonical}">' + ('\n<meta name="robots" content="noindex">' if noindex else "") \
@@ -527,8 +528,26 @@ def main() -> int:
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             + "".join(f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{d}</lastmod>\n  </url>\n" for u, d in cfb_entries)
             + "</urlset>\n", encoding="utf-8", newline="\n")
+        # A program's transfer portal page and the list of programs (cfb_programs.py, PORTAL-PROGRAM): the same shell,
+        # their own sitemap. Written from the same committed files as the player pages, so they carry the same date.
+        program_pages = cg.build(cfb)
+        for t in program_pages:
+            d = OUT / t["path"]
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "index.html").write_text(fill(shell, t["title"], t["h1"], t["desc"], t["body"], f"{BASE}{t['path']}/", noindex=t["noindex"]),
+                                          encoding="utf-8", newline="\n")
+            og.append({"page": f"{t['path']}/index.html", **t["og"]})
+        if program_pages:
+            gdate = max(pdate, git_date(["site/build/cfb_programs.py"]) or pdate)
+            (OUT / "sitemap-cfb-portal.xml").write_text(
+                '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                + "".join(f"  <url>\n    <loc>{BASE}{t['path']}/</loc>\n    <lastmod>{gdate}</lastmod>\n  </url>\n"
+                          for t in sorted(program_pages, key=lambda t: t["path"]))
+                + "</urlset>\n", encoding="utf-8", newline="\n")
+            print(f"player_pages: {len(program_pages)} college football program portal pages")
         # Each team page's portal block (leaving, committed here), in the slot _team.qmd leaves for it.
-        # A current team's page that gets a block also gets the portal in its title and description (GROWTH-2 follow-up).
+        # A current team's page with a block but no portal page of its own also gets the portal in its title and
+        # description (GROWTH-2 follow-up); a program with a portal page keeps its ratings title (cp.team_heads).
         blocks = cp.team_sections(cfb)
         heads = cp.team_heads(cfb)
         filled = 0
