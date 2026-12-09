@@ -23,6 +23,10 @@
   };
   var labelled = function (text, control) { var l = el("label", {}, text); l.appendChild(control); return l; };
 
+  // ---- a program's portal page: choosing one goes there
+  var team = document.getElementById("pf-team");
+  if (team) team.addEventListener("change", function () { if (team.value) location.href = team.value; });
+
   // ---- controls
   var seg = el("div", { "class": "seg", role: "group", "aria-label": "Side of the ball" });
   var sides = [""].concat(Object.keys(NAMES).filter(function (s) { return rows.some(function (r) { return r.dataset.side === s; }); }));

@@ -1,5 +1,5 @@
 ---
-title: "College football transfer portal board"
+title: "Transfer portal: offense board"
 pagetitle: "Transfer portal board: QBs, RBs, WRs and TEs"
 description: "Quarterbacks, running backs, receivers and tight ends in the transfer portal or announced: adjusted production, size, market tier, similar players."
 page-layout: full

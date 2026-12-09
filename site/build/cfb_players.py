@@ -351,7 +351,7 @@ def body(p: dict, head: dict, team_link, player_link, path: str | None = None) -
     out = [f'<p class="kicker">{e(one.capitalize())} · Transfer portal, {e(window_label(head["opens"]))}</p>',
            f'<p class="page-summary">{e(summary(p))}</p>',
            f'<p class="takeaway"><strong>Takeaway.</strong> {e(takeaway(p))}</p>',
-           '<p class="note"><a href="/cfb/tools/portal-board.html">Transfer portal board</a> · <a href="/cfb/players/">All portal players</a> · '
+           '<p class="note"><a href="/cfb/tools/portal-board.html">Offense board</a> · <a href="/cfb/players/">All portal players</a> · '
            + (f'<a href="{COMPARE}?p={quote(path)}">Compare with other players</a> · ' if path else "")
            + '<a href="/cfb/tools/portal-board.html#method">How these numbers are made</a></p>']
     facts = [["From", team_link(p["from"]) + f' <span class="muted">{e(LEVEL.get(p["lvl"], p["lvl"]))}</span>'],
@@ -680,10 +680,10 @@ def def_body(p: dict, head: dict, team_link, player_path=lambda pid: None) -> st
     out = [f'<p class="kicker">{e(one.capitalize())} · Transfer portal, {e(window_label(head["opens"]))}</p>',
            f'<p class="page-summary">{e(def_summary(p))}</p>',
            f'<p class="takeaway"><strong>Takeaway.</strong> {e(def_takeaway(p))}</p>',
-           f'<p class="note"><a href="{DEF_LIST}?grp={e(p["grp"])}">Portal defenders</a> · '
+           f'<p class="note"><a href="{DEF_LIST}?grp={e(p["grp"])}">Defense board</a> · '
            + (f'<a href="{DEF_COMPARE}?p={quote(p["url"])}">Compare with other defenders</a> · ' if p.get("url") else "")
            + '<a href="/cfb/players/">All portal players</a> · '
-           '<a href="/cfb/tools/portal-board.html">Transfer portal board</a> · '
+           '<a href="/cfb/tools/portal-board.html">Offense board</a> · '
            f'<a href="{DEF_LIST}#how-to-read-it">How to read these numbers</a></p>']
     facts = [["From", team_link(p["from"]) + f' <span class="muted">{e(LEVEL.get(p["lvl"], p["lvl"]))}</span>'], ["Position", e(one.capitalize())]]
     if height(p.get("ht")) or p.get("wt"):
@@ -880,7 +880,7 @@ def sp_body(p: dict, head: dict, team_link) -> str:
     out = [f'<p class="kicker">{e(one.capitalize())} · Transfer portal, {e(window_label(head["opens"]))}</p>',
            f'<p class="page-summary">{e(sp_summary(p))}</p>',
            f'<p class="takeaway"><strong>Takeaway.</strong> {e(sp_takeaway(p, head))}</p>',
-           '<p class="note"><a href="/cfb/players/">All portal players</a> · <a href="/cfb/tools/portal-board.html">Transfer portal board</a> · '
+           '<p class="note"><a href="/cfb/players/">All portal players</a> · <a href="/cfb/tools/portal-board.html">Offense board</a> · <a href="/cfb/tools/portal-defense.html">Defense board</a> · '
            '<a href="/cfb/teams/">All FBS teams</a></p>']
     facts = [["From", team_link(p["from"]) + f' <span class="muted">{e(LEVEL.get(p["lvl"], p["lvl"]))}</span>'], ["Position", e(one.capitalize())]]
     if height(p.get("ht")) or p.get("wt"):
@@ -951,6 +951,7 @@ def sp_og(p: dict) -> dict:
 INDEX_POS = [*POS, "EDGE", "DL", "LB", "CB", "S", "K", "P"]    # the index's position order: the offense, the defense front to back, the kicking game
 TEAM_SLOT = '<div id="team-portal"></div>'          # in site/cfb/teams/_team.qmd; player_pages.py fills it after render
 TEAM_DEF_ORDER = ["EDGE", "DL", "LB", "CB", "S"]    # defenders on a team page: front to back, after the offense
+TEAM_NAV_MOST = 10        # programs named on the portal's page for the most players moving; every program is in its menu
 
 
 def team_sections(data: Path) -> dict[str, str]:
@@ -1012,7 +1013,7 @@ def team_portal(data: Path) -> dict[str, dict]:
         if arriving:
             parts.append(f'<p><strong>Committed here ({len(arriving)})</strong></p><ul class="team-index">' + "".join(link(p, p["from"], "from") for p in arriving) + "</ul>")
         board = (f' <a href="/cfb/tools/portal-board.html?prog={quote(team)}">{e(team)} on the portal board</a>: its openings and the entrants who fit it.'
-                 if team in programs else ' <a href="/cfb/tools/portal-board.html">Transfer portal board</a>.')
+                 if team in programs else ' <a href="/cfb/players/">Transfer portal</a>.')
         if team in def_programs:
             board += (f' <a href="{DEF_LIST}?prog={quote(team)}">{e(team)}\'s defensive openings</a>'
                       + (" and the portal defenders listed against them by rule." if need else "."))
@@ -1161,11 +1162,36 @@ def build(data: Path) -> list[dict]:
         f'<td data-k="{INDEX_POS.index(p["pos"]):02d}">{e(p["pos"])}</td><td>{team_link(p["from"])}</td>'
         f'<td>{e(LEVEL.get(p["lvl"], p["lvl"]))}</td><td data-k="{p["window"]}">{e(window_label(opens[p["window"]]))}</td>'
         f'<td>{team_link(p["dest"]) if p.get("dest") else "—"}</td></tr>' for p in listed)
-    by_program = ('<p>By program: the <a href="/cfb/tools/portal-board.html">portal board</a> has each program\'s offense, its open roles and the '
-                  "entrants who fit them"
-                  + (f', and the <a href="{DEF_LIST}">defenders\' list</a> has each program\'s defensive openings' if defenders else "")
-                  + '. Team pages: <a href="/cfb/teams/">all FBS teams</a>.</p>')
-    blocks = (by_program + '<div class="controls" id="pf"></div><p class="pager" id="cmp" aria-live="polite"></p>'
+    # The two boards, named for their side, are the page's main ways on (Matt, Dec 9 2026): large cards under the title,
+    # then a program's portal page one choice away. The list of players comes after them.
+    ways = ('<div class="cards portal-ways">'
+            '<a class="card-link" href="/cfb/tools/portal-board.html"><span class="kicker">In detail</span><h2>Offense board</h2>'
+            "<p>Quarterbacks, running backs, receivers and tight ends, player by player: adjusted production, percentile profile, market tier, "
+            "similar players and projected yards. Choose a program to see its offense, its open roles and the entrants who fit them.</p></a>"
+            + (f'<a class="card-link" href="{DEF_LIST}"><span class="kicker">In detail</span><h2>Defense board</h2>'
+               "<p>Edge rushers, linemen, linebackers and defensive backs, player by player: tackles, sacks and passes defended, with an "
+               "experimental percentile profile. Choose a program to see its defensive openings and the defenders listed against them.</p></a>"
+               if defenders else "") + "</div>")
+    tp = team_portal(data)
+    names = {v: k for k, v in slugs.items()}
+    if tp:
+        def moving(b: dict) -> str:
+            said = [x for x in (f"{b['leaving']} leaving" if b["leaving"] else None, f"{b['arriving']} committed" if b["arriving"] else None) if x]
+            return ", ".join(said) or "nobody listed yet"
+        teams = sorted(tp, key=lambda sl: names[sl])
+        most = sorted(teams, key=lambda sl: (-(tp[sl]["leaving"] + tp[sl]["arriving"]), names[sl]))[:TEAM_NAV_MOST]
+        ways += ('<div class="explorer portal-teams"><h2>By program</h2>'
+                 "<p>Every program has a portal section on its team page: who is leaving, who has committed to it, and links to its openings.</p>"
+                 '<div class="controls"><label>Program <select id="pf-team"><option value="">Choose a program</option>'
+                 + "".join(f'<option value="/cfb/teams/{sl}/#team-portal">{e(names[sl])}: {moving(tp[sl])}</option>' for sl in teams)
+                 + "</select></label></div>"
+                 "<p>Most movement so far: "
+                 + ", ".join(f'<a href="/cfb/teams/{sl}/#team-portal">{e(names[sl])}</a> ({tp[sl]["leaving"] + tp[sl]["arriving"]})' for sl in most
+                             if tp[sl]["leaving"] + tp[sl]["arriving"])
+                 + '. <a href="/cfb/teams/">All FBS teams</a>.</p></div>')
+    else:
+        ways += '<p>Team pages: <a href="/cfb/teams/">all FBS teams</a>.</p>'
+    blocks = ('<div class="controls" id="pf"></div><p class="pager" id="cmp" aria-live="polite"></p>'
               '<p class="note">Sorted by school. Select a column heading to sort by it; select it again to reverse.</p>'
               '<div class="s-table-wrap"><table class="s-table static lefts sortable" id="players"><thead><tr>'
               + "".join(f'<th{' class="sorted asc" aria-sort="ascending"' if h == "School" else ""} scope="col">{h}</th>'
@@ -1180,9 +1206,11 @@ def build(data: Path) -> list[dict]:
                         count(n_side["k"], "kicker or punter", "kickers and punters") if n_side["k"] else None) if x]
     older = len(listed) - len(now)
     lead = (f"<p>Every player in the transfer portal with a page here, as of {e(long_day(newest['as_of']))}: {listing(said)} in the "
-            f"{e(window_label(opens[newest_window]))}" + (f", and {older:,} from earlier windows" if older else "") + ".</p>"
-            "<p>Filter the list by side of the ball, position or school, open any player's page, or tick two or three players to set them side "
-            "by side. A page has the player's seasons; on offense it also has his percentile profile, similar players and the programs he fits best.</p>")
+            f"{e(window_label(opens[newest_window]))}" + (f", and {older:,} from earlier windows" if older else "")
+            + ". The two boards go into detail on the players; the list below is every one of them at a glance.</p>")
+    every = ('<h2 id="every-player">Every player</h2>'
+             "<p>Filter the list by side of the ball, position or school, open any player's page, or tick two or three players to set them side "
+             "by side. A page has the player's seasons; on offense it also has his percentile profile, similar players and the programs he fits best.</p>")
     pages.append({"path": PREFIX.rstrip("/"), "title": "College football transfer portal players", "h1": "Transfer portal",
                   "desc": ("Every quarterback, running back, receiver, tight end, defender, kicker and punter in the transfer portal, sortable by "
                            "position or school, each with a page." if specialists else
@@ -1191,5 +1219,5 @@ def build(data: Path) -> list[dict]:
                   "og": {"title": "Transfer portal players", "kicker": "College football",
                          "sub": f"{len(players):,} quarterbacks, running backs, receivers and tight ends, by program."},
                   "noindex": False,
-                  "body": lead + blocks})
+                  "body": lead + ways + every + blocks})
     return pages

@@ -289,6 +289,12 @@ def test_the_players_index_is_the_portals_one_page(tmp_path):
     assert '<tr data-side="k" data-cur="1" data-path="kit-boot-700">' in body and '<tr data-side="o" data-cur="0" data-path="old-timer-55">' in body
     assert body.index('id="pf"') < body.index('id="cmp"') < body.index('id="players"') and '<script defer src="/assets/js/portal-index.js">' in body
     assert 'href="/cfb/tools/portal-board.html"' in body and 'href="/cfb/tools/portal-defense.html"' in body and 'href="/cfb/teams/"' in body
+    # The two boards, named for their side, come first as large cards; then a program's portal page; then the list.
+    assert ('<a class="card-link" href="/cfb/tools/portal-board.html"><span class="kicker">In detail</span><h2>Offense board</h2>' in body
+            and '<a class="card-link" href="/cfb/tools/portal-defense.html"><span class="kicker">In detail</span><h2>Defense board</h2>' in body)
+    assert body.index("portal-ways") < body.index("<h2>By program</h2>") < body.index('<h2 id="every-player">') < body.index('id="pf"')
+    assert '<option value="/cfb/teams/alpha-state/#team-portal">Alpha State: 3 leaving, 1 committed</option>' in body
+    assert 'Most movement so far: <a href="/cfb/teams/alpha-state/#team-portal">Alpha State</a> (4)' in body
 
 
 def test_the_hub_and_the_navbar_link_the_portal_once_and_every_tool_links_back():
@@ -301,6 +307,9 @@ def test_the_hub_and_the_navbar_link_the_portal_once_and_every_tool_links_back()
     assert nav.count("href: /cfb/players/") == 1 and "cfb/tools/portal-" not in nav
     for f in ("portal-board", "portal-defense", "portal-compare", "portal-compare-defense"):
         assert "](/cfb/players/)" in (site / "cfb" / "tools" / f"{f}.qmd").read_text(encoding="utf-8"), f
+    # Each board's heading says which side it is.
+    assert 'title: "Transfer portal: offense board"' in (site / "cfb" / "tools" / "portal-board.qmd").read_text(encoding="utf-8")
+    assert 'title: "Transfer portal: defense board"' in (site / "cfb" / "tools" / "portal-defense.qmd").read_text(encoding="utf-8")
     js = (site / "assets" / "js" / "portal-index.js").read_text(encoding="utf-8")
     assert 'u.set("q"' not in js and "st.text" in js                               # typed text is never put in the address
 
