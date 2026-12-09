@@ -1,7 +1,7 @@
 {
  "sport": "cfb",
  "ok": true,
- "n_checks": 39,
+ "n_checks": 40,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -202,6 +202,12 @@
    "name": "a program's returning room holds together: nobody who is on the board, shares and ranges inside 0 to 1 and in order, recruits by name only, and the model's standing stated",
    "ok": true,
    "detail": "3,726 players shown"
+  },
+  {
+   "tool": "Portal board",
+   "name": "kickers' and punters' lines are a season's kicking and punting, in name order, beside FBS rates a season could produce",
+   "ok": true,
+   "detail": "no window lists kickers and punters yet"
   },
   {
    "tool": "Portal board",
