@@ -98,7 +98,7 @@ backtest_registered:
     adjusted: the same line on the schedule-corrected EPA/play the site shows (reported, not part of the gate)
   primary_metric: mae
   null_baseline: home
-  permutation_seeds: 10
+  permutation_seeds: 30
   bootstrap: 2000
   seed: 7
   pass_gate:
@@ -112,11 +112,16 @@ backtest_registered:
     prediction measurably. The gate statistic on the development seasons (2019 to 2025 forecast forward, 1,535 games):
     against home field -0.74 points (-0.93 to -0.56 with weeks resampled), below zero in each of the seven seasons
     (-0.48 to -1.08); against raw EPA/play -0.08 (-0.16 to -0.00), which a gate would have passed or failed by how the
-    interval is resampled, so it was not chosen.'
+    interval is resampled, so it was not chosen. The test is one season, and one season is a harder bar than seven
+    together: with this gate on each development season alone (nfl/team_efficiency/output/development_harness.json)
+    it passed in six of seven (2021: -0.53, -1.13 to +0.07; 2023 passed at -0.92 to -0.00). Matt was told before
+    the block was merged.'
   secondary: 'Reported, not gating (the module''s `secondary`): the error by part of the season, and the closing
     line''s error on the games that have one: an aggregate benchmark, never an input, never per game.'
   too_good: 8.0
-  too_good_note: provisional until the rehearsal on the development seasons
+  too_good_note: The closing line's error on the development seasons was 8.74 to 10.86 points a season (9.87 over the
+    seven), and the rating's lowest season was 9.13. A season's margin error below 8.0 would mean a leak, not a better
+    model.
   known_hindsight: 'Seasons before 2026-11-13 come from the current nflverse files, not as they stood then
     (revision_safe: false). The inputs are EPA, win probability and play type, which the source re-estimated for
     every season on 2026-11-17 and 2026-12-02 (NFL-EPA-REVISED): the training seasons are read with the revised
