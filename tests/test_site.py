@@ -986,10 +986,11 @@ def act_cfb_players_index(p):
     assert p.locator("#players th[aria-sort='ascending']").text_content() == "School"
     p.locator("#players th", has_text="Position").click(); wait(p, 300)
     pos = col(2)
-    assert pos[0] == "QB" and pos[-1] == "S" and pos.index("RB") > max(i for i, x in enumerate(pos) if x == "QB")
+    order = ["QB", "RB", "WR", "TE", "EDGE", "DL", "LB", "CB", "S", "K", "P"]              # cfb_players.INDEX_POS
+    assert pos[0] == "QB" and pos == sorted(pos, key=order.index) and "S" in pos
     assert p.locator("#players th[aria-sort='ascending']").text_content() == "Position"
     p.locator("#players th", has_text="Position").click(); wait(p, 300)
-    assert col(2)[0] == "S" and p.locator("#players th[aria-sort='descending']").text_content() == "Position"
+    assert col(2)[0] == pos[-1] and p.locator("#players th[aria-sort='descending']").text_content() == "Position"      # reversed: the last position first
     p.locator("#players th", has_text="School").press("Enter"); wait(p, 300)                 # the keyboard sorts too
     again = col(3)
     assert again[0][0] in "AaBb" and again[-1][0] in "WwYy"
@@ -997,7 +998,12 @@ def act_cfb_players_index(p):
     assert p.locator("a[href*='/cfb/tools/portal-board.html']").count() >= 1
     # The two boards are the page's large cards, named for their side, and a program's portal page is one choice away.
     assert [h.strip() for h in p.locator(".portal-ways .card-link h2").all_text_contents()] == ["Offense board", "Defense board"]
-    assert p.locator("#pf-team option").count() > 100 and p.locator(".portal-teams a[href*='#team-portal']").count() >= 1
+    assert p.locator("#pf-team option").count() > 100 and p.locator(".portal-teams a[href*='portal-board.html?prog=']").count() >= 1
+    # A current program in the list of players goes to its view of a board (Matt, Dec 9 2026), by the player's side;
+    # only a school that has left FBS still goes to its team page.
+    assert p.locator("#players tr[data-side='o'] a[href*='portal-board.html?prog=']").count() >= 100
+    assert p.locator("#players tr[data-side='d'] a[href*='portal-defense.html?prog=']").count() >= 100
+    assert p.locator("#players a[href*='/cfb/teams/']").count() < 20
     # PORTAL-HOME: the list opens on the newest window and filters by side of the ball, position, commitment and a typed
     # name or school; the count says what is shown; the choices (never the typed text) are in the address.
     shown = lambda: p.locator("#players tbody tr:not([hidden])")  # noqa: E731
@@ -1041,8 +1047,12 @@ def act_cfb_players_index(p):
     assert "/cfb/tools/portal-compare-defense.html" in p.url and p.locator("#t table.cmp thead a[href^='/cfb/players/']").count() == 2
     p.go_back(); p.wait_for_load_state("networkidle")
     where = p.locator("#pf-team option").nth(1).get_attribute("value")
-    p.select_option("#pf-team", where); p.wait_for_url("**/cfb/teams/**"); p.wait_for_load_state("networkidle")   # choosing a program goes to its portal section
-    assert where.split("#")[0] in p.url and p.url.endswith("#team-portal") and p.locator("#team-portal h3").count() == 1
+    p.select_option("#pf-team", where); p.wait_for_url("**/portal-board.html?prog=**"); p.wait_for_load_state("networkidle")   # choosing a program opens the board for it
+    assert "/cfb/tools/portal-board.html?prog=" in where and p.locator("#prog").text_content().strip() != ""
+    # A validated model's note says how it was tested: never an empty reason.
+    p.locator("#prog details.why-state summary").first.click()
+    why = p.locator("#prog details.why-state p").first.text_content()
+    assert "null" not in why and len(why) > 40, why
 
 
 def act_cfb_player(p):
@@ -1224,6 +1234,8 @@ def act_cfb_portal(p):
     """SC-3a: position tabs, filters, search, best landing spots, and a program's projected-yards and fit lists."""
     assert rows(p, "#t") == 25 and "Value over repl." in p.text_content("#t thead")
     assert "quarterbacks in the" in p.text_content("#tcap")
+    # A program's name on a portal page goes to its view of the board (Matt, Dec 9 2026).
+    assert p.locator("#t tbody a[href*='portal-board.html?prog=']").count() >= 1
     # BOARD-VOR (Matt, Dec 7 2026): the list starts ordered by level, then value over replacement inside each level.
     assert "sorted by level, then value over replacement, with players under the backup minimum last in each level" in p.text_content("#tcap")
     assert "sorted" in (p.locator("#t thead th", has_text="Level").first.get_attribute("class") or "")
@@ -1943,8 +1955,9 @@ def test_portal_board_link_to_a_program_opens_on_its_list(browser, base_url):
             assert p.evaluate("scrollY") > 0 and -60 <= top <= 200, f"the program's note is {top}px from the top of the screen"
             assert p.evaluate("document.querySelector('#t table').getBoundingClientRect().top") < 2 * 844
             why = p.locator("#prog details.why-state:not(#room details)")       # the fit's; the returning room has its own
-            assert why.count() == 1 and not why.evaluate("e => e.open") and "experimental" in p.locator("#prog").inner_text()
-            assert board["model_reason"][:60] in why.text_content()
+            assert why.count() == 1 and not why.evaluate("e => e.open") and board["model_state"] in p.locator("#prog").inner_text()
+            assert (board["model_reason"][:60] if board["model_reason"] else "passing backtest on record") in why.text_content()
+            assert "null" not in why.text_content()
             head = p.locator("#t thead th").all_text_contents()
             assert "Charted yards" in head
             if zero:

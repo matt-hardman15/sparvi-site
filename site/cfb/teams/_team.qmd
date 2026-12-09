@@ -139,6 +139,8 @@
     U.set({ season: st.season, week: k === weeks().length - 1 ? null : W, adj: st.adj, gt: st.gt, split: st.split }, DEF);
   }
   controls(); draw();
+  // Arriving from a portal page (#team-portal): the browser jumped there before the charts above were drawn.
+  if (location.hash === "#team-portal") document.getElementById("team-portal")?.scrollIntoView({ block: "start" });
 })();
 </script>
 ```
