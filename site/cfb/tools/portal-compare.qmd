@@ -203,12 +203,15 @@ Put two or three players from the [transfer portal board](/cfb/tools/portal-boar
     if (G) {
       const here = (r, fn) => (String(r.window) !== st.win ? "Not on this window's board" : r.from === G.team ? "His current program" : fn(r));
       const top = programs.top;
-      sections.push([`At ${G.team} (experimental)`, [
+      // Fixed text says "experimental" only of a model the board's file gives as experimental (VALIDATED-COVERS).
+      sections.push([`At ${G.team}${[board.proj_state, board.model_state].every(s => s === "experimental") ? " (experimental)" : ""}`, [
         row("Projected yards", r => here(r, r2 => { const x = ((G.proj || {})[r2.pos] || []).find(y => y[0] === r2.id); return x ? f.int(x[1]) : (r2.floor ? `Outside its top ${top}` : "Too few plays to project"); }),
           "His yards there next season: passing for quarterbacks, rushing for running backs, receiving for receivers and tight ends"),
         row("Projected share", r => here(r, r2 => { const x = ((G.proj || {})[r2.pos] || []).find(y => y[0] === r2.id); return x ? f.pct(x[4]) : null; })),
         row("Fit rank", r => here(r, r2 => { const i = ((G.fit || {})[r2.pos] || []).findIndex(y => y[0] === r2.id); return i < 0 ? `Outside its top ${top}` : f.int(i + 1); }),
-          "The experimental fit model's rank for him among entrants at his position; its record is mixed (behind last season's production on the 2021-2024 windows, ahead of it on 2026)"),
+          board.fit
+            ? `The fit model's rank for him among entrants at his position, by the share of this program's work it projects for him (${board.model_state})`
+            : "The experimental fit model's rank for him among entrants at his position; its record is mixed (behind last season's production on the 2021-2024 windows, ahead of it on 2026)"),
         row("His old offense vs. this one", r => here(r, r2 => { const x = ((G.fit || {})[r2.pos] || []).find(y => y[0] === r2.id); return x ? esc(x[1] ?? "—") : null; })),
       ]]);
     }
@@ -217,7 +220,7 @@ Put two or three players from the [transfer portal board](/cfb/tools/portal-boar
       row("Similar players", r => (r.sim || []).map(s => `${s.url ? S.cfbPlayerLink(s.url, esc(s.name)) : esc(s.name)} <span class="muted">(${esc(s.team)} ${s.season}${s.lvl ? ", " + esc(LVL[s.lvl] ?? s.lvl) : ""})</span>`).join("<br>"),
         "The nearest player-seasons at his position by playing style, size and efficiency, from his own level or above"),
       row("Best landing spots", r => (r.best || []).map(([t, y]) => `${team(t)}${y == null ? "" : ` <span class="muted">(${f.int(y)} yds)</span>`}`).join("<br>"),
-        "Programs where he fits the system better than a typical entrant at his position, among programs with an opening that take transfers; his projected yards there in brackets (experimental)"),
+        `Programs where he fits the system better than a typical entrant at his position, among programs with an opening that take transfers; his projected yards there in brackets (the projection is ${board.proj_state})`),
     ]]);
     // Season by season, newest first.
     const years = [...new Set(P.flatMap(r => (r.seasons || []).map(s => s.season)))].sort((a, b) => b - a);
@@ -250,7 +253,7 @@ Put two or three players from the [transfer portal board](/cfb/tools/portal-boar
     prices();
     const seasons = [...new Set(L.filter(Boolean).map(s => s.season))].sort();
     const asOf = [...new Set(P.map(r => r.as_of))].sort().slice(-1)[0];
-    const limits = "Projections and fit are experimental. Nothing here covers health, character, academics or NIL cost.";
+    const limits = `The projection is ${board.proj_state}, the fit list is ${board.model_state}${board.value ? `, and the value index is ${board.value.state}` : ""}. Nothing here covers health, character, academics or NIL cost.`;
     document.getElementById("phead").textContent = `Sparvi transfer portal comparison: ${P.map(r => `${r.name} (${r.from})`).join(", ")}, as of ${asOf}. `
       + `sparvi.io/cfb/tools/portal-compare.html. ${limits} Data provided by CollegeFootballData.com.`;
     document.getElementById("tcap").textContent = `${P.length} of up to ${MAX} players, as of ${asOf}`
@@ -287,7 +290,7 @@ Each column is one player, and each row is the same thing for all of them. **At 
 
 Pick a **program** and a block is added for it: each player's projected yards there next season (a rough guide: the [board](/cfb/tools/portal-board.html) states how far projections have missed), his projected share of the work at his position, where the fit model ranks him for that program, and how close his old offense was to that one. A program's lists hold its top entrants at each position, so a player can be outside them, and they never include a player the program is losing.
 
-All of it is the same data, the same models and the same limits as the [transfer portal board](/cfb/tools/portal-board.html), where the method is written out: the projections and the fit list are experimental, market tiers are rough levels from public information and not NIL dollars, and seasons left is an estimate. Nothing here knows about health, makeup, academics or money, and only quarterbacks, running backs, receivers and tight ends are covered. Players at different positions can be put side by side, but their percentiles are each within his own position.
+All of it is the same data, the same models and the same limits as the [transfer portal board](/cfb/tools/portal-board.html), where the method is written out, with each model's standing and how it was tested: market tiers are rough levels from public information and not NIL dollars, and seasons left is an estimate. Nothing here knows about health, makeup, academics or money, and only quarterbacks, running backs, receivers and tight ends are covered. Players at different positions can be put side by side, but their percentiles are each within his own position.
 
 Data provided by [CollegeFootballData.com](https://collegefootballdata.com). Sparvi is not affiliated with the NCAA, any conference, or any school.
 :::

@@ -149,6 +149,27 @@ backtest:
   gate_decided: 'Matt, 2026-11-15: strict in every position group (QB, RB, WR, TE): against each of carry and share-only,
     the 90% interval of the correlation edge (bootstrap by player) must be above zero. A position that fails ships
     experimental.'
+  covers: 'from the 2027 window a transfer''s yards on the board are rebuilt from the fit model''s share, and that
+    assembly has one test on a season it was not built on, registered after other results from the same season had
+    been seen. On the 2026 regular season''s transfers (890 players, read once on December 6, 2026) it ranked them
+    by yards within position better than the projection it replaces and than last season''s yards: rank correlation
+    0.44 vs. the earlier projection 0.32 and last season''s yards 0.29; its edge over the earlier projection was
+    0.12 (90% interval 0.07 to 0.17). By position that edge is clear of zero for quarterbacks and running backs
+    and not for wide receivers or tight ends, and tight ends came out 45 yards high on an average of 98. The share
+    on the board is the fit model''s, refitted with 2026 among the seasons it learns from, which no test has scored;
+    the test scored signed transfers at the program they joined, and the board shows a player at every program.
+    One season does not settle it; the full season is scored again after the January final. The plays and the quarterbacks''
+    and running backs'' rates are still the 1.x projection''s, which on its own registered test of the 2026 season
+    (5,335 players of every kind, the same reading of December 3) did not beat last season''s yards at quarterback
+    (0.44 vs. 0.50) and tied it at tight end. A fault has since been found in that projection''s share model and
+    fixed (a missing recruiting rating was filled differently in the rows it learned from and the rows it predicted):
+    on the last fold of its backtest the fault alone turned a win over last season''s yards into a loss at quarterback,
+    and it was present in the projection scored on 2026. The yards on the board do not use that share. The comparison
+    above with the earlier projection was with the faulty one, so the edge over last season''s yards is the sounder
+    measure of these yards'
+  covers_added: '2026-12-09 (Matt: validated stands, VALIDATED-COVERS). What the passing report covers and what
+    it does not, printed beside "validated" wherever the status is cited. It is this card''s experimental reason,
+    word for word; change the two together. The test, its rows and its gate are unchanged'
   candidate_must_beat_champion: true
   candidate_rule: 'G-CAND (Matt, 2026-11-30; PLAN-cfb-models, Phase 0 decision 3): when this block names a `candidate`,
     its module also returns the published version''s prediction for the same rows as `champion`, listed in `baselines`

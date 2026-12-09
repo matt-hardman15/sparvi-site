@@ -8,7 +8,13 @@ page-layout: full
 ::: {.no-print}
 [Transfer portal: every player on one list](/cfb/players/)
 
-Every quarterback, running back, wide receiver and tight end in the transfer portal, and before a window opens the ones who have said they will transfer, with what each did last season: his share of the team's work, his **opponent-adjusted EPA per play**, and his **value over replacement** (how much better he was than his level's backups, times how often he had the ball). Pick a **program** to see its offense in plain words, how much of last season's work at each position is leaving, and an **experimental** fit list. Every player has [a page of his own](/cfb/players/) with his seasons and profile. Team pages: [all FBS teams](/cfb/), [team ratings](/cfb/tools/team-ratings.html).
+Every quarterback, running back, wide receiver and tight end in the transfer portal, and before a window opens the ones who have said they will transfer, with what each did last season: his share of the team's work, his **opponent-adjusted EPA per play**, and his **value over replacement** (how much better he was than his level's backups, times how often he had the ball). Pick a **program** to see its offense in plain words, how much of last season's work at each position is leaving, and a fit list. Every player has [a page of his own](/cfb/players/) with his seasons and profile. Team pages: [all FBS teams](/cfb/), [team ratings](/cfb/tools/team-ratings.html).
+:::
+
+::: {#model-status hidden=""}
+<span id="st-fit-model">{{< meta models.cfb_system_fit >}}</span><span id="st-fit">{{< meta models.cfb_system_fit_status >}}</span>
+<span id="st-proj-model">{{< meta models.cfb_player_projection >}}</span><span id="st-proj">{{< meta models.cfb_player_projection_status >}}</span>
+<span id="st-share-model">{{< meta models.cfb_player_share >}}</span><span id="st-share">{{< meta models.cfb_player_share_status >}}</span>
 :::
 
 ```{=html}
@@ -58,9 +64,23 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
   const PASSED = "It passed its registered test in Sparvi's backtest harness, which reruns or restates that test every week. "
     + "If it stops passing, or the report goes out of date, it is labeled experimental again. "
     + "The method notes below say how it was tested and what the test showed.";
+  // What a validated model's test covers and what it does not (VALIDATED-COVERS): the card's own words, from the
+  // registry's status line on this page. Only for a file made by the version the site was built with: an older
+  // window's board names an older version, and a board written since a new version waits for the next deploy.
+  const covers = (key, label) => {
+    const el = document.getElementById(`st-${key}`), m = document.getElementById(`st-${key}-model`), lead = "validated in the backtest harness: ";
+    const t = el && m && m.textContent.trim() === label ? el.textContent.trim() : "";
+    const said = t.startsWith(lead) ? t.slice(lead.length) : "";
+    return said ? ` What that test covers and what it does not: ${said[0].toUpperCase()}${said.slice(1)}.` : "";
+  };
+  // Fixed text says "experimental" only of a model its file gives as experimental.
+  const exp = (state, text) => (state === "experimental" ? `Experimental ${text[0].toLowerCase()}${text.slice(1)}` : text);
+  const standing = () => `The projection is ${board.proj_state}, the fit list is ${board.model_state}${board.value ? `, and the value index is ${board.value.state}` : ""}.`;
   const whyState = proj => {
     const reason = proj ? board.proj_reason : board.model_reason;
     if (reason) return `${reason}.`;
+    const more = covers(proj ? "proj" : "fit", proj ? board.proj_model : board.model);
+    if (more) return PASSED + more;
     const k = proj && board.proj && board.proj.test;
     if (!k || !k.passed) return PASSED;
     return `It passed its registered test, run once: on the ${k.season} regular season's transfers (${f.int(k.rows)} players, read as of ${k.as_of}), `
@@ -142,7 +162,7 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
       title: "Programs where he fits the system better than a typical entrant at his position does, among programs with an opening there that take transfers; his projected yards beside each",
       html: r => r.best.slice(0, 3).map(([t, y]) => y == null ? esc(t) : `${esc(t)} (${f.int(y)} yds)`).join(" · ") || "—",
       csv: r => r.best.slice(0, 3).map(([t, y]) => (y == null ? t : `${t} (${f.int(y)} yds)`)).join("; "),
-      title: "The FBS programs where he fits the system better than a typical entrant at his position does, best fit first, among programs with an opening that sign transfers. In brackets: his projected yards there next season (experimental), not what the order is based on" },
+      title: "The FBS programs where he fits the system better than a typical entrant at his position does, best fit first, among programs with an opening that sign transfers. In brackets: his projected yards there next season, not what the order is based on" },
   ];
 
   // How much of last season's work at the position is expected to open up: portal entries filed so far (certain) plus
@@ -180,7 +200,7 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
       + (rooms.recruit_class == null ? "" : room.signees.length
         ? `Committed high-school recruits, class of ${rooms.recruit_class}: ${room.signees.map(esc).join(", ")}. They have no projected share: the model reads college seasons.`
         : `No committed high-school recruit at ${st.pos} in the class of ${rooms.recruit_class} is on record (a recruit listed as an athlete is not counted).`)
-      + `</p><details class="muted why-state"><summary>Why the share model is ${esc(rooms.state)}: how it was tested</summary><p>${esc(rooms.reason ? `${rooms.reason}.` : PASSED)}</p></details>`;
+      + `</p><details class="muted why-state"><summary>Why the share model is ${esc(rooms.state)}: how it was tested</summary><p>${esc(rooms.reason ? `${rooms.reason}.` : PASSED + covers("share", rooms.model))}</p></details>`;
     return box;
   }
   let table = null, tableKey = "";
@@ -242,7 +262,7 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
       cols = [{ key: "proj_rank", label: "Rank", fmt: f.int, desc: false, title: "Rank by projected yards at this program" },
               ...baseCols.slice(0, 2),
               { key: "proj", label: "Projected yards", fmt: f.int,
-                title: "Experimental projection of his yards here next season (QB passing, RB rushing, WR/TE receiving)" },
+                title: exp(board.proj_state, "Projection of his yards here next season (QB passing, RB rushing, WR/TE receiving)") },
               { key: "psh", label: "Projected share", fmt: v => f.pct(v),
                 title: board.proj
                   ? `The share of this program's ${OPP[st.pos]} the fit model projects for him in his first season here: the share his projected yards are built from`
@@ -255,16 +275,16 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
       // From the 2027 window the list is ranked by the fit model's projected share here (board.fit); an earlier
       // window's list is the earlier model's rank and has no share.
       cols = [{ key: "fit_rank", label: "Fit", fmt: f.int, desc: false, title: board.fit
-                ? `Rank at this program by the experimental fit model's projected share of its ${OPP[st.pos]}`
-                : "Experimental fit rank at this program (a mixed record: behind last season's production on the 2021-2024 windows, ahead of it on 2026)" },
+                ? `Rank at this program by the ${board.model_state === "experimental" ? "experimental " : ""}fit model's projected share of its ${OPP[st.pos]}`
+                : exp(board.model_state, "Fit rank at this program (a mixed record: behind last season's production on the 2021-2024 windows, ahead of it on 2026)") },
               ...baseCols.slice(0, 2),
               ...(board.fit ? [{ key: "fsh", label: `Projected share (${f.pct(board.fit.range_level, 0)})`, sortVal: r => r.fsh ?? -1,
                 html: r => (r.fsh == null ? "—" : `${f.pct(r.fsh, 0)} <span class="muted">(${f.pct(r.flo, 0)}–${f.pct(r.fhi, 0)})</span>`),
                 csv: r => (r.fsh == null ? "" : `${f.pct(r.fsh, 0)} (${f.pct(r.flo, 0)}-${f.pct(r.fhi, 0)})`),
-                title: `Experimental: the share of this program's ${OPP[st.pos]} the fit model projects for him in his first season here, with the range that has held the result about ${f.pct(board.fit.range_held, 0)} of the time on past seasons` }] : []),
+                title: `${board.model_state === "experimental" ? "Experimental: the" : "The"} share of this program's ${OPP[st.pos]} the fit model projects for him in his first season here, with the range that has held the result about ${f.pct(board.fit.range_held, 0)} of the time on past seasons` }] : []),
               { key: "band", label: "Old offense vs. this one", align: "l", fmt: v => v ?? "—", title: "How similar his last team's offense was to this program's: run/pass balance and how targets are spread" },
               { key: "here", label: "Projected here", fmt: v => (v == null ? "—" : f.int(v)), sortVal: r => r.here ?? -1,
-                title: "Experimental projection of his yards at this program next season" },
+                title: exp(board.proj_state, "Projection of his yards at this program next season") },
               ...baseCols.slice(2)];
       key = "fit_rank";
     } else {
@@ -288,7 +308,7 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
           : board.fit
             ? `The list below is the top ${programs.top} entrants at ${st.pos} by the share of this program's ${OPP[st.pos]} the fit model projects for each in his first season here (${board.model}). It is ${board.model_state}.`
               + (board.fit.unscored ? ` ${board.fit.unscored} ${board.fit.unscored === 1 ? "entrant has" : "entrants have"} no projection (not enough on record) and ${board.fit.unscored === 1 ? "is" : "are"} left off the program lists.` : "")
-            : `The list below is the experimental fit model's top ${programs.top} at ${st.pos} for this program (${board.model}). It is ${board.model_state}.`),
+            : `The list below is the fit model's top ${programs.top} at ${st.pos} for this program (${board.model}). It is ${board.model_state}.`),
         S.el("details", { class: "muted why-state" },
           S.el("summary", {}, `Why it is ${st.list === "proj" ? board.proj_state : board.model_state}: how it was tested`),
           S.el("p", {}, whyState(st.list === "proj")))));
@@ -298,8 +318,8 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
     // Best landing spots: what the order means depends on the window's fit model.
     const bestCol = baseCols.find(x => x.key === "best");
     bestCol.title = board.fit
-      ? "The FBS programs where the fit model projects him for a larger share than his own average across programs, largest gap first, among programs with an opening that sign transfers. In brackets: his projected yards there next season (experimental), not what the order is based on"
-      : "The FBS programs where he fits the system better than a typical entrant at his position does, best fit first, among programs with an opening that sign transfers. In brackets: his projected yards there next season (experimental), not what the order is based on";
+      ? `The FBS programs where the fit model projects him for a larger share than his own average across programs, largest gap first, among programs with an opening that sign transfers. In brackets: his projected yards there next season (${board.proj_state}), not what the order is based on`
+      : `The FBS programs where he fits the system better than a typical entrant at his position does, best fit first, among programs with an opening that sign transfers. In brackets: his projected yards there next season (${board.proj_state}), not what the order is based on`;
     if (!board.players.some(r => r.left != null)) cols = cols.filter(x => x.key !== "left");   // a window before the rule has no estimate
     if (!board.value) cols = cols.filter(x => x.key !== "val");                                // a board written before the index
     if (!board.players.some(r => r.val_all != null)) cols = cols.filter(x => x.key !== "val_all");
@@ -317,7 +337,7 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
     // The heading of a printed list: what it is, where it came from, and the limits a reader of the paper copy needs.
     document.getElementById("phead").textContent = `Sparvi transfer portal board: ${POS[st.pos].toLowerCase()}, ${winName(w)}, as of ${w.as_of}`
       + `${P ? `, ${st.list === "proj" ? "by projected yards at" : "by system fit at"} ${P.team}` : ""}. sparvi.io/cfb/tools/portal-board.html. `
-      + `Projections and fit lists are experimental. Nothing here covers health, character, academics or NIL cost. Data provided by CollegeFootballData.com.`;
+      + `${standing()} Nothing here covers health, character, academics or NIL cost. Data provided by CollegeFootballData.com.`;
     const none = board.players.length === 0
       ? `No entrants yet: the ${st.win} portal window ${opensIn(w) ? `opens in ${opensIn(w)} ${w.opens.slice(0, 4)}` : "hasn't opened"}. Pick a program to see its openings, style, and coaching; entrants appear here as they enter`
         + (board.membership_from ? ` (conferences are as of ${board.membership_from} until the ${st.win} lists are out)` : "") + ". "
@@ -396,22 +416,22 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
 
 <ul id="tier-rules"></ul>
 
-<span class="proj-old">**Projected yards are experimental.** For any entrant and any program, the projection estimates his yards there next season (QB passing, RB rushing, WR and TE receiving): his projected share of the program's work at the position, competing with its returners, committed transfers and signees, times the offense's volume, times his efficiency. A program's room changes how many yards an entrant would get there, not how entrants compare with each other, so the program list's order is nearly the same everywhere.</span><span class="proj-new" hidden>**Projected yards are experimental.** For any entrant and any program, the projection estimates his yards there next season (QB passing, RB rushing, WR and TE receiving). From the <span data-n="served_from"></span> window on it is three numbers multiplied: the share of the program's work at his position that the fit model projects for him there (the share the fit list shows), the pass or run plays the offense is projected to run, and his own rate. The rate is his yards per dropback, per carry or per target over his last two seasons, pulled toward his position's average the less he has played and adjusted when he changes level. <span id="proj-test-note"></span> In earlier windows the share was the projection's own, from a model of the whole room; each window's board names the version that made it.</span> <span class="fit-old">**Best landing spots** on each player are ranked by fit, not yards: the programs where he fits the system better than a typical entrant at his position does, among programs with at least a typical opening at his position that have signed transfers at the skill positions in recent windows (the service academies, for example, haven't). Ranking by projected yards sent nearly every entrant to the same few high-volume offenses. Players of a similar type still share many of the same spots, since fit sees a player through a few dimensions of style.</span><span class="fit-new" hidden>**Best landing spots** on each player are ranked by fit, not yards, among programs with at least a typical opening at his position that have signed transfers at the skill positions in recent windows (the service academies, for example, haven't). From the <span data-n="served_from"></span> window on, they are the programs where the fit model projects him for a larger share than his own average across programs, largest gap first; in earlier windows, the programs where he fit the system better than a typical entrant at his position did. Ranking by projected yards sent nearly every entrant to the same few high-volume offenses.</span> His projected yards are shown beside each spot when he reached last season's backup minimum. Projections are shown only for players who reached last season's backup minimum: below it there's too little to go on<span class="proj-old">, and in past portal windows veterans with little playing time were projected well above what they got. Quarterbacks and tight ends moving down a level (say, from a Power conference school to a Group of Five one) are still projected somewhat above what they've gotten in past windows</span>. Its status: {{< meta models.cfb_player_projection_status >}}. It doesn't know about health, makeup, or money, and it treats a player who hasn't committed as if he could land anywhere.
+<span class="proj-old">**Projected yards.** For any entrant and any program, the projection estimates his yards there next season (QB passing, RB rushing, WR and TE receiving): his projected share of the program's work at the position, competing with its returners, committed transfers and signees, times the offense's volume, times his efficiency. A program's room changes how many yards an entrant would get there, not how entrants compare with each other, so the program list's order is nearly the same everywhere.</span><span class="proj-new" hidden>**Projected yards.** For any entrant and any program, the projection estimates his yards there next season (QB passing, RB rushing, WR and TE receiving). From the <span data-n="served_from"></span> window on it is three numbers multiplied: the share of the program's work at his position that the fit model projects for him there (the share the fit list shows), the pass or run plays the offense is projected to run, and his own rate. The rate is his yards per dropback, per carry or per target over his last two seasons, pulled toward his position's average the less he has played and adjusted when he changes level. <span id="proj-test-note"></span> In earlier windows the share was the projection's own, from a model of the whole room; each window's board names the version that made it.</span> <span class="fit-old">**Best landing spots** on each player are ranked by fit, not yards: the programs where he fits the system better than a typical entrant at his position does, among programs with at least a typical opening at his position that have signed transfers at the skill positions in recent windows (the service academies, for example, haven't). Ranking by projected yards sent nearly every entrant to the same few high-volume offenses. Players of a similar type still share many of the same spots, since fit sees a player through a few dimensions of style.</span><span class="fit-new" hidden>**Best landing spots** on each player are ranked by fit, not yards, among programs with at least a typical opening at his position that have signed transfers at the skill positions in recent windows (the service academies, for example, haven't). From the <span data-n="served_from"></span> window on, they are the programs where the fit model projects him for a larger share than his own average across programs, largest gap first; in earlier windows, the programs where he fit the system better than a typical entrant at his position did. Ranking by projected yards sent nearly every entrant to the same few high-volume offenses.</span> His projected yards are shown beside each spot when he reached last season's backup minimum. Projections are shown only for players who reached last season's backup minimum: below it there's too little to go on<span class="proj-old">, and in past portal windows veterans with little playing time were projected well above what they got. Quarterbacks and tight ends moving down a level (say, from a Power conference school to a Group of Five one) are still projected somewhat above what they've gotten in past windows</span>. Its status: {{< meta models.cfb_player_projection_status >}}. It doesn't know about health, makeup, or money, and it treats a player who hasn't committed as if he could land anywhere.
 
 **The value index is experimental.** It is one number for the production a program with an opening should expect from a player next season, on a scale where 100 is what an average FBS starter at his position produced. It is built from two things: his yards in his last season and the one before, with the last season counting several times as much; and an adjustment for the level he played at against the level he would move to. The yards projection is not in it: adding it did not help. For each player that sum is worked out at every FBS program with at least a typical opening at his position (never the one he is leaving), and the index is the average, so it sits between what he would be worth to a Power program and to a Group of Five one. The range beside it is an 80% range from how far the model missed in past windows. **Over seasons left** multiplies the index by his estimated seasons left, with each later season counted for less because some transfers leave again; that discount is an assumption, not a tested forecast.
 
 It measures production only. Leadership, makeup, health, academics, blocking and anything only film shows are not in it, and a staff will weigh those for itself: the [comparison page](/cfb/tools/portal-compare.html) lets you apply your own adjustment to a player, then type an asking price and see what the others at his position would cost at the same rate. It is not a price, and nobody's pay is public. It does not compare positions: a quarterback at 100 and a tight end at 100 are not worth the same. A player under the backup minimum has no index. <span id="value-note"></span>
 
 ::: {.fit-old}
-**The fit list is experimental.** For a program, it ranks entrants by a model of how likely each one is to win the job and play above his level's starters within <span data-n="horizon_years"></span> seasons there, from his production, his playing style, the program's offense, and the jump in competition. Its status: {{< meta models.cfb_system_fit_status >}}. So treat it as a starting point for a conversation, not a recommendation. From the January portal window on, every program's list and the simple rankings beside it are frozen each day in Sparvi's [public forecast record](https://github.com/matt-hardman15/sparvi-site/tree/main/forecasts), so how the fit list actually does will be on the record.
+**The fit list.** For a program, it ranks entrants by a model of how likely each one is to win the job and play above his level's starters within <span data-n="horizon_years"></span> seasons there, from his production, his playing style, the program's offense, and the jump in competition. Its status: {{< meta models.cfb_system_fit_status >}}. So treat it as a starting point for a conversation, not a recommendation. From the January portal window on, every program's list and the simple rankings beside it are frozen each day in Sparvi's [public forecast record](https://github.com/matt-hardman15/sparvi-site/tree/main/forecasts), so how the fit list actually does will be on the record.
 :::
 
 ::: {.fit-new hidden=""}
-**The fit list is experimental.** From the <span data-n="served_from"></span> window on, it ranks a program's entrants by the share of that program's work at his position (dropbacks, carries or targets) that a model projects for him in his first season there, with a range beside it. <span id="fit-range-note"></span> The model reads his own seasons, the room he would join, the program and its staff, and the jump in competition. Its status: {{< meta models.cfb_system_fit_status >}}. A projected share is mostly about the player: a proven starter projects high nearly everywhere, so the same names lead many programs' lists. It is not a statement about scheme. So treat it as a starting point for a conversation, not a recommendation. In windows before <span data-n="served_from"></span> the list is an earlier model's, which ranked entrants by the chance of winning the job and playing above his level's starters within <span data-n="horizon_years"></span> seasons; each window's board names the version that made it. From the January portal window on, every program's list and the simple rankings beside it are frozen each day in Sparvi's [public forecast record](https://github.com/matt-hardman15/sparvi-site/tree/main/forecasts), so how the fit list actually does will be on the record.
+**The fit list.** From the <span data-n="served_from"></span> window on, it ranks a program's entrants by the share of that program's work at his position (dropbacks, carries or targets) that a model projects for him in his first season there, with a range beside it. <span id="fit-range-note"></span> The model reads his own seasons, the room he would join, the program and its staff, and the jump in competition. Its status: {{< meta models.cfb_system_fit_status >}}. A projected share is mostly about the player: a proven starter projects high nearly everywhere, so the same names lead many programs' lists. It is not a statement about scheme. So treat it as a starting point for a conversation, not a recommendation. In windows before <span data-n="served_from"></span> the list is an earlier model's, which ranked entrants by the chance of winning the job and playing above his level's starters within <span data-n="horizon_years"></span> seasons; each window's board names the version that made it. From the January portal window on, every program's list and the simple rankings beside it are frozen each day in Sparvi's [public forecast record](https://github.com/matt-hardman15/sparvi-site/tree/main/forecasts), so how the fit list actually does will be on the record.
 :::
 
 ::: {.room-new hidden=""}
-**A program's room is experimental.** Pick a program and the page lists, above the entrants, the players on its roster last season who have not entered the portal, with each one's share of the team's work last season and the share a model projects for him next season. <span id="room-note"></span> Its status: {{< meta models.cfb_player_share_status >}}. The model reads college seasons only, so a committed high-school recruit is listed by name with no share. The shares in a room and an entrant's projected share at that program come from two models and are not made to add to 100%; a staff's own depth chart knows what neither does.
+**A program's room.** Pick a program and the page lists, above the entrants, the players on its roster last season who have not entered the portal, with each one's share of the team's work last season and the share a model projects for him next season. <span id="room-note"></span> Its status: {{< meta models.cfb_player_share_status >}}. The model reads college seasons only, so a committed high-school recruit is listed by name with no share. The shares in a room and an entrant's projected share at that program come from two models and are not made to add to 100%; a staff's own depth chart knows what neither does.
 :::
 
 <details class="method">

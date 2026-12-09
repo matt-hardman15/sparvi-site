@@ -137,6 +137,19 @@ backtest:
   gate_decided: 'Matt, 2026-11-14: strict (the 90% interval of the edge over the raw season t-1 values must exclude
     zero), same as Stuff+. Matt, 2026-12-01: the same strictness against each of the two baselines, on every player
     (see amended)'
+  covers: 'the forecast has one clean test. The procedure behind it was frozen before the 2026 season was read and
+    scored once, on the regular season, on December 3, 2026 (4,763 player-components): it ranked them by what they
+    did in 2026 better than every registered baseline and than the profile''s own last-season value: rank correlation
+    0.36 vs. the earlier version 0.29, a three-season average 0.27 and last season alone 0.24, each edge''s 90%
+    interval above zero. That is better than the alternatives and still a weak forecast: most of what a player does
+    next season is not in it, which is why the ranges are wide (on seasons the procedure had not seen, a season''s
+    results fell inside an 80% range made from the others 79% of the time). One season does not settle it; the full
+    season is scored again after the January final. The models on the pages are that procedure run again with 2026
+    among the seasons it learns from, which no test has scored yet. The descriptive part (what he did last season)
+    is unchanged'
+  covers_added: '2026-12-09 (Matt: validated stands, VALIDATED-COVERS). What the passing report covers and what
+    it does not, printed beside "validated" wherever the status is cited. It is this card''s experimental reason,
+    word for word; change the two together. The test, its rows and its gate are unchanged'
   candidate_must_beat_champion: true
   candidate_rule: 'G-CAND (Matt, 2026-11-30; PLAN-cfb-models, Phase 0 decision 3): when this block names a `candidate`,
     its module also returns the published version''s prediction for the same rows as `champion`, listed in `baselines`

@@ -34,6 +34,7 @@ library only (Quarto post-render).
 from __future__ import annotations
 
 import datetime
+import functools
 import html
 import json
 import re
@@ -298,6 +299,14 @@ def profile_bars(p: dict) -> str:
     return f'<div class="pbars static">{cells}</div>'
 
 
+@functools.cache
+def covers(name: str, label: str) -> str | None:
+    """What a validated model's test covers and what it does not: the card's `backtest.covers` (VALIDATED-COVERS), for a
+    file made by the card's current version. None for any other file: an older window's names an older version."""
+    from sparvi import registry
+    return registry.get(name).card.get("backtest", {}).get("covers") if registry.stamp(name)["label"] == label else None
+
+
 def forecast_section(p: dict, head: dict, many: str, last: dict | None) -> list[str]:
     """Where the profile model expects each part of his game to rank next season, beside where it ranked last season
     (cfb_player_profile 2.0.0, CFBM-PUBLISH 3). Only for a board whose file describes the forecast, and only the
@@ -309,12 +318,14 @@ def forecast_section(p: dict, head: dict, many: str, last: dict | None) -> list[
     rows = [[e(c["label"]), ordinal(int(c["pct"])), f"<strong>{ordinal(int(c['proj']))}</strong>",
              f"{ordinal(int(c['proj_lo']))} to {ordinal(int(c['proj_hi']))}"] for c in comps]
     yrs = hp["range_seasons"]
+    # An experimental model's file carries its reason; a validated one's has none, and the card says what was tested.
+    why = hp.get("reason") or (covers("cfb_player_profile", hp["model"]) if hp["state"] == "validated" else None)
     return [f"<h2>Projected for {last['season'] + 1}</h2>",
             f'<p class="note">Where a model expects each part of his game to rank next season among {many} with enough plays, beside where it '
             f"ranked in {last['season']}. Higher is always better. Read it as a lean, not a grade: one season says only so much about the next, "
             "which is why the ranges are wide, and it assumes he plays enough next season to be ranked.</p>",
             _table(["Part of his game", f"{last['season']} percentile", "Projected percentile", f"{round(hp['range_level'] * 100)}% range"], rows, left=1),
-            f'<p class="note">{e(hp["model"])} ({e(hp["state"])}' + (f': {e(hp["reason"])}' if hp.get("reason") else "") + "). "
+            f'<p class="note">{e(hp["model"])} ({e(hp["state"])}' + (f': {e(why)}' if why else "") + "). "
             f"The range comes from how far the same procedure missed on the {yrs[0]} to {yrs[-1]} seasons, each predicted without being seen "
             f"({hp['range_rows']:,} player-components); a season's results fell inside a range made from the other seasons "
             f"{round(hp['range_held'] * 100)}% of the time. A projected percentile is his forecast placed on the spread of qualified players, "
@@ -402,7 +413,7 @@ def body(p: dict, head: dict, team_link, player_link, path: str | None = None) -
         if p.get("dest"):
             out.append(f"<p>He has committed to {team_link(p['dest'])}. These are the programs the fit model ranked highest for him.</p>")
         out += [_table(["Program", "Projected yards there next season"] if projected else ["Program"], rows, left=1),
-                '<p class="note">Experimental. '
+                '<p class="note">' + ("Experimental. " if head["model_state"] == head["proj_state"] == "experimental" else "")
                 + ("The programs where the fit model projects him for a larger share of the work at his position than his own average "
                    "across programs, largest gap first, " if (head.get("fit") or {}).get("kind") == "share" else
                    "The programs where he fits the system better than a typical entrant at his position does, best fit first, ")

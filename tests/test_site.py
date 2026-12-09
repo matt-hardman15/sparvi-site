@@ -1154,7 +1154,7 @@ def act_cfb_compare(p):
     text = p.text_content("#t table.cmp")
     for sec in ("At a glance", "Last season with plays", "Profile", "Strengths, similar players and fit", "Season by season"):
         assert sec in text, sec
-    assert p.locator("#t table.cmp td[style*='background']").count() >= 8 and "experimental" in p.text_content("#tcap")
+    assert p.locator("#t table.cmp td[style*='background']").count() >= 8 and "The projection is " in p.text_content("#tcap")
     assert p.locator("#t table.cmp thead a[href^='/cfb/players/']").count() == 2
     # BOARD-VALUE: with the index on the board, an asking price typed for one player prices the other at the same rate,
     # and never reaches the address.
@@ -1186,7 +1186,13 @@ def act_cfb_compare(p):
     search(p, "#c2", "zzzz"); assert "Choose from 0 " in p.text_content("#c2")
     search(p, "#c2", "")
     select(p, "#c", "Program", "Ohio State"); wait(p, 400)
-    assert query(p)["prog"] == "Ohio State" and "At Ohio State (experimental)" in p.text_content("#t") and "Projected yards" in p.text_content("#t")
+    # VALIDATED-COVERS: the section says "experimental" only when the window's board gives both models as experimental.
+    bd = json.loads((DATA / "cfb" / "portal" / f"board_{query(p).get('win') or json.loads((DATA / 'cfb' / 'portal' / 'index.json').read_text(encoding='utf-8'))['windows'][0]['window']}.json").read_text(encoding="utf-8"))
+    both = bd["model_state"] == bd["proj_state"] == "experimental"
+    assert query(p)["prog"] == "Ohio State" and ("At Ohio State (experimental)" in p.text_content("#t")) == both and "At Ohio State" in p.text_content("#t")
+    assert "Projected yards" in p.text_content("#t") and f"the fit list is {bd['model_state']}" in p.text_content("#phead")
+    assert f"The projection is {bd['proj_state']}, the fit list is {bd['model_state']}" in p.text_content("#tcap")
+    assert ("the value index is experimental" in p.text_content("#tcap")) == ((bd.get("value") or {}).get("state") == "experimental")
     seg(p, "#c", "WR"); wait(p, 600)
     assert query(p)["pos"] == "WR" and cols() == 2 and "WR" in p.locator("#t table.cmp thead").text_content()
     p.emulate_media(media="print")
@@ -1959,6 +1965,13 @@ def test_portal_board_link_to_a_program_opens_on_its_list(browser, base_url):
             assert why.count() == 1 and not why.evaluate("e => e.open") and f"It is {board['model_state']}." in p.locator("#prog").inner_text()
             assert (board["model_reason"][:60] if board.get("model_reason") else "passed its registered test") in why.text_content()
             assert "null" not in why.text_content() and "None." not in why.text_content()
+            # VALIDATED-COVERS: with no reason, the fold gives what the card says its test covers, when the site was built with
+            # the version that made the board; no fixed text calls a validated model experimental.
+            if board["model_state"] == "validated" and p.locator("#st-fit-model").text_content().strip() == board["model"]:
+                assert "What that test covers and what it does not: " in why.text_content() and "One season does not settle it" in why.text_content()
+            assert not p.locator("#model-status").is_visible()
+            titles = " ".join(p.locator("#t thead th").evaluate_all("els => els.map(e => e.title)"))
+            assert ("xperimental fit" in titles or "Experimental: the share" in titles) == (board["model_state"] == "experimental"), titles
             head = p.locator("#t thead th").all_text_contents()
             assert "Charted yards" in head
             if zero:

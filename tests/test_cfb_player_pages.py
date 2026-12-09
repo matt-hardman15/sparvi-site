@@ -214,6 +214,35 @@ def test_the_forecast_section_appears_only_with_a_described_forecast_and_quotes_
     assert html.count("<tr>") == 2                                                                           # the header and his one forecast
 
 
+def test_a_validated_model_says_what_its_test_covers_and_fixed_text_follows_the_state():
+    """VALIDATED-COVERS: a validated model's file carries no reason, so the page prints what the card says its test covers
+    (`backtest.covers`), and only for a file made by the card's current version. A page says "Experimental." of the
+    landing spots only when its board's file gives both models as experimental."""
+    from sparvi import registry
+    label = registry.stamp("cfb_player_profile")["label"]
+    said = registry.get("cfb_player_profile").card["backtest"]["covers"]
+    assert CP.covers("cfb_player_profile", label) == said and CP.covers("cfb_player_profile", "CFB player profile v0.0.1") is None
+    # Each portal model that can be given as validated says what its validation covers: the limits must not drop off the pages.
+    for name in ("cfb_system_fit", "cfb_player_projection", "cfb_player_profile", "cfb_player_share"):
+        card = registry.get(name).card
+        assert card["backtest"].get("covers") == card["experimental"], name      # one text, in both places (the card says so)
+    p = _player()
+    with_pct = [c for c in p["profile"] if c.get("pct") is not None]
+    p["profile"] = [{**with_pct[0], "proj": 61, "proj_lo": 30, "proj_hi": 88}]
+    hp = {"model": label, "state": "validated", "reason": None, "range_level": 0.8, "range_rows": 12345,
+          "range_seasons": [2022, 2023, 2024, 2025], "range_held": 0.77}
+    html = "".join(CP.forecast_section(p, {"profile": hp}, "quarterbacks", p["seasons"][-1]))
+    assert f"{label} (validated: {CP.e(said)}). " in html and "None" not in html
+    old = "".join(CP.forecast_section(p, {"profile": {**hp, "model": "CFB player profile v0.0.1"}}, "quarterbacks", p["seasons"][-1]))
+    assert "CFB player profile v0.0.1 (validated). " in old
+    head = {"as_of": "2026-12-04", "opens": "2027-01", "model": "m", "model_state": "validated", "proj_model": "p", "proj_state": "validated",
+            "tier_rules": {"2": "x"}}
+    q = {**p, "best": [["Beta Tech", 900]]}
+    link, name = (lambda t: t or ""), (lambda x: x["name"])
+    assert '<p class="note">The programs where' in CP.body(q, head, link, name)
+    assert '<p class="note">Experimental. The programs where' in CP.body(q, {**head, "model_state": "experimental", "proj_state": "experimental"}, link, name)
+
+
 def test_a_built_page_reads_the_forecast_and_the_fit_lists_kind_from_the_board_file(tmp_path):
     """build, from files: the section above reached no page at first, because the board file's description of the
     forecast was not carried into what a page is built from (found on the live pages, Dec 5 2026). The same for the
