@@ -43,6 +43,7 @@ from urllib.parse import quote
 
 import jsonld
 
+JS_SAFE = "!*'()~"        # what encodeURIComponent leaves as it is, beyond letters, digits and - _ .
 PREFIX = "cfb/players/"
 TITLE_BUDGET = 60 - len(" – Sparvi")
 POS = {"QB": ("quarterback", "quarterbacks"), "RB": ("running back", "running backs"), "WR": ("wide receiver", "wide receivers"),
@@ -1131,9 +1132,15 @@ def build(data: Path) -> list[dict]:
             return "—"
         return f'<a href="/cfb/teams/{slugs[team]}/">{e(team)}</a>' if team in slugs else e(team)
 
-    def portal_link(team: str | None) -> str:
-        """In the list of portal players: a program's link goes to the portal section of its team page."""
-        return team_link(team).replace('/">', '/#team-portal">', 1)
+    tp = team_portal(data)
+
+    def program_href(team: str, side: str = "o") -> str:
+        return f"/cfb/tools/{'portal-defense' if side == 'd' else 'portal-board'}.html?prog={quote(team, safe=JS_SAFE)}"
+
+    def portal_link(team: str | None, side: str = "o") -> str:
+        """In the list of portal players: a current program's name goes to its view of the board for the player's side
+        (`Sparvi.cfbProgramLink`); any other school as everywhere else."""
+        return f'<a href="{e(program_href(team, side))}">{e(team)}</a>' if team and slugs.get(team) in tp else team_link(team)
 
     def player_link(x: dict) -> str:
         pid = by_key.get((x["name"], x["team"]))
@@ -1176,9 +1183,9 @@ def build(data: Path) -> list[dict]:
     rows = "".join(
         f'<tr data-side="{side[p["pos"]]}" data-cur="{int(p["window"] == newest_window)}" data-path="{e(paths[p["id"]])}">'
         f'<td><a href="/{PREFIX}{paths[p["id"]]}/">{e(p["name"])}</a></td>'
-        f'<td data-k="{INDEX_POS.index(p["pos"]):02d}">{e(p["pos"])}</td><td>{portal_link(p["from"])}</td>'
+        f'<td data-k="{INDEX_POS.index(p["pos"]):02d}">{e(p["pos"])}</td><td>{portal_link(p["from"], side[p["pos"]])}</td>'
         f'<td>{e(LEVEL.get(p["lvl"], p["lvl"]))}</td><td data-k="{p["window"]}">{e(window_label(opens[p["window"]]))}</td>'
-        f'<td>{portal_link(p["dest"]) if p.get("dest") else "—"}</td></tr>' for p in listed)
+        f'<td>{portal_link(p["dest"], side[p["pos"]]) if p.get("dest") else "—"}</td></tr>' for p in listed)
     # The two boards, named for their side, are the page's main ways on (Matt, Dec 9 2026): large cards under the title,
     # then a program's portal page one choice away. The list of players comes after them.
     ways = ('<div class="cards portal-ways">'
@@ -1189,7 +1196,6 @@ def build(data: Path) -> list[dict]:
                "<p>Edge rushers, linemen, linebackers and defensive backs, player by player: tackles, sacks and passes defended, with an "
                "experimental percentile profile. Choose a program to see its defensive openings and the defenders listed against them.</p></a>"
                if defenders else "") + "</div>")
-    tp = team_portal(data)
     names = {v: k for k, v in slugs.items()}
     if tp:
         def moving(b: dict) -> str:
@@ -1198,12 +1204,13 @@ def build(data: Path) -> list[dict]:
         teams = sorted(tp, key=lambda sl: names[sl])
         most = sorted(teams, key=lambda sl: (-(tp[sl]["leaving"] + tp[sl]["arriving"]), names[sl]))[:TEAM_NAV_MOST]
         ways += ('<div class="explorer portal-teams"><h2>By program</h2>'
-                 "<p>Every program has a portal section on its team page: who is leaving, who has committed to it, and links to its openings.</p>"
+                 "<p>A program's view of the offense board: its offense, its open roles, the entrants who fit them and its returning room. "
+                 "Who is leaving it and who has committed to it is also on its team page.</p>"
                  '<div class="controls"><label>Program <select id="pf-team"><option value="">Choose a program</option>'
-                 + "".join(f'<option value="/cfb/teams/{sl}/#team-portal">{e(names[sl])}: {moving(tp[sl])}</option>' for sl in teams)
+                 + "".join(f'<option value="{e(program_href(names[sl]))}">{e(names[sl])}: {moving(tp[sl])}</option>' for sl in teams)
                  + "</select></label></div>"
                  "<p>Most movement so far: "
-                 + ", ".join(f'<a href="/cfb/teams/{sl}/#team-portal">{e(names[sl])}</a> ({tp[sl]["leaving"] + tp[sl]["arriving"]})' for sl in most
+                 + ", ".join(f'<a href="{e(program_href(names[sl]))}">{e(names[sl])}</a> ({tp[sl]["leaving"] + tp[sl]["arriving"]})' for sl in most
                              if tp[sl]["leaving"] + tp[sl]["arriving"])
                  + '. <a href="/cfb/teams/">All FBS teams</a>.</p></div>')
     else:

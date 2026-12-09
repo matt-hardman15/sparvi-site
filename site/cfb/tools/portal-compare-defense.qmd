@@ -39,7 +39,7 @@ Put two or three defenders from the [portal defenders list](/cfb/tools/portal-de
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const day = d => (d ? `${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)} ${+d.slice(8, 10)}` : "");
   const winName = w => (w.opens ? `${MONTHS[+w.opens.slice(5, 7) - 1]} ${w.opens.slice(0, 4)} window` : `${w.window} season`);
-  const team = name => (name ? (teams.has(name) ? S.cfbTeamPortalLink(teams.get(name), esc(name)) : esc(name)) : "—");
+  const team = name => (name ? (teams.has(name) ? S.cfbProgramLink(teams, name, esc(name), "d") : esc(name)) : "—");
   const ord = n => `${n}${n % 100 >= 10 && n % 100 <= 20 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th")}`;
   const okPath = x => /^[a-z0-9-]+$/.test(x);            // a player's page path: the only thing taken from the address
   const DEF = { win: String(WINS[0].window), grp: "EDGE", p: "", prog: "" };
