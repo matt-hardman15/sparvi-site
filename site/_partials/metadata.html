@@ -93,3 +93,31 @@ $endif$
     }, true);
   })();
 </script>
+
+<!-- Google Analytics (GROWTH-1; see the About page's Privacy section, which must change with this block). Loads only
+     on sparvi.io, and not at all for a browser that sends Do Not Track or Global Privacy Control, or one switched off
+     at /me/. Analytics only: the three advertising consents are denied everywhere, and Google Signals and ad
+     personalization are off. Visitors in the EEA, the United Kingdom and Switzerland get no cookies (analytics
+     storage denied there, so Google receives cookieless page counts only). The address it reports is the page's
+     path plus any campaign tags, never the rest of the query string. No dollar signs in this block (Pandoc). -->
+<script>
+  (function () {
+    if (location.hostname !== "sparvi.io") return;
+    var off; try { off = localStorage.getItem("umami.disabled"); } catch (e) { off = null; }
+    if (off || navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.globalPrivacyControl) return;
+    var ID = "G-RGFPXJCEDF", keep = new URLSearchParams();
+    new URLSearchParams(location.search).forEach(function (v, k) { if (k.indexOf("utm_") === 0) keep.append(k, v); });
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "granted" });
+    gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "denied",
+      region: ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL",
+               "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO", "GB", "CH"] });
+    gtag("js", new Date());
+    gtag("config", ID, { allow_google_signals: false, allow_ad_personalization_signals: false,
+      page_location: location.origin + location.pathname + (keep.toString() ? "?" + keep : "") });
+    var g = document.createElement("script");
+    g.async = true; g.src = "https://www.googletagmanager.com/gtag/js?id=" + ID;
+    document.head.appendChild(g);
+  })();
+</script>
