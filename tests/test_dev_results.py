@@ -59,3 +59,23 @@ def test_the_cfb_research_aggregates_are_carried(tmp_path, monkeypatch):
     got = dev_results.parse(buf.getvalue())
     assert {k: v.decode("utf-8") for k, v in got.items()} == files
 
+
+
+def test_an_nfl_development_result_is_carried_and_its_workflow_lets_nothing_else_out(tmp_path, monkeypatch):
+    """dev-nfl (A5-port): the aggregate development file only; run by hand, read-only, no artifact."""
+    monkeypatch.setattr(dev_results, "ROOT", tmp_path)
+    f = tmp_path / "nfl/team_efficiency/output/development.json"
+    f.parent.mkdir(parents=True)
+    f.write_text('{"games": 1}', encoding="utf-8")
+    buf = io.StringIO()
+    assert dev_results.emit([str(f)], buf) == 0
+    assert dev_results.parse(buf.getvalue()) == {"nfl/team_efficiency/output/development.json": b'{"games": 1}'}
+    for rel in ("nfl/team_efficiency/output/adjusted_team_week.csv", "nfl/fourth/output/decisions_2025.parquet", "data/raw/nfl/pbp_2025.parquet"):
+        g = tmp_path / rel
+        g.parent.mkdir(parents=True, exist_ok=True)
+        g.write_text("x", encoding="utf-8")
+        assert dev_results.emit([str(g)], io.StringIO()) == 1
+    text = (ROOT / ".github/workflows/dev-nfl.yml").read_text(encoding="utf-8")
+    assert "upload-artifact" not in text and "contents: read" in text and "schedule:" not in text and "git push" not in text
+    # The plays table is built without the season the registered test will score.
+    assert 'TEST_SEASON: "2026"' in text and "nfl_season: $((TEST_SEASON - 1))" in text
