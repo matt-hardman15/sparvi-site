@@ -45,7 +45,7 @@
    "tool": "Team efficiency",
    "name": "in simulation the correction recovers most of a known schedule effect",
    "ok": true,
-   "detail": "73% over a full season, 64% through this week (needs 50%)"
+   "detail": "73% over a full season, 66% through this week (needs 50%)"
   },
   {
    "tool": "Team efficiency",
@@ -57,7 +57,7 @@
    "tool": "Team pages and game logs",
    "name": "every game is in both teams' logs, mirrored (scores, home team, offense = opponent's defense)",
    "ok": true,
-   "detail": "5,636 team-games"
+   "detail": "5,664 team-games"
   },
   {
    "tool": "Team pages and game logs",
@@ -69,7 +69,7 @@
    "tool": "Team pages and game logs",
    "name": "no team's offense or defense is credited in a game it didn't play",
    "ok": true,
-   "detail": "366,015 plays, each between its game's two teams"
+   "detail": "367,750 plays, each between its game's two teams"
   },
   {
    "tool": "Fourth-down decisions",
@@ -99,7 +99,7 @@
    "tool": "Offense or defense",
    "name": "unit ranks follow the adjusted EPA/play shown",
    "ok": true,
-   "detail": "168 rows in 6 groups"
+   "detail": "180 rows in 6 groups"
   },
   {
    "tool": "Matchup tool",
@@ -129,13 +129,13 @@
    "tool": "Matchup tool",
    "name": "The best team is a 3 to 30 point favorite over the worst on a neutral field",
    "ok": true,
-   "detail": "points 16.8 (allowed 3 to 30)"
+   "detail": "points 18.0 (allowed 3 to 30)"
   },
   {
    "tool": "Matchup tool",
    "name": "The matchup tool is through the same week as the rest of the NFL pages",
    "ok": true,
-   "detail": "week 12"
+   "detail": "week 13"
   }
  ]
 }
