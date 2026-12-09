@@ -77,6 +77,7 @@ on:
           - board-defense
           - board-room
           - board-specialists
+          - share-back
       seasons:
         description: "features: target seasons to rebuild with later data removed (years, space-separated)"
         type: string
@@ -587,3 +588,13 @@ jobs:
       - name: Summary of the dry run (aggregate file only)
         if: inputs.task == 'board-yards'
         run: uv run python scripts/dev_results.py emit cfb/proj/output/development_board_yards.json
+
+      # SHARE-LEVEL, development: the share search on players who were back with their team (cfb/research/share_back.py),
+      # seasons 2022 to 2025 only. Nothing is registered or stored; the file that leaves holds counts and statistics.
+      - name: The share search on players who were back (development)
+        if: inputs.task == 'share-back'
+        run: uv run python -m cfb.research.share_back --trials "$TRIALS"
+
+      - name: The share given that he is back (aggregate file only)
+        if: inputs.task == 'share-back'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/share_back.json
