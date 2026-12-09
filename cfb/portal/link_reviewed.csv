@@ -7,6 +7,7 @@
 # (ingest/cfb/announced_manual.csv for the transfer wire's rows).
 entry_school,roster_school,player_id,reason
 Anderson,Anderson (SC),,CFBD's portal entries and its rosters name the school differently; the only Anderson on a roster (Dec 8 2026)
+McNeese State,McNeese,,the entry gives the school's older name and CFBD's rosters the current one; Omiri Wiggins is a running back at both (Dec 9 2026)
 Morehouse College,Morehouse,,the wire's name for the school
 Southeastern Louisiana,SE Louisiana,,the wire's and CFBD's portal entries' name for the school
 Southern Mississippi,Southern Miss,,the wire's name for the school
