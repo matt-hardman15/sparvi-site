@@ -2,6 +2,23 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-09 · CFB player share 1.0.0 → 1.0.1, CFB player profile 2.0.3 → 2.0.4, CFB system fit 2.0.11 → 2.0.12 (patches: the test of a share given that the player is back; SHARE-LEVEL)
+**What.** A test is registered in the share card (`clean_test`) and given a place in the vault module
+(`cfb/research/vault.py` `share_back`; `python -m cfb.research.vault --share-back`), with its own record, read once on
+the regular season and once after the final. The model it tests is the share candidate's procedure fitted only on
+players who were back with their team and had not filed a portal entry (`cfb/research/share_back.py`). The vault module
+is in all three models' code lists, so each takes a patch.
+
+**Why.** The published share counts a player who is on no team as 0, so a returning starter's projection averages over
+leaving (Kansas's quarterback: 89% of dropbacks last season, 40% projected). Matt, Dec 9: a player with eligibility
+left who is not in the portal is taken to be back; score the model for that question once on 2026, as the value index
+was, with the gate the share candidate had, on players who were back.
+
+**Metrics.** None change. No published share, profile value or fit share changes; version 1.0.0's procedure and its
+served model are untouched. Development seasons 2022 to 2025 (`cfb/research/output/share_back.json`, not a test):
+rank correlation within position 0.71 against 0.66 to 0.67 for the baselines; a quarterback who had 70% or more of his
+team's dropbacks and was back was projected 73.7% and had 73.2%. The test's result is recorded when it is read.
+
 ## 2026-12-08 · CFB system fit 2.0.10 → 2.0.11, CFB player projection 2.0.2 → 2.0.3 (patches: a unique name is no longer enough to link a portal entry; PORTAL-LINK)
 **Why.** A portal entry has no athlete id. When its player is not on its school's roster, rule 3 of `cfb/fit/portal.py`
 linked it to the one roster player in the country with that full name. The rule was written for a school spelled

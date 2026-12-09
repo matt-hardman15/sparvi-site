@@ -79,6 +79,11 @@ on:
           - share-early-table
           - share-early
           - board-specialists
+          - share-back
+          - share-back-rule
+          - share-back-freeze
+          - share-back-test
+          - share-back-test-recover
       seasons:
         description: "features: target seasons to rebuild with later data removed (years, space-separated)"
         type: string
@@ -609,3 +614,58 @@ jobs:
       - name: Summary of the dry run (aggregate file only)
         if: inputs.task == 'board-yards'
         run: uv run python scripts/dev_results.py emit cfb/proj/output/development_board_yards.json
+
+      # SHARE-LEVEL, development: the share search on players who were back with their team (cfb/research/share_back.py),
+      # seasons 2022 to 2025 only. Nothing is registered or stored; the file that leaves holds counts and statistics.
+      - name: The share search on players who were back (development)
+        if: inputs.task == 'share-back'
+        run: uv run python -m cfb.research.share_back --trials "$TRIALS"
+
+      - name: The share given that he is back (aggregate file only)
+        if: inputs.task == 'share-back'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/share_back.json
+
+      - name: The rule alone, at FBS programs (no search)
+        if: inputs.task == 'share-back-rule'
+        run: uv run python -m cfb.research.share_back --rule
+
+      - name: Who the rule gets wrong (aggregate file only)
+        if: inputs.task == 'share-back-rule'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/share_back_rule.json
+
+      # SHARE-LEVEL: the test of the share given that a player is back (registered after the opening, in the share card's
+      # `clean_test`). The freeze reads no outcome of the sealed season; its file goes to the private bucket only.
+      - name: Freeze the share of a player who is back on the sealed season
+        if: inputs.task == 'share-back-freeze'
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m cfb.research.share_back --freeze --trials "$TRIALS"
+
+      - name: Record of that freeze (aggregate file only)
+        if: inputs.task == 'share-back-freeze'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/freeze_share_back.json
+
+      - name: That test's one reading of the sealed season
+        if: inputs.task == 'share-back-test'
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m cfb.research.vault --share-back --as-of "$AS_OF" --games-through "$GAMES_THROUGH" --resume "$RESUME" $RESCORE
+
+      - name: Recover that test's stored result
+        if: inputs.task == 'share-back-test-recover'
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run python -m cfb.research.vault --share-back --as-of "$AS_OF" --recover $RESCORE
+
+      - name: Record of that test (aggregate file only)
+        if: inputs.task == 'share-back-test' || inputs.task == 'share-back-test-recover'
+        run: uv run python scripts/dev_results.py emit "cfb/research/output/vault_2026_share_back_$WHICH.json"

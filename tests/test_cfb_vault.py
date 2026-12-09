@@ -433,3 +433,78 @@ def test_the_value_cards_reason_quotes_its_clean_tests_stored_result():
         if g != "TE":
             assert f"{c['B']['edge_90'][0]:.2f} to {c['B']['edge_90'][1]:.2f}" in reason, g
     assert f"{v['check']['QB']['n']} quarterbacks, {v['check']['TE']['n']} tight ends" in reason
+
+
+# ---- SHARE-LEVEL: the share of a player who is back ----------------------------------------------------------------------
+def _share_back_card(tmp_path, frozen):
+    import yaml
+    card = yaml.safe_load((V.ROOT / V.SHARE_BACK_CARD).read_text(encoding="utf-8"))
+    if frozen is not None:
+        card["clean_test"]["frozen"] = frozen
+    else:
+        card["clean_test"].pop("frozen", None)
+    (tmp_path / V.SHARE_BACK_CARD).parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / V.SHARE_BACK_CARD).write_text(yaml.safe_dump(card), encoding="utf-8")
+    return tmp_path
+
+
+def test_the_share_back_test_is_registered_with_the_share_candidates_gate_and_needs_its_frozen_file(tmp_path):
+    import yaml
+    e = yaml.safe_load((V.ROOT / V.SHARE_BACK_CARD).read_text(encoding="utf-8"))["clean_test"]
+    assert e["problem"] == "share_back" and e["decided"].startswith("Matt, 2026-12-09") and e["baselines"] == ["continues", "three_season", "translated"]
+    assert "90% interval" in e["gate"] and "above zero" in e["gate"] and "same team in 2026" in e["rows"] and "through 2025" in e["trained_on"]
+    with pytest.raises(V.NotFrozen, match="no frozen file"):
+        V.registered_share_back(_share_back_card(tmp_path / "a", None))
+    f = {"sha256": "a" * 64, "object": "vault/cfbm/share_back/" + "a" * 64 + ".csv"}
+    assert V.registered_share_back(_share_back_card(tmp_path / "b", f))["frozen"] == f
+
+
+def test_the_share_back_test_reads_once_the_same_games_as_the_opening_it_follows(tmp_path, monkeypatch):
+    bucket = LocalStore(tmp_path / "b")
+    as_of, held = pd.Timestamp("2026-12-03"), {"completed_games": 891, "last": "2026-11-28"}
+    frozen, _ = _frozen()
+    data = S.frozen_bytes(frozen)
+    entry = _entry("share_back", data)
+    bucket.put_new(entry["frozen"]["object"], data)
+    calls = []
+    monkeypatch.setattr(V, "registered_share_back", lambda: entry)
+    monkeypatch.setattr(V, "share_back", lambda season, when, e, f, log=print: calls.append((when, len(f))) or {"run": True, "passed": False})
+    monkeypatch.setattr(V, "ROOT", tmp_path)
+    out = tmp_path / "out.json"
+    with pytest.raises(SystemExit, match="first opening has no result on record"):
+        V._share_back_reading(bucket, "share_back_first", as_of, held, "", out)
+    bucket.put_new(V.RECORD.format(season=V.SEASON, which="first"), json.dumps({"as_of": "2026-12-03", "frozen": {}}).encode())
+    bucket.put_new(V.RESULT.format(season=V.SEASON, which="first"), json.dumps({"opening": {"games": held}}).encode())
+    with pytest.raises(SystemExit, match="reads the same date"):
+        V._share_back_reading(bucket, "share_back_first", pd.Timestamp("2026-12-09"), held, "", out)
+    with pytest.raises(SystemExit, match="nothing is read"):
+        V._share_back_reading(bucket, "share_back_first", as_of, {"completed_games": 901, "last": "2026-12-05"}, "", out)
+    assert not calls and bucket.get(V.RECORD.format(season=V.SEASON, which="share_back_first")) is None
+    assert V._share_back_reading(bucket, "share_back_first", as_of, held, "", out) == 0
+    res = json.loads(out.read_text(encoding="utf-8"))
+    assert calls == [(as_of, len(frozen))] and res["share_back"] == {"run": True, "passed": False} and res["opening"]["which"] == "share_back_first"
+    assert res["opening"]["frozen"] == {"share_back": entry["frozen"]["sha256"]}
+    assert json.loads(bucket.get(V.RESULT.format(season=V.SEASON, which="share_back_first"))) == res
+    with pytest.raises(V.AlreadyOpened, match="exactly one"):
+        V._share_back_reading(bucket, "share_back_first", as_of, held, "", out)
+    assert len(calls) == 1
+
+
+def test_the_share_back_test_scores_only_players_who_were_back(monkeypatch):
+    import contextlib
+    frozen, truth = _frozen(n=800, seed=4)
+    frozen = frozen.assign(continues=np.clip(0.3 + 0.1 * frozen["weak"], 0, 1))
+    rng = np.random.default_rng(1)
+    stay = pd.Series(np.where(rng.random(len(frozen)) < 0.6, 1.0, 0.0), index=frozen["entity"])
+    stay.iloc[:5] = np.nan                                           # on no team the season before: no stay outcome
+    y = pd.DataFrame({"y_stay": stay, "y_share": truth.where(stay == 1, 0.0)})
+    monkeypatch.setattr(V, "opened", contextlib.contextmanager(lambda season, as_of, loader=None: (yield object())))
+    monkeypatch.setattr(V.store, "load_groups", lambda: None)
+    monkeypatch.setattr(V.targets, "outcomes", lambda ctx, season: y)
+    r = V.share_back(2026, pd.Timestamp("2026-12-03"), _entry("share_back", b"x"), frozen, log=lambda s: None)
+    n_back = int((stay == 1).sum())
+    assert r["rows_frozen"] == 800 and r["rows_scored"] == n_back and r["not_on_a_team_the_season_before"] == 5
+    assert r["passed"] and r["baselines"]["weak"]["edge"]["ci90"][0] > 0 and r["were_back"] == round(n_back / 800, 4)
+    # Over every frozen row the players who left count as 0: a different question, reported and not the gate.
+    assert r["every_frozen_row"]["rows_scored"] == 800 and r["every_frozen_row"]["within"] < r["within"]
+    assert all("range_held" not in x for x in r["level"]) and sum(x["n"] for x in r["level"] if x["last_season"] == "all") == n_back
