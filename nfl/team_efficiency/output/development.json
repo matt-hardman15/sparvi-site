@@ -1,0 +1,468 @@
+{
+ "test_season_not_read": 2026,
+ "seasons": [
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "folds_from": 2019,
+ "min_week": 3,
+ "variant": {
+  "gt": "no_gt",
+  "split": "all"
+ },
+ "draws": 2000,
+ "seed": 7,
+ "grid": [
+  25,
+  50,
+  100,
+  200,
+  400,
+  800,
+  1600,
+  3200,
+  6400,
+  12800
+ ],
+ "forward": {
+  "folds": [
+   {
+    "season": 2019,
+    "trained_on": [
+     2016,
+     2018
+    ],
+    "lambda": 1600,
+    "lambda_schedule": [
+     300,
+     1200
+    ],
+    "games": 208,
+    "mae": {
+     "ridge": 10.862,
+     "home": 11.6873,
+     "raw": 10.8759,
+     "adjusted": 10.8722
+    },
+    "ridge_minus_home": -0.8253,
+    "ridge_minus_raw": -0.0139
+   },
+   {
+    "season": 2020,
+    "trained_on": [
+     2016,
+     2019
+    ],
+    "lambda": 3200,
+    "lambda_schedule": [
+     300,
+     800
+    ],
+    "games": 208,
+    "mae": {
+     "ridge": 10.4378,
+     "home": 11.39,
+     "raw": 10.5086,
+     "adjusted": 10.5594
+    },
+    "ridge_minus_home": -0.9522,
+    "ridge_minus_raw": -0.0708
+   },
+   {
+    "season": 2021,
+    "trained_on": [
+     2016,
+     2020
+    ],
+    "lambda": 3200,
+    "lambda_schedule": [
+     300,
+     800
+    ],
+    "games": 224,
+    "mae": {
+     "ridge": 11.7955,
+     "home": 12.3212,
+     "raw": 11.8713,
+     "adjusted": 11.8375
+    },
+    "ridge_minus_home": -0.5257,
+    "ridge_minus_raw": -0.0758
+   },
+   {
+    "season": 2022,
+    "trained_on": [
+     2016,
+     2021
+    ],
+    "lambda": 1600,
+    "lambda_schedule": [
+     300,
+     800
+    ],
+    "games": 223,
+    "mae": {
+     "ridge": 9.1291,
+     "home": 9.6949,
+     "raw": 9.1999,
+     "adjusted": 9.1902
+    },
+    "ridge_minus_home": -0.5658,
+    "ridge_minus_raw": -0.0708
+   },
+   {
+    "season": 2023,
+    "trained_on": [
+     2016,
+     2022
+    ],
+    "lambda": 1600,
+    "lambda_schedule": [
+     300,
+     800
+    ],
+    "games": 224,
+    "mae": {
+     "ridge": 10.4861,
+     "home": 10.9657,
+     "raw": 10.5184,
+     "adjusted": 10.5135
+    },
+    "ridge_minus_home": -0.4796,
+    "ridge_minus_raw": -0.0323
+   },
+   {
+    "season": 2024,
+    "trained_on": [
+     2016,
+     2023
+    ],
+    "lambda": 1600,
+    "lambda_schedule": [
+     300,
+     800
+    ],
+    "games": 224,
+    "mae": {
+     "ridge": 10.0662,
+     "home": 11.151,
+     "raw": 10.2522,
+     "adjusted": 10.2416
+    },
+    "ridge_minus_home": -1.0848,
+    "ridge_minus_raw": -0.186
+   },
+   {
+    "season": 2025,
+    "trained_on": [
+     2016,
+     2024
+    ],
+    "lambda": 1600,
+    "lambda_schedule": [
+     300,
+     800
+    ],
+    "games": 224,
+    "mae": {
+     "ridge": 10.4187,
+     "home": 11.2173,
+     "raw": 10.5365,
+     "adjusted": 10.5768
+    },
+    "ridge_minus_home": -0.7987,
+    "ridge_minus_raw": -0.1178
+   }
+  ],
+  "games": 1535,
+  "mae": {
+   "ridge": 10.4533,
+   "home": 11.1979,
+   "raw": 10.5352,
+   "adjusted": 10.5388
+  },
+  "ridge_minus_home": {
+   "diff": -0.7446,
+   "ci90_games": [
+    -0.9399,
+    -0.5473
+   ],
+   "ci90_weeks": [
+    -0.9276,
+    -0.5584
+   ],
+   "weeks": 103
+  },
+  "ridge_minus_raw": {
+   "diff": -0.0819,
+   "ci90_games": [
+    -0.1597,
+    0.0075
+   ],
+   "ci90_weeks": [
+    -0.1641,
+    -0.0045
+   ],
+   "weeks": 103
+  },
+  "adjusted_minus_raw": {
+   "diff": 0.0037,
+   "ci90_games": [
+    -0.0263,
+    0.0341
+   ],
+   "ci90_weeks": [
+    -0.0251,
+    0.0312
+   ],
+   "weeks": 103
+  },
+  "adjusted_minus_home": {
+   "diff": -0.6591,
+   "ci90_games": [
+    -0.8433,
+    -0.4733
+   ],
+   "ci90_weeks": [
+    -0.8482,
+    -0.4651
+   ],
+   "weeks": 103
+  }
+ },
+ "published_penalties": {
+  "lambda": 3200,
+  "lambda_schedule": [
+   300,
+   800
+  ],
+  "folds": [
+   {
+    "season": 2019,
+    "trained_on": [
+     2016,
+     2018
+    ],
+    "lambda": 3200,
+    "lambda_schedule": [
+     300,
+     800
+    ],
+    "games": 208,
+    "mae": {
+     "ridge": 10.8554,
+     "home": 11.6873,
+     "raw": 10.8759,
+     "adjusted": 10.8722
+    },
+    "ridge_minus_home": -0.8319,
+    "ridge_minus_raw": -0.0205
+   },
+   {
+    "season": 2020,
+    "trained_on": [
+     2016,
+     2019
+    ],
+    "lambda": 3200,
+    "lambda_schedule": [
+     300,
+     800
+    ],
+    "games": 208,
+    "mae": {
+     "ridge": 10.4378,
+     "home": 11.39,
+     "raw": 10.5086,
+     "adjusted": 10.5594
+    },
+    "ridge_minus_home": -0.9522,
+    "ridge_minus_raw": -0.0708
+   },
+   {
+    "season": 2021,
+    "trained_on": [
+     2016,
+     2020
+    ],
+    "lambda": 3200,
+    "lambda_schedule": [
+     300,
+     800
+    ],
+    "games": 224,
+    "mae": {
+     "ridge": 11.7955,
+     "home": 12.3212,
+     "raw": 11.8713,
+     "adjusted": 11.8375
+    },
+    "ridge_minus_home": -0.5257,
+    "ridge_minus_raw": -0.0758
+   },
+   {
+    "season": 2022,
+    "trained_on": [
+     2016,
+     2021
+    ],
+    "lambda": 3200,
+    "lambda_schedule": [
+     300,
+     800
+    ],
+    "games": 223,
+    "mae": {
+     "ridge": 9.132,
+     "home": 9.6949,
+     "raw": 9.1999,
+     "adjusted": 9.1902
+    },
+    "ridge_minus_home": -0.563,
+    "ridge_minus_raw": -0.0679
+   },
+   {
+    "season": 2023,
+    "trained_on": [
+     2016,
+     2022
+    ],
+    "lambda": 3200,
+    "lambda_schedule": [
+     300,
+     800
+    ],
+    "games": 224,
+    "mae": {
+     "ridge": 10.4846,
+     "home": 10.9657,
+     "raw": 10.5184,
+     "adjusted": 10.5135
+    },
+    "ridge_minus_home": -0.4811,
+    "ridge_minus_raw": -0.0338
+   },
+   {
+    "season": 2024,
+    "trained_on": [
+     2016,
+     2023
+    ],
+    "lambda": 3200,
+    "lambda_schedule": [
+     300,
+     800
+    ],
+    "games": 224,
+    "mae": {
+     "ridge": 10.0712,
+     "home": 11.151,
+     "raw": 10.2522,
+     "adjusted": 10.2416
+    },
+    "ridge_minus_home": -1.0799,
+    "ridge_minus_raw": -0.181
+   },
+   {
+    "season": 2025,
+    "trained_on": [
+     2016,
+     2024
+    ],
+    "lambda": 3200,
+    "lambda_schedule": [
+     300,
+     800
+    ],
+    "games": 224,
+    "mae": {
+     "ridge": 10.3986,
+     "home": 11.2173,
+     "raw": 10.5365,
+     "adjusted": 10.5768
+    },
+    "ridge_minus_home": -0.8187,
+    "ridge_minus_raw": -0.1378
+   }
+  ],
+  "games": 1535,
+  "mae": {
+   "ridge": 10.4504,
+   "home": 11.1979,
+   "raw": 10.5352,
+   "adjusted": 10.5388
+  },
+  "ridge_minus_home": {
+   "diff": -0.7475,
+   "ci90_games": [
+    -0.9439,
+    -0.5493
+   ],
+   "ci90_weeks": [
+    -0.9289,
+    -0.5598
+   ],
+   "weeks": 103
+  },
+  "ridge_minus_raw": {
+   "diff": -0.0848,
+   "ci90_games": [
+    -0.1642,
+    0.0099
+   ],
+   "ci90_weeks": [
+    -0.1696,
+    -0.0038
+   ],
+   "weeks": 103
+  },
+  "adjusted_minus_raw": {
+   "diff": 0.0037,
+   "ci90_games": [
+    -0.0264,
+    0.035
+   ],
+   "ci90_weeks": [
+    -0.0251,
+    0.0312
+   ],
+   "weeks": 103
+  },
+  "adjusted_minus_home": {
+   "diff": -0.6591,
+   "ci90_games": [
+    -0.8433,
+    -0.4732
+   ],
+   "ci90_weeks": [
+    -0.8476,
+    -0.4656
+   ],
+   "weeks": 103
+  },
+  "forward_minus_this": {
+   "diff": 0.0029,
+   "ci90_games": [
+    -0.006,
+    0.0109
+   ],
+   "ci90_weeks": [
+    -0.0045,
+    0.0106
+   ],
+   "weeks": 103
+  }
+ },
+ "published_search_on_these_games": {
+  "games": 1535,
+  "mae_ridge": 10.4419
+ }
+}
