@@ -922,5 +922,74 @@
     }
    }
   }
+ },
+ "pitching_gate": {
+  "both_slow_bags_20": {
+   "bootstrap_samples": 2000,
+   "folds": {
+    "2024": {
+     "n": 324,
+     "seed": 7,
+     "trees": {
+      "fastball": [
+       2004,
+       4236
+      ],
+      "breaking": [
+       1116,
+       3576
+      ],
+      "offspeed": [
+       901,
+       1874
+      ]
+     },
+     "r": {
+      "pitching": 0.2993,
+      "stuff": 0.2965
+     },
+     "r_pitching_with_stuff": 0.7937,
+     "partial_r_given_stuff": {
+      "est": 0.1101,
+      "ci90": [
+       0.0119,
+       0.2097
+      ],
+      "strict_gate": true
+     }
+    },
+    "2025": {
+     "n": 311,
+     "seed": 7,
+     "trees": {
+      "fastball": [
+       1778,
+       4711
+      ],
+      "breaking": [
+       1133,
+       2878
+      ],
+      "offspeed": [
+       1109,
+       1707
+      ]
+     },
+     "r": {
+      "pitching": 0.2731,
+      "stuff": 0.2811
+     },
+     "r_pitching_with_stuff": 0.7666,
+     "partial_r_given_stuff": {
+      "est": 0.0935,
+      "ci90": [
+       0.0117,
+       0.1768
+      ],
+      "strict_gate": true
+     }
+    }
+   }
+  }
  }
 }
