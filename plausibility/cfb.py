@@ -816,6 +816,7 @@ def portal_players(suite: Suite) -> None:
 
 
 LINKS_FROM = 2027     # the first window the name-only links were reviewed for (PORTAL-LINK); earlier boards are as published
+LINKS_SAID = 8       # how many unreviewed players a failure names: one a run made a day with two cost two runs (Dec 9 2026)
 LINKS = "Nobody is listed as transferring on the strength of his name alone, unless someone has checked him"
 
 
@@ -841,7 +842,7 @@ def portal_links(suite: Suite) -> None:
         b, n = LK.unreviewed(LK.by_name_alone(loaders[t], t, w["as_of"]), published, rev)
         bad += [f"{t}: {x}" for x in b]
         said.append(f"{t}: {n} of {len(published):,} players linked by name alone, each reviewed")
-    suite.check(PORTAL, LINKS, not bad, f"{len(bad)} not reviewed, e.g. {bad[0]}" if bad else (", ".join(said) or "no window to check yet"))
+    suite.check(PORTAL, LINKS, not bad, f"{len(bad)} not reviewed: {'; '.join(bad[:LINKS_SAID])}" if bad else (", ".join(said) or "no window to check yet"))
 
 
 def matchup_tool(suite: Suite) -> None:
