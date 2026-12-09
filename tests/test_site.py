@@ -1041,7 +1041,7 @@ def act_cfb_players_index(p):
     assert "/cfb/tools/portal-compare-defense.html" in p.url and p.locator("#t table.cmp thead a[href^='/cfb/players/']").count() == 2
     p.go_back(); p.wait_for_load_state("networkidle")
     where = p.locator("#pf-team option").nth(1).get_attribute("value")
-    p.select_option("#pf-team", where); p.wait_for_load_state("networkidle")              # choosing a program goes to its portal section
+    p.select_option("#pf-team", where); p.wait_for_url("**/cfb/teams/**"); p.wait_for_load_state("networkidle")   # choosing a program goes to its portal section
     assert where.split("#")[0] in p.url and p.url.endswith("#team-portal") and p.locator("#team-portal h3").count() == 1
 
 
