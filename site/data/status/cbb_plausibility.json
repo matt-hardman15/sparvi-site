@@ -33,13 +33,13 @@
    "tool": "Basketball team ratings",
    "name": "Net ratings spread like team strength does (4 to 25 points per 100 possessions)",
    "ok": true,
-   "detail": "sd 15.2 (allowed 4 to 25)"
+   "detail": "sd 15.3 (allowed 4 to 25)"
   },
   {
    "tool": "Basketball team ratings",
    "name": "No team is implausibly far from average",
    "ok": true,
-   "detail": "largest net 47.9"
+   "detail": "largest net 47.6"
   },
   {
    "tool": "Basketball team ratings",
@@ -81,19 +81,19 @@
    "tool": "Basketball matchup tool",
    "name": "The league terms are basketball-sized (efficiency 90 to 120, tempo 60 to 76, margin spread 7 to 16)",
    "ok": true,
-   "detail": "{'efficiency': 107.285, 'tempo': 68.621, 'home_court': 2.146, 'margin_sd': 11.51}"
+   "detail": "{'efficiency': 107.21, 'tempo': 68.604, 'home_court': 2.151, 'margin_sd': 11.51}"
   },
   {
    "tool": "Basketball matchup tool",
    "name": "The top team is expected to beat a middle team on a neutral court, by a basketball score",
    "ok": true,
-   "detail": "Illinois 101, Western Michigan 65"
+   "detail": "Illinois 100, UT Rio Grande Valley 65"
   },
   {
    "tool": "Basketball team ratings",
    "name": "Home court is worth between 1 and 6 points",
    "ok": true,
-   "detail": "points 2.9 (allowed 1 to 6)"
+   "detail": "points 3.0 (allowed 1 to 6)"
   },
   {
    "tool": "Basketball team ratings",
@@ -111,7 +111,7 @@
    "tool": "Basketball team ratings",
    "name": "The AP poll's date is not after the ratings' date by more than two days",
    "ok": true,
-   "detail": "2026-12-07 against 2026-12-07"
+   "detail": "2026-12-07 against 2026-12-08"
   },
   {
    "tool": "Basketball team ratings",
@@ -129,7 +129,7 @@
    "tool": "Three-point luck article",
    "name": "The three-point file is as recent as the ratings (within three days)",
    "ok": true,
-   "detail": "2026-12-07 against 2026-12-07"
+   "detail": "2026-12-08 against 2026-12-08"
   },
   {
    "tool": "Three-point luck article",
@@ -141,13 +141,13 @@
    "tool": "Three-point luck article",
    "name": "The league makes about a third of its threes (29% to 38%)",
    "ok": true,
-   "detail": "rate 0.331 (allowed 0.29 to 0.38)"
+   "detail": "rate 0.330 (allowed 0.29 to 0.38)"
   },
   {
    "tool": "Three-point luck article",
    "name": "Teams' own rates average to the league rate",
    "ok": true,
-   "detail": "0.331 against 0.331"
+   "detail": "0.330 against 0.330"
   },
   {
    "tool": "Three-point luck article",
@@ -183,7 +183,7 @@
    "tool": "Three-point luck article",
    "name": "Teams are listed from most helped to most hurt",
    "ok": true,
-   "detail": "10.01 to -9.08"
+   "detail": "10.01 to -8.55"
   },
   {
    "tool": "Three-point luck article",
@@ -207,7 +207,7 @@
    "tool": "Basketball forecast record",
    "name": "Every graded game is counted once in each breakdown",
    "ok": true,
-   "detail": "254 games on 7 days, 43 pending"
+   "detail": "258 games on 8 days, 71 pending"
   },
   {
    "tool": "Basketball forecast record",
@@ -219,7 +219,7 @@
    "tool": "Basketball forecast record",
    "name": "The running record ends at the overall record, on the last graded day",
    "ok": true,
-   "detail": "2026-11-26 to 2026-12-07"
+   "detail": "2026-11-26 to 2026-12-08"
   },
   {
    "tool": "Basketball forecast record",
@@ -243,25 +243,25 @@
    "tool": "Basketball forecast record",
    "name": "The forecast's average miss is basketball-sized (6.5 to 13 points)",
    "ok": true,
-   "detail": "miss 9.38 (allowed 6.5 to 13)"
+   "detail": "miss 9.31 (allowed 6.5 to 13)"
   },
   {
    "tool": "Basketball forecast record",
    "name": "The 80% range holds between 65% and 92% of results",
    "ok": true,
-   "detail": "share 0.752 (allowed 0.65 to 0.92)"
+   "detail": "share 0.756 (allowed 0.65 to 0.92)"
   },
   {
    "tool": "Basketball forecast record",
    "name": "The closing line's average is over graded games only, and is a line's (7 to 12 points)",
    "ok": true,
-   "detail": "254 games, 9.003"
+   "detail": "258 games, 8.964"
   },
   {
    "tool": "Basketball forecast record",
    "name": "The record is graded up to within a week of the ratings",
    "ok": true,
-   "detail": "2026-12-07 against 2026-12-07"
+   "detail": "2026-12-08 against 2026-12-08"
   }
  ]
 }

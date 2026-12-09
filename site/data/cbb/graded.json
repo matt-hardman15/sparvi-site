@@ -1,11 +1,11 @@
 {
  "season": 2027,
  "first": "2026-11-26",
- "through": "2026-12-07",
- "games": 254,
- "days": 7,
- "forecasts": 297,
- "pending": 43,
+ "through": "2026-12-08",
+ "games": 258,
+ "days": 8,
+ "forecasts": 329,
+ "pending": 71,
  "voided": 0,
  "versions": [
   "1.0.0"
@@ -17,34 +17,34 @@
    "key": "all",
    "group": "all",
    "label": "All games",
-   "games": 254,
-   "days": 7,
+   "games": 258,
+   "days": 8,
    "thin": false,
-   "mae": 9.376,
-   "mae_ratings": 9.472,
-   "mae_prior": 10.399,
-   "mae_home": 12.098,
+   "mae": 9.311,
+   "mae_ratings": 9.418,
+   "mae_prior": 10.326,
+   "mae_home": 12.091,
    "edge_ratings": {
-    "est": 0.096,
-    "lo": -0.032,
-    "hi": 0.36
+    "est": 0.107,
+    "lo": -0.022,
+    "hi": 0.385
    },
    "edge_prior": {
-    "est": 1.023,
-    "lo": 0.789,
-    "hi": 1.288
+    "est": 1.015,
+    "lo": 0.78,
+    "hi": 1.267
    },
    "edge_home": {
-    "est": 2.722,
-    "lo": 1.726,
-    "hi": 4.771
+    "est": 2.779,
+    "lo": 1.761,
+    "hi": 4.838
    },
-   "bias": 0.177,
-   "inside80": 0.752,
+   "bias": 0.191,
+   "inside80": 0.756,
    "fav_won": 0.705,
-   "p_fav": 0.738,
-   "log_loss": 0.538,
-   "total_mae": 12.976
+   "p_fav": 0.739,
+   "log_loss": 0.536,
+   "total_mae": 12.962
   },
   {
    "key": "2026-11",
@@ -83,67 +83,67 @@
    "key": "2026-12",
    "group": "month",
    "label": "December 2026",
-   "games": 170,
-   "days": 4,
+   "games": 174,
+   "days": 5,
    "thin": false,
-   "mae": 9.159,
-   "mae_ratings": 9.336,
-   "mae_prior": 10.228,
-   "mae_home": 11.884,
+   "mae": 9.068,
+   "mae_ratings": 9.259,
+   "mae_prior": 10.125,
+   "mae_home": 11.877,
    "edge_ratings": {
-    "est": 0.177,
-    "lo": -0.004,
-    "hi": 0.609
+    "est": 0.191,
+    "lo": 0.005,
+    "hi": 0.633
    },
    "edge_prior": {
-    "est": 1.069,
-    "lo": 0.913,
-    "hi": 1.443
+    "est": 1.057,
+    "lo": 0.891,
+    "hi": 1.419
    },
    "edge_home": {
-    "est": 2.725,
-    "lo": 1.437,
-    "hi": 5.968
+    "est": 2.81,
+    "lo": 1.538,
+    "hi": 6.088
    },
-   "bias": -0.779,
-   "inside80": 0.765,
-   "fav_won": 0.712,
-   "p_fav": 0.736,
-   "log_loss": 0.544,
-   "total_mae": 12.655
+   "bias": -0.737,
+   "inside80": 0.77,
+   "fav_won": 0.713,
+   "p_fav": 0.737,
+   "log_loss": 0.541,
+   "total_mae": 12.641
   },
   {
    "key": "non-conference",
    "group": "type",
    "label": "Non-conference games",
-   "games": 202,
-   "days": 7,
+   "games": 206,
+   "days": 8,
    "thin": false,
-   "mae": 9.51,
-   "mae_ratings": 9.647,
-   "mae_prior": 10.836,
-   "mae_home": 12.795,
+   "mae": 9.427,
+   "mae_ratings": 9.576,
+   "mae_prior": 10.737,
+   "mae_home": 12.772,
    "edge_ratings": {
-    "est": 0.136,
-    "lo": -0.012,
-    "hi": 0.316
+    "est": 0.149,
+    "lo": 0.002,
+    "hi": 0.34
    },
    "edge_prior": {
-    "est": 1.325,
-    "lo": 0.87,
-    "hi": 1.55
+    "est": 1.31,
+    "lo": 0.818,
+    "hi": 1.542
    },
    "edge_home": {
-    "est": 3.284,
-    "lo": 2.166,
-    "hi": 5.536
+    "est": 3.345,
+    "lo": 2.219,
+    "hi": 5.559
    },
-   "bias": 0.109,
-   "inside80": 0.752,
+   "bias": 0.127,
+   "inside80": 0.757,
    "fav_won": 0.718,
-   "p_fav": 0.753,
-   "log_loss": 0.514,
-   "total_mae": 12.926
+   "p_fav": 0.754,
+   "log_loss": 0.512,
+   "total_mae": 12.909
   },
   {
    "key": "conference",
@@ -190,9 +190,9 @@
   {
    "lo": 0.6,
    "hi": 0.7,
-   "games": 60,
-   "predicted": 0.655,
-   "won": 0.717
+   "games": 62,
+   "predicted": 0.653,
+   "won": 0.71
   },
   {
    "lo": 0.7,
@@ -204,16 +204,16 @@
   {
    "lo": 0.8,
    "hi": 0.9,
-   "games": 38,
-   "predicted": 0.851,
-   "won": 0.711
+   "games": 39,
+   "predicted": 0.852,
+   "won": 0.718
   },
   {
    "lo": 0.9,
    "hi": 1.0,
-   "games": 48,
-   "predicted": 0.963,
-   "won": 0.979
+   "games": 49,
+   "predicted": 0.964,
+   "won": 0.98
   }
  ],
  "by_day": [
@@ -300,18 +300,30 @@
     "mae_prior": 10.399,
     "mae_home": 12.098
    }
+  },
+  {
+   "date": "2026-12-08",
+   "games": 4,
+   "mae": 5.203,
+   "to_date": {
+    "games": 258,
+    "mae": 9.311,
+    "mae_ratings": 9.418,
+    "mae_prior": 10.326,
+    "mae_home": 12.091
+   }
   }
  ],
  "market": {
-  "games": 254,
-  "days": 7,
+  "games": 258,
+  "days": 8,
   "share": 1.0,
-  "mae_line": 9.003,
-  "mae": 9.376,
+  "mae_line": 8.964,
+  "mae": 9.311,
   "forecast_minus_line": {
-   "est": 0.373,
-   "lo": 0.054,
-   "hi": 0.551
+   "est": 0.347,
+   "lo": -0.013,
+   "hi": 0.533
   }
  },
  "season_label": "2026–27",
