@@ -519,7 +519,10 @@ jobs:
           for attempt in 1 2 3 4 5; do
             git fetch origin main
             git reset --hard FETCH_HEAD
-            for d in "$RUNNER_TEMP"/results/*/; do
+            # A run of one model has one artifact, and the download step then unpacks it into results/ itself, with no
+            # folder named after it: so the folder is read as well as its subfolders. (Until Dec 9 2026 it was not, and a
+            # one-model run on main committed neither its report nor its run-log line; tests/test_workflows.py runs this loop.)
+            for d in "$RUNNER_TEMP/results" "$RUNNER_TEMP"/results/*/; do
               if [ -d "$d/tree" ]; then cp -r "$d/tree/." .; fi
               if [ -s "$d/runs.jsonl" ]; then cat "$d/runs.jsonl" >> backtest/runs/runs.jsonl; fi
             done
