@@ -986,11 +986,11 @@ def act_cfb_players_index(p):
     assert p.locator("#players th[aria-sort='ascending']").text_content() == "School"
     p.locator("#players th", has_text="Position").click(); wait(p, 300)
     pos = col(2)
-    order = ["QB", "RB", "WR", "TE", "EDGE", "DL", "LB", "CB", "S", "K", "P"]              # cfb_players.INDEX_POS
-    assert pos[0] == "QB" and pos == sorted(pos, key=order.index) and "S" in pos
+    order = ["QB", "RB", "WR", "TE", "OT", "IOL", "EDGE", "DL", "LB", "CB", "S", "K", "P"]       # the builder's INDEX_POS; which are present changes by day
+    assert pos[0] == "QB" and pos == sorted(pos, key=order.index) and pos.index("RB") > max(i for i, x in enumerate(pos) if x == "QB")
     assert p.locator("#players th[aria-sort='ascending']").text_content() == "Position"
     p.locator("#players th", has_text="Position").click(); wait(p, 300)
-    assert col(2)[0] == pos[-1] and p.locator("#players th[aria-sort='descending']").text_content() == "Position"      # reversed: the last position first
+    assert col(2)[0] == pos[-1] and p.locator("#players th[aria-sort='descending']").text_content() == "Position"
     p.locator("#players th", has_text="School").press("Enter"); wait(p, 300)                 # the keyboard sorts too
     again = col(3)
     assert again[0][0] in "AaBb" and again[-1][0] in "WwYy"
@@ -1955,9 +1955,10 @@ def test_portal_board_link_to_a_program_opens_on_its_list(browser, base_url):
             assert p.evaluate("scrollY") > 0 and -60 <= top <= 200, f"the program's note is {top}px from the top of the screen"
             assert p.evaluate("document.querySelector('#t table').getBoundingClientRect().top") < 2 * 844
             why = p.locator("#prog details.why-state:not(#room details)")       # the fit's; the returning room has its own
-            assert why.count() == 1 and not why.evaluate("e => e.open") and board["model_state"] in p.locator("#prog").inner_text()
-            assert (board["model_reason"][:60] if board["model_reason"] else "passing backtest on record") in why.text_content()
-            assert "null" not in why.text_content()
+            # The standing is the board's own (experimental with its reason, or validated once its backtest passes: Dec 9 2026).
+            assert why.count() == 1 and not why.evaluate("e => e.open") and f"It is {board['model_state']}." in p.locator("#prog").inner_text()
+            assert (board["model_reason"][:60] if board.get("model_reason") else "passed its registered test") in why.text_content()
+            assert "null" not in why.text_content() and "None." not in why.text_content()
             head = p.locator("#t thead th").all_text_contents()
             assert "Charted yards" in head
             if zero:

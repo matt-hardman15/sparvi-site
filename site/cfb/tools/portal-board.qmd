@@ -54,7 +54,10 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
   const c = document.getElementById("c"), c2 = document.getElementById("c2"), prog = document.getElementById("prog");
   // A model's state comes with a reason only while it is experimental. A validated one says what its test was: the
   // projection's record is in the board's file; the method notes have the rest.
-  const PASSED = "This version has a passing backtest on record. The method notes below say how it was tested and what the test showed.";
+  // The fold then says what "validated" means here (Matt, Dec 9 2026: validated stands).
+  const PASSED = "It passed its registered test in Sparvi's backtest harness, which reruns or restates that test every week. "
+    + "If it stops passing, or the report goes out of date, it is labeled experimental again. "
+    + "The method notes below say how it was tested and what the test showed.";
   const whyState = proj => {
     const reason = proj ? board.proj_reason : board.model_reason;
     if (reason) return `${reason}.`;
