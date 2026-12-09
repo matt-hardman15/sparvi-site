@@ -293,8 +293,8 @@ def test_the_players_index_is_the_portals_one_page(tmp_path):
     assert ('<a class="card-link" href="/cfb/tools/portal-board.html"><span class="kicker">In detail</span><h2>Offense board</h2>' in body
             and '<a class="card-link" href="/cfb/tools/portal-defense.html"><span class="kicker">In detail</span><h2>Defense board</h2>' in body)
     assert body.index("portal-ways") < body.index("<h2>By program</h2>") < body.index('<h2 id="every-player">') < body.index('id="pf"')
-    assert '<option value="/cfb/teams/alpha-state/#team-portal">Alpha State: 3 leaving, 1 committed</option>' in body
-    assert 'Most movement so far: <a href="/cfb/teams/alpha-state/#team-portal">Alpha State</a> (4)' in body
+    assert '<option value="/cfb/tools/portal-board.html?prog=Alpha%20State">Alpha State: 3 leaving, 1 committed</option>' in body
+    assert 'Most movement so far: <a href="/cfb/tools/portal-board.html?prog=Alpha%20State">Alpha State</a> (4)' in body
 
 
 def test_the_hub_and_the_navbar_link_the_portal_once_and_every_tool_links_back():

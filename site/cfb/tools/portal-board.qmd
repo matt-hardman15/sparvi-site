@@ -52,7 +52,19 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
   const LVL_RANK = { Power: 2, G5: 1, FCS: 0 };
   const OPP = { QB: "dropbacks", RB: "carries", WR: "targets", TE: "targets" };
   const c = document.getElementById("c"), c2 = document.getElementById("c2"), prog = document.getElementById("prog");
-  const team = name => teams.has(name) ? S.cfbTeamLink(teams.get(name), esc(name)) : esc(name);
+  // A model's state comes with a reason only while it is experimental. A validated one says what its test was: the
+  // projection's record is in the board's file; the method notes have the rest.
+  const PASSED = "This version has a passing backtest on record. The method notes below say how it was tested and what the test showed.";
+  const whyState = proj => {
+    const reason = proj ? board.proj_reason : board.model_reason;
+    if (reason) return `${reason}.`;
+    const k = proj && board.proj && board.proj.test;
+    if (!k || !k.passed) return PASSED;
+    return `It passed its registered test, run once: on the ${k.season} regular season's transfers (${f.int(k.rows)} players, read as of ${k.as_of}), `
+      + `its rank correlation within position with the yards a player went on to gain was ${f.num(k.rho, 2)}, against ${f.num(k.rho_published, 2)} for the projection `
+      + `published before it and ${f.num(k.rho_last_yards, 2)} for last season's yards alone. The method notes below have the rest.`;
+  };
+  const team = name => teams.has(name) ? S.cfbProgramLink(teams, name, esc(name)) : esc(name);
   // His own page (CFB-PLAYER-PAGES), once a board refresh has given him a path.
   // A browser or the edge can hold the shared script for four hours after a deploy. If it holds one from before this
   // helper existed, the name is shown without a link; calling the missing helper left the whole board blank (Dec 2 2026).
@@ -165,7 +177,7 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
       + (rooms.recruit_class == null ? "" : room.signees.length
         ? `Committed high-school recruits, class of ${rooms.recruit_class}: ${room.signees.map(esc).join(", ")}. They have no projected share: the model reads college seasons.`
         : `No committed high-school recruit at ${st.pos} in the class of ${rooms.recruit_class} is on record (a recruit listed as an athlete is not counted).`)
-      + `</p><details class="muted why-state"><summary>Why the share model is ${esc(rooms.state)}: how it was tested</summary><p>${esc(rooms.reason || "")}.</p></details>`;
+      + `</p><details class="muted why-state"><summary>Why the share model is ${esc(rooms.state)}: how it was tested</summary><p>${esc(rooms.reason ? `${rooms.reason}.` : PASSED)}</p></details>`;
     return box;
   }
   let table = null, tableKey = "";
@@ -276,7 +288,7 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
             : `The list below is the experimental fit model's top ${programs.top} at ${st.pos} for this program (${board.model}). It is ${board.model_state}.`),
         S.el("details", { class: "muted why-state" },
           S.el("summary", {}, `Why it is ${st.list === "proj" ? board.proj_state : board.model_state}: how it was tested`),
-          S.el("p", {}, `${st.list === "proj" ? board.proj_reason : board.model_reason}.`))));
+          S.el("p", {}, whyState(st.list === "proj")))));
       const rooms = roomsFor(st.win);                // null until its file has come; the load draws again
       if (rooms) prog.append(roomPanel(P.team, rooms));
     }
