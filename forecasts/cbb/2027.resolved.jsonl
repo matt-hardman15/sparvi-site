@@ -252,3 +252,7 @@
 {"forecast_id":"cbb-game-2027-375702","resolved_at":"2026-12-09T00:04:26Z","code_sha":"0e942e30dad885f6f0973f68fea0335bd74a39a1","status":"scored","actual":4,"sample":"73-69"}
 {"forecast_id":"cbb-game-2027-375696","resolved_at":"2026-12-09T00:04:26Z","code_sha":"0e942e30dad885f6f0973f68fea0335bd74a39a1","status":"scored","actual":21,"sample":"93-72"}
 {"forecast_id":"cbb-game-2027-373082","resolved_at":"2026-12-09T00:04:26Z","code_sha":"0e942e30dad885f6f0973f68fea0335bd74a39a1","status":"scored","actual":41,"sample":"86-45"}
+{"forecast_id":"cbb-game-2027-375731","resolved_at":"2026-12-09T23:24:48Z","code_sha":"dbbd0dd67a2f6118ad348ceca2870a68189280ac","status":"scored","actual":-2,"sample":"49-51"}
+{"forecast_id":"cbb-game-2027-373093","resolved_at":"2026-12-09T23:24:48Z","code_sha":"dbbd0dd67a2f6118ad348ceca2870a68189280ac","status":"scored","actual":-6,"sample":"78-84"}
+{"forecast_id":"cbb-game-2027-375719","resolved_at":"2026-12-09T23:24:48Z","code_sha":"dbbd0dd67a2f6118ad348ceca2870a68189280ac","status":"scored","actual":-3,"sample":"74-77"}
+{"forecast_id":"cbb-game-2027-375722","resolved_at":"2026-12-09T23:24:48Z","code_sha":"dbbd0dd67a2f6118ad348ceca2870a68189280ac","status":"scored","actual":30,"sample":"85-55"}
