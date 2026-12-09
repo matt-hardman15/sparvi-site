@@ -35,7 +35,7 @@ Put two or three players from the [transfer portal board](/cfb/tools/portal-boar
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const day = d => (d ? `${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)} ${+d.slice(8, 10)}` : "");
   const winName = w => (w.opens ? `${MONTHS[+w.opens.slice(5, 7) - 1]} ${w.opens.slice(0, 4)} window` : `${w.window} season`);
-  const team = name => (name ? (teams.has(name) ? S.cfbTeamLink(teams.get(name), esc(name)) : esc(name)) : "—");
+  const team = name => (name ? (teams.has(name) ? S.cfbProgramLink(teams, name, esc(name)) : esc(name)) : "—");
   const ord = n => `${n}${n % 100 >= 10 && n % 100 <= 20 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th")}`;
   const okPath = x => /^[a-z0-9-]+$/.test(x);            // a player's page path: the only thing taken from the address
   const DEF = { win: WINDOWS[0], pos: "QB", p: "", prog: "" };

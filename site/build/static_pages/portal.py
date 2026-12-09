@@ -22,7 +22,9 @@ def _teams() -> dict:
 
 
 def _team(teams: dict, name) -> str:
-    """The scripts' `team`: a link for a program with a page, the plain name for any other."""
+    """A link for a program with a page, the plain name for any other. The scripts link a current program's view of a
+    board (`Sparvi.cfbProgramLink`, an address with a query); the static rows keep the team page, because a link in
+    static content never carries a query (tests/test_static_tools.py). The cell's text is the same either way."""
     return link(f"/cfb/teams/{teams[name]['slug']}/", esc(name)) if name in teams else esc(name)
 
 
