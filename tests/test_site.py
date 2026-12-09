@@ -1241,6 +1241,8 @@ def act_cfb_team(p):
     assert len(p.locator("#quarto-content p").first.text_content()) > 40, "the summary paragraph renders without JS"
     # The portal slot (CFB-PLAYER-PAGES): once on the page; filled only when the open window has this team's players.
     assert p.locator("#team-portal").count() == 1
+    if p.locator("#team-portal h3").count():                 # a page with the block names the portal in its title
+        assert "transfer portal" in p.title() and "ransfer portal" in p.locator("meta[name='description']").get_attribute("content")
     if p.locator("#team-portal li").count():
         assert p.locator("#team-portal li a[href^='/cfb/players/']").count() == p.locator("#team-portal li").count()
     tiles = p.locator(".stat-row .stat").all_text_contents()

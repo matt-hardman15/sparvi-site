@@ -744,9 +744,14 @@ TEAM_DEF_ORDER = ["EDGE", "DL", "LB", "CB", "S"]    # defenders on a team page: 
 def team_sections(data: Path) -> dict[str, str]:
     """Team page slug -> its block for the newest portal window that has entrants: the quarterbacks, running backs,
     receivers, tight ends and (DEF-TEAM) defenders leaving the program and those committed to it, each linked to his
-    page. A team with neither has no block. Written into the rendered team page, so it is as fresh as the board at
+    page. A program on the board with neither says so and links its openings (GROWTH-2 follow-up); any other team with neither has no block. Written into the rendered team page, so it is as fresh as the board at
     every deploy. Defenders come from the defenders' file when it is for the same window; a team on that file's list of
     programs gets a link to its defensive openings there."""
+    return {s: b["html"] for s, b in team_portal(data).items()}
+
+
+def team_portal(data: Path) -> dict[str, dict]:
+    """Team page slug -> {html, leaving, arriving}: the block team_sections gives, with the two counts beside it."""
     players, heads = load(data)
     idx = data / "portal" / "index.json"
     if not players or not idx.exists():
@@ -780,9 +785,11 @@ def team_sections(data: Path) -> dict[str, str]:
     for team, s in slugs.items():
         leaving = [p for p in now if p["from"] == team]
         arriving = [p for p in now if p.get("dest") == team]
-        if not leaving and not arriving:
+        if not leaving and not arriving and team not in programs:
             continue
         parts = [f'<div class="explorer" id="team-portal"><h3>Transfer portal, {e(window_label(head["opens"]))}</h3>']
+        if not leaving and not arriving:
+            parts.append(f"<p>No {e(team)} player is listed as leaving, and none has committed to it, so far.</p>")
         if leaving:
             parts.append(f'<p><strong>Leaving ({len(leaving)})</strong></p><ul class="team-index">' + "".join(link(p, p.get("dest"), "to") for p in leaving) + "</ul>")
         if arriving:
@@ -796,7 +803,59 @@ def team_sections(data: Path) -> dict[str, str]:
                else "Quarterbacks, running backs, receivers and tight ends only")
         parts.append(f'<p class="caption">{who}, in the portal or announced, as of {e(long_day(head["as_of"]))}.'
                      f'{board}</p></div>')
-        out[s] = "".join(parts)
+        out[s] = {"html": "".join(parts), "leaving": len(leaving), "arriving": len(arriving)}
+    return out
+
+
+def team_title(name: str, season: int) -> str:
+    """A team page's <title> once it carries a portal block, without the site's suffix: the team, the portal, then the
+    season of the rating the page opens on. The first option that fits; every option keeps the team and the season."""
+    opts = [f"{name} transfer portal and {season} power rating", f"{name} transfer portal, {season} power rating",
+            f"{name} transfer portal, {season} rating", f"{name} portal, {season} rating", f"{name} {season}"]
+    return next((x for x in opts if len(x) <= TITLE_BUDGET), f"{name[:TITLE_BUDGET - 5]} {season}")
+
+
+def team_description(old: str, leaving: int, arriving: int) -> str:
+    """The team page's description with the portal in it: its first sentence (record, rating and rank) kept, then the
+    block's counts, then what else is on the page. The first that fits 120 to 155 characters; the old one otherwise."""
+    lead = old.split(". ", 1)[0].rstrip(".") + "."
+    moves = [x for x in (f"{leaving:,} {'player' if leaving == 1 else 'players'} leaving" if leaving else None,
+                         f"{arriving:,} committed" if arriving else None) if x]
+    portals = [f" Transfer portal: {', '.join(moves)}."] if moves else [" Transfer portal: its openings and the entrants who fit.",
+                                                                       " Transfer portal: its openings and fits.", " Transfer portal openings."]
+    for tail in (" Offense, defense, polls and every game by week.", " Offense, defense and every game by week.", " Every game by week.", ""):
+        for portal in portals:
+            x = lead + portal + tail
+            if 120 <= len(x) <= 155:
+                return x
+    return old
+
+
+def retitle(page: str, title: str, describe) -> str:
+    """A rendered page with a new title and description wherever the old ones are: the <title> (the site's suffix
+    kept), the description, and the social tags that repeat them. `describe` maps the old description to the new."""
+    m = re.search(r"<title>(.*?)( – Sparvi)?</title>", page, re.S)
+    d = re.search(r'<meta name="description" content="(.*?)">', page, re.S)
+    if not m or not d:
+        raise SystemExit("cfb_players.retitle: a team page without a title or a description")
+    old_t, old_d = m.group(1), d.group(1)
+    new_d = e(describe(html.unescape(old_d)))
+    page = page.replace(m.group(0), f"<title>{e(title)}{m.group(2) or ''}</title>", 1)
+    return page.replace(f'content="{old_t}"', f'content="{e(title)}"').replace(f'content="{old_d}"', f'content="{new_d}"')
+
+
+def team_heads(data: Path) -> dict[str, tuple[str, int, int]]:
+    """Team page slug -> (title, leaving, arriving) for every current team's page that carries a portal block. A team
+    that has left FBS keeps its own title: its page opens on an old season, and the portal is not what it is about."""
+    blocks = team_portal(data)
+    if not blocks:
+        return {}
+    seasons = set(json.loads((data / "meta.json").read_text(encoding="utf-8"))["seasons"])
+    out = {}
+    for t in json.loads((data / "teams.json").read_text(encoding="utf-8")):
+        if t["slug"] in blocks and max(seasons) in t["seasons"]:
+            b = blocks[t["slug"]]
+            out[t["slug"]] = (team_title(t["name"], max(seasons)), b["leaving"], b["arriving"])
     return out
 
 
