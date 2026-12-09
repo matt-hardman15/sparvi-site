@@ -52,7 +52,7 @@ label.need-two { display: block; margin: .3rem 0 .6rem; font-size: .9rem; }</sty
   const ord = n => `${n}${n % 100 >= 10 && n % 100 <= 20 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th")}`;
   const part = (r, k) => (r.prof && r.prof.c ? r.prof.c.find(c => c.k === k) : null);
   const c = document.getElementById("c"), c2 = document.getElementById("c2");
-  const team = name => (teams.has(name) ? S.cfbTeamLink(teams.get(name), esc(name)) : esc(name));
+  const team = name => (teams.has(name) ? S.cfbTeamPortalLink(teams.get(name), esc(name)) : esc(name));
   const day = d => (d ? `${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)} ${+d.slice(8, 10)}` : "—");
   const htwt = r => `${r.ht ? `${Math.floor(r.ht / 12)}'${r.ht % 12}"` : "—"} / ${r.wt ?? "—"}`;
   const winName = w => (w.opens ? `${MONTHS[+w.opens.slice(5, 7) - 1]} ${w.opens.slice(0, 4)} window` : `${w.window} season`);

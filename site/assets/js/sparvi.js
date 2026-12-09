@@ -380,6 +380,8 @@
   // CFB team pages: /cfb/teams/<slug>/, one per team in /data/cfb/teams.json (t = that file's entry).
   S.cfbTeamHref = (t, qs = "") => `/cfb/teams/${t.slug}/${qs ? "?" + qs : ""}`;
   S.cfbTeamLink = (t, label, qs = "") => (t ? `<a href="${S.cfbTeamHref(t, qs)}">${label ?? t.name}</a>` : (label ?? ""));
+  // From a portal page, a program's link goes to the portal section of its team page (who is leaving, who has committed).
+  S.cfbTeamPortalLink = (t, label) => (t ? `<a href="${S.cfbTeamHref(t)}#team-portal">${label ?? t.name}</a>` : (label ?? ""));
   // CFB player pages: /cfb/players/<path>/, the path a board row carries as `url` (CFB-PLAYER-PAGES). No path, no link.
   S.cfbPlayerHref = (path) => `/cfb/players/${path}/`;
   S.cfbPlayerLink = (path, label) => (path ? `<a href="${S.cfbPlayerHref(path)}">${label}</a>` : label);

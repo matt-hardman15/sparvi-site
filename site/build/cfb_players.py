@@ -1131,6 +1131,10 @@ def build(data: Path) -> list[dict]:
             return "—"
         return f'<a href="/cfb/teams/{slugs[team]}/">{e(team)}</a>' if team in slugs else e(team)
 
+    def portal_link(team: str | None) -> str:
+        """In the list of portal players: a program's link goes to the portal section of its team page."""
+        return team_link(team).replace('/">', '/#team-portal">', 1)
+
     def player_link(x: dict) -> str:
         pid = by_key.get((x["name"], x["team"]))
         return f'<a href="/{PREFIX}{paths[pid]}/">{e(x["name"])}</a>' if pid else e(x["name"])
@@ -1172,9 +1176,9 @@ def build(data: Path) -> list[dict]:
     rows = "".join(
         f'<tr data-side="{side[p["pos"]]}" data-cur="{int(p["window"] == newest_window)}" data-path="{e(paths[p["id"]])}">'
         f'<td><a href="/{PREFIX}{paths[p["id"]]}/">{e(p["name"])}</a></td>'
-        f'<td data-k="{INDEX_POS.index(p["pos"]):02d}">{e(p["pos"])}</td><td>{team_link(p["from"])}</td>'
+        f'<td data-k="{INDEX_POS.index(p["pos"]):02d}">{e(p["pos"])}</td><td>{portal_link(p["from"])}</td>'
         f'<td>{e(LEVEL.get(p["lvl"], p["lvl"]))}</td><td data-k="{p["window"]}">{e(window_label(opens[p["window"]]))}</td>'
-        f'<td>{team_link(p["dest"]) if p.get("dest") else "—"}</td></tr>' for p in listed)
+        f'<td>{portal_link(p["dest"]) if p.get("dest") else "—"}</td></tr>' for p in listed)
     # The two boards, named for their side, are the page's main ways on (Matt, Dec 9 2026): large cards under the title,
     # then a program's portal page one choice away. The list of players comes after them.
     ways = ('<div class="cards portal-ways">'

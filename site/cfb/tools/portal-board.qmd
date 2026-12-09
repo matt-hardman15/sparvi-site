@@ -52,7 +52,7 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
   const LVL_RANK = { Power: 2, G5: 1, FCS: 0 };
   const OPP = { QB: "dropbacks", RB: "carries", WR: "targets", TE: "targets" };
   const c = document.getElementById("c"), c2 = document.getElementById("c2"), prog = document.getElementById("prog");
-  const team = name => teams.has(name) ? S.cfbTeamLink(teams.get(name), esc(name)) : esc(name);
+  const team = name => teams.has(name) ? S.cfbTeamPortalLink(teams.get(name), esc(name)) : esc(name);
   // His own page (CFB-PLAYER-PAGES), once a board refresh has given him a path.
   // A browser or the edge can hold the shared script for four hours after a deploy. If it holds one from before this
   // helper existed, the name is shown without a link; calling the missing helper left the whole board blank (Dec 2 2026).

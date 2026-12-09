@@ -22,8 +22,9 @@ def _teams() -> dict:
 
 
 def _team(teams: dict, name) -> str:
-    """The scripts' `team`: a link for a program with a page, the plain name for any other."""
-    return link(f"/cfb/teams/{teams[name]['slug']}/", esc(name)) if name in teams else esc(name)
+    """The scripts' `team` (`Sparvi.cfbTeamPortalLink`): a link to the portal section of a program's page, the plain name
+    for a program without one."""
+    return link(f"/cfb/teams/{teams[name]['slug']}/#team-portal", esc(name)) if name in teams else esc(name)
 
 
 def _player(r: dict) -> str:
