@@ -280,6 +280,8 @@ def test_the_players_index_is_the_portals_one_page(tmp_path):
     old = {"as_of": "2026-01-20", "model": "m", "model_state": "experimental", "proj_model": "p", "proj_state": "experimental", "tier_rules": {"2": "x"}}
     (data / "portal" / "board_2026.json").write_text(json.dumps({**old, "players": []}), encoding="utf-8")
     (data / "portal" / "players_2026.json").write_text(json.dumps({"window": 2026, "as_of": "2026-01-20", "players": [_player(id="55", name="Old Timer")]}), encoding="utf-8")
+    # A program on the board has a transfer portal page of its own (PORTAL-PROGRAM): the menu and the list go there.
+    (data / "portal" / "programs_2027.json").write_text(json.dumps({"programs": [{"team": "Alpha State"}]}), encoding="utf-8")
     idx = {p["path"]: p for p in CP.build(data)}["cfb/players"]
     body = idx["body"]
     assert idx["h1"] == "Transfer portal" and idx["title"] == "College football transfer portal players" and 120 <= len(idx["desc"]) <= 155
@@ -293,8 +295,8 @@ def test_the_players_index_is_the_portals_one_page(tmp_path):
     assert ('<a class="card-link" href="/cfb/tools/portal-board.html"><span class="kicker">In detail</span><h2>Offense board</h2>' in body
             and '<a class="card-link" href="/cfb/tools/portal-defense.html"><span class="kicker">In detail</span><h2>Defense board</h2>' in body)
     assert body.index("portal-ways") < body.index("<h2>By program</h2>") < body.index('<h2 id="every-player">') < body.index('id="pf"')
-    assert '<option value="/cfb/tools/portal-board.html?prog=Alpha%20State">Alpha State: 3 leaving, 1 committed</option>' in body
-    assert 'Most movement so far: <a href="/cfb/tools/portal-board.html?prog=Alpha%20State">Alpha State</a> (4)' in body
+    assert '<option value="/cfb/portal/alpha-state/">Alpha State: 3 leaving, 1 committed</option>' in body
+    assert 'Most movement so far: <a href="/cfb/portal/alpha-state/">Alpha State</a> (4)' in body
 
 
 def test_the_hub_and_the_navbar_link_the_portal_once_and_every_tool_links_back():

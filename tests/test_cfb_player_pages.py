@@ -418,8 +418,11 @@ def test_a_program_with_nobody_moving_says_so_and_its_title_names_the_portal(tmp
     assert "No Beta Tech player is listed as leaving" in b["beta-tech"] and "portal-board.html?prog=Beta%20Tech" in b["beta-tech"]
     assert "<li>" not in b["beta-tech"] and "Leaving (1)" in b["alpha-state"]
     heads = CP.team_heads(data)
-    assert heads == {"alpha-state": ("Alpha State transfer portal and 2026 power rating", 1, 0),
-                     "beta-tech": ("Beta Tech transfer portal and 2026 power rating", 0, 0)}     # Old U left FBS: its title stays
+    # Beta Tech is on the board, so it has a portal page of its own (PORTAL-PROGRAM) and its team page keeps its
+    # ratings title; its block links that page first. Old U left FBS: its title stays too.
+    assert heads == {"alpha-state": ("Alpha State transfer portal and 2026 power rating", 1, 0)}
+    assert b["beta-tech"].index('href="/cfb/portal/beta-tech/"') < b["beta-tech"].index("portal-board.html?prog=Beta%20Tech")
+    assert "/cfb/portal/" not in b["alpha-state"]
     old = "Alpha State (Sun Belt) through week 14 of 2026: 8–5, power rating +5.5, 38th of 138 FBS teams. Offense, defense, polls and every game by week."
     new = CP.team_description(old, 1, 2)
     assert new.startswith(old.split(". ")[0] + ". Transfer portal: 1 player leaving, 2 committed.") and 120 <= len(new) <= 155

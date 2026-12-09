@@ -22,10 +22,12 @@ def _teams() -> dict:
 
 
 def _team(teams: dict, name) -> str:
-    """A link for a program with a page, the plain name for any other. The scripts link a current program's view of a
-    board (`Sparvi.cfbProgramLink`, an address with a query); the static rows keep the team page, because a link in
-    static content never carries a query (tests/test_static_tools.py). The cell's text is the same either way."""
-    return link(f"/cfb/teams/{teams[name]['slug']}/", esc(name)) if name in teams else esc(name)
+    """The scripts' `team` (`Sparvi.cfbProgramLink`): a current FBS program's transfer portal page, the team page of a
+    school that has left FBS, the plain name of one with no page."""
+    if name not in teams:
+        return esc(name)
+    last = max(max(t["seasons"]) for t in teams.values())
+    return link(f"/cfb/{'portal' if last in teams[name]['seasons'] else 'teams'}/{teams[name]['slug']}/", esc(name))
 
 
 def _player(r: dict) -> str:

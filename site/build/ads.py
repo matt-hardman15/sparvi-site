@@ -147,7 +147,8 @@ def allowed(rel_path: str, html: str, *, tools: list[str] | None = None, exclude
          player pages (`/cfb/players/` belongs to the portal product).
       2. Never a page of a sport in `exclude_sports` (_ads.yml).
       3. Never a noindex page.
-      4. Never a transfer portal page: any `cfb/tools/portal-*`.
+      4. Never a transfer portal page: any `cfb/tools/portal-*`, and a program's portal page or the list of them
+         (`cfb/portal/`, PORTAL-PROGRAM).
       5. An article (`<sport>/<slug>/index.html` with a dcterms.date; `teams` and `players` are not slugs) may carry
          article_in_content, above_keep_going and sidebar. Where each goes, and when it is left out, is `place`'s job.
       6. A page in the Tools menu that is not an article may carry tool_below only.
@@ -158,7 +159,7 @@ def allowed(rel_path: str, html: str, *, tools: list[str] | None = None, exclude
         return set()
     if re.search(r'<meta\s+name="robots"\s+content="[^"]*noindex', html):
         return set()
-    if rel_path.startswith("cfb/tools/portal-") or "players" in parts[1:-1] or "teams" in parts[1:-1]:
+    if rel_path.startswith(("cfb/tools/portal-", "cfb/portal/")) or "players" in parts[1:-1] or "teams" in parts[1:-1]:
         return set()
     if len(parts) == 3 and parts[2] == "index.html" and parts[1] not in ("teams", "players", "tools") \
             and '<meta name="dcterms.date" content="' in html:
