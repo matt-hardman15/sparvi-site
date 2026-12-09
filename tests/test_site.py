@@ -1004,6 +1004,8 @@ def act_cfb_players_index(p):
     assert p.locator("#players tr[data-side='o'] a[href*='portal-board.html?prog=']").count() >= 100
     assert p.locator("#players tr[data-side='d'] a[href*='portal-defense.html?prog=']").count() >= 100
     assert p.locator("#players a[href*='/cfb/teams/']").count() < 20
+    # OL-PAGES: an offensive lineman is in the offense's list and has no comparison, so his row has no tick.
+    assert p.locator("#players tbody tr[data-cmp='0'] input.cmp").count() == 0
     # PORTAL-HOME: the list opens on the newest window and filters by side of the ball, position, commitment and a typed
     # name or school; the count says what is shown; the choices (never the typed text) are in the address.
     shown = lambda: p.locator("#players tbody tr:not([hidden])")  # noqa: E731

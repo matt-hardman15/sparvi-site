@@ -84,13 +84,13 @@ def _line(r) -> dict:
     return out
 
 
-def entrants(L, t: int, as_of) -> pd.DataFrame:
-    """Portal entrants for season t listed as a kicker or a punter, filed by as_of and linked to a season t-1 (or t-2)
-    roster id; one row a player (his first entry)."""
+def entrants(L, t: int, as_of, positions: tuple[str, ...] = POSITIONS) -> pd.DataFrame:
+    """Portal entrants for season t listed at one of `positions` (a kicker or a punter; the linemen's listing passes
+    its own), filed by as_of and linked to a season t-1 (or t-2) roster id; one row a player (his first entry)."""
     as_of = pd.Timestamp(as_of)
     p = M.portal(L, t, as_of)
     cols = ["player_id", "position", "origin", "destination", "transferDate", "firstName", "lastName"]
-    p = p[p["position"].isin(POSITIONS)]
+    p = p[p["position"].isin(positions)]
     if p.empty:
         return pd.DataFrame(columns=cols)
     filed = pd.to_datetime(p["transferDate"], utc=True, errors="coerce").dt.tz_localize(None)

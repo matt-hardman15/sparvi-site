@@ -79,6 +79,7 @@ on:
           - share-early-table
           - share-early
           - board-specialists
+          - board-linemen
           - share-back
           - share-back-rule
           - share-back-freeze
@@ -248,7 +249,7 @@ jobs:
         run: echo "id=$(grep -m1 'model name' /proc/cpuinfo | sha1sum | cut -c1-12)" >> "$GITHUB_OUTPUT"
 
       - name: Restore earlier blocks
-        if: inputs.task != 'inventory' && inputs.task != 'board-defense' && inputs.task != 'board-specialists'
+        if: inputs.task != 'inventory' && inputs.task != 'board-defense' && inputs.task != 'board-specialists' && inputs.task != 'board-linemen'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: data/raw/cfb/research/blocks
@@ -256,11 +257,11 @@ jobs:
           restore-keys: cfb-research-blocks-${{ steps.cpu.outputs.id }}-
 
       - name: Build every feature matrix
-        if: inputs.task != 'inventory' && inputs.task != 'board-defense' && inputs.task != 'board-specialists'
+        if: inputs.task != 'inventory' && inputs.task != 'board-defense' && inputs.task != 'board-specialists' && inputs.task != 'board-linemen'
         run: uv run python -m cfb.research.features_build
 
       - name: Save the blocks
-        if: ${{ always() && inputs.task != 'inventory' && inputs.task != 'board-defense' && inputs.task != 'board-specialists' }}    # also after a failure or the time limit, so the next run resumes
+        if: ${{ always() && inputs.task != 'inventory' && inputs.task != 'board-defense' && inputs.task != 'board-specialists' && inputs.task != 'board-linemen' }}    # also after a failure or the time limit, so the next run resumes
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: data/raw/cfb/research/blocks
@@ -529,6 +530,12 @@ jobs:
       - name: Kickers and punters on the board, a dry run (counts only)
         if: inputs.task == 'board-specialists'
         run: uv run python scripts/dev_board_specialists.py ${AS_OF:+--as-of "$AS_OF"}
+
+      # OL-PAGES: the offensive linemen's step of the daily board job on this runner's data, with the standing tests
+      # and the page builder on what it wrote (scripts/dev_board_linemen.py). Nothing is committed; counts only.
+      - name: Offensive linemen on the board, a dry run (counts only)
+        if: inputs.task == 'board-linemen'
+        run: uv run python scripts/dev_board_linemen.py ${AS_OF:+--as-of "$AS_OF"}
 
       # CFBM-PUBLISH (4): the returning rooms as the daily board job will make them, on this runner's data, for the date
       # of the board on file, with the standing tests on what it wrote (scripts/dev_board_room.py). Nothing is committed:
