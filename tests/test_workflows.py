@@ -180,3 +180,33 @@ def test_batter_heights_are_saved_whenever_the_pull_adds_one():
     restore = steps[names.index("Restore batter heights")]
     assert restore["with"]["restore-keys"] == "baseball-heights-"
 
+
+def test_a_full_run_hands_its_report_files_to_the_job_that_commits_them(tmp_path):
+    """BT-REPORTS-LOST (Dec 9 2026): the per-model jobs listed their reports with a quoted pattern that named no file,
+    so from Dec 1 every full run logged its result and committed no report, and the publish gate (which reads a
+    report's date) was eight days from calling every model stale. The step's own listing commands, run in a
+    repository with one rewritten report and one new one, must name both and nothing else."""
+    import subprocess
+    steps = yaml.safe_load((ROOT / ".github/workflows/backtest.yml").read_text(encoding="utf-8"))["jobs"]["run"]["steps"]
+    run = next(s for s in steps if s.get("name") == "Collect the result, reports and run-log lines")["run"]
+    listing = re.search(r"\{ (git ls-files -m -- '[^']+'); (git ls-files -o --exclude-standard -- '[^']+'); \}", run)
+    assert listing, "the step no longer lists report files the way this test reads"
+
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True, text=True).stdout
+
+    folder = tmp_path / "models" / "baseball" / "stuff_plus" / "backtest"
+    folder.mkdir(parents=True)
+    (folder / "1.0.0.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "models" / "baseball" / "stuff_plus" / "card.yml").write_text("a: 1", encoding="utf-8")
+    git("init", "-q")
+    git("add", ".")
+    git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "first")
+    (folder / "1.0.0.json").write_text('{"ran_at": "later"}', encoding="utf-8")
+    (folder / "1.1.0.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "models" / "baseball" / "stuff_plus" / "card.yml").write_text("a: 2", encoding="utf-8")
+    found = set()
+    for command in listing.groups():
+        pattern = re.search(r"'([^']+)'", command).group(1)
+        found |= set(git(*command.split(" -- ")[0].split()[1:], "--", pattern).split())
+    assert found == {"models/baseball/stuff_plus/backtest/1.0.0.json", "models/baseball/stuff_plus/backtest/1.1.0.json"}
