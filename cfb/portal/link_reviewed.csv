@@ -1,0 +1,16 @@
+# Published players linked to a roster by name alone (cfb/portal/links.py), looked at by a person. The standing test
+# "nobody is listed as transferring on the strength of his name alone" fails while a published player linked that way
+# is not covered by a row here; the board is then not committed that day.
+#   A school's two spellings: entry_school and roster_school, player_id empty. Covers every player there.
+#   One player whose schools really differ and who is the same man: his roster id as well.
+# Every row gives its reason. A link to the wrong man gets no row: correct the entry at its source instead
+# (ingest/cfb/announced_manual.csv for the transfer wire's rows).
+entry_school,roster_school,player_id,reason
+Anderson,Anderson (SC),,CFBD's portal entries and its rosters name the school differently; the only Anderson on a roster (Dec 8 2026)
+Morehouse College,Morehouse,,the wire's name for the school
+Southeastern Louisiana,SE Louisiana,,the wire's and CFBD's portal entries' name for the school
+Southern Mississippi,Southern Miss,,the wire's name for the school
+St. Thomas,St. Thomas (MN),,CFBD's portal entries and its rosters name the school differently
+Stonehill College,Stonehill,,the wire's name for the school
+UL Monroe,East Texas A&M,5441947,Reese Mooney: CFBD's entry names a school he left. One quarterback of that name on any roster: Liberty in 2023; UL Monroe in 2024; East Texas A&M in 2026; the same home state each time (Dec 8 2026)
+Virginia Military Institute,VMI,,the entry gives the school's full name and CFBD's rosters its initials; Elijah Brooks is a defensive lineman at both (Dec 9 2026)

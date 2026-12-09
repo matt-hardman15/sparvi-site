@@ -72,6 +72,10 @@ table.room-t td, table.room-t th { white-space: normal; }
   font: inherit; font-size: .9rem; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--ink);
   border: 1px solid var(--rule); border-radius: 5px; padding: .3rem .5rem; background: var(--paper); min-width: 7rem; }
 .controls input[type=search] { min-width: 13rem; }
+/* The portal's one list (/cfb/players/): a tick box beside its words, the compare line above the table, a tick in a name's cell. */
+.controls label.check { flex-direction: row; align-items: center; gap: .35rem; text-transform: none; letter-spacing: 0; font-size: .85rem; font-weight: 400; }
+#cmp.pager { justify-content: flex-start; flex-wrap: wrap; gap: .3rem .6rem; margin: 0 0 .6rem; }
+#players input.cmp { margin-right: .45rem; vertical-align: middle; }
 .seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--rule); border-radius: 5px; overflow: hidden; }
 .seg button { font: inherit; font-size: .85rem; border: 0; background: var(--paper); padding: .3rem .7rem; color: var(--ink-2); cursor: pointer; }
 .seg button + button { border-left: 1px solid var(--rule); }
@@ -189,6 +193,10 @@ figure h2, .plot-host h2 { font-family: var(--sans); font-size: .95rem; font-wei
 /* Player pages (PLAN-seo S2): summary under the name, and the A-Z index. */
 .player-summary, .page-summary { font-size: 1.05rem; line-height: 1.55; margin: .6rem 0 .4rem; }
 .rank-line { font-weight: 600; font-size: 1.05rem; margin: .2rem 0 .1rem; }
+/* A portal player's one-sentence reading of his own numbers (GROWTH-2), under the summary. */
+.takeaway { border-left: 3px solid var(--accent); padding-left: .7rem; margin: .5rem 0 .7rem; line-height: 1.5; }
+/* A table every cell of which reads from the left (the players index: names, schools, no numbers). */
+table.s-table.lefts th, table.s-table.lefts td { text-align: left; }
 /* What a tool shows right now, written at build time (site/build/static_tools.py), above its explorer. */
 .static-first p { font-size: 1.02rem; line-height: 1.55; margin: .6rem 0 .8rem; }
 .static-first .asof { color: var(--muted); white-space: nowrap; }

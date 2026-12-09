@@ -76,7 +76,7 @@ def test_every_number_in_a_summary_is_in_the_pages_tables(tmp_path):
     assert "November 30, 2026" in w["body"]                                    # the day he announced, in the table
     said = CP.status_sentence(_player(st="announced", ann="2026-11-30", entered=None))
     assert said == "He said on November 30, 2026 that he will transfer and is not in the portal yet."
-    assert "Sam O&#x27;Neal Jr." in pages["cfb/players"]["body"] and pages["cfb/players"]["body"].count("<li>") == 2
+    assert "Sam O&#x27;Neal Jr." in pages["cfb/players"]["body"] and pages["cfb/players"]["body"].count("<tr data-side=") == 2
     # BOARD-COMPARE: each page links to the comparison with its own path and carries its record as data: the row, the
     # seasons, only the profile components the page shows, and nothing that could close the block early.
     for p in players:
@@ -95,6 +95,58 @@ def test_every_number_in_a_summary_is_in_the_pages_tables(tmp_path):
     assert ">Value index</td>" in with_val and "104 <span class=\"muted\">(61–152)</span>" in with_val and "is not a price" in with_val
     assert "Value index" not in pages[f"cfb/players/{CP.path_for(players[0])}"]["body"]
     assert CP.data_block({**players[0], "name": "A </script><b>"}, {"as_of": "2026-12-02", "opens": "2027-01"}, lambda x: None).count("</script>") == 1
+
+
+def test_the_title_description_and_takeaway_are_made_from_his_own_numbers(tmp_path):
+    """GROWTH-2: a player in the newest window is titled in the search's words; his description leads with last season's
+    line; and the takeaway is one sentence whose every number is in the page's tables, different for different records."""
+    low = _player(id="103", name="Ray Low", epa_pct=20.0, str=[], best=[["Gamma", None]], dest="Beta Tech", **{"from": "Beta Tech"})
+    low["seasons"] = [{**low["seasons"][-1], "epa_pct": 20.0, "team": "Beta Tech", "lvl": "Power"}]
+    thin = _player(id="104", name="Ty Thin", seasons=[], profile=[], best=[], str=[], floor=False)
+    pages = {p["path"]: p for p in CP.build(_site(tmp_path, [_player(), low, thin]))}
+    q, lo, th = (pages[f"cfb/players/{CP.path_for(p)}"] for p in (_player(), low, thin))
+    assert q["title"] == "Sam O'Neal Jr. transfer portal: stats and best fits"
+    assert q["desc"] == ("Sam O'Neal Jr. (QB, Alpha State) in the transfer portal: 3,104 passing yards and 24 touchdowns in 2025, 81st percentile "
+                         "in efficiency. Stats and best fits.") and 120 <= len(q["desc"]) <= 155
+    take = {k: re.search(r'<p class="takeaway"><strong>Takeaway.</strong> (.*?)</p>', p["body"], re.S).group(1) for k, p in (("q", q), ("lo", lo), ("th", th))}
+    assert take["q"] == ("In 2025 his efficiency per play was better than most quarterbacks with enough plays (81st percentile after adjusting "
+                         "for opponents), on 91.2% of Alpha State&#x27;s dropbacks at the Group of Five level, his strongest area was success rate, "
+                         "and the fit model ranked Beta Tech as his top landing spot, projecting 2,410 yards there.")
+    assert take["lo"] == ("In 2025 his efficiency per play was below most quarterbacks with enough plays (20th percentile after adjusting for "
+                          "opponents), on 91.2% of Beta Tech&#x27;s dropbacks, and he has committed to Beta Tech, which was not among the programs "
+                          "the fit model ranked highest for him.")
+    assert take["th"] == "He has no plays on record to rank him against other quarterbacks."
+    for key, page in (("q", q), ("lo", lo)):
+        text = re.sub(r"<[^>]+>", " ", "".join(re.findall(r"<table.*?</table>", page["body"], re.S)))
+        said = _numbers(re.sub(r"&[a-z#0-9]+;", " ", take[key]))
+        assert not {n for n in said if n not in _numbers(text) and n.rstrip(".") not in _numbers(text)}, (key, said)
+        assert take[key].count(". ") == 0 and "—" not in take[key]              # one sentence, no dash
+    assert CP.lower_first("EPA per dropback") == "EPA per dropback" and CP.lower_first("Sack rate") == "sack rate"
+    # A committed player whose program the fit model had ranked: said so.
+    assert "one of the programs the fit model ranked highest for him" in CP.takeaway({**_player(), "dest": "Beta Tech"})
+    # The index is one table a script can sort: school order first, position by its place on the field, not the alphabet.
+    idx = pages["cfb/players"]["body"]
+    assert 'class="s-table static lefts sortable"' in idx and '<script defer src="/assets/js/sort-table.js">' in idx
+    assert [re.sub(r"<[^>]+>", "", c) for c in re.findall(r"<th[^>]*>(.*?)</th>", idx)] == ["Player", "Position", "School", "Level", "Window", "Committed to"]
+    assert re.findall(r'<td data-k="(\d\d)">QB</td>', idx) == ["00"] * 3 and idx.index("Sam O&#x27;Neal") < idx.index("Ray Low")
+
+
+def test_projected_yards_carry_the_typical_miss_and_no_range(tmp_path):
+    """Matt, Dec 7 2026: no range beside projected yards; one sentence on the average miss at his position, from the
+    board's own file. A board whose file has no test says nothing."""
+    data = _site(tmp_path, [_player()])
+    plain = {p["path"]: p for p in CP.build(data)}[f"cfb/players/{CP.path_for(_player())}"]["body"]
+    assert "Treat a projection as a rough guide" not in plain
+    f = data / "portal" / "board_2027.json"
+    board = json.loads(f.read_text(encoding="utf-8"))
+    board["proj"] = {"test": {"season": 2026, "positions": {"QB": {"mae": 664.3, "mean": 920.0}, "RB": {"mae": 227.4, "mean": 287.1}}}}
+    f.write_text(json.dumps(board), encoding="utf-8")
+    body = {p["path"]: p for p in CP.build(data)}[f"cfb/players/{CP.path_for(_player())}"]["body"]
+    assert ("on its one test on a season it was not built on (the 2026 regular season&#x27;s transfers), it missed a player&#x27;s yards by an "
+            "average of 664 for quarterbacks, who averaged 920." in body.replace("'", "&#x27;"))
+    spots = body[body.index("Best landing spots"):]
+    assert "2,410" in spots and not re.search(r"\d[\d,]*\s*(–|to)\s*\d[\d,]*\s*yards", spots)       # the number, never a range of yards
+    assert CP.typical_miss({**_player(), "pos": "TE"}, {"proj": board["proj"]}) == ""               # no test for his position: nothing
 
 
 def test_the_newest_window_is_a_players_page_and_paths_never_change(tmp_path):
@@ -191,6 +243,38 @@ def _defender(**kw) -> dict:
                      {"season": 2026, "team": "Alpha State", "lvl": "G5", "g": 12, "tkl": 88.5, "solo": 41, "tfl": 9.5, "sack": 3.0, "hur": 4, "pd": 2, "int": 1}]}
     d.update(kw)
     return d
+
+
+def test_a_defenders_title_description_and_takeaway_are_his_own(tmp_path):
+    """GROWTH-2 for defenders: the title in the search's words ("stats and profile": he has no fit list), a description
+    that leads with last season's counts, and a takeaway that says what the experimental profile rates highest, or that
+    there is none, with every number from his record."""
+    graded = _defender(prof={"pos": "LB", "plays": 700, "g": 12, "reg": True, "lvl": "G5", "c": [
+        {"k": "tkl", "n": 700, "ct": 88.5, "raw": 12.6, "adj": 12.1, "shr": 11.0, "pct": 91, "lp": 93},
+        {"k": "tfl", "n": 700, "ct": 9.5, "raw": 1.36, "adj": 1.3, "shr": 1.1, "pct": 70, "lp": 72},
+        {"k": "hav", "n": 700, "ct": 12.5, "raw": 1.79, "adj": 1.7, "shr": 1.5, "pct": 66, "lp": 60},
+        {"k": "hur", "n": 300, "ct": 4.0, "raw": 1.33, "adj": 1.33}]})
+    assert CP.def_takeaway({**graded, "window": 2027}) == (
+        "An experimental profile of his 2026 season rates him above most linebackers for tackles (91st percentile) and tackles for loss "
+        "(70th percentile), he was credited with 11.8% of Alpha State's tackles, and he has 2 seasons left by an estimate.")
+    flat = {**graded, "window": 2027, "dest": "Beta Tech", "prof": {**graded["prof"], "c": [{**c, "pct": 40} if "pct" in c else c for c in graded["prof"]["c"]]}}
+    assert CP.def_takeaway(flat) == (
+        "An experimental profile of his 2026 season rates no part of his game above most linebackers; his highest mark is the 40th percentile "
+        "for tackles, he was credited with 11.8% of Alpha State's tackles, and he has committed to Beta Tech.")
+    assert CP.def_takeaway({**_defender(), "window": 2027, "left": 1, "left_by": "hand"}) == (
+        "His page is a record of what he was credited with in 2026, with no profile to rank it, he was credited with 11.8% of Alpha State's "
+        "tackles, and he has 1 season left.")
+    assert CP.def_takeaway({**_defender(seasons=[], tkl=None, tsh=None, left=None), "window": 2027}) == "He has no defensive statistics on record for 2026 to rank him by."
+    title, desc = CP.def_titles({**_defender(), "window": 2027}, False, True)
+    assert title == "Avery Stone transfer portal: stats and profile"
+    assert desc == "Avery Stone, Alpha State linebacker, in the transfer portal: 88.5 tackles, 9.5 for loss and 3 sacks in 2026. Season stats, size, level and profile."
+    assert CP.def_titles({**_defender(), "window": 2026}, False)[0] == "Avery Stone 2026 transfer portal profile and stats"     # an earlier window keeps its year
+    data = _site(tmp_path, [_player()])
+    (data / "portal" / "defense_2027.json").write_text(json.dumps({"window": 2027, "as_of": "2026-12-04", "groups": ["LB"], "players": [_defender()]}), encoding="utf-8")
+    pages = {p["path"]: p for p in CP.build(data)}
+    assert '<p class="takeaway"><strong>Takeaway.</strong> His page is a record' in pages["cfb/players/avery-stone-900"]["body"]
+    idx = pages["cfb/players"]["body"]
+    assert idx.index("Sam O&#x27;Neal") < idx.index("Avery Stone") and '<td data-k="06">LB</td>' in idx     # same school: the offense first
 
 
 def test_a_defender_gets_a_page_of_his_season_lines_with_no_grade(tmp_path):
@@ -307,6 +391,68 @@ def test_a_defender_who_has_only_announced_says_so_on_his_page(tmp_path):
     assert "He said on December 3, 2026 that he will transfer and is not in the portal yet." in a and "He entered the transfer portal" not in a
     assert "Said he will transfer; not in the portal yet" in a and "<td>December 3, 2026</td>" in re.sub(r"<td[^>]*>", "<td>", a)
     assert "He entered the transfer portal on December 2, 2026." in b and "not in the portal yet" not in b
+
+
+def test_a_program_with_nobody_moving_says_so_and_its_title_names_the_portal(tmp_path):
+    """Every program on the board has a block; a current team's page with a block is retitled, and its description
+    keeps the rating sentence and adds the block's counts."""
+    data = _site(tmp_path, [_player()])
+    (data / "teams.json").write_text(json.dumps([
+        {"id": "Alpha State", "slug": "alpha-state", "name": "Alpha State", "seasons": [2025, 2026]},
+        {"id": "Beta Tech", "slug": "beta-tech", "name": "Beta Tech", "seasons": [2025, 2026]},
+        {"id": "Gamma", "slug": "gamma", "name": "Gamma", "seasons": [2025, 2026]},
+        {"id": "Old U", "slug": "old-u", "name": "Old U", "seasons": [2025]}]), encoding="utf-8")
+    (data / "meta.json").write_text(json.dumps({"seasons": [2025, 2026]}), encoding="utf-8")
+    (data / "portal" / "index.json").write_text(json.dumps({"windows": [{"window": 2027, "as_of": "2026-12-04", "opens": "2027-01", "players": 1}]}),
+                                                encoding="utf-8")
+    (data / "portal" / "programs_2027.json").write_text(json.dumps({"programs": [{"team": "Beta Tech"}, {"team": "Old U"}]}), encoding="utf-8")
+    b = CP.team_sections(data)
+    assert set(b) == {"alpha-state", "beta-tech", "old-u"}                       # Gamma: no one moving, not on the board
+    assert "No Beta Tech player is listed as leaving" in b["beta-tech"] and "portal-board.html?prog=Beta%20Tech" in b["beta-tech"]
+    assert "<li>" not in b["beta-tech"] and "Leaving (1)" in b["alpha-state"]
+    heads = CP.team_heads(data)
+    assert heads == {"alpha-state": ("Alpha State transfer portal and 2026 power rating", 1, 0),
+                     "beta-tech": ("Beta Tech transfer portal and 2026 power rating", 0, 0)}     # Old U left FBS: its title stays
+    old = "Alpha State (Sun Belt) through week 14 of 2026: 8–5, power rating +5.5, 38th of 138 FBS teams. Offense, defense, polls and every game by week."
+    new = CP.team_description(old, 1, 2)
+    assert new.startswith(old.split(". ")[0] + ". Transfer portal: 1 player leaving, 2 committed.") and 120 <= len(new) <= 155
+    assert "Transfer portal: its openings" in CP.team_description(old, 0, 0)
+    assert CP.team_description("Short.", 1, 0) == "Short."                     # nothing fits: the page keeps what it had
+    page = ('<head><title>Alpha State football 2026: power rating by week – Sparvi</title>\n<meta name="description" content="A &amp; B. Tail.">\n'
+            '<meta property="og:title" content="Alpha State football 2026: power rating by week">\n<meta property="og:description" content="A &amp; B. Tail.">'
+            '<meta name="twitter:title" content="Alpha State football 2026: power rating by week"></head>')
+    out = CP.retitle(page, "Alpha State transfer portal", lambda d: d.replace("Tail", "Portal > all"))
+    assert "<title>Alpha State transfer portal – Sparvi</title>" in out and out.count('content="Alpha State transfer portal"') == 2
+    assert out.count('content="A &amp; B. Portal &gt; all."') == 2 and "power rating by week" not in out
+    long = "Bartholomew Fitzgerald-Montana"
+    assert CP.team_title("Florida International", 2031) == "Florida International transfer portal, 2031 rating"
+    assert CP.team_title(long, 2031) == f"{long} portal, 2031 rating"
+
+
+def test_every_current_teams_new_title_and_description_fit_and_are_unique():
+    """On the committed data: each retitled page's title fits the site's limit and starts with the team, each
+    description built from the team's own one is 120 to 155 characters, and no two teams share either."""
+    from cfb import team_summary as S
+    from sparvi.config import cfb
+    data = ROOT / "site" / "data" / "cfb"
+    teams = json.loads((data / "teams.json").read_text(encoding="utf-8"))
+    meta = json.loads((data / "meta.json").read_text(encoding="utf-8"))
+    last = meta["seasons"][-1]
+    L = S.League(json.loads((data / f"team_week_{last}.json").read_text(encoding="utf-8")),
+                 json.loads((data / f"team_games_{last}.json").read_text(encoding="utf-8")), teams)
+    heads = CP.team_heads(data)
+    titles, descs = set(), set()
+    for t in teams:
+        if t["slug"] not in heads:
+            continue
+        title, leaving, arriving = heads[t["slug"]]
+        seasons = [s for s in t["seasons"] if s in meta["seasons"]]
+        desc = CP.team_description(S.page_description(L, t, last, seasons[0], cfb().season, last), leaving, arriving)
+        assert title.startswith(t["name"]) and len(title) <= CP.TITLE_BUDGET and str(last) in title and "portal" in title, title
+        assert 120 <= len(desc) <= 155 and "ransfer portal" in desc, desc
+        titles.add(title)
+        descs.add(desc)
+    assert len(titles) == len(descs) == len(heads) and (not heads or len(heads) > 100)
 
 
 def test_a_team_page_lists_its_defenders_too_and_links_its_defensive_openings(tmp_path):

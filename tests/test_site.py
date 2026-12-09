@@ -60,12 +60,12 @@ def test_site_data_is_utf8_json():
 
 
 def cfb_parts(gz: dict) -> dict:
-    """{(part, year): gzipped bytes}: a season's team files, a portal window's files, and everything else. A new kind of
+    """{(part, year): gzipped bytes}: a season's team files, a portal window's files (its board, programs and returning rooms), and everything else. A new kind of
     dated file must be named here before it counts as a season's (so it can't hide in a per-season allowance)."""
     out: dict = {}
     for p, v in gz.items():
         m = re.fullmatch(r"(team_week|team_games)_(\d{4})(_last4)?\.json", p.name)
-        w = re.fullmatch(r"(board|programs)_(\d{4})\.json", p.name) if p.parent.name == "portal" else None
+        w = re.fullmatch(r"(board|programs|rooms)_(\d{4})\.json", p.name) if p.parent.name == "portal" else None
         key = ("season", m.group(2)) if m and p.parent.name == "cfb" else ("window", w.group(2)) if w else ("other", "files")
         out[key] = out.get(key, 0) + v
     return out
@@ -75,8 +75,9 @@ def test_cfb_budget_parts():
     """The parts are told apart by name, and a dated file of an unknown kind counts against the small remainder."""
     gz = {DATA / "cfb" / "team_week_2025.json": 3, DATA / "cfb" / "team_week_2025_last4.json": 2, DATA / "cfb" / "team_games_2025.json": 1,
           DATA / "cfb" / "team_week_2026.json": 5, DATA / "cfb" / "portal" / "board_2027.json": 7, DATA / "cfb" / "portal" / "programs_2027.json": 1,
-          DATA / "cfb" / "meta.json": 1, DATA / "cfb" / "new_thing_2026.json": 4, DATA / "cfb" / "portal" / "index.json": 1}
-    assert cfb_parts(gz) == {("season", "2025"): 6, ("season", "2026"): 5, ("window", "2027"): 8, ("other", "files"): 6}
+          DATA / "cfb" / "meta.json": 1, DATA / "cfb" / "new_thing_2026.json": 4, DATA / "cfb" / "portal" / "index.json": 1,
+          DATA / "cfb" / "portal" / "rooms_2027.json": 2, DATA / "cfb" / "portal" / "rooms_index.json": 1}
+    assert cfb_parts(gz) == {("season", "2025"): 6, ("season", "2026"): 5, ("window", "2027"): 10, ("other", "files"): 7}
 
 
 def test_site_data_within_budget():
@@ -318,6 +319,26 @@ def act_cbb_ratings(p):
     assert query(p)["conf"] == "Big Ten" and "Big Ten" in p.text_content("#scap") and rows(p, "#t") <= 25
     assert p.locator("#scatter svg circle").count() == n                               # the rest stays, faded
     assert p.locator("#scatter svg [aria-label='x-axis tick label'] text").all_text_contents() == ticks
+    assert "experimental" in p.text_content(".note") or "validated" in p.text_content(".note")
+
+
+def act_cbb_record(p):
+    """CBB-PAGES-2: the live record's numbers are the data file's; choosing a slice changes the bars and not their scale;
+    no game, score or line is on the page."""
+    import json
+    d = json.loads((ROOT / "site/data/cbb/graded.json").read_text(encoding="utf-8"))
+    a = d["slices"][0]
+    assert rows(p, "#t") == len(d["slices"]) and p.locator("#bars svg rect").count() >= 4
+    assert f"{a['games']:,} game" in p.text_content("#bcap") and f"{a['mae']:.1f} points" in p.text_content("#bcap")
+    assert p.locator("#run svg path").count() >= 4 and p.locator("#cal svg circle").count() == sum(c["games"] > 0 for c in d["calibration"])
+    assert "backtest (not live forecasts)" in p.text_content("#tcap") and "betting advice" in p.text_content("main")
+    ticks = p.locator("#bars svg [aria-label='x-axis tick label'] text").all_text_contents()
+    other = d["slices"][-1]
+    p.select_option("#c select", other["key"])
+    assert query(p)["games"] == other["key"] and other["label"] in p.text_content("#bcap") and f"{other['games']:,} game" in p.text_content("#bcap")
+    assert p.locator("#bars svg [aria-label='x-axis tick label'] text").all_text_contents() == ticks
+    text = p.text_content("main")
+    assert " vs. " not in text and "spread of" not in text and "?meta" not in text
     assert "experimental" in p.text_content(".note") or "validated" in p.text_content(".note")
 
 
@@ -955,14 +976,73 @@ def act_cfb_article(p):
 
 
 def act_cfb_players_index(p):
-    """CFB-PLAYER-PAGES: every board player by the program he played for, each linked to his page."""
-    assert p.locator("ul.team-index > li").count() >= 1000 and p.locator("ul.team-index a[href*='/cfb/players/']").count() >= 1000
+    """CFB-PLAYER-PAGES: every board player with the program he played for, each linked to his page. GROWTH-2: one
+    table, in school order, that a heading re-sorts: by position (the offense first, in depth-chart order) and back."""
+    rows = p.locator("#players tbody tr")
+    assert rows.count() >= 1000 and p.locator("#players tbody a[href*='/cfb/players/']").count() >= 1000
+    col = lambda i: p.eval_on_selector_all(f"#players tbody tr td:nth-child({i})", "els => els.map(e => e.textContent.trim())")  # noqa: E731
+    schools = col(3)
+    assert schools == sorted(schools) and len(set(schools)) > 100                           # the first order is the builder's: by school
+    assert p.locator("#players th[aria-sort='ascending']").text_content() == "School"
+    p.locator("#players th", has_text="Position").click(); wait(p, 300)
+    pos = col(2)
+    assert pos[0] == "QB" and pos[-1] == "S" and pos.index("RB") > max(i for i, x in enumerate(pos) if x == "QB")
+    assert p.locator("#players th[aria-sort='ascending']").text_content() == "Position"
+    p.locator("#players th", has_text="Position").click(); wait(p, 300)
+    assert col(2)[0] == "S" and p.locator("#players th[aria-sort='descending']").text_content() == "Position"
+    p.locator("#players th", has_text="School").press("Enter"); wait(p, 300)                 # the keyboard sorts too
+    again = col(3)
+    assert again[0][0] in "AaBb" and again[-1][0] in "WwYy"
+    assert rows.count() >= 1000 and p.locator("#players th[aria-sort]").count() == 1
     assert p.locator("a[href*='/cfb/tools/portal-board.html']").count() >= 1
+    # PORTAL-HOME: the list opens on the newest window and filters by side of the ball, position, commitment and a typed
+    # name or school; the count says what is shown; the choices (never the typed text) are in the address.
+    shown = lambda: p.locator("#players tbody tr:not([hidden])")  # noqa: E731
+    cur = p.locator("#players tbody tr[data-cur='1']").count()
+    assert 0 < cur < rows.count() and shown().count() == cur and f"Showing {cur:,} of {rows.count():,} players." == p.text_content("#pf-count")
+    p.locator("#pf .seg button", has_text="Defense").click(); wait(p, 200)
+    assert shown().count() == p.locator("#players tbody tr[data-cur='1'][data-side='d']").count() > 0 and "side=d" in p.url
+    opts = p.eval_on_selector_all("#pf-pos option", "els => els.map(e => e.value)")
+    assert opts[0] == "" and set(opts[1:]) <= {"EDGE", "DL", "LB", "CB", "S"} and "QB" not in opts
+    p.select_option("#pf-pos", "LB"); wait(p, 200)
+    assert set(p.eval_on_selector_all("#players tbody tr:not([hidden]) td:nth-child(2)", "els => els.map(e => e.textContent)")) == {"LB"} and "pos=LB" in p.url
+    p.locator("#pf .seg button", has_text="Offense").click(); wait(p, 200)                # a new side drops the position
+    assert p.input_value("#pf-pos") == "" and "pos=" not in p.url
+    n_off = shown().count()
+    p.check("#pf-open"); wait(p, 200)
+    assert 0 < shown().count() <= n_off and set(p.eval_on_selector_all("#players tbody tr:not([hidden]) td:nth-child(6)", "els => els.map(e => e.textContent)")) == {"—"}
+    p.uncheck("#pf-open"); p.select_option("#pf-win", "all"); wait(p, 200)
+    assert shown().count() == p.locator("#players tbody tr[data-side='o']").count() > n_off and "win=all" in p.url
+    p.select_option("#pf-win", ""); p.locator("#pf .seg button", has_text="All").click()
+    school = p.locator("#players tbody tr[data-cur='1'] td:nth-child(3)").first.text_content().strip()
+    p.fill("#pf-q", school.lower()); wait(p, 200)
+    assert 0 < shown().count() < cur and school.lower().replace(" ", "+") not in p.url.lower() and "q=" not in p.url
+    p.fill("#pf-q", ""); wait(p, 200)
+    # Two or three ticked players open in the comparison for their side; a mix, or one alone, gives a reason and no link.
+    off = p.locator("#players tbody tr[data-cur='1'][data-side='o'] input.cmp")
+    dfn = p.locator("#players tbody tr[data-cur='1'][data-side='d'] input.cmp")
+    assert p.locator("#players tbody tr[data-cur='0'] input.cmp").count() == 0 and p.locator("#players tbody tr[data-side='k'] input.cmp").count() == 0
+    assert "Tick two or three players" in p.text_content("#cmp") and p.locator("#cmp-go").count() == 0
+    off.nth(0).check(); wait(p, 100)
+    assert "one or two more" in p.text_content("#cmp-why") and p.locator("#cmp-go").count() == 0
+    off.nth(1).check(); wait(p, 100)
+    paths = [p.locator("#players tbody tr[data-cur='1'][data-side='o']").nth(i).get_attribute("data-path") for i in (0, 1)]
+    assert p.get_attribute("#cmp-go", "href") == "/cfb/tools/portal-compare.html?p=" + ",".join(paths)
+    dfn.nth(0).check(); wait(p, 100)
+    assert p.locator("#cmp-go").count() == 0 and "defenders with defenders" in p.text_content("#cmp-why")
+    p.click("#cmp-clear"); wait(p, 100)
+    assert p.locator("#players input.cmp:checked").count() == 0 and "Tick two or three players" in p.text_content("#cmp")
+    dfn.nth(0).check(); dfn.nth(1).check(); wait(p, 100)
+    assert p.get_attribute("#cmp-go", "href").startswith("/cfb/tools/portal-compare-defense.html?p=")
+    p.click("#cmp-go"); p.wait_for_load_state("networkidle")
+    assert "/cfb/tools/portal-compare-defense.html" in p.url and p.locator("#t table.cmp thead a[href^='/cfb/players/']").count() == 2
 
 
 def act_cfb_player(p):
     """CFB-PLAYER-PAGES: a player page is plain HTML: summary, seasons, percentile bars, landing spots; no chart library."""
     assert "Drew Mestemaker" in p.locator("h1").text_content() and "quarterback from North Texas" in p.text_content(".page-summary")
+    take = p.text_content("p.takeaway")                                                    # GROWTH-2: one sentence from his own numbers
+    assert take.startswith("Takeaway. ") and "percentile after adjusting for opponents" in take and take.count(". ") == 1
     assert p.locator("table.s-table").count() >= 3 and p.locator("table.s-table a[href*='/cfb/teams/']").count() >= 3
     assert p.locator(".pbars.static .track").count() >= 8 and p.locator("script[src*='plot']").count() == 0
     assert "experimental" in p.text_content("main") and "CollegeFootballData.com" in p.text_content("main")
@@ -1194,6 +1274,7 @@ def act_cfb_portal(p):
 def act_cfb_index(p):
     no_team_cards(p)
     assert p.locator(".card-link").count() >= 1
+    assert p.locator(".card-link[href$='/cfb/players/']").count() == 1 and p.locator(".card-link[href*='/cfb/tools/portal-']").count() == 0   # PORTAL-HOME
     assert p.locator("#team-grid li a").count() >= 130
     assert p.locator(".team-div h4", has_text="SEC").count() == 1
 
@@ -1202,6 +1283,8 @@ def act_cfb_team(p):
     assert len(p.locator("#quarto-content p").first.text_content()) > 40, "the summary paragraph renders without JS"
     # The portal slot (CFB-PLAYER-PAGES): once on the page; filled only when the open window has this team's players.
     assert p.locator("#team-portal").count() == 1
+    if p.locator("#team-portal h3").count():                 # a page with the block names the portal in its title
+        assert "transfer portal" in p.title() and "ransfer portal" in p.locator("meta[name='description']").get_attribute("content")
     if p.locator("#team-portal li").count():
         assert p.locator("#team-portal li a[href^='/cfb/players/']").count() == p.locator("#team-portal li").count()
     tiles = p.locator(".stat-row .stat").all_text_contents()
@@ -1382,6 +1465,7 @@ PAGES = [
     ("cbb", "/cbb/", act_cbb_hub),
     ("cbb-team-ratings", "/cbb/tools/team-ratings.html", act_cbb_ratings),
     ("cbb-matchup", "/cbb/tools/matchup.html", act_cbb_matchup),
+    ("cbb-forecast-record", "/cbb/tools/forecast-record.html", act_cbb_record),
     ("cbb-three-point-luck", "/cbb/three-point-luck/", act_cbb_three_point),
     ("cbb-teams", "/cbb/teams/", act_cbb_teams_index),
     ("cbb-team", "/cbb/teams/duke/", act_cbb_team),
@@ -1594,8 +1678,10 @@ ENTITY_PAGES = ("baseball/players/", "baseball/teams/aaa/", "baseball/teams/mlb/
 def test_entity_page_titles_carry_a_season():
     """Every team and player page's <title> names a season, noindex pages included (the unit tests, tests/test_titles.py,
     check which season and that the name leads; site/build/seo.py fails the build on a duplicate title). Reads the first
-    few KB of each page: there are thousands, and the title is in the first one."""
-    no_season, entity = [], 0
+    few KB of each page: there are thousands, and the title is in the first one. One exception (GROWTH-2): a college
+    football player in the newest portal window is titled "<player> transfer portal ..." with no year; the unit tests
+    hold that to the newest window, and an earlier window's pages keep their year."""
+    no_season, entity, portal_now = [], 0, 0
     for prefix in ENTITY_PAGES:
         for f in sorted((DOCS / prefix).glob("*/index.html")):       # one folder under the prefix: not its index
             with open(f, "rb") as fh:
@@ -1605,9 +1691,12 @@ def test_entity_page_titles_carry_a_season():
                 continue
             entity += 1
             if m is None or not re.search(r"(?<!\d)(?:19|20)\d\d(?!\d)", m.group(1)):
+                if m and prefix == "cfb/players/" and " transfer portal" in m.group(1):
+                    portal_now += 1
+                    continue
                 no_season.append((f.relative_to(DOCS).as_posix(), m and m.group(1)))
     assert not no_season, no_season[:5]
-    assert entity > 3000, entity
+    assert entity > 3000 and 0 < portal_now < entity / 2, (entity, portal_now)
 
 
 def test_team_page_numbers_are_in_the_html_without_javascript(browser, base_url):
@@ -1652,6 +1741,7 @@ def _ld_types(rel):
     ("learn/stuff-plus/index.html", {"BreadcrumbList", "Article"}),
     ("cbb/tools/team-ratings.html", {"BreadcrumbList", "Dataset"}),
     ("cbb/tools/matchup.html", {"BreadcrumbList", "Dataset"}),
+    ("cbb/tools/forecast-record.html", {"BreadcrumbList", "Dataset"}),
     ("cfb/players/drew-mestemaker-5219834/index.html", {"BreadcrumbList", "ProfilePage"}),
     ("cbb/three-point-luck/index.html", {"BreadcrumbList", "Article"}),
 ])
@@ -1845,7 +1935,7 @@ def test_portal_board_link_to_a_program_opens_on_its_list(browser, base_url):
             top = p.evaluate("document.querySelector('#prog').getBoundingClientRect().top")
             assert p.evaluate("scrollY") > 0 and -60 <= top <= 200, f"the program's note is {top}px from the top of the screen"
             assert p.evaluate("document.querySelector('#t table').getBoundingClientRect().top") < 2 * 844
-            why = p.locator("#prog details.why-state")
+            why = p.locator("#prog details.why-state:not(#room details)")       # the fit's; the returning room has its own
             assert why.count() == 1 and not why.evaluate("e => e.open") and "experimental" in p.locator("#prog").inner_text()
             assert board["model_reason"][:60] in why.text_content()
             head = p.locator("#t thead th").all_text_contents()
@@ -1855,3 +1945,15 @@ def test_portal_board_link_to_a_program_opens_on_its_list(browser, base_url):
                 assert row.locator("td").nth(head.index("Left (est.)")).inner_text() == "?"
     finally:
         ctx.close()
+
+
+def test_no_page_links_to_index_html():
+    """GROWTH-1: every internal link uses the canonical address (x/, never x/index.html) in the HTML itself; the navbar's
+    links were followed at both addresses by anything that does not run Quarto's script."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("clean_links", ROOT / "site" / "build" / "clean_links.py")
+    cl = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cl)
+    bad = cl.remaining(DOCS)
+    assert not bad, f"{len(bad)} pages, e.g. {bad[:3]}"
+

@@ -15,6 +15,7 @@ project:
     - build/ads.py            # ad slots, switched off in _ads.yml: writes nothing while off (TRAFFIC-6)
     - build/perf.py           # Quarto's own scripts load with defer (PERF-1)
     - build/assets_version.py # the site's own scripts and stylesheet get an address that changes with their content
+    - build/clean_links.py    # internal links to x/index.html become x/, the canonical address (GROWTH-1)
     - build/seo.py            # canonical URLs, sitemaps, JSON-LD, metadata checks
     - build/linkcheck.py      # every internal link resolves; no orphan pages (PLAN-seo S5)
     - build/check_budget.py   # hosting budget: file count and size of docs/
@@ -74,20 +75,16 @@ website:
             href: cfb/tools/team-ratings.qmd
           - text: Matchup tool
             href: cfb/tools/matchup.qmd
-          - text: Transfer portal board
-            href: cfb/tools/portal-board.qmd
-          - text: Compare portal players
-            href: cfb/tools/portal-compare.qmd
-          - text: Portal defenders
-            href: cfb/tools/portal-defense.qmd
-          - text: Compare portal defenders
-            href: cfb/tools/portal-compare-defense.qmd
+          - text: Transfer portal
+            href: /cfb/players/
           - text: "---"
           - text: College Basketball
           - text: Team ratings
             href: cbb/tools/team-ratings.qmd
           - text: Matchup tool
             href: cbb/tools/matchup.qmd
+          - text: Forecast record
+            href: cbb/tools/forecast-record.qmd
       - text: Learn
         href: learn/index.qmd
       - text: Glossary

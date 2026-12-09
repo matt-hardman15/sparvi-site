@@ -6,6 +6,8 @@ page-layout: full
 ---
 
 ::: {.no-print}
+[Transfer portal: every player on one list](/cfb/players/)
+
 Every edge rusher, defensive back, linebacker and defensive lineman in the transfer portal or who has said he will transfer, and what the record says each did last season: tackles, tackles for loss, sacks, quarterback hurries, passes defended and interceptions, with his size, level, seasons in college and where he is headed. It is a list of what happened, **not a ranking**. The **Profile** view adds, for players with enough plays, a percentile within his position for each part of his game the box score can grade, adjusted for the offenses he faced. That profile is experimental: [it has not passed its test](#the-profile). There is no projection or fit for defenders. Quarterbacks, running backs, receivers and tight ends are on the [transfer portal board](/cfb/tools/portal-board.html), which does have those.
 :::
 

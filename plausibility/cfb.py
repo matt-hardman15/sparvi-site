@@ -395,6 +395,52 @@ def room_problems(doc: dict, board: dict, programs: dict) -> tuple[list[str], in
 # running backs 0.91 at the largest, wide receivers 0.76, tight ends 0.26. Each share is a forecast on its own, so a
 # room can pass 1; one near 1.5 would mean the model had stopped spreading a team's work across its players.
 ROOM_SUM_MAX = 1.4
+# Kickers and punters (ST-PAGES). The rates over every FBS team, 2014 to 2026 in the season tables (Dec 9 2026): field
+# goals made 72% to 78% a season and yards a punt 40.9 to 43.0 over every team in them. The longest kicks are the builder's own limits.
+SP_FG_RATE = (0.65, 0.85)
+SP_PUNT_AVG = (38.0, 47.0)
+SP_LONG = {"fgl": (18, 70), "pl": (1, 99)}
+SP_KICKING, SP_PUNTING = ("fgm", "fga", "xpm", "xpa", "pts"), ("pn", "pyd", "in20", "tb")
+
+
+def specialist_problems(d: dict, window: int, urls: dict) -> tuple[list[str], int]:
+    """(what is wrong with a specialists' file, players checked). One row a kicker or punter, kickers first and by name
+    inside each (the listing ranks nobody), each with the path the registry holds; a season line is whole counts a
+    season can hold, made within attempted, a longest only with a kick that could have it, and never both kinds
+    empty; a player who has only announced has no filing date; the FBS rates are a real season's."""
+    bad = []
+    ps = d["players"]
+    if d["positions"] != ["K", "P"] or d["window"] != window:
+        bad.append(f"{window}: positions {d['positions']} in a file for window {d['window']}")
+    order = [(d["positions"].index(r["pos"]) if r["pos"] in d["positions"] else 9, r["name"], r["id"]) for r in ps]
+    if order != sorted(order) or len({r["id"] for r in ps}) != len(ps) or any(o[0] == 9 for o in order):
+        bad.append(f"{window}: kickers and punters are not one row a player, kickers first and then by name")
+    for r in ps:
+        if (urls.get(str(r["id"])) or [None])[-1] != r.get("url"):
+            bad.append(f"{window}: {r['name']}'s page path {r.get('url')} is not the registry's")
+        if r.get("st", "portal") not in ("portal", "announced") or (r.get("st") == "announced" and (r.get("entered") or r.get("dest"))):
+            bad.append(f"{window}: {r['name']} is {r.get('st')} with filing date {r.get('entered')} and destination {r.get('dest')}")
+        if r.get("left") is not None and not 0 <= r["left"] <= 5:
+            bad.append(f"{window}: {r['name']} has {r['left']} seasons left")
+        for x in r["seasons"]:
+            kick, punt = any(k in x for k in SP_KICKING), any(k in x for k in SP_PUNTING)
+            vals = [x[k] for k in (*SP_KICKING, *SP_PUNTING, *SP_LONG) if k in x]
+            ok = (window - 5 <= x["season"] < window and (kick or punt) and all(isinstance(v, int) and v >= 0 for v in vals)
+                  and (not kick or (all(k in x for k in SP_KICKING) and x["fgm"] <= x["fga"] <= 60 and x["xpm"] <= x["xpa"] <= 130
+                                    and x["fga"] + x["xpa"] > 0 and x["pts"] >= 3 * x["fgm"] + x["xpm"]))
+                  and (not punt or (all(k in x for k in SP_PUNTING) and 0 < x["pn"] <= 130))
+                  and ("fgl" not in x or (kick and x["fgm"] > 0)) and ("pl" not in x or punt)
+                  and all(lo <= x[k] <= hi for k, (lo, hi) in SP_LONG.items() if k in x)
+                  and (x["lvl"] != "FCS" or x["g"] is None) and (x["g"] is None or 1 <= x["g"] <= 17))
+            if not ok:
+                bad.append(f"{window}: {r['name']}'s {x['season']} line at {x['team']} is not a season's kicking or punting: {x}")
+                break
+    n = d["numbers"]
+    if not (n["season"] == window - 1 and n["fgm"] <= n["fga"] and n["xpm"] <= n["xpa"] and n["fga"] and n["pn"]
+            and SP_FG_RATE[0] <= n["fgm"] / n["fga"] <= SP_FG_RATE[1] and SP_PUNT_AVG[0] <= n["pyd"] / n["pn"] <= SP_PUNT_AVG[1]
+            and 100 <= n["kickers"] <= 400 and 100 <= n["punters"] <= 400):
+        bad.append(f"{window}: the FBS rates are not a season's: {n}")
+    return bad, len(ps)
 
 
 def portal(suite: Suite) -> None:
@@ -689,6 +735,16 @@ def portal(suite: Suite) -> None:
         rp, n_rp = rp + bad, n_rp + n
     suite.check(PORTAL, "a program's returning room holds together: nobody who is on the board, shares and ranges inside 0 to 1 and in order, recruits by name only, and the model's standing stated", not rp,
                 rp[0] if rp else (f"{n_rp:,} players shown" if n_rp else "no window has returning rooms yet"))
+    # Kickers and punters (ST-PAGES), in the windows that have a file.
+    sp, n_sp = [], 0
+    urls_f = "site/data/cfb/player_urls.json"
+    for w in idx:
+        path = f"site/data/cfb/portal/specialists_{w['window']}.json"
+        if suite.path(path).exists():
+            b, n = specialist_problems(suite.load(path), w["window"], suite.load(urls_f) if suite.path(urls_f).exists() else {})
+            sp, n_sp = sp + b, n_sp + n
+    suite.check(PORTAL, "kickers' and punters' lines are a season's kicking and punting, in name order, beside FBS rates a season could produce", not sp,
+                sp[0] if sp else (f"{n_sp:,} kickers and punters" if n_sp else "no window lists kickers and punters yet"))
     suite.check(PORTAL, "a window with no entrants is labeled with when it opens", not unopened,
                 unopened[0] if unopened else ", ".join(f"{w['window']} opens {w['opens']}" for w in idx if w["players"] == 0) or "every window has entrants")
 
@@ -759,6 +815,35 @@ def portal_players(suite: Suite) -> None:
                 fc[0] if fc else (f"{n_fc:,} projected components" if n_fc else "no window carries the profile's forecast yet"))
 
 
+LINKS_FROM = 2027     # the first window the name-only links were reviewed for (PORTAL-LINK); earlier boards are as published
+LINKS = "Nobody is listed as transferring on the strength of his name alone, unless someone has checked him"
+
+
+def portal_links(suite: Suite) -> None:
+    """PORTAL-LINK (Dec 8 2026). An entry that cannot be placed at its own school is linked to the one roster player in
+    the country with that name, which is right when the two sources spell a school differently and wrong when the
+    entry is another man (that day: an SE Louisiana running back shown for a Purdue edge, Iowa's quarterback for a
+    Division II receiver). Every player on the board, the defenders' list or the kickers' and punters' who is linked that way must be covered by
+    a row of `cfb/portal/link_reviewed.csv`. Build only: it needs the entries and rosters, which are raw tables."""
+    from cfb.portal import board as B
+    from cfb.portal import links as LK
+    wins = [w for w in suite.load("site/data/cfb/portal/index.json")["windows"] if w["window"] >= LINKS_FROM and w["players"]]
+    loaders = {w["window"]: B.UpcomingLoader(w["window"]) for w in wins}
+    if not suite.needs(PORTAL, LINKS, *[p for t, L in loaders.items() for p in LK.tables(L, t)]):
+        return
+    rev, bad, said = LK.reviewed(), [], []
+    for w in wins:
+        t = w["window"]
+        published = {str(p["id"]) for p in suite.load(f"site/data/cfb/portal/board_{t}.json")["players"]}
+        for kind in ("defense", "specialists"):                       # every file a page is made from
+            if suite.path(f"site/data/cfb/portal/{kind}_{t}.json").exists():
+                published |= {str(p["id"]) for p in suite.load(f"site/data/cfb/portal/{kind}_{t}.json")["players"]}
+        b, n = LK.unreviewed(LK.by_name_alone(loaders[t], t, w["as_of"]), published, rev)
+        bad += [f"{t}: {x}" for x in b]
+        said.append(f"{t}: {n} of {len(published):,} players linked by name alone, each reviewed")
+    suite.check(PORTAL, LINKS, not bad, f"{len(bad)} not reviewed, e.g. {bad[0]}" if bad else (", ".join(said) or "no window to check yet"))
+
+
 def matchup_tool(suite: Suite) -> None:
     meta = suite.load("site/data/cfb/meta.json")
     pm = meta.get("power_model", {})
@@ -783,3 +868,4 @@ def run(suite: Suite) -> None:
     pbp(suite)
     portal(suite)
     portal_players(suite)
+    portal_links(suite)

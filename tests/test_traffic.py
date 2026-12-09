@@ -45,7 +45,9 @@ def test_no_campaign_parameters_or_links_to_me_in_the_source():
     utm, me = [], []
     for f in _sources():
         text = f.read_text(encoding="utf-8", errors="ignore")
-        if "utm_" in text:
+        # A tagged link is a parameter with a value. The Google Analytics loader names the prefix to keep a landing
+        # page's own tags when it drops the rest of the query string; that is reading one, not writing one.
+        if re.search(r"utm_[a-z]+=", text):
             utm.append(str(f.relative_to(ROOT)))
         if f.parent.name != "me" and re.search(r"""(href=|\]\()["']?/me/""", text):
             me.append(str(f.relative_to(ROOT)))

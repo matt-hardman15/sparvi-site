@@ -162,3 +162,52 @@ def test_an_ap_poll_that_is_not_a_top_25_or_is_joined_to_the_wrong_teams_fails(r
         d["ap_date"] = None
     edit(root, "ratings", undated)
     assert "No AP rank is shown without a poll date" in failed(run(root, tmp_path)[1])
+
+
+def test_a_forecast_record_that_does_not_add_up_fails(root, tmp_path):
+    """CBB-PAGES-2: each test of the live record fails on a doctored copy."""
+    def break_record(d):
+        a = d["slices"][0]
+        d["slices"][1]["games"] += 3                         # a month with games the total does not have
+        d["slices"][1]["mae"] += 4                           # ... and an average the overall record is not the average of
+        a["edge_prior"]["est"] = a["edge_prior"]["hi"] + 1   # a comparison outside its own range, and not the difference shown
+        a["p_fav"] = 0.4                                     # a favorite with less than an even chance
+        d["calibration"][0]["predicted"] = 0.95              # a 50-60% group holding 95% chances
+        d["by_day"][-1]["to_date"]["mae"] += 1               # the running record ends somewhere else
+        d["market"]["mae_line"] = 3.0                        # no closing line misses by three points
+    edit(root, "graded", break_record)
+    ok, results = run(root, tmp_path)
+    f = failed(results)
+    for name in ("Every graded game is counted once in each breakdown", "The months and the game types each average to the overall record",
+                 "Each comparison is the difference of the two averages shown, inside its range",
+                 "Shares are shares, a favorite has at least an even chance, and no forecast is perfect",
+                 "Each group of favorites holds chances from its own band", "The running record ends at the overall record, on the last graded day",
+                 "The closing line's average is over graded games only, and is a line's (7 to 12 points)"):
+        assert name in f, name
+    assert not ok
+
+
+def test_a_forecast_record_too_good_too_wide_or_stale_fails(root, tmp_path):
+    def too_good(d):
+        a = d["slices"][0]
+        a["games"] = d["games"] = max(a["games"], 100)
+        a["mae"], a["inside80"] = 4.0, 0.99                  # a leak's error, and ranges that never miss
+        d["through"] = "2026-01-01"                          # nothing graded for most of a year
+    edit(root, "graded", too_good)
+    ok, results = run(root, tmp_path)
+    f = failed(results)
+    for name in ("The forecast's average miss is basketball-sized (6.5 to 13 points)", "The 80% range holds between 65% and 92% of results",
+                 "The record is graded up to within a week of the ratings"):
+        assert name in f, name
+    assert not ok
+
+
+def test_a_short_record_is_not_judged_on_its_size(root, tmp_path):
+    def short(d):
+        for s in d["slices"]:
+            if s["key"] == "all":
+                s["games"] = 60
+    edit(root, "graded", short)
+    _, results = run(root, tmp_path)
+    assert results["The forecast's average miss is basketball-sized (6.5 to 13 points)"]["ok"] is None
+
