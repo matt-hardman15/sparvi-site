@@ -986,10 +986,11 @@ def act_cfb_players_index(p):
     assert p.locator("#players th[aria-sort='ascending']").text_content() == "School"
     p.locator("#players th", has_text="Position").click(); wait(p, 300)
     pos = col(2)
-    assert pos[0] == "QB" and pos[-1] == "S" and pos.index("RB") > max(i for i, x in enumerate(pos) if x == "QB")
+    order = ["QB", "RB", "WR", "TE", "OT", "IOL", "EDGE", "DL", "LB", "CB", "S", "K", "P"]       # the builder's INDEX_POS; which are present changes by day
+    assert pos[0] == "QB" and pos == sorted(pos, key=order.index) and pos.index("RB") > max(i for i, x in enumerate(pos) if x == "QB")
     assert p.locator("#players th[aria-sort='ascending']").text_content() == "Position"
     p.locator("#players th", has_text="Position").click(); wait(p, 300)
-    assert col(2)[0] == "S" and p.locator("#players th[aria-sort='descending']").text_content() == "Position"
+    assert col(2)[0] == pos[-1] and p.locator("#players th[aria-sort='descending']").text_content() == "Position"
     p.locator("#players th", has_text="School").press("Enter"); wait(p, 300)                 # the keyboard sorts too
     again = col(3)
     assert again[0][0] in "AaBb" and again[-1][0] in "WwYy"
