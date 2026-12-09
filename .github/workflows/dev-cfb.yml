@@ -76,6 +76,8 @@ on:
           - proj-folds
           - board-defense
           - board-room
+          - share-early-table
+          - share-early
           - board-specialists
       seasons:
         description: "features: target seasons to rebuild with later data removed (years, space-separated)"
@@ -107,7 +109,7 @@ on:
         type: boolean
         default: false
       dates:
-        description: "serve-early: dates in the last finished window, comma-separated (YYYY-MM-DD,YYYY-MM-DD)"
+        description: "serve-early, share-early: dates in the last finished window, comma-separated (YYYY-MM-DD,YYYY-MM-DD); share-early refits as of the first"
         type: string
         default: ""
       resume:
@@ -198,7 +200,7 @@ jobs:
       # refit lost its runner three times. A lost runner takes its log with it. Swap on the runner's disk gives the
       # same arithmetic room to finish, more slowly while it is used.
       - name: More swap for the trials
-        if: inputs.task == 'refit' || inputs.task == 'refit-rehearse'
+        if: inputs.task == 'refit' || inputs.task == 'refit-rehearse' || inputs.task == 'share-early'
         run: |
           sudo fallocate -l 24G /swap_trials
           sudo chmod 600 /swap_trials
@@ -538,6 +540,26 @@ jobs:
       - name: Summary of the scored rooms (aggregate file only)
         if: inputs.task == 'board-room'
         run: uv run python scripts/dev_results.py emit cfb/research/output/served_board_share.json
+
+      # SHARE-EARLY: the share procedure read in December, scored on the last finished season (cfb/research/share_early.py).
+      # Two runs: the table of ranges from the seasons before that one, then (with that file committed to the branch)
+      # the procedure refitted as of the first date and read on each. Nothing of the sealed season is read and nothing
+      # is stored; the two files hold counts and statistics.
+      - name: The ranges a December reading would have had (the search's errors on earlier seasons)
+        if: inputs.task == 'share-early-table'
+        run: uv run python -m cfb.research.share_early --table --trials "$TRIALS"
+
+      - name: The table (aggregate file only)
+        if: inputs.task == 'share-early-table'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/share_early_table.json
+
+      - name: The share procedure read in December, scored on the finished season
+        if: inputs.task == 'share-early'
+        run: uv run python -m cfb.research.share_early --dates "$DATES" --trials "$TRIALS"
+
+      - name: The readings, scored (aggregate file only)
+        if: inputs.task == 'share-early'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/share_early.json
 
       # The range a served prediction is shown with: the search's own errors on its test seasons, tabled (aggregates).
       - name: Table the procedure's errors on its test seasons
