@@ -6,6 +6,8 @@ page-layout: full
 ---
 
 ::: {.no-print}
+[Transfer portal: every player on one list](/cfb/players/)
+
 Put two or three defenders from the [portal defenders list](/cfb/tools/portal-defense.html) next to each other: who each is, what the record says he did last season, where he ranked at his position in each part of his game, and what he made above a backup. Pick a **program** to add where each stands on its need lists. The address of the page keeps the players you chose, so a comparison can be sent as a link or printed. The percentiles are experimental and describe last season; nothing here is a forecast.
 :::
 

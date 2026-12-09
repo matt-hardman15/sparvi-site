@@ -995,6 +995,47 @@ def act_cfb_players_index(p):
     assert again[0][0] in "AaBb" and again[-1][0] in "WwYy"
     assert rows.count() >= 1000 and p.locator("#players th[aria-sort]").count() == 1
     assert p.locator("a[href*='/cfb/tools/portal-board.html']").count() >= 1
+    # PORTAL-HOME: the list opens on the newest window and filters by side of the ball, position, commitment and a typed
+    # name or school; the count says what is shown; the choices (never the typed text) are in the address.
+    shown = lambda: p.locator("#players tbody tr:not([hidden])")  # noqa: E731
+    cur = p.locator("#players tbody tr[data-cur='1']").count()
+    assert 0 < cur < rows.count() and shown().count() == cur and f"Showing {cur:,} of {rows.count():,} players." == p.text_content("#pf-count")
+    p.locator("#pf .seg button", has_text="Defense").click(); wait(p, 200)
+    assert shown().count() == p.locator("#players tbody tr[data-cur='1'][data-side='d']").count() > 0 and "side=d" in p.url
+    opts = p.eval_on_selector_all("#pf-pos option", "els => els.map(e => e.value)")
+    assert opts[0] == "" and set(opts[1:]) <= {"EDGE", "DL", "LB", "CB", "S"} and "QB" not in opts
+    p.select_option("#pf-pos", "LB"); wait(p, 200)
+    assert set(p.eval_on_selector_all("#players tbody tr:not([hidden]) td:nth-child(2)", "els => els.map(e => e.textContent)")) == {"LB"} and "pos=LB" in p.url
+    p.locator("#pf .seg button", has_text="Offense").click(); wait(p, 200)                # a new side drops the position
+    assert p.input_value("#pf-pos") == "" and "pos=" not in p.url
+    n_off = shown().count()
+    p.check("#pf-open"); wait(p, 200)
+    assert 0 < shown().count() <= n_off and set(p.eval_on_selector_all("#players tbody tr:not([hidden]) td:nth-child(6)", "els => els.map(e => e.textContent)")) == {"—"}
+    p.uncheck("#pf-open"); p.select_option("#pf-win", "all"); wait(p, 200)
+    assert shown().count() == p.locator("#players tbody tr[data-side='o']").count() > n_off and "win=all" in p.url
+    p.select_option("#pf-win", ""); p.locator("#pf .seg button", has_text="All").click()
+    school = p.locator("#players tbody tr[data-cur='1'] td:nth-child(3)").first.text_content().strip()
+    p.fill("#pf-q", school.lower()); wait(p, 200)
+    assert 0 < shown().count() < cur and school.lower().replace(" ", "+") not in p.url.lower() and "q=" not in p.url
+    p.fill("#pf-q", ""); wait(p, 200)
+    # Two or three ticked players open in the comparison for their side; a mix, or one alone, gives a reason and no link.
+    off = p.locator("#players tbody tr[data-cur='1'][data-side='o'] input.cmp")
+    dfn = p.locator("#players tbody tr[data-cur='1'][data-side='d'] input.cmp")
+    assert p.locator("#players tbody tr[data-cur='0'] input.cmp").count() == 0 and p.locator("#players tbody tr[data-side='k'] input.cmp").count() == 0
+    assert "Tick two or three players" in p.text_content("#cmp") and p.locator("#cmp-go").count() == 0
+    off.nth(0).check(); wait(p, 100)
+    assert "one or two more" in p.text_content("#cmp-why") and p.locator("#cmp-go").count() == 0
+    off.nth(1).check(); wait(p, 100)
+    paths = [p.locator("#players tbody tr[data-cur='1'][data-side='o']").nth(i).get_attribute("data-path") for i in (0, 1)]
+    assert p.get_attribute("#cmp-go", "href") == "/cfb/tools/portal-compare.html?p=" + ",".join(paths)
+    dfn.nth(0).check(); wait(p, 100)
+    assert p.locator("#cmp-go").count() == 0 and "defenders with defenders" in p.text_content("#cmp-why")
+    p.click("#cmp-clear"); wait(p, 100)
+    assert p.locator("#players input.cmp:checked").count() == 0 and "Tick two or three players" in p.text_content("#cmp")
+    dfn.nth(0).check(); dfn.nth(1).check(); wait(p, 100)
+    assert p.get_attribute("#cmp-go", "href").startswith("/cfb/tools/portal-compare-defense.html?p=")
+    p.click("#cmp-go"); p.wait_for_load_state("networkidle")
+    assert "/cfb/tools/portal-compare-defense.html" in p.url and p.locator("#t table.cmp thead a[href^='/cfb/players/']").count() == 2
 
 
 def act_cfb_player(p):
@@ -1233,6 +1274,7 @@ def act_cfb_portal(p):
 def act_cfb_index(p):
     no_team_cards(p)
     assert p.locator(".card-link").count() >= 1
+    assert p.locator(".card-link[href='/cfb/players/']").count() == 1 and p.locator(".card-link[href*='/cfb/tools/portal-']").count() == 0   # PORTAL-HOME
     assert p.locator("#team-grid li a").count() >= 130
     assert p.locator(".team-div h4", has_text="SEC").count() == 1
 

@@ -76,7 +76,7 @@ def test_every_number_in_a_summary_is_in_the_pages_tables(tmp_path):
     assert "November 30, 2026" in w["body"]                                    # the day he announced, in the table
     said = CP.status_sentence(_player(st="announced", ann="2026-11-30", entered=None))
     assert said == "He said on November 30, 2026 that he will transfer and is not in the portal yet."
-    assert "Sam O&#x27;Neal Jr." in pages["cfb/players"]["body"] and pages["cfb/players"]["body"].count("<tr><td>") == 2
+    assert "Sam O&#x27;Neal Jr." in pages["cfb/players"]["body"] and pages["cfb/players"]["body"].count("<tr data-side=") == 2
     # BOARD-COMPARE: each page links to the comparison with its own path and carries its record as data: the row, the
     # seasons, only the profile components the page shows, and nothing that could close the block early.
     for p in players:
