@@ -1,0 +1,73 @@
+name: dev-nfl
+
+# NFL model development on a GitHub runner (A5-port; the same arrangement as dev-baseball and dev-cfb).
+#
+#   gh workflow run dev-nfl.yml --ref <branch> -f script=team_efficiency/develop.py
+#   python scripts/dev_results.py fetch <run id>        # afterwards: the result file, under dev_results/<run id>/
+#
+# Run by hand only, from a branch. It commits nothing and publishes nothing. What leaves the job is the script's
+# aggregate result file (nfl/*/output/development*.json, the same file a pull request commits), printed into the log
+# by scripts/dev_results.py. Raw play-by-play is never committed, printed or uploaded as an artifact.
+#
+# The plays table is built without the season a registered test will score (TEST_SEASON below; the script refuses it
+# too), so a development run cannot read it. Official numbers come from the backtest workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "Development script (under nfl/)"
+        type: choice
+        required: true
+        options:
+          - team_efficiency/develop.py
+
+permissions:
+  contents: read
+
+jobs:
+  develop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      SCRIPT: ${{ inputs.script }}
+      TEST_SEASON: "2026"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          enable-cache: true
+
+      - run: uv sync --frozen
+
+      # nflverse data is CC-BY 4.0; about 30 seconds for every season.
+      - name: Pull nflverse data
+        run: uv run python ingest/nfl/pull.py
+
+      - name: Data checks
+        run: uv run python -m ingest.nfl.checks
+
+      # Only the plays table, and only the seasons before the test season. Both sports' season vars are passed because
+      # dbt parses every model.
+      - name: Build the plays table without the test season
+        run: |
+          FIRST=$(uv run python -m sparvi.config nfl.first_season)
+          CFB_SEASON=$(uv run python -m sparvi.config cfb.season)
+          CFB_FIRST=$(uv run python -m sparvi.config cfb.first_season)
+          cd football/dbt
+          DBT_PROFILES_DIR=. uv run dbt run --select stg_nfl_plays --vars "{nfl_season: $((TEST_SEASON - 1)), nfl_first_season: $FIRST, cfb_season: $CFB_SEASON, cfb_first_season: $CFB_FIRST}"
+
+      - name: Run the development script
+        run: |
+          echo "CPU: $(nproc) cores, $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)"
+          uv run python "nfl/$SCRIPT"
+
+      # The aggregate result files this run wrote or changed, into the log (scripts/dev_results.py fetch reads them).
+      - name: Results
+        if: ${{ !cancelled() }}
+        run: |
+          files=$( (git diff --name-only; git ls-files --others --exclude-standard) | grep -E '^nfl/[a-z0-9_]+/output/development[a-z0-9_]*\.json$' || true)
+          if [ -z "$files" ]; then echo "The script changed no result file."; exit 0; fi
+          echo "$files"
+          uv run python scripts/dev_results.py emit $files

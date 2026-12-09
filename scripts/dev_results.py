@@ -29,6 +29,7 @@ CHUNK = 3000
 # it (dev-cfb). Row-level files (matrices, blocks, fits, raw data) match none of these.
 ALLOWED = re.compile(r"^(baseball/[a-z0-9_]+/output/development[a-z0-9_]*\.json|cfb/research/output/[a-z0-9_]+\.json"
                      r"|cfb/proj/output/development[a-z0-9_]*\.json"
+                     r"|nfl/[a-z0-9_]+/output/development[a-z0-9_]*\.json"
                      r"|review/cfb-models/[a-z0-9_]+\.md)$")
 LINE = re.compile(rf"{MARK} (\S+) (\d+)/(\d+) ([A-Za-z0-9+/=]+)\s*$")
 
