@@ -443,6 +443,42 @@ def specialist_problems(d: dict, window: int, urls: dict) -> tuple[list[str], in
     return bad, len(ps)
 
 
+OL_HEIGHT, OL_WEIGHT = (66, 84), (200, 420)      # a listed size a lineman can have (cfb/portal/linemen.py leaves out anything else)
+
+
+def lineman_problems(d: dict, window: int, urls: dict) -> tuple[list[str], int]:
+    """(what is wrong with a linemen's file, players checked). One row an offensive lineman, tackles first and by name
+    inside each (the listing ranks nobody), each with the path the registry holds; a roster line is a season of the
+    page's five at a team, once a season and team, in order, with a size a lineman can have; a player who has only
+    announced has no filing date; and no row carries a statistic, a grade or a rank, because the source has none."""
+    bad = []
+    ps = d["players"]
+    if d["positions"] != ["OT", "IOL"] or d["window"] != window:
+        bad.append(f"{window}: positions {d['positions']} in a file for window {d['window']}")
+    order = [(d["positions"].index(r["pos"]) if r["pos"] in d["positions"] else 9, r["name"], r["id"]) for r in ps]
+    if order != sorted(order) or len({r["id"] for r in ps}) != len(ps) or any(o[0] == 9 for o in order):
+        bad.append(f"{window}: offensive linemen are not one row a player, tackles first and then by name")
+    allowed = {"id", "name", "pos", "from", "lvl", "ht", "wt", "exp", "left", "left_by", "seasons", "dest", "entered", "st", "ann", "url"}
+
+    def size(x: dict) -> bool:
+        return ((x.get("ht") is None or (isinstance(x["ht"], int) and OL_HEIGHT[0] <= x["ht"] <= OL_HEIGHT[1]))
+                and (x.get("wt") is None or (isinstance(x["wt"], int) and OL_WEIGHT[0] <= x["wt"] <= OL_WEIGHT[1])))
+    for r in ps:
+        if (urls.get(str(r["id"])) or [None])[-1] != r.get("url"):
+            bad.append(f"{window}: {r['name']}'s page path {r.get('url')} is not the registry's")
+        if r.get("st", "portal") not in ("portal", "announced") or (r.get("st") == "announced" and (r.get("entered") or r.get("dest"))):
+            bad.append(f"{window}: {r['name']} is {r.get('st')} with filing date {r.get('entered')} and destination {r.get('dest')}")
+        if r.get("left") is not None and not 0 <= r["left"] <= 5:
+            bad.append(f"{window}: {r['name']} has {r['left']} seasons left")
+        if set(r) - allowed or not size(r):
+            bad.append(f"{window}: {r['name']}'s row has {sorted(set(r) - allowed) or 'a size no lineman has'}")
+        keys = [(x["season"], x["team"]) for x in r["seasons"]]
+        if keys != sorted(set(keys)) or any(not window - 5 <= x["season"] < window or set(x) - {"season", "team", "lvl", "ht", "wt"} or not size(x)
+                                              or x["lvl"] not in ("Power", "G5", "FCS") for x in r["seasons"]):
+            bad.append(f"{window}: {r['name']}'s roster lines are not one a season and team, in order, of the last five: {r['seasons']}")
+    return bad, len(ps)
+
+
 def portal(suite: Suite) -> None:
     idx = suite.load("site/data/cfb/portal/index.json")["windows"]
     years = [w["window"] for w in idx]
@@ -745,6 +781,15 @@ def portal(suite: Suite) -> None:
             sp, n_sp = sp + b, n_sp + n
     suite.check(PORTAL, "kickers' and punters' lines are a season's kicking and punting, in name order, beside FBS rates a season could produce", not sp,
                 sp[0] if sp else (f"{n_sp:,} kickers and punters" if n_sp else "no window lists kickers and punters yet"))
+    # Offensive linemen (OL-PAGES), in the windows that have a file.
+    ol, n_ol = [], 0
+    for w in idx:
+        path = f"site/data/cfb/portal/linemen_{w['window']}.json"
+        if suite.path(path).exists():
+            b, n = lineman_problems(suite.load(path), w["window"], suite.load(urls_f) if suite.path(urls_f).exists() else {})
+            ol, n_ol = ol + b, n_ol + n
+    suite.check(PORTAL, "offensive linemen are listed by name with roster lines a lineman could have, and nothing that reads as a statistic or a grade", not ol,
+                ol[0] if ol else (f"{n_ol:,} offensive linemen" if n_ol else "no window lists offensive linemen yet"))
     suite.check(PORTAL, "a window with no entrants is labeled with when it opens", not unopened,
                 unopened[0] if unopened else ", ".join(f"{w['window']} opens {w['opens']}" for w in idx if w["players"] == 0) or "every window has entrants")
 
@@ -824,7 +869,7 @@ def portal_links(suite: Suite) -> None:
     """PORTAL-LINK (Dec 8 2026). An entry that cannot be placed at its own school is linked to the one roster player in
     the country with that name, which is right when the two sources spell a school differently and wrong when the
     entry is another man (that day: an SE Louisiana running back shown for a Purdue edge, Iowa's quarterback for a
-    Division II receiver). Every player on the board, the defenders' list or the kickers' and punters' who is linked that way must be covered by
+    Division II receiver). Every player on the board, the defenders' list, the kickers' and punters' or the linemen's who is linked that way must be covered by
     a row of `cfb/portal/link_reviewed.csv`. Build only: it needs the entries and rosters, which are raw tables."""
     from cfb.portal import board as B
     from cfb.portal import links as LK
@@ -836,7 +881,7 @@ def portal_links(suite: Suite) -> None:
     for w in wins:
         t = w["window"]
         published = {str(p["id"]) for p in suite.load(f"site/data/cfb/portal/board_{t}.json")["players"]}
-        for kind in ("defense", "specialists"):                       # every file a page is made from
+        for kind in ("defense", "specialists", "linemen"):            # every file a page is made from
             if suite.path(f"site/data/cfb/portal/{kind}_{t}.json").exists():
                 published |= {str(p["id"]) for p in suite.load(f"site/data/cfb/portal/{kind}_{t}.json")["players"]}
         b, n = LK.unreviewed(LK.by_name_alone(loaders[t], t, w["as_of"]), published, rev)

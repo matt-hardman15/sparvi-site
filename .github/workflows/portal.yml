@@ -132,6 +132,11 @@ jobs:
       - name: Kickers and punters
         run: uv run python -m cfb.portal.specialists
 
+      # OL-PAGES: offensive linemen in the window, from the rosters (the source has no statistics for them). Its own
+      # step and file for the same reason; it reads only the tables this job already pulled.
+      - name: Offensive linemen
+        run: uv run python -m cfb.portal.linemen
+
       # The standing tests on the board just written. A failure stops here: the board is not committed and the run
       # ends red. Their status file changes with the board, so it is committed with it (the first refresh with
       # entrants, Nov 30 2026, left it stale and every pull request failed its pipeline check).

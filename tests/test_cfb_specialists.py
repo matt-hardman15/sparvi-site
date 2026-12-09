@@ -201,7 +201,7 @@ def test_a_kicker_and_a_punter_each_get_a_page_of_their_season_lines_with_no_gra
     assert "He has no kicking or punting statistics on record in the seasons shown." in b["body"]
     assert k["og"]["stats"] == [("Field goals", "15/19"), ("Made", "78.9%")] and p["og"]["stats"] == [("Punts", "9"), ("Yards a punt", "45.0")]
     idx = pages["cfb/players"]
-    assert "Kit Boot" in idx["body"] and "4 kickers and punters" in idx["body"] and '<td data-k="09">K</td>' in idx["body"] and '<td data-k="10">P</td>' in idx["body"]
+    assert "Kit Boot" in idx["body"] and "4 kickers and punters" in idx["body"] and '<td data-k="11">K</td>' in idx["body"] and '<td data-k="12">P</td>' in idx["body"]
     assert 120 <= len(idx["desc"]) <= 155 and "kicker and punter" in idx["desc"]
     # A player with a page already keeps it; an earlier path goes to his page, never to the index.
     data2 = _site(tmp_path / "two", [_kicker(), _kicker(id="101")])

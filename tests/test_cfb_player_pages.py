@@ -281,7 +281,7 @@ def test_a_defenders_title_description_and_takeaway_are_his_own(tmp_path):
     pages = {p["path"]: p for p in CP.build(data)}
     assert '<p class="takeaway"><strong>Takeaway.</strong> His page is a record' in pages["cfb/players/avery-stone-900"]["body"]
     idx = pages["cfb/players"]["body"]
-    assert idx.index("Sam O&#x27;Neal") < idx.index("Avery Stone") and '<td data-k="06">LB</td>' in idx     # same school: the offense first
+    assert idx.index("Sam O&#x27;Neal") < idx.index("Avery Stone") and '<td data-k="08">LB</td>' in idx     # same school: the offense first
 
 
 def test_a_defender_gets_a_page_of_his_season_lines_with_no_grade(tmp_path):

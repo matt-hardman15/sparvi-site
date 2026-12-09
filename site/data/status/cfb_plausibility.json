@@ -1,7 +1,7 @@
 {
  "sport": "cfb",
  "ok": true,
- "n_checks": 40,
+ "n_checks": 41,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -208,6 +208,12 @@
    "name": "kickers' and punters' lines are a season's kicking and punting, in name order, beside FBS rates a season could produce",
    "ok": true,
    "detail": "15 kickers and punters"
+  },
+  {
+   "tool": "Portal board",
+   "name": "offensive linemen are listed by name with roster lines a lineman could have, and nothing that reads as a statistic or a grade",
+   "ok": true,
+   "detail": "no window lists offensive linemen yet"
   },
   {
    "tool": "Portal board",

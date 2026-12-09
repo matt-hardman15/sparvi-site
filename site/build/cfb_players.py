@@ -23,6 +23,10 @@ most resembles. The model is experimental and the page prints the card's reason;
 snap counts exist, which the page says. A defender with fewer than DEF_INDEX_MIN tackles last season keeps his page
 (the listing links to every one) but it is noindex.
 
+Offensive linemen (OL-PAGES, Dec 9 2026) get a page from site/data/cfb/portal/linemen_<window>.json
+(cfb/portal/linemen.py): who he is, his portal status and the rosters he has been on, with his listed size each season.
+The source has no statistics for the position, and the page says so; nothing is ranked.
+
 Kickers and punters (ST-PAGES, Dec 9 2026) get a page from site/data/cfb/portal/specialists_<window>.json
 (cfb/portal/specialists.py): who he is, his portal status and his kicking and punting lines by season, with last
 season's rate set beside the same rate over every FBS team. A record, with no model: nothing is ranked or projected.
@@ -961,7 +965,150 @@ def sp_og(p: dict) -> dict:
     return {"title": p["name"], "kicker": "College football · Transfer portal", "sub": f"{p['from']} · {SP_POS[p['pos']][0].capitalize()}", "stats": stats}
 
 
-INDEX_POS = [*POS, "EDGE", "DL", "LB", "CB", "S", "K", "P"]    # the index's position order: the offense, the defense front to back, the kicking game
+OL_POS = {"OT": ("offensive tackle", "offensive tackles"), "IOL": ("interior offensive lineman", "interior offensive linemen")}
+OL_INDEX_MIN = 2          # roster seasons on record, with a listed height and weight, for a lineman's page to be indexed
+
+
+def ol_load(data: Path) -> tuple[list[dict], dict]:
+    """(offensive linemen, head) from the newest window that has a linemen's file."""
+    portal = data / "portal"
+    idx = portal / "index.json"
+    if not idx.exists():
+        return [], {}
+    wins = {w["window"]: w for w in json.loads(idx.read_text(encoding="utf-8"))["windows"]}
+    for t in sorted(wins, reverse=True):
+        f = portal / f"linemen_{t}.json"
+        if f.exists():
+            d = json.loads(f.read_text(encoding="utf-8"))
+            return [{**x, "window": t} for x in d["players"]], {"as_of": d["as_of"], "opens": wins[t]["opens"], "window": t}
+    return [], {}
+
+
+def ol_size(p: dict) -> str:
+    """His listed size in words: "6'5\", 310 pounds", or what there is of it."""
+    return ", ".join(x for x in (height(p.get("ht")), f"{int(p['wt'])} pounds" if p.get("wt") else None) if x)
+
+
+def ol_rosters(p: dict) -> str | None:
+    """The rosters he has been on, in a phrase: "on Tulane's roster in 2025 and 2026", or with two schools "on a roster
+    in 3 seasons on record, at Rice and Tulane"."""
+    lines = p["seasons"]
+    if not lines:
+        return None
+    teams = list(dict.fromkeys(x["team"] for x in lines))
+    years = sorted({x["season"] for x in lines})
+    if len(teams) == 1:
+        when = str(years[0]) if len(years) == 1 else f"{years[0]} and {years[1]}" if len(years) == 2 else f"each season from {years[0]} to {years[-1]}" \
+            if years == list(range(years[0], years[-1] + 1)) else f"{len(years)} seasons since {years[0]}"
+        return f"on {teams[0]}'s roster in {when}"
+    return f"on a roster in {count(len(years), 'season')} on record, at {' and '.join([', '.join(teams[:-1]), teams[-1]])}"
+
+
+def ol_weights(p: dict) -> tuple[dict, dict] | None:
+    """(his first roster line with a listed weight, his last), when they are from different seasons and differ."""
+    w = [x for x in p["seasons"] if x.get("wt")]
+    return (w[0], w[-1]) if len(w) >= 2 and w[0]["season"] != w[-1]["season"] and w[0]["wt"] != w[-1]["wt"] else None
+
+
+def ol_summary(p: dict) -> str:
+    one, _ = OL_POS[p["pos"]]
+    size = ol_size(p)
+    out = [f"{p['name']} is an {one} from {p['from']} ({LEVEL.get(p['lvl'], p['lvl'])}){', listed at ' + size if size else ''}.", def_status(p)]
+    been = ol_rosters(p)
+    if been:
+        out.append(f"He has been {been}.")
+    out.append("The record has no statistics for offensive linemen.")
+    return " ".join(out)
+
+
+def ol_takeaway(p: dict) -> str:
+    """One sentence by template from his own record. There is nothing he did to report, so it says that and gives what
+    the rosters do hold: his listed size, a change in his listed weight, and where he stands."""
+    parts = ["The record has no statistics for an offensive lineman, so this page cannot say how he played"]
+    size, moved = ol_size(p), ol_weights(p)
+    if moved:
+        a, b = moved
+        parts.append(f"his listed weight went from {a['wt']} pounds in {a['season']} to {b['wt']} in {b['season']}")
+    elif size:
+        parts.append(f"he is listed at {size}")
+    if p.get("dest"):
+        parts.append(f"he has committed to {p['dest']}")
+    elif p.get("left") is not None:
+        parts.append(f"he has {count(int(p['left']), 'season')} left" + ("" if p.get("left_by") else " by an estimate"))
+    return listing(parts) + "."
+
+
+def ol_titles(p: dict, dup: bool, current: bool = False) -> tuple[str, str]:
+    """Its own titles: the other pages' say "stats", and a lineman has none."""
+    one, _ = OL_POS[p["pos"]]
+    who = f"{p['name']} ({p['from']})" if dup else p["name"]
+    w = p["window"]
+    opts = ([f"{who} transfer portal: size and status", f"{who} transfer portal status", f"{who} transfer portal"] if current else
+            [f"{who}, {p['from']} {p['pos']}: {w} transfer portal", f"{who}: {w} transfer portal", f"{who}: {w} portal", f"{who}, {w}"])
+    title = next((x for x in opts if len(x) <= TITLE_BUDGET), who[:TITLE_BUDGET])
+    size = ol_size(p).replace("'", " ft ").replace('"', " in")
+    lead = f"{p['name']}, {p['from']} {one}, in the transfer portal"
+    short = f"{p['name']} ({one}) in the transfer portal"
+    own = [f"{x}: listed at {size}. {tail}" for x in (lead, short) for tail in (
+        "His rosters by season, level of competition, seasons left and portal status.", "Rosters by season, level, seasons left and status.",
+        "Rosters by season, level and status.")] if size else []
+    descs = [*own, f"{lead}: his portal status, listed size, the rosters he has been on by season, level of competition and seasons left.",
+             f"{lead}: portal status, listed size, rosters by season, level and seasons left.",
+             f"{short}: his portal status, listed size, the rosters he has been on by season, level of competition and seasons left.",
+             f"{short}: his transfer portal status, listed height and weight, the rosters he has been on, level of competition and seasons left."]
+    return title, next((x for x in descs if 120 <= len(x) <= 155), descs[-1][:155])
+
+
+def ol_body(p: dict, head: dict, team_link) -> str:
+    one, _ = OL_POS[p["pos"]]
+    out = [f'<p class="kicker">{e(one.capitalize())} · Transfer portal, {e(window_label(head["opens"]))}</p>',
+           f'<p class="page-summary">{e(ol_summary(p))}</p>',
+           f'<p class="takeaway"><strong>Takeaway.</strong> {e(ol_takeaway(p))}</p>',
+           '<p class="note"><a href="/cfb/players/?side=o">All portal players</a> · <a href="/cfb/tools/portal-board.html">Offense board</a> · <a href="/cfb/tools/portal-defense.html">Defense board</a> · '
+           '<a href="/cfb/teams/">All FBS teams</a></p>']
+    facts = [["From", team_link(p["from"]) + f' <span class="muted">{e(LEVEL.get(p["lvl"], p["lvl"]))}</span>'], ["Position", e(one.capitalize())]]
+    if height(p.get("ht")) or p.get("wt"):
+        facts.append(["Listed size", e(" / ".join(x for x in (height(p.get("ht")), f"{int(p['wt'])} lb" if p.get("wt") else None) if x))])
+    if p.get("exp") is not None:
+        facts.append(["Seasons of college football", str(int(p["exp"]))])
+    if p.get("left") is not None:
+        facts.append(["Seasons left (from a public report)" if p.get("left_by") else "Seasons left (estimate)", str(int(p["left"]))])
+    if p.get("st") == "announced":
+        facts.append(["Portal status", "Said he will transfer; not in the portal yet"])
+        if p.get("ann"):
+            facts.append(["Announced", e(long_day(p["ann"]))])
+    elif p.get("entered"):
+        facts.append(["Entered the portal", e(long_day(p["entered"]))])
+    facts.append(["Destination", team_link(p["dest"]) if p.get("dest") else "Not committed"])
+    out += ["<h2>At a glance</h2>", _table(["", ""], facts)]
+    if p.get("left") is not None and not p.get("left_by"):
+        out.append('<p class="note">Seasons left is an estimate from his seasons in college under Division I\'s eligibility clock: confirm it with his school.</p>')
+    if p["seasons"]:
+        rows = [[str(x["season"]), team_link(x["team"]), e(LEVEL.get(x["lvl"], x["lvl"])), e(height(x.get("ht")) or "—"),
+                 f"{x['wt']} lb" if x.get("wt") else "—"] for x in p["seasons"]]
+        out += ["<h2>Rosters by season</h2>", _table(["Season", "Team", "Level", "Listed height", "Listed weight"], rows, left=3),
+                '<p class="note">Each season he was on a roster in the record, with the size that roster listed. A listed weight is the school\'s '
+                f"figure, not a measurement, and schools do not all update it. Being on a roster does not say he played. As of {e(long_day(head['as_of']))}.</p>"]
+    else:
+        out.append("<p>He is on no roster in the record for the seasons shown.</p>")
+    out.append('<p class="note"><strong>What this page is.</strong> Who he is and where he has been, not a grade. The record has no statistics for '
+               "offensive linemen: no snaps, starts, pressures allowed or run-blocking figures, and not which spot on the line he played. So "
+               "nothing here is ranked, projected or compared, and a tackle and a guard are told apart only by his portal entry. Nothing here "
+               "knows about health, makeup, academics or money. "
+               'Data provided by <a href="https://collegefootballdata.com">CollegeFootballData.com</a>.</p>')
+    return "\n".join(out)
+
+
+def ol_og(p: dict) -> dict:
+    stats = [x for x in (("Height", height(p.get("ht"))), ("Weight", f"{int(p['wt'])} lb" if p.get("wt") else None)) if x[1]]
+    return {"title": p["name"], "kicker": "College football · Transfer portal", "sub": f"{p['from']} · {OL_POS[p['pos']][0].capitalize()}", "stats": stats}
+
+
+def ol_indexed(p: dict) -> bool:
+    return len(p["seasons"]) >= OL_INDEX_MIN and bool(p.get("ht") and p.get("wt"))
+
+
+INDEX_POS = [*POS, "OT", "IOL", "EDGE", "DL", "LB", "CB", "S", "K", "P"]    # the index's position order: the offense and its line, the defense front to back, the kicking game
 TEAM_SLOT = '<div id="team-portal"></div>'          # in site/cfb/teams/_team.qmd; player_pages.py fills it after render
 TEAM_DEF_ORDER = ["EDGE", "DL", "LB", "CB", "S"]    # defenders on a team page: front to back, after the offense
 TEAM_NAV_MOST = 10        # programs named on the portal's page for the most players moving; every program is in its menu
@@ -970,7 +1117,7 @@ TEAM_NAV_MOST = 10        # programs named on the portal's page for the most pla
 def team_sections(data: Path) -> dict[str, str]:
     """Team page slug -> its block for the newest portal window that has entrants: the quarterbacks, running backs,
     receivers, tight ends and (DEF-TEAM) defenders leaving the program and those committed to it, each linked to his
-    page; since ST-PAGES its kickers and punters too. A program on the board with neither says so and links its openings (GROWTH-2 follow-up); any other team with neither has no block. Written into the rendered team page, so it is as fresh as the board at
+    page; since ST-PAGES its kickers and punters too, and since OL-PAGES its offensive linemen. A program on the board with neither says so and links its openings (GROWTH-2 follow-up); any other team with neither has no block. Written into the rendered team page, so it is as fresh as the board at
     every deploy. Defenders come from the defenders' file when it is for the same window; a team on that file's list of
     programs gets a link to its defensive openings there."""
     return {s: b["html"] for s, b in team_portal(data).items()}
@@ -992,6 +1139,11 @@ def team_portal(data: Path) -> dict[str, dict]:
     pf = data / "portal" / f"programs_{t}.json"
     programs = {x["team"] for x in json.loads(pf.read_text(encoding="utf-8"))["programs"]} if pf.exists() else set()
     now = sorted((p for p in players if p["window"] == t), key=lambda p: (list(POS).index(p["pos"]), p["name"]))
+    linemen, lhead = ol_load(data)                     # OL-PAGES: offensive linemen, after the rest of the offense
+    line = lhead.get("window") == t
+    if line:
+        mine = {p["id"] for p in now}
+        now += sorted((p for p in linemen if p["id"] not in mine), key=lambda p: (list(OL_POS).index(p["pos"]), p["name"]))
     defenders, dhead = def_load(data)
     def_programs, need = set(), False
     if dhead.get("window") == t:
@@ -1030,8 +1182,10 @@ def team_portal(data: Path) -> dict[str, dict]:
         if team in def_programs:
             board += (f' <a href="{DEF_LIST}?prog={quote(team)}">{e(team)}\'s defensive openings</a>'
                       + (" and the portal defenders listed against them by rule." if need else "."))
-        who = ("Quarterbacks, running backs, receivers and tight ends" + (", defenders" if listed and kicking else " and defenders" if listed else "")
-               + (" and kickers and punters" if kicking and not listed else ", kickers and punters" if kicking else "") + " only")
+        more = [x for x, on in (("offensive linemen", line), ("defenders", listed)) if on]
+        who = ("Quarterbacks, running backs, receivers and tight ends"
+               + ("".join(f", {x}" for x in more) + ", kickers and punters" if kicking and more else " and kickers and punters" if kicking
+                  else "".join(f", {x}" for x in more[:-1]) + (f" and {more[-1]}" if more else "")) + " only")
         parts.append(f'<p class="caption">{who}, in the portal or announced, as of {e(long_day(head["as_of"]))}.'
                      f'{board}</p></div>')
         out[s] = {"html": "".join(parts), "leaving": len(leaving), "arriving": len(arriving)}
@@ -1098,7 +1252,7 @@ def redirects(data: Path) -> dict[str, str]:
     f = data / "player_urls.json"
     if not f.exists():
         return {}
-    have = {p["id"] for p in load(data)[0]} | {p["id"] for p in def_load(data)[0]} | {p["id"] for p in sp_load(data)[0]}
+    have = {p["id"] for p in load(data)[0]} | {p["id"] for p in def_load(data)[0]} | {p["id"] for p in sp_load(data)[0]} | {p["id"] for p in ol_load(data)[0]}
     out = {}
     for pid, paths in json.loads(f.read_text(encoding="utf-8")).items():
         for old in paths[:-1] if pid in have else paths:
@@ -1118,13 +1272,16 @@ def build(data: Path) -> list[dict]:
     # Kickers and punters (ST-PAGES): a page each, from their own file. One with a page already keeps it.
     specialists, shead = sp_load(data)
     specialists = [p for p in specialists if p["id"] not in {x["id"] for x in [*players, *defenders]}]
-    paths = {p["id"]: (reg.get(p["id"]) or [path_for(p)])[-1] for p in [*players, *defenders, *specialists]}
+    # Offensive linemen (OL-PAGES): a page each, from their own file. One with a page already keeps it.
+    linemen, lhead = ol_load(data)
+    linemen = [p for p in linemen if p["id"] not in {x["id"] for x in [*players, *defenders, *specialists]}]
+    paths = {p["id"]: (reg.get(p["id"]) or [path_for(p)])[-1] for p in [*players, *defenders, *specialists, *linemen]}
     slugs = {t["id"]: t["slug"] for t in json.loads((data / "teams.json").read_text(encoding="utf-8"))}
     by_key = {(p["name"], p["from"]): p["id"] for p in players}
     names: dict[str, int] = {}
-    for p in [*players, *defenders, *specialists]:
+    for p in [*players, *defenders, *specialists, *linemen]:
         names[p["name"]] = names.get(p["name"], 0) + 1
-    newest_window = max([*heads, *([dhead["window"]] if dhead else []), *([shead["window"]] if shead else [])])      # the window a title without a year means
+    newest_window = max([*heads, *([dhead["window"]] if dhead else []), *([shead["window"]] if shead else []), *([lhead["window"]] if lhead else [])])      # the window a title without a year means
 
     def team_link(team: str | None) -> str:
         if not team:
@@ -1163,14 +1320,20 @@ def build(data: Path) -> list[dict]:
         person["mainEntity"]["affiliation"] = [{"@type": "SportsTeam", "name": p["from"], "sport": "American football"}]
         pages.append({"path": f"{PREFIX}{paths[p['id']]}", "title": title, "h1": p["name"], "desc": desc,
                       "noindex": not sp_work(sp_last(p) or {}) >= SP_INDEX_MIN, "body": sp_body(p, shead, team_link), "og": sp_og(p), "ld": person})
+    for p in linemen:
+        title, desc = ol_titles(p, names[p["name"]] > 1, p["window"] == newest_window)
+        person = jsonld.profile_page(f"{jsonld.BASE}{PREFIX}{paths[p['id']]}/", p["name"], [])
+        person["mainEntity"]["affiliation"] = [{"@type": "SportsTeam", "name": p["from"], "sport": "American football"}]
+        pages.append({"path": f"{PREFIX}{paths[p['id']]}", "title": title, "h1": p["name"], "desc": desc,
+                      "noindex": not ol_indexed(p), "body": ol_body(p, lhead, team_link), "og": ol_og(p), "ld": person})
     # The index (GROWTH-2): one table, in order of school, then position, then name, which a click on a heading re-sorts
     # (site/assets/js/sort-table.js; without the script it is the same table in its first order).
     opens = ({t: h["opens"] for t, h in heads.items()} | ({dhead["window"]: dhead["opens"]} if dhead else {})
-             | ({shead["window"]: shead["opens"]} if shead else {}))
-    listed = sorted([*players, *defenders, *specialists], key=lambda p: (p["from"], INDEX_POS.index(p["pos"]), p["name"], p["id"]))
-    side = {**dict.fromkeys(POS, "o"), **dict.fromkeys(DEF_POS, "d"), **dict.fromkeys(SP_POS, "k")}
-    rows = "".join(
-        f'<tr data-side="{side[p["pos"]]}" data-cur="{int(p["window"] == newest_window)}" data-path="{e(paths[p["id"]])}">'
+             | ({shead["window"]: shead["opens"]} if shead else {}) | ({lhead["window"]: lhead["opens"]} if lhead else {}))
+    listed = sorted([*players, *defenders, *specialists, *linemen], key=lambda p: (p["from"], INDEX_POS.index(p["pos"]), p["name"], p["id"]))
+    side = {**dict.fromkeys(POS, "o"), **dict.fromkeys(OL_POS, "o"), **dict.fromkeys(DEF_POS, "d"), **dict.fromkeys(SP_POS, "k")}
+    rows = "".join(     # a lineman is on the offense's side of the list and has no comparison: data-cmp="0", and the script gives him no tick
+        f'<tr data-side="{side[p["pos"]]}"{' data-cmp="0"' if p["pos"] in OL_POS else ""} data-cur="{int(p["window"] == newest_window)}" data-path="{e(paths[p["id"]])}">'
         f'<td><a href="/{PREFIX}{paths[p["id"]]}/">{e(p["name"])}</a></td>'
         f'<td data-k="{INDEX_POS.index(p["pos"]):02d}">{e(p["pos"])}</td><td>{team_link(p["from"])}</td>'
         f'<td>{e(LEVEL.get(p["lvl"], p["lvl"]))}</td><td data-k="{p["window"]}">{e(window_label(opens[p["window"]]))}</td>'
@@ -1213,8 +1376,10 @@ def build(data: Path) -> list[dict]:
                 '<script defer src="/assets/js/portal-index.js"></script>')
     newest = heads[max(heads)]
     now = [p for p in listed if p["window"] == newest_window]
-    n_side = {k: sum(1 for p in now if side[p["pos"]] == k) for k in "odk"}
+    n_side = {k: sum(1 for p in now if side[p["pos"]] == k and p["pos"] not in OL_POS) for k in "odk"}
+    n_line = sum(1 for p in now if p["pos"] in OL_POS)
     said = [x for x in (f"{n_side['o']:,} quarterbacks, running backs, receivers and tight ends" if n_side["o"] else None,
+                        count(n_line, "offensive lineman", "offensive linemen") if n_line else None,
                         count(n_side["d"], "defender") if n_side["d"] else None,
                         count(n_side["k"], "kicker or punter", "kickers and punters") if n_side["k"] else None) if x]
     older = len(listed) - len(now)

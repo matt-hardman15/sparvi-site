@@ -53,9 +53,9 @@
   box.appendChild(only);
   box.parentNode.insertBefore(count, box.nextSibling);
 
-  // ---- compare: a tick on each current player who has a comparison (the offense and the defense; kickers have none)
+  // ---- compare: a tick on each current player who has a comparison (the offense and the defense; kickers have none, and an offensive lineman's row says data-cmp="0")
   rows.forEach(function (r) {
-    if (r.dataset.cur !== "1" || !TOOL[r.dataset.side]) return;
+    if (r.dataset.cur !== "1" || !TOOL[r.dataset.side] || r.dataset.cmp === "0") return;
     var c = el("input", { type: "checkbox", "class": "cmp", "aria-label": "Compare " + cell(r, 0) });
     c.addEventListener("change", function () {
       var i = picked.indexOf(r);
