@@ -1,0 +1,130 @@
+{
+  "run_id": "68c0ff8eafac",
+  "model": "cfb_player_share",
+  "version": "1.0.1",
+  "kind": "stored",
+  "ran_at": "2026-12-09T23:08:37Z",
+  "code_sha": "4f08474455a6f5ff90c0a20695a97b18c91e86cb",
+  "lockfile": "acc95e9b1b0bd1f0",
+  "preregistered_at": "2026-12-02",
+  "spec": {
+    "preregistered_at": "2026-12-02",
+    "registered_in": "models/cfb/player_projection/card.yml, backtest.vault.candidates, search_share_v1 (frozen by cfb/research/freeze.py; opened by cfb/research/vault.py)",
+    "target": "His share of his team's opportunities of his kind in 2026 (dropbacks, carries or targets), 0 when he was on no team or had no work. Rows: every QB, RB, WR and TE who was on a team in 2025",
+    "decision_dates": "May 1, 2026 (the frozen predictions); the outcome is the 2026 regular season, games through November 28, read as of December 3, 2026",
+    "baselines": [
+      "continues",
+      "three_season",
+      "translated"
+    ],
+    "baseline_definitions": {
+      "continues": "his share last season",
+      "three_season": "his share over his last three seasons, the latest weighted most (5, 4, 3)",
+      "translated": "his share last season adjusted for a move to another level of competition; his share last season when he did not move"
+    },
+    "primary_metric": "spearman_r",
+    "metric_definition": "Rank correlation within position group, rows as weights, a group under 20 rows left out (cfb/research/search.py `within`)",
+    "pass_gate": {
+      "beats_baseline": [
+        "continues",
+        "three_season",
+        "translated"
+      ],
+      "min_skill": 0.0,
+      "ci_excludes_zero": true
+    },
+    "gate_decided": "Matt, 2026-12-02: its own test, strict against every baseline within position group: for each baseline named, the 90% interval of the candidate's edge (players resampled) is above zero",
+    "limits": "One season. The tested predictions were made as of May 1; the board reads the model in December, before the transfer window, and that reading has not been scored. A share says who gets the work, not how well he plays.",
+    "stored_result": {
+      "record": "cfb/research/output/vault_2026_first.json",
+      "candidate": "share",
+      "reason": "Version 1.0.0 is the vault candidate's procedure, as for cfb_system_fit 2.0.0 and cfb_player_profile 2.0.0 (Matt, 2026-12-04). Its registered test was the one opening of the 2026 season; running it through folds each week would rerun a 40-trial search, and a sealed season cannot be opened twice. The weekly report restates that opening's record and fits nothing. The gate is unchanged. The record's second score, on the finished season, is added after the January 25, 2027 final."
+    }
+  },
+  "folds": [
+    2026
+  ],
+  "evaluation": {
+    "metric": "spearman_r",
+    "n": 9224,
+    "point": 0.5459,
+    "by_fold": {
+      "2026": 0.5459
+    },
+    "baselines": {
+      "continues": {
+        "value": 0.3568,
+        "paired": {
+          "est": 0.1891,
+          "ci90": [
+            0.1777,
+            0.2008
+          ],
+          "n": 9224
+        }
+      },
+      "three_season": {
+        "value": 0.3551,
+        "paired": {
+          "est": 0.1908,
+          "ci90": [
+            0.1798,
+            0.2024
+          ],
+          "n": 9224
+        }
+      },
+      "translated": {
+        "value": 0.3824,
+        "paired": {
+          "est": 0.1635,
+          "ci90": [
+            0.1525,
+            0.1744
+          ],
+          "n": 9224
+        }
+      }
+    }
+  },
+  "gate": {
+    "checks": {
+      "beats_baseline": true,
+      "ci_excludes_zero": true,
+      "min_skill": true
+    },
+    "gap": 0.1635,
+    "passed": true,
+    "per_baseline": {
+      "continues": {
+        "gap": 0.1891,
+        "ci90_low": 0.1777
+      },
+      "three_season": {
+        "gap": 0.1908,
+        "ci90_low": 0.1798
+      },
+      "translated": {
+        "gap": 0.1635,
+        "ci90_low": 0.1525
+      }
+    }
+  },
+  "leakage": {},
+  "passed": true,
+  "primary": {
+    "metric": "spearman_r",
+    "point": 0.5459,
+    "continues": 0.3568,
+    "three_season": 0.3551,
+    "translated": 0.3824
+  },
+  "stored": {
+    "record": "cfb/research/output/vault_2026_first.json",
+    "candidate": "share",
+    "sha256": "012bf380aeedad5d424db947f8e66b3dc32b796dad43d8ce4c962efb6d0f4d6e",
+    "run": null
+  },
+  "revision_safe": null,
+  "approximate_tables": []
+}
