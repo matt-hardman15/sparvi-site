@@ -995,6 +995,9 @@ def act_cfb_players_index(p):
     assert again[0][0] in "AaBb" and again[-1][0] in "WwYy"
     assert rows.count() >= 1000 and p.locator("#players th[aria-sort]").count() == 1
     assert p.locator("a[href*='/cfb/tools/portal-board.html']").count() >= 1
+    # The two boards are the page's large cards, named for their side, and a program's portal page is one choice away.
+    assert [h.strip() for h in p.locator(".portal-ways .card-link h2").all_text_contents()] == ["Offense board", "Defense board"]
+    assert p.locator("#pf-team option").count() > 100 and p.locator(".portal-teams a[href*='#team-portal']").count() >= 1
     # PORTAL-HOME: the list opens on the newest window and filters by side of the ball, position, commitment and a typed
     # name or school; the count says what is shown; the choices (never the typed text) are in the address.
     shown = lambda: p.locator("#players tbody tr:not([hidden])")  # noqa: E731
@@ -1036,6 +1039,10 @@ def act_cfb_players_index(p):
     assert p.get_attribute("#cmp-go", "href").startswith("/cfb/tools/portal-compare-defense.html?p=")
     p.click("#cmp-go"); p.wait_for_load_state("networkidle")
     assert "/cfb/tools/portal-compare-defense.html" in p.url and p.locator("#t table.cmp thead a[href^='/cfb/players/']").count() == 2
+    p.go_back(); p.wait_for_load_state("networkidle")
+    where = p.locator("#pf-team option").nth(1).get_attribute("value")
+    p.select_option("#pf-team", where); p.wait_for_url("**/cfb/teams/**"); p.wait_for_load_state("networkidle")   # choosing a program goes to its portal section
+    assert where.split("#")[0] in p.url and p.url.endswith("#team-portal") and p.locator("#team-portal h3").count() == 1
 
 
 def act_cfb_player(p):

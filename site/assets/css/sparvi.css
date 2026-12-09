@@ -74,6 +74,12 @@ table.room-t td, table.room-t th { white-space: normal; }
 .controls input[type=search] { min-width: 13rem; }
 /* The portal's one list (/cfb/players/): a tick box beside its words, the compare line above the table, a tick in a name's cell. */
 .controls label.check { flex-direction: row; align-items: center; gap: .35rem; text-transform: none; letter-spacing: 0; font-size: .85rem; font-weight: 400; }
+/* Its two ways on (the offense and defense boards) read as the page's sub-headings; the program menu sits under them. */
+.portal-ways { margin: 1.2rem 0 1.2rem; }
+.portal-ways .card-link { border-width: 2px; padding: 1.2rem 1.3rem; }
+.portal-ways .card-link h2 { margin: 0 0 .4rem; font-size: 1.6rem; font-weight: 700; border: 0; padding: 0; color: var(--accent); }
+.portal-teams h2 { margin-top: 0; }
+.portal-teams select { min-width: min(22rem, 100%); }
 #cmp.pager { justify-content: flex-start; flex-wrap: wrap; gap: .3rem .6rem; margin: 0 0 .6rem; }
 #players input.cmp { margin-right: .45rem; vertical-align: middle; }
 .seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--rule); border-radius: 5px; overflow: hidden; }
