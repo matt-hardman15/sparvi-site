@@ -265,6 +265,13 @@ def test_a_defenders_title_description_and_takeaway_are_his_own(tmp_path):
         "His page is a record of what he was credited with in 2026, with no profile to rank it, he was credited with 11.8% of Alpha State's "
         "tackles, and he has 1 season left.")
     assert CP.def_takeaway({**_defender(seasons=[], tkl=None, tsh=None, left=None), "window": 2027}) == "He has no defensive statistics on record for 2026 to rank him by."
+    # An entry's edge rusher whom the profile ranks among linebackers (his school's roster) says so in both sentences.
+    edge = {**graded, "window": 2027, "pos": "EDGE", "grp": "EDGE"}
+    assert CP.def_takeaway(edge).startswith("An experimental profile of his 2026 season rates him above most linebackers (his school's roster "
+                                            "lists him there) for tackles (91st percentile)")
+    assert "91st percentile among linebackers (his school's roster lists him there) for tackles." in CP.def_summary(edge)
+    assert "roster lists him there" not in CP.def_summary({**graded, "window": 2027})
+    assert CP.def_among({"pos": "CB", "prof": {"pos": "DB"}}) == "defensive backs" and "roster" in CP.def_among({"pos": "S", "prof": {"pos": "LB"}})
     title, desc = CP.def_titles({**_defender(), "window": 2027}, False, True)
     assert title == "Avery Stone transfer portal: stats and profile"
     assert desc == "Avery Stone, Alpha State linebacker, in the transfer portal: 88.5 tackles, 9.5 for loss and 3 sacks in 2026. Season stats, size, level and profile."

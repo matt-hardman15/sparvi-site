@@ -189,8 +189,11 @@ def rows(L, t: int, as_of) -> list[dict]:
         if unfiled:                           # not in the source's entries: the date on his row is the day he announced
             filed = pd.NaT
         fcs = LB.tier(team, s, prev["conf"]) == "FCS"
-        # His share of his team's recorded work. Not for an FCS team: its statistics here are from its few games against
-        # FBS opponents, so a share would describe two or three games.
+        # His share of his team's recorded work. Not for an FCS team. This comment used to say an FCS team's statistics
+        # are only its games against FBS opponents; that is true of the games table, not of the statistics (Dec 9 2026:
+        # the 100 FCS teams with a game against FBS on record have a median of 804 tackles, a whole season's, and FBS
+        # teams 794; 29 other teams outside FBS have under 250). A share would be right for most and wrong for those 29,
+        # and nothing in the record says which is which, so none is given.
         tsh, hsh = (None, None) if fcs else shares.get((pid, team), (None, None))
         out.append({
             "id": pid, "name": f"{r.firstName or ''} {r.lastName or ''}".strip(), "grp": r.group, "room": ROOM_OF_GROUP[r.group],

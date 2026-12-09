@@ -502,6 +502,19 @@ def above(v: float) -> str:
     return f"{v:+.1f}".replace("-", "−")
 
 
+# The profile's position for each position a portal entry gives. The profile places a player by his school's roster,
+# so an entry's edge rusher can be ranked among linebackers (35 of 394 profiled defenders on Dec 9 2026 were ranked at
+# another position than their entry's): the summary and the takeaway then say whose position it is.
+PROF_OF_ENTRY = {"EDGE": {"EDGE"}, "DL": {"IDL"}, "LB": {"LB"}, "CB": {"CB", "DB"}, "S": {"S", "DB"}}
+
+
+def def_among(p: dict) -> str:
+    """The players his profile ranks him among, in words: "linebackers", or "linebackers (his school's roster lists him
+    there)" when his portal entry gives another position."""
+    pos = p["prof"]["pos"]
+    return PROF_POS[pos][1] + ("" if pos in PROF_OF_ENTRY.get(p["pos"], {pos}) else " (his school's roster lists him there)")
+
+
 def def_graded(p: dict) -> list[dict]:
     """The parts of his game with a percentile, in the profile's order."""
     return [c for c in (p.get("prof") or {}).get("c", []) if c.get("pct") is not None]
@@ -617,7 +630,7 @@ def def_summary(p: dict) -> str:
     best = def_best(p)
     if best:
         out.append(f"In an experimental profile of that season his highest mark is the {ordinal(best['pct'])} percentile among "
-                   f"{PROF_POS[p['prof']['pos']][1]} for {DEF_COMP[best['k']][0].lower()}.")
+                   f"{def_among(p)} for {DEF_COMP[best['k']][0].lower()}.")
     return " ".join(out)
 
 
@@ -628,7 +641,7 @@ def def_takeaway(p: dict) -> str:
     g, pr, s = def_graded(p), p.get("prof"), def_last(p)
     parts = []
     if g:
-        many = PROF_POS[pr["pos"]][1]
+        many = def_among(p)
         strong = sorted((c for c in g if c["pct"] >= DEF_STRENGTH), key=lambda c: -c["pct"])[:2]
         if strong:
             parts.append(f"An experimental profile of his {season} season rates him above most {many} for "
