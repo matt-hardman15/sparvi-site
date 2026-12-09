@@ -600,24 +600,31 @@ def test_small_sample_translation_formula_and_committed_constants():
             assert all(abs(pub["small"][side][m][f] - k[f]) < 1e-7 for f in ("mean", "k", "talent", "intercept", "slope", "base"))
 
 
-def test_pitching_plus_module_fits_stuff_only_for_the_clean_run(monkeypatch):
+def test_pitching_plus_module_fits_stuff_only_for_the_clean_run(monkeypatch, tmp_path):
     """A5-port-PITCHING: the gate needs Stuff+ fit on the same fold; the leakage refits check Pitching+'s own grade
-    and skip that fit. Training is stubbed: this checks the module's wiring, not a model."""
+    and skip that fit. Since LOC-STABLE part 2 the module tests a candidate training, written out in the module, and
+    fits the 2.0.x training beside it on the clean run only. Training is stubbed: this checks the module's wiring."""
     mod = runner.load_module("models/baseball/pitching_plus/backtest.py")
+    assert mod.CANDIDATE == (0.005, 20) and mod.V2 == (0.03, 10) and [f.name for f in mod.KEY_FILES] == ["backtest.py", "train.py", "features.py"]
+    assert ci.registry.get("pitching_plus").card["backtest"]["candidate"] == "3.0.0"
     pitches = pd.DataFrame({"pitcher": [1] * 3 + [2] * 3, "game_year": 2025, "player_name": ["a"] * 3 + ["b"] * 3, "p_throws": "R",
                             "team": "X", "rv": [0.1, 0.2, 0.3, -0.1, -0.2, -0.3], "rv_x": 0.0})
     asked = []
     monkeypatch.setattr(mod, "_pitches", lambda loader, season, as_of: pitches.copy())
+    monkeypatch.setattr(mod, "stored", lambda what, data, spec, fit, **k: fit())
+    monkeypatch.setattr(mod, "_bag", lambda tr, setup: asked.append(setup) or {"pitching": {"scale": 2 if setup == mod.CANDIDATE else 3}})
     monkeypatch.setattr(mod, "fit_kinds", lambda tr, kinds: asked.append(list(kinds)) or dict.fromkeys(kinds))
-    monkeypatch.setattr(mod, "predict_all", lambda models, d: [d.__setitem__({"pitching": "xrv_pitching", "stuff": "xrv"}[k], d["rv"] * 2) for k in models])
+    monkeypatch.setattr(mod, "bag_predict", lambda models, d, feats: d["rv"] * models["scale"])
+    monkeypatch.setattr(mod, "predict_all", lambda models, d: [d.__setitem__({"stuff": "xrv"}[k], d["rv"] * 5) for k in models])
     monkeypatch.setattr(mod, "MIN_PITCHES", 3)
     fold = SimpleNamespace(train_seasons=[2023, 2024], train_until="2024-12-31", test_season=2026, decision_date="2026-03-01")
     clean = mod.predict(mod.fit(SimpleNamespace(poison=None), fold), None, fold)
-    assert asked[-1] == ["pitching", "stuff"] and clean["stuff"].notna().all() and np.allclose(clean["point"], [40.0, -40.0])
+    assert asked == [mod.CANDIDATE, ["stuff"], mod.V2]
+    assert np.allclose(clean["point"], [40.0, -40.0]) and np.allclose(clean["v2_setup"], [60.0, -60.0]) and np.allclose(clean["stuff"], [100.0, -100.0])
     for fitted in (mod.fit(SimpleNamespace(poison=None), fold, permute_seed=1), mod.fit(SimpleNamespace(poison=object()), fold)):
-        assert asked[-1] == ["pitching"]
+        assert asked[-1] == mod.CANDIDATE and set(fitted) == {"candidate"}
         again = mod.predict(fitted, None, fold)
-        assert again["point"].tolist() == clean["point"].tolist() and again["stuff"].isna().all()
+        assert again["point"].tolist() == clean["point"].tolist() and again["stuff"].isna().all() and again["v2_setup"].isna().all()
 
 
 def test_a_harness_change_runs_every_model_unless_the_file_or_the_owner_narrows_it():

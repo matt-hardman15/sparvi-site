@@ -20,11 +20,19 @@ Setups: (learning rate full model, learning rate no-location model, bag members)
     python baseball/pitch_quality/develop_loc_stable.py published            # one or more setup names
     python baseball/pitch_quality/develop_loc_stable.py                      # all of them
     python baseball/pitch_quality/develop_loc_stable.py gate both_slow_bags_20   # the pass gate's statistic for a setup
+    python baseball/pitch_quality/develop_loc_stable.py pitching_gate both_slow_bags_20   # Pitching+'s gate, same setup
 
 `gate` is for the setup chosen as a candidate, before its test is registered: on each development fold, at the seed
 the test will use, its r with next-season RV/100 minus the r of the registered gate's baseline (the location-only
 features of Location+ 2.0.0, trained on the same fold), with the harness's paired bootstrap over pitchers. Reported
 beside it: the same against the published setup, and the full model on its own (it is Pitching+) under both setups.
+
+`pitching_gate` (LOC-STABLE part 2, Dec 9 2026): the setup's full model is Pitching+, and Pitching+ has its own
+registered gate (the partial correlation with next-season RV/100 given Stuff+, 90% interval above zero), which `gate`
+does not compute. Before a Pitching+ trained this way is registered as a candidate, this gives that statistic on each
+development fold: the full model at the test's seed, Stuff+ fitted on the same fold as train.py fits it, and the
+bootstrap over pitchers that develop_pitching_gates.py uses. Only the full model is fitted (no no-location model, no
+second seed).
 
 Writes output/development_location_stability.json (setups not yet run are left out).
 """
@@ -38,10 +46,11 @@ import pandas as pd
 from develop import BOOT, CACHE, CFG, OUT, _code_key, _pitches, folds
 from develop_loc import NO_LOC, WINDOW
 from develop_loc_gates import _edge
-from features import LOC_FEATURES, PITCHING_FEATURES
+from features import FEATURES, LOC_FEATURES, PITCHING_FEATURES
 from train import GROUPS, MIN_PITCHES, SEED, bag_folds, fit_group, fit_kinds, pitcher_season, predict  # noqa: F401  (MIN_PITCHES: query strings)
 
 from backtest.asof import Loader
+from backtest.metrics import partial_r
 
 SEEDS = [SEED, SEED + 1]
 MIN_STABLE = 300                            # as stability.py: pitchers with 300+ pitches in the graded season
@@ -62,13 +71,17 @@ def _fit(tr: pd.DataFrame, feats: list[str], lr: float, n_bags: int, seed: int) 
                           seed=seed * 100 + f, learning_rate=lr) for f in range(n_bags)] for g in GROUPS}
 
 
-def _predictions(loader: Loader, t: int, seasons: list[int], heights: pd.Series, setup: str) -> tuple[pd.DataFrame, dict]:
-    """The graded season's pitches with p_{model}_{seed} for both models and seeds, and the trees each bag used."""
+def _predictions(loader: Loader, t: int, seasons: list[int], heights: pd.Series, setup: str,
+                 models: tuple[str, ...] = ("full", "no_loc"), seeds: tuple[int, ...] = tuple(SEEDS)) -> tuple[pd.DataFrame, dict]:
+    """The graded season's pitches with p_{model}_{seed} for both models and seeds (or those asked for), and the trees
+    each bag used."""
     lr_full, lr_no, n_bags = SETUPS[setup]
     d = _pitches(loader, t - 1, f"{t}-03-01", heights)
     tr, trees = None, {}
     for model, lr in (("full", lr_full), ("no_loc", lr_no)):
-        for seed in SEEDS:
+        if model not in models:
+            continue
+        for seed in seeds:
             # Keyed by what the fit depends on, so setups that share a model's rate and bag size share its fit.
             tag = f"locst_{t}_{'-'.join(map(str, seasons))}_{model}_lr{lr}_b{n_bags}_s{seed}_{_code_key()}"
             f_p, f_t = CACHE / f"{tag}.parquet", CACHE / f"{tag}.json"
@@ -153,6 +166,37 @@ def _gate_fold(loader: Loader, t: int, seasons: list[int], heights: pd.Series, s
             "pitching_vs_current_setup": edge("pitching_candidate", "pitching_current")}
 
 
+def _stuff(loader: Loader, t: int, seasons: list[int], heights: pd.Series, d: pd.DataFrame) -> np.ndarray:
+    """Stuff+'s prediction for the graded pitches, trained on the fold as train.py trains it (the gate's conditioning grade)."""
+    f_p = CACHE / f"locst_{t}_{'-'.join(map(str, seasons))}_stuffbase_{_code_key()}.parquet"
+    if not f_p.exists():
+        assert set(FEATURES) <= set(PITCHING_FEATURES)
+        keep = sorted(set(PITCHING_FEATURES)) + ["pitcher", "group", "rv_x"]
+        tr = pd.concat([_pitches(loader, s, f"{t - 1}-03-01", heights)[keep] for s in seasons], ignore_index=True)
+        CACHE.mkdir(exist_ok=True)
+        pd.DataFrame({"p": predict(fit_kinds(tr, kinds=["stuff"])["stuff"], d, FEATURES)}).to_parquet(f_p, index=False)
+        print(f"  outcome {t}: fit Stuff+", flush=True)
+    return pd.read_parquet(f_p)["p"].to_numpy()
+
+
+def _pitching_gate_fold(loader: Loader, t: int, seasons: list[int], heights: pd.Series, setup: str, rng) -> dict:
+    """Pitching+'s registered gate statistic on one development fold, for the full model trained as `setup` trains it."""
+    s = SEED                                # the seed train.py and the backtest use
+    d, trees = _predictions(loader, t, seasons, heights, setup, models=("full",), seeds=(s,))
+    v = pd.DataFrame({"pitcher": d["pitcher"], "pitching": d[f"p_full_{s}"], "stuff": _stuff(loader, t, seasons, heights, d)})
+    g = v.groupby("pitcher")
+    ps = (100 * g.mean()).assign(pitches=g.size()).query("pitches >= @MIN_PITCHES").reset_index()
+    outcome = pitcher_season(_pitches(loader, t, f"{t + 1}-03-01", heights)).query("pitches >= @MIN_PITCHES")
+    q = ps.merge(outcome[["pitcher", "rv100"]].rename(columns={"rv100": "y"}), on="pitcher").reset_index(drop=True)
+    draws = [partial_r(b["pitching"], b["y"], b["stuff"]) for b in (q.iloc[rng.integers(0, len(q), len(q))] for _ in range(BOOT))]
+    lo, hi = float(np.percentile(draws, 5)), float(np.percentile(draws, 95))
+    return {"n": int(len(q)), "seed": s, "trees": trees[f"full_{s}"],
+            "r": {"pitching": round(float(q["pitching"].corr(q["y"])), 4), "stuff": round(float(q["stuff"].corr(q["y"])), 4)},
+            "r_pitching_with_stuff": round(float(q["pitching"].corr(q["stuff"])), 4),
+            "partial_r_given_stuff": {"est": round(partial_r(q["pitching"], q["y"], q["stuff"]), 4),
+                                      "ci90": [round(lo, 4), round(hi, 4)], "strict_gate": bool(lo > 0)}}
+
+
 def main() -> None:
     names = sys.argv[1:] or list(SETUPS)
     loader = Loader()
@@ -164,6 +208,18 @@ def main() -> None:
     res = json.loads(out_file.read_text(encoding="utf-8")) if out_file.exists() else {}
     res |= {"seeds": SEEDS, "min_pitches_stability": MIN_STABLE, "min_pitches_outcome": MIN_PITCHES, "window": WINDOW}
     res.setdefault("setups", {})
+    if names[0] == "pitching_gate":
+        rng = np.random.default_rng(SEED)
+        for name in names[1:]:
+            per = {str(t): _pitching_gate_fold(loader, t, seasons, heights, name, rng) for t, seasons in F.items()}
+            res.setdefault("pitching_gate", {})[name] = {"bootstrap_samples": BOOT, "folds": per}
+            for t, f in per.items():
+                p = f["partial_r_given_stuff"]
+                print(f"Pitching+ gate {name}, outcome {t} (n {f['n']}): partial r given Stuff+ {p['est']:+.3f} "
+                      f"({p['ci90'][0]:+.3f} to {p['ci90'][1]:+.3f}), strict gate {'passes' if p['strict_gate'] else 'fails'}; "
+                      f"r {f['r']['pitching']:+.3f}, Stuff+ {f['r']['stuff']:+.3f}", flush=True)
+        out_file.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8", newline="\n")
+        return
     if names[0] == "gate":
         rng = np.random.default_rng(SEED)
         for name in names[1:]:
