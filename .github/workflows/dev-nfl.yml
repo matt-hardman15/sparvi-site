@@ -21,6 +21,7 @@ on:
         required: true
         options:
           - team_efficiency/develop.py
+          - team_efficiency/develop_harness.py
 
 permissions:
   contents: read

@@ -55,4 +55,75 @@ published_in:
 - site/data/nfl/*.json
 - nfl/tools/team-efficiency
 - nfl/teams
+backtest_registered:
+  preregistered_at: '2026-12-09'
+  activates_on: '2027-01-12'
+  activation: 'Registered while its test season is being played. The weekly backtest runs every card''s `backtest`
+    block, and would score the part of 2026 played so far, so the block waits under this key until the regular
+    season''s last game is final (week 18, January 10, 2027) and its result is on file. It is then moved to `backtest`
+    unchanged (tests/test_nfl_harness.py holds the two equal) and run once. No 2026 game was scored before this block
+    was written: the development run (nfl/team_efficiency/develop.py) drops the season where it loads plays and games.'
+  module: models/nfl/team_efficiency/backtest.py
+  target: Home margin (points) of every regular-season game of the test season from week 4 on
+  decision_dates: 'Each game''s own week. The fold''s decision date is after the regular season (February 1 of the
+    next year), because forecasts are made throughout it; each game is forecast from ratings on that season''s plays
+    through the week before it. The margin line (home field and a slope on the rating gap) is fit on the seasons
+    before the test season, read as of September 1.'
+  splits:
+    type: walk_forward
+    first_test: 2026
+    last_test: 2026
+    train_window: null
+    first_train: 2016
+    predictor_lag: 0
+    train_until: 09-01
+    decision: +1:02-01
+    resolve: +1:02-01
+    fast_folds: 1
+  seasons: '2016 to 2025 chose the penalties (the forecast penalty 3,200 on next-week margins; the schedule penalties
+    300 and 800 on held-out games) and are the development seasons: forecast forward once, 2019 to 2025
+    (nfl/team_efficiency/output/development.json). 2026 is the test and no choice has read it. The penalties are the
+    tested version''s own, from its version record; the forward choice on the seasons before 2026 is the published one.'
+  rows: Every regular-season game of the test season from week 4 on with a final score (ratings need three weeks of
+    plays, as on the site). Playoff games are not forecast.
+  group_by: 'none: a game forecast; the rows are games'
+  block: week_block
+  baselines:
+  - home
+  - raw
+  - adjusted
+  baseline_definitions:
+    home: home field alone (the average home margin of the seasons before the test season; zero at a neutral site)
+    raw: the same line on raw EPA/play (reported, not part of the gate)
+    adjusted: the same line on the schedule-corrected EPA/play the site shows (reported, not part of the gate)
+  primary_metric: mae
+  null_baseline: home
+  permutation_seeds: 10
+  bootstrap: 2000
+  seed: 7
+  pass_gate:
+    beats_baseline:
+    - home
+    min_skill: 0.0
+    ci_excludes_zero: true
+  gate_decided: 'Matt, 2026-12-09: strict against home field alone. The margin''s mean absolute error must be below
+    home field''s with the 90% interval of the difference (weeks resampled) below zero. Raw EPA/play and the
+    schedule-corrected numbers are reported, not gated: the site already says the correction does not change next-week
+    prediction measurably. The gate statistic on the development seasons (2019 to 2025 forecast forward, 1,535 games):
+    against home field -0.74 points (-0.93 to -0.56 with weeks resampled), below zero in each of the seven seasons
+    (-0.48 to -1.08); against raw EPA/play -0.08 (-0.16 to -0.00), which a gate would have passed or failed by how the
+    interval is resampled, so it was not chosen.'
+  secondary: 'Reported, not gating (the module''s `secondary`): the error by part of the season, and the closing
+    line''s error on the games that have one: an aggregate benchmark, never an input, never per game.'
+  too_good: 8.0
+  too_good_note: provisional until the rehearsal on the development seasons
+  known_hindsight: 'Seasons before 2026-11-13 come from the current nflverse files, not as they stood then
+    (revision_safe: false). The inputs are EPA, win probability and play type, which the source re-estimated for
+    every season on 2026-11-17 and 2026-12-02 (NFL-EPA-REVISED): the training seasons are read with the revised
+    values, as the published ratings are.'
+  reproduction: Deterministic (closed-form ridge and least squares). Official runs happen in CI.
+  vault:
+    seasons: []
+    note: 'No sealed season: 2026 is the registered test and is read once, after it ends.'
+    accesses: 0
 experimental: validated before the backtest harness existed; its harness port is pending
