@@ -1,0 +1,585 @@
+{
+ "test_season_not_read": 2026,
+ "folds": [
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "games": 1535,
+ "pooled": {
+  "mae": 10.4504,
+  "baselines": {
+   "home": {
+    "mae": 11.1979,
+    "est": -0.7475,
+    "ci90": [
+     -0.937,
+     -0.5575
+    ],
+    "blocks": 103
+   },
+   "raw": {
+    "mae": 10.5352,
+    "est": -0.0848,
+    "ci90": [
+     -0.1715,
+     -0.0024
+    ],
+    "blocks": 103
+   },
+   "adjusted": {
+    "mae": 10.5388,
+    "est": -0.0884,
+    "ci90": [
+     -0.1726,
+     -0.008
+    ],
+    "blocks": 103
+   }
+  },
+  "gate": {
+   "checks": {
+    "beats_baseline": true,
+    "min_skill": true,
+    "ci_excludes_zero": true
+   },
+   "passed": true,
+   "gap": 0.7475104451383814,
+   "per_baseline": {
+    "home": {
+     "gap": 0.7475104451383814,
+     "ci90_low": 0.5574937469728393
+    }
+   }
+  },
+  "secondary": {
+   "by_part_of_season": {
+    "weeks 4 to 9": {
+     "games": 613,
+     "rating": 10.5238,
+     "home": 11.115
+    },
+    "weeks 10 to 13": {
+     "games": 406,
+     "rating": 10.1052,
+     "home": 10.6763
+    },
+    "weeks 14 on": {
+     "games": 516,
+     "rating": 10.6349,
+     "home": 11.7069
+    }
+   },
+   "closing_line_benchmark": {
+    "games": 1535,
+    "share_of_games": 1.0,
+    "margin_mae": {
+     "line": 9.8691,
+     "rating": 10.4504,
+     "home": 11.1979
+    }
+   }
+  }
+ },
+ "by_season": {
+  "2019": {
+   "games": 208,
+   "mae": 10.8554,
+   "home": 11.6873,
+   "raw": 10.8759,
+   "adjusted": 10.8722,
+   "against_home": {
+    "est": -0.8319,
+    "ci90": [
+     -1.3964,
+     -0.2878
+    ]
+   },
+   "gate_passed": true,
+   "secondary": {
+    "by_part_of_season": {
+     "weeks 4 to 9": {
+      "games": 87,
+      "rating": 10.1535,
+      "home": 11.3315
+     },
+     "weeks 10 to 13": {
+      "games": 57,
+      "rating": 11.3787,
+      "home": 11.6225
+     },
+     "weeks 14 on": {
+      "games": 64,
+      "rating": 11.3436,
+      "home": 12.2287
+     }
+    },
+    "closing_line_benchmark": {
+     "games": 208,
+     "share_of_games": 1.0,
+     "margin_mae": {
+      "line": 10.3221,
+      "rating": 10.8554,
+      "home": 11.6873
+     }
+    }
+   }
+  },
+  "2020": {
+   "games": 208,
+   "mae": 10.4378,
+   "home": 11.39,
+   "raw": 10.5086,
+   "adjusted": 10.5594,
+   "against_home": {
+    "est": -0.9522,
+    "ci90": [
+     -1.3627,
+     -0.5907
+    ]
+   },
+   "gate_passed": true,
+   "secondary": {
+    "by_part_of_season": {
+     "weeks 4 to 9": {
+      "games": 85,
+      "rating": 10.4258,
+      "home": 11.0352
+     },
+     "weeks 10 to 13": {
+      "games": 59,
+      "rating": 9.6656,
+      "home": 10.4091
+     },
+     "weeks 14 on": {
+      "games": 64,
+      "rating": 11.1657,
+      "home": 12.7656
+     }
+    },
+    "closing_line_benchmark": {
+     "games": 208,
+     "share_of_games": 1.0,
+     "margin_mae": {
+      "line": 10.2188,
+      "rating": 10.4378,
+      "home": 11.39
+     }
+    }
+   }
+  },
+  "2021": {
+   "games": 224,
+   "mae": 11.7955,
+   "home": 12.3212,
+   "raw": 11.8713,
+   "adjusted": 11.8375,
+   "against_home": {
+    "est": -0.5257,
+    "ci90": [
+     -1.1337,
+     0.072
+    ]
+   },
+   "gate_passed": false,
+   "secondary": {
+    "by_part_of_season": {
+     "weeks 4 to 9": {
+      "games": 88,
+      "rating": 11.5339,
+      "home": 11.8531
+     },
+     "weeks 10 to 13": {
+      "games": 58,
+      "rating": 13.4685,
+      "home": 13.2418
+     },
+     "weeks 14 on": {
+      "games": 78,
+      "rating": 10.8466,
+      "home": 12.1647
+     }
+    },
+    "closing_line_benchmark": {
+     "games": 224,
+     "share_of_games": 1.0,
+     "margin_mae": {
+      "line": 10.8616,
+      "rating": 11.7955,
+      "home": 12.3212
+     }
+    }
+   }
+  },
+  "2022": {
+   "games": 223,
+   "mae": 9.132,
+   "home": 9.6949,
+   "raw": 9.1999,
+   "adjusted": 9.1902,
+   "against_home": {
+    "est": -0.563,
+    "ci90": [
+     -0.9236,
+     -0.1925
+    ]
+   },
+   "gate_passed": true,
+   "secondary": {
+    "by_part_of_season": {
+     "weeks 4 to 9": {
+      "games": 88,
+      "rating": 9.1831,
+      "home": 9.5429
+     },
+     "weeks 10 to 13": {
+      "games": 59,
+      "rating": 8.7357,
+      "home": 9.3363
+     },
+     "weeks 14 on": {
+      "games": 76,
+      "rating": 9.3804,
+      "home": 10.1494
+     }
+    },
+    "closing_line_benchmark": {
+     "games": 223,
+     "share_of_games": 1.0,
+     "margin_mae": {
+      "line": 8.7422,
+      "rating": 9.132,
+      "home": 9.6949
+     }
+    }
+   }
+  },
+  "2023": {
+   "games": 224,
+   "mae": 10.4846,
+   "home": 10.9657,
+   "raw": 10.5184,
+   "adjusted": 10.5135,
+   "against_home": {
+    "est": -0.4811,
+    "ci90": [
+     -0.9246,
+     -0.0025
+    ]
+   },
+   "gate_passed": true,
+   "secondary": {
+    "by_part_of_season": {
+     "weeks 4 to 9": {
+      "games": 88,
+      "rating": 10.9522,
+      "home": 11.3768
+     },
+     "weeks 10 to 13": {
+      "games": 57,
+      "rating": 8.8788,
+      "home": 9.782
+     },
+     "weeks 14 on": {
+      "games": 79,
+      "rating": 11.1223,
+      "home": 11.3618
+     }
+    },
+    "closing_line_benchmark": {
+     "games": 224,
+     "share_of_games": 1.0,
+     "margin_mae": {
+      "line": 9.7902,
+      "rating": 10.4846,
+      "home": 10.9657
+     }
+    }
+   }
+  },
+  "2024": {
+   "games": 224,
+   "mae": 10.0712,
+   "home": 11.151,
+   "raw": 10.2522,
+   "adjusted": 10.2416,
+   "against_home": {
+    "est": -1.0799,
+    "ci90": [
+     -1.7038,
+     -0.5334
+    ]
+   },
+   "gate_passed": true,
+   "secondary": {
+    "by_part_of_season": {
+     "weeks 4 to 9": {
+      "games": 90,
+      "rating": 10.3671,
+      "home": 11.0502
+     },
+     "weeks 10 to 13": {
+      "games": 57,
+      "rating": 9.5928,
+      "home": 10.3677
+     },
+     "weeks 14 on": {
+      "games": 77,
+      "rating": 10.0794,
+      "home": 11.8488
+     }
+    },
+    "closing_line_benchmark": {
+     "games": 224,
+     "share_of_games": 1.0,
+     "margin_mae": {
+      "line": 9.2768,
+      "rating": 10.0712,
+      "home": 11.151
+     }
+    }
+   }
+  },
+  "2025": {
+   "games": 224,
+   "mae": 10.3986,
+   "home": 11.2173,
+   "raw": 10.5365,
+   "adjusted": 10.5768,
+   "against_home": {
+    "est": -0.8187,
+    "ci90": [
+     -1.2037,
+     -0.4364
+    ]
+   },
+   "gate_passed": true,
+   "secondary": {
+    "by_part_of_season": {
+     "weeks 4 to 9": {
+      "games": 87,
+      "rating": 11.0531,
+      "home": 11.622
+     },
+     "weeks 10 to 13": {
+      "games": 59,
+      "rating": 9.0573,
+      "home": 10.0096
+     },
+     "weeks 14 on": {
+      "games": 78,
+      "rating": 10.6832,
+      "home": 11.6795
+     }
+    },
+    "closing_line_benchmark": {
+     "games": 224,
+     "share_of_games": 1.0,
+     "margin_mae": {
+      "line": 9.9241,
+      "rating": 10.3986,
+      "home": 11.2173
+     }
+    }
+   }
+  }
+ },
+ "timestamps": {
+  "passed": true,
+  "folds": [
+   {
+    "fold": 2019,
+    "passes": true,
+    "fit_max_available_at": "2019-09-01 00:00:00",
+    "train_until": "2019-09-01 00:00:00",
+    "predict_max_available_at": "2020-02-01 00:00:00",
+    "decision_date": "2020-02-01 00:00:00"
+   },
+   {
+    "fold": 2020,
+    "passes": true,
+    "fit_max_available_at": "2020-09-01 00:00:00",
+    "train_until": "2020-09-01 00:00:00",
+    "predict_max_available_at": "2021-02-01 00:00:00",
+    "decision_date": "2021-02-01 00:00:00"
+   },
+   {
+    "fold": 2021,
+    "passes": true,
+    "fit_max_available_at": "2021-09-01 00:00:00",
+    "train_until": "2021-09-01 00:00:00",
+    "predict_max_available_at": "2022-02-01 00:00:00",
+    "decision_date": "2022-02-01 00:00:00"
+   },
+   {
+    "fold": 2022,
+    "passes": true,
+    "fit_max_available_at": "2022-09-01 00:00:00",
+    "train_until": "2022-09-01 00:00:00",
+    "predict_max_available_at": "2023-02-01 00:00:00",
+    "decision_date": "2023-02-01 00:00:00"
+   },
+   {
+    "fold": 2023,
+    "passes": true,
+    "fit_max_available_at": "2023-09-01 00:00:00",
+    "train_until": "2023-09-01 00:00:00",
+    "predict_max_available_at": "2024-02-01 00:00:00",
+    "decision_date": "2024-02-01 00:00:00"
+   },
+   {
+    "fold": 2024,
+    "passes": true,
+    "fit_max_available_at": "2024-09-01 00:00:00",
+    "train_until": "2024-09-01 00:00:00",
+    "predict_max_available_at": "2025-02-01 00:00:00",
+    "decision_date": "2025-02-01 00:00:00"
+   },
+   {
+    "fold": 2025,
+    "passes": true,
+    "fit_max_available_at": "2025-09-01 00:00:00",
+    "train_until": "2025-09-01 00:00:00",
+    "predict_max_available_at": "2026-02-01 00:00:00",
+    "decision_date": "2026-02-01 00:00:00"
+   }
+  ]
+ },
+ "leakage_on_last_fold": {
+  "future_poisoning": {
+   "passed": true,
+   "cutoff": "2026-02-01 00:00:00",
+   "n": 224
+  },
+  "label_permutation": {
+   "passed": true,
+   "rule": "one-sided: fail if the shuffled-label model beats the null",
+   "edge_over": "home",
+   "est": -0.006686807894471664,
+   "ci90": [
+    -0.03749121865957947,
+    0.024082646296854002
+   ],
+   "interval": "rows (block bootstrap) and shuffles (t across per-shuffle means), in quadrature",
+   "ci90_rows_only": [
+    -0.0124439754026233,
+    -0.0011197111319287186
+   ],
+   "half_width_shuffles": 0.03026163817225651,
+   "seeds": 30,
+   "per_seed": [
+    0.0696193092968664,
+    -0.01958403454195856,
+    -0.08314757947196359,
+    -0.11263316790514619,
+    -0.0017109993161438777,
+    -0.09902282953684642,
+    0.013039311629448273,
+    -0.13419352213853228,
+    0.04736077033149903,
+    -0.019171188220411927,
+    -0.06779793755942314,
+    0.2212867091139991,
+    -0.11971191561915762,
+    0.09988514726295339,
+    -0.04333475142489445,
+    0.12364922322077783,
+    0.026189953032482886,
+    -0.11404217899055162,
+    -0.06461811408423519,
+    0.12260452794509562,
+    0.24160858498965035,
+    -0.13232038124534942,
+    -0.06566737800681874,
+    -0.09279808088089227,
+    -0.020413816382216416,
+    -0.01836947585962004,
+    0.05594719372182363,
+    -0.02509802318795549,
+    0.022483548228769062,
+    -0.010643141235398156
+   ],
+   "n": 224
+  },
+  "too_good": {
+   "passed": true,
+   "mae": 10.45042873058378,
+   "bound": 8.0,
+   "direction": "must stay above"
+  },
+  "entity_overlap": {
+   "passed": true,
+   "not_applicable": "group_by: none: a game forecast; the rows are games"
+  },
+  "universe": {
+   "passed": true,
+   "predicted": 224,
+   "scored": 224,
+   "no_outcome": 0,
+   "note": "entities without an outcome (retired, injured, too few pitches) can't be scored; they're counted here so survivorship is visible"
+  }
+ },
+ "mae_minus_the_development_modules": {
+  "2019": {
+   "games_here": 208,
+   "games_there": 208,
+   "rating": 0.0,
+   "home": 0.0,
+   "raw": 0.0,
+   "adjusted": 0.0
+  },
+  "2020": {
+   "games_here": 208,
+   "games_there": 208,
+   "rating": 0.0,
+   "home": 0.0,
+   "raw": 0.0,
+   "adjusted": 0.0
+  },
+  "2021": {
+   "games_here": 224,
+   "games_there": 224,
+   "rating": 0.0,
+   "home": 0.0,
+   "raw": 0.0,
+   "adjusted": 0.0
+  },
+  "2022": {
+   "games_here": 223,
+   "games_there": 223,
+   "rating": 0.0,
+   "home": 0.0,
+   "raw": 0.0,
+   "adjusted": 0.0
+  },
+  "2023": {
+   "games_here": 224,
+   "games_there": 224,
+   "rating": 0.0,
+   "home": 0.0,
+   "raw": 0.0,
+   "adjusted": 0.0
+  },
+  "2024": {
+   "games_here": 224,
+   "games_there": 224,
+   "rating": 0.0,
+   "home": 0.0,
+   "raw": 0.0,
+   "adjusted": 0.0
+  },
+  "2025": {
+   "games_here": 224,
+   "games_there": 224,
+   "rating": 0.0,
+   "home": 0.0,
+   "raw": 0.0,
+   "adjusted": 0.0
+  }
+ },
+ "revision_safe": false
+}

@@ -171,3 +171,18 @@ def test_ridge_needs_a_positive_penalty():
 
 def test_team_codes_normalize_relocations():
     assert [nfl_team(c) for c in ("OAK", "SD", "STL", "LAR", "KC")] == ["LV", "LAC", "LA", "LA", "KC"]
+
+
+@pytest.mark.skipif(DBT is None, reason="dbt not installed")
+def test_the_backtest_harness_reads_the_same_plays_as_the_dbt_model(built, raw):
+    """A5-port: nfl/team_efficiency/harness.py reads plays through the harness's loader, by the rule of stg_nfl_plays."""
+    from nfl.team_efficiency import harness as H
+    pbp = pd.concat(pd.read_parquet(p) for p in sorted((raw / "nfl").glob("pbp_*.parquet")))
+    cols = ["season", "week", "game_id", "play_id", "offense", "defense", "is_home", "is_pass", "is_garbage", "epa"]
+    theirs = built.sql("""select season, week, game_id, play_id, offense, defense, is_home::int as is_home, is_pass, is_garbage, epa
+                          from stg_nfl_plays order by season, week, game_id, play_id""").df()
+    mine = H.plays_of(pbp[(pbp["season_type"] == "REG") & pbp["season"].isin(theirs["season"].unique())])[cols]
+    assert len(mine) == len(theirs) > 0
+    for c in cols:
+        a, b = mine[c].to_numpy(), theirs[c].to_numpy()
+        assert np.allclose(a.astype(float), b.astype(float)) if c in ("epa", "is_home", "is_pass", "is_garbage", "season", "week", "play_id") else list(a) == list(b), c
