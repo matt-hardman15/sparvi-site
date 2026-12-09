@@ -207,7 +207,7 @@
    "tool": "Basketball forecast record",
    "name": "Every graded game is counted once in each breakdown",
    "ok": true,
-   "detail": "240 games on 6 days, 57 pending"
+   "detail": "254 games on 7 days, 43 pending"
   },
   {
    "tool": "Basketball forecast record",
@@ -219,7 +219,7 @@
    "tool": "Basketball forecast record",
    "name": "The running record ends at the overall record, on the last graded day",
    "ok": true,
-   "detail": "2026-11-26 to 2026-12-06"
+   "detail": "2026-11-26 to 2026-12-07"
   },
   {
    "tool": "Basketball forecast record",
@@ -243,25 +243,25 @@
    "tool": "Basketball forecast record",
    "name": "The forecast's average miss is basketball-sized (6.5 to 13 points)",
    "ok": true,
-   "detail": "miss 9.48 (allowed 6.5 to 13)"
+   "detail": "miss 9.38 (allowed 6.5 to 13)"
   },
   {
    "tool": "Basketball forecast record",
    "name": "The 80% range holds between 65% and 92% of results",
    "ok": true,
-   "detail": "share 0.746 (allowed 0.65 to 0.92)"
+   "detail": "share 0.752 (allowed 0.65 to 0.92)"
   },
   {
    "tool": "Basketball forecast record",
    "name": "The closing line's average is over graded games only, and is a line's (7 to 12 points)",
    "ok": true,
-   "detail": "240 games, 9.077"
+   "detail": "254 games, 9.003"
   },
   {
    "tool": "Basketball forecast record",
    "name": "The record is graded up to within a week of the ratings",
    "ok": true,
-   "detail": "2026-12-06 against 2026-12-07"
+   "detail": "2026-12-07 against 2026-12-07"
   }
  ]
 }
