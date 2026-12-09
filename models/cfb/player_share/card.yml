@@ -82,6 +82,18 @@ clean_test:
     `back`).
   rows: 'Every QB, RB, WR and TE who was on a team in 2025 and had not filed a portal entry by May 1, 2026 is predicted
     and frozen (nobody''s 2026 team is known then). Scored: those who were on the same team in 2026.'
+  frozen:
+    sha256: cd1d5c73cabea35d2e691b4c5e7b2928603bd114d73dcca0e0c79c548e6c2646
+    object: vault/cfbm/share_back/cd1d5c73cabea35d2e691b4c5e7b2928603bd114d73dcca0e0c79c548e6c2646.csv
+    rows: 7900
+    selected:
+    - 27
+    - 17
+    - 31
+    run: '48390455550'
+    record: cfb/research/output/freeze_share_back.json
+    rehearsal: 'season 2025 frozen as if sealed: rank correlation within position 0.7053 on the 3,792 players who
+      were back, against continues 0.6609, three_season 0.656, translated 0.6609'
   target: His share of his team's opportunities of his kind in 2026 (cfb/research/targets.py `y_share`), read as
     of the opening's date, 2026-12-03, with the same finished games on file (the regular season, games through November
     28).
