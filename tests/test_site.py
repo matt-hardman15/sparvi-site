@@ -1274,7 +1274,7 @@ def act_cfb_portal(p):
 def act_cfb_index(p):
     no_team_cards(p)
     assert p.locator(".card-link").count() >= 1
-    assert p.locator(".card-link[href='/cfb/players/']").count() == 1 and p.locator(".card-link[href*='/cfb/tools/portal-']").count() == 0   # PORTAL-HOME
+    assert p.locator(".card-link[href$='/cfb/players/']").count() == 1 and p.locator(".card-link[href*='/cfb/tools/portal-']").count() == 0   # PORTAL-HOME
     assert p.locator("#team-grid li a").count() >= 130
     assert p.locator(".team-div h4", has_text="SEC").count() == 1
 
