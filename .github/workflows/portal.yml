@@ -127,6 +127,11 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: uv run python -m cfb.portal.room
 
+      # ST-PAGES: kickers and punters in the window, with their season lines. Its own step and file so that the fit
+      # card's code (cfb/portal/export.py) does not change with it; it reads only the tables this job already pulled.
+      - name: Kickers and punters
+        run: uv run python -m cfb.portal.specialists
+
       # The standing tests on the board just written. A failure stops here: the board is not committed and the run
       # ends red. Their status file changes with the board, so it is committed with it (the first refresh with
       # entrants, Nov 30 2026, left it stale and every pull request failed its pipeline check).
