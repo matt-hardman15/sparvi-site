@@ -48,3 +48,13 @@ def test_assumption_counts_who_the_rule_takes_to_be_back():
     assert top["last_season"] == "70% and over" and every["last_season"] == "all" and top["n"] == n
     assert top["taken_to_be_back"] == 40 and top["were_back"] == 0.75 and top["actual_who_were_back"] == 0.8
     assert top["estimate_says_none_left"] == 20 and top["of_those_were_back"] == 0.0
+
+
+def test_absent_says_where_the_players_the_rule_took_to_be_back_went():
+    a = pd.DataFrame({"segment": "QB", "share_l1": 0.8, "y_stay": [1.0] * 30 + [0.0] * 10, "y_on_team": [1.0] * 30 + [1.0] * 4 + [0.0] * 6,
+                      "left": 1.0, "drafted": [0.0] * 30 + [1.0] * 2 + [0.0] * 8, "first_ago": 4.0, "roster_seasons": [4.0] * 37 + [2.0] * 3})
+    top, every = B.absent(a)
+    assert top["last_season"] == "half or more" and every["last_season"] == "all" and top["were_back"] == 0.75
+    assert top["not_back"] == {"drafted": 2, "on_another_team": 2, "no_team_four_or_more_roster_seasons": 3, "no_team_fewer": 3}
+    assert sum(top["not_back"].values()) == 10 and top["were_back_not_drafted"] == round(30 / 38, 4)
+    assert top["were_back_by_seasons_left"] == {"1": {"n": 40, "were_back": 0.75}}

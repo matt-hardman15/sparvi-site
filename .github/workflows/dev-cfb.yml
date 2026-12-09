@@ -78,6 +78,7 @@ on:
           - board-room
           - board-specialists
           - share-back
+          - share-back-rule
       seasons:
         description: "features: target seasons to rebuild with later data removed (years, space-separated)"
         type: string
@@ -598,3 +599,11 @@ jobs:
       - name: The share given that he is back (aggregate file only)
         if: inputs.task == 'share-back'
         run: uv run python scripts/dev_results.py emit cfb/research/output/share_back.json
+
+      - name: The rule alone, at FBS programs (no search)
+        if: inputs.task == 'share-back-rule'
+        run: uv run python -m cfb.research.share_back --rule
+
+      - name: Who the rule gets wrong (aggregate file only)
+        if: inputs.task == 'share-back-rule'
+        run: uv run python scripts/dev_results.py emit cfb/research/output/share_back_rule.json

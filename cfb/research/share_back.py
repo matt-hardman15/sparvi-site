@@ -1,6 +1,7 @@
 """A share model for players who are back: development folds only (SHARE-LEVEL, Dec 9 2026).
 
     python -m cfb.research.share_back --trials 40        -> cfb/research/output/share_back.json (aggregates)
+    python -m cfb.research.share_back --rule             -> cfb/research/output/share_back_rule.json (who the rule gets wrong)
 
 `cfb_player_share` 1.0.0 projects a player's share of his team's work next season with 0 for anyone who is on no team
 or has no work, so the number for a returning starter averages over leaving. SHARE-EARLY measured what that does on
@@ -121,6 +122,71 @@ def assumption(a: pd.DataFrame) -> list[dict]:
     return out
 
 
+RULE_COLS = ("who_level", "who_drafted", "who_first_season_ago", "who_roster_seasons", "who_free_season", "who_elig_uncertain")
+STARTER = 0.50
+
+
+def absent(a: pd.DataFrame) -> list[dict]:
+    """Who the rule gets wrong, at FBS programs (the rooms the site lists). `a`: the rows the rule takes to be back, with
+    segment, share_l1, y_stay, y_on_team, left, drafted, first_ago (seasons since his first roster), roster_seasons.
+    One line a position and role: how many were back, and where the others went. The reasons are exclusive, in the
+    order given: drafted; on another team; on no team after four or more roster seasons; on no team after fewer."""
+    out = []
+    a = a.assign(role=np.where(a["share_l1"].fillna(0.0) >= STARTER, "half or more", "under half"))
+    for seg, s in a.groupby("segment"):
+        for name, g in [*s.groupby("role"), ("all", s)]:
+            if len(g) < MIN_CELL:
+                continue
+            gone = g[g["y_stay"] != 1]
+            drafted = gone["drafted"] == 1
+            moved = ~drafted & (gone["y_on_team"] == 1)
+            none = ~drafted & ~moved
+            old = none & (gone["roster_seasons"] >= 4)
+            row = {"position": str(seg), "last_season": str(name), "taken_to_be_back": int(len(g)), "were_back": round(float((g["y_stay"] == 1).mean()), 4),
+                   "not_back": {"drafted": int(drafted.sum()), "on_another_team": int(moved.sum()), "no_team_four_or_more_roster_seasons": int(old.sum()),
+                                "no_team_fewer": int((none & ~old).sum())},
+                   "were_back_by_seasons_left": {}, "were_back_by_seasons_since_first_roster": {}, "were_back_not_drafted": None}
+            for label, col, cuts in (("were_back_by_seasons_left", "left", (1, 2, 3)), ("were_back_by_seasons_since_first_roster", "first_ago", (1, 2, 3, 4, 5))):
+                v = np.minimum(g[col].fillna(-1).to_numpy(float), cuts[-1])
+                for c in cuts:
+                    k = v == c
+                    if k.sum() >= MIN_CELL:
+                        row[label][f"{c}{' or more' if c == cuts[-1] else ''}"] = {"n": int(k.sum()), "were_back": round(float((g["y_stay"].to_numpy() == 1)[k].mean()), 4)}
+            nd = g[g["drafted"] != 1]
+            row["were_back_not_drafted"] = round(float((nd["y_stay"] == 1).mean()), 4)
+            out.append(row)
+    return out
+
+
+def rule(log=print) -> dict:
+    """The rule alone, no search: of FBS players the estimate gives a season left and who had not filed by the decision
+    date, who was back, and where the rest went."""
+    from cfb.research import matrix_problems as MP
+    from cfb.research import store, targets
+    store.load_groups()
+    ctx, parts = store.Ctx(), []
+    for t in MP.TEST:
+        d = MP.season_frame(ctx, t)
+        miss = [c for c in (*RULE_COLS, ELIG[0], "who_portal_in") if c not in d.columns]
+        if miss:
+            raise SystemExit(f"season {t}: the matrix lacks {miss}")
+        k = (d["on_team_last_season"] == 1) & d["y_stay"].notna() & (d["who_level"] == 3.0)
+        parts.append(pd.DataFrame({"season": t, "segment": d.loc[k, "segment"], "share_l1": d.loc[k, "share_l1"], "y_stay": d.loc[k, "y_stay"],
+                                   "y_on_team": d.loc[k, "y_on_team"], "left": d.loc[k, ELIG[0]].astype(float),
+                                   "filed": d.loc[k, "who_portal_in"].astype(float).fillna(0.0), "drafted": d.loc[k, "who_drafted"].astype(float).fillna(0.0),
+                                   "first_ago": d.loc[k, "who_first_season_ago"].astype(float), "roster_seasons": d.loc[k, "who_roster_seasons"].astype(float)}))
+        del d
+        ctx.release(before=t, over=0)
+        log(f"season {t}: {len(parts[-1]):,} FBS players on a team the season before")
+    a = pd.concat(parts, ignore_index=True)
+    taken = a[(a["left"] > 0) & (a["filed"] == 0)]
+    assert targets.VAULT not in set(a["season"])
+    return {"problem": "share_back_rule", "development_only": True, "seasons": list(MP.TEST), "level": "FBS programs", "decision_date": "May 1",
+            "players": int(len(a)), "filed_by_the_date": int((a["filed"] == 1).sum()), "estimate_gives_none_left": int(((a["left"] <= 0) & (a["filed"] == 0)).sum()),
+            "taken_to_be_back": int(len(taken)), "absent": absent(taken),
+            "code": os.environ.get("GITHUB_SHA", ""), "run": os.environ.get("GITHUB_RUN_ID", "")}
+
+
 def run(n_trials: int, seed: int = 1, log=print) -> dict:
     from cfb.research import matrix_problems as MP
     from cfb.research import serve, store, targets
@@ -164,11 +230,13 @@ def run(n_trials: int, seed: int = 1, log=print) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--trials", type=int, default=40)
+    ap.add_argument("--rule", action="store_true", help="the rule alone at FBS programs, no search -> share_back_rule.json")
     a = ap.parse_args()
+    ap_out = OUT.with_name("share_back_rule.json") if a.rule else OUT
     from cfb.research import vault as V
-    res = run(a.trials, log=lambda s: print(s, flush=True))
-    OUT.write_text(json.dumps(V._plain(res), indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
-    print(f"wrote {OUT.relative_to(ROOT)}")
+    res = rule(log=lambda s: print(s, flush=True)) if a.rule else run(a.trials, log=lambda s: print(s, flush=True))
+    ap_out.write_text(json.dumps(V._plain(res), indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    print(f"wrote {ap_out.relative_to(ROOT)}")
     return 0
 
 
