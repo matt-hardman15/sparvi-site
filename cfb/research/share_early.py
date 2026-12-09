@@ -433,8 +433,8 @@ def report(o: dict, t: dict | None) -> str:
     b = min(m["baselines"], key=lambda k: m["baselines"][k]["edge"]["est"])
     L.append(f"| May 1, {v} | as filed by then | {m['rows_scored']:,} | {m['within']:.4f} | " + " | ".join(f"{m['baselines'][k]['within']:.4f}" for k in base)
              + f" | {m['baselines'][b]['edge']['est']:+.4f} ({m['baselines'][b]['edge']['ci90'][0]:+.4f} to {m['baselines'][b]['edge']['ci90'][1]:+.4f}), {BASELINE[b]} | | |")
-    L += ["", "Players in the portal by each date, and entries that name a program in the source today:", "",
-          "| Read as of | In the portal | Entries naming a program | Players not in the May 1 reading | May 1 players not in this one |", "|---|---:|---:|---:|---:|"]
+    L += ["", "Of the players scored here, those in the portal by each date; and the entries filed by the date, at any position, that name a program in the source today:", "",
+          "| Read as of | Scored players in the portal | Entries at any position naming a program | Players not in the May 1 reading | May 1 players not in this one |", "|---|---:|---:|---:|---:|"]
     for day, views in o["dates"].items():
         r = views[VIEWS[0]]
         L.append(f"| {day} | {r['entered_by_the_date']:,} | {r['entries_naming_a_program']:,} | {r['not_in_the_may_reading']:,} | {r['may_rows_not_here']:,} |")
