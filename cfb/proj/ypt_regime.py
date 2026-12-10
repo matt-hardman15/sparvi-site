@@ -60,6 +60,22 @@ R.SEED + 1), so the first two runs' numbers reproduce exactly. A pass is put to 
 It does not touch the second fault the terms showed (tight ends' yards high in every fold, about a third of tight end
 transfers catching no target the season after).
 
+Fourth run (Dec 10; Matt: go ahead on the share): the third run's factor moved the share a tenth while the share was a
+quarter to a half high in 2023 and 2024, so the share has a fault of its own. Two parts, decided before the run:
+
+  share_check  descriptive: for each fold and position, the fit's share against the actual share (ratio of sums) on
+               every pair the fit predicted and on the transfers matched here, the fraction of each whose actual share
+               was zero and the part of the excess those carry; and the fit's label mean (every entrant naming a program)
+               by season 2021 to 2025, which says whether the entrants' level moved under the fit
+  level        one variant, from seasons before the fold only: the share x c(t, position), c = the fit's label mean
+               among that position's entrants in season t-1 over its mean on the rows the fit trains on for the fold
+               (matrix_problems.FIT_FIRST to t-1, by rows, as the fit weights them): the share is put on the last
+               season's entrants, whose label is recorded as the last1 rate is. Rate: last1
+
+The rule is the first run's: on 2023 and 2024 together the mean absolute miss of assembled yards is lower than pooled's
+with a 90% interval below zero, and the rank correlation is not lower; 2025 apart. Own resampling (R.SEED + 2), so the
+earlier runs' numbers reproduce exactly. A pass is put to Matt; registering it is his decision.
+
 The descriptive table (each season's yards per target and targets per pass play by position) covers 2014 to 2025.
 Row-level frames stay in memory; the file written holds counts and statistics only.
 """
@@ -322,9 +338,60 @@ def joint(recv: pd.DataFrame, described: dict) -> dict:
     tpp = {int(s): v["team_targets_per_pass_play"] for s, v in described.items()}
     f = {int(t): share_factor(tpp, int(t)) for t in sorted(recv["season"].unique())}
     d = recv.assign(share_joint=lambda x: x["fit_share"] * x["season"].map(f))
-    d["rebuilt_joint"] = d["share_joint"] * d["dropbacks"] * d["ypt_last1"]
-    a = assembled(d, ("pooled", "joint"), seed=R.SEED + 1)
-    rng = np.random.default_rng(R.SEED + 1)
+    out = _share_variant(d, "joint", R.SEED + 1)
+    return {"factor": {str(t): round(v, 4) for t, v in f.items()}, **out}
+
+
+def share_level(lab: pd.DataFrame, t: int, segment: str) -> float:
+    """c(t, position) for the level variant: the fit's label mean among the position's entrants in t-1 over its mean on
+    the rows the fit trains on for fold t (FIT_FIRST to t-1, by rows). `lab`: season, segment, y (the fit problem's
+    rows); seasons from t on are never read."""
+    from cfb.research import matrix_problems as MP
+    x = lab[(lab["segment"].astype(str) == segment) & (lab["season"] < t)]
+    train = x[x["season"] >= MP.FIT_FIRST]
+    last = x[x["season"] == t - 1]
+    assert len(last) and len(train), (t, segment)
+    return float(last["y"].mean() / train["y"].mean())
+
+
+def level(recv: pd.DataFrame, lab: pd.DataFrame) -> dict:
+    """Fourth run: the level variant's yards (the share on the last season's entrants x pass plays x the last1 rate)."""
+    c = {(int(t), str(g)): share_level(lab, int(t), str(g)) for t, g in recv[["season", "position"]].drop_duplicates().itertuples(index=False)}
+    d = recv.assign(share_level=[c[(int(t), str(g))] * s for t, g, s in zip(recv["season"], recv["position"], recv["fit_share"], strict=True)])
+    out = _share_variant(d, "level", R.SEED + 2)
+    return {"factor": {f"{t} {g}": round(v, 4) for (t, g), v in sorted(c.items())}, **out}
+
+
+def share_check(fs: pd.DataFrame, recv: pd.DataFrame, lab: pd.DataFrame) -> dict:
+    """Fourth run, descriptive: where the fit's share is high. Counts and ratios of sums only."""
+    def part(x: pd.DataFrame) -> dict:
+        x = x[x["share_actual"].notna()]
+        zero = x["share_actual"] <= 0
+        return {"rows": int(len(x)), "fit_over_actual": round(float(x["fit_share"].sum() / x["share_actual"].sum()), 3),
+                "mean_fit": round(float(x["fit_share"].mean()), 4), "mean_actual": round(float(x["share_actual"].mean()), 4),
+                "actual_zero": round(float(zero.mean()), 3),
+                # The excess (fit minus actual, summed) carried by the rows whose actual share was zero.
+                "excess_from_zero": round(float(x.loc[zero, "fit_share"].sum() / max(float((x["fit_share"] - x["share_actual"]).sum()), 1e-12)), 3),
+                "fit_over_actual_when_he_had_work": round(float(x.loc[~zero, "fit_share"].sum() / x.loc[~zero, "share_actual"].sum()), 3) if (~zero).any() else None}
+    out = {"all_pairs": {}, "matched": {}, "label_mean": {}}
+    f = fs[fs["segment"].astype(str).isin(REC)]
+    for (t, g), x in f.groupby(["season", "segment"]):
+        out["all_pairs"].setdefault(str(int(t)), {})[str(g)] = part(x)
+    for (t, g), x in recv.groupby(["season", "position"]):
+        out["matched"].setdefault(str(int(t)), {})[str(g)] = part(x)
+    lr = lab[lab["segment"].astype(str).isin(REC)]
+    for (t, g), x in lr.groupby(["season", "segment"]):
+        out["label_mean"].setdefault(str(int(t)), {})[str(g)] = {"rows": int(len(x)), "mean": round(float(x["y"].mean()), 4),
+                                                                 "zero": round(float((x["y"] <= 0).mean()), 3)}
+    return out
+
+
+def _share_variant(d: pd.DataFrame, name: str, seed: int) -> dict:
+    """A variant that changes the share (column share_<name>) and takes the last1 rate, measured as the others are."""
+    d = d.copy()
+    d[f"rebuilt_{name}"] = d[f"share_{name}"] * d["dropbacks"] * d["ypt_last1"]
+    a = assembled(d, ("pooled", name), seed=seed)
+    rng = np.random.default_rng(seed)
 
     def ratio(x: pd.DataFrame, num: str, den: str) -> dict:
         ids = x["player"].to_numpy()
@@ -341,15 +408,25 @@ def joint(recv: pd.DataFrame, described: dict) -> dict:
     for (t, g), x in d.groupby(["season", "position"]):
         x = x.reset_index(drop=True)
         terms_.setdefault(str(int(t)), {})[str(g)] = {
-            "share": ratio(x[x["share_actual"].notna()].reset_index(drop=True), "share_joint", "share_actual"),
-            "yards": ratio(x, "rebuilt_joint", "y")}
-    return {"factor": {str(t): round(v, 4) for t, v in f.items()}, "assembled": a, "verdict": verdict(a, ("pooled", "joint")),
-            "terms": terms_}
+            "share": ratio(x[x["share_actual"].notna()].reset_index(drop=True), f"share_{name}", "share_actual"),
+            "yards": ratio(x, f"rebuilt_{name}", "y")}
+    return {"assembled": a, "verdict": verdict(a, ("pooled", name)), "terms": terms_}
 
 
 # ---- the run -------------------------------------------------------------------------------------------------------------
 _models: dict = {}
 _loader: list = []                   # the published folds' loader, whose seasons are already built
+_labels: list = []                   # the fit problem's rows (season, segment, label), kept by `_fit_with_labels`
+
+
+def _fit_with_labels(original):
+    """matrix_problems.fit, keeping its rows' season, position group and label for the level variant (in memory)."""
+    def wrapped(d):
+        p = original(d)
+        assert int(p.rows["season"].max()) <= LAST_SEASON, "the fit problem reads a season after 2025"
+        _labels[:] = [p.rows[["season", "segment", "y"]].copy()]
+        return p
+    return wrapped
 
 
 def _terms_with_variants(original):
@@ -372,6 +449,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--trials", type=int, default=40)
     a = ap.parse_args()
+    from cfb.research import matrix_problems as MP
+    MP.fit = _fit_with_labels(MP.fit)
     fs = R.fit_shares(a.trials)
     seasons = sorted(int(s) for s in fs["season"].unique())
     assert max(seasons) <= LAST_SEASON, seasons
@@ -399,8 +478,12 @@ def main() -> int:
            "verdict": verdict(a_),
            "terms": terms(L, recv),
            "joint": None,
+           "share_check": None,
+           "level": None,
            "code": os.environ.get("GITHUB_SHA", ""), "run": os.environ.get("GITHUB_RUN_ID", "")}
     res["joint"] = joint(recv, res["seasons_recorded"])
+    res["share_check"] = share_check(fs, recv, _labels[0])
+    res["level"] = level(recv, _labels[0])
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(res["seasons_recorded"]), flush=True)
@@ -408,6 +491,8 @@ def main() -> int:
     print(json.dumps(res["verdict"]), flush=True)
     print(json.dumps({"factor": res["joint"]["factor"], "verdict": res["joint"]["verdict"],
                       **{k: res["joint"]["assembled"][k]["joint"] for k in ("consistent", "break")}}), flush=True)
+    print(json.dumps({"factor": res["level"]["factor"], "verdict": res["level"]["verdict"],
+                      **{k: res["level"]["assembled"][k]["level"] for k in ("consistent", "break")}}), flush=True)
     return 0
 
 

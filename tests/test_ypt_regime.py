@@ -78,3 +78,13 @@ def test_the_joint_share_factor_reads_only_seasons_before_the_fold():
     assert abs(f23 - 0.72 / np.mean([tpp[s] for s in range(pit.TRAIN_FIRST, 2023)])) < 1e-12 and f23 < 1
     assert Y.share_factor(tpp | {2023: 9.0, 2024: 9.0, 2025: 9.0}, 2023) == f23        # later seasons are never read
     assert Y.share_factor(tpp, 2026) > 1                                                # back to full recording: lifted
+
+
+def test_the_level_factor_reads_only_seasons_before_the_fold():
+    lab = pd.DataFrame({"season": [2021] * 4 + [2022] * 4 + [2023] * 2 + [2024] * 2,
+                        "segment": ["WR", "WR", "TE", "TE"] * 2 + ["WR", "TE"] * 2,
+                        "y": [0.10, 0.20, 0.05, 0.15, 0.06, 0.10, 0.02, 0.06, 0.5, 0.5, 0.9, 0.9]})
+    c = Y.share_level(lab, 2023, "WR")
+    assert abs(c - 0.08 / np.mean([0.10, 0.20, 0.06, 0.10])) < 1e-12 and c < 1        # 2022's entrants over 2021-22's rows
+    assert Y.share_level(lab.assign(y=np.where(lab["season"] >= 2023, 9.0, lab["y"])), 2023, "WR") == c   # later seasons unread
+    assert abs(Y.share_level(lab, 2023, "TE") - 0.04 / 0.07) < 1e-12
