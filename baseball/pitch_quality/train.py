@@ -181,14 +181,35 @@ def split_half_r(df: pd.DataFrame, col: str) -> float:
     return float(h[0].corr(h[1]))
 
 
+def past_seasons() -> list[tuple[str, int]]:
+    """The season-levels train.py grades whose pitches no longer change: their predictions are stored (scored.py)."""
+    return [("mlb", y) for y in CFG.train_seasons] + [("aaa", y) for y in CFG.aaa_seasons if y < CFG.season]
+
+
+def score_season(name: str, all_models: dict, level: str, year: int, df: pd.DataFrame, store=None) -> None:
+    """predict_all for one season-level of training set `name`'s models. A past season's predictions come from the
+    store when the same models scored the same pitches before (SCORE-CUR, scored.py); the current season is scored."""
+    if year >= CFG.season:
+        predict_all(all_models, df)
+        return
+    import scored
+    cols = [XRV[k] for k in all_models] + ([XRV["loc"]] if {"pitching", "no_loc"} <= set(all_models) else [])
+    scored.get(name, level, year, df, lambda d: predict_all(all_models, d), cols, store=store)
+
+
 def main() -> None:
     Y, P = CFG.season, CFG.prev
     print(f"loading MLB {CFG.train_seasons} (train) and {Y} (holdout)...")
-    tr = pd.concat([load("mlb", y) for y in CFG.train_seasons], ignore_index=True)
-    ho = load("mlb", Y)
-
     # Early stopping uses the bag's held-out pitcher folds of the training data, never the holdout.
     all_models = fitted("production")
+    parts = []
+    for y in CFG.train_seasons:
+        parts.append(load("mlb", y))
+        score_season("production", all_models, "mlb", y, parts[-1])
+    tr = pd.concat(parts, ignore_index=True)
+    del parts
+    ho = load("mlb", Y)
+    score_season("production", all_models, "mlb", Y, ho)
     (OUT / "models").mkdir(exist_ok=True)
     for old in (OUT / "models").glob("*.txt"):
         old.unlink()
@@ -207,7 +228,6 @@ def main() -> None:
     metrics = {"season": Y, "min_pitches": MIN_PITCHES, "aaa_min_pitches": AAA_MIN_PITCHES,
                "n_bags": {k: N_BAGS[k] for k in MODELS}, "learning_rate": LEARNING_RATE, "trees": trees}
     for name, df in [("train", tr), ("holdout", ho)]:
-        predict_all(all_models, df)
         # Pitch-level R^2 is tiny by nature (single-pitch outcomes are mostly noise),
         # so report it but judge the model at the pitcher level.
         for k in KINDS:
@@ -246,7 +266,7 @@ def main() -> None:
     aaa = {}
     for yr in CFG.aaa_seasons:
         d = load("aaa", yr)
-        predict_all(all_models, d)
+        score_season("production", all_models, "aaa", yr, d)
         aaa[yr] = d
         ps[("aaa", yr)] = pitcher_season(d)
     up = ps[("aaa", P)].query("pitches >= @AAA_MIN_PITCHES").merge(b, on="pitcher", suffixes=("_aaa", "_mlb"))

@@ -45,10 +45,13 @@ scored and no outcome is read: the training seasons are the published model's ow
     python baseball/pitch_quality/develop_loc_stable.py timing
 
 `register` (LOC-STABLE part 2, Dec 10 2026): the retrain's version records, made on a runner because the laptop cannot
-train them. Runs train.py, robustness.py and stability.py as build.sh runs them (nothing uploaded: not official mode),
+train them. Runs train.py and robustness.py as build.sh runs them (nothing uploaded: not official mode),
 registers Stuff+ 2.0.3, Location+ 4.0.0 and Pitching+ 3.0.0 from what they wrote, and puts the records (code, data and
-model hashes and the validation metrics, all aggregate), stability.json and the trees per bag in
-output/development_registration.json. The pull request commits the records from that file; the refresh after the
+model hashes and the validation metrics, all aggregate) and the trees per bag in
+output/development_registration.json. Since SCORE-CUR it also runs train.py and robustness.py a second time, as a
+refresh does once the past seasons' predictions are stored, and records each script's minutes and whether the second
+pass wrote every output byte for byte as the first (`rerun`). stability.py is not run again: SCORE-CUR changed no
+fitting code, and with the second pass the job would pass the runner's limit; stability.json is run 48463515059's. The pull request commits the records from that file; the refresh after the
 merge trains the same models from the same data and commits the outputs.
 
     python baseball/pitch_quality/develop_loc_stable.py register
@@ -247,16 +250,35 @@ REGISTER = {"stuff_plus": "2.0.3", "location_plus": "4.0.0", "pitching_plus": "3
 
 
 def _register() -> dict:
+    import hashlib
     import subprocess
+    import time
 
     from sparvi.config import ROOT
     from sparvi.registry import register
-    for script in ["train.py", "robustness.py", "stability.py"]:
+
+    def run(script: str) -> float:
+        t0 = time.perf_counter()
         subprocess.run([sys.executable, f"baseball/pitch_quality/{script}"], cwd=ROOT, check=True)
+        return round((time.perf_counter() - t0) / 60, 1)
+
+    def outputs() -> dict:
+        files = sorted(p for p in OUT.iterdir() if p.is_file() and not p.name.startswith("development"))
+        return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+
+    minutes = {"first": {s: run(s) for s in ["train.py", "robustness.py"]}}
+    first = outputs()
+    # SCORE-CUR's rehearsal: the build as a refresh runs it once the past seasons' predictions are stored. The second
+    # pass reads them (and the fitted models) from the local stores, scores only the current season, and must write
+    # every output byte for byte as the first did.
+    minutes["second"] = {s: run(s) for s in ["train.py", "robustness.py"]}
+    second = outputs()
+    rerun = {"identical": first == second, "files": len(first),
+             "differ": sorted(k for k in set(first) | set(second) if first.get(k) != second.get(k))}
     metrics = json.loads((OUT / "metrics.json").read_text(encoding="utf-8"))
     return {"records": {name: register(name, v) for name, v in REGISTER.items()},
-            "stability": json.loads((OUT / "stability.json").read_text(encoding="utf-8")),
-            "n_bags": metrics["n_bags"], "learning_rate": metrics["learning_rate"], "trees": metrics["trees"]}
+            "n_bags": metrics["n_bags"], "learning_rate": metrics["learning_rate"], "trees": metrics["trees"],
+            "minutes": minutes, "rerun": rerun}
 
 
 def main() -> None:
@@ -265,7 +287,7 @@ def main() -> None:
         res = _register()
         (OUT / "development_registration.json").write_text(json.dumps(res, indent=1, default=str) + "\n",
                                                            encoding="utf-8", newline="\n")
-        print(json.dumps(res["stability"], indent=1))
+        print(json.dumps({"minutes": res["minutes"], "rerun": res["rerun"]}, indent=1))
         return
     if names[0] == "timing":
         out_file = OUT / "development_location_stability.json"
