@@ -75,7 +75,7 @@ The ratings are refit every morning from this season's games, starting from wher
 ```
 
 ::: {.note}
-Model version: [{{< meta models.cbb_team_rating >}}](https://github.com/matt-hardman15/sparvi-site/tree/main/models/cbb/team_rating/card.yml) ({{< meta models.cbb_team_rating_status >}}).
+Model version: {{< meta models.cbb_team_rating >}} ({{< meta models.cbb_team_rating_status >}}).
 :::
 
 <details class="method" id="method">
@@ -93,6 +93,6 @@ Model version: [{{< meta models.cbb_team_rating >}}](https://github.com/matt-har
 
 **What it can't tell you.** The ratings know scores and possessions, not who is hurt, who transferred in, or how a team matches up. Early in a season they are mostly last season. A typical game still misses by about {{< meta cbb.dev_mae >}} points, so a small gap between two teams means little. Team ratings of this kind are widely published; these are Sparvi's own, fitted from box scores as described, and will differ from others'.
 
-Data provided by [CollegeBasketballData.com](https://collegebasketballdata.com). More in [college basketball](/cbb/). Sparvi is not affiliated with the NCAA or any school. Code: [`cbb/ratings/`](https://github.com/matt-hardman15/sparvi-site/tree/main/cbb/ratings).
+Data provided by [CollegeBasketballData.com](https://collegebasketballdata.com). More in [college basketball](/cbb/). Sparvi is not affiliated with the NCAA or any school.
 
 </details>

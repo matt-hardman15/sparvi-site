@@ -114,6 +114,4 @@ Browse it for any club: **[Triple-A explorer](/baseball/tools/triple-a.html)**. 
 **Caveats.** Players who get promoted, demoted, or hurt drop out of the pairs. Triple-A rosters churn, so the pool skews toward players who stayed put. Correlations here are for Triple-A; the levels of noise will differ elsewhere.
 
 **Pipeline.** The explorer's numbers come from a dbt project on DuckDB: staging (one row per pitch with swing, contact, and zone flags), intermediate season-to-date and trailing-window profiles, and marts with league percentiles and change flags. Tests on keys, ranges, and proportions run with every build, and the run date is a variable, so any day of the season can be rebuilt as it looked then.
-
-Code: [`baseball/two_week_signal/`](https://github.com/matt-hardman15/sparvi-site/tree/main/baseball/two_week_signal) · [`baseball/pd_pipeline/`](https://github.com/matt-hardman15/sparvi-site/tree/main/baseball/pd_pipeline)
 </details>

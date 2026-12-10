@@ -177,8 +177,8 @@ The ratings page and the [matchup tool](/cbb/tools/matchup.html) show the rating
 
 **What it can't tell you.** The estimate knows makes and attempts, not who took the shots, how open they were, or where they came from. A team with better shooters than last year, or one whose best shooter is hurt, is treated like any other team with the same totals. Every team starts from the league rate; nothing here uses last season's shooting. Opponents' percentages are not adjusted for which opponents a team has played. A made three is counted as three points over a miss, which ignores offensive rebounds. Free throws, two-point shooting and turnovers also swing early results and are not measured here. And the forecast test measures an association: teams with hot shooting in their results did worse than forecast on average, with a wide spread from game to game.
 
-Code: [`cbb/three_point_luck/`](https://github.com/matt-hardman15/sparvi-site/tree/main/cbb/three_point_luck) · Data provided by [CollegeBasketballData.com](https://collegebasketballdata.com). Sparvi is not affiliated with the NCAA, any conference, or any school.
+Data provided by [CollegeBasketballData.com](https://collegebasketballdata.com). Sparvi is not affiliated with the NCAA, any conference, or any school.
 
-**Model version.** [{{< meta models.cbb_team_rating >}}](https://github.com/matt-hardman15/sparvi-site/tree/main/models/cbb/team_rating/card.yml) ({{< meta models.cbb_team_rating_status >}}).
+**Model version.** {{< meta models.cbb_team_rating >}} ({{< meta models.cbb_team_rating_status >}}).
 
 </details>
