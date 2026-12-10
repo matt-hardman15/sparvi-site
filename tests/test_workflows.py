@@ -1,7 +1,9 @@
 """Every third-party GitHub Action is pinned to a full commit SHA (OPS-1): a moved tag can't change
 what runs with write access to the repo. Dependabot (github-actions) keeps the pins current."""
+import os
 import re
 
+import pytest
 import yaml
 
 from sparvi.config import ROOT
@@ -216,3 +218,32 @@ def test_a_full_run_hands_its_report_files_to_the_job_that_commits_them(tmp_path
         pattern = re.search(r"'([^']+)'", command).group(1)
         found |= set(git(*command.split(" -- ")[0].split()[1:], "--", pattern).split())
     assert found == {"models/baseball/stuff_plus/backtest/1.0.0.json", "models/baseball/stuff_plus/backtest/1.1.0.json"}
+
+
+@pytest.mark.parametrize("models", [["stuff_plus"], ["stuff_plus", "nfl_win_prob"]])
+def test_the_committing_job_finds_the_reports_of_one_model_and_of_several(tmp_path, models):
+    """BT-REPORTS-LOST, second cause (Dec 9 2026): with one artifact the download step unpacks it into results/ itself;
+    with several, each into a folder of its own. The loop read only the folders, so a run of one model on main (a
+    candidate's official test) committed nothing. The step's own loop, run on both layouts, must lay every report in
+    the tree and add every run-log line."""
+    import shutil
+    import subprocess
+    bash = shutil.which("bash")
+    if not bash:
+        pytest.skip("needs bash")
+    steps = yaml.safe_load((ROOT / ".github/workflows/backtest.yml").read_text(encoding="utf-8"))["jobs"]["backtest"]["steps"]
+    run = next(s for s in steps if s.get("name") == "Commit reports and the run log")["run"]
+    loop = re.search(r'^ *for d in [^\n]*results[^\n]*; do\n.*?^ *done$', run, re.S | re.M)
+    assert loop, "the step no longer lays the reports over the tree the way this test reads"
+    results, repo = tmp_path / "results", tmp_path / "repo"
+    (repo / "backtest" / "runs").mkdir(parents=True)
+    (repo / "backtest" / "runs" / "runs.jsonl").write_text("earlier\n", encoding="utf-8", newline="\n")
+    for m in models:
+        d = results if len(models) == 1 else results / f"backtest-{m}"
+        (d / "tree" / "models" / "x" / m / "backtest").mkdir(parents=True)
+        (d / "tree" / "models" / "x" / m / "backtest" / "1.0.0.json").write_text("{}", encoding="utf-8")
+        (d / "result.json").write_text("{}", encoding="utf-8")
+        (d / "runs.jsonl").write_text(f"{m}\n", encoding="utf-8", newline="\n")
+    subprocess.run([bash, "-ec", loop.group(0)], cwd=repo, check=True, env={**os.environ, "RUNNER_TEMP": tmp_path.as_posix()})
+    assert all((repo / "models" / "x" / m / "backtest" / "1.0.0.json").exists() for m in models)
+    assert sorted((repo / "backtest" / "runs" / "runs.jsonl").read_text(encoding="utf-8").split()) == sorted(["earlier", *models])
