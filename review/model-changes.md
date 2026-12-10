@@ -2,6 +2,18 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-10 · CFB player share 1.0.1 → 1.0.2, CFB player profile 2.0.4 → 2.0.5, CFB system fit 2.0.12 → 2.0.13 (patches: the refit can run the share-back model; SHARE-LEVEL)
+**What.** `cfb/research/matrix_problems.py` gains the problem `share_back` (the share problem on players who were back
+with no portal entry filed, the rows its registered test froze), and `cfb/research/refit.py` clears that model by its
+own test's stored result (`share_back_first`) instead of the opening's candidates. The two files are in these models'
+code lists, so each takes a patch.
+
+**Why.** The share-back test passed on 2026 (Dec 10, run 48443144104: rank correlation within position 0.6753 on the
+4,628 players who were back, every baseline's edge above zero at 90%). Matt, Dec 9: if it passes, refit it with 2026
+and serve it in the returning rooms. A refit and a served model are made only on main, so this code goes first.
+
+**Metrics.** None change. No published number changes; the refit, the served model and the rooms come next.
+
 ## 2026-12-09 · CFB player share 1.0.0 → 1.0.1, CFB player profile 2.0.3 → 2.0.4, CFB system fit 2.0.11 → 2.0.12 (patches: the test of a share given that the player is back; SHARE-LEVEL)
 **What.** A test is registered in the share card (`clean_test`) and given a place in the vault module
 (`cfb/research/vault.py` `share_back`; `python -m cfb.research.vault --share-back`), with its own record, read once on

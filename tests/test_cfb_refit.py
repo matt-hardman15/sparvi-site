@@ -151,3 +151,36 @@ def test_a_rolled_run_is_compared_with_the_frozen_file_in_aggregate():
     assert 0.9 < c["rank_correlation"] < 1 and 0 < c["median_difference"] < c["largest_difference"]
     assert set(c) == {"rows", "frozen_rows", "rows_in_both", "same_bytes", "largest_difference", "median_difference", "rank_correlation",
                       "rank_correlation_within_segment_mean", "selected", "frozen_selected", "same_trials"}      # no row leaves
+
+
+def test_the_share_back_model_is_cleared_by_its_own_test_and_not_by_the_opening(tmp_path):
+    day = pd.Timestamp("2026-12-03")
+    bucket = LocalStore(tmp_path / "b")
+    bucket.put_new(V.RESULT.format(season=2026, which="first"), _result({"share": True}))
+    with pytest.raises(R.Refused, match="share_back_first"):
+        R.cleared(bucket, "share_back", 2026, day)                        # the opening's pass of `share` does not clear it
+    own = {"opening": {"season": 2026, "which": "share_back_first", "as_of": "2026-12-03", "code": "def", "run": "2"}, "share_back": {"passed": False}}
+    bucket.put_new(V.RESULT.format(season=2026, which="share_back_first"), json.dumps(own).encode())
+    with pytest.raises(R.Refused, match="did not pass"):
+        R.cleared(bucket, "share_back", 2026, day)
+    b2 = LocalStore(tmp_path / "c")
+    b2.put_new(V.RESULT.format(season=2026, which="share_back_first"), json.dumps({**own, "share_back": {"passed": True}}).encode())
+    assert R.cleared(b2, "share_back", 2026, day) == {"as_of": "2026-12-03", "code": "def", "run": "2"}
+    with pytest.raises(R.Refused, match="that day or later"):
+        R.cleared(b2, "share_back", 2026, pd.Timestamp("2026-12-02"))
+    assert R.registered("share_back")["problem"] == "share_back"
+
+
+def test_the_share_back_problem_is_the_one_its_test_froze():
+    from cfb.research import matrix_problems as MP
+    from cfb.research import share_back as SB
+    n = 300
+    rng = np.random.default_rng(2)
+    d = pd.DataFrame({"season": rng.choice([2022, 2023, 2024], n), "segment": rng.choice(["QB", "RB", "WR", "TE"], n), "entity": [f"p{i}" for i in range(n)],
+                      "on_team_last_season": rng.choice([0.0, 1.0], n, p=[0.1, 0.9]), "y_stay": rng.choice([0.0, 1.0, np.nan], n),
+                      "who_portal_in": rng.choice([0.0, 1.0, np.nan], n), "y_share": rng.random(n), "share_l1": rng.random(n), "share_l2": rng.random(n),
+                      "share_l3": rng.random(n), "share_three": rng.random(n), "m_last": 1.0, "m_dst": 0.0})
+    a, b = MP.share_back(d), SB.problem(d)
+    assert a.name == b.name == "share_back" and a.rows.equals(b.rows) and a.baselines == b.baselines and a.groups == b.groups
+    kept = MP.MEMBER["share_back"](d)
+    assert kept.tolist() == ((d["on_team_last_season"] == 1) & (d["who_portal_in"].fillna(0) == 0)).tolist()

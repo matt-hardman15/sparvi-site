@@ -56,15 +56,26 @@ class Refused(RuntimeError):
 
 
 # ---- 1: the gate -----------------------------------------------------------------------------------------------------
+# A test registered after the opening (a card's `clean_test`) clears its own model by its own stored result.
+OWN_READING = {"share_back": "share_back_first"}
+
+
+def registered(name: str) -> dict:
+    """The registered entry the refit runs: a candidate frozen before the opening, or a test registered after it."""
+    return V.registered_share_back() if name == "share_back" else V.registered()[name]
+
+
 def cleared(bucket, name: str, season: int, as_of: pd.Timestamp) -> dict:
-    """The stored result of the season's opening, if it lets this candidate be refitted on this date; Refused otherwise."""
+    """The stored result of the season's opening, if it lets this candidate be refitted on this date; Refused otherwise.
+    A model with a test of its own (OWN_READING) is cleared by that test's stored result, which follows the opening."""
     if bucket is None:
         raise Refused("no bucket: a refit needs the opening's stored result")
-    data = bucket.get(V.RESULT.format(season=season, which="first"))
+    which = OWN_READING.get(name, "first")
+    data = bucket.get(V.RESULT.format(season=season, which=which))
     if data is None:
-        raise Refused(f"season {season} has no opening result on record: nothing is refitted on a season that is still sealed")
+        raise Refused(f"season {season} has no opening result on record for {which}: nothing is refitted on a season that is still sealed")
     res = json.loads(data)
-    c = res["candidates"].get(name)
+    c = res.get(name) if name in OWN_READING else res["candidates"].get(name)
     if c is None or c.get("run") is False or not c.get("passed"):
         raise Refused(f"{name} did not pass the {season} opening: a candidate that did not pass is not refitted")
     opened = pd.Timestamp(res["opening"]["as_of"])
@@ -214,7 +225,7 @@ def rehearse(name: str, as_of: pd.Timestamp, n_trials: int, seed: int, bucket, l
     fz = roll(name, last, as_of, n_trials, seed, log, loader)
     out = {"problem": name, "rehearsal": True, "without_research_pull_of": targets.VAULT, "refit": fz["summary"], "sha256": S.sha256(S.frozen_bytes(fz["_predictions"])),
            "code": os.environ.get("GITHUB_SHA", ""), "run": os.environ.get("GITHUB_RUN_ID", "")}
-    entry = V.registered()[name]
+    entry = registered(name)
     out["registered_sha256"] = entry["frozen"]["sha256"]
     if bucket is not None:
         rec = OUT / f"freeze_{name}.json"
@@ -230,7 +241,7 @@ def run(name: str, as_of: pd.Timestamp, n_trials: int, seed: int, bucket, privat
     """The refit: gate, roll, store. The predictions are for the season after the sealed one, as known on `as_of`."""
     as_of = pd.Timestamp(as_of)
     gate = cleared(bucket, name, targets.VAULT, as_of)                    # before anything of the season is read
-    entry = V.registered()[name]
+    entry = registered(name)
     if int(entry.get("trials", n_trials)) != n_trials or int(entry.get("seed", seed)) != seed:
         raise Refused(f"{name}: the registered procedure has {entry.get('trials')} trials under seed {entry.get('seed')}, not {n_trials} under {seed}")
     fz = roll(name, targets.VAULT, as_of, n_trials, seed, log)

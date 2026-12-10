@@ -98,6 +98,7 @@ on:
           - share
           - fit
           - stay
+          - share_back
       trials:
         description: "search, freeze: trials a seed (digits only; a freeze uses the search of record's number)"
         type: string

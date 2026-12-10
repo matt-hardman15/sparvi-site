@@ -1,0 +1,49 @@
+{
+  "model": "cfb_player_share",
+  "version": "1.0.2",
+  "status": "champion",
+  "registered": "2026-12-09",
+  "note": "SHARE-LEVEL (Dec 10 2026): the refit can run the share-back model (matrix_problems share_back; refit cleared by its own test's result). Shared code only; nothing published changes.",
+  "code_hash": "c577a75380d4c8e654dd06ed42127a44128ff14c76b05751c60f55a5bac333e4",
+  "code_files": {
+    "cfb/portal/room.py": "2efb5db19ee3508ab1981946c47cd30a1c5c74a70d47afd991ddc9617d3cf028",
+    "cfb/research/search.py": "e97be4ecf4dea4acf19f04051323edf1a7dab25aa6b8ad76a9abf0b6ef191002",
+    "cfb/research/serve.py": "83186b8678fb36dcb3905e56661bb86bcbd67f9134bf85022c04b21ffc70bf69",
+    "cfb/research/refit.py": "4796c2ebb034bfb142eb1a176c8c88d2b82d420e8d9abc94c196e87afda61197",
+    "cfb/research/matrix_problems.py": "b7bbc74867c925d914212e4ed85a0d99181a2ba6d487ccc605e52e941e87c97f",
+    "cfb/research/store.py": "e6538499f1325e9319743091f86434e96d47d7cc05dfa51a8e56665830f1b52f",
+    "cfb/research/targets.py": "14937649afdf36f09b8dd6d7d33b59e337139772555d9a67aee8fea8e8778db8",
+    "cfb/research/loader.py": "83d87a8f87ef186d1dc39b67eac38969f11c3ae1e16d20dbf5acb7ee55c0fc39",
+    "cfb/research/vault.py": "2ae0af388fe78f8b749f6c43abda8b3677603dd873b45c74202dfcc7f96c39b6",
+    "cfb/research/groups/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cfb/research/groups/context.py": "c9d2fd0be4d13f8caabca3b53be57fdc1e03e4ea2815aa09404392f293b71ebc",
+    "cfb/research/groups/destination.py": "fa54a718621bfa5fe711610f6e5c7c3e54051ff63923dff8135194e713a83f08",
+    "cfb/research/groups/novel.py": "a45743289defa4faaa26e793f66a3c493ffadc8d54ca03d73e0ce126d692c18a",
+    "cfb/research/groups/own.py": "b85e124c9f947d11fdfa8ff7c891798182080966c0bb3700133b6afb290606df",
+    "cfb/research/groups/source.py": "00aae730c94caab81ae8999f7593b010be47beee7ece695d42343d718c0716c3",
+    "cfb/research/groups/translate.py": "9a8db889bde0f65b2539ed981f1ac40877c078d5ea150a23bb959be5d9af0809",
+    "cfb/research/groups/who.py": "b4502625c4ed612564213a62c3f5614cc9f3d30925fe58b39aceba01220e868f"
+  },
+  "training_data": "not hashed (raw data not present)",
+  "artifacts": {
+    "cfb/research/output/vault_2026_first.json": "012bf380aeedad5d424db947f8e66b3dc32b796dad43d8ce4c962efb6d0f4d6e",
+    "cfb/research/output/refit_share.json": "5025320da358c31677355dbb2261d2f462cdd3b1a1aba91a7ffeae5fcdee08c6",
+    "cfb/research/output/serve_share.json": "278147be6b0dcb9291f06ef4bed1b552938a7d44154fb82d8a3a034c18375d32",
+    "cfb/research/output/serve_ranges_share.json": "5756f7bf64df148a8b0a766d32b6c1f4f05e82f12996b406e3088f66aa3c3cf2"
+  },
+  "eval": {
+    "set": "The 2026 season, read once on December 3, 2026 (the regular season; VAULT-1): every quarterback, running back, wide receiver and tight end who was on a team in 2025, with a prediction frozen before the season was read.",
+    "set_keys": {
+      "n_rows": 9224
+    },
+    "primary": "spearman_r",
+    "higher_is_better": true
+  },
+  "metrics": {
+    "spearman_r": 0.5459,
+    "spearman_r_continues": 0.3568,
+    "spearman_r_three_season": 0.3551,
+    "spearman_r_translated": 0.3824,
+    "n_rows": 9224
+  }
+}
