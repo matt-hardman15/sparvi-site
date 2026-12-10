@@ -1036,7 +1036,8 @@ def act_cfb_players_index(p):
     off.nth(0).check(); wait(p, 100)
     assert "one or two more" in p.text_content("#cmp-why") and p.locator("#cmp-go").count() == 0
     off.nth(1).check(); wait(p, 100)
-    paths = [p.locator("#players tbody tr[data-cur='1'][data-side='o']").nth(i).get_attribute("data-path") for i in (0, 1)]
+    # The rows ticked: those with a tick (an offensive lineman's row has none and can come first since the first linemen's file, Dec 9).
+    paths = [p.locator("#players tbody tr[data-cur='1'][data-side='o']:has(input.cmp)").nth(i).get_attribute("data-path") for i in (0, 1)]
     assert p.get_attribute("#cmp-go", "href") == "/cfb/tools/portal-compare.html?p=" + ",".join(paths)
     dfn.nth(0).check(); wait(p, 100)
     assert p.locator("#cmp-go").count() == 0 and "defenders with defenders" in p.text_content("#cmp-why")
