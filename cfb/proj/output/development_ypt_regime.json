@@ -1,0 +1,1312 @@
+{
+ "what": "development: a receiver's yards per target under four ways of handling the source's change in recording targets, on seasons 2023 to 2025",
+ "exploratory": true,
+ "trials": 40,
+ "seed": 1,
+ "folds": [
+  2023,
+  2024,
+  2025
+ ],
+ "consistent": [
+  2023,
+  2024
+ ],
+ "break": [
+  2025
+ ],
+ "seasons_recorded": {
+  "2014": {
+   "WR": {
+    "players": 1348,
+    "targets": 32278,
+    "yards_per_target": 8.49
+   },
+   "TE": {
+    "players": 299,
+    "targets": 4618,
+    "yards_per_target": 7.928
+   },
+   "team_targets_per_pass_play": 0.8321
+  },
+  "2015": {
+   "WR": {
+    "players": 1291,
+    "targets": 31869,
+    "yards_per_target": 8.538
+   },
+   "TE": {
+    "players": 326,
+    "targets": 4693,
+    "yards_per_target": 8.285
+   },
+   "team_targets_per_pass_play": 0.8302
+  },
+  "2016": {
+   "WR": {
+    "players": 1336,
+    "targets": 31415,
+    "yards_per_target": 8.684
+   },
+   "TE": {
+    "players": 338,
+    "targets": 4556,
+    "yards_per_target": 8.43
+   },
+   "team_targets_per_pass_play": 0.826
+  },
+  "2017": {
+   "WR": {
+    "players": 1239,
+    "targets": 31033,
+    "yards_per_target": 8.714
+   },
+   "TE": {
+    "players": 406,
+    "targets": 4863,
+    "yards_per_target": 8.24
+   },
+   "team_targets_per_pass_play": 0.8249
+  },
+  "2018": {
+   "WR": {
+    "players": 1308,
+    "targets": 31528,
+    "yards_per_target": 8.7
+   },
+   "TE": {
+    "players": 413,
+    "targets": 4954,
+    "yards_per_target": 8.594
+   },
+   "team_targets_per_pass_play": 0.8265
+  },
+  "2019": {
+   "WR": {
+    "players": 1308,
+    "targets": 31569,
+    "yards_per_target": 8.902
+   },
+   "TE": {
+    "players": 408,
+    "targets": 5569,
+    "yards_per_target": 8.459
+   },
+   "team_targets_per_pass_play": 0.8296
+  },
+  "2020": {
+   "WR": {
+    "players": 928,
+    "targets": 20170,
+    "yards_per_target": 8.853
+   },
+   "TE": {
+    "players": 342,
+    "targets": 4016,
+    "yards_per_target": 8.561
+   },
+   "team_targets_per_pass_play": 0.8192
+  },
+  "2021": {
+   "WR": {
+    "players": 1297,
+    "targets": 27133,
+    "yards_per_target": 9.96
+   },
+   "TE": {
+    "players": 464,
+    "targets": 5838,
+    "yards_per_target": 8.931
+   },
+   "team_targets_per_pass_play": 0.7405
+  },
+  "2022": {
+   "WR": {
+    "players": 1954,
+    "targets": 42557,
+    "yards_per_target": 10.061
+   },
+   "TE": {
+    "players": 731,
+    "targets": 8281,
+    "yards_per_target": 8.976
+   },
+   "team_targets_per_pass_play": 0.7203
+  },
+  "2023": {
+   "WR": {
+    "players": 1883,
+    "targets": 41699,
+    "yards_per_target": 10.458
+   },
+   "TE": {
+    "players": 717,
+    "targets": 8136,
+    "yards_per_target": 9.21
+   },
+   "team_targets_per_pass_play": 0.7085
+  },
+  "2024": {
+   "WR": {
+    "players": 1877,
+    "targets": 39917,
+    "yards_per_target": 11.544
+   },
+   "TE": {
+    "players": 725,
+    "targets": 8629,
+    "yards_per_target": 9.666
+   },
+   "team_targets_per_pass_play": 0.6407
+  },
+  "2025": {
+   "WR": {
+    "players": 2063,
+    "targets": 58469,
+    "yards_per_target": 8.093
+   },
+   "TE": {
+    "players": 844,
+    "targets": 12158,
+    "yards_per_target": 7.187
+   },
+   "team_targets_per_pass_play": 0.8917
+  }
+ },
+ "terms_by_fold": {
+  "2023": {
+   "pooled": {
+    "k": {
+     "WR": 150,
+     "TE": 100
+    },
+    "centre": {
+     "WR": 9.02,
+     "TE": 8.536
+    }
+   },
+   "last1": {
+    "k": {
+     "WR": 150,
+     "TE": 100
+    },
+    "centre": {
+     "WR": 10.061,
+     "TE": 8.976
+    }
+   },
+   "last2": {
+    "k": {
+     "WR": 150,
+     "TE": 100
+    },
+    "centre": {
+     "WR": 10.022,
+     "TE": 8.957
+    }
+   },
+   "scaled": {
+    "k": {
+     "WR": 150,
+     "TE": 100
+    },
+    "centre": {
+     "WR": 10.061,
+     "TE": 8.976
+    }
+   }
+  },
+  "2024": {
+   "pooled": {
+    "k": {
+     "WR": 100,
+     "TE": 100
+    },
+    "centre": {
+     "WR": 9.207,
+     "TE": 8.635
+    }
+   },
+   "last1": {
+    "k": {
+     "WR": 150,
+     "TE": 100
+    },
+    "centre": {
+     "WR": 10.458,
+     "TE": 9.21
+    }
+   },
+   "last2": {
+    "k": {
+     "WR": 150,
+     "TE": 100
+    },
+    "centre": {
+     "WR": 10.257,
+     "TE": 9.092
+    }
+   },
+   "scaled": {
+    "k": {
+     "WR": 150,
+     "TE": 100
+    },
+    "centre": {
+     "WR": 10.458,
+     "TE": 9.21
+    }
+   }
+  },
+  "2025": {
+   "pooled": {
+    "k": {
+     "WR": 100,
+     "TE": 100
+    },
+    "centre": {
+     "WR": 9.465,
+     "TE": 8.773
+    }
+   },
+   "last1": {
+    "k": {
+     "WR": 100,
+     "TE": 100
+    },
+    "centre": {
+     "WR": 11.544,
+     "TE": 9.666
+    }
+   },
+   "last2": {
+    "k": {
+     "WR": 100,
+     "TE": 100
+    },
+    "centre": {
+     "WR": 10.989,
+     "TE": 9.445
+    }
+   },
+   "scaled": {
+    "k": {
+     "WR": 150,
+     "TE": 100
+    },
+    "centre": {
+     "WR": 11.544,
+     "TE": 9.666
+    }
+   }
+  }
+ },
+ "component": {
+  "2023": {
+   "WR": {
+    "players": 660,
+    "actual": 10.775,
+    "pooled": {
+     "bias": -1.623,
+     "mae": 2.351
+    },
+    "last1": {
+     "bias": -0.782,
+     "mae": 2.071
+    },
+    "last2": {
+     "bias": -0.814,
+     "mae": 2.078
+    },
+    "scaled": {
+     "bias": -0.789,
+     "mae": 2.08
+    }
+   },
+   "TE": {
+    "players": 112,
+    "actual": 9.806,
+    "pooled": {
+     "bias": -1.062,
+     "mae": 1.895
+    },
+    "last1": {
+     "bias": -0.708,
+     "mae": 1.829
+    },
+    "last2": {
+     "bias": -0.723,
+     "mae": 1.83
+    },
+    "scaled": {
+     "bias": -0.707,
+     "mae": 1.829
+    }
+   }
+  },
+  "2024": {
+   "WR": {
+    "players": 641,
+    "actual": 11.753,
+    "pooled": {
+     "bias": -2.18,
+     "mae": 2.661
+    },
+    "last1": {
+     "bias": -1.263,
+     "mae": 2.209
+    },
+    "last2": {
+     "bias": -1.424,
+     "mae": 2.272
+    },
+    "scaled": {
+     "bias": -1.24,
+     "mae": 2.199
+    }
+   },
+   "TE": {
+    "players": 124,
+    "actual": 10.117,
+    "pooled": {
+     "bias": -1.262,
+     "mae": 2.122
+    },
+    "last1": {
+     "bias": -0.808,
+     "mae": 1.975
+    },
+    "last2": {
+     "bias": -0.902,
+     "mae": 2.001
+    },
+    "scaled": {
+     "bias": -0.808,
+     "mae": 1.985
+    }
+   }
+  },
+  "2025": {
+   "WR": {
+    "players": 775,
+    "actual": 8.297,
+    "pooled": {
+     "bias": 1.597,
+     "mae": 2.067
+    },
+    "last1": {
+     "bias": 3.199,
+     "mae": 3.335
+    },
+    "last2": {
+     "bias": 2.772,
+     "mae": 2.96
+    },
+    "scaled": {
+     "bias": 3.209,
+     "mae": 3.337
+    }
+   },
+   "TE": {
+    "players": 185,
+    "actual": 7.491,
+    "pooled": {
+     "bias": 1.579,
+     "mae": 2.169
+    },
+    "last1": {
+     "bias": 2.323,
+     "mae": 2.687
+    },
+    "last2": {
+     "bias": 2.138,
+     "mae": 2.548
+    },
+    "scaled": {
+     "bias": 2.307,
+     "mae": 2.668
+    }
+   }
+  }
+ },
+ "assembled": {
+  "consistent": {
+   "rows": 634,
+   "players": 605,
+   "mean_outcome": 198.4,
+   "pooled": {
+    "within": 0.4305,
+    "mae": 170.4,
+    "bias": 40.7,
+    "edge_within": {
+     "point": 0.0,
+     "interval_90": [
+      0.0,
+      0.0
+     ]
+    },
+    "edge_mae": {
+     "point": 0.0,
+     "interval_90": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "last1": {
+    "within": 0.4278,
+    "mae": 178.4,
+    "bias": 61.4,
+    "edge_within": {
+     "point": -0.0027,
+     "interval_90": [
+      -0.0056,
+      0.0002
+     ]
+    },
+    "edge_mae": {
+     "point": 8.05,
+     "interval_90": [
+      6.3872,
+      9.533
+     ]
+    }
+   },
+   "last2": {
+    "within": 0.429,
+    "mae": 177.4,
+    "bias": 58.9,
+    "edge_within": {
+     "point": -0.0015,
+     "interval_90": [
+      -0.0043,
+      0.0016
+     ]
+    },
+    "edge_mae": {
+     "point": 7.06,
+     "interval_90": [
+      5.6163,
+      8.5283
+     ]
+    }
+   },
+   "scaled": {
+    "within": 0.4325,
+    "mae": 177.8,
+    "bias": 60.4,
+    "edge_within": {
+     "point": 0.002,
+     "interval_90": [
+      -0.002,
+      0.0061
+     ]
+    },
+    "edge_mae": {
+     "point": 7.39,
+     "interval_90": [
+      5.7993,
+      8.9564
+     ]
+    }
+   },
+   "by_position": {
+    "TE": {
+     "rows": 177,
+     "mean_outcome": 105.2,
+     "pooled": {
+      "within": 0.4164,
+      "mae": 116.9,
+      "bias": 49.9,
+      "edge_within": {
+       "point": 0.0,
+       "interval_90": [
+        0.0,
+        0.0
+       ]
+      },
+      "edge_mae": {
+       "point": 0.0,
+       "interval_90": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "last1": {
+      "within": 0.4097,
+      "mae": 121.2,
+      "bias": 57.9,
+      "edge_within": {
+       "point": -0.0066,
+       "interval_90": [
+        -0.0117,
+        -0.0022
+       ]
+      },
+      "edge_mae": {
+       "point": 4.27,
+       "interval_90": [
+        3.3532,
+        5.2296
+       ]
+      }
+     },
+     "last2": {
+      "within": 0.4107,
+      "mae": 120.6,
+      "bias": 56.8,
+      "edge_within": {
+       "point": -0.0056,
+       "interval_90": [
+        -0.0101,
+        -0.0019
+       ]
+      },
+      "edge_mae": {
+       "point": 3.66,
+       "interval_90": [
+        2.8029,
+        4.4654
+       ]
+      }
+     },
+     "scaled": {
+      "within": 0.4146,
+      "mae": 121.0,
+      "bias": 57.3,
+      "edge_within": {
+       "point": -0.0017,
+       "interval_90": [
+        -0.0091,
+        0.0052
+       ]
+      },
+      "edge_mae": {
+       "point": 4.05,
+       "interval_90": [
+        3.129,
+        4.9762
+       ]
+      }
+     }
+    },
+    "WR": {
+     "rows": 457,
+     "mean_outcome": 234.5,
+     "pooled": {
+      "within": 0.436,
+      "mae": 191.1,
+      "bias": 37.2,
+      "edge_within": {
+       "point": 0.0,
+       "interval_90": [
+        0.0,
+        0.0
+       ]
+      },
+      "edge_mae": {
+       "point": 0.0,
+       "interval_90": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "last1": {
+      "within": 0.4348,
+      "mae": 200.6,
+      "bias": 62.7,
+      "edge_within": {
+       "point": -0.0012,
+       "interval_90": [
+        -0.0046,
+        0.0024
+       ]
+      },
+      "edge_mae": {
+       "point": 9.52,
+       "interval_90": [
+        7.3822,
+        11.57
+       ]
+      }
+     },
+     "last2": {
+      "within": 0.4361,
+      "mae": 199.5,
+      "bias": 59.8,
+      "edge_within": {
+       "point": 0.0,
+       "interval_90": [
+        -0.0036,
+        0.0037
+       ]
+      },
+      "edge_mae": {
+       "point": 8.37,
+       "interval_90": [
+        6.3788,
+        10.0978
+       ]
+      }
+     },
+     "scaled": {
+      "within": 0.4394,
+      "mae": 199.8,
+      "bias": 61.6,
+      "edge_within": {
+       "point": 0.0034,
+       "interval_90": [
+        -0.0013,
+        0.0078
+       ]
+      },
+      "edge_mae": {
+       "point": 8.69,
+       "interval_90": [
+        6.5884,
+        10.7378
+       ]
+      }
+     }
+    }
+   },
+   "by_season": {
+    "2023": {
+     "pooled": {
+      "within": 0.3761,
+      "mae": 180.3,
+      "bias": 44.3
+     },
+     "last1": {
+      "within": 0.3734,
+      "mae": 189.2,
+      "bias": 66.0
+     },
+     "last2": {
+      "within": 0.3735,
+      "mae": 188.9,
+      "bias": 65.2
+     },
+     "scaled": {
+      "within": 0.375,
+      "mae": 189.0,
+      "bias": 65.2
+     }
+    },
+    "2024": {
+     "pooled": {
+      "within": 0.4666,
+      "mae": 163.1,
+      "bias": 38.1
+     },
+     "last1": {
+      "within": 0.4636,
+      "mae": 170.6,
+      "bias": 58.0
+     },
+     "last2": {
+      "within": 0.4646,
+      "mae": 169.1,
+      "bias": 54.4
+     },
+     "scaled": {
+      "within": 0.4707,
+      "mae": 169.6,
+      "bias": 56.9
+     }
+    }
+   }
+  },
+  "break": {
+   "rows": 483,
+   "players": 483,
+   "mean_outcome": 207.8,
+   "pooled": {
+    "within": 0.3936,
+    "mae": 167.5,
+    "bias": -7.0,
+    "edge_within": {
+     "point": 0.0,
+     "interval_90": [
+      0.0,
+      0.0
+     ]
+    },
+    "edge_mae": {
+     "point": 0.0,
+     "interval_90": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "last1": {
+    "within": 0.387,
+    "mae": 174.0,
+    "bias": 22.3,
+    "edge_within": {
+     "point": -0.0066,
+     "interval_90": [
+      -0.0107,
+      -0.0027
+     ]
+    },
+    "edge_mae": {
+     "point": 6.5,
+     "interval_90": [
+      4.1385,
+      8.8968
+     ]
+    }
+   },
+   "last2": {
+    "within": 0.3894,
+    "mae": 171.9,
+    "bias": 14.6,
+    "edge_within": {
+     "point": -0.0042,
+     "interval_90": [
+      -0.0075,
+      -0.001
+     ]
+    },
+    "edge_mae": {
+     "point": 4.4,
+     "interval_90": [
+      2.5882,
+      6.2703
+     ]
+    }
+   },
+   "scaled": {
+    "within": 0.3851,
+    "mae": 174.1,
+    "bias": 20.1,
+    "edge_within": {
+     "point": -0.0085,
+     "interval_90": [
+      -0.0164,
+      0.0003
+     ]
+    },
+    "edge_mae": {
+     "point": 6.59,
+     "interval_90": [
+      4.286,
+      9.0359
+     ]
+    }
+   },
+   "by_position": {
+    "TE": {
+     "rows": 144,
+     "mean_outcome": 113.6,
+     "pooled": {
+      "within": 0.4396,
+      "mae": 101.3,
+      "bias": 14.3,
+      "edge_within": {
+       "point": 0.0,
+       "interval_90": [
+        0.0,
+        0.0
+       ]
+      },
+      "edge_mae": {
+       "point": 0.0,
+       "interval_90": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "last1": {
+      "within": 0.4399,
+      "mae": 105.1,
+      "bias": 24.9,
+      "edge_within": {
+       "point": 0.0003,
+       "interval_90": [
+        -0.0033,
+        0.0039
+       ]
+      },
+      "edge_mae": {
+       "point": 3.77,
+       "interval_90": [
+        2.2907,
+        5.2222
+       ]
+      }
+     },
+     "last2": {
+      "within": 0.4401,
+      "mae": 104.1,
+      "bias": 22.3,
+      "edge_within": {
+       "point": 0.0005,
+       "interval_90": [
+        -0.0023,
+        0.0032
+       ]
+      },
+      "edge_mae": {
+       "point": 2.78,
+       "interval_90": [
+        1.5987,
+        3.9251
+       ]
+      }
+     },
+     "scaled": {
+      "within": 0.4417,
+      "mae": 104.8,
+      "bias": 23.5,
+      "edge_within": {
+       "point": 0.0021,
+       "interval_90": [
+        -0.0054,
+        0.0104
+       ]
+      },
+      "edge_mae": {
+       "point": 3.54,
+       "interval_90": [
+        2.2175,
+        4.8114
+       ]
+      }
+     }
+    },
+    "WR": {
+     "rows": 339,
+     "mean_outcome": 247.9,
+     "pooled": {
+      "within": 0.374,
+      "mae": 195.7,
+      "bias": -16.0,
+      "edge_within": {
+       "point": 0.0,
+       "interval_90": [
+        0.0,
+        0.0
+       ]
+      },
+      "edge_mae": {
+       "point": 0.0,
+       "interval_90": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "last1": {
+      "within": 0.3645,
+      "mae": 203.3,
+      "bias": 21.2,
+      "edge_within": {
+       "point": -0.0095,
+       "interval_90": [
+        -0.0152,
+        -0.0039
+       ]
+      },
+      "edge_mae": {
+       "point": 7.66,
+       "interval_90": [
+        4.5059,
+        11.0743
+       ]
+      }
+     },
+     "last2": {
+      "within": 0.3679,
+      "mae": 200.8,
+      "bias": 11.3,
+      "edge_within": {
+       "point": -0.0061,
+       "interval_90": [
+        -0.0107,
+        -0.0018
+       ]
+      },
+      "edge_mae": {
+       "point": 5.09,
+       "interval_90": [
+        2.7026,
+        7.5382
+       ]
+      }
+     },
+     "scaled": {
+      "within": 0.361,
+      "mae": 203.6,
+      "bias": 18.7,
+      "edge_within": {
+       "point": -0.013,
+       "interval_90": [
+        -0.0247,
+        -0.0011
+       ]
+      },
+      "edge_mae": {
+       "point": 7.89,
+       "interval_90": [
+        4.4996,
+        11.4593
+       ]
+      }
+     }
+    }
+   },
+   "by_season": {
+    "2025": {
+     "pooled": {
+      "within": 0.3936,
+      "mae": 167.5,
+      "bias": -7.0
+     },
+     "last1": {
+      "within": 0.387,
+      "mae": 174.0,
+      "bias": 22.3
+     },
+     "last2": {
+      "within": 0.3894,
+      "mae": 171.9,
+      "bias": 14.6
+     },
+     "scaled": {
+      "within": 0.3851,
+      "mae": 174.1,
+      "bias": 20.1
+     }
+    }
+   }
+  },
+  "all": {
+   "rows": 1117,
+   "players": 990,
+   "mean_outcome": 202.5,
+   "pooled": {
+    "within": 0.4039,
+    "mae": 169.2,
+    "bias": 20.1,
+    "edge_within": {
+     "point": 0.0,
+     "interval_90": [
+      0.0,
+      0.0
+     ]
+    },
+    "edge_mae": {
+     "point": 0.0,
+     "interval_90": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "last1": {
+    "within": 0.4039,
+    "mae": 176.5,
+    "bias": 44.5,
+    "edge_within": {
+     "point": 0.0,
+     "interval_90": [
+      -0.0031,
+      0.0031
+     ]
+    },
+    "edge_mae": {
+     "point": 7.38,
+     "interval_90": [
+      6.096,
+      8.8272
+     ]
+    }
+   },
+   "last2": {
+    "within": 0.4035,
+    "mae": 175.1,
+    "bias": 39.7,
+    "edge_within": {
+     "point": -0.0004,
+     "interval_90": [
+      -0.0025,
+      0.0017
+     ]
+    },
+    "edge_mae": {
+     "point": 5.91,
+     "interval_90": [
+      4.8093,
+      7.0373
+     ]
+    }
+   },
+   "scaled": {
+    "within": 0.4047,
+    "mae": 176.2,
+    "bias": 43.0,
+    "edge_within": {
+     "point": 0.0009,
+     "interval_90": [
+      -0.0033,
+      0.0053
+     ]
+    },
+    "edge_mae": {
+     "point": 7.05,
+     "interval_90": [
+      5.7048,
+      8.3488
+     ]
+    }
+   },
+   "by_position": {
+    "TE": {
+     "rows": 321,
+     "mean_outcome": 109.0,
+     "pooled": {
+      "within": 0.4075,
+      "mae": 109.9,
+      "bias": 33.9,
+      "edge_within": {
+       "point": 0.0,
+       "interval_90": [
+        0.0,
+        0.0
+       ]
+      },
+      "edge_mae": {
+       "point": 0.0,
+       "interval_90": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "last1": {
+      "within": 0.4095,
+      "mae": 114.0,
+      "bias": 43.1,
+      "edge_within": {
+       "point": 0.002,
+       "interval_90": [
+        -0.0018,
+        0.0056
+       ]
+      },
+      "edge_mae": {
+       "point": 4.04,
+       "interval_90": [
+        3.2229,
+        4.8998
+       ]
+      }
+     },
+     "last2": {
+      "within": 0.4077,
+      "mae": 113.2,
+      "bias": 41.3,
+      "edge_within": {
+       "point": 0.0002,
+       "interval_90": [
+        -0.0027,
+        0.0032
+       ]
+      },
+      "edge_mae": {
+       "point": 3.27,
+       "interval_90": [
+        2.5916,
+        3.9306
+       ]
+      }
+     },
+     "scaled": {
+      "within": 0.4104,
+      "mae": 113.7,
+      "bias": 42.1,
+      "edge_within": {
+       "point": 0.0029,
+       "interval_90": [
+        -0.002,
+        0.0077
+       ]
+      },
+      "edge_mae": {
+       "point": 3.82,
+       "interval_90": [
+        3.0595,
+        4.5855
+       ]
+      }
+     }
+    },
+    "WR": {
+     "rows": 796,
+     "mean_outcome": 240.2,
+     "pooled": {
+      "within": 0.4024,
+      "mae": 193.0,
+      "bias": 14.5,
+      "edge_within": {
+       "point": 0.0,
+       "interval_90": [
+        0.0,
+        0.0
+       ]
+      },
+      "edge_mae": {
+       "point": 0.0,
+       "interval_90": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "last1": {
+      "within": 0.4016,
+      "mae": 201.8,
+      "bias": 45.0,
+      "edge_within": {
+       "point": -0.0007,
+       "interval_90": [
+        -0.0046,
+        0.0032
+       ]
+      },
+      "edge_mae": {
+       "point": 8.73,
+       "interval_90": [
+        6.7862,
+        10.6882
+       ]
+      }
+     },
+     "last2": {
+      "within": 0.4018,
+      "mae": 200.0,
+      "bias": 39.1,
+      "edge_within": {
+       "point": -0.0006,
+       "interval_90": [
+        -0.0032,
+        0.0021
+       ]
+      },
+      "edge_mae": {
+       "point": 6.97,
+       "interval_90": [
+        5.4315,
+        8.5311
+       ]
+      }
+     },
+     "scaled": {
+      "within": 0.4024,
+      "mae": 201.4,
+      "bias": 43.3,
+      "edge_within": {
+       "point": 0.0,
+       "interval_90": [
+        -0.0058,
+        0.0054
+       ]
+      },
+      "edge_mae": {
+       "point": 8.35,
+       "interval_90": [
+        6.4776,
+        10.2392
+       ]
+      }
+     }
+    }
+   },
+   "by_season": {
+    "2023": {
+     "pooled": {
+      "within": 0.3761,
+      "mae": 180.3,
+      "bias": 44.3
+     },
+     "last1": {
+      "within": 0.3734,
+      "mae": 189.2,
+      "bias": 66.0
+     },
+     "last2": {
+      "within": 0.3735,
+      "mae": 188.9,
+      "bias": 65.2
+     },
+     "scaled": {
+      "within": 0.375,
+      "mae": 189.0,
+      "bias": 65.2
+     }
+    },
+    "2024": {
+     "pooled": {
+      "within": 0.4666,
+      "mae": 163.1,
+      "bias": 38.1
+     },
+     "last1": {
+      "within": 0.4636,
+      "mae": 170.6,
+      "bias": 58.0
+     },
+     "last2": {
+      "within": 0.4646,
+      "mae": 169.1,
+      "bias": 54.4
+     },
+     "scaled": {
+      "within": 0.4707,
+      "mae": 169.6,
+      "bias": 56.9
+     }
+    },
+    "2025": {
+     "pooled": {
+      "within": 0.3936,
+      "mae": 167.5,
+      "bias": -7.0
+     },
+     "last1": {
+      "within": 0.387,
+      "mae": 174.0,
+      "bias": 22.3
+     },
+     "last2": {
+      "within": 0.3894,
+      "mae": 171.9,
+      "bias": 14.6
+     },
+     "scaled": {
+      "within": 0.3851,
+      "mae": 174.1,
+      "bias": 20.1
+     }
+    }
+   }
+  }
+ },
+ "verdict": {
+  "rule": "consistent folds: the mean absolute miss's paired edge over pooled has a 90% interval below zero, and the rank correlation is not lower",
+  "meets": {
+   "last1": false,
+   "last2": false,
+   "scaled": false
+  },
+  "proposed": null
+ },
+ "code": "bce5f92ab4927b8ed53d512c3799403c0b956c78",
+ "run": "48463413109"
+}
