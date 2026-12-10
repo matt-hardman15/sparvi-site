@@ -1,0 +1,50 @@
+{
+  "model": "cfb_player_share",
+  "version": "2.0.0",
+  "status": "champion",
+  "registered": "2026-12-09",
+  "note": "SHARE-LEVEL: the share given that a player is back; rooms list players taken to be back (eligibility left, not in the portal), flag one season left, scale a room above one",
+  "code_hash": "b65fa440b1f86bc56d33b64de0566f5deb7d36d011bb32dac29090008d79499f",
+  "code_files": {
+    "cfb/portal/room.py": "ae04e950dc7baa22a085d0cbfce1fe9a95d3d593ab81de70d54d557c486d1740",
+    "cfb/research/search.py": "e97be4ecf4dea4acf19f04051323edf1a7dab25aa6b8ad76a9abf0b6ef191002",
+    "cfb/research/serve.py": "83186b8678fb36dcb3905e56661bb86bcbd67f9134bf85022c04b21ffc70bf69",
+    "cfb/research/refit.py": "4796c2ebb034bfb142eb1a176c8c88d2b82d420e8d9abc94c196e87afda61197",
+    "cfb/research/matrix_problems.py": "b7bbc74867c925d914212e4ed85a0d99181a2ba6d487ccc605e52e941e87c97f",
+    "cfb/research/store.py": "e6538499f1325e9319743091f86434e96d47d7cc05dfa51a8e56665830f1b52f",
+    "cfb/research/targets.py": "14937649afdf36f09b8dd6d7d33b59e337139772555d9a67aee8fea8e8778db8",
+    "cfb/research/loader.py": "83d87a8f87ef186d1dc39b67eac38969f11c3ae1e16d20dbf5acb7ee55c0fc39",
+    "cfb/research/vault.py": "2ae0af388fe78f8b749f6c43abda8b3677603dd873b45c74202dfcc7f96c39b6",
+    "cfb/research/groups/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cfb/research/groups/context.py": "c9d2fd0be4d13f8caabca3b53be57fdc1e03e4ea2815aa09404392f293b71ebc",
+    "cfb/research/groups/destination.py": "fa54a718621bfa5fe711610f6e5c7c3e54051ff63923dff8135194e713a83f08",
+    "cfb/research/groups/novel.py": "a45743289defa4faaa26e793f66a3c493ffadc8d54ca03d73e0ce126d692c18a",
+    "cfb/research/groups/own.py": "b85e124c9f947d11fdfa8ff7c891798182080966c0bb3700133b6afb290606df",
+    "cfb/research/groups/source.py": "00aae730c94caab81ae8999f7593b010be47beee7ece695d42343d718c0716c3",
+    "cfb/research/groups/translate.py": "9a8db889bde0f65b2539ed981f1ac40877c078d5ea150a23bb959be5d9af0809",
+    "cfb/research/groups/who.py": "b4502625c4ed612564213a62c3f5614cc9f3d30925fe58b39aceba01220e868f"
+  },
+  "training_data": "not hashed (raw data not present)",
+  "artifacts": {
+    "cfb/research/output/vault_2026_share_back_first.json": "5dfaf0dfe2293266d5154ecac3bbcea4b784fdb4b7b13eb787334ec770a06d7a",
+    "cfb/research/output/freeze_share_back.json": "176e289aea4e5a1d9cf26d751c933fbadb0d8770e30b787a6c9e3ed670d39000",
+    "cfb/research/output/refit_share_back.json": "8ad61a7141ae43185ee5113745aca3cc26bfae47612ed1e37519ac3b8fba6d75",
+    "cfb/research/output/serve_share_back.json": "58975e32a042545f4d359548b037ce5df396a89efb95d92501e15192e663c533",
+    "cfb/research/output/serve_ranges_share_back.json": "fa11d5bf9c33dbe29efd9973b8e3753473c66de79ad84326f22b4a67c7ffade8"
+  },
+  "eval": {
+    "set": "The 2026 season, read once on December 10, 2026 as of December 3 (the regular season, the opening's games): every quarterback, running back, wide receiver and tight end who was on a team in 2025 and had not filed a portal entry by May 1, 2026, with a prediction frozen before the season was read; scored on those who were on the same team in 2026.",
+    "set_keys": {
+      "n_rows": 4628
+    },
+    "primary": "spearman_r",
+    "higher_is_better": true
+  },
+  "metrics": {
+    "spearman_r": 0.6753,
+    "spearman_r_continues": 0.6566,
+    "spearman_r_three_season": 0.6659,
+    "spearman_r_translated": 0.6566,
+    "n_rows": 4628
+  }
+}

@@ -185,17 +185,29 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
     // Folded on a phone: the panel sat two screens above the entrants' names there (as the models' test records did).
     const box = S.el("details", { class: "so-what room", id: "room", ...(window.matchMedia("(min-width: 700px)").matches ? { open: "" } : {}) });
     const n = room.players.length + room.more;
-    const rowsHtml = room.players.map(([, name, last, proj, lo, hi]) =>
-      `<tr><td class="l">${esc(name)}</td><td>${pct(last)}</td><td>${pct(proj)} <span class="muted">(${pct(lo)}–${pct(hi)})</span></td></tr>`).join("");
+    // A file of shares given that a player is back (SHARE-LEVEL): a flag on a player whose eligibility is least certain.
+    const back = !!rooms.given_back, flagged = room.players.some(r => r[6] === 1);
+    const flagTitle = `Sparvi's estimate gives him ${rooms.flag_at} season left or could not make one: confirm his eligibility with the school`;
+    const rowsHtml = room.players.map(([, name, last, proj, lo, hi, flag]) =>
+      `<tr><td class="l">${esc(name)}${flag === 1 ? ` <span class="muted elig-flag" title="${esc(flagTitle)}">*</span>` : ""}</td><td>${pct(last)}</td><td>${pct(proj)} <span class="muted">(${pct(lo)}–${pct(hi)})</span></td></tr>`).join("");
     box.innerHTML = `<summary><strong>${esc(team)}'s room at ${st.pos}</strong>: ${n} ${n === 1 ? "player" : "players"} from last season's roster`
       + (rooms.recruit_class == null ? "" : `, ${room.signees.length} committed ${room.signees.length === 1 ? "recruit" : "recruits"}`) + `</summary>`
-      + `<p>Players on its roster last season who have not entered the portal, by the share of its ${OPP[st.pos]} the share model projects for each next season `
-      + `(${esc(rooms.model)}; it is ${esc(rooms.state)})${rooms.as_of !== board.as_of ? `, as of ${esc(rooms.as_of)}` : ""}.</p>`
+      + (back
+        ? `<p>Players on its roster last season taken to be back (eligibility left by Sparvi's estimate, and not in the portal), by the share of its ${OPP[st.pos]} `
+          + `the share model projects for each next season if he is back (${esc(rooms.model)}; it is ${esc(rooms.state)})${rooms.as_of !== board.as_of ? `, as of ${esc(rooms.as_of)}` : ""}.</p>`
+        : `<p>Players on its roster last season who have not entered the portal, by the share of its ${OPP[st.pos]} the share model projects for each next season `
+          + `(${esc(rooms.model)}; it is ${esc(rooms.state)})${rooms.as_of !== board.as_of ? `, as of ${esc(rooms.as_of)}` : ""}.</p>`)
       + (room.players.length
         ? `<table class="s-table static room-t"><thead><tr><th class="l">Player</th><th>Last season</th><th>Projected (${pct(rooms.range_level)} range)</th></tr></thead><tbody>${rowsHtml}</tbody></table>`
         : `<p class="muted">No player at ${st.pos} from last season's roster is on record here.</p>`)
       + `<p class="muted">${room.more ? `${room.more} more ${room.more === 1 ? "player" : "players"} at the position ${room.more === 1 ? "is" : "are"} not shown. ` : ""}`
-      + `A projected share counts the chance that he is not on the team or does not play, so a senior out of eligibility is listed with a small one. `
+      + (back
+        ? (room.out ? `${room.out} ${room.out === 1 ? "player" : "players"} the estimate counts as out of eligibility ${room.out === 1 ? "is" : "are"} not listed. ` : "")
+          + (flagged ? `* Sparvi's estimate gives him ${rooms.flag_at} season left or could not make one, and it is least reliable there: confirm his eligibility with the school. ` : "")
+          + (room.scaled != null
+            ? `This room's projections added to more than ${pct(rooms.scale_above)} of the work, so they and their ranges are scaled down to ${pct(rooms.scale_above)}. `
+            : `Each projection is his share if he is back; a room whose projections add to more than ${pct(rooms.scale_above)} is scaled down to ${pct(rooms.scale_above)}. `)
+        : `A projected share counts the chance that he is not on the team or does not play, so a senior out of eligibility is listed with a small one. `)
       + `These shares and an entrant's in the list below come from two models and are not made to add to 100%: this is not a depth chart. `
       + (rooms.recruit_class == null ? "" : room.signees.length
         ? `Committed high-school recruits, class of ${rooms.recruit_class}: ${room.signees.map(esc).join(", ")}. They have no projected share: the model reads college seasons.`

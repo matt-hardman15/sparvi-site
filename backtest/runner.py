@@ -187,7 +187,9 @@ def stored(m, spec: dict, root=ROOT) -> dict:
     path = Path(root, s["record"])
     data = path.read_bytes()
     rec = json.loads(data)
-    c = rec["candidates"][s["candidate"]]
+    # A test registered after the opening keeps its result under its own key (`entry`; cfb_player_share 2.0.0), not
+    # among the opening's candidates.
+    c = rec[s["entry"]] if s.get("entry") else rec["candidates"][s["candidate"]]
     if "evaluation" not in c:
         c = {**c, **_research_scored(c, spec, rec["opening"]["season"])}
     ev = c["evaluation"]
@@ -197,7 +199,8 @@ def stored(m, spec: dict, root=ROOT) -> dict:
         "preregistered_at": spec["preregistered_at"], "spec": spec, "folds": [int(k) for k in ev["by_fold"]],
         "evaluation": ev, "gate": c["gate"], "leakage": {}, "passed": bool(c["passed"]),
         "primary": {"metric": ev["metric"], "point": ev["point"], **{b: v["value"] for b, v in ev["baselines"].items()}},
-        "stored": {"record": s["record"], "candidate": s["candidate"], "sha256": hashlib.sha256(data).hexdigest(), "run": c.get("run")},
+        "stored": {"record": s["record"], "candidate": s.get("entry") or s["candidate"], "sha256": hashlib.sha256(data).hexdigest(),
+                   "run": rec["opening"].get("run") if s.get("entry") else c.get("run")},
         "revision_safe": None, "approximate_tables": [],
     }
 

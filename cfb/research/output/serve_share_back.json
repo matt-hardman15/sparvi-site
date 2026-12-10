@@ -1,0 +1,173 @@
+{
+ "against_refit": {
+  "frozen_rows": 9193,
+  "frozen_selected": [
+   27,
+   17,
+   39
+  ],
+  "largest_difference": 0.04803834391195949,
+  "median_difference": 0.001123834319165521,
+  "rank_correlation": 0.998807,
+  "rank_correlation_within_segment_mean": 0.99702,
+  "rows": 9193,
+  "rows_in_both": 9193,
+  "same_bytes": false,
+  "same_trials": true,
+  "selected": [
+   27,
+   17,
+   39
+  ]
+ },
+ "as_of": "2026-12-03",
+ "bytes": 6762538,
+ "code": "f5ac70345db87a4186d4381c97d5f1d033debbd8",
+ "inputs": 3976,
+ "object": "vault/cfbm/served/share_back/2027_2026-12-03_de7386f0ec865aed8fbfb2742e336171bb4566d69f43c36b9761bf3e5d73f335.json",
+ "opening": {
+  "as_of": "2026-12-03",
+  "code": "9b78d75fa37e7a75525711f9899c37b34c64d942",
+  "run": "48443144104"
+ },
+ "problem": "share_back",
+ "refit_sha256": "b2bcd88dcc1d5cd61c360cceab8e5df836ba62d23b283c54d5baa164238bcd3a",
+ "rows": 33942,
+ "run": "48473911029",
+ "season": 2027,
+ "selected": [
+  27,
+  17,
+  39
+ ],
+ "sha256": "de7386f0ec865aed8fbfb2742e336171bb4566d69f43c36b9761bf3e5d73f335",
+ "trained_on": [
+  2018,
+  2026
+ ],
+ "trials": [
+  {
+   "columns": 2201,
+   "family": "gbm",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cline",
+    "ctx_cqb",
+    "ctx_csched",
+    "ctx_tcoach",
+    "ctx_tcoord",
+    "ctx_tm",
+    "ctx_tsrc",
+    "home",
+    "own_box",
+    "own_role",
+    "src_gppa",
+    "src_succ",
+    "src_usage",
+    "who"
+   ],
+   "half_life": null,
+   "models": [
+    "QB",
+    "RB",
+    "TE",
+    "WR"
+   ],
+   "number": 27,
+   "params": {
+    "colsample_bytree": 0.6,
+    "learning_rate": 0.05,
+    "min_child_samples": 20,
+    "n_estimators": 100,
+    "num_leaves": 31,
+    "reg_lambda": 0.0,
+    "subsample": 0.7
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  },
+  {
+   "columns": 1752,
+   "family": "gbm",
+   "groups": [
+    "core",
+    "ctx_cline",
+    "ctx_cmates",
+    "ctx_tcoord",
+    "ctx_tm",
+    "ctx_tuse",
+    "home",
+    "nov",
+    "own_box",
+    "own_games",
+    "own_vol",
+    "src_stats"
+   ],
+   "half_life": 2.0,
+   "models": [
+    "QB",
+    "RB",
+    "TE",
+    "WR"
+   ],
+   "number": 17,
+   "params": {
+    "colsample_bytree": 0.3,
+    "learning_rate": 0.05,
+    "min_child_samples": 50,
+    "n_estimators": 200,
+    "num_leaves": 16,
+    "reg_lambda": 10.0,
+    "subsample": 1.0
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  },
+  {
+   "columns": 2614,
+   "family": "gbm",
+   "groups": [
+    "core",
+    "ctx",
+    "ctx_cmates",
+    "ctx_cqb",
+    "ctx_csched",
+    "ctx_tcoord",
+    "ctx_tline",
+    "ctx_tm",
+    "home",
+    "own_role",
+    "own_split",
+    "own_vol",
+    "src_gppa",
+    "src_ppa",
+    "src_stats",
+    "src_succ",
+    "src_usage"
+   ],
+   "half_life": 4.0,
+   "models": [
+    "QB",
+    "RB",
+    "TE",
+    "WR"
+   ],
+   "number": 39,
+   "params": {
+    "colsample_bytree": 1.0,
+    "learning_rate": 0.02,
+    "min_child_samples": 20,
+    "n_estimators": 200,
+    "num_leaves": 8,
+    "reg_lambda": 1.0,
+    "subsample": 1.0
+   },
+   "seed": 1,
+   "segmented": true,
+   "space": "v1"
+  }
+ ]
+}

@@ -370,7 +370,9 @@ def room_problems(doc: dict, board: dict, programs: dict) -> tuple[list[str], in
             where = f"{w} {team} {g}"
             if len(rows) > top or room["more"] < 0 or (room["more"] and len(rows) < top):
                 bad.append(f"{where}: {len(rows)} shown and {room['more']} more, with {top} shown at most")
-            for pid, name, last, proj, lo, hi in rows:
+            for pid, name, last, proj, lo, hi, *flag in rows:
+                if doc.get("given_back") and flag not in ([0], [1]):
+                    bad.append(f"{where}: {name} has no eligibility flag (0 or 1)")
                 if str(pid) in on_board:
                     bad.append(f"{where}: {name} is on the board and in the room he is leaving")
                 if not str(name or "").strip():
@@ -381,9 +383,13 @@ def room_problems(doc: dict, board: dict, programs: dict) -> tuple[list[str], in
             if proj != sorted(proj, reverse=True):
                 bad.append(f"{where}: not in order of projected share")
             # The shares of one team's work at one position: the players shown cannot hold much more than all of it.
-            # (A quarterback room's projections are not forced to add to one: each is a forecast on its own.)
-            if sum(proj) > ROOM_SUM_MAX:
+            # A file of shares given that a player is back scales a room to one (room.py SCALE_ABOVE, a rounding's room
+            # beside it); an older file's projections were each a forecast on its own and were not scaled.
+            most = (doc.get("scale_above") or 1.0) + ROOM_ROUNDING if doc.get("given_back") else ROOM_SUM_MAX
+            if sum(proj) > most:
                 bad.append(f"{where}: the projected shares shown add to {sum(proj):.2f}")
+            if doc.get("given_back") and (room.get("out", 0) < 0 or (room.get("scaled") is not None and not 0 < room["scaled"] < 1)):
+                bad.append(f"{where}: {room.get('out')} left out and a scale of {room.get('scaled')}")
             s = room["signees"]
             if any(not isinstance(x, str) or not x.strip() for x in s) or s != sorted(set(s)):
                 bad.append(f"{where}: recruits not a list of distinct names in name order")
@@ -395,6 +401,7 @@ def room_problems(doc: dict, board: dict, programs: dict) -> tuple[list[str], in
 # running backs 0.91 at the largest, wide receivers 0.76, tight ends 0.26. Each share is a forecast on its own, so a
 # room can pass 1; one near 1.5 would mean the model had stopped spreading a team's work across its players.
 ROOM_SUM_MAX = 1.4
+ROOM_ROUNDING = 0.01    # eight shares rounded to three places, after a room is scaled to one
 # Kickers and punters (ST-PAGES). The rates over every FBS team, 2014 to 2026 in the season tables (Dec 9 2026): field
 # goals made 72% to 78% a season and yards a punt 40.9 to 43.0 over every team in them. The longest kicks are the builder's own limits.
 SP_FG_RATE = (0.65, 0.85)

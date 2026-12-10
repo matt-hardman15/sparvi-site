@@ -97,19 +97,32 @@ def state_of(label: str, state: str, reason: str | None) -> str:
 
 
 def room_html(team: str, pos: str, rooms: dict | None) -> str:
-    """The program's returning room at a position: last season's players who are not on the board, by projected share,
-    and its committed recruits by name (never a rating)."""
+    """The program's returning room at a position: last season's players who are not on the board (in a file of shares
+    given that a player is back, those taken to be back), by projected share, and its committed recruits by name (never a
+    rating)."""
     if not rooms:
         return ""
     room = (rooms["programs"].get(team) or {}).get(pos) or {"players": [], "more": 0, "signees": []}
+    back = bool(rooms.get("given_back"))
     n = len(room["players"]) + room["more"]
-    out = [f"<p><strong>Returning room</strong>: {cp.count(n, 'player')} from last season's roster who "
-           f"{'has' if n == 1 else 'have'} not entered the portal."]
+    out = [f"<p><strong>Returning room</strong>: {cp.count(n, 'player')} from last season's roster "
+           + (f"taken to be back (eligibility left by Sparvi's estimate, and not in the portal); each projected share is his share if he is back."
+              if back else f"who {'has' if n == 1 else 'have'} not entered the portal.")]
     if room["players"]:
-        rows = [[e(name), pct(last, 0), f'{pct(proj, 0)} <span class="muted">({pct(lo, 0)}–{pct(hi, 0)})</span>'] for _, name, last, proj, lo, hi in room["players"]]
+        rows = [[e(r[1]) + (" *" if back and len(r) > 6 and r[6] == 1 else ""), pct(r[2], 0), f'{pct(r[3], 0)} <span class="muted">({pct(r[4], 0)}–{pct(r[5], 0)})</span>']
+                for r in room["players"]]
         out.append("</p>" + cp._table(["Player", "Last season's share", f"Projected share ({pct(rooms['range_level'], 0)} range)"], rows, left=1))
+        notes = []
         if room["more"]:
-            out.append(f'<p class="caption">The first {len(room["players"])} by projected share; {room["more"]} more follow.</p>')
+            notes.append(f"The first {len(room['players'])} by projected share; {room['more']} more follow.")
+        if back and room.get("out"):
+            notes.append(f"{cp.count(room['out'], 'player')} the estimate counts as out of eligibility {'is' if room['out'] == 1 else 'are'} not listed.")
+        if back and any(len(r) > 6 and r[6] == 1 for r in room["players"]):
+            notes.append(f"* Sparvi's estimate gives him {rooms['flag_at']} season left or could not make one: confirm his eligibility with the school.")
+        if back and room.get("scaled") is not None:
+            notes.append(f"The projections added to more than {pct(rooms['scale_above'], 0)} of the work and are scaled down to {pct(rooms['scale_above'], 0)}.")
+        if notes:
+            out.append(f'<p class="caption">{" ".join(notes)}</p>')
     else:
         out.append("</p>")
     if rooms.get("recruit_class") is not None and room["signees"]:
