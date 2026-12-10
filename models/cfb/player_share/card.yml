@@ -3,7 +3,7 @@ name: cfb_player_share
 title: CFB player share
 sport: cfb
 status: champion
-version: 1.0.2
+version: 2.0.0
 owner: Matt
 spec: 'For a quarterback, running back, wide receiver or tight end who was on a college team last season and is
   taken to be back: the share of his team''s work at his position he will have next season if he is back (dropbacks
@@ -204,7 +204,12 @@ backtest:
     together. The test, its rows and its gate are the clean_test's
   limits: One season, registered after the season was opened for other models. The tested predictions were made
     as of May 1; the board reads the model in December. Whether a player is back is Matt's rule, not a forecast.
-    A share says who gets the work, not how well he plays.
+    A share says who gets the work, not how well he plays. The tested file was made by the freeze, which read the
+    store as of the day it ran; the board's model is made by the refit, which reads it as of a date. Run as of May
+    1 the refit chose the frozen file's trials and agrees with it at rank correlation 0.998 within position, not
+    byte for byte (cfb/research/output/refit_rehearsal_share_back_20260501.json, the same bytes in two runs). The
+    served model agrees with the refit's predictions at rank correlation 0.997 within position, not byte for byte
+    (cfb/research/output/serve_share_back.json; pandas 3.1.1 to 3.1.2 between the two runs).
   stored_result:
     record: cfb/research/output/vault_2026_share_back_first.json
     entry: share_back

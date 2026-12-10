@@ -114,6 +114,14 @@ def test_the_test_of_record_and_the_cards_reason_are_the_stored_result():
     assert bt["baselines"] == reg["baselines"] and bt["stored_result"] == {**bt["stored_result"], "entry": "share_back", "record": str(RM.VAULT_RECORD.relative_to(ROOT)).replace("\\", "/")}
     assert bt["pass_gate"] == {"beats_baseline": reg["baselines"], "min_skill": 0.0, "ci_excludes_zero": True}
     assert card["code"][0] == "cfb/portal/room.py" and "cfb/portal/export.py" not in card["code"]
+    # The limits' figure for the refit path against the frozen file is the rehearsal record's.
+    reh = json.loads((ROOT / "cfb/research/output/refit_rehearsal_share_back_20260501.json").read_text(encoding="utf-8"))["against_frozen"]
+    limits = " ".join(card["backtest"]["limits"].split())
+    assert reh["same_trials"] and not reh["same_bytes"]
+    assert f"rank correlation {reh['rank_correlation_within_segment_mean']:.3f} within position, not byte for byte" in limits
+    srv = json.loads(RM.MODEL_RECORD.read_text(encoding="utf-8"))["against_refit"]
+    assert srv["same_trials"] and not srv["same_bytes"]
+    assert f"refit's predictions at rank correlation {srv['rank_correlation_within_segment_mean']:.3f} within position" in limits
 
 
 def test_the_standing_test_passes_a_sound_file_and_fails_each_doctored_one(monkeypatch):
