@@ -1,15 +1,23 @@
 """A program's returning room on the portal board (CFBM-PUBLISH 4, `cfb_player_share`): the players on its roster last
-season who have not entered the portal, each with his share of the team's work last season and the share the served
-share model projects for him next season, and the high-school recruits committed to it at the position.
+season who are taken to be back, each with his share of the team's work last season and the share the served share
+model projects for him next season if he is back, and the high-school recruits committed to it at the position.
 
-The model is the share candidate that passed the one opening of the 2026 season, refitted with that season and kept in
-the private bucket (cfb/research/serve.py `from_refit`; its record is cfb/research/output/serve_share.json, and nothing
-else is ever loaded). Each day the coming season's rows are built as of that day, the way the refit's rows were
-(cfb/research/matrix_problems.py `vault_rows`), from the same day's inputs the served fit builds, and scored.
+Who is listed (Matt, Dec 9 2026): a player with eligibility left who is not in the portal is taken to be back. A player
+the store's estimate gives no season left (cfb/research/groups/who.py, `seasons_left`) is left out and counted; one it
+gives a single season, or no estimate, is listed with a flag, because that estimate is the least reliable (at FBS
+programs on 2022 to 2025, 65% of starting quarterbacks it gave one season were back, against 91% with three or more;
+cfb/research/output/share_back_rule.json). Nobody on the board is in the room he is leaving.
 
-What a projected share is: the model's target is a player's share of his team's dropbacks, carries or targets next
-season, 0 when he is on no team or has no work. So a senior who is out of eligibility is not removed from a room: his
-projected share is small, and the list is ordered by it.
+The model (2.0.0, SHARE-LEVEL) is the share-back model: the share candidate's procedure fitted on players who were back
+with their team (cfb/research/matrix_problems.py `share_back`), scored once on 2026 and passed (the share card's
+`clean_test`), refitted with that season and kept in the private bucket (cfb/research/serve.py `from_refit`; its record
+is cfb/research/output/serve_share_back.json, and nothing else is ever loaded). Each day the coming season's rows are
+built as of that day, the way the refit's rows were (`vault_rows`), from the same day's inputs the served fit builds,
+and scored.
+
+What a projected share is: his share of his team's dropbacks, carries or targets next season if he is back. Each is a
+forecast on its own, so a room's can add to more than all of its work; where they do, the room's projections and
+ranges are scaled down together until they add to one (`SCALE_ABOVE`), and the file says by how much.
 
 Its own module and its own file (rooms_<t>.json), so that the board's export (cfb/portal/export.py, the fit model's
 code) does not change with it. The scored table is row-level and private; the site file holds, per program and
@@ -33,9 +41,13 @@ import pandas as pd
 from sparvi.config import RAW, ROOT, cfb
 
 MODEL = "cfb_player_share"
-MODEL_RECORD = ROOT / "cfb" / "research" / "output" / "serve_share.json"
-RANGES_RECORD = ROOT / "cfb" / "research" / "output" / "serve_ranges_share.json"
-VAULT_RECORD = ROOT / "cfb" / "research" / "output" / "vault_2026_first.json"
+PROBLEM = "share_back"
+MODEL_RECORD = ROOT / "cfb" / "research" / "output" / "serve_share_back.json"
+RANGES_RECORD = ROOT / "cfb" / "research" / "output" / "serve_ranges_share_back.json"
+VAULT_RECORD = ROOT / "cfb" / "research" / "output" / "vault_2026_share_back_first.json"
+ELIG = "who_seasons_left"
+FLAG_AT = 1                        # seasons left by the estimate at or under which a listed player is flagged
+SCALE_ABOVE = 1.0                  # a room whose projections add to more than this is scaled down to it
 PRIVATE = RAW / "cfb" / "research" / "served"
 SUMMARY = ROOT / "cfb" / "research" / "output" / "served_board_share.json"
 OUT = ROOT / "site" / "data" / "cfb" / "portal"
@@ -43,7 +55,7 @@ GROUPS = ("QB", "RB", "WR", "TE")
 TOP = 8                            # players shown per program and position, by projected share
 # A recruit's listed position to the board's groups. "ATH" names no position and is left out (the page says so).
 RECRUIT_GROUP = {"QB": "QB", "RB": "RB", "WR": "WR", "TE": "TE"}
-COLS = ["player_id", "segment", "team", "name", "prediction", "lo80", "hi80", "share_l1"]
+COLS = ["player_id", "segment", "team", "name", "prediction", "lo80", "hi80", "share_l1", "seasons_left"]
 
 
 class NotScored(RuntimeError):
@@ -80,7 +92,7 @@ def score(m: dict, t: int, as_of: pd.Timestamp, log=print) -> pd.DataFrame:
         R.features_apart(t - 1, as_of, folder)                   # in its own process: the memory comes back
         log(f"served share: season {t} inputs as of {as_of.date()} built ({time.time() - t0:.0f}s)")
     with R.rolled(t - 1, as_of) as ctx:
-        rows = MP.vault_rows("share", t, ctx, features=folder)
+        rows = MP.vault_rows(PROBLEM, t, ctx, features=folder)
         team = C.team_in(ctx, t - 1)
         r = ctx.roster(t - 1)
         names = (r["firstName"].fillna("").astype(str).str.strip() + " " + r["lastName"].fillna("").astype(str).str.strip()).str.strip()
@@ -94,7 +106,8 @@ def score(m: dict, t: int, as_of: pd.Timestamp, log=print) -> pd.DataFrame:
     ids = rows["entity"].astype(str)
     out = pd.DataFrame({"player_id": ids.to_numpy(), "segment": rows["segment"].astype(str).to_numpy(),
                         "team": ids.map(team).to_numpy(), "name": ids.map(names[~names.index.duplicated()]).to_numpy(),
-                        "prediction": pred, "share_l1": rows["share_l1"].to_numpy(float)})
+                        "prediction": pred, "share_l1": rows["share_l1"].to_numpy(float),
+                        "seasons_left": rows[ELIG].to_numpy(float) if ELIG in rows.columns else np.nan})
     log(f"served share: {len(out):,} players scored, {int(out['team'].notna().sum()):,} with a team ({time.time() - t0:.0f}s)")
     return out
 
@@ -126,7 +139,7 @@ def run(t: int, as_of: pd.Timestamp, bucket, log=print) -> dict:
     from cfb.research import refit as R
     from cfb.research import serve, targets
     as_of = pd.Timestamp(as_of)
-    R.cleared(bucket, "share", targets.VAULT, as_of)
+    R.cleared(bucket, PROBLEM, targets.VAULT, as_of)
     m = SV.model(bucket, MODEL_RECORD)
     sc = score(m, t, as_of, log)
     lo, hi = serve.range_of(ranges()["table"], sc["segment"], sc["prediction"])
@@ -146,7 +159,7 @@ def _r(v, d=3):
 def test_of_record() -> dict:
     """The share candidate's one clean test, as its record holds it: what the page and the card's reason state."""
     rec = json.loads(VAULT_RECORD.read_text(encoding="utf-8"))
-    c = rec["candidates"]["share"]
+    c = rec[PROBLEM]
     return {"read_as_of": rec["opening"]["as_of"], "season": rec["opening"]["season"], "rows": c["rows_scored"], "passed": bool(c["passed"]),
             "within": c["within"], "baselines": {k: {"within": v["within"], "edge": v["edge"]["est"], "edge_90": v["edge"]["ci90"]}
                                                  for k, v in c["baselines"].items()}}
@@ -158,7 +171,7 @@ def head(t: int, as_of: pd.Timestamp) -> dict:
     st, rg = require_passing(MODEL), ranges()
     return {"window": t, "as_of": str(pd.Timestamp(as_of).date()), "model": registry.stamp(MODEL)["label"], "state": st["state"],
             "reason": st.get("reason"), "top": TOP, "range_level": rg["level"], "range_rows": rg["rows"], "range_seasons": rg["seasons"],
-            "range_held": rg["held_out"]["all"], "test": test_of_record()}
+            "range_held": rg["held_out"]["all"], "test": test_of_record(), "given_back": True, "flag_at": FLAG_AT, "scale_above": SCALE_ABOVE}
 
 
 def signees(recruits: pd.DataFrame, fbs: set[str]) -> dict[tuple[str, str], list[str]]:
@@ -170,21 +183,32 @@ def signees(recruits: pd.DataFrame, fbs: set[str]) -> dict[tuple[str, str], list
 
 
 def rooms(sc: pd.DataFrame, entrants: set[str], fbs: list[str], recruits: pd.DataFrame | None = None, top: int = TOP) -> dict:
-    """Per FBS program and position: `players` (the `top` by projected share among last season's players who are not on
-    the board: id, name, last season's share, projected share, the range's ends), `more` (how many others) and `signees`.
-    A player on the board is never in the room of the program he is leaving. A program with nobody at a position has an
+    """Per FBS program and position: `players` (the `top` by projected share among the players taken to be back: id,
+    name, last season's share, projected share, the range's ends, and 1 when his eligibility is flagged), `more` (how
+    many others are taken to be back), `out` (players the estimate gives no season left, not listed), `scaled` (the
+    factor a room's projections and ranges were multiplied by so that they add to one, or None) and `signees`. A
+    player on the board is never in the room of the program he is leaving. A program with nobody at a position has an
     empty list there."""
     d = sc[sc["team"].isin(set(fbs)) & ~sc["player_id"].astype(str).isin(entrants) & sc["name"].notna() & (sc["name"] != "")]
-    d = d.assign(p=d["prediction"].clip(0, 1)).sort_values(["team", "segment", "p", "name", "player_id"], ascending=[True, True, False, True, True])
+    left = d["seasons_left"].astype(float) if "seasons_left" in d.columns else pd.Series(np.nan, index=d.index)
+    gone = d[left <= 0]
+    d = d[~(left <= 0)].assign(flag=(left.isna() | (left <= FLAG_AT)).astype(int), p=d["prediction"].clip(0, 1))
+    total = d.groupby(["team", "segment"])["p"].transform("sum")
+    k = np.where(total > SCALE_ABOVE, SCALE_ABOVE / total.where(total > 0, 1.0), 1.0)
+    d = d.assign(k=k, p=d["p"] * k, lo80=d["lo80"].clip(0, 1) * k, hi80=d["hi80"].clip(0, 1) * k)
+    d = d.sort_values(["team", "segment", "p", "name", "player_id"], ascending=[True, True, False, True, True])
     sg = signees(recruits, set(fbs)) if recruits is not None else {}
-    by = {k: g for k, g in d.groupby(["team", "segment"])}
+    by = {key: g for key, g in d.groupby(["team", "segment"])}
+    n_out = gone.groupby(["team", "segment"]).size().to_dict()
     out = {}
     for team in sorted(fbs):
         out[team] = {}
         for g in GROUPS:
             x = by.get((team, g))
-            shown = [] if x is None else [[str(r.player_id), r.name, _r(r.share_l1), _r(r.p), _r(r.lo80), _r(r.hi80)] for r in x.head(top).itertuples()]
-            out[team][g] = {"players": shown, "more": 0 if x is None else max(0, len(x) - top), "signees": sg.get((team, g), [])}
+            shown = [] if x is None else [[str(r.player_id), r.name, _r(r.share_l1), _r(r.p), _r(r.lo80), _r(r.hi80), int(r.flag)] for r in x.head(top).itertuples()]
+            factor = None if x is None or x["k"].iloc[0] >= 1.0 else _r(x["k"].iloc[0])
+            out[team][g] = {"players": shown, "more": 0 if x is None else max(0, len(x) - top), "out": int(n_out.get((team, g), 0)),
+                            "scaled": factor, "signees": sg.get((team, g), [])}
     return out
 
 

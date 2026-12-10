@@ -3,28 +3,36 @@ name: cfb_player_share
 title: CFB player share
 sport: cfb
 status: champion
-version: 1.0.2
+version: 2.0.0
 owner: Matt
-spec: 'For a quarterback, running back, wide receiver or tight end who was on a college team last season: the share
-  of his team''s work at his position he will have next season (dropbacks for a quarterback, carries for a running
-  back, targets for a receiver or tight end), with an 80% range. Shown on the portal board as a program''s returning
-  room (CFBM-PUBLISH 4): the players on its roster last season who have not entered the portal. It says nothing
-  a staff sees and the data does not: health, position changes, the depth chart in spring.'
-target: His share of his team's opportunities of his kind next season, 0 when he is on no team or has no work (cfb/research/targets.py
-  `y_share`)
-method: 'The share candidate of the CFB models program, as registered on 2026-12-02 in the projection''s card (models/cfb/player_projection/card.yml,
-  backtest.vault.candidates, search_share_v1): 40 trials of search space v1 under seed 1 are fitted on the seasons
-  before the one predicted and ranked on the two seasons before it by rank correlation within position group; the
-  best 3 are fitted on every earlier season and their predictions averaged. After it passed the one opening of the
-  2026 season it was run one season on (cfb/research/refit.py: 2026 among the seasons it learns from, the 2027 players
-  predicted), and the selected trials are kept as fitted models in the private bucket (cfb/research/serve.py), named
-  by hash in cfb/research/output/serve_share.json. Each day the coming season''s rows are built as of that day and
-  scored (cfb/portal/room.py). The range is the 10th to 90th percentile of the procedure''s own misses on seasons
-  it had not seen, by position and third of the prediction (cfb/research/serve.py `ranges`). A projected share below
-  0 or above 1 is shown as 0 or 1.'
+spec: 'For a quarterback, running back, wide receiver or tight end who was on a college team last season and is
+  taken to be back: the share of his team''s work at his position he will have next season if he is back (dropbacks
+  for a quarterback, carries for a running back, targets for a receiver or tight end), with an 80% range. Shown
+  on the portal board as a program''s returning room (CFBM-PUBLISH 4): the players on its roster last season who
+  have eligibility left by Sparvi''s estimate and have not entered the portal (Matt, Dec 9 2026). It does not predict
+  whether a player is back, and says nothing a staff sees and the data does not: health, position changes, the depth
+  chart in spring.'
+target: His share of his team's opportunities of his kind next season, among players who were on the same team and
+  had not filed a portal entry by the decision date (cfb/research/targets.py `y_share`; rows cfb/research/matrix_problems.py
+  `share_back`)
+method: 'The share candidate''s procedure (40 trials of search space v1 under seed 1, fitted on the seasons before
+  the one predicted and ranked on the two seasons before it by rank correlation within position group; the best
+  3 fitted on every earlier season and their predictions averaged) on the share-back rows: players who were back
+  with their team and had not filed a portal entry. Registered and frozen on 2026-12-09 (this card''s clean_test),
+  scored once on the 2026 regular season on 2026-12-10 and passed; then run one season on (cfb/research/refit.py:
+  2026 among the seasons it learns from, the 2027 players predicted), and the selected trials kept as fitted models
+  in the private bucket (cfb/research/serve.py), named by hash in cfb/research/output/serve_share_back.json. Each
+  day the coming season''s rows are built as of that day and scored (cfb/portal/room.py), for players with no portal
+  entry; a player the eligibility estimate gives no season left is not listed. The range is the 10th to 90th percentile
+  of the procedure''s own misses on seasons it had not seen, by position and third of the prediction (cfb/research/serve.py
+  `ranges`). A projected share below 0 or above 1 is shown as 0 or 1, and a room whose projections add to more than
+  1 has them and their ranges scaled down to add to 1.'
 history: 'New (CFBM-PUBLISH 4, Dec 8 2026; Matt''s yes on Dec 3 to publishing the candidates that passed, and on
   Dec 8 to this one as its own model, shown on the board''s program view). Before it, a program''s room on the board
-  was only an opening: last season''s work that is leaving.'
+  was only an opening: last season''s work that is leaving. Version 2.0.0 (SHARE-LEVEL, Dec 10 2026): the share
+  given that a player is back. Version 1 counted a player on no team as 0, so a returning starter''s projection
+  averaged over leaving (Kansas''s quarterback: 89% of dropbacks, 40% projected); Matt''s rule of Dec 9 is that
+  a player with eligibility left who is not in the portal is taken to be back.'
 code:
 - cfb/portal/room.py
 - cfb/research/search.py
@@ -42,24 +50,26 @@ training_data:
 - data/raw/cfb/players/play_players_*.parquet
 - data/raw/cfb/players/roster_*.parquet
 artifacts:
-- cfb/research/output/vault_2026_first.json
-- cfb/research/output/refit_share.json
-- cfb/research/output/serve_share.json
-- cfb/research/output/serve_ranges_share.json
+- cfb/research/output/vault_2026_share_back_first.json
+- cfb/research/output/freeze_share_back.json
+- cfb/research/output/refit_share_back.json
+- cfb/research/output/serve_share_back.json
+- cfb/research/output/serve_ranges_share_back.json
 validation:
-  file: cfb/research/output/vault_2026_first.json
+  file: cfb/research/output/vault_2026_share_back_first.json
   metrics:
-    spearman_r: candidates.share.within
-    spearman_r_continues: candidates.share.baselines.continues.within
-    spearman_r_three_season: candidates.share.baselines.three_season.within
-    spearman_r_translated: candidates.share.baselines.translated.within
-    n_rows: candidates.share.rows_scored
+    spearman_r: share_back.within
+    spearman_r_continues: share_back.baselines.continues.within
+    spearman_r_three_season: share_back.baselines.three_season.within
+    spearman_r_translated: share_back.baselines.translated.within
+    n_rows: share_back.rows_scored
 eval:
-  set: 'The 2026 season, read once on December 3, 2026 (the regular season; VAULT-1): every quarterback, running
-    back, wide receiver and tight end who was on a team in 2025, with a prediction frozen before the season was
-    read.'
+  set: 'The 2026 season, read once on December 10, 2026 as of December 3 (the regular season, the opening''s games):
+    every quarterback, running back, wide receiver and tight end who was on a team in 2025 and had not filed a portal
+    entry by May 1, 2026, with a prediction frozen before the season was read; scored on those who were on the same
+    team in 2026.'
   set_keys:
-    n_rows: candidates.share.rows_scored
+    n_rows: share_back.rows_scored
   primary: spearman_r
   higher_is_better: true
 clean_test:
@@ -151,13 +161,14 @@ live_window:
   min: 1
 published_in: []
 backtest:
-  preregistered_at: '2026-12-02'
-  registered_in: models/cfb/player_projection/card.yml, backtest.vault.candidates, search_share_v1 (frozen by cfb/research/freeze.py;
-    opened by cfb/research/vault.py)
-  target: 'His share of his team''s opportunities of his kind in 2026 (dropbacks, carries or targets), 0 when he
-    was on no team or had no work. Rows: every QB, RB, WR and TE who was on a team in 2025'
+  preregistered_at: '2026-12-09'
+  registered_in: models/cfb/player_share/card.yml, clean_test (frozen and read by cfb/research/share_back.py and
+    cfb/research/vault.py `share_back`)
+  target: 'His share of his team''s opportunities of his kind in 2026 (dropbacks, carries or targets). Rows: every
+    QB, RB, WR and TE who was on a team in 2025 and had not filed a portal entry by May 1, 2026, scored where he
+    was on the same team in 2026'
   decision_dates: May 1, 2026 (the frozen predictions); the outcome is the 2026 regular season, games through November
-    28, read as of December 3, 2026
+    28, read as of December 3, 2026 (the reading of December 10)
   baselines:
   - continues
   - three_season
@@ -177,38 +188,43 @@ backtest:
     - translated
     min_skill: 0.0
     ci_excludes_zero: true
-  gate_decided: 'Matt, 2026-12-02: its own test, strict against every baseline within position group: for each baseline
-    named, the 90% interval of the candidate''s edge (players resampled) is above zero'
-  covers: 'it has one clean test, and the board reads it earlier than that test did. The procedure behind this version
-    was frozen before the 2026 season was read and scored once, on the regular season, on December 3, 2026 (9,224
-    players): it ranked players within a position by their share of their team''s work better than every registered
-    baseline (rank correlation 0.55 vs. his share last season 0.36, his share over three seasons 0.36 and his share
-    adjusted for a change of level 0.38, each edge''s 90% interval above zero). One season does not settle it; the
-    full season is scored again after the January final. The version on the board is that procedure run again with
-    2026 among the seasons it learns from, which no test has scored yet. And the tested predictions were made as
-    of May 1, after the transfer window; the board reads the model in December. Read on December 3, 2025, the same
-    procedure ordered the 2026 players within a position much as the tested predictions did (rank correlation 0.94),
-    and that reading was not scored'
-  covers_added: '2026-12-09 (Matt: validated stands, VALIDATED-COVERS). What the passing report covers and what
-    it does not, printed beside "validated" wherever the status is cited. It is this card''s experimental reason,
-    word for word; change the two together. The test, its rows and its gate are unchanged'
-  limits: One season. The tested predictions were made as of May 1; the board reads the model in December, before
-    the transfer window, and that reading has not been scored. A share says who gets the work, not how well he plays.
+  gate_decided: 'Matt, 2026-12-09: the share candidate''s gate (Matt, 2026-12-02), on players who were back: for
+    each baseline named, the 90% interval of the candidate''s edge (players resampled) is above zero'
+  covers: 'it has one clean test, and the board reads it earlier than that test did. The model behind this version
+    was registered on December 9, 2026, after the 2026 season had been opened for other models, and scored once
+    on that season''s regular season (4,628 players who were back with their team): it ranked players within a position
+    by their share of their team''s work better than every registered baseline (rank correlation 0.68 vs. his share
+    last season 0.66, his share over three seasons 0.67 and his share adjusted for a change of level 0.66, each
+    edge''s 90% interval above zero, the edge over three seasons a small one). It does not predict whether a player
+    is back: a room lists those with eligibility left by Sparvi''s estimate who are not in the portal. One season
+    does not settle it; the full season is scored again after the January final. The version on the board is that
+    model run again with 2026 among the seasons it learns from, which no test has scored yet, and the tested predictions
+    were made as of May 1; the board reads the model in December'
+  covers_added: 2026-12-10 (version 2.0.0). It is this card's experimental reason, word for word; change the two
+    together. The test, its rows and its gate are the clean_test's
+  limits: One season, registered after the season was opened for other models. The tested predictions were made
+    as of May 1; the board reads the model in December. Whether a player is back is Matt's rule, not a forecast.
+    A share says who gets the work, not how well he plays. The tested file was made by the freeze, which read the
+    store as of the day it ran; the board's model is made by the refit, which reads it as of a date. Run as of May
+    1 the refit chose the frozen file's trials and agrees with it at rank correlation 0.998 within position, not
+    byte for byte (cfb/research/output/refit_rehearsal_share_back_20260501.json, the same bytes in two runs). The
+    served model agrees with the refit's predictions at rank correlation 0.997 within position, not byte for byte
+    (cfb/research/output/serve_share_back.json; pandas 3.1.1 to 3.1.2 between the two runs).
   stored_result:
-    record: cfb/research/output/vault_2026_first.json
-    candidate: share
-    reason: Version 1.0.0 is the vault candidate's procedure, as for cfb_system_fit 2.0.0 and cfb_player_profile
-      2.0.0 (Matt, 2026-12-04). Its registered test was the one opening of the 2026 season; running it through folds
-      each week would rerun a 40-trial search, and a sealed season cannot be opened twice. The weekly report restates
-      that opening's record and fits nothing. The gate is unchanged. The record's second score, on the finished
+    record: cfb/research/output/vault_2026_share_back_first.json
+    entry: share_back
+    reason: Version 2.0.0's registered test was its one reading of the 2026 season (December 10, 2026). The weekly
+      report restates that record and fits nothing. The gate is unchanged. The record's second score, on the finished
       season, is added after the January 25, 2027 final.
-experimental: 'it has one clean test, and the board reads it earlier than that test did. The procedure behind this
-  version was frozen before the 2026 season was read and scored once, on the regular season, on December 3, 2026
-  (9,224 players): it ranked players within a position by their share of their team''s work better than every registered
-  baseline (rank correlation 0.55 vs. his share last season 0.36, his share over three seasons 0.36 and his share
-  adjusted for a change of level 0.38, each edge''s 90% interval above zero). One season does not settle it; the
-  full season is scored again after the January final. The version on the board is that procedure run again with
-  2026 among the seasons it learns from, which no test has scored yet. And the tested predictions were made as of
-  May 1, after the transfer window; the board reads the model in December. Read on December 3, 2025, the same procedure
-  ordered the 2026 players within a position much as the tested predictions did (rank correlation 0.94), and that
-  reading was not scored'
+    amended: '2026-12-10: version 1''s block restated the opening''s share candidate (cfb/research/output/vault_2026_first.json);
+      version 2.0.0 is the share-back model, whose test is its own'
+experimental: 'it has one clean test, and the board reads it earlier than that test did. The model behind this version
+  was registered on December 9, 2026, after the 2026 season had been opened for other models, and scored once on
+  that season''s regular season (4,628 players who were back with their team): it ranked players within a position
+  by their share of their team''s work better than every registered baseline (rank correlation 0.68 vs. his share
+  last season 0.66, his share over three seasons 0.67 and his share adjusted for a change of level 0.66, each edge''s
+  90% interval above zero, the edge over three seasons a small one). It does not predict whether a player is back:
+  a room lists those with eligibility left by Sparvi''s estimate who are not in the portal. One season does not
+  settle it; the full season is scored again after the January final. The version on the board is that model run
+  again with 2026 among the seasons it learns from, which no test has scored yet, and the tested predictions were
+  made as of May 1; the board reads the model in December'

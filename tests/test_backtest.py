@@ -706,3 +706,18 @@ def test_a_stored_result_in_the_research_scorers_shape_is_restated_and_its_verdi
     bad["baselines"]["continues"]["edge"]["ci90"][0] = -0.01               # an interval that reaches zero, and a pass claimed
     with pytest.raises(ValueError, match="does not follow"):
         runner._research_scored(bad, spec, 2026)
+
+
+def test_a_stored_result_under_its_own_key_is_restated_as_the_candidates_are():
+    """cfb_player_share 2.0.0: a test registered after the opening keeps its result under its own key (`entry`)."""
+    from types import SimpleNamespace
+
+    from backtest import runner
+    rel = "cfb/research/output/vault_2026_share_back_first.json"
+    m = SimpleNamespace(name="cfb_player_share", version="2.0.0", card={"backtest": {}})
+    spec = {"preregistered_at": "2026-12-09", "primary_metric": "spearman_r", "stored_result": {"record": rel, "entry": "share_back"}}
+    rep = runner.stored(m, spec)
+    rec = json.loads((runner.ROOT / rel).read_text(encoding="utf-8"))
+    assert rep["kind"] == "stored" and rep["passed"] == rec["share_back"]["passed"] is True
+    assert rep["evaluation"]["point"] == rec["share_back"]["within"] and rep["stored"]["candidate"] == "share_back"
+    assert rep["stored"]["run"] == rec["opening"]["run"] and set(rep["evaluation"]["baselines"]) == {"continues", "three_season", "translated"}
