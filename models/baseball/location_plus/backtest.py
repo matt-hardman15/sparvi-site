@@ -1,11 +1,12 @@
-"""Location+ in the backtest harness: the proposed 4.0.0, the same grade trained to move less between seeds (LOC-STABLE).
+"""Location+ in the backtest harness: 4.0.0, the same grade as 3.0.x trained to move less between seeds (LOC-STABLE).
 
 Location+ (3.0.0, LOC-TYPE) grades the location given the pitch: the prediction of a model on shape, count, batter side
 and location, minus the prediction of the same model without location, averaged over a pitcher's pitches. As a
 difference of two models it carries the seed noise of both: 0.70 points between two seeds on the development folds,
 24% of pitchers moving more than 1 (baseball/pitch_quality/output/development_location_stability.json). The candidate
 trains both models at learning rate 0.005 in bags of 20 (CANDIDATE), which cut that to 0.29 points and 2% with the same
-r against next-season results. This module tests the candidate; train.py is unchanged until it passes.
+r against next-season results. It passed this test on Dec 1 2026 and train.py trains it since Dec 10 (LOC-STABLE
+part 2); CANDIDATE keeps its name, the setup the block was registered with.
 
 Fold (season t): fit on the two seasons ending at t-2, grade season t-1 pitchers as of March 1 of season t, score
 against season t run value per 100 pitches. Baselines on the same pitchers: the location-only features of Location+

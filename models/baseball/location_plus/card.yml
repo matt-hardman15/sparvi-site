@@ -56,7 +56,6 @@ published_in:
 - baseball/tools/rule-5
 backtest:
   preregistered_at: '2026-11-19'
-  candidate: 4.0.0
   candidate_spec: 'Location value given shape: the prediction of a model on shape, count, batter side and location,
     minus the prediction of the same model without location, averaged over a pitcher''s pitches. Chosen on development
     folds that never read 2026 (baseball/pitch_quality/output/development_location.json: outcomes 2024 and 2025;
@@ -123,7 +122,11 @@ backtest:
     is made for seed stability, which this test does not measure (stability.py does, after the change), and on the
     development folds the two trainings'' r differed by less than the seed spread. The 2026 outcomes have been read
     once already, by 3.0.0''s test of this block (r 0.157). This is a second registered test on that season; the
-    candidate and its training were chosen without it.'
+    candidate and its training were chosen without it.
+
+    2026-12-10 (LOC-STABLE part 2): the `candidate: 4.0.0` line is removed. 4.0.0 passed this block on Dec 1 and
+    train.py now trains it, so the block tests the published version; nothing else in it changed. `candidate_training`
+    stays as the record of how the training was chosen.'
 challengers: []
 history:
 - version: 1.0.1
