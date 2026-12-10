@@ -3,7 +3,7 @@ name: cfb_player_profile
 title: CFB player profile
 sport: cfb
 status: champion
-version: 2.0.4
+version: 2.0.5
 owner: Matt
 spec: 'A broad, position-specific profile for college football QBs, RBs, WRs, and TEs, in two parts. What he did:
   efficiency, risk, situational, usage, and style components (cfb/profile/features.yml), each normalized for the

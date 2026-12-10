@@ -9,6 +9,8 @@ Three problems, each a row a player and an outcome season, each with the baselin
   fit     For a player whose portal entry names a program: his share of that program's work (zero if he was not
           there). The fit model's registered outcome. Baselines: `share_before`, `translated`, and `room` (his
           translated share as a part of everyone expected in that program's room).
+  share_back  The share problem on players who were on the same team next season and had not filed a portal entry by
+          the decision date (SHARE-LEVEL, Dec 9 2026): his share given that he is back. Same outcome and baselines.
   stay    Is he on the same team next season? Baselines: `no_entry` (he has not entered the portal) and `eligibility`
           (seasons he has left).
 
@@ -21,6 +23,7 @@ game-by-game points) are groups like any other: in or out is the search's choice
 """
 from __future__ import annotations
 
+import dataclasses
 import re
 
 import numpy as np
@@ -136,10 +139,15 @@ def _stay_cols(r: pd.DataFrame, elig_median: float | None = None) -> pd.DataFram
 
 # Which rows of a season each problem holds, from what is known before the season. For a finished season this is the
 # same set as "the outcome exists" (the freeze job checks that on the last finished season before it writes anything).
+def _no_entry(d: pd.DataFrame) -> pd.Series:
+    return d["who_portal_in"].astype(float).fillna(0.0) == 0
+
+
 MEMBER = {"share": lambda d: d["on_team_last_season"] == 1,
+          "share_back": lambda d: (d["on_team_last_season"] == 1) & _no_entry(d),
           "fit": lambda d: (d["m_dst"] == 1) & (d["season"] >= FIT_FIRST),
           "stay": lambda d: (d["on_team_last_season"] == 1) & (d["m_last"] == 1)}
-COLS = {"share": _share_cols, "fit": _fit_cols, "stay": _stay_cols}
+COLS = {"share": _share_cols, "share_back": _share_cols, "fit": _fit_cols, "stay": _stay_cols}
 
 
 def vault_rows(name: str, season: int, ctx: store.Ctx | None = None, features=None) -> pd.DataFrame:
@@ -156,6 +164,13 @@ def share(d: pd.DataFrame) -> Problem:
     base = ["continues", "three_season", "translated"]
     return Problem("share", r, groups(r, ["share_l1", "share_l2", "share_l3"], baselines=tuple(base)), base,
                    test_seasons=tuple(t for t in TEST if t <= r["season"].max()), first_train=FIRST_OUTCOME, rank_by=RANK_BY)
+
+
+def share_back(d: pd.DataFrame) -> Problem:
+    """`share` on the players who were back with no entry filed: the rows of cfb/research/share_back.py `back`, the
+    problem its registered test froze (models/cfb/player_share/card.yml `clean_test`)."""
+    r = d[(d["on_team_last_season"] == 1) & (d["y_stay"] == 1) & _no_entry(d)]
+    return dataclasses.replace(share(r), name="share_back")
 
 
 def fit(d: pd.DataFrame) -> Problem:
@@ -180,7 +195,7 @@ def stay(d: pd.DataFrame) -> Problem:
                    base, test_seasons=tuple(t for t in TEST if t <= r["season"].max()), first_train=FIRST_OUTCOME, rank_by=RANK_BY)
 
 
-BUILDERS = {"share": share, "fit": fit, "stay": stay}
+BUILDERS = {"share": share, "share_back": share_back, "fit": fit, "stay": stay}
 
 
 def build(name: str) -> Problem:
