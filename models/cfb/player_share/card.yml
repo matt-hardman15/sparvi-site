@@ -118,6 +118,34 @@ clean_test:
     the season's block date); each has its own record and is refused a second time.
   run_by: cfb/research/vault.py `share_back`, by `python -m cfb.research.vault --share-back` on main, on Matt's
     go
+  opened:
+    which: share_back_first
+    read_on: '2026-12-10'
+    as_of: '2026-12-03'
+    run: '48443144104'
+    record: cfb/research/output/vault_2026_share_back_first.json
+    passed: true
+    rows_scored: 4628
+    within: 0.6753
+    baselines:
+      continues:
+        within: 0.6566
+        edge: 0.0188
+        edge_90:
+        - 0.0085
+        - 0.0285
+      three_season:
+        within: 0.6659
+        edge: 0.0095
+        edge_90:
+        - 0.0003
+        - 0.018
+      translated:
+        within: 0.6566
+        edge: 0.0188
+        edge_90:
+        - 0.0082
+        - 0.0286
 live_window:
   unit: seasons
   min: 1
