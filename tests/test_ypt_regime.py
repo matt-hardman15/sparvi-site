@@ -88,3 +88,36 @@ def test_the_level_factor_reads_only_seasons_before_the_fold():
     assert abs(c - 0.08 / np.mean([0.10, 0.20, 0.06, 0.10])) < 1e-12 and c < 1        # 2022's entrants over 2021-22's rows
     assert Y.share_level(lab.assign(y=np.where(lab["season"] >= 2023, 9.0, lab["y"])), 2023, "WR") == c   # later seasons unread
     assert abs(Y.share_level(lab, 2023, "TE") - 0.04 / 0.07) < 1e-12
+
+
+def _play_lab(n=60, seed=0):
+    rng = np.random.default_rng(seed)
+    rows = []
+    for s in (2021, 2022, 2023, 2024):
+        for i in range(n):
+            g = "WR" if i % 3 else "TE"
+            l1 = float(rng.choice([0.0, rng.uniform(0.01, 0.2)]))
+            rows.append({"season": s, "segment": g, "entity": f"{s}-{i}", "share_l1": l1, "dst_class_change": float(rng.integers(-1, 2)),
+                         "who_elig_left": float(rng.integers(1, 4)), "dst_room_trn_norm_share": float(rng.uniform(0, 0.3)),
+                         "y": float(rng.uniform(0.02, 0.2)) if (l1 > 0 or rng.uniform() < 0.3) else 0.0})
+    return pd.DataFrame(rows)
+
+
+def test_the_calibration_rows_read_only_seasons_before_the_fold():
+    lab = _play_lab()
+    pred = pd.Series(0.05, index=lab.index)
+    late = pred.where(lab["season"] < 2023, 9.0)                  # any prediction from the fold on would show
+    cal = Y.calibration_rows(lab, [pred, late], [0, 1], 2023)
+    assert set(cal["season"]) == {2022} and np.allclose(cal["fit_share"], 0.05)
+    assert set(Y.calibration_rows(lab, [pred], [0], 2025)["season"]) == {2022, 2023, 2024}
+
+
+def test_the_play_model_learns_that_a_player_who_played_last_season_plays():
+    lab = _play_lab(300)
+    cal = Y.calibration_rows(lab, [pd.Series(0.06, index=lab.index)], [0], 2024)
+    m = Y.play_model(cal)
+    assert m["coef"]["played"] > 0
+    x = cal.head(2).assign(share_l1=[0.0, 0.15])
+    p0, p1 = Y.play_prob(m, x)
+    assert p1 > p0
+    assert set(m["a"]) == {"WR", "TE"} and all(v > 0 for v in m["c"].values())

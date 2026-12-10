@@ -76,6 +76,30 @@ The rule is the first run's: on 2023 and 2024 together the mean absolute miss of
 with a 90% interval below zero, and the rank correlation is not lower; 2025 apart. Own resampling (R.SEED + 2), so the
 earlier runs' numbers reproduce exactly. A pass is put to Matt; registering it is his decision.
 
+Fifth run (Dec 10; Matt: build the chance-of-playing term and run it): the fourth run found most of the share's excess
+in transfers who had no work at all the season after (a quarter of wide receivers, a third of tight ends, carrying two
+thirds to four fifths of the excess). Two variants of the share, each with the record's (pooled) rate so that only the
+share moves, each learned only from the fit's own out-of-sample predictions on seasons before the fold:
+
+  calibration rows  for fold t, every receiver pair of the fit problem in seasons 2022 to t-1 with the mean prediction
+                    of the trials the search chose for t (each trial predicts a season from the seasons before it,
+                    search.walk_forward; clipped to 0..1 as the test predictions are). Those trials were chosen partly
+                    on their ranking of t-1 and t-2, so the rows are not untouched by the choice; what is fitted on them
+                    is a level and a chance, not a ranking
+  play     share = P(plays) x a(position) x the fit's share. P(plays): a logistic regression (scikit-learn, L2, C = 1,
+           inputs standardised, a missing input given the calibration rows' median) of "his share at the destination
+           was above zero" on six inputs and a tight end indicator: log(fit share + 0.005), played last season
+           (share_l1 > 0), log(share_l1 + 0.005), dst_class_change, who_elig_left, dst_room_trn_norm_share.
+           a(position): his actual share over the fit's, summed over the calibration rows where it was above zero
+  calib    share = c(position) x the fit's share, c the actual over the fit's summed over every calibration row: the
+           control, which says whether `play` adds anything beyond the level
+
+Decided before the run: the rule is the first run's (on 2023 and 2024 together, the mean absolute miss of assembled
+yards lower than pooled's with a 90% interval below zero, and the rank correlation not lower); 2025 apart. Reported
+with no verdict: P(plays) against the actual rate of playing by fold and position, with its Brier score and the base
+rate's, and `play` against `calib`. Own resampling seed (R.SEED + 3), so the earlier runs' numbers reproduce. A pass is
+put to Matt; registering it is his decision.
+
 The descriptive table (each season's yards per target and targets per pass play by position) covers 2014 to 2025.
 Row-level frames stay in memory; the file written holds counts and statistics only.
 """
@@ -386,6 +410,93 @@ def share_check(fs: pd.DataFrame, recv: pd.DataFrame, lab: pd.DataFrame) -> dict
     return out
 
 
+def calibration_rows(lab: pd.DataFrame, preds: list, chosen: list[int], t: int) -> pd.DataFrame:
+    """The calibration rows for fold t: the receiver pairs of seasons FIRST_PREDICTED to t-1 with the mean walk-forward
+    prediction of the trials chosen for t, clipped to 0..1. `lab`: the fit problem's rows; `preds`: by trial number."""
+    x = lab[(lab["season"] >= FIRST_PREDICTED) & (lab["season"] < t) & lab["segment"].astype(str).isin(REC)]
+    m = pd.concat([preds[n].reindex(x.index) for n in chosen], axis=1).mean(axis=1)
+    assert m.notna().all(), f"a calibration row for {t} has no prediction"
+    return x.assign(fit_share=np.clip(m.to_numpy(float), 0.0, 1.0), position=x["segment"].astype(str))
+
+
+def _play_x(d: pd.DataFrame, fill: dict | None = None) -> tuple[np.ndarray, dict]:
+    """The play model's inputs (fixed before the run), with a missing value given the calibration rows' median."""
+    s1 = d["share_l1"].astype(float).fillna(0.0)
+    x = pd.DataFrame({"fit": np.log(d["fit_share"].astype(float) + 0.005), "played": (s1 > 0).astype(float),
+                      "share_l1": np.log(s1 + 0.005), "class_change": d["dst_class_change"].astype(float),
+                      "elig_left": d["who_elig_left"].astype(float), "room": d["dst_room_trn_norm_share"].astype(float),
+                      "te": (d["position"].astype(str) == "TE").astype(float)}, index=d.index)
+    fill = fill or {c: float(x[c].median()) if x[c].notna().any() else 0.0 for c in x.columns}
+    return x.fillna(fill).to_numpy(float), fill
+
+
+def play_model(cal: pd.DataFrame) -> dict:
+    """P(plays) and a(position) from the calibration rows; c(position) for the control."""
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.preprocessing import StandardScaler
+    x, fill = _play_x(cal)
+    y = (cal["y"].astype(float) > 0).to_numpy()
+    sc = StandardScaler().fit(x)
+    lr = LogisticRegression(C=1.0, max_iter=1000).fit(sc.transform(x), y)
+    on = cal[cal["y"] > 0]
+    a = {g: float(v["y"].sum() / v["fit_share"].sum()) for g, v in on.groupby("position")}
+    c = {g: float(v["y"].sum() / v["fit_share"].sum()) for g, v in cal.groupby("position")}
+    return {"lr": lr, "scaler": sc, "fill": fill, "a": a, "c": c, "rows": int(len(cal)), "played": round(float(y.mean()), 3),
+            "coef": dict(zip(("fit", "played", "share_l1", "class_change", "elig_left", "room", "te"), np.round(lr.coef_[0], 4).tolist(), strict=True))}
+
+
+def play_prob(m: dict, d: pd.DataFrame) -> np.ndarray:
+    x, _ = _play_x(d, m["fill"])
+    return m["lr"].predict_proba(m["scaler"].transform(x))[:, 1]
+
+
+def play(recv: pd.DataFrame, lab: pd.DataFrame) -> dict:
+    """Fifth run: the `play` and `calib` variants of the share, with the record's rate."""
+    preds, chosen = _search["preds"], _search["chosen"]
+    feats = lab.assign(player=lab["entity"].astype(str), position=lab["segment"].astype(str))[["season", "player", "position", *PLAY_INPUTS]]
+    d = recv.merge(feats, on=["season", "player", "position"], how="left", validate="one_to_one")
+    assert len(d) == len(recv)
+    d["p_play"], d["share_play"], d["share_calib"] = np.nan, np.nan, np.nan
+    models, calibration = {}, {}
+    for t in sorted(int(s) for s in d["season"].unique()):
+        cal = calibration_rows(lab, preds, chosen[t], t)
+        # The captured trials are the search's: their mean on the fold's own rows is the fit share the rows carry.
+        own = lab[(lab["season"] == t) & lab["segment"].astype(str).isin(REC)]
+        mine = pd.concat([preds[n].reindex(own.index) for n in chosen[t]], axis=1).mean(axis=1).clip(0.0, 1.0)
+        key = dict(zip(zip(own["entity"].astype(str), own["segment"].astype(str), strict=True), mine.to_numpy(float), strict=True))
+        k_ = (d["season"] == t).to_numpy()
+        got = np.array([key[(i, g)] for i, g in zip(d.loc[k_, "player"], d.loc[k_, "position"], strict=True)])
+        assert np.allclose(got, d.loc[k_, "fit_share"].to_numpy(float), atol=1e-12), f"fold {t}: the captured trials are not the search's"
+        m = models[t] = play_model(cal)
+        k = (d["season"] == t).to_numpy()
+        x = d.loc[k]
+        p_ = play_prob(m, x)
+        d.loc[k, "p_play"] = p_
+        d.loc[k, "share_play"] = p_ * x["position"].map(m["a"]).to_numpy(float) * x["fit_share"].to_numpy(float)
+        d.loc[k, "share_calib"] = x["position"].map(m["c"]).to_numpy(float) * x["fit_share"].to_numpy(float)
+        for g, z in d.loc[k].groupby("position"):
+            z = z[z["share_actual"].notna()]
+            act = (z["share_actual"] > 0).to_numpy(float)
+            calibration.setdefault(str(t), {})[str(g)] = {
+                "rows": int(len(z)), "predicted": round(float(z["p_play"].mean()), 3), "actual": round(float(act.mean()), 3),
+                "brier": round(float(np.mean((z["p_play"].to_numpy(float) - act) ** 2)), 4),
+                "brier_base_rate": round(float(np.mean((m["played"] - act) ** 2)), 4)}
+    for name in ("play", "calib"):
+        d[f"rebuilt_{name}"] = d[f"share_{name}"] * d["dropbacks"] * d["ypt_pooled"]
+    assert d[["rebuilt_play", "rebuilt_calib"]].notna().all().all(), "a receiver has no share under play or calib"
+    a = assembled(d, ("pooled", "play", "calib"), seed=R.SEED + 3)
+    rng = np.random.default_rng(R.SEED + 3)
+    versus = {k: _paired(d[d["season"].isin(s)].reset_index(drop=True), "rebuilt_play", "rebuilt_calib", rng)
+              for k, s in (("consistent", CONSISTENT), ("break", BREAK))}
+    shares = {str(int(t)): {str(g): {v: round(float(x[f"share_{v}"].sum() / x["share_actual"].sum()), 3) for v in ("play", "calib")}
+                            for g, x in z[z["share_actual"].notna()].groupby("position")} for t, z in d.groupby("season")}
+    return {"models": {str(t): {"calibration_rows": m["rows"], "played": m["played"], "a": {g: round(v, 4) for g, v in m["a"].items()},
+                                "c": {g: round(v, 4) for g, v in m["c"].items()}, "coef": m["coef"], "chosen": chosen[t]}
+                       for t, m in models.items()},
+            "calibration": calibration, "assembled": a, "verdict": verdict(a, ("pooled", "play", "calib")),
+            "play_against_calib": versus, "share_over_actual": shares}
+
+
 def _share_variant(d: pd.DataFrame, name: str, seed: int) -> dict:
     """A variant that changes the share (column share_<name>) and takes the last1 rate, measured as the others are."""
     d = d.copy()
@@ -417,6 +528,30 @@ def _share_variant(d: pd.DataFrame, name: str, seed: int) -> dict:
 _models: dict = {}
 _loader: list = []                   # the published folds' loader, whose seasons are already built
 _labels: list = []                   # the fit problem's rows (season, segment, label), kept by `_fit_with_labels`
+_search: dict = {"preds": [], "chosen": {}}   # the search's walk-forward predictions by trial, and its choice by fold
+PLAY_INPUTS = ("share_l1", "dst_class_change", "who_elig_left", "dst_room_trn_norm_share")
+FIRST_PREDICTED = 2022               # the first season the fit search predicts (matrix_problems.FIT_FIRST + 1)
+
+
+def _search_kept(S):
+    """search.walk_forward and search.select, keeping each trial's predictions and each fold's chosen trials (memory)."""
+    wf, sel, run = S.walk_forward, S.select, S.run
+
+    def walk_forward(p, trial, rows=None):
+        out = wf(p, trial, rows)
+        _search["preds"].append(out)
+        return out
+
+    def select(p, by_season, t, *a, **k):
+        out = sel(p, by_season, t, *a, **k)
+        _search["chosen"][int(t)] = list(out)
+        return out
+
+    def run_(p, *a, **k):
+        _search["preds"].clear()
+        _search["chosen"].clear()
+        return run(p, *a, **k)
+    S.walk_forward, S.select, S.run = walk_forward, select, run_
 
 
 def _fit_with_labels(original):
@@ -424,7 +559,9 @@ def _fit_with_labels(original):
     def wrapped(d):
         p = original(d)
         assert int(p.rows["season"].max()) <= LAST_SEASON, "the fit problem reads a season after 2025"
-        _labels[:] = [p.rows[["season", "segment", "y"]].copy()]
+        missing = [c for c in PLAY_INPUTS if c not in p.rows.columns]
+        assert not missing, f"the fit problem has no {missing}"
+        _labels[:] = [p.rows[["season", "segment", "y", "entity", *PLAY_INPUTS]].copy()]
         return p
     return wrapped
 
@@ -451,6 +588,8 @@ def main() -> int:
     a = ap.parse_args()
     from cfb.research import matrix_problems as MP
     MP.fit = _fit_with_labels(MP.fit)
+    from cfb.research import search as S
+    _search_kept(S)
     fs = R.fit_shares(a.trials)
     seasons = sorted(int(s) for s in fs["season"].unique())
     assert max(seasons) <= LAST_SEASON, seasons
@@ -480,10 +619,12 @@ def main() -> int:
            "joint": None,
            "share_check": None,
            "level": None,
+           "play": None,
            "code": os.environ.get("GITHUB_SHA", ""), "run": os.environ.get("GITHUB_RUN_ID", "")}
     res["joint"] = joint(recv, res["seasons_recorded"])
     res["share_check"] = share_check(fs, recv, _labels[0])
     res["level"] = level(recv, _labels[0])
+    res["play"] = play(recv, _labels[0])
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(res["seasons_recorded"]), flush=True)
@@ -491,6 +632,8 @@ def main() -> int:
     print(json.dumps(res["verdict"]), flush=True)
     print(json.dumps({"factor": res["joint"]["factor"], "verdict": res["joint"]["verdict"],
                       **{k: res["joint"]["assembled"][k]["joint"] for k in ("consistent", "break")}}), flush=True)
+    print(json.dumps({"verdict": res["play"]["verdict"], "calibration": res["play"]["calibration"],
+                      **{k: {v: res["play"]["assembled"][k][v] for v in ("play", "calib")} for k in ("consistent", "break")}}), flush=True)
     print(json.dumps({"factor": res["level"]["factor"], "verdict": res["level"]["verdict"],
                       **{k: res["level"]["assembled"][k]["level"] for k in ("consistent", "break")}}), flush=True)
     return 0
