@@ -148,6 +148,6 @@ That is enough to change how an individual pitcher reads and not enough to reord
 
 **What it can't tell you.** Velocity is not adjusted. The correction overshoots at altitude by about a point, so the true allowance is a little smaller than shown. A factor describes a park's average effect over two seasons, not a given night's weather. Only Stuff+ is adjusted here: Location+ and Pitching+ are as recorded. Park effects on hitters' numbers are a separate question and are not measured. The adjusted grades are an analysis beside the published ones; the published grades change only when the models are retrained with the adjustment.
 
-Code: [`baseball/altitude/`](https://github.com/matt-hardman15/sparvi-site/tree/main/baseball/altitude) · Models: {{< meta models.stuff_plus >}}. Data: Baseball Savant (Statcast). Sparvi is not affiliated with MLB or any club.
+Models: {{< meta models.stuff_plus >}}. Data: Baseball Savant (Statcast). Sparvi is not affiliated with MLB or any club.
 
 </details>

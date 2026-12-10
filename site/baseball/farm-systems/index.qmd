@@ -295,5 +295,4 @@ That doesn't prove farm systems don't matter. Two seasons and {{< meta baseball.
 
 **What this can't tell you.** Whether an org's methods work for any one player; development that changes a player's level before he reaches Triple-A or across a whole season rather than between halves; anything about the lower minors. Correlation across orgs isn't causation in either direction: an org's roster construction, park, and promotion habits all feed its score.
 
-Code: [`baseball/farm_systems/`](https://github.com/matt-hardman15/sparvi-site/tree/main/baseball/farm_systems)
 </details>

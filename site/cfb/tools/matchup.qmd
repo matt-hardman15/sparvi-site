@@ -95,7 +95,7 @@ Pick two teams and where they play. The page works out what the current [power r
 ```
 
 ::: {.note}
-Model version: [{{< meta models.cfb_power_rating >}}](https://github.com/matt-hardman15/sparvi-site/tree/main/models/cfb/power_rating/card.yml) ({{< meta models.cfb_power_rating_status >}}).
+Model version: {{< meta models.cfb_power_rating >}} ({{< meta models.cfb_power_rating_status >}}).
 :::
 
 <details class="method" id="method">

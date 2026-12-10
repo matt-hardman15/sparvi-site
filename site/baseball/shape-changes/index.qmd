@@ -123,5 +123,4 @@ Two examples of how the slowed-breaking-ball case plays out. Cole Ragans's slide
 
 **Caveats.** *Survivorship:* pitchers who didn't come back with 100+ pitches of that pitch type are excluded, and those may be the ones whose velocity didn't return, so fastball persistence is probably understated if anything. *Pitch labels:* a relabeled pitch (slider to sweeper) can look like a shape change. *Sample:* subgroups are small ({{< meta baseball.shape_fb_loss_n >}} fastballs lost 1+ mph), so the direction is clearer than the exact percentages.
 
-Code: [`baseball/shape_stability/`](https://github.com/matt-hardman15/sparvi-site/tree/main/baseball/shape_stability)
 </details>
