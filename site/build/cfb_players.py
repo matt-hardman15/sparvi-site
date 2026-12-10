@@ -1034,9 +1034,11 @@ def ol_summary(p: dict) -> str:
 
 
 def ol_takeaway(p: dict) -> str:
-    """One sentence by template from his own record. There is nothing he did to report, so it says that and gives what
-    the rosters do hold: his listed size, a change in his listed weight, and where he stands."""
-    parts = ["The record has no statistics for an offensive lineman, so this page cannot say how he played"]
+    """By template from his own record. There is nothing he did to report, so the first sentence says that; a second
+    gives what the rosters do hold: his listed size or a change in his listed weight, and where he stands. Two sentences:
+    as one list the facts ran on from the clause before them (Dec 9 2026)."""
+    lead = "The record has no statistics for an offensive lineman, so this page cannot say how he played."
+    parts = []
     size, moved = ol_size(p), ol_weights(p)
     if moved:
         a, b = moved
@@ -1047,7 +1049,10 @@ def ol_takeaway(p: dict) -> str:
         parts.append(f"he has committed to {p['dest']}")
     elif p.get("left") is not None:
         parts.append(f"he has {count(int(p['left']), 'season')} left" + ("" if p.get("left_by") else " by an estimate"))
-    return listing(parts) + "."
+    if not parts:
+        return lead
+    said = listing(parts)
+    return f"{lead} {said[0].upper()}{said[1:]}."
 
 
 def ol_titles(p: dict, dup: bool, current: bool = False) -> tuple[str, str]:

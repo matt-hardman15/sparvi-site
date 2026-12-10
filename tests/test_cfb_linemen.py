@@ -99,13 +99,15 @@ def test_the_summary_takeaway_title_and_description_say_who_he_is_and_that_there
     assert s == ("Otto Wall is an offensive tackle from Alpha State (Group of Five), listed at 6'5\", 305 pounds. He entered the transfer portal on "
                  "December 2, 2026. He has been on Alpha State's roster in 2025 and 2026. The record has no statistics for offensive linemen.")
     t = CP.ol_takeaway(p)
-    assert t == ("The record has no statistics for an offensive lineman, so this page cannot say how he played, his listed weight went from 290 "
+    assert t == ("The record has no statistics for an offensive lineman, so this page cannot say how he played. His listed weight went from 290 "
                  "pounds in 2025 to 305 in 2026, and he has 2 seasons left by an estimate.")
     assert _numbers(t) <= {"290", "2025", "305", "2026", "2"}
     same = {**p, "seasons": [{**x, "wt": 305} for x in p["seasons"]]}                        # no change: the size itself
-    assert "he is listed at 6'5\", 305 pounds" in CP.ol_takeaway(same)
+    assert "how he played. He is listed at 6'5\", 305 pounds, and he has 2 seasons left by an estimate." in CP.ol_takeaway(same)
     g = {**_guard(), "window": 2027}
-    assert CP.ol_takeaway(g) == "The record has no statistics for an offensive lineman, so this page cannot say how he played, and he has committed to Alpha State."
+    assert CP.ol_takeaway(g) == "The record has no statistics for an offensive lineman, so this page cannot say how he played. He has committed to Alpha State."
+    bare = {**g, "dest": None, "left": None}                                                 # nothing else on record: the first sentence alone
+    assert CP.ol_takeaway(bare) == "The record has no statistics for an offensive lineman, so this page cannot say how he played."
     assert "Gus Pull is an interior offensive lineman from Gamma (FCS)." in CP.ol_summary(g)        # no size: none said
     title, desc = CP.ol_titles(p, False, True)
     assert title == "Otto Wall transfer portal: size and status" and "stats" not in title and 120 <= len(desc) <= 155 and "6 ft 5 in, 305 pounds" in desc
