@@ -454,8 +454,12 @@ def play(recv: pd.DataFrame, lab: pd.DataFrame) -> dict:
     """Fifth run: the `play` and `calib` variants of the share, with the record's rate."""
     preds, chosen = _search["preds"], _search["chosen"]
     feats = lab.assign(player=lab["entity"].astype(str), position=lab["segment"].astype(str))[["season", "player", "position", *PLAY_INPUTS]]
-    d = recv.merge(feats, on=["season", "player", "position"], how="left", validate="one_to_one")
+    d = recv.merge(feats, on=["season", "player", "position"], how="left", validate="one_to_one", suffixes=("", "_fit"))
     assert len(d) == len(recv)
+    for c in PLAY_INPUTS:                # a column the receivers' rows already carry (share_l1) must be the fit problem's
+        if f"{c}_fit" in d.columns:
+            assert np.allclose(d[c].astype(float), d[f"{c}_fit"].astype(float), equal_nan=True), f"{c} differs from the fit problem's"
+            d = d.drop(columns=f"{c}_fit")
     d["p_play"], d["share_play"], d["share_calib"] = np.nan, np.nan, np.nan
     models, calibration = {}, {}
     for t in sorted(int(s) for s in d["season"].unique()):

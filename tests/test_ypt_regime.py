@@ -121,3 +121,20 @@ def test_the_play_model_learns_that_a_player_who_played_last_season_plays():
     p0, p1 = Y.play_prob(m, x)
     assert p1 > p0
     assert set(m["a"]) == {"WR", "TE"} and all(v > 0 for v in m["c"].values())
+
+
+def test_play_runs_on_receiver_rows_that_already_carry_share_l1(monkeypatch):
+    lab = _play_lab(120)
+    rng = np.random.default_rng(1)
+    pred = pd.Series(rng.uniform(0.02, 0.12, len(lab)), index=lab.index)
+    monkeypatch.setitem(Y._search, "preds", [pred])
+    monkeypatch.setitem(Y._search, "chosen", {2023: [0], 2024: [0]})
+    x = lab[lab["season"].isin([2023, 2024])]
+    recv = pd.DataFrame({"season": x["season"], "player": x["entity"], "position": x["segment"], "fit_share": pred[x.index],
+                         "share_actual": x["y"], "share_l1": x["share_l1"], "dropbacks": 400.0,
+                         "ypt_pooled": 8.0, "actual": x["y"] * 400 * 8.0}).reset_index(drop=True)
+    monkeypatch.setattr(Y, "assembled", lambda d, v, seed: {"consistent": {}, "break": {}})
+    monkeypatch.setattr(Y, "verdict", lambda a, v: {})
+    monkeypatch.setattr(Y, "_paired", lambda *a, **k: {})
+    out = Y.play(recv, lab)
+    assert set(out["models"]) == {"2023", "2024"} and out["calibration"]["2024"]["WR"]["rows"] > 0
