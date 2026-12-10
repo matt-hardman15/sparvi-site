@@ -218,6 +218,7 @@ backtest:
       season, is added after the January 25, 2027 final.
     amended: '2026-12-10: version 1''s block restated the opening''s share candidate (cfb/research/output/vault_2026_first.json);
       version 2.0.0 is the share-back model, whose test is its own'
+restated_stays_experimental: true
 experimental: 'it has one clean test, and the board reads it earlier than that test did. The model behind this version
   was registered on December 9, 2026, after the 2026 season had been opened for other models, and scored once on
   that season''s regular season (4,628 players who were back with their team): it ranked players within a position

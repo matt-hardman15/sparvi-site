@@ -242,6 +242,40 @@ def test_stale_backtest_with_a_candidate_or_an_experimental_flag(tmp_path, monke
     assert require_passing("toy", root=tmp_path)["state"] == "experimental"
 
 
+def test_a_restated_pass_keeps_a_flagged_card_experimental(tmp_path, monkeypatch):
+    """Matt, Dec 10 2026: a card with `restated_stays_experimental` keeps its experimental label while its passing report
+    only restates a stored result; a run of the folds validates it, and a card without the flag is validated as before."""
+    import json
+
+    from backtest.gate import require_passing
+    monkeypatch.delenv("GITHUB_EVENT_NAME", raising=False)
+
+    def kind(d, k):
+        f = d / "backtest" / "1.0.0.json"
+        f.write_text(json.dumps(json.loads(f.read_text(encoding="utf-8")) | {"kind": k}), encoding="utf-8")
+
+    d = _toy_card(tmp_path, experimental="the served model is not the tested one", restated_stays_experimental=True)
+    _toy_report(d, "1.0.0", 1)
+    kind(d, "stored")
+    st = require_passing("toy", root=tmp_path)
+    assert st["state"] == "experimental" and st["reason"] == "the served model is not the tested one"
+    kind(d, "folds")
+    assert require_passing("toy", root=tmp_path)["state"] == "validated"
+    d = _toy_card(tmp_path, experimental="the served model is not the tested one")
+    _toy_report(d, "1.0.0", 1)
+    kind(d, "stored")
+    assert require_passing("toy", root=tmp_path)["state"] == "validated"
+
+
+def test_only_the_share_card_keeps_a_restated_pass_experimental():
+    """The flag is set where Matt decided it (cfb_player_share 2.0.0); the other stored-result cards stay as decided on
+    Dec 9 ("validated stands"). Adding it to another card is his decision, and this test changes with it."""
+    from sparvi import registry
+    flagged = sorted(m.name for m in registry.models() if m.card.get("restated_stays_experimental"))
+    assert flagged == ["cfb_player_share"]
+    assert all(registry.get(n).card.get("experimental") for n in flagged)
+
+
 def test_publish_gate(tmp_path):
     import json
 
