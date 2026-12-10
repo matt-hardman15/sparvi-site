@@ -22,18 +22,25 @@ Folds: grade 2025 with offsets from 2023-2024; grade 2026 with offsets from 2024
 first and confirmed on the second.
 
     python baseball/pitch_quality/develop_park.py
+    python baseball/pitch_quality/develop_park.py one_season
 
 Writes output/development_park.json.
+
+`one_season` (Dec 10 2026, for the retrain that ships the scale form): the refresh holds one past season at both levels
+(Triple-A's window is two seasons, the current one included), so in production the offsets are fitted on the season
+before the current one. This grades 2026 with offsets from 2025 alone and writes output/development_park_one_season.json.
+The Stuff+ models are fitted as train.py fits them when they are not on disk (a runner has none).
 """
 from __future__ import annotations
 
 import json
+import sys
 
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
 from features import FEATURES, build_features
-from train import GROUPS, N_BAGS, OUT
+from train import CFG, GROUPS, N_BAGS, OUT, fit_kinds, load
 
 from sparvi.config import RAW
 
@@ -107,6 +114,8 @@ def adjust(a: pd.DataFrame, off: dict, form: str) -> pd.DataFrame:
 
 
 def _models() -> dict:
+    if not (OUT / "models" / "stuff_fastball_0.txt").exists():
+        return fit_kinds(pd.concat([load("mlb", y) for y in CFG.train_seasons], ignore_index=True), kinds=["stuff"])["stuff"]
     return {g: [lgb.Booster(model_file=str(OUT / "models" / f"stuff_{g}_{f}.txt")) for f in range(N_BAGS["stuff"])] for g in GROUPS}
 
 
@@ -163,12 +172,13 @@ def fold(models: dict, year: int, seasons: list[int], sd: float) -> dict:
 
 
 def main() -> None:
+    one = sys.argv[1:] == ["one_season"]
     sd = json.loads((OUT / "scale_reference.json").read_text(encoding="utf-8"))["stuff"]["sd"]
     models = _models()
     res = {"min_both": MIN_BOTH, "min_type": MIN_TYPE, "min_park": MIN_PARK, "altitude_parks": ALTITUDE, "forms": FORMS, "folds": {}}
-    for year, seasons in FOLDS.items():
+    for year, seasons in ({2026: [2025]} if one else FOLDS).items():
         res["folds"][str(year)] = fold(models, year, seasons, sd)
-    (OUT / "development_park.json").write_text(json.dumps(res, indent=1), encoding="utf-8", newline="\n")
+    (OUT / ("development_park_one_season.json" if one else "development_park.json")).write_text(json.dumps(res, indent=1), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

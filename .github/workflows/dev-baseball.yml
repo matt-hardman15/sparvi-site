@@ -29,6 +29,7 @@ on:
           - pitch_quality/develop_loc_gates.py
           - pitch_quality/develop.py
           - pitch_quality/develop_chain.py
+          - pitch_quality/develop_park.py
           - aaa_translation/develop.py
       args:
         description: "Arguments for the script (letters, digits, spaces and _ . : = , - only)"
