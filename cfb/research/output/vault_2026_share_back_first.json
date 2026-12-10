@@ -1,0 +1,422 @@
+{
+ "opening": {
+  "as_of": "2026-12-03",
+  "code": "9b78d75fa37e7a75525711f9899c37b34c64d942",
+  "frozen": {
+   "share_back": "cd1d5c73cabea35d2e691b4c5e7b2928603bd114d73dcca0e0c79c548e6c2646"
+  },
+  "games": {
+   "completed_games": 891,
+   "last": "2026-11-28"
+  },
+  "object": "vault/cfbm/openings/2026_share_back_first.json",
+  "run": "48443144104",
+  "season": 2026,
+  "which": "share_back_first"
+ },
+ "share_back": {
+  "baselines": {
+   "continues": {
+    "edge": {
+     "ci90": [
+      0.0085,
+      0.0285
+     ],
+     "est": 0.0188
+    },
+    "within": 0.6566
+   },
+   "three_season": {
+    "edge": {
+     "ci90": [
+      0.0003,
+      0.018
+     ],
+     "est": 0.0095
+    },
+    "within": 0.6659
+   },
+   "translated": {
+    "edge": {
+     "ci90": [
+      0.0082,
+      0.0286
+     ],
+     "est": 0.0188
+    },
+    "within": 0.6566
+   }
+  },
+  "boot": 2000,
+  "every_frozen_row": {
+   "baselines": {
+    "continues": {
+     "edge": {
+      "ci90": [
+       0.0093,
+       0.0253
+      ],
+      "est": 0.0174
+     },
+     "within": 0.3322
+    },
+    "three_season": {
+     "edge": {
+      "ci90": [
+       0.0197,
+       0.0337
+      ],
+      "est": 0.0268
+     },
+     "within": 0.3228
+    },
+    "translated": {
+     "edge": {
+      "ci90": [
+       0.0094,
+       0.0252
+      ],
+      "est": 0.0174
+     },
+     "within": 0.3322
+    }
+   },
+   "passed": true,
+   "pooled": 0.33,
+   "rows_frozen": 7900,
+   "rows_scored": 7900,
+   "within": 0.3496
+  },
+  "level": [
+   {
+    "actual": 0.1004,
+    "actual_median": 0.0,
+    "actual_median_of_the_rest": 0.365,
+    "actual_under_a_tenth": 0.7761,
+    "edge": -0.0284,
+    "edge_ci90": [
+     -0.0374,
+     -0.0191
+    ],
+    "last_season": "under 10%",
+    "miss_carried_forward": 0.0983,
+    "miss_projected": 0.1267,
+    "n": 469,
+    "players": 469,
+    "position": "QB",
+    "projected": 0.1107,
+    "projected_median": 0.0738,
+    "share_before": 0.0064
+   },
+   {
+    "actual": 0.3035,
+    "actual_median": 0.1196,
+    "actual_median_of_the_rest": 0.4687,
+    "actual_under_a_tenth": 0.4909,
+    "edge": 0.0216,
+    "edge_ci90": [
+     -0.0252,
+     0.0694
+    ],
+    "last_season": "10% to 30%",
+    "miss_carried_forward": 0.2973,
+    "miss_projected": 0.2757,
+    "n": 55,
+    "players": 55,
+    "position": "QB",
+    "projected": 0.3566,
+    "projected_median": 0.3366,
+    "share_before": 0.1937
+   },
+   {
+    "actual": 0.4694,
+    "actual_median": 0.5204,
+    "actual_median_of_the_rest": 0.6984,
+    "actual_under_a_tenth": 0.2667,
+    "edge": 0.0603,
+    "edge_ci90": [
+     0.0209,
+     0.1022
+    ],
+    "last_season": "30% to 50%",
+    "miss_carried_forward": 0.3246,
+    "miss_projected": 0.2642,
+    "n": 30,
+    "players": 30,
+    "position": "QB",
+    "projected": 0.4101,
+    "projected_median": 0.3931,
+    "share_before": 0.3775
+   },
+   {
+    "actual": 0.5559,
+    "actual_median": 0.6057,
+    "actual_median_of_the_rest": 0.8535,
+    "actual_under_a_tenth": 0.2308,
+    "edge": 0.0152,
+    "edge_ci90": [
+     -0.0528,
+     0.0798
+    ],
+    "last_season": "50% to 70%",
+    "miss_carried_forward": 0.3595,
+    "miss_projected": 0.3443,
+    "n": 26,
+    "players": 26,
+    "position": "QB",
+    "projected": 0.4564,
+    "projected_median": 0.4361,
+    "share_before": 0.6025
+   },
+   {
+    "actual": 0.7109,
+    "actual_median": 0.8649,
+    "actual_median_of_the_rest": 0.9131,
+    "actual_under_a_tenth": 0.1053,
+    "edge": 0.001,
+    "edge_ci90": [
+     -0.042,
+     0.0481
+    ],
+    "last_season": "70% and over",
+    "miss_carried_forward": 0.2492,
+    "miss_projected": 0.2481,
+    "n": 76,
+    "players": 76,
+    "position": "QB",
+    "projected": 0.7137,
+    "projected_median": 0.7673,
+    "share_before": 0.9138
+   },
+   {
+    "actual": 0.2231,
+    "actual_median": 0.003,
+    "actual_median_of_the_rest": 0.5462,
+    "actual_under_a_tenth": 0.6296,
+    "edge": -0.015,
+    "edge_ci90": [
+     -0.0249,
+     -0.0043
+    ],
+    "last_season": "all",
+    "miss_carried_forward": 0.1532,
+    "miss_projected": 0.1682,
+    "n": 656,
+    "players": 656,
+    "position": "QB",
+    "projected": 0.2286,
+    "projected_median": 0.1291,
+    "share_before": 0.1679
+   },
+   {
+    "actual": 0.0619,
+    "actual_median": 0.0034,
+    "actual_median_of_the_rest": 0.196,
+    "actual_under_a_tenth": 0.7773,
+    "edge": -0.0059,
+    "edge_ci90": [
+     -0.009,
+     -0.0028
+    ],
+    "last_season": "under 10%",
+    "miss_carried_forward": 0.0544,
+    "miss_projected": 0.0604,
+    "n": 777,
+    "players": 777,
+    "position": "RB",
+    "projected": 0.0617,
+    "projected_median": 0.0452,
+    "share_before": 0.0134
+   },
+   {
+    "actual": 0.2162,
+    "actual_median": 0.2184,
+    "actual_median_of_the_rest": 0.2814,
+    "actual_under_a_tenth": 0.2698,
+    "edge": 0.0057,
+    "edge_ci90": [
+     0.0002,
+     0.0116
+    ],
+    "last_season": "10% to 30%",
+    "miss_carried_forward": 0.1183,
+    "miss_projected": 0.1126,
+    "n": 189,
+    "players": 189,
+    "position": "RB",
+    "projected": 0.1963,
+    "projected_median": 0.1943,
+    "share_before": 0.1877
+   },
+   {
+    "actual": 0.3615,
+    "actual_median": 0.3846,
+    "actual_median_of_the_rest": 0.3947,
+    "actual_under_a_tenth": 0.0909,
+    "edge": -0.0041,
+    "edge_ci90": [
+     -0.0171,
+     0.0092
+    ],
+    "last_season": "30% to 50%",
+    "miss_carried_forward": 0.135,
+    "miss_projected": 0.139,
+    "n": 66,
+    "players": 66,
+    "position": "RB",
+    "projected": 0.3398,
+    "projected_median": 0.3328,
+    "share_before": 0.3916
+   },
+   {
+    "actual": 0.112,
+    "actual_median": 0.0313,
+    "actual_median_of_the_rest": 0.2538,
+    "actual_under_a_tenth": 0.6365,
+    "edge": -0.0037,
+    "edge_ci90": [
+     -0.0064,
+     -0.001
+    ],
+    "last_season": "all",
+    "miss_carried_forward": 0.0721,
+    "miss_projected": 0.0758,
+    "n": 1040,
+    "players": 1040,
+    "position": "RB",
+    "projected": 0.1067,
+    "projected_median": 0.0734,
+    "share_before": 0.0734
+   },
+   {
+    "actual": 0.021,
+    "actual_median": 0.0029,
+    "actual_median_of_the_rest": 0.1166,
+    "actual_under_a_tenth": 0.9522,
+    "edge": -0.0025,
+    "edge_ci90": [
+     -0.0032,
+     -0.0018
+    ],
+    "last_season": "under 10%",
+    "miss_carried_forward": 0.0157,
+    "miss_projected": 0.0182,
+    "n": 963,
+    "players": 963,
+    "position": "TE",
+    "projected": 0.0212,
+    "projected_median": 0.0156,
+    "share_before": 0.0095
+   },
+   {
+    "actual": 0.1105,
+    "actual_median": 0.1086,
+    "actual_median_of_the_rest": 0.1448,
+    "actual_under_a_tenth": 0.4762,
+    "edge": 0.0046,
+    "edge_ci90": [
+     -0.0054,
+     0.0141
+    ],
+    "last_season": "10% to 30%",
+    "miss_carried_forward": 0.0409,
+    "miss_projected": 0.0363,
+    "n": 21,
+    "players": 21,
+    "position": "TE",
+    "projected": 0.1028,
+    "projected_median": 0.1077,
+    "share_before": 0.1296
+   },
+   {
+    "actual": 0.0229,
+    "actual_median": 0.0033,
+    "actual_median_of_the_rest": 0.1219,
+    "actual_under_a_tenth": 0.9421,
+    "edge": -0.0024,
+    "edge_ci90": [
+     -0.0031,
+     -0.0017
+    ],
+    "last_season": "all",
+    "miss_carried_forward": 0.0162,
+    "miss_projected": 0.0186,
+    "n": 984,
+    "players": 984,
+    "position": "TE",
+    "projected": 0.0229,
+    "projected_median": 0.0157,
+    "share_before": 0.0121
+   },
+   {
+    "actual": 0.0362,
+    "actual_median": 0.0026,
+    "actual_median_of_the_rest": 0.1474,
+    "actual_under_a_tenth": 0.8522,
+    "edge": -0.0035,
+    "edge_ci90": [
+     -0.0044,
+     -0.0025
+    ],
+    "last_season": "under 10%",
+    "miss_carried_forward": 0.0298,
+    "miss_projected": 0.0333,
+    "n": 1719,
+    "players": 1719,
+    "position": "WR",
+    "projected": 0.0345,
+    "projected_median": 0.0274,
+    "share_before": 0.0132
+   },
+   {
+    "actual": 0.1514,
+    "actual_median": 0.1533,
+    "actual_median_of_the_rest": 0.1922,
+    "actual_under_a_tenth": 0.307,
+    "edge": -0.0001,
+    "edge_ci90": [
+     -0.0038,
+     0.0035
+    ],
+    "last_season": "10% to 30%",
+    "miss_carried_forward": 0.0689,
+    "miss_projected": 0.069,
+    "n": 228,
+    "players": 228,
+    "position": "WR",
+    "projected": 0.131,
+    "projected_median": 0.1253,
+    "share_before": 0.1568
+   },
+   {
+    "actual": 0.0497,
+    "actual_median": 0.0072,
+    "actual_median_of_the_rest": 0.157,
+    "actual_under_a_tenth": 0.788,
+    "edge": -0.0031,
+    "edge_ci90": [
+     -0.004,
+     -0.0022
+    ],
+    "last_season": "all",
+    "miss_carried_forward": 0.0344,
+    "miss_projected": 0.0375,
+    "n": 1948,
+    "players": 1948,
+    "position": "WR",
+    "projected": 0.0459,
+    "projected_median": 0.0315,
+    "share_before": 0.0302
+   }
+  ],
+  "not_on_a_team_the_season_before": 0,
+  "passed": true,
+  "pooled": 0.6219,
+  "rows_frozen": 7900,
+  "rows_scored": 4628,
+  "run": true,
+  "seed": 7,
+  "were_back": 0.5858,
+  "within": 0.6753
+ }
+}
