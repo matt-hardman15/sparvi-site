@@ -1,0 +1,72 @@
+{
+  "model": "stuff_plus",
+  "version": "2.0.3",
+  "status": "champion",
+  "registered": "2026-12-10",
+  "note": "PATCH (LOC-STABLE part 2, SCORE-CUR): train.py changed for the other two grades (bag size and pitcher split per model family; past seasons' predictions stored and read back). Stuff+ is trained as before: learning rate 0.005, bags of 10. Registered on a runner (dev-baseball run 48565316080, develop_loc_stable.py register): train.py and robustness.py ran as build.sh runs them, then a second time from the stored models and past-season predictions (SCORE-CUR), and the second pass wrote all 22 outputs byte for byte as the first. The runner's raw data is CI's: its 2024 to 2026 Statcast files and batter heights differ from the laptop copy the 2.0.x records were made from (the source restates them), so every bag is refit. Next-season r is 2.0.2's to every digit (0.3069); the other metrics move in the fourth decimal or below. Seed sensitivity (run 48463515059, 562 MLB pitchers with 300+ pitches): 0.32 points on average, largest 2.5 (2.0.x: 0.35, 3.5).",
+  "code_hash": "bc89405f77e9e5c291fea186c38b177988b268490ccd0931ab9522bd883d47be",
+  "code_files": {
+    "baseball/pitch_quality/train.py": "836f8df5a7b815ab621250eec937f9a4cfc5de889196020eeb057b74de27b2ad",
+    "baseball/pitch_quality/features.py": "4022267505457d47023c047c51ec0e766959681b732de0c394293c9c5abd620d"
+  },
+  "training_data": {
+    "data/raw/statcast_mlb_2021.parquet": "1b698e40d05625dd91c8cc8e57b58638936bd2790f4e38e75084db7d4dba679c",
+    "data/raw/statcast_mlb_2022.parquet": "48f6695b2fac127262b02d9bf9f44bff693f968af931053f7c60b0d627f0ffa1",
+    "data/raw/statcast_mlb_2023.parquet": "46b2a481dfb269489e6f56835dce7315902d81bd06139f65fdd058d44166d339",
+    "data/raw/statcast_mlb_2024.parquet": "d1a4c7e1c3ccbcc53dfb5d512dc371bd8535a21f6759eb13aabb6b4f86a596a9",
+    "data/raw/statcast_mlb_2025.parquet": "95558d78cbb754a47851ac871999cc04702ccc532ca0ca3dcd1ebdbdd8d969c2",
+    "data/raw/statcast_mlb_2026.parquet": "ba0fc5b167edd5e451a3ebb39a7ed67dfddee7b64b4c242afa1db0703882425c",
+    "data/raw/batter_heights.parquet": "c2dbdbb083d3787ef54403472482137aeb8064fa99f3e6e711003b6d38ec8971"
+  },
+  "artifacts": {
+    "baseball/pitch_quality/output/models/stuff_breaking_0.txt": "0a60d2f3f45e2007f732f09e37573b1cf704070ba2fe947033ce533bad256382",
+    "baseball/pitch_quality/output/models/stuff_breaking_1.txt": "6e1e237728200d35b359b7ab35d3339f04e43f92400cfa16cdaca05ca1d67244",
+    "baseball/pitch_quality/output/models/stuff_breaking_2.txt": "98ac0a3bc737af645c682bc19eb9317c5096ab16a9645acabaf5e9fc89f46b91",
+    "baseball/pitch_quality/output/models/stuff_breaking_3.txt": "d9830bcb144dbbda920cf621992ac7d8398a964e483b32e469722fe321bed276",
+    "baseball/pitch_quality/output/models/stuff_breaking_4.txt": "541399a71a384e4f1bc40031a243c26746231f894fd916f72ba265c8bfa06a3f",
+    "baseball/pitch_quality/output/models/stuff_breaking_5.txt": "0e79cffe1daf167170ec4524d5d52b4ba806a1c91712006c7c66d594d272e544",
+    "baseball/pitch_quality/output/models/stuff_breaking_6.txt": "2a97f2ed1166c698927c00548f3a53a9ad5f514d5c99da13bbbeab6fd55869ac",
+    "baseball/pitch_quality/output/models/stuff_breaking_7.txt": "472956c29131d2401ca76118e46b2beddc76ef22bbf1446c124fc7919705b751",
+    "baseball/pitch_quality/output/models/stuff_breaking_8.txt": "a83ef0f00aa43eabf573504237ead3e847b00e499720b48fb4b2729576375965",
+    "baseball/pitch_quality/output/models/stuff_breaking_9.txt": "2483bb025d8be03c82dd08712cd8caa2dd2df8d1f55810812c56f72497da5a55",
+    "baseball/pitch_quality/output/models/stuff_fastball_0.txt": "058d56ae9df742433462b8b558f611666d291b5d388f6db9a10e7788d5d9d7b1",
+    "baseball/pitch_quality/output/models/stuff_fastball_1.txt": "c3019680e15acb0fa911fc0c590a7d17abc29a4a92bb1e972b30ed542c0926df",
+    "baseball/pitch_quality/output/models/stuff_fastball_2.txt": "e7042f382853709d960bf29af78f12eb48ba046c33f81fb959e02b11759ff111",
+    "baseball/pitch_quality/output/models/stuff_fastball_3.txt": "b6b59caed5b87c5ac52355096cfe5a072fc0d1744a47eb74a8dc5ff68d65daa7",
+    "baseball/pitch_quality/output/models/stuff_fastball_4.txt": "fe277f84f3cdd3cd082d39ee3b191099efe99c140b0724e95fda44e6b66c11aa",
+    "baseball/pitch_quality/output/models/stuff_fastball_5.txt": "162c5d5a4414e605d4c9d4c96da59a2d7c4727f8b43df8d68837da28a354c542",
+    "baseball/pitch_quality/output/models/stuff_fastball_6.txt": "28bcad53a3a3c7243a7a5c17f75340e1c174c21f67ce23425a480795a3842bfb",
+    "baseball/pitch_quality/output/models/stuff_fastball_7.txt": "4a1e4e83a1626f049f6e39da83382f4584ca2dc5f153fbef2bf26ca0cff4ce22",
+    "baseball/pitch_quality/output/models/stuff_fastball_8.txt": "c7508041f0d464c6e59268910af4cf810e5219c13561b7531ded5c3fc7579189",
+    "baseball/pitch_quality/output/models/stuff_fastball_9.txt": "c61bf0440050c524904cb984b78766436b66c31611b2f31aa2c331887b2c983d",
+    "baseball/pitch_quality/output/models/stuff_offspeed_0.txt": "5a627742c37e6f733eedbbc4e8d8b92045cac1e0689d095614692dffeb4618c7",
+    "baseball/pitch_quality/output/models/stuff_offspeed_1.txt": "e3c7e6e53627f5e0b2044ccf6cdf4e6d46aa3ecf83e8eda6cc9409c33af7538a",
+    "baseball/pitch_quality/output/models/stuff_offspeed_2.txt": "9bf955777abe1ae5a642cc8b35eb251eeaa99e8946f710f10e5b788b89377422",
+    "baseball/pitch_quality/output/models/stuff_offspeed_3.txt": "806ac6833e98bd4aaf848b13a5f4bddafc2535582b9951c45c4cc02ba96e0e4f",
+    "baseball/pitch_quality/output/models/stuff_offspeed_4.txt": "a0caac4a441f0fa16a8d9fc8764232ade245f81655bffdc0c7662b6abe4630e9",
+    "baseball/pitch_quality/output/models/stuff_offspeed_5.txt": "8e149de1709beb8aa5b6c91d31be4ff915cd13d178af183a36380454f3e982cd",
+    "baseball/pitch_quality/output/models/stuff_offspeed_6.txt": "8bbd8e59d0ce1ca3076844a69d16e1392ae5be8da4b1138c002c4f2aa401ee31",
+    "baseball/pitch_quality/output/models/stuff_offspeed_7.txt": "55791715d147e4d8ef4ea51009d68adeab5af6c03d859b401ff998b074a72a3f",
+    "baseball/pitch_quality/output/models/stuff_offspeed_8.txt": "d9e23b5d62f9fcfdc5eac6eded3b892ea0c20e93d296528d8556f900cf565d31",
+    "baseball/pitch_quality/output/models/stuff_offspeed_9.txt": "906c49909264952fb3ff6995165429320d3d10c46253e3360670f1094b9ac7df",
+    "baseball/pitch_quality/output/scale_reference.json": "b9bd4c2aa2111ce65bc79a4867e8b9d5225af85d8595240c6253966ca55acd1b"
+  },
+  "eval": {
+    "set": "Out-of-sample year over year: models refit on the earliest season only, grade the next season, and correlate with the season after's run value (MLB pitchers with enough pitches both years). Same split as the published Stuff+ validation.",
+    "set_keys": {
+      "train_season": 2024,
+      "predictor_season": 2025,
+      "outcome_season": 2026,
+      "min_pitches": 500
+    },
+    "primary": "r_next_rv",
+    "higher_is_better": true
+  },
+  "metrics": {
+    "r_next_rv": 0.3068834680844296,
+    "r_self": 0.8870962599151204,
+    "split_half": 0.9939491619335308,
+    "aaa_to_mlb": 0.12714399830457446,
+    "holdout_pitch_r2": 0.000626959468300381
+  }
+}
