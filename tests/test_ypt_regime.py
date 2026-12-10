@@ -69,3 +69,12 @@ def test_scaled_does_not_see_a_change_of_recording():
 
 def test_nothing_after_2025_is_read():
     assert Y.LAST_SEASON == 2025 and max(Y.CONSISTENT + Y.BREAK) == 2025 and set(Y.VARIANTS) >= {"pooled", "scaled"}
+
+
+def test_the_joint_share_factor_reads_only_seasons_before_the_fold():
+    from cfb.proj import pit
+    tpp = {s: 0.83 for s in range(pit.FIRST_INPUT, 2021)} | {2021: 0.74, 2022: 0.72, 2023: 0.71, 2024: 0.64, 2025: 0.89}
+    f23 = Y.share_factor(tpp, 2023)
+    assert abs(f23 - 0.72 / np.mean([tpp[s] for s in range(pit.TRAIN_FIRST, 2023)])) < 1e-12 and f23 < 1
+    assert Y.share_factor(tpp | {2023: 9.0, 2024: 9.0, 2025: 9.0}, 2023) == f23        # later seasons are never read
+    assert Y.share_factor(tpp, 2026) > 1                                                # back to full recording: lifted

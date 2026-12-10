@@ -43,6 +43,23 @@ into its three terms by fold and position, each projection against its value tha
 it says whether the fit's share carries the recording change as the rate does, which decides whether a fix must
 move the share and the rate together. The first run's numbers must come out unchanged.
 
+Third run (Dec 10; Matt: go): one joint variant, because the second run showed the fit's share carrying the recording
+change mirrored against the rate (share 1.36 and rate 0.84 for wide receivers in 2023, share 0.79 and rate 1.20 in
+2025). `joint` moves the two together, from seasons before the fold only:
+
+  share  the fit's share x f(t), f(t) = the teams' mean targets per pass play in season t-1 over its mean across the
+         seasons the fit trains on (pit.TRAIN_FIRST to t-1, each season once): the share is put on the last season's
+         recording, as the last1 rate is
+  rate   last1
+
+For 2027, with 2026 recorded the current way, f is about 1.14 and the rate about 0.87 of the pooled one, so the
+product barely moves; the folds say whether the parts are right. The rule is the first run's, fixed before this run: on
+2023 and 2024 together the mean absolute miss of assembled yards is lower than pooled's with a 90% interval below zero,
+and the rank correlation is not lower. 2025 is reported apart. The joint variant has its own resampling (seeded
+R.SEED + 1), so the first two runs' numbers reproduce exactly. A pass is put to Matt; registering it is his decision.
+It does not touch the second fault the terms showed (tight ends' yards high in every fold, about a third of tight end
+transfers catching no target the season after).
+
 The descriptive table (each season's yards per target and targets per pass play by position) covers 2014 to 2025.
 Row-level frames stay in memory; the file written holds counts and statistics only.
 """
@@ -216,9 +233,10 @@ def _paired(d: pd.DataFrame, col: str, base: str, rng) -> dict:
             "edge_mae": {"point": round(float((d[col] - d["y"]).abs().mean() - (d[base] - d["y"]).abs().mean()), 2), "interval_90": q(mae)}}
 
 
-def assembled(recv: pd.DataFrame) -> dict:
+def assembled(recv: pd.DataFrame, variants: tuple[str, ...] = VARIANTS, seed: int = R.SEED) -> dict:
     """Each variant's rebuilt yards for the transfers, against `pooled`: every fold, the folds like 2027, the break."""
-    rng = np.random.default_rng(R.SEED)
+    VARIANTS = variants  # noqa: N806  (the variants measured; the joint run passes its own)
+    rng = np.random.default_rng(seed)
     parts = {"consistent": recv[recv["season"].isin(CONSISTENT)], "break": recv[recv["season"].isin(BREAK)], "all": recv}
     out = {}
     for name, d in parts.items():
@@ -280,14 +298,53 @@ def terms(L, recv: pd.DataFrame) -> dict:
     return out
 
 
-def verdict(a: dict) -> dict:
+def verdict(a: dict, variants: tuple[str, ...] = VARIANTS) -> dict:
     """The rule decided before the run, applied: on the consistent folds a variant lowers the receivers' mean absolute
     miss with a 90% interval below zero and does not lower the rank correlation."""
     c = a["consistent"]
-    ok = {v: bool(c[v]["edge_mae"]["interval_90"][1] < 0 and c[v]["edge_within"]["point"] >= 0) for v in VARIANTS if v != "pooled"}
+    ok = {v: bool(c[v]["edge_mae"]["interval_90"][1] < 0 and c[v]["edge_within"]["point"] >= 0) for v in variants if v != "pooled"}
     best = min((v for v, y in ok.items() if y), key=lambda v: c[v]["mae"], default=None)
     return {"rule": "consistent folds: the mean absolute miss's paired edge over pooled has a 90% interval below zero, and the rank correlation is not lower",
             "meets": ok, "proposed": best}
+
+
+def share_factor(tpp: dict[int, float], t: int) -> float:
+    """f(t) for the joint variant: the teams' targets per pass play in t-1 over their mean across pit.TRAIN_FIRST to
+    t-1 (each season once). `tpp`: season -> the teams' mean targets per pass play; seasons from t on are never read."""
+    from cfb.proj import pit
+    past = [tpp[s] for s in range(pit.TRAIN_FIRST, t)]
+    return tpp[t - 1] / float(np.mean(past))
+
+
+def joint(recv: pd.DataFrame, described: dict) -> dict:
+    """Third run: the joint variant's yards (the share on the last season's recording x pass plays x the last1 rate),
+    measured as the other variants are, with the share's and the yards' ratios by fold and position."""
+    tpp = {int(s): v["team_targets_per_pass_play"] for s, v in described.items()}
+    f = {int(t): share_factor(tpp, int(t)) for t in sorted(recv["season"].unique())}
+    d = recv.assign(share_joint=lambda x: x["fit_share"] * x["season"].map(f))
+    d["rebuilt_joint"] = d["share_joint"] * d["dropbacks"] * d["ypt_last1"]
+    a = assembled(d, ("pooled", "joint"), seed=R.SEED + 1)
+    rng = np.random.default_rng(R.SEED + 1)
+
+    def ratio(x: pd.DataFrame, num: str, den: str) -> dict:
+        ids = x["player"].to_numpy()
+        uniq = np.unique(ids)
+        by = {u: np.flatnonzero(ids == u) for u in uniq}
+        bs = []
+        for _ in range(R.N_BOOT):
+            b = x.iloc[np.concatenate([by[u] for u in rng.choice(uniq, len(uniq))])]
+            bs.append(float(b[num].sum() / b[den].sum()))
+        return {"rows": int(len(x)), "ratio": round(float(x[num].sum() / x[den].sum()), 3),
+                "interval_90": [round(float(np.quantile(bs, 0.05)), 3), round(float(np.quantile(bs, 0.95)), 3)]}
+
+    terms_ = {}
+    for (t, g), x in d.groupby(["season", "position"]):
+        x = x.reset_index(drop=True)
+        terms_.setdefault(str(int(t)), {})[str(g)] = {
+            "share": ratio(x[x["share_actual"].notna()].reset_index(drop=True), "share_joint", "share_actual"),
+            "yards": ratio(x, "rebuilt_joint", "y")}
+    return {"factor": {str(t): round(v, 4) for t, v in f.items()}, "assembled": a, "verdict": verdict(a, ("pooled", "joint")),
+            "terms": terms_}
 
 
 # ---- the run -------------------------------------------------------------------------------------------------------------
@@ -341,12 +398,16 @@ def main() -> int:
            "assembled": a_,
            "verdict": verdict(a_),
            "terms": terms(L, recv),
+           "joint": None,
            "code": os.environ.get("GITHUB_SHA", ""), "run": os.environ.get("GITHUB_RUN_ID", "")}
+    res["joint"] = joint(recv, res["seasons_recorded"])
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(res["seasons_recorded"]), flush=True)
     print(json.dumps({k: {v: a_[k][v] for v in VARIANTS} for k in ("consistent", "break")}), flush=True)
     print(json.dumps(res["verdict"]), flush=True)
+    print(json.dumps({"factor": res["joint"]["factor"], "verdict": res["joint"]["verdict"],
+                      **{k: res["joint"]["assembled"][k]["joint"] for k in ("consistent", "break")}}), flush=True)
     return 0
 
 
