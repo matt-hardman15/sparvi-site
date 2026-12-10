@@ -45,6 +45,17 @@ def test_umami_loader_is_guarded():
     assert 'track("search", { control: labelOf(el) })' in html, "search events carry the control only, never the text"
 
 
+def test_outreach_label_is_narrow():
+    """Only a visit from an emailed link (medium "outreach") stores a tag, never under Do Not Track, and the About page
+    says so."""
+    html = (DOCS / "index.html").read_text(encoding="utf-8")
+    assert 'q.get("utm_medium") === "outreach" && tag' in html
+    assert html.index('navigator.doNotTrack !== "1"') < html.index('localStorage.setItem("sparvi.ref"')
+    assert 'umami.identify("outreach-" + ref)' in html
+    about = (DOCS / "about.html").read_text(encoding="utf-8")
+    assert "link Sparvi emailed you" in about
+
+
 def ga_block(html: str) -> str:
     """The Google Analytics loader's own script element."""
     blocks = [b for b in re.findall(r"<script>(.*?)</script>", html, re.S) if "googletagmanager.com" in b]
