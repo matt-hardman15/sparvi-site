@@ -38,6 +38,11 @@ no variant can see coming, and is reported apart. A variant is put to Matt as th
 together, it lowers the receivers' mean absolute miss of assembled yards with a 90% interval below zero and does not
 lower the rank correlation. Its registration (block, gate) is Matt's decision.
 
+Second run (Dec 9; the first, 48463413109, met the rule with no variant): `terms` splits the assembled yards' miss
+into its three terms by fold and position, each projection against its value that season. Descriptive, no verdict:
+it says whether the fit's share carries the recording change as the rate does, which decides whether a fix must
+move the share and the rate together. The first run's numbers must come out unchanged.
+
 The descriptive table (each season's yards per target and targets per pass play by position) covers 2014 to 2025.
 Row-level frames stay in memory; the file written holds counts and statistics only.
 """
@@ -230,6 +235,51 @@ def assembled(recv: pd.DataFrame) -> dict:
     return out
 
 
+def terms(L, recv: pd.DataFrame) -> dict:
+    """Second run (Dec 9): the assembled yards are share x pass plays x rate. For each fold and position, each term's
+    projection against its value that season, as a ratio of sums over the transfers (above 1: projected high), with a
+    90% interval (players resampled): the fit's share against his actual share (the fit's own label), the program's
+    projected pass plays against its pass plays, and each variant's rate against his yards per target (rows with a
+    target, weighted by targets). `check` is actual share x pass plays against his targets (the units agree near 1)."""
+    from cfb.proj import pit
+    d = recv.copy()
+    d["pass_t"], d["n_t"], d["yd_t"] = np.nan, 0.0, 0.0
+    for t in sorted(d["season"].unique()):
+        s = pit.season(L, int(t))
+        m = (d["season"] == t).to_numpy()
+        d.loc[m, "pass_t"] = d.loc[m, "team"].map(s["team"].set_index("team")["pass"]).to_numpy(float)
+        tg = s["tg"]["p"].assign(player_id=lambda x: x["player_id"].astype(str)).set_index("player_id")
+        d.loc[m, "n_t"] = d.loc[m, "player"].astype(str).map(tg["n"]).fillna(0.0).to_numpy(float)
+        d.loc[m, "yd_t"] = d.loc[m, "player"].astype(str).map(tg["yards"]).fillna(0.0).to_numpy(float)
+    rng = np.random.default_rng(R.SEED)
+
+    def ratio(x: pd.DataFrame, num, den) -> dict:
+        ids = x["player"].to_numpy()
+        uniq = np.unique(ids)
+        by = {u: np.flatnonzero(ids == u) for u in uniq}
+        point = float(num(x).sum() / den(x).sum())
+        bs = []
+        for _ in range(R.N_BOOT):
+            b = x.iloc[np.concatenate([by[u] for u in rng.choice(uniq, len(uniq))])]
+            bs.append(float(num(b).sum() / den(b).sum()))
+        return {"rows": int(len(x)), "ratio": round(point, 3), "interval_90": [round(float(np.quantile(bs, 0.05)), 3), round(float(np.quantile(bs, 0.95)), 3)]}
+
+    out = {}
+    for (t, g), x in d.groupby(["season", "position"]):
+        x = x.reset_index(drop=True)
+        sh = x[x["share_actual"].notna()].reset_index(drop=True)
+        pl = x[x["pass_t"].notna() & (x["pass_t"] > 0)].reset_index(drop=True)
+        rt = x[x["n_t"] > 0].reset_index(drop=True)
+        out.setdefault(str(int(t)), {})[str(g)] = {
+            "share": ratio(sh, lambda z: z["fit_share"], lambda z: z["share_actual"]),
+            "pass_plays": ratio(pl, lambda z: z["dropbacks"], lambda z: z["pass_t"]),
+            "rate": {v: ratio(rt, lambda z, v=v: z[f"ypt_{v}"] * z["n_t"], lambda z: z["yd_t"]) for v in VARIANTS},
+            "yards": {v: ratio(x, lambda z, v=v: z[f"rebuilt_{v}"], lambda z: z["y"]) for v in VARIANTS},
+            "check": ratio(pl[pl["share_actual"].notna()].reset_index(drop=True), lambda z: z["share_actual"] * z["pass_t"], lambda z: z["n_t"]),
+            "played_none": round(float((x["n_t"] == 0).mean()), 3)}
+    return out
+
+
 def verdict(a: dict) -> dict:
     """The rule decided before the run, applied: on the consistent folds a variant lowers the receivers' mean absolute
     miss with a 90% interval below zero and does not lower the rank correlation."""
@@ -290,6 +340,7 @@ def main() -> int:
            "component": component(L, _models),
            "assembled": a_,
            "verdict": verdict(a_),
+           "terms": terms(L, recv),
            "code": os.environ.get("GITHUB_SHA", ""), "run": os.environ.get("GITHUB_RUN_ID", "")}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8", newline="\n")
