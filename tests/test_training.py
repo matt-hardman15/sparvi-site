@@ -62,6 +62,38 @@ def test_same_data_same_bag():
     assert pa.notna().all() and pa.equals(pb)
 
 
+
+def test_each_family_trains_its_own_bag_size(monkeypatch):
+    """LOC-STABLE: Stuff+ keeps its bag of 10; no_loc and pitching train in bags of 20. Each family gets its own pitcher
+    split of its own size, model f early-stops on fold f of that split, and its seed is seed * 100 + f."""
+    monkeypatch.setattr(train, "N_BAGS", {"stuff": 2, "no_loc": 3, "pitching": 3})
+    calls = []
+
+    def fake_fit(tr, va, feats, seed, learning_rate):
+        calls.append((feats is train.FEATURE_SETS["stuff"], seed, learning_rate,
+                      set(tr["pitcher"]) & set(va["pitcher"])))
+        return seed
+
+    monkeypatch.setattr(train, "fit_group", fake_fit)
+    df = _rows(5_000, 8)
+    bags = train.fit_kinds(df, kinds=["stuff", "no_loc", "pitching"], seed=7)
+    assert {k: len(bags[k]["fastball"]) for k in bags} == {"stuff": 2, "no_loc": 3, "pitching": 3}
+    assert bags["no_loc"]["breaking"] == [700, 701, 702]
+    assert all(not overlap for *_, overlap in calls), "a model never early-stops on a pitcher it trained on"
+    assert {rate for is_stuff, _, rate, _ in calls if is_stuff} == {train.LEARNING_RATE["stuff"]}
+    assert train.fit_kinds(df, kinds=["pitching"], seed=7, n_bags=2)["pitching"]["offspeed"] == [700, 701]
+
+
+def test_published_setups_are_the_ones_that_passed_their_backtests():
+    """train.py trains Location+'s two parts and Pitching+ as the candidates their backtests passed (LOC-STABLE), and
+    Stuff+ as before (its 2.0.x results stand)."""
+    sys.path.insert(0, str(ROOT))
+    from models.baseball.location_plus import backtest as loc
+    from models.baseball.pitching_plus import backtest as pitching
+    setup = {k: (train.LEARNING_RATE[k], train.N_BAGS[k]) for k in train.MODELS}
+    assert setup == {"stuff": (0.005, 10), "no_loc": loc.CANDIDATE, "pitching": pitching.CANDIDATE}
+    assert loc.CANDIDATE == pitching.CANDIDATE
+
 def test_location_value_is_the_full_model_minus_the_model_without_location():
     """Location+ 3.0.0: predict_all derives xrv_loc from the two fitted parts, and only when both are there."""
     rng = np.random.default_rng(5)

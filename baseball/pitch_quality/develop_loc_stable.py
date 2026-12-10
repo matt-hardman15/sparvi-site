@@ -36,13 +36,22 @@ second seed).
 
 `timing` (LOC-STABLE part 2, Dec 10 2026): what the retrain would cost the refresh, before it is built. The published
 grades train on every MLB season before the current one, not a fold's two, so the development fits don't say how long
-the refresh would take. For each model the retrain would fit (Stuff+ unchanged: 0.005, a bag of 10; Pitching+ and the
+the refresh would take. (They train on two seasons too, it turned out: CFG.train_seasons.) For each model the retrain would fit (Stuff+ unchanged: 0.005, a bag of 10; Pitching+ and the
 no-location model at the candidate's 0.005 in a bag of 20) and each training set train.py fits (the published set and
 robustness.py's one-season set), it fits bag member 0 of every pitch group and records seconds, trees and rows; a
 bag's members train on the same number of rows, so a bag costs about its size times one member. Nothing is graded or
 scored and no outcome is read: the training seasons are the published model's own.
 
     python baseball/pitch_quality/develop_loc_stable.py timing
+
+`register` (LOC-STABLE part 2, Dec 10 2026): the retrain's version records, made on a runner because the laptop cannot
+train them. Runs train.py, robustness.py and stability.py as build.sh runs them (nothing uploaded: not official mode),
+registers Stuff+ 2.0.3, Location+ 4.0.0 and Pitching+ 3.0.0 from what they wrote, and puts the records (code, data and
+model hashes and the validation metrics, all aggregate), stability.json and the trees per bag in
+output/development_registration.json. The pull request commits the records from that file; the refresh after the
+merge trains the same models from the same data and commits the outputs.
+
+    python baseball/pitch_quality/develop_loc_stable.py register
 
 Writes output/development_location_stability.json (setups not yet run are left out).
 """
@@ -234,8 +243,30 @@ def _timing() -> dict:
     return out
 
 
+REGISTER = {"stuff_plus": "2.0.3", "location_plus": "4.0.0", "pitching_plus": "3.0.0"}
+
+
+def _register() -> dict:
+    import subprocess
+
+    from sparvi.config import ROOT
+    from sparvi.registry import register
+    for script in ["train.py", "robustness.py", "stability.py"]:
+        subprocess.run([sys.executable, f"baseball/pitch_quality/{script}"], cwd=ROOT, check=True)
+    metrics = json.loads((OUT / "metrics.json").read_text(encoding="utf-8"))
+    return {"records": {name: register(name, v) for name, v in REGISTER.items()},
+            "stability": json.loads((OUT / "stability.json").read_text(encoding="utf-8")),
+            "n_bags": metrics["n_bags"], "learning_rate": metrics["learning_rate"], "trees": metrics["trees"]}
+
+
 def main() -> None:
     names = sys.argv[1:] or list(SETUPS)
+    if names[0] == "register":
+        res = _register()
+        (OUT / "development_registration.json").write_text(json.dumps(res, indent=1, default=str) + "\n",
+                                                           encoding="utf-8", newline="\n")
+        print(json.dumps(res["stability"], indent=1))
+        return
     if names[0] == "timing":
         out_file = OUT / "development_location_stability.json"
         res = json.loads(out_file.read_text(encoding="utf-8")) if out_file.exists() else {}

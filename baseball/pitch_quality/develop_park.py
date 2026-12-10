@@ -107,7 +107,7 @@ def adjust(a: pd.DataFrame, off: dict, form: str) -> pd.DataFrame:
 
 
 def _models() -> dict:
-    return {g: [lgb.Booster(model_file=str(OUT / "models" / f"stuff_{g}_{f}.txt")) for f in range(N_BAGS)] for g in GROUPS}
+    return {g: [lgb.Booster(model_file=str(OUT / "models" / f"stuff_{g}_{f}.txt")) for f in range(N_BAGS["stuff"])] for g in GROUPS}
 
 
 def _grade(models: dict, d: pd.DataFrame) -> np.ndarray:
