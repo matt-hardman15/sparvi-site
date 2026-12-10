@@ -34,6 +34,16 @@ development fold: the full model at the test's seed, Stuff+ fitted on the same f
 bootstrap over pitchers that develop_pitching_gates.py uses. Only the full model is fitted (no no-location model, no
 second seed).
 
+`timing` (LOC-STABLE part 2, Dec 10 2026): what the retrain would cost the refresh, before it is built. The published
+grades train on every MLB season before the current one, not a fold's two, so the development fits don't say how long
+the refresh would take. For each model the retrain would fit (Stuff+ unchanged: 0.005, a bag of 10; Pitching+ and the
+no-location model at the candidate's 0.005 in a bag of 20) and each training set train.py fits (the published set and
+robustness.py's one-season set), it fits bag member 0 of every pitch group and records seconds, trees and rows; a
+bag's members train on the same number of rows, so a bag costs about its size times one member. Nothing is graded or
+scored and no outcome is read: the training seasons are the published model's own.
+
+    python baseball/pitch_quality/develop_loc_stable.py timing
+
 Writes output/development_location_stability.json (setups not yet run are left out).
 """
 from __future__ import annotations
@@ -197,8 +207,42 @@ def _pitching_gate_fold(loader: Loader, t: int, seasons: list[int], heights: pd.
                                       "ci90": [round(lo, 4), round(hi, 4)], "strict_gate": bool(lo > 0)}}
 
 
+RETRAIN = {"stuff": (0.005, 10), "no_loc": (0.005, 20), "pitching": (0.005, 20)}     # kind: (learning rate, bag members)
+
+
+def _timing() -> dict:
+    import time
+
+    from features import FEATURE_SETS
+    from train import load
+    out = {"setup": {k: {"learning_rate": r, "bag_members": n} for k, (r, n) in RETRAIN.items()}, "sets": {}}
+    for name, seasons in {"production": CFG.train_seasons, "oos": [CFG.prev - 1]}.items():
+        tr = pd.concat([load("mlb", y) for y in seasons], ignore_index=True)
+        per = {}
+        for k, (rate, n) in RETRAIN.items():
+            fold = bag_folds(tr["pitcher"], SEED, n)
+            for g in GROUPS:
+                t0 = time.perf_counter()
+                m = fit_group(tr[tr["group"].eq(g) & fold.ne(0)], tr[tr["group"].eq(g) & fold.eq(0)], FEATURE_SETS[k],
+                              seed=SEED * 100, learning_rate=rate)
+                sec = time.perf_counter() - t0
+                per[f"{k}/{g}"] = {"seconds_one_member": round(sec, 1), "trees": int(m.best_iteration),
+                                   "rows": int(tr["group"].eq(g).sum()), "estimated_bag_minutes": round(sec * n / 60, 1)}
+                print(f"timing {name} {k}/{g}: {sec:.0f} s, {m.best_iteration} trees; bag of {n} about {sec * n / 60:.0f} min", flush=True)
+        out["sets"][name] = {"seasons": seasons, "fits": per,
+                             "estimated_minutes": round(sum(v["estimated_bag_minutes"] for v in per.values()), 1)}
+    return out
+
+
 def main() -> None:
     names = sys.argv[1:] or list(SETUPS)
+    if names[0] == "timing":
+        out_file = OUT / "development_location_stability.json"
+        res = json.loads(out_file.read_text(encoding="utf-8")) if out_file.exists() else {}
+        res["retrain_timing"] = _timing()
+        out_file.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8", newline="\n")
+        print({k: v["estimated_minutes"] for k, v in res["retrain_timing"]["sets"].items()})
+        return
     loader = Loader()
     h = loader.load("batter_heights", f"{CFG.season}-03-01")
     heights = (h.set_index("batter")["height_in"] / 12).astype(float)
