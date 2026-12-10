@@ -435,9 +435,9 @@
    "players": 605,
    "mean_outcome": 198.4,
    "pooled": {
-    "within": 0.4305,
-    "mae": 170.4,
-    "bias": 40.7,
+    "within": 0.4308,
+    "mae": 170.3,
+    "bias": 40.6,
     "edge_within": {
      "point": 0.0,
      "interval_90": [
@@ -454,59 +454,59 @@
     }
    },
    "last1": {
-    "within": 0.4278,
+    "within": 0.4282,
     "mae": 178.4,
-    "bias": 61.4,
+    "bias": 61.3,
     "edge_within": {
      "point": -0.0027,
      "interval_90": [
-      -0.0056,
-      0.0002
+      -0.0055,
+      0.0003
      ]
     },
     "edge_mae": {
      "point": 8.05,
      "interval_90": [
-      6.3872,
-      9.533
+      6.3878,
+      9.5291
      ]
     }
    },
    "last2": {
-    "within": 0.429,
+    "within": 0.4294,
     "mae": 177.4,
-    "bias": 58.9,
+    "bias": 58.8,
     "edge_within": {
      "point": -0.0015,
      "interval_90": [
-      -0.0043,
+      -0.0041,
       0.0016
      ]
     },
     "edge_mae": {
-     "point": 7.06,
+     "point": 7.05,
      "interval_90": [
-      5.6163,
-      8.5283
+      5.6205,
+      8.523
      ]
     }
    },
    "scaled": {
-    "within": 0.4325,
-    "mae": 177.8,
-    "bias": 60.4,
+    "within": 0.4327,
+    "mae": 177.7,
+    "bias": 60.3,
     "edge_within": {
-     "point": 0.002,
+     "point": 0.0018,
      "interval_90": [
-      -0.002,
+      -0.0022,
       0.0061
      ]
     },
     "edge_mae": {
      "point": 7.39,
      "interval_90": [
-      5.7993,
-      8.9564
+      5.7987,
+      8.9544
      ]
     }
    },
@@ -515,9 +515,9 @@
      "rows": 177,
      "mean_outcome": 105.2,
      "pooled": {
-      "within": 0.4164,
-      "mae": 116.9,
-      "bias": 49.9,
+      "within": 0.4173,
+      "mae": 116.8,
+      "bias": 49.8,
       "edge_within": {
        "point": 0.0,
        "interval_90": [
@@ -534,59 +534,59 @@
       }
      },
      "last1": {
-      "within": 0.4097,
-      "mae": 121.2,
-      "bias": 57.9,
+      "within": 0.4107,
+      "mae": 121.1,
+      "bias": 57.8,
       "edge_within": {
        "point": -0.0066,
        "interval_90": [
-        -0.0117,
-        -0.0022
+        -0.0112,
+        -0.0024
        ]
       },
       "edge_mae": {
        "point": 4.27,
        "interval_90": [
-        3.3532,
-        5.2296
+        3.3521,
+        5.2245
        ]
       }
      },
      "last2": {
-      "within": 0.4107,
-      "mae": 120.6,
-      "bias": 56.8,
+      "within": 0.4116,
+      "mae": 120.5,
+      "bias": 56.7,
       "edge_within": {
-       "point": -0.0056,
+       "point": -0.0057,
        "interval_90": [
         -0.0101,
-        -0.0019
+        -0.0022
        ]
       },
       "edge_mae": {
        "point": 3.66,
        "interval_90": [
-        2.8029,
-        4.4654
+        2.8005,
+        4.4634
        ]
       }
      },
      "scaled": {
-      "within": 0.4146,
-      "mae": 121.0,
-      "bias": 57.3,
+      "within": 0.4147,
+      "mae": 120.9,
+      "bias": 57.2,
       "edge_within": {
-       "point": -0.0017,
+       "point": -0.0026,
        "interval_90": [
-        -0.0091,
-        0.0052
+        -0.0104,
+        0.0047
        ]
       },
       "edge_mae": {
        "point": 4.05,
        "interval_90": [
-        3.129,
-        4.9762
+        3.1259,
+        4.9738
        ]
       }
      }
@@ -595,9 +595,9 @@
      "rows": 457,
      "mean_outcome": 234.5,
      "pooled": {
-      "within": 0.436,
+      "within": 0.4361,
       "mae": 191.1,
-      "bias": 37.2,
+      "bias": 37.1,
       "edge_within": {
        "point": 0.0,
        "interval_90": [
@@ -614,59 +614,59 @@
       }
      },
      "last1": {
-      "within": 0.4348,
+      "within": 0.435,
       "mae": 200.6,
-      "bias": 62.7,
+      "bias": 62.6,
       "edge_within": {
-       "point": -0.0012,
+       "point": -0.0011,
        "interval_90": [
         -0.0046,
-        0.0024
+        0.0023
        ]
       },
       "edge_mae": {
        "point": 9.52,
        "interval_90": [
-        7.3822,
-        11.57
+        7.3751,
+        11.5664
        ]
       }
      },
      "last2": {
-      "within": 0.4361,
-      "mae": 199.5,
-      "bias": 59.8,
+      "within": 0.4362,
+      "mae": 199.4,
+      "bias": 59.6,
       "edge_within": {
-       "point": 0.0,
+       "point": 0.0001,
        "interval_90": [
-        -0.0036,
-        0.0037
+        -0.0034,
+        0.0039
        ]
       },
       "edge_mae": {
        "point": 8.37,
        "interval_90": [
-        6.3788,
-        10.0978
+        6.3764,
+        10.0981
        ]
       }
      },
      "scaled": {
-      "within": 0.4394,
-      "mae": 199.8,
-      "bias": 61.6,
+      "within": 0.4396,
+      "mae": 199.7,
+      "bias": 61.5,
       "edge_within": {
-       "point": 0.0034,
+       "point": 0.0035,
        "interval_90": [
-        -0.0013,
-        0.0078
+        -0.0011,
+        0.008
        ]
       },
       "edge_mae": {
-       "point": 8.69,
+       "point": 8.68,
        "interval_90": [
-        6.5884,
-        10.7378
+        6.5897,
+        10.7289
        ]
       }
      }
@@ -675,17 +675,17 @@
    "by_season": {
     "2023": {
      "pooled": {
-      "within": 0.3761,
+      "within": 0.3759,
       "mae": 180.3,
       "bias": 44.3
      },
      "last1": {
-      "within": 0.3734,
+      "within": 0.3737,
       "mae": 189.2,
       "bias": 66.0
      },
      "last2": {
-      "within": 0.3735,
+      "within": 0.3738,
       "mae": 188.9,
       "bias": 65.2
      },
@@ -697,24 +697,24 @@
     },
     "2024": {
      "pooled": {
-      "within": 0.4666,
+      "within": 0.4667,
       "mae": 163.1,
-      "bias": 38.1
+      "bias": 37.9
      },
      "last1": {
-      "within": 0.4636,
-      "mae": 170.6,
-      "bias": 58.0
+      "within": 0.4644,
+      "mae": 170.5,
+      "bias": 57.8
      },
      "last2": {
-      "within": 0.4646,
-      "mae": 169.1,
-      "bias": 54.4
+      "within": 0.4652,
+      "mae": 169.0,
+      "bias": 54.2
      },
      "scaled": {
-      "within": 0.4707,
-      "mae": 169.6,
-      "bias": 56.9
+      "within": 0.471,
+      "mae": 169.5,
+      "bias": 56.7
      }
     }
    }
@@ -724,8 +724,8 @@
    "players": 483,
    "mean_outcome": 207.8,
    "pooled": {
-    "within": 0.3936,
-    "mae": 167.5,
+    "within": 0.3935,
+    "mae": 167.6,
     "bias": -7.0,
     "edge_within": {
      "point": 0.0,
@@ -743,59 +743,59 @@
     }
    },
    "last1": {
-    "within": 0.387,
-    "mae": 174.0,
-    "bias": 22.3,
+    "within": 0.3866,
+    "mae": 174.1,
+    "bias": 22.4,
     "edge_within": {
-     "point": -0.0066,
+     "point": -0.0069,
      "interval_90": [
-      -0.0107,
-      -0.0027
+      -0.0108,
+      -0.0029
      ]
     },
     "edge_mae": {
-     "point": 6.5,
+     "point": 6.52,
      "interval_90": [
-      4.1385,
-      8.8968
+      4.1518,
+      8.9147
      ]
     }
    },
    "last2": {
-    "within": 0.3894,
-    "mae": 171.9,
+    "within": 0.389,
+    "mae": 172.0,
     "bias": 14.6,
     "edge_within": {
-     "point": -0.0042,
+     "point": -0.0045,
      "interval_90": [
-      -0.0075,
-      -0.001
+      -0.0076,
+      -0.0015
      ]
     },
     "edge_mae": {
-     "point": 4.4,
+     "point": 4.42,
      "interval_90": [
-      2.5882,
-      6.2703
+      2.6151,
+      6.2876
      ]
     }
    },
    "scaled": {
-    "within": 0.3851,
-    "mae": 174.1,
-    "bias": 20.1,
+    "within": 0.3843,
+    "mae": 174.2,
+    "bias": 20.2,
     "edge_within": {
-     "point": -0.0085,
+     "point": -0.0092,
      "interval_90": [
-      -0.0164,
-      0.0003
+      -0.0172,
+      -0.0005
      ]
     },
     "edge_mae": {
-     "point": 6.59,
+     "point": 6.61,
      "interval_90": [
-      4.286,
-      9.0359
+      4.3087,
+      9.038
      ]
     }
    },
@@ -804,9 +804,9 @@
      "rows": 144,
      "mean_outcome": 113.6,
      "pooled": {
-      "within": 0.4396,
+      "within": 0.4398,
       "mae": 101.3,
-      "bias": 14.3,
+      "bias": 14.4,
       "edge_within": {
        "point": 0.0,
        "interval_90": [
@@ -823,59 +823,59 @@
       }
      },
      "last1": {
-      "within": 0.4399,
+      "within": 0.4389,
       "mae": 105.1,
-      "bias": 24.9,
+      "bias": 25.1,
       "edge_within": {
-       "point": 0.0003,
+       "point": -0.0009,
        "interval_90": [
-        -0.0033,
-        0.0039
+        -0.0045,
+        0.0027
        ]
       },
       "edge_mae": {
-       "point": 3.77,
+       "point": 3.79,
        "interval_90": [
-        2.2907,
-        5.2222
+        2.3071,
+        5.2468
        ]
       }
      },
      "last2": {
       "within": 0.4401,
       "mae": 104.1,
-      "bias": 22.3,
+      "bias": 22.4,
       "edge_within": {
-       "point": 0.0005,
+       "point": 0.0003,
        "interval_90": [
-        -0.0023,
-        0.0032
+        -0.0026,
+        0.0035
        ]
       },
       "edge_mae": {
-       "point": 2.78,
+       "point": 2.79,
        "interval_90": [
-        1.5987,
-        3.9251
+        1.6317,
+        3.9504
        ]
       }
      },
      "scaled": {
-      "within": 0.4417,
-      "mae": 104.8,
-      "bias": 23.5,
+      "within": 0.4409,
+      "mae": 104.9,
+      "bias": 23.6,
       "edge_within": {
-       "point": 0.0021,
+       "point": 0.0011,
        "interval_90": [
-        -0.0054,
-        0.0104
+        -0.0066,
+        0.0095
        ]
       },
       "edge_mae": {
-       "point": 3.54,
+       "point": 3.56,
        "interval_90": [
-        2.2175,
-        4.8114
+        2.2397,
+        4.8324
        ]
       }
      }
@@ -884,9 +884,9 @@
      "rows": 339,
      "mean_outcome": 247.9,
      "pooled": {
-      "within": 0.374,
+      "within": 0.3738,
       "mae": 195.7,
-      "bias": -16.0,
+      "bias": -16.1,
       "edge_within": {
        "point": 0.0,
        "interval_90": [
@@ -903,59 +903,59 @@
       }
      },
      "last1": {
-      "within": 0.3645,
-      "mae": 203.3,
+      "within": 0.3643,
+      "mae": 203.4,
       "bias": 21.2,
       "edge_within": {
        "point": -0.0095,
        "interval_90": [
-        -0.0152,
-        -0.0039
+        -0.0151,
+        -0.0037
        ]
       },
       "edge_mae": {
-       "point": 7.66,
+       "point": 7.68,
        "interval_90": [
-        4.5059,
-        11.0743
+        4.5333,
+        11.0976
        ]
       }
      },
      "last2": {
-      "within": 0.3679,
+      "within": 0.3673,
       "mae": 200.8,
       "bias": 11.3,
       "edge_within": {
-       "point": -0.0061,
+       "point": -0.0066,
        "interval_90": [
-        -0.0107,
-        -0.0018
+        -0.0109,
+        -0.0024
        ]
       },
       "edge_mae": {
-       "point": 5.09,
+       "point": 5.11,
        "interval_90": [
-        2.7026,
-        7.5382
+        2.7118,
+        7.564
        ]
       }
      },
      "scaled": {
-      "within": 0.361,
+      "within": 0.3602,
       "mae": 203.6,
       "bias": 18.7,
       "edge_within": {
-       "point": -0.013,
+       "point": -0.0136,
        "interval_90": [
-        -0.0247,
-        -0.0011
+        -0.025,
+        -0.0022
        ]
       },
       "edge_mae": {
-       "point": 7.89,
+       "point": 7.91,
        "interval_90": [
-        4.4996,
-        11.4593
+        4.5146,
+        11.4766
        ]
       }
      }
@@ -964,24 +964,24 @@
    "by_season": {
     "2025": {
      "pooled": {
-      "within": 0.3936,
-      "mae": 167.5,
+      "within": 0.3935,
+      "mae": 167.6,
       "bias": -7.0
      },
      "last1": {
-      "within": 0.387,
-      "mae": 174.0,
-      "bias": 22.3
+      "within": 0.3866,
+      "mae": 174.1,
+      "bias": 22.4
      },
      "last2": {
-      "within": 0.3894,
-      "mae": 171.9,
+      "within": 0.389,
+      "mae": 172.0,
       "bias": 14.6
      },
      "scaled": {
-      "within": 0.3851,
-      "mae": 174.1,
-      "bias": 20.1
+      "within": 0.3843,
+      "mae": 174.2,
+      "bias": 20.2
      }
     }
    }
@@ -991,9 +991,9 @@
    "players": 990,
    "mean_outcome": 202.5,
    "pooled": {
-    "within": 0.4039,
-    "mae": 169.2,
-    "bias": 20.1,
+    "within": 0.4041,
+    "mae": 169.1,
+    "bias": 20.0,
     "edge_within": {
      "point": 0.0,
      "interval_90": [
@@ -1010,21 +1010,21 @@
     }
    },
    "last1": {
-    "within": 0.4039,
+    "within": 0.404,
     "mae": 176.5,
-    "bias": 44.5,
+    "bias": 44.4,
     "edge_within": {
-     "point": 0.0,
+     "point": -0.0001,
      "interval_90": [
-      -0.0031,
-      0.0031
+      -0.0032,
+      0.0029
      ]
     },
     "edge_mae": {
-     "point": 7.38,
+     "point": 7.39,
      "interval_90": [
-      6.096,
-      8.8272
+      6.1066,
+      8.8271
      ]
     }
    },
@@ -1033,36 +1033,36 @@
     "mae": 175.1,
     "bias": 39.7,
     "edge_within": {
-     "point": -0.0004,
+     "point": -0.0007,
      "interval_90": [
-      -0.0025,
-      0.0017
+      -0.0027,
+      0.0015
      ]
     },
     "edge_mae": {
      "point": 5.91,
      "interval_90": [
-      4.8093,
-      7.0373
+      4.8175,
+      7.0447
      ]
     }
    },
    "scaled": {
-    "within": 0.4047,
+    "within": 0.4048,
     "mae": 176.2,
-    "bias": 43.0,
+    "bias": 42.9,
     "edge_within": {
-     "point": 0.0009,
+     "point": 0.0007,
      "interval_90": [
-      -0.0033,
-      0.0053
+      -0.0036,
+      0.0051
      ]
     },
     "edge_mae": {
      "point": 7.05,
      "interval_90": [
-      5.7048,
-      8.3488
+      5.7093,
+      8.3555
      ]
     }
    },
@@ -1071,7 +1071,7 @@
      "rows": 321,
      "mean_outcome": 109.0,
      "pooled": {
-      "within": 0.4075,
+      "within": 0.4084,
       "mae": 109.9,
       "bias": 33.9,
       "edge_within": {
@@ -1090,59 +1090,59 @@
       }
      },
      "last1": {
-      "within": 0.4095,
-      "mae": 114.0,
+      "within": 0.4101,
+      "mae": 113.9,
       "bias": 43.1,
       "edge_within": {
-       "point": 0.002,
+       "point": 0.0017,
        "interval_90": [
-        -0.0018,
-        0.0056
+        -0.002,
+        0.0053
        ]
       },
       "edge_mae": {
-       "point": 4.04,
+       "point": 4.05,
        "interval_90": [
-        3.2229,
-        4.8998
+        3.232,
+        4.8986
        ]
       }
      },
      "last2": {
-      "within": 0.4077,
+      "within": 0.4081,
       "mae": 113.2,
       "bias": 41.3,
       "edge_within": {
-       "point": 0.0002,
+       "point": -0.0003,
        "interval_90": [
-        -0.0027,
-        0.0032
+        -0.003,
+        0.0024
        ]
       },
       "edge_mae": {
        "point": 3.27,
        "interval_90": [
-        2.5916,
-        3.9306
+        2.5925,
+        3.938
        ]
       }
      },
      "scaled": {
-      "within": 0.4104,
+      "within": 0.4109,
       "mae": 113.7,
       "bias": 42.1,
       "edge_within": {
-       "point": 0.0029,
+       "point": 0.0025,
        "interval_90": [
-        -0.002,
-        0.0077
+        -0.0025,
+        0.0074
        ]
       },
       "edge_mae": {
-       "point": 3.82,
+       "point": 3.83,
        "interval_90": [
-        3.0595,
-        4.5855
+        3.0563,
+        4.5868
        ]
       }
      }
@@ -1153,7 +1153,7 @@
      "pooled": {
       "within": 0.4024,
       "mae": 193.0,
-      "bias": 14.5,
+      "bias": 14.4,
       "edge_within": {
        "point": 0.0,
        "interval_90": [
@@ -1174,45 +1174,45 @@
       "mae": 201.8,
       "bias": 45.0,
       "edge_within": {
-       "point": -0.0007,
+       "point": -0.0008,
        "interval_90": [
         -0.0046,
-        0.0032
+        0.003
        ]
       },
       "edge_mae": {
        "point": 8.73,
        "interval_90": [
-        6.7862,
-        10.6882
+        6.7875,
+        10.6899
        ]
       }
      },
      "last2": {
-      "within": 0.4018,
+      "within": 0.4016,
       "mae": 200.0,
-      "bias": 39.1,
+      "bias": 39.0,
       "edge_within": {
-       "point": -0.0006,
+       "point": -0.0008,
        "interval_90": [
-        -0.0032,
-        0.0021
+        -0.0036,
+        0.0019
        ]
       },
       "edge_mae": {
-       "point": 6.97,
+       "point": 6.98,
        "interval_90": [
-        5.4315,
-        8.5311
+        5.4363,
+        8.5362
        ]
       }
      },
      "scaled": {
-      "within": 0.4024,
+      "within": 0.4023,
       "mae": 201.4,
       "bias": 43.3,
       "edge_within": {
-       "point": 0.0,
+       "point": -0.0001,
        "interval_90": [
         -0.0058,
         0.0054
@@ -1221,8 +1221,8 @@
       "edge_mae": {
        "point": 8.35,
        "interval_90": [
-        6.4776,
-        10.2392
+        6.4849,
+        10.2378
        ]
       }
      }
@@ -1231,17 +1231,17 @@
    "by_season": {
     "2023": {
      "pooled": {
-      "within": 0.3761,
+      "within": 0.3759,
       "mae": 180.3,
       "bias": 44.3
      },
      "last1": {
-      "within": 0.3734,
+      "within": 0.3737,
       "mae": 189.2,
       "bias": 66.0
      },
      "last2": {
-      "within": 0.3735,
+      "within": 0.3738,
       "mae": 188.9,
       "bias": 65.2
      },
@@ -1253,46 +1253,46 @@
     },
     "2024": {
      "pooled": {
-      "within": 0.4666,
+      "within": 0.4667,
       "mae": 163.1,
-      "bias": 38.1
+      "bias": 37.9
      },
      "last1": {
-      "within": 0.4636,
-      "mae": 170.6,
-      "bias": 58.0
+      "within": 0.4644,
+      "mae": 170.5,
+      "bias": 57.8
      },
      "last2": {
-      "within": 0.4646,
-      "mae": 169.1,
-      "bias": 54.4
+      "within": 0.4652,
+      "mae": 169.0,
+      "bias": 54.2
      },
      "scaled": {
-      "within": 0.4707,
-      "mae": 169.6,
-      "bias": 56.9
+      "within": 0.471,
+      "mae": 169.5,
+      "bias": 56.7
      }
     },
     "2025": {
      "pooled": {
-      "within": 0.3936,
-      "mae": 167.5,
+      "within": 0.3935,
+      "mae": 167.6,
       "bias": -7.0
      },
      "last1": {
-      "within": 0.387,
-      "mae": 174.0,
-      "bias": 22.3
+      "within": 0.3866,
+      "mae": 174.1,
+      "bias": 22.4
      },
      "last2": {
-      "within": 0.3894,
-      "mae": 171.9,
+      "within": 0.389,
+      "mae": 172.0,
       "bias": 14.6
      },
      "scaled": {
-      "within": 0.3851,
-      "mae": 174.1,
-      "bias": 20.1
+      "within": 0.3843,
+      "mae": 174.2,
+      "bias": 20.2
      }
     }
    }
@@ -1390,7 +1390,7 @@
       "ratio": 1.531,
       "interval_90": [
        1.219,
-       2.033
+       2.032
       ]
      }
     },
@@ -1504,10 +1504,10 @@
    "TE": {
     "share": {
      "rows": 103,
-     "ratio": 1.608,
+     "ratio": 1.606,
      "interval_90": [
-      1.357,
-      1.956
+      1.356,
+      1.954
      ]
     },
     "pass_plays": {
@@ -1515,7 +1515,7 @@
      "ratio": 1.034,
      "interval_90": [
       1.013,
-      1.057
+      1.056
      ]
     },
     "rate": {
@@ -1555,34 +1555,34 @@
     "yards": {
      "pooled": {
       "rows": 103,
-      "ratio": 1.479,
+      "ratio": 1.478,
       "interval_90": [
        1.23,
-       1.844
+       1.842
       ]
      },
      "last1": {
       "rows": 103,
-      "ratio": 1.563,
+      "ratio": 1.562,
       "interval_90": [
-       1.289,
-       1.95
+       1.287,
+       1.947
       ]
      },
      "last2": {
       "rows": 103,
-      "ratio": 1.546,
+      "ratio": 1.544,
       "interval_90": [
-       1.288,
-       1.911
+       1.287,
+       1.908
       ]
      },
      "scaled": {
       "rows": 103,
-      "ratio": 1.554,
+      "ratio": 1.553,
       "interval_90": [
        1.277,
-       1.942
+       1.941
       ]
      }
     },
@@ -1599,10 +1599,10 @@
    "WR": {
     "share": {
      "rows": 264,
-     "ratio": 1.374,
+     "ratio": 1.373,
      "interval_90": [
-      1.25,
-      1.51
+      1.249,
+      1.509
      ]
     },
     "pass_plays": {
@@ -1650,33 +1650,33 @@
     "yards": {
      "pooled": {
       "rows": 264,
-      "ratio": 1.15,
+      "ratio": 1.149,
       "interval_90": [
-       1.033,
+       1.032,
        1.279
       ]
      },
      "last1": {
       "rows": 264,
-      "ratio": 1.258,
+      "ratio": 1.257,
       "interval_90": [
-       1.134,
-       1.391
+       1.133,
+       1.39
       ]
      },
      "last2": {
       "rows": 264,
-      "ratio": 1.239,
+      "ratio": 1.238,
       "interval_90": [
        1.12,
-       1.374
+       1.373
       ]
      },
      "scaled": {
       "rows": 264,
-      "ratio": 1.253,
+      "ratio": 1.252,
       "interval_90": [
-       1.133,
+       1.132,
        1.4
       ]
      }
@@ -1696,10 +1696,10 @@
    "TE": {
     "share": {
      "rows": 144,
-     "ratio": 0.952,
+     "ratio": 0.953,
      "interval_90": [
       0.832,
-      1.11
+      1.111
      ]
     },
     "pass_plays": {
@@ -1707,7 +1707,7 @@
      "ratio": 0.995,
      "interval_90": [
       0.974,
-      1.016
+      1.017
      ]
     },
     "rate": {
@@ -1747,34 +1747,34 @@
     "yards": {
      "pooled": {
       "rows": 144,
-      "ratio": 1.126,
+      "ratio": 1.127,
       "interval_90": [
-       0.974,
-       1.328
+       0.975,
+       1.329
       ]
      },
      "last1": {
       "rows": 144,
-      "ratio": 1.219,
+      "ratio": 1.221,
       "interval_90": [
-       1.051,
-       1.436
+       1.052,
+       1.438
       ]
      },
      "last2": {
       "rows": 144,
-      "ratio": 1.196,
+      "ratio": 1.197,
       "interval_90": [
-       1.032,
-       1.417
+       1.033,
+       1.419
       ]
      },
      "scaled": {
       "rows": 144,
-      "ratio": 1.207,
+      "ratio": 1.208,
       "interval_90": [
-       1.041,
-       1.419
+       1.043,
+       1.42
       ]
      }
     },
@@ -1897,9 +1897,9 @@
     "players": 605,
     "mean_outcome": 198.4,
     "pooled": {
-     "within": 0.4305,
-     "mae": 170.4,
-     "bias": 40.7,
+     "within": 0.4308,
+     "mae": 170.3,
+     "bias": 40.6,
      "edge_within": {
       "point": 0.0,
       "interval_90": [
@@ -1916,21 +1916,21 @@
      }
     },
     "joint": {
-     "within": 0.428,
+     "within": 0.4282,
      "mae": 168.9,
-     "bias": 35.7,
+     "bias": 35.6,
      "edge_within": {
       "point": -0.0026,
       "interval_90": [
        -0.0056,
-       0.0004
+       0.0003
       ]
      },
      "edge_mae": {
-      "point": -1.47,
+      "point": -1.46,
       "interval_90": [
-       -2.0794,
-       -0.8816
+       -2.0746,
+       -0.8757
       ]
      }
     },
@@ -1939,9 +1939,9 @@
       "rows": 177,
       "mean_outcome": 105.2,
       "pooled": {
-       "within": 0.4164,
-       "mae": 116.9,
-       "bias": 49.9,
+       "within": 0.4173,
+       "mae": 116.8,
+       "bias": 49.8,
        "edge_within": {
         "point": 0.0,
         "interval_90": [
@@ -1958,21 +1958,21 @@
        }
       },
       "joint": {
-       "within": 0.4101,
+       "within": 0.4112,
        "mae": 113.4,
-       "bias": 41.8,
+       "bias": 41.7,
        "edge_within": {
-        "point": -0.0063,
+        "point": -0.0061,
         "interval_90": [
-         -0.0116,
-         -0.0017
+         -0.0112,
+         -0.0019
         ]
        },
        "edge_mae": {
         "point": -3.48,
         "interval_90": [
-         -4.6097,
-         -2.4217
+         -4.6039,
+         -2.4201
         ]
        }
       }
@@ -1981,9 +1981,9 @@
       "rows": 457,
       "mean_outcome": 234.5,
       "pooled": {
-       "within": 0.436,
+       "within": 0.4361,
        "mae": 191.1,
-       "bias": 37.2,
+       "bias": 37.1,
        "edge_within": {
         "point": 0.0,
         "interval_90": [
@@ -2000,21 +2000,21 @@
        }
       },
       "joint": {
-       "within": 0.4349,
+       "within": 0.4348,
        "mae": 190.4,
-       "bias": 33.4,
+       "bias": 33.3,
        "edge_within": {
-        "point": -0.0011,
+        "point": -0.0013,
         "interval_90": [
-         -0.0046,
-         0.0025
+         -0.0048,
+         0.0022
         ]
        },
        "edge_mae": {
-        "point": -0.69,
+        "point": -0.68,
         "interval_90": [
-         -1.3816,
-         -0.0438
+         -1.3832,
+         -0.0428
         ]
        }
       }
@@ -2023,26 +2023,26 @@
     "by_season": {
      "2023": {
       "pooled": {
-       "within": 0.3761,
+       "within": 0.3759,
        "mae": 180.3,
        "bias": 44.3
       },
       "joint": {
-       "within": 0.3734,
+       "within": 0.3737,
        "mae": 178.9,
        "bias": 39.2
       }
      },
      "2024": {
       "pooled": {
-       "within": 0.4666,
+       "within": 0.4667,
        "mae": 163.1,
-       "bias": 38.1
+       "bias": 37.9
       },
       "joint": {
-       "within": 0.4636,
-       "mae": 161.7,
-       "bias": 33.2
+       "within": 0.4644,
+       "mae": 161.6,
+       "bias": 33.0
       }
      }
     }
@@ -2052,8 +2052,8 @@
     "players": 483,
     "mean_outcome": 207.8,
     "pooled": {
-     "within": 0.3936,
-     "mae": 167.5,
+     "within": 0.3935,
+     "mae": 167.6,
      "bias": -7.0,
      "edge_within": {
       "point": 0.0,
@@ -2071,21 +2071,21 @@
      }
     },
     "joint": {
-     "within": 0.387,
-     "mae": 167.1,
+     "within": 0.3866,
+     "mae": 167.2,
      "bias": -16.5,
      "edge_within": {
-      "point": -0.0066,
+      "point": -0.0069,
       "interval_90": [
-       -0.0107,
-       -0.0025
+       -0.011,
+       -0.003
       ]
      },
      "edge_mae": {
       "point": -0.4,
       "interval_90": [
-       -1.4008,
-       0.5896
+       -1.3908,
+       0.5909
       ]
      }
     },
@@ -2094,9 +2094,9 @@
       "rows": 144,
       "mean_outcome": 113.6,
       "pooled": {
-       "within": 0.4396,
+       "within": 0.4398,
        "mae": 101.3,
-       "bias": 14.3,
+       "bias": 14.4,
        "edge_within": {
         "point": 0.0,
         "interval_90": [
@@ -2113,21 +2113,21 @@
        }
       },
       "joint": {
-       "within": 0.4399,
-       "mae": 98.9,
-       "bias": 1.6,
+       "within": 0.4389,
+       "mae": 99.0,
+       "bias": 1.7,
        "edge_within": {
-        "point": 0.0003,
+        "point": -0.0009,
         "interval_90": [
-         -0.0029,
-         0.0039
+         -0.0041,
+         0.0025
         ]
        },
        "edge_mae": {
-        "point": -2.37,
+        "point": -2.38,
         "interval_90": [
-         -4.4688,
-         -0.1481
+         -4.4685,
+         -0.1753
         ]
        }
       }
@@ -2136,9 +2136,9 @@
       "rows": 339,
       "mean_outcome": 247.9,
       "pooled": {
-       "within": 0.374,
+       "within": 0.3738,
        "mae": 195.7,
-       "bias": -16.0,
+       "bias": -16.1,
        "edge_within": {
         "point": 0.0,
         "interval_90": [
@@ -2155,21 +2155,21 @@
        }
       },
       "joint": {
-       "within": 0.3645,
-       "mae": 196.1,
+       "within": 0.3643,
+       "mae": 196.2,
        "bias": -24.2,
        "edge_within": {
         "point": -0.0095,
         "interval_90": [
          -0.015,
-         -0.0044
+         -0.0041
         ]
        },
        "edge_mae": {
         "point": 0.44,
         "interval_90": [
-         -0.7159,
-         1.5343
+         -0.7123,
+         1.538
         ]
        }
       }
@@ -2178,13 +2178,13 @@
     "by_season": {
      "2025": {
       "pooled": {
-       "within": 0.3936,
-       "mae": 167.5,
+       "within": 0.3935,
+       "mae": 167.6,
        "bias": -7.0
       },
       "joint": {
-       "within": 0.387,
-       "mae": 167.1,
+       "within": 0.3866,
+       "mae": 167.2,
        "bias": -16.5
       }
      }
@@ -2195,9 +2195,9 @@
     "players": 990,
     "mean_outcome": 202.5,
     "pooled": {
-     "within": 0.4039,
-     "mae": 169.2,
-     "bias": 20.1,
+     "within": 0.4041,
+     "mae": 169.1,
+     "bias": 20.0,
      "edge_within": {
       "point": 0.0,
       "interval_90": [
@@ -2214,21 +2214,21 @@
      }
     },
     "joint": {
-     "within": 0.3963,
-     "mae": 168.2,
+     "within": 0.3966,
+     "mae": 168.1,
      "bias": 13.1,
      "edge_within": {
       "point": -0.0076,
       "interval_90": [
-       -0.0104,
+       -0.0105,
        -0.0046
       ]
      },
      "edge_mae": {
       "point": -1.0,
       "interval_90": [
-       -1.5797,
-       -0.461
+       -1.5803,
+       -0.4625
       ]
      }
     },
@@ -2237,7 +2237,7 @@
       "rows": 321,
       "mean_outcome": 109.0,
       "pooled": {
-       "within": 0.4075,
+       "within": 0.4084,
        "mae": 109.9,
        "bias": 33.9,
        "edge_within": {
@@ -2256,21 +2256,21 @@
        }
       },
       "joint": {
-       "within": 0.3958,
+       "within": 0.3966,
        "mae": 106.9,
        "bias": 23.8,
        "edge_within": {
-        "point": -0.0117,
+        "point": -0.0118,
         "interval_90": [
-         -0.0171,
-         -0.0061
+         -0.0175,
+         -0.0064
         ]
        },
        "edge_mae": {
         "point": -2.98,
         "interval_90": [
-         -4.1212,
-         -1.8276
+         -4.1175,
+         -1.829
         ]
        }
       }
@@ -2281,7 +2281,7 @@
       "pooled": {
        "within": 0.4024,
        "mae": 193.0,
-       "bias": 14.5,
+       "bias": 14.4,
        "edge_within": {
         "point": 0.0,
         "interval_90": [
@@ -2298,21 +2298,21 @@
        }
       },
       "joint": {
-       "within": 0.3965,
+       "within": 0.3966,
        "mae": 192.8,
-       "bias": 8.9,
+       "bias": 8.8,
        "edge_within": {
-        "point": -0.0059,
+        "point": -0.0058,
         "interval_90": [
-         -0.0093,
+         -0.0092,
          -0.0023
         ]
        },
        "edge_mae": {
-        "point": -0.21,
+        "point": -0.2,
         "interval_90": [
-         -0.8807,
-         0.4259
+         -0.8772,
+         0.4288
         ]
        }
       }
@@ -2321,37 +2321,37 @@
     "by_season": {
      "2023": {
       "pooled": {
-       "within": 0.3761,
+       "within": 0.3759,
        "mae": 180.3,
        "bias": 44.3
       },
       "joint": {
-       "within": 0.3734,
+       "within": 0.3737,
        "mae": 178.9,
        "bias": 39.2
       }
      },
      "2024": {
       "pooled": {
-       "within": 0.4666,
+       "within": 0.4667,
        "mae": 163.1,
-       "bias": 38.1
+       "bias": 37.9
       },
       "joint": {
-       "within": 0.4636,
-       "mae": 161.7,
-       "bias": 33.2
+       "within": 0.4644,
+       "mae": 161.6,
+       "bias": 33.0
       }
      },
      "2025": {
       "pooled": {
-       "within": 0.3936,
-       "mae": 167.5,
+       "within": 0.3935,
+       "mae": 167.6,
        "bias": -7.0
       },
       "joint": {
-       "within": 0.387,
-       "mae": 167.1,
+       "within": 0.3866,
+       "mae": 167.2,
        "bias": -16.5
       }
      }
@@ -2399,7 +2399,7 @@
       "ratio": 1.154,
       "interval_90": [
        1.028,
-       1.312
+       1.313
       ]
      }
     }
@@ -2408,36 +2408,36 @@
     "TE": {
      "share": {
       "rows": 103,
-      "ratio": 1.448,
+      "ratio": 1.446,
       "interval_90": [
-       1.228,
-       1.773
+       1.227,
+       1.771
       ]
      },
      "yards": {
       "rows": 103,
-      "ratio": 1.407,
+      "ratio": 1.406,
       "interval_90": [
-       1.178,
-       1.772
+       1.176,
+       1.771
       ]
      }
     },
     "WR": {
      "share": {
       "rows": 264,
-      "ratio": 1.237,
+      "ratio": 1.236,
       "interval_90": [
-       1.13,
-       1.365
+       1.129,
+       1.364
       ]
      },
      "yards": {
       "rows": 264,
-      "ratio": 1.133,
+      "ratio": 1.132,
       "interval_90": [
-       1.023,
-       1.27
+       1.022,
+       1.269
       ]
      }
     }
@@ -2446,7 +2446,7 @@
     "TE": {
      "share": {
       "rows": 144,
-      "ratio": 0.792,
+      "ratio": 0.793,
       "interval_90": [
        0.69,
        0.924
@@ -2454,10 +2454,10 @@
      },
      "yards": {
       "rows": 144,
-      "ratio": 1.014,
+      "ratio": 1.015,
       "interval_90": [
-       0.87,
-       1.206
+       0.871,
+       1.208
       ]
      }
     },
@@ -2482,6 +2482,794 @@
    }
   }
  },
- "code": "6f2cc60ad2a2778c692e0a5f7666ef989ffe5073",
- "run": "48567438520"
+ "share_check": {
+  "all_pairs": {
+   "2023": {
+    "TE": {
+     "rows": 83,
+     "fit_over_actual": 1.741,
+     "mean_fit": 0.0453,
+     "mean_actual": 0.026,
+     "actual_zero": 0.349,
+     "excess_from_zero": 0.695,
+     "fit_over_actual_when_he_had_work": 1.226
+    },
+    "WR": {
+     "rows": 234,
+     "fit_over_actual": 1.333,
+     "mean_fit": 0.0745,
+     "mean_actual": 0.0559,
+     "actual_zero": 0.226,
+     "excess_from_zero": 0.659,
+     "fit_over_actual_when_he_had_work": 1.114
+    }
+   },
+   "2024": {
+    "TE": {
+     "rows": 131,
+     "fit_over_actual": 1.676,
+     "mean_fit": 0.0417,
+     "mean_actual": 0.0249,
+     "actual_zero": 0.359,
+     "excess_from_zero": 0.758,
+     "fit_over_actual_when_he_had_work": 1.164
+    },
+    "WR": {
+     "rows": 373,
+     "fit_over_actual": 1.322,
+     "mean_fit": 0.0617,
+     "mean_actual": 0.0467,
+     "actual_zero": 0.279,
+     "excess_from_zero": 0.812,
+     "fit_over_actual_when_he_had_work": 1.061
+    }
+   },
+   "2025": {
+    "TE": {
+     "rows": 179,
+     "fit_over_actual": 0.969,
+     "mean_fit": 0.0347,
+     "mean_actual": 0.0359,
+     "actual_zero": 0.279,
+     "excess_from_zero": 1129648852380.561,
+     "fit_over_actual_when_he_had_work": 0.793
+    },
+    "WR": {
+     "rows": 431,
+     "fit_over_actual": 0.787,
+     "mean_fit": 0.0562,
+     "mean_actual": 0.0715,
+     "actual_zero": 0.258,
+     "excess_from_zero": 4324405087106.314,
+     "fit_over_actual_when_he_had_work": 0.646
+    }
+   }
+  },
+  "matched": {
+   "2023": {
+    "TE": {
+     "rows": 74,
+     "fit_over_actual": 1.633,
+     "mean_fit": 0.0465,
+     "mean_actual": 0.0285,
+     "actual_zero": 0.324,
+     "excess_from_zero": 0.688,
+     "fit_over_actual_when_he_had_work": 1.197
+    },
+    "WR": {
+     "rows": 193,
+     "fit_over_actual": 1.359,
+     "mean_fit": 0.0809,
+     "mean_actual": 0.0595,
+     "actual_zero": 0.171,
+     "excess_from_zero": 0.536,
+     "fit_over_actual_when_he_had_work": 1.167
+    }
+   },
+   "2024": {
+    "TE": {
+     "rows": 103,
+     "fit_over_actual": 1.606,
+     "mean_fit": 0.0444,
+     "mean_actual": 0.0276,
+     "actual_zero": 0.32,
+     "excess_from_zero": 0.741,
+     "fit_over_actual_when_he_had_work": 1.157
+    },
+    "WR": {
+     "rows": 264,
+     "fit_over_actual": 1.373,
+     "mean_fit": 0.0695,
+     "mean_actual": 0.0506,
+     "actual_zero": 0.223,
+     "excess_from_zero": 0.614,
+     "fit_over_actual_when_he_had_work": 1.144
+    }
+   },
+   "2025": {
+    "TE": {
+     "rows": 144,
+     "fit_over_actual": 0.953,
+     "mean_fit": 0.0368,
+     "mean_actual": 0.0386,
+     "actual_zero": 0.229,
+     "excess_from_zero": 800906930602.02,
+     "fit_over_actual_when_he_had_work": 0.809
+    },
+    "WR": {
+     "rows": 339,
+     "fit_over_actual": 0.785,
+     "mean_fit": 0.062,
+     "mean_actual": 0.079,
+     "actual_zero": 0.189,
+     "excess_from_zero": 3125026890696.162,
+     "fit_over_actual_when_he_had_work": 0.669
+    }
+   }
+  },
+  "label_mean": {
+   "2021": {
+    "TE": {
+     "rows": 42,
+     "mean": 0.0287,
+     "zero": 0.548
+    },
+    "WR": {
+     "rows": 149,
+     "mean": 0.0495,
+     "zero": 0.403
+    }
+   },
+   "2022": {
+    "TE": {
+     "rows": 54,
+     "mean": 0.0221,
+     "zero": 0.315
+    },
+    "WR": {
+     "rows": 186,
+     "mean": 0.0661,
+     "zero": 0.237
+    }
+   },
+   "2023": {
+    "TE": {
+     "rows": 83,
+     "mean": 0.026,
+     "zero": 0.349
+    },
+    "WR": {
+     "rows": 234,
+     "mean": 0.0559,
+     "zero": 0.226
+    }
+   },
+   "2024": {
+    "TE": {
+     "rows": 131,
+     "mean": 0.0249,
+     "zero": 0.359
+    },
+    "WR": {
+     "rows": 373,
+     "mean": 0.0467,
+     "zero": 0.279
+    }
+   },
+   "2025": {
+    "TE": {
+     "rows": 179,
+     "mean": 0.0359,
+     "zero": 0.279
+    },
+    "WR": {
+     "rows": 431,
+     "mean": 0.0715,
+     "zero": 0.258
+    }
+   }
+  }
+ },
+ "level": {
+  "factor": {
+   "2023 TE": 0.8833,
+   "2023 WR": 1.1253,
+   "2024 TE": 1.022,
+   "2024 WR": 0.9708,
+   "2025 TE": 0.9857,
+   "2025 WR": 0.8768
+  },
+  "assembled": {
+   "consistent": {
+    "rows": 634,
+    "players": 605,
+    "mean_outcome": 198.4,
+    "pooled": {
+     "within": 0.4308,
+     "mae": 170.3,
+     "bias": 40.6,
+     "edge_within": {
+      "point": 0.0,
+      "interval_90": [
+       0.0,
+       0.0
+      ]
+     },
+     "edge_mae": {
+      "point": 0.0,
+      "interval_90": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "level": {
+     "within": 0.4255,
+     "mae": 181.6,
+     "bias": 68.1,
+     "edge_within": {
+      "point": -0.0053,
+      "interval_90": [
+       -0.0161,
+       0.0045
+      ]
+     },
+     "edge_mae": {
+      "point": 11.25,
+      "interval_90": [
+       8.6187,
+       13.8821
+      ]
+     }
+    },
+    "by_position": {
+     "TE": {
+      "rows": 177,
+      "mean_outcome": 105.2,
+      "pooled": {
+       "within": 0.4173,
+       "mae": 116.8,
+       "bias": 49.8,
+       "edge_within": {
+        "point": 0.0,
+        "interval_90": [
+         0.0,
+         0.0
+        ]
+       },
+       "edge_mae": {
+        "point": 0.0,
+        "interval_90": [
+         0.0,
+         0.0
+        ]
+       }
+      },
+      "level": {
+       "within": 0.4103,
+       "mae": 118.4,
+       "bias": 51.7,
+       "edge_within": {
+        "point": -0.007,
+        "interval_90": [
+         -0.0311,
+         0.0184
+        ]
+       },
+       "edge_mae": {
+        "point": 1.54,
+        "interval_90": [
+         -0.0788,
+         3.1005
+        ]
+       }
+      }
+     },
+     "WR": {
+      "rows": 457,
+      "mean_outcome": 234.5,
+      "pooled": {
+       "within": 0.4361,
+       "mae": 191.1,
+       "bias": 37.1,
+       "edge_within": {
+        "point": 0.0,
+        "interval_90": [
+         0.0,
+         0.0
+        ]
+       },
+       "edge_mae": {
+        "point": 0.0,
+        "interval_90": [
+         0.0,
+         0.0
+        ]
+       }
+      },
+      "level": {
+       "within": 0.4314,
+       "mae": 206.1,
+       "bias": 74.5,
+       "edge_within": {
+        "point": -0.0047,
+        "interval_90": [
+         -0.0153,
+         0.0077
+        ]
+       },
+       "edge_mae": {
+        "point": 15.01,
+        "interval_90": [
+         11.2394,
+         18.4911
+        ]
+       }
+      }
+     }
+    },
+    "by_season": {
+     "2023": {
+      "pooled": {
+       "within": 0.3759,
+       "mae": 180.3,
+       "bias": 44.3
+      },
+      "level": {
+       "within": 0.3737,
+       "mae": 199.1,
+       "bias": 89.1
+      }
+     },
+     "2024": {
+      "pooled": {
+       "within": 0.4667,
+       "mae": 163.1,
+       "bias": 37.9
+      },
+      "level": {
+       "within": 0.4644,
+       "mae": 168.9,
+       "bias": 52.9
+      }
+     }
+    }
+   },
+   "break": {
+    "rows": 483,
+    "players": 483,
+    "mean_outcome": 207.8,
+    "pooled": {
+     "within": 0.3935,
+     "mae": 167.6,
+     "bias": -7.0,
+     "edge_within": {
+      "point": 0.0,
+      "interval_90": [
+       0.0,
+       0.0
+      ]
+     },
+     "edge_mae": {
+      "point": 0.0,
+      "interval_90": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "level": {
+     "within": 0.3866,
+     "mae": 169.8,
+     "bias": -1.5,
+     "edge_within": {
+      "point": -0.0069,
+      "interval_90": [
+       -0.0108,
+       -0.0031
+      ]
+     },
+     "edge_mae": {
+      "point": 2.21,
+      "interval_90": [
+       1.6106,
+       2.8214
+      ]
+     }
+    },
+    "by_position": {
+     "TE": {
+      "rows": 144,
+      "mean_outcome": 113.6,
+      "pooled": {
+       "within": 0.4398,
+       "mae": 101.3,
+       "bias": 14.4,
+       "edge_within": {
+        "point": 0.0,
+        "interval_90": [
+         0.0,
+         0.0
+        ]
+       },
+       "edge_mae": {
+        "point": 0.0,
+        "interval_90": [
+         0.0,
+         0.0
+        ]
+       }
+      },
+      "level": {
+       "within": 0.4389,
+       "mae": 104.5,
+       "bias": 23.1,
+       "edge_within": {
+        "point": -0.0009,
+        "interval_90": [
+         -0.0041,
+         0.0023
+        ]
+       },
+       "edge_mae": {
+        "point": 3.19,
+        "interval_90": [
+         1.9737,
+         4.3515
+        ]
+       }
+      }
+     },
+     "WR": {
+      "rows": 339,
+      "mean_outcome": 247.9,
+      "pooled": {
+       "within": 0.3738,
+       "mae": 195.7,
+       "bias": -16.1,
+       "edge_within": {
+        "point": 0.0,
+        "interval_90": [
+         0.0,
+         0.0
+        ]
+       },
+       "edge_mae": {
+        "point": 0.0,
+        "interval_90": [
+         0.0,
+         0.0
+        ]
+       }
+      },
+      "level": {
+       "within": 0.3643,
+       "mae": 197.5,
+       "bias": -11.9,
+       "edge_within": {
+        "point": -0.0095,
+        "interval_90": [
+         -0.0153,
+         -0.0043
+        ]
+       },
+       "edge_mae": {
+        "point": 1.8,
+        "interval_90": [
+         1.1644,
+         2.5
+        ]
+       }
+      }
+     }
+    },
+    "by_season": {
+     "2025": {
+      "pooled": {
+       "within": 0.3935,
+       "mae": 167.6,
+       "bias": -7.0
+      },
+      "level": {
+       "within": 0.3866,
+       "mae": 169.8,
+       "bias": -1.5
+      }
+     }
+    }
+   },
+   "all": {
+    "rows": 1117,
+    "players": 990,
+    "mean_outcome": 202.5,
+    "pooled": {
+     "within": 0.4041,
+     "mae": 169.1,
+     "bias": 20.0,
+     "edge_within": {
+      "point": 0.0,
+      "interval_90": [
+       0.0,
+       0.0
+      ]
+     },
+     "edge_mae": {
+      "point": 0.0,
+      "interval_90": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "level": {
+     "within": 0.3928,
+     "mae": 176.5,
+     "bias": 38.0,
+     "edge_within": {
+      "point": -0.0114,
+      "interval_90": [
+       -0.0184,
+       -0.0046
+      ]
+     },
+     "edge_mae": {
+      "point": 7.34,
+      "interval_90": [
+       5.8527,
+       8.9613
+      ]
+     }
+    },
+    "by_position": {
+     "TE": {
+      "rows": 321,
+      "mean_outcome": 109.0,
+      "pooled": {
+       "within": 0.4084,
+       "mae": 109.9,
+       "bias": 33.9,
+       "edge_within": {
+        "point": 0.0,
+        "interval_90": [
+         0.0,
+         0.0
+        ]
+       },
+       "edge_mae": {
+        "point": 0.0,
+        "interval_90": [
+         0.0,
+         0.0
+        ]
+       }
+      },
+      "level": {
+       "within": 0.4104,
+       "mae": 112.2,
+       "bias": 38.8,
+       "edge_within": {
+        "point": 0.002,
+        "interval_90": [
+         -0.0113,
+         0.0141
+        ]
+       },
+       "edge_mae": {
+        "point": 2.28,
+        "interval_90": [
+         1.2642,
+         3.3565
+        ]
+       }
+      }
+     },
+     "WR": {
+      "rows": 796,
+      "mean_outcome": 240.2,
+      "pooled": {
+       "within": 0.4024,
+       "mae": 193.0,
+       "bias": 14.4,
+       "edge_within": {
+        "point": 0.0,
+        "interval_90": [
+         0.0,
+         0.0
+        ]
+       },
+       "edge_mae": {
+        "point": 0.0,
+        "interval_90": [
+         0.0,
+         0.0
+        ]
+       }
+      },
+      "level": {
+       "within": 0.3856,
+       "mae": 202.4,
+       "bias": 37.7,
+       "edge_within": {
+        "point": -0.0168,
+        "interval_90": [
+         -0.0263,
+         -0.0078
+        ]
+       },
+       "edge_mae": {
+        "point": 9.38,
+        "interval_90": [
+         7.4305,
+         11.4728
+        ]
+       }
+      }
+     }
+    },
+    "by_season": {
+     "2023": {
+      "pooled": {
+       "within": 0.3759,
+       "mae": 180.3,
+       "bias": 44.3
+      },
+      "level": {
+       "within": 0.3737,
+       "mae": 199.1,
+       "bias": 89.1
+      }
+     },
+     "2024": {
+      "pooled": {
+       "within": 0.4667,
+       "mae": 163.1,
+       "bias": 37.9
+      },
+      "level": {
+       "within": 0.4644,
+       "mae": 168.9,
+       "bias": 52.9
+      }
+     },
+     "2025": {
+      "pooled": {
+       "within": 0.3935,
+       "mae": 167.6,
+       "bias": -7.0
+      },
+      "level": {
+       "within": 0.3866,
+       "mae": 169.8,
+       "bias": -1.5
+      }
+     }
+    }
+   }
+  },
+  "verdict": {
+   "rule": "consistent folds: the mean absolute miss's paired edge over pooled has a 90% interval below zero, and the rank correlation is not lower",
+   "meets": {
+    "level": false
+   },
+   "proposed": null
+  },
+  "terms": {
+   "2023": {
+    "TE": {
+     "share": {
+      "rows": 74,
+      "ratio": 1.442,
+      "interval_90": [
+       1.164,
+       1.821
+      ]
+     },
+     "yards": {
+      "rows": 74,
+      "ratio": 1.355,
+      "interval_90": [
+       1.07,
+       1.8
+      ]
+     }
+    },
+    "WR": {
+     "share": {
+      "rows": 193,
+      "ratio": 1.53,
+      "interval_90": [
+       1.373,
+       1.726
+      ]
+     },
+     "yards": {
+      "rows": 193,
+      "ratio": 1.439,
+      "interval_90": [
+       1.283,
+       1.653
+      ]
+     }
+    }
+   },
+   "2024": {
+    "TE": {
+     "share": {
+      "rows": 103,
+      "ratio": 1.642,
+      "interval_90": [
+       1.394,
+       2.011
+      ]
+     },
+     "yards": {
+      "rows": 103,
+      "ratio": 1.596,
+      "interval_90": [
+       1.318,
+       2.014
+      ]
+     }
+    },
+    "WR": {
+     "share": {
+      "rows": 264,
+      "ratio": 1.333,
+      "interval_90": [
+       1.219,
+       1.474
+      ]
+     },
+     "yards": {
+      "rows": 264,
+      "ratio": 1.22,
+      "interval_90": [
+       1.1,
+       1.36
+      ]
+     }
+    }
+   },
+   "2025": {
+    "TE": {
+     "share": {
+      "rows": 144,
+      "ratio": 0.94,
+      "interval_90": [
+       0.815,
+       1.098
+      ]
+     },
+     "yards": {
+      "rows": 144,
+      "ratio": 1.203,
+      "interval_90": [
+       1.041,
+       1.427
+      ]
+     }
+    },
+    "WR": {
+     "share": {
+      "rows": 339,
+      "ratio": 0.689,
+      "interval_90": [
+       0.636,
+       0.747
+      ]
+     },
+     "yards": {
+      "rows": 339,
+      "ratio": 0.952,
+      "interval_90": [
+       0.873,
+       1.044
+      ]
+     }
+    }
+   }
+  }
+ },
+ "code": "59eb56b82ca95944abcb50054be52e9a96842cc2",
+ "run": "48590850503"
 }
