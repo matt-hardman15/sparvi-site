@@ -1,10 +1,10 @@
 {
-  "run_id": "f707e8ca14eb",
+  "run_id": "405b0b91835b",
   "model": "stuff_plus",
   "version": "2.0.2",
   "kind": "full",
-  "ran_at": "2026-12-10T04:54:32Z",
-  "code_sha": "0a5f4ec49e8a20b640427365789d1bcf0f8331f2",
+  "ran_at": "2026-12-10T04:54:31Z",
+  "code_sha": "f5ac70345db87a4186d4381c97d5f1d033debbd8",
   "lockfile": "c4419b93444d4577",
   "preregistered_at": "2026-11-13",
   "spec": {
