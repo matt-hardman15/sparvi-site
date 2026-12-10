@@ -1,10 +1,10 @@
 {
-  "run_id": "21346521f1e6",
+  "run_id": "437ade90d5ce",
   "model": "cfb_player_profile",
   "version": "2.0.4",
   "kind": "stored",
-  "ran_at": "2026-12-09T23:51:31Z",
-  "code_sha": "d2bb95abb38b19cdd5a7933b25e3f47f054ccebd",
+  "ran_at": "2026-12-10T00:48:19Z",
+  "code_sha": "9b78d75fa37e7a75525711f9899c37b34c64d942",
   "lockfile": "acc95e9b1b0bd1f0",
   "preregistered_at": "2026-11-14",
   "spec": {

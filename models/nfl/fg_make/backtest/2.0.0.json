@@ -1,10 +1,10 @@
 {
-  "run_id": "33cd80d375ca",
+  "run_id": "157182cea99c",
   "model": "nfl_fg_make",
   "version": "2.0.0",
   "kind": "full",
-  "ran_at": "2026-12-09T16:53:37Z",
-  "code_sha": "77f99634c27a9288e49df19d0b552445b2a18b34",
+  "ran_at": "2026-12-10T00:48:39Z",
+  "code_sha": "9b78d75fa37e7a75525711f9899c37b34c64d942",
   "lockfile": "acc95e9b1b0bd1f0",
   "preregistered_at": "2026-11-18",
   "spec": {
