@@ -72,6 +72,7 @@ on:
           - serve-board
           - serve-ranges
           - yards-rebuilt
+          - ypt-regime
           - board-yards
           - proj-folds
           - board-defense
@@ -592,6 +593,16 @@ jobs:
       - name: The comparison (aggregate file only)
         if: inputs.task == 'yards-rebuilt'
         run: uv run python scripts/dev_results.py emit cfb/proj/output/development_rebuilt.json cfb/proj/output/development_rebuilt_ranges.json
+
+      # PROJ-YPT-REGIME: a receiver's yards per target under four ways of handling the source's change in recording
+      # targets, on the fit search's test seasons 2023 to 2025 (cfb/proj/ypt_regime.py). Counts and statistics only.
+      - name: Yards per target across recording changes (development)
+        if: inputs.task == 'ypt-regime'
+        run: uv run python -m cfb.proj.ypt_regime --trials "$TRIALS"
+
+      - name: The comparison (aggregate file only)
+        if: inputs.task == 'ypt-regime'
+        run: uv run python scripts/dev_results.py emit cfb/proj/output/development_ypt_regime.json
 
       # PROJ-1X-2026: the 1.x projection's registered folds (2021 to 2025) with its pieces set against what happened
       # (cfb/proj/diagnose.py). It refuses a season after 2025. Counts and statistics only.

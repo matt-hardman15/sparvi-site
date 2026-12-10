@@ -1,0 +1,303 @@
+"""PROJ-YPT-REGIME, development: a receiver's yards per target when the source's recording of targets changes.
+
+    python -m cfb.proj.ypt_regime --trials 40
+
+The fault (found Dec 6, CFBM-PUBLISH (2)): the projection of record (cfb/proj/rebuilt.py `_ypt`) pulls a receiver's
+yards per target toward his position's mean over every season since 2014. A target is a pass whose text names the
+receiver, and the source named him on few incompletions in 2021 to 2024 and on most before and after, so seasons
+recorded one way have a higher yards per target than seasons recorded the other. A mean pooled across both sits
+between them, and a low-volume receiver, who is mostly the mean, is lifted or lowered with it. For the 2027 board
+every season of a receiver's history is recorded the current way and the pooled mean is above it.
+
+Four ways to make the rate, each a function of seasons before the fold only (`VARIANTS`):
+
+  pooled   the projection of record, unchanged (rebuilt._ypt; the run asserts it gives the same numbers)
+  last1    the mean is the position's yards per target in the season before the fold
+  last2    ... in the two seasons before it, by their targets
+  scaled   every season's yards per target is first divided by that season's position mean, so a player's history,
+           the level shift and K are in one unit across recording changes; the result is multiplied back by the
+           position's mean in the season before the fold
+
+Every variant keeps the record's form (his last two seasons, the earlier at half weight, pulled toward the mean by
+n / (n + K), plus a shift per level changed) and chooses its own K the same way, on outcome seasons through the
+season before the fold (scaled: in its own unit). A player with no targets before gets the first-season mean,
+in the variant's unit.
+
+Two measures, on the fit search's test seasons 2023 to 2025 (never 2026, which 2.0.0's test read; 2027 is the
+registered test, Matt, Dec 9 2026):
+
+  component  every wide receiver and tight end with 20 or more targets in the fold's season and any before it: the
+             rate against his yards per target that season, by targets (bias and mean absolute miss)
+  assembled  the yards the board would show for that season's transfers (rebuilt.py's rows: the fit search's share
+             x the program's projected pass plays x the rate), against what he gained: rank correlation within
+             position, mean absolute miss and bias, each variant's paired edge over `pooled` (players resampled)
+
+Decided before the run (the plan of PROJ-YPT-REGIME): 2023 and 2024 are the folds like 2027, with the fold season and
+the two before it recorded the same way; 2025 is a fold whose season was recorded differently from its history, which
+no variant can see coming, and is reported apart. A variant is put to Matt as the candidate only if, on 2023 and 2024
+together, it lowers the receivers' mean absolute miss of assembled yards with a 90% interval below zero and does not
+lower the rank correlation. Its registration (block, gate) is Matt's decision.
+
+The descriptive table (each season's yards per target and targets per pass play by position) covers 2014 to 2025.
+Row-level frames stay in memory; the file written holds counts and statistics only.
+"""
+from __future__ import annotations
+
+import argparse
+import gc
+import json
+import os
+
+import numpy as np
+import pandas as pd
+
+from cfb.proj import rebuilt as R
+from sparvi.config import ROOT
+
+OUT = ROOT / "cfb" / "proj" / "output" / "development_ypt_regime.json"
+VARIANTS = ("pooled", "last1", "last2", "scaled")
+CONSISTENT = (2023, 2024)            # folds recorded like their history (the 2027 case)
+BREAK = (2025,)                      # the fold season recorded differently from its history
+LAST_SEASON = 2025                   # nothing here reads a later season
+REC = R.REC
+
+
+# ---- the rate ----------------------------------------------------------------------------------------------------------
+def season_means(p: pd.DataFrame) -> dict:
+    """(position, season) -> yards per target over every player-season of it."""
+    s = p.groupby(["pos", "season"])[["yards", "n"]].sum()
+    return {k: float(v["yards"] / v["n"]) for k, v in s.iterrows() if v["n"] > 0}
+
+
+def _step(q: pd.DataFrame) -> float:
+    """The level shift per level changed: rebuilt._ypt's, on the player-seasons q."""
+    a = q.set_index(["season", "player_id"])
+    b = q.assign(season=q["season"] - 1).set_index(["season", "player_id"])
+    j = a.join(b, rsuffix="_n", how="inner")
+    j = j[(j["level"] != j["level_n"]) & (j["n"] >= 20) & (j["n_n"] >= 20)]
+    return float(np.average((j["rate_n"] - j["rate"]) / (j["level_n"] - j["level"]), weights=np.minimum(j["n"], j["n_n"]))) if len(j) > 10 else 0.0
+
+
+def _first_mean(q: pd.DataFrame) -> float:
+    """Yards per target in players' first season on record (after the first season of q): rebuilt._ypt's."""
+    first = q.sort_values("season").drop_duplicates("player_id")
+    first = first[first["season"] > q["season"].min()]
+    return float(first["yards"].sum() / max(first["n"].sum(), 1))
+
+
+def _scaled(p: pd.DataFrame, sm: dict) -> pd.DataFrame:
+    """p with each season's yards (and rate) divided by its position's mean that season."""
+    f = np.array([sm[(g, s)] for g, s in zip(p["pos"], p["season"], strict=True)])
+    return p.assign(yards=p["yards"] / f, rate=p["rate"] / f)
+
+
+def rate(d: pd.DataFrame, p: pd.DataFrame, k: float, g: str, variant: str, ratio: bool = False) -> np.ndarray:
+    """Yards per target for rows d of position g (season: the season predicted; n1, y1, lvl1, n2, y2: his targets,
+    yards and level one and two seasons earlier; level_t: the level he plays at) from the player-seasons p, all before
+    every row's season. `ratio` (scaled only): leave the result in the scaled unit, for choosing K."""
+    sm = season_means(p)
+    q = p[p["pos"] == g]
+    s = d["season"].to_numpy(int)
+    n = (d["n1"] + 0.5 * d["n2"]).to_numpy(float)
+    y1, y2 = d["y1"].to_numpy(float), d["y2"].to_numpy(float)
+    lvl = (d["level_t"] - d["lvl1"]).fillna(0).to_numpy(float)
+    pooled = float(q["yards"].sum() / q["n"].sum())
+    if variant == "scaled":
+        f1 = np.array([sm.get((g, x - 1), np.nan) for x in s])
+        f2 = np.array([sm.get((g, x - 2), np.nan) for x in s])
+        y1 = np.where(d["n1"].to_numpy(float) > 0, y1 / f1, 0.0)
+        y2 = np.where(d["n2"].to_numpy(float) > 0, y2 / f2, 0.0)
+        qs = _scaled(q, sm)
+        mean, step, new = 1.0, _step(qs), _first_mean(qs)
+        back = np.ones(len(d)) if ratio else f1
+    else:
+        mean = {"pooled": np.full(len(d), pooled),
+                "last1": np.array([sm.get((g, x - 1), np.nan) for x in s]),
+                "last2": np.array([_two(q, x) for x in s])}[variant]
+        step, new, back = _step(q), _first_mean(q) * mean / pooled, np.ones(len(d))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        r = (y1 + 0.5 * y2) / np.where(n > 0, n, np.nan)
+        own = mean + n / (n + k) * (r - mean) + step * lvl
+    return np.where(n > 0, own, new) * back
+
+
+def _two(q: pd.DataFrame, s: int) -> float:
+    x = q[q["season"].isin([s - 1, s - 2])]
+    return float(x["yards"].sum() / x["n"].sum())
+
+
+def model(L, t: int, variant: str) -> dict:
+    """Variant's K by position for fold t, chosen as rebuilt.receiver_model chooses it: outcome seasons TRAIN_FIRST to
+    t-1, players with YPT_MIN_N targets, squared error by targets (scaled: in its own unit)."""
+    from cfb.proj import pit
+    p = pd.concat([R.targets(L, s)["p"] for s in range(pit.FIRST_INPUT, t)], ignore_index=True)
+    tr = R._with_history(p[(p["season"] >= pit.TRAIN_FIRST) & (p["n"] >= R.YPT_MIN_N)].rename(columns={"level": "level_t"}), p)
+    tr = tr[tr["n1"] + tr["n2"] > 0]
+    sm = season_means(p)
+    ks = {}
+    for g in REC:
+        x = tr[tr["pos"] == g]
+        y = x["rate"].to_numpy(float)
+        if variant == "scaled":
+            y = y / np.array([sm[(g, s)] for s in x["season"]])
+        err = {k: float(np.average((rate(x, p, k, g, variant, ratio=True) - y) ** 2, weights=x["n"])) for k in R.K_GRID}
+        ks[g] = min(err, key=err.get)
+    centre = {g: (float(p.loc[p["pos"] == g, "yards"].sum() / p.loc[p["pos"] == g, "n"].sum()) if variant == "pooled"
+                  else sm[(g, t - 1)] if variant in ("last1", "scaled") else _two(p[p["pos"] == g], t)) for g in REC}
+    return {"t": t, "p": p, "k": ks, "centre": centre}
+
+
+def predict(m: dict, rows: pd.DataFrame, variant: str) -> np.ndarray:
+    """rows (player_id, pos, level_t) for the model's season: each receiver's rate (NaN for other positions)."""
+    c = R._with_history(rows.assign(season=m["t"]), m["p"])
+    out = np.full(len(c), np.nan)
+    for g in REC:
+        k = (c["pos"] == g).to_numpy()
+        if k.any():
+            out[k] = rate(c[k], m["p"], m["k"][g], g, variant)
+    return out
+
+
+# ---- the two measures ----------------------------------------------------------------------------------------------------
+def describe(L) -> dict:
+    """Each season's yards per target and targets per pass play by position (and the teams' mean targets per pass play)."""
+    out = {}
+    from cfb.proj import pit
+    for s in range(pit.FIRST_INPUT, LAST_SEASON + 1):
+        tg = R.targets(L, s)
+        p, tm = tg["p"], tg["team"]
+        out[str(s)] = {g: {"players": int((p["pos"] == g).sum()), "targets": int(p.loc[p["pos"] == g, "n"].sum()),
+                           "yards_per_target": round(float(p.loc[p["pos"] == g, "yards"].sum() / p.loc[p["pos"] == g, "n"].sum()), 3)} for g in REC}
+        out[str(s)]["team_targets_per_pass_play"] = round(float(tm["tpp"].mean()), 4)
+    return out
+
+
+def component(L, models: dict) -> dict:
+    """The rate against each receiver's yards per target in the fold's season, by fold and position."""
+    out = {}
+    for t, ms in models.items():
+        p = R.targets(L, t)["p"]
+        rows = p[p["n"] >= R.YPT_MIN_N].rename(columns={"level": "level_t"})
+        c = R._with_history(rows.assign(season=t), ms["pooled"]["p"])
+        c = c[c["n1"] + c["n2"] > 0].reset_index(drop=True)
+        by = {}
+        for g in REC:
+            x = c[c["pos"] == g].reset_index(drop=True)
+            res = {}
+            for v in VARIANTS:
+                e = predict(ms[v], x[["player_id", "pos", "level_t"]], v) - x["rate"].to_numpy(float)
+                w = x["n"].to_numpy(float)
+                res[v] = {"bias": round(float(np.average(e, weights=w)), 3), "mae": round(float(np.average(np.abs(e), weights=w)), 3)}
+            by[g] = {"players": int(len(x)), "actual": round(float(x["yards"].sum() / x["n"].sum()), 3), **res}
+        out[str(t)] = by
+    return out
+
+
+def _paired(d: pd.DataFrame, col: str, base: str, rng) -> dict:
+    """col against base: the rank correlation within position and the mean absolute miss, each with its paired edge's
+    90% interval (players resampled)."""
+    ids = d["player"].to_numpy()
+    uniq = np.unique(ids)
+    by = {u: np.flatnonzero(ids == u) for u in uniq}
+    rho, mae = [], []
+    for _ in range(R.N_BOOT):
+        b = d.iloc[np.concatenate([by[u] for u in rng.choice(uniq, len(uniq))])]
+        rho.append(R._within(b, col) - R._within(b, base))
+        mae.append(float((b[col] - b["y"]).abs().mean() - (b[base] - b["y"]).abs().mean()))
+    q = lambda v: [round(float(np.nanquantile(v, 0.05)), 4), round(float(np.nanquantile(v, 0.95)), 4)]  # noqa: E731
+    return {"within": round(R._within(d, col), 4), "mae": round(float((d[col] - d["y"]).abs().mean()), 1),
+            "bias": round(float((d[col] - d["y"]).mean()), 1),
+            "edge_within": {"point": round(R._within(d, col) - R._within(d, base), 4), "interval_90": q(rho)},
+            "edge_mae": {"point": round(float((d[col] - d["y"]).abs().mean() - (d[base] - d["y"]).abs().mean()), 2), "interval_90": q(mae)}}
+
+
+def assembled(recv: pd.DataFrame) -> dict:
+    """Each variant's rebuilt yards for the transfers, against `pooled`: every fold, the folds like 2027, the break."""
+    rng = np.random.default_rng(R.SEED)
+    parts = {"consistent": recv[recv["season"].isin(CONSISTENT)], "break": recv[recv["season"].isin(BREAK)], "all": recv}
+    out = {}
+    for name, d in parts.items():
+        d = d.reset_index(drop=True)
+        out[name] = {"rows": int(len(d)), "players": int(d["player"].nunique()), "mean_outcome": round(float(d["y"].mean()), 1),
+                     **{v: _paired(d, f"rebuilt_{v}", "rebuilt_pooled", rng) for v in VARIANTS},
+                     "by_position": {str(g): {"rows": int(len(x)), "mean_outcome": round(float(x["y"].mean()), 1),
+                                              **{v: _paired(x.reset_index(drop=True), f"rebuilt_{v}", "rebuilt_pooled", rng) for v in VARIANTS}}
+                                     for g, x in d.groupby("position")},
+                     "by_season": {str(int(s)): {v: {"within": round(R._within(x, f"rebuilt_{v}"), 4),
+                                                     "mae": round(float((x[f"rebuilt_{v}"] - x["y"]).abs().mean()), 1),
+                                                     "bias": round(float((x[f"rebuilt_{v}"] - x["y"]).mean()), 1)} for v in VARIANTS}
+                                   for s, x in d.groupby("season")}}
+    return out
+
+
+def verdict(a: dict) -> dict:
+    """The rule decided before the run, applied: on the consistent folds a variant lowers the receivers' mean absolute
+    miss with a 90% interval below zero and does not lower the rank correlation."""
+    c = a["consistent"]
+    ok = {v: bool(c[v]["edge_mae"]["interval_90"][1] < 0 and c[v]["edge_within"]["point"] >= 0) for v in VARIANTS if v != "pooled"}
+    best = min((v for v, y in ok.items() if y), key=lambda v: c[v]["mae"], default=None)
+    return {"rule": "consistent folds: the mean absolute miss's paired edge over pooled has a 90% interval below zero, and the rank correlation is not lower",
+            "meets": ok, "proposed": best}
+
+
+# ---- the run -------------------------------------------------------------------------------------------------------------
+_models: dict = {}
+_loader: list = []                   # the published folds' loader, whose seasons are already built
+
+
+def _terms_with_variants(original):
+    """rebuilt.receiver_terms, with each variant's rate beside the record's (`ypt_<variant>`)."""
+    def wrapped(L, t, cte, log=print):
+        assert t <= LAST_SEASON, f"fold {t} is after {LAST_SEASON}"
+        _loader[:] = [L]
+        rec, info = original(L, t, cte, log=log)
+        c = cte[cte["pos"].isin(REC) & (cte["group"] == "REC")].drop_duplicates("entity_id")[["entity_id", "player_id", "pos", "level_t"]].reset_index(drop=True)
+        _models[t] = {v: model(L, t, v) for v in VARIANTS}
+        for v in VARIANTS:
+            c[f"ypt_{v}"] = predict(_models[t][v], c[["player_id", "pos", "level_t"]], v)
+        info["variants"] = {v: {"k": _models[t][v]["k"], "centre": {g: round(x, 3) for g, x in _models[t][v]["centre"].items()}} for v in VARIANTS}
+        log(f"receivers, fold {t}, variants: {json.dumps(info['variants'])}")
+        return rec.merge(c[["entity_id", *[f"ypt_{v}" for v in VARIANTS]]], on="entity_id", how="left"), info
+    return wrapped
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--trials", type=int, default=40)
+    a = ap.parse_args()
+    fs = R.fit_shares(a.trials)
+    seasons = sorted(int(s) for s in fs["season"].unique())
+    assert max(seasons) <= LAST_SEASON, seasons
+    print(f"fit search: {len(fs):,} test pairs of {seasons}", flush=True)
+    gc.collect()
+    R.receiver_terms = _terms_with_variants(R.receiver_terms)
+    pub_all, info = R.published(seasons)
+    asm = R.assemble(pub_all, fs)
+    whole = asm["whole"]
+    recv = whole[whole["position"].isin(REC)].reset_index(drop=True)
+    for v in VARIANTS:
+        recv[f"rebuilt_{v}"] = recv["fit_share"] * recv["dropbacks"] * recv[f"ypt_{v}"]
+    # The record's rate, recomputed here, must be the record's.
+    assert np.allclose(recv["ypt_pooled"], recv["ypt"], rtol=1e-9, atol=1e-9, equal_nan=True), "the pooled variant is not the record's rate"
+    assert np.allclose(recv["rebuilt_pooled"], recv["rebuilt_ypt"], rtol=1e-9, atol=1e-6), "the pooled variant's yards are not the record's"
+    assert recv[[f"rebuilt_{v}" for v in VARIANTS]].notna().all().all(), "a receiver has no rate under a variant"
+    L = _loader[0]
+    a_ = assembled(recv)
+    res = {"what": "development: a receiver's yards per target under four ways of handling the source's change in recording targets, on seasons 2023 to 2025",
+           "exploratory": True, "trials": a.trials, "seed": 1, "folds": seasons, "consistent": list(CONSISTENT), "break": list(BREAK),
+           "seasons_recorded": describe(L),
+           "terms_by_fold": {str(t): info[str(t)]["variants"] for t in seasons},
+           "component": component(L, _models),
+           "assembled": a_,
+           "verdict": verdict(a_),
+           "code": os.environ.get("GITHUB_SHA", ""), "run": os.environ.get("GITHUB_RUN_ID", "")}
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print(json.dumps(res["seasons_recorded"]), flush=True)
+    print(json.dumps({k: {v: a_[k][v] for v in VARIANTS} for k in ("consistent", "break")}), flush=True)
+    print(json.dumps(res["verdict"]), flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
