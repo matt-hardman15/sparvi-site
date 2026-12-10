@@ -1,0 +1,321 @@
+{
+  "run_id": "fe1420e57713",
+  "model": "cfb_system_fit",
+  "version": "2.0.13",
+  "kind": "stored",
+  "ran_at": "2026-12-10T01:48:42Z",
+  "code_sha": "452120713aae768169ddc053528d7c48f9b29a87",
+  "lockfile": "acc95e9b1b0bd1f0",
+  "preregistered_at": "2026-11-15",
+  "spec": {
+    "preregistered_at": "2026-11-15",
+    "module": "models/cfb/system_fit/backtest.py",
+    "target": "His share of the destination's work at his position in year one (dropbacks, carries or targets; 0 if he did not play there). Rows: every transfer to an FBS program who was on that program's board (the players it signed off its board). Until 2026-11-30 the rows were the successful transfers only, with y = 1 (see amended)",
+    "decision_dates": "May 1 of the season the player transfers into (after the spring window). Boards hold entries filed by then; every feature uses data available then",
+    "splits": {
+      "type": "walk_forward",
+      "first_test": 2021,
+      "last_test": 2024,
+      "train_window": 1,
+      "predictor_lag": 1,
+      "decision": "05-01",
+      "train_until": "05-01",
+      "fast_folds": 1
+    },
+    "training": "Fold t trains on transfer cohorts 2018 through t-2, the cohorts whose two-year outcome is complete by May 1 of season t (cohort t-1 is left out: only its first year is known; Matt, 2026-11-15). Type dimensions (F2) and system dimensions (F1) are refit each fold on seasons 2017 through t-1. The first two dimensions of each are used (the stable ones in the F1/F2 reports, fixed before any result).",
+    "boards": "One board per FBS program (teams_t), position (QB, RB, WR, TE by the previous-season roster), and window: every portal entrant for season t filed by May 1 and linked to a season t-1 (or t-2) roster id, whether or not he played. Ranked by the model's probability for that program.",
+    "group_by": "none: player and program features; the outcome rows are the test cohort's transfers, never in training",
+    "block": "player",
+    "baselines": [
+      "transfer_rating",
+      "raw_production",
+      "profile_only",
+      "share_before"
+    ],
+    "baseline_definitions": {
+      "transfer_rating": "portal stars, ties broken by the transfer rating; missing ranks last",
+      "raw_production": "previous-season yards at his position (QB passing on dropbacks, RB rushing, WR/TE receiving)",
+      "profile_only": "previous-season opponent-adjusted, shrunk efficiency composite, the same for every program; no previous production ranks last",
+      "share_before": "his share of his previous team''s work at his position last season (0 if he did not play); added with the amendment, because Phase 0 found it ranks signees better than the model"
+    },
+    "primary_metric": "spearman_r",
+    "metric_definition": "Rank correlation, among signees, of the score with year-one share: Pearson on the ranks, ties sharing their average rank, re-ranked inside every bootstrap draw. The model's score is its probability for the player at the program that signed him; each baseline's score is the same at every program. Recall at 10 (the primary until 2026-11-30: the mean, over successful transfers, of the chance he ranks in the top 10 of his destination's board at his position; tied scores share the places they span) is reported by the module's secondary scores on every run",
+    "bootstrap": 2000,
+    "seed": 7,
+    "pass_gate": {
+      "beats_baseline": [
+        "transfer_rating",
+        "raw_production",
+        "profile_only",
+        "share_before"
+      ],
+      "min_skill": 0.0,
+      "ci_excludes_zero": true
+    },
+    "gate_decided": "Matt, 2026-11-15: strict, and against all three baselines: for each of transfer rating, raw production, and profile only, the 90% interval of the edge (bootstrap by player) must be above zero. Matt, 2026-11-30 (G-FIT): the same rule on the rank correlation with year-one share, and against his share before the move as a fourth baseline",
+    "covers": "it has one clean test, and the board reads it earlier than that test did. The procedure behind this version was frozen before the 2026 season was read and scored once, on the regular season, on December 3, 2026 (877 signed transfers): it ranked them by their year-one share of the new team's work better than every registered baseline and than the version it replaces: rank correlation 0.45 vs. the earlier version 0.37, raw production 0.30, profile only 0.29, share before the move 0.28 and transfer rating 0.16, each edge's 90% interval above zero. One season does not settle it; the full season is scored again after the January final. The version on the board is that procedure run again with 2026 among the seasons it learns from, which no test has scored yet. And that test read a window after it closed: read on January 15 of the 2025 window, as the board reads one, the same procedure's edge over a player's share before the move could not be told from zero (629 signed transfers)",
+    "covers_added": "2026-12-09 (Matt: validated stands, VALIDATED-COVERS). What the passing report covers and what it does not, printed beside \"validated\" wherever the status is cited. It is this card's experimental reason, word for word; change the two together. The test, its rows and its gate are unchanged",
+    "amended": "2026-11-30 (Matt, G-FIT; PLAN-cfb-models, Phase 0 decision 2). The primary metric changes from recall at 10 over successful transfers to the rank correlation of the score with a signee's year-one share of the team's work, and a fourth baseline is added (his share before the move). Reason, from the Phase 0 power analysis (review/cfb-models/phase0.md, section 5): the recall gate needed a true edge of about half the model's whole skill over a random board to pass on four windows, and more than all of it on one, so it could confirm no candidate on the 2026 vault; and it scored a model that is behind raw production among signees as a tie. The change was proposed and approved after the registered folds had been read, and the champion is known to fail the amended gate on them (Phase 0: rank correlation behind raw production, the interval below zero), so it does not rescue the published version: 1.1.x stays experimental. The folds, decision dates, training rule, boards and block are as pre-registered. Recall at 10, recall at 25 and the AUC of the two-year label among signees are reported by the module on every run. Label-permutation test: a correlation is judged against zero, so the random-direction null of 2026-11-15 (needed because every linear ranker beats a uniform board on recall) is no longer used; the test is the mean rank correlation of shuffled-label models over permutation_seeds seeds, whose 90% interval must include zero. G-CAND, decided the same day: a candidate's block names the champion's score as one more baseline (`champion`) in `baselines` and in `pass_gate.beats_baseline`.\n\n2026-12-02 (Matt; CFBM-V). A vault candidate is registered under `vault.candidates`: the fit search's procedure (review/cfb-models/search_fit.md), judged by this block as it stands (pooled rank correlation, the four baselines and the published version). It is listed there and not under `candidate:` because that key makes the weekly backtest refit the whole search.\n\n2026-12-04 (Matt; CFBM-PUBLISH). The candidate passed the 2026 opening and is published as 2.0.0. From this version the weekly backtest reports the stored result of that opening (`stored_result`), not the walk-forward folds of the 1.x model, which is retired from the board. The target, metric, baselines and gate of this block are unchanged; the folds and the module describe how 1.x was tested and are kept for the record.\n",
+    "permutation_seeds": 5,
+    "too_good_r": 0.9,
+    "candidate_must_beat_champion": true,
+    "candidate_rule": "G-CAND (Matt, 2026-11-30; PLAN-cfb-models, Phase 0 decision 3): when this block names a `candidate`, its module also returns the published version's prediction for the same rows as `champion`, listed in `baselines` and in `pass_gate.beats_baseline`. The candidate passes only if it clears the registered baselines as the champion had to and its paired edge over the champion has a 90% interval above zero. A candidate that ties the champion is a tie. The runner refuses a candidate block that leaves the champion out. No candidate is named yet.",
+    "secondary": "Reported, not gating: recall at 10 (the primary until 2026-11-30); recall at 25; AUC among each program's actual transfer signees (pairs within program, position, and window); fit x role availability (probability x open share, F0); the efficient label (above the starters' average with >= 10% share, within two years); the 2025 window on the year-1 label; by position and by destination level; FCS destinations where a system exists; calibration (predicted vs. actual by decile among signees, Brier vs. the base rate).",
+    "limits": "The test sees only where players went, not whether a program could have signed them. About a third of successes are at FCS programs, outside the primary test. Early folds train on few transfers (2021: cohorts 2018-2019). Not seen at all: health, makeup, NIL cost, academics, film traits.",
+    "reproduction": "Exact on the same machine (deterministic solvers). Official runs happen in CI.",
+    "vault": {
+      "seasons": [
+        2026
+      ],
+      "note": "Season 2026 outcomes are sealed. They are read once, on Matt's go after the amendment of 2026-12-03 is merged (the regular season, read as of December 3, 2026; before that amendment it was December 7 or 8, 2026, through the conference championship games), after every candidate below has its frozen file's hash in this block (Matt, 2026-12-01, VAULT-EARLY; first set for January 2027).",
+      "accesses": 1,
+      "opened": [
+        {
+          "which": "first",
+          "as_of": "2026-12-03",
+          "games_through": "2026-11-28",
+          "run": "47038874761",
+          "code": "bcbaeae1ea24050e7ed5772530c6ca508c6e68d5",
+          "record": "cfb/research/output/vault_2026_first.json",
+          "report": "review/cfb-models/vault_2026_first.md"
+        }
+      ],
+      "candidates": [
+        {
+          "name": "search_fit_v1",
+          "chosen": "Matt, 2026-12-02",
+          "role": "candidate for the published fit model (G-CAND: it must also beat the published version)",
+          "procedure": "The search's procedure at t = 2026 (cfb/research/search.py `freeze`): the 40 trials of space v1 under seed 1 are fitted on seasons before 2026 and ranked on 2024 and 2025 by rank correlation within position group; the best 3 are fitted on every earlier season and their predictions averaged. Nothing was chosen by hand after the search of record.",
+          "problem": "fit",
+          "space": "v1",
+          "trials": 40,
+          "seed": 1,
+          "target": "This block's target: his share of the destination's work at his position in 2026 (year one), 0 if he did not play there",
+          "rows": "Frozen: every player whose portal entry for the 2026 season, filed by the decision date, names an FBS program. Scored: the rows of this block's own rule for the 2026 window (transfers to an FBS program who were on that program's board) that have a frozen prediction. The share of this block's rows with a frozen prediction is reported; under 80% the test is reported as not run and nothing passes.",
+          "outcome_window": "Season 2026 through the regular season: games through November 28, 2026, read as of December 3, 2026 (amended 2026-12-03, Matt; see `amended` in this entry). Before the amendment: through the conference championship games, the vault opening December 7 or 8, 2026 (Matt, VAULT-EARLY). Conference championship games, bowls and the playoff are not in the first score; the same frozen file is scored again on the full season after the January 25, 2027 final, and both scores are reported. The first score decides the gate.",
+          "amended": "2026-12-03 (Matt). The first score reads the 2026 regular season (games through November 28, read as of December 3), not the season through the conference championship games, and the vault opens on Matt's go once this amendment is merged, not on December 7 or 8. It opens before the next pull of 2026 data (the runner holds the December 2 pull), so every outcome is read from the same games. Reason: the board goes to programs before the January window, and the refit and publication follow the opening; the days gained were judged worth more than the title games. No 2026 outcome had been read by anyone or anything when this was decided, and nothing else in this entry changes: the frozen file and its hash, the rows, the metric, the baselines, the gate and the rescore on the finished season. Measured first on 2025, the same code reading that season before and after its title games (review/cfb-models/early_reading.md; the aggregate files are in cfb/research/output/early_reading/).",
+          "metric": "This block's primary metric as it stands: rank correlation pooled over signees. The within-position-group figure, which the search ranked its trials on, is reported beside it and does not gate (Matt, 2026-12-02: no gate change).",
+          "baselines": [
+            "transfer_rating",
+            "raw_production",
+            "profile_only",
+            "share_before",
+            "champion"
+          ],
+          "pass_gate": {
+            "beats_baseline": [
+              "transfer_rating",
+              "raw_production",
+              "profile_only",
+              "share_before",
+              "champion"
+            ],
+            "min_skill": 0.0,
+            "ci_excludes_zero": true,
+            "rule": "for each baseline named, the 90% interval of the candidate's edge (players resampled) is above zero"
+          },
+          "development": {
+            "search_of_record": "cfb/research/output/search_fit.json",
+            "report": "review/cfb-models/search_fit.md",
+            "trials": 40,
+            "seed": 1,
+            "space": "v1",
+            "test_seasons": [
+              2023,
+              2024,
+              2025
+            ],
+            "selected_within": 0.4549,
+            "selected_pooled": 0.4797,
+            "against": {
+              "room": {
+                "within": 0.4072,
+                "edge_within": 0.0477,
+                "ci90": [
+                  0.0168,
+                  0.0731
+                ]
+              },
+              "share_before": {
+                "within": 0.4005,
+                "edge_within": 0.0543,
+                "ci90": [
+                  0.03,
+                  0.0753
+                ]
+              },
+              "translated": {
+                "within": 0.4015,
+                "edge_within": 0.0534,
+                "ci90": [
+                  0.0275,
+                  0.0804
+                ]
+              }
+            },
+            "between_seeds": 0.0144,
+            "shuffled_outcomes_within": -0.0275,
+            "rehearsal": {
+              "record": "cfb/research/output/rehearsal_fit.json",
+              "season": 2025,
+              "within": 0.4442,
+              "rows_scored": 1002,
+              "inputs_compared": 6017,
+              "sealed_rows_ready": 1047
+            }
+          },
+          "frozen": {
+            "sha256": "29ed12a060ad2352f6dbea6e1383ceb3f079c19c99e7f4c99549da9c6d1856e8",
+            "object": "vault/cfbm/fit/29ed12a060ad2352f6dbea6e1383ceb3f079c19c99e7f4c99549da9c6d1856e8.csv",
+            "rows": 1047,
+            "bytes": 63487,
+            "frozen_at": "2026-12-02",
+            "code": "7fdd49c77fce866f594f145316620c115a6c6764",
+            "run": "46921174706",
+            "record": "cfb/research/output/freeze_fit.json"
+          },
+          "caution": "On the development seasons the candidate's pooled edge over its best simple baseline was small, and its score on shuffled outcomes was further from zero than the other searches' (see `development`). The Phase 0 power analysis found that one window cannot confirm a fit candidate. A fail here would be an honest result.",
+          "not_measured_in_development": "The search compared the candidate with its own baselines (`room`, `share_before`, `translated`). Its edge over this block's `transfer_rating`, `raw_production`, `profile_only` and over the published version was not computed on the development seasons, so the gate statistic against those four is first seen on 2026."
+        }
+      ]
+    },
+    "stored_result": {
+      "record": "cfb/research/output/vault_2026_first.json",
+      "candidate": "fit",
+      "reason": "Matt, 2026-12-04. Version 2.0.0 is the vault candidate's procedure. Its registered test was the one opening of the 2026 season; running it through the folds each week would rerun a 40-trial search, and a sealed season cannot be opened twice. The weekly report restates that opening's record (evaluation, gate, verdict and the record's hash) and fits nothing. The gate is unchanged. The record's second score, on the finished season, is added after the January 25, 2027 final."
+    }
+  },
+  "folds": [
+    2026
+  ],
+  "evaluation": {
+    "baselines": {
+      "champion": {
+        "paired": {
+          "blocks": 877,
+          "bootstrap": 2000,
+          "ci90": [
+            0.02342152216548457,
+            0.14343918526300425
+          ],
+          "est": 0.08441489456644352,
+          "n": 877,
+          "seed": 7
+        },
+        "value": 0.36688685288394884
+      },
+      "profile_only": {
+        "paired": {
+          "blocks": 877,
+          "bootstrap": 2000,
+          "ci90": [
+            0.09602683746036889,
+            0.23262235464095016
+          ],
+          "est": 0.16611708338962072,
+          "n": 877,
+          "seed": 7
+        },
+        "value": 0.28518466406077164
+      },
+      "raw_production": {
+        "paired": {
+          "blocks": 877,
+          "bootstrap": 2000,
+          "ci90": [
+            0.09344209564367917,
+            0.2099343758968747
+          ],
+          "est": 0.1533434180183887,
+          "n": 877,
+          "seed": 7
+        },
+        "value": 0.2979583294320037
+      },
+      "share_before": {
+        "paired": {
+          "blocks": 877,
+          "bootstrap": 2000,
+          "ci90": [
+            0.11139255178645581,
+            0.2256606799537107
+          ],
+          "est": 0.1688327941835953,
+          "n": 877,
+          "seed": 7
+        },
+        "value": 0.28246895326679705
+      },
+      "transfer_rating": {
+        "paired": {
+          "blocks": 877,
+          "bootstrap": 2000,
+          "ci90": [
+            0.22271012474609014,
+            0.36402118728295657
+          ],
+          "est": 0.2922607828226276,
+          "n": 877,
+          "seed": 7
+        },
+        "value": 0.15904096462776476
+      }
+    },
+    "by_fold": {
+      "2026": 0.45130174745039237
+    },
+    "metric": "spearman_r",
+    "n": 877,
+    "point": 0.45130174745039237
+  },
+  "gate": {
+    "checks": {
+      "beats_baseline": true,
+      "ci_excludes_zero": true,
+      "min_skill": true
+    },
+    "gap": 0.08441489456644352,
+    "passed": true,
+    "per_baseline": {
+      "champion": {
+        "ci90_low": 0.02342152216548457,
+        "gap": 0.08441489456644352
+      },
+      "profile_only": {
+        "ci90_low": 0.09602683746036889,
+        "gap": 0.16611708338962072
+      },
+      "raw_production": {
+        "ci90_low": 0.09344209564367917,
+        "gap": 0.1533434180183887
+      },
+      "share_before": {
+        "ci90_low": 0.11139255178645581,
+        "gap": 0.1688327941835953
+      },
+      "transfer_rating": {
+        "ci90_low": 0.22271012474609014,
+        "gap": 0.2922607828226276
+      }
+    }
+  },
+  "leakage": {},
+  "passed": true,
+  "primary": {
+    "metric": "spearman_r",
+    "point": 0.45130174745039237,
+    "champion": 0.36688685288394884,
+    "profile_only": 0.28518466406077164,
+    "raw_production": 0.2979583294320037,
+    "share_before": 0.28246895326679705,
+    "transfer_rating": 0.15904096462776476
+  },
+  "stored": {
+    "record": "cfb/research/output/vault_2026_first.json",
+    "candidate": "fit",
+    "sha256": "012bf380aeedad5d424db947f8e66b3dc32b796dad43d8ce4c962efb6d0f4d6e",
+    "run": true
+  },
+  "revision_safe": null,
+  "approximate_tables": []
+}
