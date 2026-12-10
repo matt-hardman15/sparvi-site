@@ -1307,6 +1307,584 @@
   },
   "proposed": null
  },
- "code": "bce5f92ab4927b8ed53d512c3799403c0b956c78",
- "run": "48463413109"
+ "terms": {
+  "2023": {
+   "TE": {
+    "share": {
+     "rows": 74,
+     "ratio": 1.633,
+     "interval_90": [
+      1.323,
+      2.118
+     ]
+    },
+    "pass_plays": {
+     "rows": 74,
+     "ratio": 1.011,
+     "interval_90": [
+      0.977,
+      1.043
+     ]
+    },
+    "rate": {
+     "pooled": {
+      "rows": 50,
+      "ratio": 0.883,
+      "interval_90": [
+       0.818,
+       0.962
+      ]
+     },
+     "last1": {
+      "rows": 50,
+      "ratio": 0.921,
+      "interval_90": [
+       0.852,
+       1.002
+      ]
+     },
+     "last2": {
+      "rows": 50,
+      "ratio": 0.919,
+      "interval_90": [
+       0.85,
+       1.004
+      ]
+     },
+     "scaled": {
+      "rows": 50,
+      "ratio": 0.92,
+      "interval_90": [
+       0.845,
+       0.998
+      ]
+     }
+    },
+    "yards": {
+     "pooled": {
+      "rows": 74,
+      "ratio": 1.468,
+      "interval_90": [
+       1.13,
+       1.925
+      ]
+     },
+     "last1": {
+      "rows": 74,
+      "ratio": 1.534,
+      "interval_90": [
+       1.206,
+       2.026
+      ]
+     },
+     "last2": {
+      "rows": 74,
+      "ratio": 1.531,
+      "interval_90": [
+       1.207,
+       2.045
+      ]
+     },
+     "scaled": {
+      "rows": 74,
+      "ratio": 1.531,
+      "interval_90": [
+       1.219,
+       2.033
+      ]
+     }
+    },
+    "check": {
+     "rows": 74,
+     "ratio": 1.017,
+     "interval_90": [
+      0.997,
+      1.04
+     ]
+    },
+    "played_none": 0.324
+   },
+   "WR": {
+    "share": {
+     "rows": 193,
+     "ratio": 1.359,
+     "interval_90": [
+      1.219,
+      1.526
+     ]
+    },
+    "pass_plays": {
+     "rows": 193,
+     "ratio": 1.004,
+     "interval_90": [
+      0.985,
+      1.024
+     ]
+    },
+    "rate": {
+     "pooled": {
+      "rows": 160,
+      "ratio": 0.84,
+      "interval_90": [
+       0.81,
+       0.873
+      ]
+     },
+     "last1": {
+      "rows": 160,
+      "ratio": 0.919,
+      "interval_90": [
+       0.885,
+       0.956
+      ]
+     },
+     "last2": {
+      "rows": 160,
+      "ratio": 0.916,
+      "interval_90": [
+       0.88,
+       0.951
+      ]
+     },
+     "scaled": {
+      "rows": 160,
+      "ratio": 0.915,
+      "interval_90": [
+       0.88,
+       0.951
+      ]
+     }
+    },
+    "yards": {
+     "pooled": {
+      "rows": 193,
+      "ratio": 1.169,
+      "interval_90": [
+       1.045,
+       1.321
+      ]
+     },
+     "last1": {
+      "rows": 193,
+      "ratio": 1.279,
+      "interval_90": [
+       1.135,
+       1.46
+      ]
+     },
+     "last2": {
+      "rows": 193,
+      "ratio": 1.275,
+      "interval_90": [
+       1.135,
+       1.457
+      ]
+     },
+     "scaled": {
+      "rows": 193,
+      "ratio": 1.275,
+      "interval_90": [
+       1.132,
+       1.444
+      ]
+     }
+    },
+    "check": {
+     "rows": 193,
+     "ratio": 1.021,
+     "interval_90": [
+      1.014,
+      1.028
+     ]
+    },
+    "played_none": 0.171
+   }
+  },
+  "2024": {
+   "TE": {
+    "share": {
+     "rows": 103,
+     "ratio": 1.608,
+     "interval_90": [
+      1.357,
+      1.956
+     ]
+    },
+    "pass_plays": {
+     "rows": 103,
+     "ratio": 1.034,
+     "interval_90": [
+      1.013,
+      1.057
+     ]
+    },
+    "rate": {
+     "pooled": {
+      "rows": 70,
+      "ratio": 0.86,
+      "interval_90": [
+       0.809,
+       0.921
+      ]
+     },
+     "last1": {
+      "rows": 70,
+      "ratio": 0.906,
+      "interval_90": [
+       0.85,
+       0.968
+      ]
+     },
+     "last2": {
+      "rows": 70,
+      "ratio": 0.897,
+      "interval_90": [
+       0.843,
+       0.955
+      ]
+     },
+     "scaled": {
+      "rows": 70,
+      "ratio": 0.901,
+      "interval_90": [
+       0.847,
+       0.964
+      ]
+     }
+    },
+    "yards": {
+     "pooled": {
+      "rows": 103,
+      "ratio": 1.479,
+      "interval_90": [
+       1.23,
+       1.844
+      ]
+     },
+     "last1": {
+      "rows": 103,
+      "ratio": 1.563,
+      "interval_90": [
+       1.289,
+       1.95
+      ]
+     },
+     "last2": {
+      "rows": 103,
+      "ratio": 1.546,
+      "interval_90": [
+       1.288,
+       1.911
+      ]
+     },
+     "scaled": {
+      "rows": 103,
+      "ratio": 1.554,
+      "interval_90": [
+       1.277,
+       1.942
+      ]
+     }
+    },
+    "check": {
+     "rows": 103,
+     "ratio": 1.019,
+     "interval_90": [
+      1.005,
+      1.033
+     ]
+    },
+    "played_none": 0.32
+   },
+   "WR": {
+    "share": {
+     "rows": 264,
+     "ratio": 1.374,
+     "interval_90": [
+      1.25,
+      1.51
+     ]
+    },
+    "pass_plays": {
+     "rows": 264,
+     "ratio": 1.022,
+     "interval_90": [
+      1.003,
+      1.041
+     ]
+    },
+    "rate": {
+     "pooled": {
+      "rows": 211,
+      "ratio": 0.823,
+      "interval_90": [
+       0.794,
+       0.853
+      ]
+     },
+     "last1": {
+      "rows": 211,
+      "ratio": 0.898,
+      "interval_90": [
+       0.868,
+       0.93
+      ]
+     },
+     "last2": {
+      "rows": 211,
+      "ratio": 0.885,
+      "interval_90": [
+       0.854,
+       0.913
+      ]
+     },
+     "scaled": {
+      "rows": 211,
+      "ratio": 0.898,
+      "interval_90": [
+       0.866,
+       0.931
+      ]
+     }
+    },
+    "yards": {
+     "pooled": {
+      "rows": 264,
+      "ratio": 1.15,
+      "interval_90": [
+       1.033,
+       1.279
+      ]
+     },
+     "last1": {
+      "rows": 264,
+      "ratio": 1.258,
+      "interval_90": [
+       1.134,
+       1.391
+      ]
+     },
+     "last2": {
+      "rows": 264,
+      "ratio": 1.239,
+      "interval_90": [
+       1.12,
+       1.374
+      ]
+     },
+     "scaled": {
+      "rows": 264,
+      "ratio": 1.253,
+      "interval_90": [
+       1.133,
+       1.4
+      ]
+     }
+    },
+    "check": {
+     "rows": 264,
+     "ratio": 1.001,
+     "interval_90": [
+      0.984,
+      1.017
+     ]
+    },
+    "played_none": 0.201
+   }
+  },
+  "2025": {
+   "TE": {
+    "share": {
+     "rows": 144,
+     "ratio": 0.952,
+     "interval_90": [
+      0.832,
+      1.11
+     ]
+    },
+    "pass_plays": {
+     "rows": 144,
+     "ratio": 0.995,
+     "interval_90": [
+      0.974,
+      1.016
+     ]
+    },
+    "rate": {
+     "pooled": {
+      "rows": 112,
+      "ratio": 1.213,
+      "interval_90": [
+       1.139,
+       1.281
+      ]
+     },
+     "last1": {
+      "rows": 112,
+      "ratio": 1.31,
+      "interval_90": [
+       1.237,
+       1.391
+      ]
+     },
+     "last2": {
+      "rows": 112,
+      "ratio": 1.286,
+      "interval_90": [
+       1.21,
+       1.369
+      ]
+     },
+     "scaled": {
+      "rows": 112,
+      "ratio": 1.297,
+      "interval_90": [
+       1.22,
+       1.372
+      ]
+     }
+    },
+    "yards": {
+     "pooled": {
+      "rows": 144,
+      "ratio": 1.126,
+      "interval_90": [
+       0.974,
+       1.328
+      ]
+     },
+     "last1": {
+      "rows": 144,
+      "ratio": 1.219,
+      "interval_90": [
+       1.051,
+       1.436
+      ]
+     },
+     "last2": {
+      "rows": 144,
+      "ratio": 1.196,
+      "interval_90": [
+       1.032,
+       1.417
+      ]
+     },
+     "scaled": {
+      "rows": 144,
+      "ratio": 1.207,
+      "interval_90": [
+       1.041,
+       1.419
+      ]
+     }
+    },
+    "check": {
+     "rows": 144,
+     "ratio": 0.987,
+     "interval_90": [
+      0.961,
+      1.007
+     ]
+    },
+    "played_none": 0.222
+   },
+   "WR": {
+    "share": {
+     "rows": 339,
+     "ratio": 0.785,
+     "interval_90": [
+      0.729,
+      0.852
+     ]
+    },
+    "pass_plays": {
+     "rows": 339,
+     "ratio": 0.998,
+     "interval_90": [
+      0.985,
+      1.013
+     ]
+    },
+    "rate": {
+     "pooled": {
+      "rows": 276,
+      "ratio": 1.2,
+      "interval_90": [
+       1.171,
+       1.234
+      ]
+     },
+     "last1": {
+      "rows": 276,
+      "ratio": 1.39,
+      "interval_90": [
+       1.355,
+       1.429
+      ]
+     },
+     "last2": {
+      "rows": 276,
+      "ratio": 1.339,
+      "interval_90": [
+       1.305,
+       1.377
+      ]
+     },
+     "scaled": {
+      "rows": 276,
+      "ratio": 1.375,
+      "interval_90": [
+       1.339,
+       1.411
+      ]
+     }
+    },
+    "yards": {
+     "pooled": {
+      "rows": 339,
+      "ratio": 0.935,
+      "interval_90": [
+       0.857,
+       1.029
+      ]
+     },
+     "last1": {
+      "rows": 339,
+      "ratio": 1.086,
+      "interval_90": [
+       0.99,
+       1.2
+      ]
+     },
+     "last2": {
+      "rows": 339,
+      "ratio": 1.045,
+      "interval_90": [
+       0.96,
+       1.155
+      ]
+     },
+     "scaled": {
+      "rows": 339,
+      "ratio": 1.076,
+      "interval_90": [
+       0.979,
+       1.187
+      ]
+     }
+    },
+    "check": {
+     "rows": 339,
+     "ratio": 0.999,
+     "interval_90": [
+      0.985,
+      1.008
+     ]
+    },
+    "played_none": 0.186
+   }
+  }
+ },
+ "code": "d61ae387f4a70878d035a5dc323877468e3ef4d0",
+ "run": "48472228969"
 }
