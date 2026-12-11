@@ -1,0 +1,136 @@
+---
+title: "This winter's free-agent hitters: whose results trailed their contact"
+pagetitle: "MLB free-agent hitters by wOBA and xwOBA"
+description: "Every free-agent hitter with a real MLB sample, with his results against the quality of his contact, and what five seasons say happens next."
+date: 2026-12-11
+categories: [Baseball, hitting, free agency]
+image: thumb.png
+card-key: baseball.fah_n_trailed
+card-prefix: ""
+card-suffix: ""
+card-label: "free-agent hitters whose results trailed their contact quality"
+---
+
+::: {.finding}
+[The finding]{.label}
+When a hitter's results trailed the quality of his contact, most of the gap came back the next season. From {{< meta baseball.fah_h_first >}} to {{< meta baseball.fah_h_last >}}, hitters whose wOBA fell {{< meta baseball.fah_gap >}}+ points short of their xwOBA gained {{< meta baseball.fah_h_trailed_gain >}} points the next year, {{< meta baseball.fah_h_trailed_rec >}} of their gap (90% interval {{< meta baseball.fah_h_trailed_rec_ci >}}). Hitters who ran {{< meta baseball.fah_gap >}}+ points ahead gave back {{< meta baseball.fah_h_ahead_rec >}} ({{< meta baseball.fah_h_ahead_rec_ci >}}). Once xwOBA was known, last season's wOBA added nothing measurable.
+:::
+
+::: {.so-what}
+[So what]{.label}
+
+- **Results trailed the contact:** {{< meta baseball.fah_trailed_names >}}. By past seasons, hitters like these hit closer to their xwOBA the next year than their results suggest.
+- **Results ran ahead of the contact:** {{< meta baseball.fah_ahead_names >}}. Expect most of the extra to go.
+- **The best contact still unsigned** by xwOBA: {{< meta baseball.fah_best_unsigned >}}.
+- **What this leaves out:** defense, baserunning, health, age, platoon splits, and contract terms. xwOBA reads exit velocity and launch angle, not where the ball went, so a hitter who pulls fly balls or beats out grounders can outrun it year after year.
+:::
+
+## Every free-agent hitter
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c"></div>
+  <div id="t"><div class="loading">Loading…</div></div>
+  <p class="caption" id="tcap"></p>
+</div>
+```
+
+## Results against contact
+
+```{=html}
+<div class="explorer">
+  <div id="scatter" class="plot-host"></div>
+  <p class="caption" id="scap"></p>
+</div>
+<script>
+(async () => {
+  const S = Sparvi, f = S.fmt, U = S.urlState;
+  const D = await S.load("/data/baseball/free_agent_hitters.json");
+  const GROUPS = { all: "All", IF: "Infield", OF: "Outfield", CDH: "C and DH" };
+  const IN = { IF: ["1B", "2B", "3B", "SS", "IF"], OF: ["LF", "CF", "RF", "OF"], CDH: ["C", "DH", "Hitter", "TWP"] };
+  const DEF = { pos: "all", status: "all" };
+  const st = { pos: GROUPS[U.get("pos")] ? U.get("pos") : DEF.pos, status: U.get("status") === "unsigned" ? "unsigned" : DEF.status };
+  const pulled = new Date(D.pulled_on + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+  const w3 = v => v.toFixed(3).replace(/^0/, "");
+  const pts = v => { const p = Math.round(v * 1000); return p > 0 ? `+${p}` : p < 0 ? `−${-p}` : "0"; };
+  const status = r => r.to_team ? `Signed: ${r.to_team}` : "Unsigned";
+  const nick = t => { if (!t) return "—"; const w = t.split(" "); return /^(Sox|Jays)$/.test(w[w.length - 1]) ? w.slice(-2).join(" ") : w[w.length - 1]; };
+  const name = r => r.page ? S.playerLink(r.id, r.name) : r.name;
+  const who = r => `${name(r)}<br><span class="muted" style="font-size:.8em;white-space:nowrap">${nick(r.from_team)} · ${r.to_team ? "signed: " + nick(r.to_team) : "unsigned"}</span>`;
+  const iv = r => `${w3(r.xwoba)}<br><span style="font-size:.75em;opacity:.85;white-space:nowrap">${w3(r.xwoba_lo)}–${w3(r.xwoba_hi)}</span>`;
+  const ivg = r => `${pts(r.gap)}<br><span style="font-size:.75em;opacity:.85;white-space:nowrap">${pts(r.gap_lo)} to ${pts(r.gap_hi)}</span>`;
+  const LAB = { trailed: "Results trailed the contact", ahead: "Results ran ahead of the contact", "": `Within ${Math.round(D.gap * 1000)} points` };
+  let table = null;
+
+  function controls() {
+    document.getElementById("c").replaceChildren(
+      S.el("label", {}, "Position", S.seg(Object.entries(GROUPS), st.pos, v => { st.pos = v; draw(); })),
+      S.el("label", {}, "Status", S.seg([["all", "Everyone"], ["unsigned", "Unsigned"]], st.status, v => { st.status = v; draw(); })));
+  }
+  function draw() {
+    const rows = D.hitters.filter(r => (st.pos === "all" || IN[st.pos].includes(r.position)) && (st.status === "all" || !r.to_team));
+    const cols = [
+      { key: "name", label: "Hitter", align: "l", html: who, sortVal: r => r.name, title: "Last club · signing status on the list date" },
+      { key: "position", label: "Pos", align: "l" },
+      { key: "pa", label: "PA", fmt: f.int, title: "Plate appearances that count for wOBA" },
+      { key: "woba", label: "wOBA", fmt: w3, title: "Results: weighted on-base average" },
+      { key: "xwoba", label: "xwOBA", html: iv, title: "What his contact deserved, from exit velocity and launch angle; 90% interval below" },
+      { key: "gap", label: "Gap", html: ivg, sortVal: r => r.gap, title: "wOBA minus xwOBA, in thousandths, measured from the league's; negative means results trailed the contact" },
+    ];
+    table ||= S.table(document.getElementById("t"), cols, { sortKey: "xwoba", desc: true, pageSize: 25 });
+    table.update(rows);
+    document.getElementById("tcap").textContent = `${rows.length} hitters: MLB's free-agent list as of ${pulled}, hitters with ${D.min_pa}+ plate appearances in ${D.season}. `
+      + `"Gap" is wOBA minus xwOBA in thousandths of a point, less the league's own gap (${pts(D.league_gap)} in ${D.season}); beyond ${Math.round(D.gap * 1000)} either way is the threshold the history test uses. `
+      + `Intervals are 90%, from resampling each hitter's games. Signing status is the list's on the date above, and the list can lag signings by days.`;
+
+    const vals = D.hitters.flatMap(r => [r.xwoba_lo, r.xwoba_hi, r.woba]);
+    const lo = Math.floor(Math.min(...vals) * 50) / 50, hi = Math.ceil(Math.max(...vals) * 50) / 50, shown = new Set(rows.map(r => r.id));
+    S.plot(document.getElementById("scatter"), w => Plot.plot({ ...S.plotDefaults(w), height: Math.min(520, Math.max(360, w * 0.7)), grid: true, clip: true,
+      x: { label: "xwOBA (what the contact deserved) →", domain: [lo, hi], tickFormat: w3, ticks: 6 },
+      y: { label: "↑ wOBA (results)", domain: [lo, hi], tickFormat: w3, ticks: 6 },
+      color: { domain: [LAB.trailed, LAB.ahead, LAB[""]], range: ["#eb6834", "#2a78d6", "#b9b8b3"], legend: true },
+      marks: [
+        Plot.line([[lo, lo + D.league_gap], [hi, hi + D.league_gap]], { stroke: "#8a8b8f" }),
+        Plot.line([[lo, lo + D.league_gap - D.gap], [hi, hi + D.league_gap - D.gap]], { stroke: "#c9c7c0", strokeDasharray: "3,3" }),
+        Plot.line([[lo, lo + D.league_gap + D.gap], [hi, hi + D.league_gap + D.gap]], { stroke: "#c9c7c0", strokeDasharray: "3,3" }),
+        Plot.ruleY(D.hitters.filter(r => shown.has(r.id)), { y: "woba", x1: "xwoba_lo", x2: "xwoba_hi", stroke: "#b9b8b3", strokeOpacity: 0.6 }),
+        Plot.dot(D.hitters, { x: "xwoba", y: "woba", r: 5, fill: d => LAB[d.flag], stroke: "#fff", fillOpacity: d => (shown.has(d.id) ? 0.9 : 0.12) }),
+        Plot.tip(D.hitters.filter(r => shown.has(r.id)), Plot.pointer({ x: "xwoba", y: "woba", title: d => `${d.name} (${d.position}), ${status(d)}\n`
+          + `wOBA ${w3(d.woba)} · xwOBA ${w3(d.xwoba)} (${w3(d.xwoba_lo)}–${w3(d.xwoba_hi)})\nGap ${pts(d.gap)} · ${f.int(d.pa)} PA` })),
+      ] }));
+    document.getElementById("scap").textContent = `Each dot is a free-agent hitter (${st.pos === "all" ? "every position" : GROUPS[st.pos].toLowerCase()}${st.status === "unsigned" ? ", unsigned only" : ""}; others are faded). `
+      + `On the solid line, results matched the contact as they did for the league; the dashed lines are ${Math.round(D.gap * 1000)} points either side. `
+      + `Orange dots, below the band, hit worse than their contact deserved; blue dots, above it, better. The gray bar is the 90% interval for xwOBA. Hover for details.`;
+    U.set({ pos: st.pos, status: st.status }, DEF);
+  }
+  controls(); draw();
+})();
+</script>
+```
+
+## Why contact, not results
+
+wOBA counts what happened: each walk, single, double and home run, weighted by what it is worth in runs. xwOBA keeps the walks and strikeouts but replaces every ball in play with what balls hit at that speed and angle usually produce. A line drive at 105 mph that finds a glove counts as an out in wOBA and as most of a hit in xwOBA.
+
+A season of results is noisy in the same way a pitcher's is. Over {{< meta baseball.fah_min_pa >}} plate appearances, a few balls caught at the wall or dropped in front of a diving outfielder move a hitter's wOBA by more than his talent changes. The test here asks how much of that noise comes back out. Take every hitter with {{< meta baseball.fah_min_pa >}}+ plate appearances in two seasons running, {{< meta baseball.fah_h_first >}} to {{< meta baseball.fah_h_last >}} ({{< meta baseball.fah_h_pairs >}} pairs, {{< meta baseball.fah_h_hitters >}} hitters). The {{< meta baseball.fah_h_trailed_n >}} whose wOBA trailed their xwOBA by {{< meta baseball.fah_gap >}}+ points (by {{< meta baseball.fah_h_trailed_gap >}} on average) changed by {{< meta baseball.fah_h_trailed_change >}} points the next season (90% interval {{< meta baseball.fah_h_trailed_ci >}}). The {{< meta baseball.fah_h_ahead_n >}} who ran {{< meta baseball.fah_gap >}}+ points ahead (by {{< meta baseball.fah_h_ahead_gap >}}) changed by {{< meta baseball.fah_h_ahead_change >}} ({{< meta baseball.fah_h_ahead_ci >}}). Everyone in between ({{< meta baseball.fah_h_close_n >}} pairs) changed by {{< meta baseball.fah_h_close_change >}}: hitters age, and that drift is part of each group's change too.
+
+Put both numbers in one model of next season's wOBA and last season's xwOBA carries a weight of {{< meta baseball.fah_h_coef_xwoba >}} (90% interval {{< meta baseball.fah_h_coef_xwoba_ci >}}), against {{< meta baseball.fah_h_coef_woba >}} ({{< meta baseball.fah_h_coef_woba_ci >}}) for last season's wOBA. Once you know how hard and at what angle a hitter hit the ball, last season's results tell you nothing more about next season.
+
+That doesn't make xwOBA a forecast on its own. The weight of {{< meta baseball.fah_h_coef_xwoba >}} means next season sits about halfway between xwOBA and the league average, and the gap does not close fully for hitters who trailed: some hitters beat or trail their xwOBA every year, for reasons it does not see. The gap is a reason to look harder, not a verdict.
+
+<details class="method" id="method">
+<summary>Method and caveats</summary>
+
+**Who's included.** MLB's free-agent list from the MLB Stats API as of {{< meta baseball.fah_pulled >}}, position players only ({{< meta baseball.fah_n_list >}}), leaving out players whose club option was exercised, who were claimed off waivers or who were traded (the list records trades of players on it; none of them is free). Of those, the {{< meta baseball.fah_n >}} with {{< meta baseball.fah_min_pa >}}+ plate appearances in {{< meta baseball.fah_season >}}; {{< meta baseball.fah_n_unsigned >}} were unsigned on that date. MLB's list can lag signings by days, and signing status isn't updated after it.
+
+**The numbers.** Regular season only, from Statcast. wOBA is each plate appearance's wOBA value over the plate appearances that count for it, with reaching on an error counted as an out. xwOBA is the same with every ball in play replaced by Statcast's expected value for its exit velocity and launch angle (Baseball Savant's definition). Both use the same weights, from the same files. Checked against Baseball Savant's leaderboard for hitters with {{< meta baseball.fah_min_pa >}}+ plate appearances in {{< meta baseball.fah_sv_seasons >}}: xwOBA agrees within {{< meta baseball.fah_sv_x_p95 >}} for 95% of hitters, and wOBA ranks hitters the same way (rank correlation {{< meta baseball.fah_sv_w_corr >}}) but runs {{< meta baseball.fah_sv_w_diff >}} thousandths higher on average, from small differences in how plate appearances are counted. Because of that, every gap here is measured from the league's own gap between wOBA and xwOBA in the same season ({{< meta baseball.fah_league_gap >}} in {{< meta baseball.fah_season >}}), so a constant offset cancels.
+
+**Intervals.** For each free agent, 90% from 1,000 resamples of his games (plate appearances in the same game move together). In the history test, 90% from 1,000 resamples of hitters (a hitter's seasons move together).
+
+**The history test.** Its rules were set before any next season was read: pairs of seasons with {{< meta baseball.fah_min_pa >}}+ plate appearances in both; a gap beyond {{< meta baseball.fah_gap >}} points, one and a half standard deviations of the gap ({{< meta baseball.fah_h_gap_sd >}} points), as in the [free-agent pitchers](/baseball/free-agent-pitchers/) article; next season's change in wOBA measured from each season's league wOBA, so a change in the run environment is not read as a hitter's. Requiring {{< meta baseball.fah_min_pa >}} plate appearances in the next season leaves out hitters who lost their jobs, which flatters every group a little. Part of the movement is plain regression to the mean, which happens to anyone with unusual results; what xwOBA adds is which way. Statcast's expected values come from its own model, which may have been fitted on some of these seasons, so the test may not be fully out of sample.
+
+**What it can't tell you.** Defense, baserunning and position value; health and age; platoon splits; contract cost. xwOBA does not see where the ball went or the hitter's speed on most balls in play, so a hitter who pulls fly balls into a short porch, or beats out ground balls, can beat it year after year.
+
+Data: Baseball Savant (Statcast) and the MLB Stats API. Sparvi is not affiliated with MLB or any club.
+
+</details>
