@@ -1366,6 +1366,21 @@ def act_cfb_title_loss(p):
     assert ticks() == before, "both views share one y scale"
 
 
+def act_cfb_transfers(p):
+    """CFB-TRANSFERS: the chart and table follow the four controls, the address keeps them, and the x axis stays put."""
+    assert "%" in p.text_content(".finding")
+    assert p.locator("#chart svg circle").count() == 7 and rows(p, "#tbl") == 7
+    assert p.locator("#curve svg circle").count() >= 10
+    ticks = lambda: p.eval_on_selector_all("#chart svg [aria-label='x-axis tick label'] text", "e => e.map(t => t.textContent).join('|')")  # noqa: E731
+    before = ticks()
+    seg(p, "#c", "Starter"); assert query(p)["prior"] == "starter" and "starter the season before" in p.text_content("#cap")
+    seg(p, "#c", "RB"); assert query(p)["pos"] == "RB" and "RB transfers" in p.text_content("#cap")
+    assert "too few to show" in p.text_content("#tbl"), "a small cell shows no rate"
+    seg(p, "#c", "Won it, above average"); assert query(p)["out"] == "success"
+    seg(p, "#c", "By year 2"); assert query(p)["when"] == "y2" and "in year 1 or 2" in p.text_content("#cap")
+    assert ticks() == before, "one x scale for every combination of controls"
+
+
 def act_cfb_carousel(p):
     """CFB-CAROUSEL: the scatter and table follow the filters; the in-progress table lists this season's new coaches."""
     assert "points per game" in p.text_content(".finding")
@@ -1493,6 +1508,7 @@ PAGES = [
     ("cfb-what-a-loss-costs", "/cfb/what-a-loss-costs/", act_cfb_loss_cost),
     ("cfb-title-game-loss", "/cfb/title-game-loss/", act_cfb_title_loss),
     ("cfb-coaching-changes", "/cfb/coaching-changes/", act_cfb_carousel),
+    ("cfb-which-transfers-start", "/cfb/which-transfers-start/", act_cfb_transfers),
     ("cfb-cfp-12", "/cfb/did-the-committee-pick-the-best-12/", act_cfp),
     ("cfb-portal-defense", "/cfb/tools/portal-defense.html", act_cfb_defense),
     ("cfb-portal-compare", "/cfb/tools/portal-compare.html", act_cfb_compare),

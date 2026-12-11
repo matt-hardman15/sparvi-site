@@ -1,0 +1,179 @@
+---
+title: "Which transfers win the job, and what predicts it"
+pagetitle: "Which college football transfers win the job"
+description: "Most skill-position transfers into FBS do not win the role in year 1. His old role predicts who does; his efficiency adds nothing measurable."
+date: 2026-12-10
+categories: [College football, Transfer portal]
+image: thumb.png
+card-key: cfb.tr_won
+card-prefix: ""
+card-suffix: ""
+card-label: "of transfers won the role in year 1"
+---
+
+::: {.finding}
+Of {{< meta cfb.tr_n >}} quarterbacks, running backs, receivers and tight ends who transferred into an FBS program from {{< meta cfb.tr_first >}} to {{< meta cfb.tr_last >}}, {{< meta cfb.tr_won >}} won the role at the new school in their first season (90% interval {{< meta cfb.tr_won_ci >}}), and {{< meta cfb.tr_success >}} won it and played better than the average starter at their level. What predicted it was the role a player had the season before: {{< meta cfb.tr_starter_won >}} of starters won the job again, against {{< meta cfb.tr_little_won >}} of players with little or no work. Once that is known, how efficiently he played added nothing measurable.
+:::
+
+::: {.so-what}
+- **Rank transfer targets by the work they had, not by their efficiency numbers.** Starters won the job {{< meta cfb.tr_starter_won >}} of the time, backups with real work {{< meta cfb.tr_backup_won >}}, everyone else {{< meta cfb.tr_little_won >}}. Among starters, those who had played above their level's average won the job no more often than those below it ({{< meta cfb.tr_eff_yes >}} and {{< meta cfb.tr_eff_no >}}).
+- **Discount a move up a level.** Group of Five starters who moved to a Power program won the job {{< meta cfb.tr_s_g5p >}} of the time, against {{< meta cfb.tr_s_pp >}} for Power starters who changed Power schools. FCS starters who moved to a Power program won it {{< meta cfb.tr_s_fcsp >}} of the time.
+- **Judge a transfer over two seasons.** By the end of year 2, {{< meta cfb.tr_won_y2 >}} had won the role at least once. And winning it says little about how well he will play: for those who did, last season's efficiency and this season's correlated at only {{< meta cfb.tr_r >}}.
+:::
+
+## Win rates by move, position and role before
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c"></div>
+  <div id="chart" class="plot-host"></div>
+  <div id="tbl"></div>
+  <p class="caption" id="cap"></p>
+</div>
+```
+
+## What a transfer's old role tells you
+
+The role is the one the definitions below set out: most of the team's dropbacks for a quarterback, the lead share of carries for a running back, a top-three share of targets for a receiver, a top-two share for a tight end. A transfer who had that role at his old school won it again at the new one {{< meta cfb.tr_starter_won >}} of the time ({{< meta cfb.tr_starter_won_ci >}}; {{< meta cfb.tr_starter_n >}} players). A backup who still got real work (at least 50 dropbacks, 30 carries or 15 targets) won it {{< meta cfb.tr_backup_won >}} of the time ({{< meta cfb.tr_backup_won_ci >}}; {{< meta cfb.tr_backup_n >}}). Players with less than that, the largest group at {{< meta cfb.tr_little_n >}}, won it {{< meta cfb.tr_little_won >}} of the time ({{< meta cfb.tr_little_won_ci >}}).
+
+Even the starters' rate is below half. Winning the role at the new school depends on who else is in the room, which nothing here measures. The [portal board](/cfb/tools/portal-board.html) and each [program's portal page](/cfb/portal/) show who a program is losing and who returns.
+
+```{=html}
+<div class="explorer">
+  <div id="curve" class="plot-host"></div>
+  <p class="caption" id="ccap"></p>
+</div>
+```
+
+## What doesn't help: efficiency, stars and experience
+
+A prediction test makes the point more sharply than the rates. Four models were fit on {{< meta cfb.tr_pred_n >}} transfers, each one adding inputs to the one before, and each was scored on transfer seasons it was not fit on. The score is the AUC: the chance the model ranks a player who won the role above one who did not (0.5 is a coin flip).
+
+- The position and the kind of move alone: {{< meta cfb.tr_auc_base >}}.
+- Adding his role and share of the old team's work: {{< meta cfb.tr_auc_role >}}, a gain of {{< meta cfb.tr_gain_role >}} (90% interval {{< meta cfb.tr_gain_role_ci >}}).
+- Adding how efficiently he played (opponent-adjusted EPA and success rate per play, and value over a replacement-level backup): {{< meta cfb.tr_gain_eff >}} ({{< meta cfb.tr_gain_eff_ci >}}).
+- Adding recruiting stars and seasons of experience: {{< meta cfb.tr_gain_prof >}} ({{< meta cfb.tr_gain_prof_ci >}}).
+
+The same holds for the stricter outcome, winning the role and playing above average: role adds {{< meta cfb.tr_s_gain_role >}}, efficiency {{< meta cfb.tr_s_gain_eff >}} ({{< meta cfb.tr_s_gain_eff_ci >}}), and stars and experience nothing measurable ({{< meta cfb.tr_s_gain_prof_ci >}}).
+
+Efficiency matters to coaches, so it is worth being clear about what this does and does not say. It says that among players with the same role, the efficient ones did not win jobs more often. It does not say efficiency is meaningless: the player who earned a big share at his old school usually earned it by playing well. But a transfer's efficiency numbers, once you know his role, do not add information about whether he will win the next job. And they carry over weakly: among the {{< meta cfb.tr_r_n >}} transfers who won the role and had enough plays to be measured in both seasons, the correlation between last season's efficiency and this season's was {{< meta cfb.tr_r >}} ({{< meta cfb.tr_r_ci >}}). Of the {{< meta cfb.tr_after_n >}} starters who won the job again, {{< meta cfb.tr_after_yes >}} of those who had been above average were above average again, against {{< meta cfb.tr_after_no >}} of those who had not.
+
+## Moving up a level
+
+The cost of a step up shows best among starters, where the old role is held constant. Starters who stayed at their level won the job about half the time or more: {{< meta cfb.tr_s_pp >}} for Power to Power ({{< meta cfb.tr_s_pp_n >}} players), {{< meta cfb.tr_s_g5g5 >}} for Group of Five to Group of Five ({{< meta cfb.tr_s_g5g5_n >}}). Moving down, Power starters to the Group of Five won it {{< meta cfb.tr_s_pg5 >}} of the time ({{< meta cfb.tr_s_pg5_n >}} players, a small group). Moving up, Group of Five starters to a Power program won it {{< meta cfb.tr_s_g5p >}} of the time ({{< meta cfb.tr_s_g5p_ci >}}; {{< meta cfb.tr_s_g5p_n >}}), FCS starters to the Group of Five {{< meta cfb.tr_s_fcsg5 >}} ({{< meta cfb.tr_s_fcsg5_n >}}), and FCS starters to a Power program {{< meta cfb.tr_s_fcsp >}} ({{< meta cfb.tr_s_fcsp_ci >}}; {{< meta cfb.tr_s_fcsp_n >}}), the lowest of any move.
+
+The second chart shows it by share of the old team's work. A player who had half or more of it won the role at a new school at his own level {{< meta cfb.tr_top_same >}} of the time ({{< meta cfb.tr_top_same_n >}} players). Moving up a level, the same player won it {{< meta cfb.tr_top_up >}} of the time ({{< meta cfb.tr_top_up_ci >}}; {{< meta cfb.tr_top_up_n >}}).
+
+## By position
+
+Tight ends won the role least often ({{< meta cfb.tr_te_won >}}) and quarterbacks most often ({{< meta cfb.tr_qb_won >}}). A tight end's role here requires a top-two share of the team's targets, and many programs use their tight ends mostly to block, which the target share does not see. The explorer above splits every rate by position.
+
+## The second season
+
+Some transfers win the job a year later. By the end of their second season at the school, {{< meta cfb.tr_won_y2 >}} of transfers had won the role at least once and {{< meta cfb.tr_success_y2 >}} had won it and played above average ({{< meta cfb.tr_n_y2 >}} transfers through {{< meta cfb.tr_last_y2 >}}, the last class that can be followed two seasons). A player who leaves the school before year 2 counts as not having won it. More player pages are in [the list of portal players](/cfb/players/), and what a new head coach does to a team in year 1 is in [Coaching changes](/cfb/coaching-changes/).
+
+<details class="method" id="method">
+<summary>Method, data, and limits</summary>
+
+**Data.** Rosters, play-by-play, recruiting rankings and portal entries from [CollegeFootballData.com](https://collegefootballdata.com), {{< meta cfb.tr_first >}}–{{< meta cfb.tr_last >}}. Opponent-adjusted efficiency is the descriptive part of Sparvi's player profile ({{< meta models.cfb_player_profile >}}).
+
+**Who counts as a transfer.** A quarterback, running back, receiver or tight end on an FBS team's roster in a season (a Power or Group of Five program that season) who was on a different team's roster the season before. Three ways of matching are used, first match wins: the same player id on a new team; a new id whose full name matches exactly one player at the same position on a different team the season before (the source sometimes issues a new id on transfer); and a portal entry with a destination, matched by name to that team's roster. Withdrawn entries (a destination that is his old team) are not transfers. {{< meta cfb.tr_n >}} transfers; the season before could be linked for {{< meta cfb.tr_linked >}} of them. FCS players before {{< meta cfb.tr_fcs_prior >}} have play-by-play only for their games against FBS teams, so FCS transfers count from {{< meta cfb.tr_fcs_from >}} on.
+
+**Won the role.** Shares are of the team's whole season. Quarterback: at least 50% of the team's dropbacks. Running back: the team's largest share of carries, or at least 35%. Receiver: among the team's top three in targets with at least 12%. Tight end: top two with at least 8%. **Above average** means an efficiency composite (the average of the within-position z-scores of opponent-adjusted EPA per play and success rate) above the average of the players who won the role at his position and competition level that season. **Role before** uses the same rule at his old school: starter (won it), backup with work (at least 50 dropbacks, 30 carries or 15 targets), or little or none.
+
+**The prediction test.** Logistic regressions on four nested sets of inputs: (1) position and move; (2) adding role before, share of the old team's work, and whether he had enough plays to be measured; (3) adding whether he was above average, his efficiency composite and his value per play over replacement; (4) adding recruiting stars and seasons of experience. Each transfer season is predicted by a model fit on the other seasons. Intervals for each gain come from 2,000 paired bootstrap resamples of the predictions. The {{< meta cfb.tr_n_known >}} transfers with a linked season before are in the test.
+
+**Rates and intervals.** Each rate has a 90% Wilson interval. The explorer shows no rate for a group smaller than {{< meta cfb.tr_min_cell >}}. Year-2 rates use transfers through {{< meta cfb.tr_last_y2 >}}.
+
+**What it can't tell you.** Whether a player wins the job depends most on who else is competing for it, and on injuries, scheme, coaching changes and his fit, none of which are measured here. Players choose where to go and programs choose whom to take, so these rates describe the moves that happened, not what would happen if a given player went somewhere else. The thresholds that define the role are a choice; a different line would move the rates, though not the order. The tight end role ignores blocking. Correlation is not causation. Nothing here uses the 2026 season.
+
+Data provided by CollegeFootballData.com. Sparvi is not affiliated with the NCAA, any conference, or any school.
+
+</details>
+
+```{=html}
+<script>
+(async () => {
+  const S = Sparvi, f = S.fmt, U = S.urlState;
+  const T = await S.load("/data/cfb/transfers.json");
+  const MOVES = ["all", "FCS→G5", "FCS→Power", "G5→G5", "G5→Power", "Power→G5", "Power→Power"];
+  const MOVE_LABEL = { all: "Every move", "FCS→G5": "FCS → Group of Five", "FCS→Power": "FCS → Power", "G5→G5": "Group of Five → Group of Five",
+    "G5→Power": "Group of Five → Power", "Power→G5": "Power → Group of Five", "Power→Power": "Power → Power" };
+  // Short labels where the full ones would not fit beside the chart (phones).
+  const SHORT = { all: "Every move", "FCS→G5": "FCS → G5", "FCS→Power": "FCS → Power", "G5→G5": "G5 → G5", "G5→Power": "G5 → Power",
+    "Power→G5": "Power → G5", "Power→Power": "Power → Power" };
+  const GROUPS = [["all", "All"], ["QB", "QB"], ["RB", "RB"], ["WR", "WR"], ["TE", "TE"]];
+  const PRIOR = [["all", "Any"], ["starter", "Starter"], ["backup", "Backup with work"], ["little", "Little or none"]];
+  const OUTCOME = [["won_role", "Won the role"], ["success", "Won it, above average"]];
+  const WHEN = [["y1", "Year 1"], ["y2", "By year 2"]];
+  const DEF = { pos: "all", prior: "all", out: "won_role", when: "y1" };
+  const pick = (k, opts) => { const v = U.get(k); return opts.some(o => o[0] === v) ? v : DEF[k]; };
+  const st = { pos: pick("pos", GROUPS), prior: pick("prior", PRIOR), out: pick("out", OUTCOME), when: pick("when", WHEN) };
+  const cell = new Map(T.cells.map(c => [`${c.group}|${c.move}|${c.prior}`, c]));
+  const key = () => st.out + (st.when === "y2" ? "_y2" : "");
+  // One x scale for every combination of controls, so a change in the controls moves the dots, not the axis.
+  const xMax = Math.min(1, Math.ceil(10 * Math.max(...T.cells.flatMap(c => ["won_role", "success", "won_role_y2", "success_y2"].map(k => c[k]?.hi ?? 0)))) / 10);
+  const TEAL = "#0f5257", GRAY = "#8a8b8f";
+  const c = document.getElementById("c");
+  c.replaceChildren(
+    S.el("label", {}, "Position", S.seg(GROUPS, st.pos, v => { st.pos = v; draw(); })),
+    S.el("label", {}, "Role the season before", S.seg(PRIOR, st.prior, v => { st.prior = v; draw(); })),
+    S.el("label", {}, "Outcome", S.seg(OUTCOME, st.out, v => { st.out = v; draw(); })),
+    S.el("label", {}, "When", S.seg(WHEN, st.when, v => { st.when = v; draw(); })));
+  const tbl = S.table(document.getElementById("tbl"), [
+    { key: "label", label: "Move", align: "l" },
+    { key: "n", label: "Transfers", fmt: v => v.toLocaleString("en-US") },
+    { key: "rate", label: "Rate", fmt: v => v == null ? "–" : f.pct(v, 0), title: "Share of these transfers with the outcome" },
+    { key: "ci", label: "90% interval", align: "l", sortVal: r => r.rate ?? -1, title: "Wilson interval; no rate for a group under " + T.min_cell },
+  ], { sortKey: "order", desc: false, pageSize: 10 });
+  function draw() {
+    const k = key();
+    const rows = MOVES.map((m, i) => {
+      const x = cell.get(`${st.pos}|${m}|${st.prior}`) || { n: 0 };
+      const r = x[k];
+      return { order: i, move: m, label: MOVE_LABEL[m], n: r ? r.n : x.n, rate: r ? r.rate : null, lo: r?.lo, hi: r?.hi,
+               ci: r ? `${f.pct(r.lo, 0)} to ${f.pct(r.hi, 0)}` : "too few to show" };
+    });
+    const shown = rows.filter(r => r.rate != null);
+    const all = rows[0];
+    S.plot(document.getElementById("chart"), w => { const lab = w < 600 ? SHORT : MOVE_LABEL, y = d => lab[d.move];
+      return Plot.plot({ ...S.plotDefaults(w), height: 300, marginLeft: w < 600 ? 100 : 210, clip: true,
+      x: { label: "Share of transfers →", domain: [0, xMax], tickFormat: d => `${Math.round(d * 100)}%`, grid: true },
+      y: { label: null, domain: rows.map(y) },
+      marks: [
+        all.rate != null ? Plot.ruleX([all.rate], { stroke: GRAY, strokeDasharray: "4,3" }) : null,
+        Plot.ruleY(shown, { y, x1: "lo", x2: "hi", stroke: TEAL, strokeWidth: 2 }),
+        Plot.dot(shown, { y, x: "rate", r: 5, fill: d => d.move === "all" ? GRAY : TEAL }),
+        Plot.tip(shown, Plot.pointer({ y, x: "rate", title: d => `${d.label}: ${f.pct(d.rate, 0)} (90% interval ${d.ci})\n${d.n.toLocaleString("en-US")} transfers` })),
+      ].filter(Boolean) }); });
+    tbl.update(rows);
+    const pos = GROUPS.find(g => g[0] === st.pos)[1], prior = PRIOR.find(p => p[0] === st.prior)[1].toLowerCase();
+    document.getElementById("cap").textContent = `The share of ${st.pos === "all" ? "skill-position" : pos} transfers into FBS, ${T.seasons[0]}–${st.when === "y2" ? T.seasons[1] - 1 : T.seasons[1]}, `
+      + `${st.prior === "all" ? "with any role" : `who were a ${prior === "starter" ? "starter" : prior === "backup with work" ? "backup with work" : "player with little or no work"}`} the season before, `
+      + `who ${st.out === "won_role" ? "won the role" : "won the role and played above the average starter at their level"} ${st.when === "y2" ? "in year 1 or 2" : "in year 1"}, by kind of move. `
+      + `Lines are 90% intervals; the dashed line is every move together. Pick Starter: the moves up a level are the lowest rates. `
+      + `A move with fewer than ${T.min_cell} transfers shows no rate. Hover a dot for the numbers.`;
+    U.set(st, DEF);
+  }
+  draw();
+
+  // Won the role, by share of the old team's work: up a level, the same level, down a level.
+  // Moving up wins the role least often, so it takes the "worse" blue; the same level is the neutral teal, moving down gray.
+  const DIR = { up: ["Moving up", "#2a78d6"], same: ["Same level", TEAL], down: ["Moving down", GRAY] };
+  const pts = T.share_curve.map(b => ({ ...b, mid: (b.from + b.to) / 2, band: `${Math.round(b.from * 100)}–${Math.round(b.to * 100)}%`, name: DIR[b.direction][0] }));
+  S.plot(document.getElementById("curve"), w => Plot.plot({ ...S.plotDefaults(w), height: 320, clip: true,
+    color: { domain: Object.values(DIR).map(d => d[0]), range: Object.values(DIR).map(d => d[1]), legend: true },
+    x: { label: "Share of the old team's work the season before →", domain: [0, 1], tickFormat: d => `${Math.round(d * 100)}%` },
+    y: { label: "↑ Won the role in year 1", domain: [0, 0.8], tickFormat: d => `${Math.round(d * 100)}%`, grid: true },
+    marks: [
+      Plot.ruleX(pts, { x: "mid", y1: "lo", y2: "hi", stroke: "name", strokeOpacity: 0.5, dx: d => ({ up: -4, same: 0, down: 4 })[d.direction] }),
+      Plot.line(pts, { x: "mid", y: "rate", stroke: "name", z: "name", strokeWidth: 2 }),
+      Plot.dot(pts, { x: "mid", y: "rate", fill: "name", r: 4 }),
+      Plot.tip(pts, Plot.pointer({ x: "mid", y: "rate", title: d => `${d.name}, ${d.band} of the old team's work: ${f.pct(d.rate, 0)} won the role (90% interval ${f.pct(d.lo, 0)} to ${f.pct(d.hi, 0)})\n${d.n} transfers` })),
+    ] }));
+  document.getElementById("ccap").textContent = `Each point is a band of transfers by their share of the old team's dropbacks, carries or targets: `
+    + `0–5%, 5–15%, 15–30%, 30–50% and 50% or more, plotted at the band's middle. Blue moved up a level (FCS to FBS, Group of Five to Power), teal stayed at the same level, gray moved down. `
+    + `Vertical lines are 90% intervals; a band with fewer than ${T.min_cell} transfers is left out. Look at the right edge: at every share, moving up wins the role less often, and the gap is widest for players who had most of the work.`;
+})();
+</script>
+```

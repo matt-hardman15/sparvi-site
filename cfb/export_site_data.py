@@ -518,4 +518,98 @@ if not (cg["power_right"] > cg["committee_right"] and lo > 0.5):
                      "with an interval above 50% when they disagreed' no longer holds.")
 if not max(h["champion_power_rank"] for h in hist) <= 5:
     raise StaleProse("CFP article: 'every champion was in the power rating's top 5 at selection' no longer holds.")
+# ---- CFB-TRANSFERS: which transfers win the job (cfb/transfers/analysis.py; article site/cfb/which-transfers-start/) -------
+TR = json.loads((ROOT / "cfb" / "transfers" / "output" / "results.json").read_text(encoding="utf-8"))
+write_json(OUT / "transfers.json", {k: TR[k] for k in ("seasons", "fcs_from", "min_cell", "cells", "share_curve")})
+tr_pct = lambda x: f"{100 * x:.0f}%"  # noqa: E731
+tr_ci = lambda r: f"{100 * r['lo']:.0f}% to {100 * r['hi']:.0f}%"  # noqa: E731
+tr_gain = lambda g: f"{g:+.3f}".replace("+0.000", "0.000").replace("-0.000", "0.000")  # noqa: E731
+tr_gci = lambda c: f"{c[0]:+.3f} to {c[1]:+.3f}"  # noqa: E731
+tro, trp, trs, trm = TR["overall"], TR["by_prior"], TR["starters_by_move"], TR["by_move"]
+trw, trq = TR["prediction"]["won_role"]["sets"], TR["prediction"]["success"]["sets"]
+trc = TR["carryover"]
+tr_band = {(b["direction"], b["from"]): b for b in TR["share_curve"]}
+tr_top_same, tr_top_up = tr_band[("same", 0.5)], tr_band[("up", 0.5)]
+tr_eff_yes, tr_eff_no = TR["starters_by_eff"]["True"]["won_role"], TR["starters_by_eff"]["False"]["won_role"]
+N.update({
+    "tr_first": str(TR["seasons"][0]), "tr_last": str(TR["seasons"][1]), "tr_last_y2": str(TR["seasons"][1] - 1),
+    "tr_fcs_from": str(TR["fcs_from"]), "tr_fcs_prior": str(TR["fcs_from"] - 1), "tr_min_cell": str(TR["min_cell"]),
+    "tr_n": f"{TR['n']:,}", "tr_n_known": f"{TR['n_known']:,}", "tr_linked": tr_pct(TR["linked_share"]),
+    "tr_won": tr_pct(tro["won_role"]["rate"]), "tr_won_ci": tr_ci(tro["won_role"]),
+    "tr_success": tr_pct(tro["success"]["rate"]), "tr_success_ci": tr_ci(tro["success"]),
+    "tr_won_y2": tr_pct(tro["won_role_y2"]["rate"]), "tr_success_y2": tr_pct(tro["success_y2"]["rate"]), "tr_n_y2": f"{tro['won_role_y2']['n']:,}",
+    "tr_starter_won": tr_pct(trp["starter"]["won_role"]["rate"]), "tr_starter_won_ci": tr_ci(trp["starter"]["won_role"]),
+    "tr_starter_n": f"{trp['starter']['won_role']['n']:,}", "tr_starter_success": tr_pct(trp["starter"]["success"]["rate"]),
+    "tr_backup_won": tr_pct(trp["backup"]["won_role"]["rate"]), "tr_backup_won_ci": tr_ci(trp["backup"]["won_role"]),
+    "tr_backup_n": f"{trp['backup']['won_role']['n']:,}",
+    "tr_little_won": tr_pct(trp["little"]["won_role"]["rate"]), "tr_little_won_ci": tr_ci(trp["little"]["won_role"]),
+    "tr_little_n": f"{trp['little']['won_role']['n']:,}",
+    "tr_s_g5p": tr_pct(trs["G5→Power"]["won_role"]["rate"]), "tr_s_g5p_ci": tr_ci(trs["G5→Power"]["won_role"]),
+    "tr_s_g5p_n": str(trs["G5→Power"]["won_role"]["n"]),
+    "tr_s_g5g5": tr_pct(trs["G5→G5"]["won_role"]["rate"]), "tr_s_g5g5_n": str(trs["G5→G5"]["won_role"]["n"]),
+    "tr_s_pp": tr_pct(trs["Power→Power"]["won_role"]["rate"]), "tr_s_pp_ci": tr_ci(trs["Power→Power"]["won_role"]),
+    "tr_s_pp_n": str(trs["Power→Power"]["won_role"]["n"]),
+    "tr_s_pg5": tr_pct(trs["Power→G5"]["won_role"]["rate"]), "tr_s_pg5_n": str(trs["Power→G5"]["won_role"]["n"]),
+    "tr_s_fcsg5": tr_pct(trs["FCS→G5"]["won_role"]["rate"]), "tr_s_fcsg5_n": str(trs["FCS→G5"]["won_role"]["n"]),
+    "tr_s_fcsp": tr_pct(trs["FCS→Power"]["won_role"]["rate"]), "tr_s_fcsp_ci": tr_ci(trs["FCS→Power"]["won_role"]),
+    "tr_s_fcsp_n": str(trs["FCS→Power"]["won_role"]["n"]),
+    "tr_pp_all": tr_pct(trm["Power→Power"]["won_role"]["rate"]), "tr_fcsp_all": tr_pct(trm["FCS→Power"]["won_role"]["rate"]),
+    "tr_top_same": tr_pct(tr_top_same["rate"]), "tr_top_same_n": str(tr_top_same["n"]),
+    "tr_top_up": tr_pct(tr_top_up["rate"]), "tr_top_up_n": str(tr_top_up["n"]), "tr_top_up_ci": tr_ci(tr_top_up),
+    "tr_eff_yes": tr_pct(tr_eff_yes["rate"]), "tr_eff_yes_n": str(tr_eff_yes["n"]),
+    "tr_eff_no": tr_pct(tr_eff_no["rate"]), "tr_eff_no_n": str(tr_eff_no["n"]),
+    "tr_auc_base": f"{trw['base']['auc']:.2f}", "tr_auc_role": f"{trw['role']['auc']:.2f}", "tr_gain_role": tr_gain(trw["role"]["gain"]), "tr_gain_role_ci": tr_gci(trw["role"]["gain_ci90"]),
+    "tr_gain_eff": tr_gain(trw["efficiency"]["gain"]), "tr_gain_eff_ci": tr_gci(trw["efficiency"]["gain_ci90"]),
+    "tr_gain_prof": tr_gain(trw["profile"]["gain"]), "tr_gain_prof_ci": tr_gci(trw["profile"]["gain_ci90"]),
+    "tr_s_gain_role": tr_gain(trq["role"]["gain"]), "tr_s_gain_eff": tr_gain(trq["efficiency"]["gain"]),
+    "tr_s_gain_eff_ci": tr_gci(trq["efficiency"]["gain_ci90"]), "tr_s_gain_prof_ci": tr_gci(trq["profile"]["gain_ci90"]),
+    "tr_pred_n": f"{TR['prediction']['won_role']['n']:,}",
+    "tr_r": f"{trc['all']['r']:.2f}", "tr_r_ci": f"{trc['all']['ci90'][0]:.2f} to {trc['all']['ci90'][1]:.2f}", "tr_r_n": str(trc["all"]["n"]),
+    "tr_after_yes": tr_pct(trc["starters_above_after"]["True"]["rate"]), "tr_after_no": tr_pct(trc["starters_above_after"]["False"]["rate"]),
+    "tr_after_n": str(trc["starters_above_after"]["True"]["n"] + trc["starters_above_after"]["False"]["n"]),
+    "tr_te_won": tr_pct(TR["by_group"]["TE"]["won_role"]["rate"]), "tr_qb_won": tr_pct(TR["by_group"]["QB"]["won_role"]["rate"]),
+})
+# Claims the transfers article makes. If one stops holding, rewrite the sentence.
+if not (0.20 < tro["won_role"]["rate"] < 0.30 and 0.10 < tro["success"]["rate"] < 0.15):
+    raise StaleProse("CFB transfers: 'most transfers did not win the role in year 1' (description) and the finding's rates are no longer near a quarter and an eighth: reread them.")
+if not (trp["starter"]["won_role"]["lo"] > trp["backup"]["won_role"]["hi"] and trp["backup"]["won_role"]["lo"] > trp["little"]["won_role"]["hi"]):
+    raise StaleProse("CFB transfers: 'starters won the role more often than backups, and backups more often than players with little work' no longer holds.")
+if not (trw["role"]["gain_ci90"][0] > 0.05 and trq["role"]["gain_ci90"][0] > 0.05):
+    raise StaleProse("CFB transfers: 'the role the season before is what predicts' (a clear gain in AUC) no longer holds.")
+if not (trw["efficiency"]["gain_ci90"][0] < 0 < trw["efficiency"]["gain_ci90"][1] and abs(trw["efficiency"]["gain"]) < 0.01
+        and trq["efficiency"]["gain_ci90"][0] < 0 < trq["efficiency"]["gain_ci90"][1]):
+    raise StaleProse("CFB transfers: 'once you know how much he played, how well he played adds nothing measurable' no longer holds.")
+if not (trw["profile"]["gain_ci90"][0] < 0 < trw["profile"]["gain_ci90"][1] and trq["profile"]["gain_ci90"][0] < 0 < trq["profile"]["gain_ci90"][1]):
+    raise StaleProse("CFB transfers: 'recruiting stars and experience add nothing measurable after that' no longer holds.")
+if not abs(tr_eff_yes["rate"] - tr_eff_no["rate"]) < 0.03:
+    raise StaleProse("CFB transfers: 'efficient and inefficient starters won the job at the same rate' no longer holds.")
+if not (trs["G5→Power"]["won_role"]["rate"] < min(trs["G5→G5"]["won_role"]["rate"], trs["Power→Power"]["won_role"]["rate"])
+        and trs["G5→Power"]["won_role"]["hi"] < trs["Power→Power"]["won_role"]["lo"] + 0.10):
+    raise StaleProse("CFB transfers: 'a Group of Five starter moving up wins the job less often than a starter staying at his level' no longer holds.")
+if not trs["FCS→Power"]["won_role"]["rate"] == min(v["won_role"]["rate"] for v in trs.values()):
+    raise StaleProse("CFB transfers: 'FCS starters moving to the Power conferences win the job least often' no longer holds.")
+if not tr_top_up["hi"] < tr_top_same["lo"]:
+    raise StaleProse("CFB transfers: 'even a player with half his old team's work wins the job far less often moving up' no longer holds.")
+if not (0 < trc["all"]["ci90"][0] and trc["all"]["r"] < 0.3):
+    raise StaleProse("CFB transfers: 'efficiency carries over only weakly for players who won the job' (r positive and small) no longer holds.")
+if not TR["by_group"]["TE"]["won_role"]["rate"] == min(v["won_role"]["rate"] for v in TR["by_group"].values()):
+    raise StaleProse("CFB transfers: 'tight ends win the role least often' no longer holds.")
+if not (tro["won_role_y2"]["rate"] > tro["won_role"]["rate"] and tro["success_y2"]["rate"] > tro["success"]["rate"]):
+    raise StaleProse("CFB transfers: 'more have won the role by the end of year 2' no longer holds.")
+if not trp["starter"]["won_role"]["rate"] < 0.5:
+    raise StaleProse("CFB transfers: 'even the starters' rate is below half' no longer holds.")
+if not trp["little"]["won_role"]["n"] > max(trp["starter"]["won_role"]["n"], trp["backup"]["won_role"]["n"]):
+    raise StaleProse("CFB transfers: 'players with little or no work are the largest group' no longer holds.")
+if not min(trs["Power→Power"]["won_role"]["rate"], trs["G5→G5"]["won_role"]["rate"]) >= 0.5:
+    raise StaleProse("CFB transfers: 'starters who stayed at their level won the job about half the time or more' no longer holds.")
+if not TR["by_group"]["QB"]["won_role"]["rate"] == max(v["won_role"]["rate"] for v in TR["by_group"].values()):
+    raise StaleProse("CFB transfers: 'quarterbacks won the role most often' no longer holds.")
+tr_up_same = [(tr_band[("up", b)]["rate"], tr_band[("same", b)]["rate"]) for (d, b) in tr_band if d == "up" and ("same", b) in tr_band]
+if not (all(u < m for u, m in tr_up_same) and max(m - u for u, m in tr_up_same) == tr_top_same["rate"] - tr_top_up["rate"]):
+    raise StaleProse("CFB transfers chart: 'at every share, moving up wins the role less often, and the gap is widest for players "
+                     "who had most of the work' no longer holds.")
+up_moves = ("G5→Power", "FCS→Power", "FCS→G5")
+if not max(trs[m]["won_role"]["rate"] for m in up_moves) < min(v["won_role"]["rate"] for k, v in trs.items() if k not in up_moves):
+    raise StaleProse("CFB transfers chart: 'for starters, the moves up a level are the lowest rates' no longer holds.")
+
 write_numbers("cfb", N, "cfb/export_site_data.py")
