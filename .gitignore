@@ -22,6 +22,8 @@ PLAN*.md
 
 # Pitch-level model predictions: internal inputs to the snapshot marts, never published
 baseball/pitch_quality/output/pitch_predictions_*.parquet
+# Past seasons' stored predictions (SCORE-CUR, scored.py): pitch-level, private bucket and local store only
+baseball/pitch_quality/output/predictions/
 
 # Football dbt project: local database and build artifacts
 football/dbt/football.duckdb*

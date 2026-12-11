@@ -121,8 +121,8 @@ It's tempting to think great-on-great matchups follow their own rules: that an e
 
 **What it can't tell you.** These are averages over many games; any one game can go the other way. Season-to-date numbers early in the year rest on few games, which is why the test starts at week {{< meta nfl.od_min_week >}}. Injuries, weather, and quarterback changes aren't in the ratings. The table of this week's games shows ratings, not predictions.
 
-Code: [`nfl/offense_defense/`](https://github.com/matt-hardman15/sparvi-site/tree/main/nfl/offense_defense) · Data: [nflverse](https://github.com/nflverse) play-by-play (CC-BY 4.0). Sparvi is not affiliated with the NFL or any club.
+Data: [nflverse](https://github.com/nflverse) play-by-play (CC-BY 4.0). Sparvi is not affiliated with the NFL or any club.
 
-**Model version.** [1.0.1](https://github.com/matt-hardman15/sparvi-site/blob/main/models/nfl/team_efficiency/versions/1.0.1.json), the version current when this was published. Since November 20, 2026 the team efficiency tool corrects for schedule more strongly (version 2.0.0), so the study's numbers (the correlations and the grid of past matchups) are left as published, while this week's matchups above use the current version.
+**Model version.** 1.0.1, the version current when this was published. Since November 20, 2026 the team efficiency tool corrects for schedule more strongly (version 2.0.0), so the study's numbers (the correlations and the grid of past matchups) are left as published, while this week's matchups above use the current version.
 
 </details>

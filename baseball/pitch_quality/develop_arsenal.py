@@ -130,7 +130,7 @@ def _grades(loader: Loader, t: int, seasons: list[int], heights: pd.Series, d: p
             if tr is None:
                 keep = sorted(set(FEATURES + NEW)) + ["pitcher", "group", "rv_x"]
                 tr = pd.concat([_rows(loader, s, f"{t - 1}-03-01", heights)[keep] for s in seasons], ignore_index=True)
-            bags = _fit(tr, VARIANTS[name], LEARNING_RATE["stuff"], N_BAGS, seed)
+            bags = _fit(tr, VARIANTS[name], LEARNING_RATE["stuff"], N_BAGS["stuff"], seed)
             CACHE.mkdir(exist_ok=True)
             pd.DataFrame({"p": predict(bags, d, VARIANTS[name])}).to_parquet(f_p, index=False)
             gain = {}

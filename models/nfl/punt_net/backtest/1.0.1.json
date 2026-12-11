@@ -1,11 +1,11 @@
 {
-  "run_id": "676ed4558e33",
+  "run_id": "e54c3d00948c",
   "model": "nfl_punt_net",
   "version": "1.0.1",
   "kind": "full",
-  "ran_at": "2026-12-10T00:48:41Z",
-  "code_sha": "9b78d75fa37e7a75525711f9899c37b34c64d942",
-  "lockfile": "acc95e9b1b0bd1f0",
+  "ran_at": "2026-12-10T12:12:17Z",
+  "code_sha": "a6a61845568ae9075af9796e31012f19a8f4777e",
+  "lockfile": "c4419b93444d4577",
   "preregistered_at": "2026-11-18",
   "spec": {
     "preregistered_at": "2026-11-18",

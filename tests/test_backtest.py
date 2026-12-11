@@ -242,6 +242,40 @@ def test_stale_backtest_with_a_candidate_or_an_experimental_flag(tmp_path, monke
     assert require_passing("toy", root=tmp_path)["state"] == "experimental"
 
 
+def test_a_restated_pass_keeps_a_flagged_card_experimental(tmp_path, monkeypatch):
+    """Matt, Dec 10 2026: a card with `restated_stays_experimental` keeps its experimental label while its passing report
+    only restates a stored result; a run of the folds validates it, and a card without the flag is validated as before."""
+    import json
+
+    from backtest.gate import require_passing
+    monkeypatch.delenv("GITHUB_EVENT_NAME", raising=False)
+
+    def kind(d, k):
+        f = d / "backtest" / "1.0.0.json"
+        f.write_text(json.dumps(json.loads(f.read_text(encoding="utf-8")) | {"kind": k}), encoding="utf-8")
+
+    d = _toy_card(tmp_path, experimental="the served model is not the tested one", restated_stays_experimental=True)
+    _toy_report(d, "1.0.0", 1)
+    kind(d, "stored")
+    st = require_passing("toy", root=tmp_path)
+    assert st["state"] == "experimental" and st["reason"] == "the served model is not the tested one"
+    kind(d, "folds")
+    assert require_passing("toy", root=tmp_path)["state"] == "validated"
+    d = _toy_card(tmp_path, experimental="the served model is not the tested one")
+    _toy_report(d, "1.0.0", 1)
+    kind(d, "stored")
+    assert require_passing("toy", root=tmp_path)["state"] == "validated"
+
+
+def test_only_the_share_card_keeps_a_restated_pass_experimental():
+    """The flag is set where Matt decided it (cfb_player_share 2.0.0); the other stored-result cards stay as decided on
+    Dec 9 ("validated stands"). Adding it to another card is his decision, and this test changes with it."""
+    from sparvi import registry
+    flagged = sorted(m.name for m in registry.models() if m.card.get("restated_stays_experimental"))
+    assert flagged == ["cfb_player_share"]
+    assert all(registry.get(n).card.get("experimental") for n in flagged)
+
+
 def test_publish_gate(tmp_path):
     import json
 
@@ -606,7 +640,9 @@ def test_pitching_plus_module_fits_stuff_only_for_the_clean_run(monkeypatch, tmp
     fits the 2.0.x training beside it on the clean run only. Training is stubbed: this checks the module's wiring."""
     mod = runner.load_module("models/baseball/pitching_plus/backtest.py")
     assert mod.CANDIDATE == (0.005, 20) and mod.V2 == (0.03, 10) and [f.name for f in mod.KEY_FILES] == ["backtest.py", "train.py", "features.py"]
-    assert ci.registry.get("pitching_plus").card["backtest"]["candidate"] == "3.0.0"
+    card = ci.registry.get("pitching_plus").card
+    # 3.0.0 passed (Dec 10) and train.py trains it: the block tests the published version, with no candidate line.
+    assert card["version"] == "3.0.0" and "candidate" not in card["backtest"] and card["backtest"]["candidate_training"].startswith("3.0.0")
     pitches = pd.DataFrame({"pitcher": [1] * 3 + [2] * 3, "game_year": 2025, "player_name": ["a"] * 3 + ["b"] * 3, "p_throws": "R",
                             "team": "X", "rv": [0.1, 0.2, 0.3, -0.1, -0.2, -0.3], "rv_x": 0.0})
     asked = []
@@ -706,3 +742,18 @@ def test_a_stored_result_in_the_research_scorers_shape_is_restated_and_its_verdi
     bad["baselines"]["continues"]["edge"]["ci90"][0] = -0.01               # an interval that reaches zero, and a pass claimed
     with pytest.raises(ValueError, match="does not follow"):
         runner._research_scored(bad, spec, 2026)
+
+
+def test_a_stored_result_under_its_own_key_is_restated_as_the_candidates_are():
+    """cfb_player_share 2.0.0: a test registered after the opening keeps its result under its own key (`entry`)."""
+    from types import SimpleNamespace
+
+    from backtest import runner
+    rel = "cfb/research/output/vault_2026_share_back_first.json"
+    m = SimpleNamespace(name="cfb_player_share", version="2.0.0", card={"backtest": {}})
+    spec = {"preregistered_at": "2026-12-09", "primary_metric": "spearman_r", "stored_result": {"record": rel, "entry": "share_back"}}
+    rep = runner.stored(m, spec)
+    rec = json.loads((runner.ROOT / rel).read_text(encoding="utf-8"))
+    assert rep["kind"] == "stored" and rep["passed"] == rec["share_back"]["passed"] is True
+    assert rep["evaluation"]["point"] == rec["share_back"]["within"] and rep["stored"]["candidate"] == "share_back"
+    assert rep["stored"]["run"] == rec["opening"]["run"] and set(rep["evaluation"]["baselines"]) == {"continues", "three_season", "translated"}

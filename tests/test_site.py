@@ -365,6 +365,28 @@ def act_cbb_three_point(p):
     assert p.locator("main a[href*='/cbb/teams/']").count() >= 3 and "validated" in p.text_content("#method") + p.text_content("main")
 
 
+def act_cbb_tempo(p):
+    """CBB-TEMPO: three dots with intervals per band; the band and season controls change the dots and the caption but
+    never the axes; the spread chart has one dot per fifth."""
+    import json
+    d = json.loads((ROOT / "site/data/cbb/tempo.json").read_text(encoding="utf-8"))
+    assert "percentage points" in p.text_content(".finding") and "?meta" not in p.text_content("main")
+    ticks = lambda host, axis: p.eval_on_selector_all(f"{host} svg [aria-label='{axis}-axis tick label'] text", "e => e.map(t => t.textContent).join('|')")  # noqa: E731
+    assert p.locator("#dog svg circle").count() == 3 and p.locator("#sd svg circle").count() == len(d["fit"]["spread"]) == 5
+    x, y = ticks("#dog", "x"), ticks("#dog", "y")
+    band = next(b for b in d["fit"]["bands"] if b["from"] == 10)
+    seg(p, "#c1", "10 to 15")
+    assert query(p)["band"] == "10" and "10 to 15 points per 100" in p.text_content("#cap1")
+    assert f"{100 * band['slow']['rate']:.1f}%" in p.text_content("#cap1")
+    assert (ticks("#dog", "x"), ticks("#dog", "y")) == (x, y), "the band control never rescales the chart"
+    sx, sy = ticks("#sd", "x"), ticks("#sd", "y")
+    seg(p, "#c2", d["check_label"])
+    assert query(p)["view"] == "check" and d["check_label"] in p.text_content("#cap2") and d["check_label"] in p.text_content("#cap1")
+    assert f"{d['check']['spread'][0]['sd']:.1f} points in the slowest fifth" in p.text_content("#cap2")
+    assert (ticks("#sd", "x"), ticks("#sd", "y")) == (sx, sy) and (ticks("#dog", "x"), ticks("#dog", "y")) == (x, y)
+    assert p.locator("main a[href*='cbb/tools/']").count() >= 3
+
+
 def act_cbb_matchup(p):
     """CBB-MATCHUP: the page's score is the Python forecast's (cbb/ratings/matchup.py) for the same teams and site."""
     import json
@@ -632,6 +654,16 @@ def act_free_agents(p):
     seg(p, "#c", "Starters"); assert query(p)["role"] == "SP" and "starters" in p.text_content("#scap")
     n_sp = rows(p, "#t")
     seg(p, "#c", "Unsigned"); assert query(p)["status"] == "unsigned" and rows(p, "#t") <= n_sp
+    seg(p, "#c", "All"); seg(p, "#c", "Everyone")
+
+
+def act_free_agent_hitters(p):
+    assert "xwOBA" in p.text_content(".finding")
+    assert rows(p, "#t") == 25 and p.locator("#t a[href^='/baseball/players/']").count() >= 5
+    assert p.locator("#scatter svg circle").count() >= 40
+    seg(p, "#c", "Outfield"); assert query(p)["pos"] == "OF" and "outfield" in p.text_content("#scap")
+    n_of = rows(p, "#t")
+    seg(p, "#c", "Unsigned"); assert query(p)["status"] == "unsigned" and rows(p, "#t") <= n_of
     seg(p, "#c", "All"); seg(p, "#c", "Everyone")
 
 
@@ -1366,6 +1398,21 @@ def act_cfb_title_loss(p):
     assert ticks() == before, "both views share one y scale"
 
 
+def act_cfb_transfers(p):
+    """CFB-TRANSFERS: the chart and table follow the four controls, the address keeps them, and the x axis stays put."""
+    assert "%" in p.text_content(".finding")
+    assert p.locator("#chart svg circle").count() == 7 and rows(p, "#tbl") == 7
+    assert p.locator("#curve svg circle").count() >= 10
+    ticks = lambda: p.eval_on_selector_all("#chart svg [aria-label='x-axis tick label'] text", "e => e.map(t => t.textContent).join('|')")  # noqa: E731
+    before = ticks()
+    seg(p, "#c", "Starter"); assert query(p)["prior"] == "starter" and "starter the season before" in p.text_content("#cap")
+    seg(p, "#c", "RB"); assert query(p)["pos"] == "RB" and "RB transfers" in p.text_content("#cap")
+    assert "too few to show" in p.text_content("#tbl"), "a small cell shows no rate"
+    seg(p, "#c", "Won it, above average"); assert query(p)["out"] == "success"
+    seg(p, "#c", "By year 2"); assert query(p)["when"] == "y2" and "in year 1 or 2" in p.text_content("#cap")
+    assert ticks() == before, "one x scale for every combination of controls"
+
+
 def act_cfb_carousel(p):
     """CFB-CAROUSEL: the scatter and table follow the filters; the in-progress table lists this season's new coaches."""
     assert "points per game" in p.text_content(".finding")
@@ -1459,6 +1506,7 @@ PAGES = [
     ("two-week", "/baseball/two-week-signal/", act_two_week),
     ("farm-systems", "/baseball/farm-systems/", act_farm),
     ("free-agent-pitchers", "/baseball/free-agent-pitchers/", act_free_agents),
+    ("free-agent-hitters", "/baseball/free-agent-hitters/", act_free_agent_hitters),
     ("triple-a-altitude", "/baseball/triple-a-altitude/", act_altitude),
     ("stuff-leaderboard", "/baseball/tools/stuff-leaderboard.html", act_leaderboard),
     ("triple-a", "/baseball/tools/triple-a.html", act_triple_a),
@@ -1493,6 +1541,7 @@ PAGES = [
     ("cfb-what-a-loss-costs", "/cfb/what-a-loss-costs/", act_cfb_loss_cost),
     ("cfb-title-game-loss", "/cfb/title-game-loss/", act_cfb_title_loss),
     ("cfb-coaching-changes", "/cfb/coaching-changes/", act_cfb_carousel),
+    ("cfb-which-transfers-start", "/cfb/which-transfers-start/", act_cfb_transfers),
     ("cfb-cfp-12", "/cfb/did-the-committee-pick-the-best-12/", act_cfp),
     ("cfb-portal-defense", "/cfb/tools/portal-defense.html", act_cfb_defense),
     ("cfb-portal-compare", "/cfb/tools/portal-compare.html", act_cfb_compare),
@@ -1505,6 +1554,7 @@ PAGES = [
     ("cbb-matchup", "/cbb/tools/matchup.html", act_cbb_matchup),
     ("cbb-forecast-record", "/cbb/tools/forecast-record.html", act_cbb_record),
     ("cbb-three-point-luck", "/cbb/three-point-luck/", act_cbb_three_point),
+    ("cbb-slow-games-and-upsets", "/cbb/slow-games-and-upsets/", act_cbb_tempo),
     ("cbb-teams", "/cbb/teams/", act_cbb_teams_index),
     ("cbb-team", "/cbb/teams/duke/", act_cbb_team),
     ("learn", "/learn/", act_learn_hub),
@@ -1782,6 +1832,7 @@ def _ld_types(rel):
     ("cbb/tools/forecast-record.html", {"BreadcrumbList", "Dataset"}),
     ("cfb/players/drew-mestemaker-5219834/index.html", {"BreadcrumbList", "ProfilePage"}),
     ("cbb/three-point-luck/index.html", {"BreadcrumbList", "Article"}),
+    ("cbb/slow-games-and-upsets/index.html", {"BreadcrumbList", "Article"}),
 ])
 def test_structured_data_by_page_type(rel, want):
     _, types = _ld_types(rel)

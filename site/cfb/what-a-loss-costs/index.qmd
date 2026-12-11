@@ -124,8 +124,8 @@ A ranked team that loses a tight game this weekend will probably fall several sp
 
 **What it can't tell you.** The two scales differ: the committee ranks 25 teams and the power rating ranks every FBS team, so a spot near the top of each is comparable, but not exactly. A team's fall also depends on what the teams around it did that week. This doesn't say the committee is wrong: ranking résumés is a different job from rating teams, and its published selection guidelines are not modeled here. And {{< meta cfb.lc_close_n >}} close losses and {{< meta cfb.lc_big_n >}} lopsided ones are small samples; the intervals above show how much they could move.
 
-Code: [`cfb/loss_cost/`](https://github.com/matt-hardman15/sparvi-site/tree/main/cfb/loss_cost) · Data provided by CollegeFootballData.com. Sparvi is not affiliated with the NCAA, the College Football Playoff, any conference, or any school.
+Data provided by CollegeFootballData.com. Sparvi is not affiliated with the NCAA, the College Football Playoff, any conference, or any school.
 
-**Model version.** [{{< meta models.cfb_power_rating >}}](https://github.com/matt-hardman15/sparvi-site/tree/main/models/cfb/power_rating/card.yml) ({{< meta models.cfb_power_rating_status >}}).
+**Model version.** {{< meta models.cfb_power_rating >}} ({{< meta models.cfb_power_rating_status >}}).
 
 </details>

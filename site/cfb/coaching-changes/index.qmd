@@ -146,8 +146,8 @@ Of {{< meta cfb.ca_style_n >}} head coaches who moved from one FBS program to an
 
 **What it can't tell you.** Why a coach changed beyond the categories above (health, scandal, a buyout), roster turnover that came with the change (the transfer portal moves fast after a hire), or assistants who moved with the coach. Changes are not random: a school that fires its coach after a bad year differs from one whose coach was hired away, which is why the article compares them separately. A season of {{< meta cfb.ca_sd >}} points of noise per team means single teams say little; the averages are what hold up.
 
-Code: [`cfb/carousel/`](https://github.com/matt-hardman15/sparvi-site/tree/main/cfb/carousel) · Data provided by CollegeFootballData.com. Sparvi is not affiliated with the NCAA, any conference, or any school.
+Data provided by CollegeFootballData.com. Sparvi is not affiliated with the NCAA, any conference, or any school.
 
-**Model version.** [{{< meta models.cfb_power_rating >}}](https://github.com/matt-hardman15/sparvi-site/tree/main/models/cfb/power_rating/card.yml) ({{< meta models.cfb_power_rating_status >}}).
+**Model version.** {{< meta models.cfb_power_rating >}} ({{< meta models.cfb_power_rating_status >}}).
 
 </details>

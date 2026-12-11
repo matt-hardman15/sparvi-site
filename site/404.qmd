@@ -13,4 +13,4 @@ There's nothing at this address. It may have moved, or it may not exist yet.
 - [Baseball](/baseball/) · [NFL](/nfl/) · [College football](/cfb/)
 - [Glossary](/glossary.html) · [Data status](/status.html) · [About](/about.html)
 
-If a link on Sparvi brought you here, please email [contact@sparvi.io](mailto:contact@sparvi.io) or open an issue on [GitHub](https://github.com/matt-hardman15/sparvi-site/issues).
+If a link on Sparvi brought you here, please email [contact@sparvi.io](mailto:contact@sparvi.io).

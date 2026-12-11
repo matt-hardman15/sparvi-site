@@ -94,7 +94,7 @@ Pick two teams and where they play. The page works out what this morning's [team
 ```
 
 ::: {.note}
-Model version: [{{< meta models.cbb_team_rating >}}](https://github.com/matt-hardman15/sparvi-site/tree/main/models/cbb/team_rating/card.yml) ({{< meta models.cbb_team_rating_status >}}).
+Model version: {{< meta models.cbb_team_rating >}} ({{< meta models.cbb_team_rating_status >}}).
 :::
 
 <details class="method" id="method">

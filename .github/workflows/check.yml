@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.3.3 (no floating major tags after v7)
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.3.3 (no floating major tags after v7)
         with:
           enable-cache: true
       - run: uv sync --frozen
@@ -36,12 +36,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.3.3 (no floating major tags after v7)
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.3.3 (no floating major tags after v7)
         with:
           enable-cache: true
       - run: uv sync --frozen
       - name: Config, dbt pipelines on synthetic data (baseball, football), incremental pull, Rule 5 logic, published snapshots, training repeatability, refresh fingerprint, ingest data checks, raw snapshots, college football, plausibility tests on the committed site data
-        run: uv run pytest -q tests/test_config.py tests/test_fingerprint.py tests/test_workflows.py tests/test_registry.py tests/test_backtest.py tests/test_ingest_checks.py tests/test_raw_snapshots.py tests/test_seo.py tests/test_player_pages.py tests/test_team_pages.py tests/test_structured_data.py tests/test_page_scripts.py tests/test_links.py tests/test_phase2.py tests/test_pipeline.py tests/test_pull_incremental.py tests/test_rule5.py tests/test_snapshots.py tests/test_training.py tests/test_football.py tests/test_fourth_decide.py tests/test_fourth_transforms.py tests/test_fourth_grid.py tests/test_fourth.py tests/test_nfl_matchup.py tests/test_cfb_matchup.py tests/test_cfb.py tests/test_cbb_model.py tests/test_cbb_daily.py tests/test_cbb_pages.py tests/test_cbb_matchup.py tests/test_cbb_three_point.py tests/test_cbb_graded.py tests/test_team_kit.py tests/test_traffic.py tests/test_static_tools.py tests/test_keep_going.py tests/test_ads.py tests/test_ledger.py tests/test_plausibility.py tests/test_plausibility_baseball.py tests/test_plausibility_cfb.py tests/test_plausibility_cbb.py
+        run: uv run pytest -q tests/test_config.py tests/test_fingerprint.py tests/test_workflows.py tests/test_registry.py tests/test_backtest.py tests/test_ingest_checks.py tests/test_raw_snapshots.py tests/test_seo.py tests/test_player_pages.py tests/test_team_pages.py tests/test_structured_data.py tests/test_page_scripts.py tests/test_links.py tests/test_phase2.py tests/test_pipeline.py tests/test_pull_incremental.py tests/test_rule5.py tests/test_snapshots.py tests/test_training.py tests/test_football.py tests/test_fourth_decide.py tests/test_fourth_transforms.py tests/test_fourth_grid.py tests/test_fourth.py tests/test_nfl_matchup.py tests/test_cfb_matchup.py tests/test_cfb.py tests/test_cbb_model.py tests/test_cbb_daily.py tests/test_cbb_pages.py tests/test_cbb_matchup.py tests/test_cbb_three_point.py tests/test_cbb_tempo.py tests/test_cbb_graded.py tests/test_team_kit.py tests/test_traffic.py tests/test_static_tools.py tests/test_keep_going.py tests/test_ads.py tests/test_anonymous.py tests/test_ledger.py tests/test_plausibility.py tests/test_plausibility_baseball.py tests/test_plausibility_cfb.py tests/test_plausibility_cbb.py
       # Ledger lines arrive only by an Actions push to main (sparvi/ledger.py). A pull request may not
       # change, remove, or add one; ledger.yml checks the Actions pushes themselves.
       - name: Forecast ledger is append-only and untouched by this pull request
@@ -86,7 +86,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.3.3 (no floating major tags after v7)
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.3.3 (no floating major tags after v7)
         with:
           enable-cache: true
       - run: uv sync --frozen
@@ -97,7 +97,7 @@ jobs:
       - run: cd site && uv run quarto render      # post-render steps need the project's Python (Pillow)
       - run: uv run playwright install --with-deps chromium
       - name: Load every page, use every control, fail on console errors
-        run: uv run pytest -q tests/test_site.py
+        run: uv run pytest -q tests/test_site.py tests/test_anonymous.py
       # External links (PLAN-seo S5): reported, never failing; other sites go down. Internal links are checked,
       # and fail the build, in the render itself (site/build/linkcheck.py).
       - name: External links (report only)

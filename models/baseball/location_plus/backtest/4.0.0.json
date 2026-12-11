@@ -1,15 +1,14 @@
 {
-  "run_id": "4315a6b0abbe",
+  "run_id": "1b3176d16487",
   "model": "location_plus",
   "version": "4.0.0",
   "kind": "full",
-  "ran_at": "2026-12-10T01:34:05Z",
-  "code_sha": "9b78d75fa37e7a75525711f9899c37b34c64d942",
-  "lockfile": "acc95e9b1b0bd1f0",
+  "ran_at": "2026-12-11T05:10:28Z",
+  "code_sha": "315552b7d3f7b0378cc61572f2c1f51a6f335eca",
+  "lockfile": "c4419b93444d4577",
   "preregistered_at": "2026-11-19",
   "spec": {
     "preregistered_at": "2026-11-19",
-    "candidate": "4.0.0",
     "candidate_spec": "Location value given shape: the prediction of a model on shape, count, batter side and location, minus the prediction of the same model without location, averaged over a pitcher's pitches. Chosen on development folds that never read 2026 (baseball/pitch_quality/output/development_location.json: outcomes 2024 and 2025; r with next-season RV/100 +0.147, 90% interval +0.077 to +0.210, against +0.030 for the published features). train.py is unchanged until this test passes; the report is written as 3.0.0 and does not validate the published version.",
     "candidate_training": "4.0.0 (registered 2026-11-24, LOC-STABLE): the same grade with both models trained at learning rate 0.005 in bags of 20 (3.0.x: 0.03, bags of 10), so that it moves less between training seeds. Chosen on development folds that never read 2026 (baseball/pitch_quality/output/development_location_stability.json, outcomes 2024 and 2025, two seeds, run on GitHub's runners): mean movement between seeds 0.29 Location+ points with 2% of pitchers over 1, against 0.70 and 24% for the 3.0.x training; r with next-season RV/100 0.139 against 0.140. The gate statistic on those folds at seed 7: edge over the location-only features +0.071 (90% interval +0.011 to +0.126) and +0.147 (+0.091 to +0.204), passing the strict gate on both. Against the 3.0.x training on the same pitchers the edge was -0.011 (-0.020 to -0.003) on one fold and +0.006 (-0.001 to +0.013) on the other: no consistent difference, and smaller than the 3.0.x training's own spread between seeds (r 0.131 to 0.143 on the first fold). train.py is unchanged until this test passes; the report is written as 4.0.0 and does not validate the published version.",
     "module": "models/baseball/location_plus/backtest.py",
@@ -48,7 +47,7 @@
       "note": "No sealed season yet: the only test season is 2026. The 2027 season becomes the vault when it completes.",
       "accesses": 0
     },
-    "amended": "2026-11-23: the `candidate: 3.0.0` line is removed. 3.0.0 passed this block and was promoted on Nov 20, so the block now tests the published version; nothing else in it changed. (3.0.1 is the same model, stored instead of refit.) `candidate_spec` stays as the record of how the spec was chosen.\n2026-11-24 (Matt chose the candidate): `candidate: 4.0.0` and `candidate_training` are added, and the module now trains both models at learning rate 0.005 in bags of 20. The target, fold, sample, gate and its baseline are unchanged: the candidate must beat the location-only features (`published_location`, the features of Location+ 2.0.0) with the edge's 90% interval above zero. One reported baseline is added, `v3_setup`: the same grade trained as 3.0.x trains it, on the same fold. It is the direct comparison and is not part of the gate: the change is made for seed stability, which this test does not measure (stability.py does, after the change), and on the development folds the two trainings' r differed by less than the seed spread. The 2026 outcomes have been read once already, by 3.0.0's test of this block (r 0.157). This is a second registered test on that season; the candidate and its training were chosen without it."
+    "amended": "2026-11-23: the `candidate: 3.0.0` line is removed. 3.0.0 passed this block and was promoted on Nov 20, so the block now tests the published version; nothing else in it changed. (3.0.1 is the same model, stored instead of refit.) `candidate_spec` stays as the record of how the spec was chosen.\n2026-11-24 (Matt chose the candidate): `candidate: 4.0.0` and `candidate_training` are added, and the module now trains both models at learning rate 0.005 in bags of 20. The target, fold, sample, gate and its baseline are unchanged: the candidate must beat the location-only features (`published_location`, the features of Location+ 2.0.0) with the edge's 90% interval above zero. One reported baseline is added, `v3_setup`: the same grade trained as 3.0.x trains it, on the same fold. It is the direct comparison and is not part of the gate: the change is made for seed stability, which this test does not measure (stability.py does, after the change), and on the development folds the two trainings' r differed by less than the seed spread. The 2026 outcomes have been read once already, by 3.0.0's test of this block (r 0.157). This is a second registered test on that season; the candidate and its training were chosen without it.\n2026-12-10 (LOC-STABLE part 2): the `candidate: 4.0.0` line is removed. 4.0.0 passed this block on Dec 1 and train.py now trains it, so the block tests the published version; nothing else in it changed. `candidate_training` stays as the record of how the training was chosen."
   },
   "folds": [
     2026
@@ -56,15 +55,15 @@
   "evaluation": {
     "metric": "pearson_r",
     "n": 324,
-    "point": 0.14976955629082167,
+    "point": 0.15039932286946586,
     "baselines": {
       "published_location": {
-        "value": 0.014301709992143157,
+        "value": 0.014301709992143133,
         "paired": {
-          "est": 0.1354678462986785,
+          "est": 0.13609761287732272,
           "ci90": [
-            0.06975338627523851,
-            0.1945141068929504
+            0.07133787847892438,
+            0.1949829853094371
           ],
           "n": 324,
           "blocks": 324,
@@ -73,12 +72,12 @@
         }
       },
       "stuff": {
-        "value": 0.31757520495148467,
+        "value": 0.31889328573058023,
         "paired": {
-          "est": -0.167805648660663,
+          "est": -0.16849396286111437,
           "ci90": [
-            -0.2912095138873574,
-            -0.03382869531612601
+            -0.29195992837445284,
+            -0.035629535272663104
           ],
           "n": 324,
           "blocks": 324,
@@ -87,12 +86,12 @@
         }
       },
       "last_season": {
-        "value": 0.19259585980517263,
+        "value": 0.19259585980517258,
         "paired": {
-          "est": -0.04282630351435096,
+          "est": -0.04219653693570671,
           "ci90": [
-            -0.15813875503603478,
-            0.08193485115821772
+            -0.157903031096186,
+            0.08278866121358346
           ],
           "n": 324,
           "blocks": 324,
@@ -101,12 +100,12 @@
         }
       },
       "v3_setup": {
-        "value": 0.1568488532300491,
+        "value": 0.15729202842042544,
         "paired": {
-          "est": -0.007079296939227431,
+          "est": -0.0068927055509595825,
           "ci90": [
-            -0.014475386046863206,
-            0.00031136211923560493
+            -0.013499516414880727,
+            -0.00014487910920729324
           ],
           "n": 324,
           "blocks": 324,
@@ -116,14 +115,14 @@
       }
     },
     "by_fold": {
-      "2026": 0.14976955629082167
+      "2026": 0.15039932286946586
     },
     "partial_r": {
       "given": "stuff",
-      "est": 0.12978741776377603,
+      "est": 0.13120034075727458,
       "ci90": [
-        0.04123888494024867,
-        0.22372577376013808
+        0.04238177546566139,
+        0.22535398647961985
       ],
       "n": 324,
       "blocks": 324,
@@ -138,11 +137,11 @@
       "ci_excludes_zero": true
     },
     "passed": true,
-    "gap": 0.1354678462986785,
+    "gap": 0.13609761287732272,
     "per_baseline": {
       "published_location": {
-        "gap": 0.1354678462986785,
-        "ci90_low": 0.06975338627523851
+        "gap": 0.13609761287732272,
+        "ci90_low": 0.07133787847892438
       }
     }
   },
@@ -167,16 +166,16 @@
     },
     "label_permutation": {
       "passed": true,
-      "r": 0.0887061554340935,
+      "r": -0.004698842400571662,
       "ci90": [
-        -0.005534010567546731,
-        0.18692342780814672
+        -0.09443114227906968,
+        0.09166033371633685
       ],
       "n": 324
     },
     "too_good": {
       "passed": true,
-      "r": 0.14976955629082167,
+      "r": 0.15039932286946586,
       "ceiling": 0.9
     },
     "entity_overlap": {
@@ -194,11 +193,11 @@
   "passed": true,
   "primary": {
     "metric": "pearson_r",
-    "point": 0.14976955629082167,
-    "published_location": 0.014301709992143157,
-    "stuff": 0.31757520495148467,
-    "last_season": 0.19259585980517263,
-    "v3_setup": 0.1568488532300491
+    "point": 0.15039932286946586,
+    "published_location": 0.014301709992143133,
+    "stuff": 0.31889328573058023,
+    "last_season": 0.19259585980517258,
+    "v3_setup": 0.15729202842042544
   },
   "revision_safe": false,
   "approximate_tables": [

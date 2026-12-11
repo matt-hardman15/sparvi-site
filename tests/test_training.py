@@ -62,6 +62,38 @@ def test_same_data_same_bag():
     assert pa.notna().all() and pa.equals(pb)
 
 
+
+def test_each_family_trains_its_own_bag_size(monkeypatch):
+    """LOC-STABLE: Stuff+ keeps its bag of 10; no_loc and pitching train in bags of 20. Each family gets its own pitcher
+    split of its own size, model f early-stops on fold f of that split, and its seed is seed * 100 + f."""
+    monkeypatch.setattr(train, "N_BAGS", {"stuff": 2, "no_loc": 3, "pitching": 3})
+    calls = []
+
+    def fake_fit(tr, va, feats, seed, learning_rate):
+        calls.append((feats is train.FEATURE_SETS["stuff"], seed, learning_rate,
+                      set(tr["pitcher"]) & set(va["pitcher"])))
+        return seed
+
+    monkeypatch.setattr(train, "fit_group", fake_fit)
+    df = _rows(5_000, 8)
+    bags = train.fit_kinds(df, kinds=["stuff", "no_loc", "pitching"], seed=7)
+    assert {k: len(bags[k]["fastball"]) for k in bags} == {"stuff": 2, "no_loc": 3, "pitching": 3}
+    assert bags["no_loc"]["breaking"] == [700, 701, 702]
+    assert all(not overlap for *_, overlap in calls), "a model never early-stops on a pitcher it trained on"
+    assert {rate for is_stuff, _, rate, _ in calls if is_stuff} == {train.LEARNING_RATE["stuff"]}
+    assert train.fit_kinds(df, kinds=["pitching"], seed=7, n_bags=2)["pitching"]["offspeed"] == [700, 701]
+
+
+def test_published_setups_are_the_ones_that_passed_their_backtests():
+    """train.py trains Location+'s two parts and Pitching+ as the candidates their backtests passed (LOC-STABLE), and
+    Stuff+ as before (its 2.0.x results stand)."""
+    sys.path.insert(0, str(ROOT))
+    from models.baseball.location_plus import backtest as loc
+    from models.baseball.pitching_plus import backtest as pitching
+    setup = {k: (train.LEARNING_RATE[k], train.N_BAGS[k]) for k in train.MODELS}
+    assert setup == {"stuff": (0.005, 10), "no_loc": loc.CANDIDATE, "pitching": pitching.CANDIDATE}
+    assert loc.CANDIDATE == pitching.CANDIDATE
+
 def test_location_value_is_the_full_model_minus_the_model_without_location():
     """Location+ 3.0.0: predict_all derives xrv_loc from the two fitted parts, and only when both are there."""
     rng = np.random.default_rng(5)
@@ -243,3 +275,89 @@ def test_the_location_backtest_reuses_a_fit_only_when_nothing_it_reads_changed(t
     bt.stored("x", sha, {"setup": [0.03, 2]}, fit, root=tmp_path, log=lambda *_: None)
     assert len(calls) == 2
 
+
+
+# ---- stored predictions of past seasons (SCORE-CUR) ------------------------------------------------
+def _season_raw(tmp_path, n=3_000):
+    """A stand-in data/raw for scored.py: one season's pitches (with the ids it checks) and the heights file."""
+    raw = tmp_path / "raw"
+    raw.mkdir(exist_ok=True)
+    df = _rows(n, 11)
+    rng = np.random.default_rng(13)
+    for c in sorted(set(train.FEATURE_SETS["pitching"]) - set(train.FEATURES)):
+        df[c] = rng.normal(size=len(df))
+    df = df.assign(batter=lambda d: d["pitcher"] % 50, game_pk=lambda d: d.index // 300,
+                             at_bat_number=lambda d: d.index // 4, pitch_number=lambda d: d.index % 4 + 1)
+    df.to_parquet(raw / "statcast_mlb_2025.parquet", index=False)
+    pd.DataFrame({"batter": range(60), "height_in": [70.0 + i % 8 for i in range(60)]}).to_parquet(raw / "batter_heights.parquet", index=False)
+    return raw, df
+
+
+def test_stored_past_season_predictions_are_exactly_the_scored_ones(tmp_path, monkeypatch):
+    """A past season's predictions come back from the local store or the bucket bit for bit, without scoring again; the
+    key follows the models, the season's pitches and its batters' heights; pitches that don't match are refused."""
+    import artifacts
+    import pytest
+    import scored
+
+    from ingest.common.snapshots import LocalStore
+    raw, df = _season_raw(tmp_path)
+    models = train.fit_kinds(df, kinds=["stuff", "no_loc", "pitching"], n_bags=2)
+    monkeypatch.setitem(artifacts.KEYS, "production", "k1")
+    cols = ["xrv", "xrv_no_loc", "xrv_pitching", "xrv_loc"]
+    calls = []
+
+    def score(d):
+        calls.append(1)
+        train.predict_all(models, d)
+
+    def get(d, **kw):
+        kw = {"store": None, "local": tmp_path / "store"} | kw
+        scored.get("production", "mlb", 2025, d, score, cols, raw=raw, log=lambda s: None, **kw)
+        return d
+
+    direct = df.copy()
+    train.predict_all(models, direct)
+    first = get(df.copy())
+    again = get(df.copy())
+    assert len(calls) == 1                                                      # the second call read the store
+    for c in cols:
+        assert np.array_equal(first[c].to_numpy(), direct[c].to_numpy())
+        assert np.array_equal(again[c].to_numpy(), direct[c].to_numpy())
+
+    # An official run uploads; another machine with an empty local store reads the bucket and scores nothing.
+    monkeypatch.setenv("SPARVI_MODELS", "official")
+    bucket = LocalStore(tmp_path / "bucket")
+    get(df.copy(), store=bucket, local=tmp_path / "store2")
+    assert len(calls) == 2 and len(bucket.list("predictions")) == 1
+    other = get(df.copy(), store=bucket, local=tmp_path / "store3")
+    assert len(calls) == 2 and all(np.array_equal(other[c].to_numpy(), direct[c].to_numpy()) for c in cols)
+    monkeypatch.setenv("SPARVI_MODELS", "")
+
+    # The key: the model set's key, the season's file, and the heights of its own batters only.
+    key = lambda mk="k1": artifacts.key_of(scored.inputs(mk, "mlb", 2025, raw))  # noqa: E731
+    base = key()
+    assert key("k2") != base
+    h = pd.read_parquet(raw / "batter_heights.parquet")
+    pd.concat([h, pd.DataFrame({"batter": [999], "height_in": [75.0]})]).to_parquet(raw / "batter_heights.parquet", index=False)
+    assert key() == base                                                        # a call-up added in another season
+    h.assign(height_in=h["height_in"] + (h["batter"] == 3)).to_parquet(raw / "batter_heights.parquet", index=False)
+    assert key() != base                                                        # one of this season's batters
+    h.to_parquet(raw / "batter_heights.parquet", index=False)
+    df.iloc[:-1].to_parquet(raw / "statcast_mlb_2025.parquet", index=False)
+    assert key() != base                                                        # the season's pitches
+
+    # Stored predictions for other pitches under the same key are refused, never attached.
+    df.to_parquet(raw / "statcast_mlb_2025.parquet", index=False)
+    with pytest.raises(RuntimeError, match="not for these pitches"):
+        get(df.iloc[::-1].reset_index(drop=True))
+
+
+def test_the_current_season_is_always_scored(monkeypatch):
+    import scored
+    monkeypatch.setattr(scored, "get", lambda *a, **k: (_ for _ in ()).throw(AssertionError("stored")))
+    df = _rows(2_000, 12)
+    models = train.fit_kinds(df, kinds=["stuff"], n_bags=2)
+    train.score_season("production", models, "mlb", train.CFG.season, df)
+    assert df["xrv"].notna().all()
+    assert ("mlb", train.CFG.season) not in train.past_seasons()

@@ -147,7 +147,7 @@ A forecast is only worth reading if it beats something simpler, so each one is g
 **The betting market.** A closing line carries information no public model has, such as injuries and lineups, and is the hardest forecast to beat. It appears here as one average over finished games, as a yardstick. This page never shows a line for a game, and nothing on it is betting advice.
 
 ::: {.note}
-Model version: [{{< meta models.cbb_team_rating >}}](https://github.com/matt-hardman15/sparvi-site/tree/main/models/cbb/team_rating/card.yml) ({{< meta models.cbb_team_rating_status >}}). The forecasts: [`forecasts/cbb/`](https://github.com/matt-hardman15/sparvi-site/tree/main/forecasts/cbb).
+Model version: {{< meta models.cbb_team_rating >}} ({{< meta models.cbb_team_rating_status >}}).
 :::
 
 <details class="method" id="method">
@@ -165,6 +165,6 @@ Model version: [{{< meta models.cbb_team_rating >}}](https://github.com/matt-har
 
 **What it can't tell you.** A short record cannot separate two good forecasts; the ranges say when it can't. The record covers only the days the job ran. A model that has done well so far can still do worse from here, and the reverse.
 
-Data provided by [CollegeBasketballData.com](https://collegebasketballdata.com). More in [college basketball](/cbb/). Sparvi is not affiliated with the NCAA or any school. Code: [`cbb/graded.py`](https://github.com/matt-hardman15/sparvi-site/blob/main/cbb/graded.py).
+Data provided by [CollegeBasketballData.com](https://collegebasketballdata.com). More in [college basketball](/cbb/). Sparvi is not affiliated with the NCAA or any school.
 
 </details>

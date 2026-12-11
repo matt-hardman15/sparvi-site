@@ -2,6 +2,46 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-10 · Location+ 3.0.1 → 4.0.0, Pitching+ 2.0.2 → 3.0.0 (new training), Stuff+ 2.0.2 → 2.0.3 (patch; LOC-STABLE part 2, SCORE-CUR)
+**What.** `train.py` trains the two models behind Location+ and Pitching+ (Pitching+ and its no-location twin) at
+learning rate 0.005 in bags of 20, with a pitcher split per model family; Stuff+ keeps 0.005 in bags of 10. Past
+seasons' pitch-level predictions are stored by the model set's key and read back (`scored.py`): a pitch now passes
+through about 178,000 trees, and scoring every season on every refresh took 157 of the first registration run's
+minutes. The records were made on a runner (dev-baseball run 48565316080) from CI's raw data; a second pass from the
+stored models and predictions wrote all 22 outputs byte for byte as the first.
+
+**Why.** Location+ moved 0.74 points on average between seeds, above the other grades (row LOC-STABLE). The setup
+passed both registered tests before `train.py` changed: Location+ 4.0.0 on Dec 1 (next-season r 0.150 against 0.014
+for the location-only features, run 93ccb63996cc restating it) and Pitching+ 3.0.0 on Dec 10 (its partial correlation
+with next-season RV/100 given Stuff+ above zero at 90%, run b5359e35335b).
+
+**Metrics.** Seed sensitivity (`stability.py`, run 48463515059, 562 MLB pitchers with 300+ pitches; points on average,
+largest): Location+ 0.74, 6.0 → 0.32, 1.6; Pitching+ 0.38, 2.7 → 0.14, 1.2; Stuff+ 0.35, 3.5 → 0.32, 2.5. Next-season
+r on the registry's frozen set: Location+ 0.163 → 0.186, Pitching+ 0.313 → 0.318, Stuff+ 0.3069 → 0.3069 (CI's raw
+files for 2024 to 2026 differ from the laptop copy 2.0.2 was registered from, so its bags are refit; its other metrics
+move in the fourth decimal or below).
+
+## 2026-12-10 · CFB player share 1.0.2 → 2.0.0 (new spec: the share given that a player is back; SHARE-LEVEL)
+**What.** The returning rooms are scored by the share-back model: the share candidate's procedure fitted on players
+who were back with their team and had not filed a portal entry, refitted with 2026 (run 48452236375) and served
+(`cfb/research/output/serve_share_back.json`), with its own range table (`serve_ranges_share_back.json`). A room lists
+the players taken to be back: those with eligibility left by Sparvi's estimate who are not in the portal. A player the
+estimate gives no season left is left out and counted; one it gives a single season, or none, is flagged. A room whose
+projections add to more than all of the work has them and their ranges scaled down to add to one, and the page says so.
+The weekly backtest restates the share-back test's own record (`stored_result.entry`, a new key in `backtest/runner.py`).
+
+**Why.** Version 1 counted a player on no team as 0, so a returning starter's projection averaged over leaving
+(Kansas's quarterback: 89% of dropbacks, 40% projected). Matt, Dec 9: a player with eligibility left who is not in the
+portal is taken to be back, and the rooms show his share if he is.
+
+**Metrics.** The test (`cfb/research/output/vault_2026_share_back_first.json`, run 48443144104): on the 4,628 frozen
+players who were back in 2026, rank correlation within position 0.6753 against 0.6566 (last season's share), 0.6659
+(three seasons) and 0.6566 (adjusted for a move), each edge's 90% interval above zero. The refit path as of May 1 agrees
+with the tested frozen file at rank correlation 0.998 within position, not byte for byte, and the served model (run
+48473911029) with the refit at 0.997 (pandas 3.1.1 to 3.1.2 between those runs; the card's limits). The
+range table's 80% ranges held 80.0% of held-out outcomes on 2022 to 2025. It stays experimental: the board's version is
+the refit, which no test has scored.
+
 ## 2026-12-10 · CFB player share 1.0.1 → 1.0.2, CFB player profile 2.0.4 → 2.0.5, CFB system fit 2.0.12 → 2.0.13 (patches: the refit can run the share-back model; SHARE-LEVEL)
 **What.** `cfb/research/matrix_problems.py` gains the problem `share_back` (the share problem on players who were back
 with no portal entry filed, the rows its registered test froze), and `cfb/research/refit.py` clears that model by its

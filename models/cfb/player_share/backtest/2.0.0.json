@@ -1,0 +1,133 @@
+{
+  "run_id": "01aaed374004",
+  "model": "cfb_player_share",
+  "version": "2.0.0",
+  "kind": "stored",
+  "ran_at": "2026-12-10T15:00:37Z",
+  "code_sha": "39c428e4d691c56fa4622a84db0787540fcde99e",
+  "lockfile": "c4419b93444d4577",
+  "preregistered_at": "2026-12-09",
+  "spec": {
+    "preregistered_at": "2026-12-09",
+    "registered_in": "models/cfb/player_share/card.yml, clean_test (frozen and read by cfb/research/share_back.py and cfb/research/vault.py `share_back`)",
+    "target": "His share of his team's opportunities of his kind in 2026 (dropbacks, carries or targets). Rows: every QB, RB, WR and TE who was on a team in 2025 and had not filed a portal entry by May 1, 2026, scored where he was on the same team in 2026",
+    "decision_dates": "May 1, 2026 (the frozen predictions); the outcome is the 2026 regular season, games through November 28, read as of December 3, 2026 (the reading of December 10)",
+    "baselines": [
+      "continues",
+      "three_season",
+      "translated"
+    ],
+    "baseline_definitions": {
+      "continues": "his share last season",
+      "three_season": "his share over his last three seasons, the latest weighted most (5, 4, 3)",
+      "translated": "his share last season adjusted for a move to another level of competition; his share last season when he did not move"
+    },
+    "primary_metric": "spearman_r",
+    "metric_definition": "Rank correlation within position group, rows as weights, a group under 20 rows left out (cfb/research/search.py `within`)",
+    "pass_gate": {
+      "beats_baseline": [
+        "continues",
+        "three_season",
+        "translated"
+      ],
+      "min_skill": 0.0,
+      "ci_excludes_zero": true
+    },
+    "gate_decided": "Matt, 2026-12-09: the share candidate's gate (Matt, 2026-12-02), on players who were back: for each baseline named, the 90% interval of the candidate's edge (players resampled) is above zero",
+    "covers": "it has one clean test, and the board reads it earlier than that test did. The model behind this version was registered on December 9, 2026, after the 2026 season had been opened for other models, and scored once on that season's regular season (4,628 players who were back with their team): it ranked players within a position by their share of their team's work better than every registered baseline (rank correlation 0.68 vs. his share last season 0.66, his share over three seasons 0.67 and his share adjusted for a change of level 0.66, each edge's 90% interval above zero, the edge over three seasons a small one). It does not predict whether a player is back: a room lists those with eligibility left by Sparvi's estimate who are not in the portal. One season does not settle it; the full season is scored again after the January final. The version on the board is that model run again with 2026 among the seasons it learns from, which no test has scored yet, and the tested predictions were made as of May 1; the board reads the model in December",
+    "covers_added": "2026-12-10 (version 2.0.0). It is this card's experimental reason, word for word; change the two together. The test, its rows and its gate are the clean_test's",
+    "limits": "One season, registered after the season was opened for other models. The tested predictions were made as of May 1; the board reads the model in December. Whether a player is back is Matt's rule, not a forecast. A share says who gets the work, not how well he plays. The tested file was made by the freeze, which read the store as of the day it ran; the board's model is made by the refit, which reads it as of a date. Run as of May 1 the refit chose the frozen file's trials and agrees with it at rank correlation 0.998 within position, not byte for byte (cfb/research/output/refit_rehearsal_share_back_20260501.json, the same bytes in two runs). The served model agrees with the refit's predictions at rank correlation 0.997 within position, not byte for byte (cfb/research/output/serve_share_back.json; pandas 3.1.1 to 3.1.2 between the two runs).",
+    "stored_result": {
+      "record": "cfb/research/output/vault_2026_share_back_first.json",
+      "entry": "share_back",
+      "reason": "Version 2.0.0's registered test was its one reading of the 2026 season (December 10, 2026). The weekly report restates that record and fits nothing. The gate is unchanged. The record's second score, on the finished season, is added after the January 25, 2027 final.",
+      "amended": "2026-12-10: version 1's block restated the opening's share candidate (cfb/research/output/vault_2026_first.json); version 2.0.0 is the share-back model, whose test is its own"
+    }
+  },
+  "folds": [
+    2026
+  ],
+  "evaluation": {
+    "metric": "spearman_r",
+    "n": 4628,
+    "point": 0.6753,
+    "by_fold": {
+      "2026": 0.6753
+    },
+    "baselines": {
+      "continues": {
+        "value": 0.6566,
+        "paired": {
+          "est": 0.0188,
+          "ci90": [
+            0.0085,
+            0.0285
+          ],
+          "n": 4628
+        }
+      },
+      "three_season": {
+        "value": 0.6659,
+        "paired": {
+          "est": 0.0095,
+          "ci90": [
+            0.0003,
+            0.018
+          ],
+          "n": 4628
+        }
+      },
+      "translated": {
+        "value": 0.6566,
+        "paired": {
+          "est": 0.0188,
+          "ci90": [
+            0.0082,
+            0.0286
+          ],
+          "n": 4628
+        }
+      }
+    }
+  },
+  "gate": {
+    "checks": {
+      "beats_baseline": true,
+      "ci_excludes_zero": true,
+      "min_skill": true
+    },
+    "gap": 0.0095,
+    "passed": true,
+    "per_baseline": {
+      "continues": {
+        "gap": 0.0188,
+        "ci90_low": 0.0085
+      },
+      "three_season": {
+        "gap": 0.0095,
+        "ci90_low": 0.0003
+      },
+      "translated": {
+        "gap": 0.0188,
+        "ci90_low": 0.0082
+      }
+    }
+  },
+  "leakage": {},
+  "passed": true,
+  "primary": {
+    "metric": "spearman_r",
+    "point": 0.6753,
+    "continues": 0.6566,
+    "three_season": 0.6659,
+    "translated": 0.6566
+  },
+  "stored": {
+    "record": "cfb/research/output/vault_2026_share_back_first.json",
+    "candidate": "share_back",
+    "sha256": "5dfaf0dfe2293266d5154ecac3bbcea4b784fdb4b7b13eb787334ec770a06d7a",
+    "run": "48443144104"
+  },
+  "revision_safe": null,
+  "approximate_tables": []
+}

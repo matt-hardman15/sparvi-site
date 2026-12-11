@@ -87,7 +87,7 @@ Pick two teams and where they play. The page works out what the current team rat
 ```
 
 ::: {.note}
-Model version: [{{< meta models.nfl_team_efficiency >}}](https://github.com/matt-hardman15/sparvi-site/tree/main/models/nfl/team_efficiency/card.yml) ({{< meta models.nfl_team_efficiency_status >}}).
+Model version: {{< meta models.nfl_team_efficiency >}} ({{< meta models.nfl_team_efficiency_status >}}).
 :::
 
 <details class="method" id="method">

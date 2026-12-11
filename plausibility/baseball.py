@@ -41,6 +41,7 @@ ORGS = 30
 LB, AAA, R5, PP, FARM, TR, FA, TWO = ("Stuff+ leaderboard", "Triple-A explorer", "Rule 5 board", "Player pages",
                                        "Farm systems", "Triple-A translation", "Free-agent pitchers", "Two-week signal")
 ALT = "Triple-A altitude"
+FAH = "Free-agent hitters"
 
 
 def snap_rows(snap: dict, window: str, i: int, present: str) -> list[dict]:
@@ -82,6 +83,7 @@ def run(suite: Suite) -> None:
     farm(suite)
     translation(suite)
     free_agents(suite)
+    free_agent_hitters(suite)
     altitude(suite)
     two_week(suite)
 
@@ -412,6 +414,27 @@ def free_agents(suite: Suite) -> None:
     suite.check(FA, "One row per pitcher", len(ids) == len(set(ids)), f"{len(ids)} pitchers")
     m = wmean([r["stuff_plus"] for r in fa], [r["pitches"] for r in fa])
     suite.within(FA, "Free agents' average Stuff+ is near the MLB average (they are MLB pitchers, MLB scale)", m, 92, 108, ".1f", "mean")
+
+
+# -- Free-agent hitters --------------------------------------------------------------------------------------------------
+def free_agent_hitters(suite: Suite) -> None:
+    d = suite.load(f"{DATA}/free_agent_hitters.json")
+    rows = d["hitters"]
+    ids = [r["id"] for r in rows]
+    suite.check(FAH, "One row per hitter", bool(ids) and len(ids) == len(set(ids)), f"{len(ids)} hitters")
+    bad = [r["name"] for r in rows if not (0.15 <= r["woba"] <= 0.5 and 0.15 <= r["xwoba"] <= 0.5)]
+    suite.check(FAH, "Every wOBA and xwOBA is between .150 and .500 (MLB hitters with a real sample)", not bad,
+                f"e.g. {bad[0]}" if bad else f"wOBA {min(r['woba'] for r in rows):.3f} to {max(r['woba'] for r in rows):.3f}")
+    bad = [r["name"] for r in rows if not (r["xwoba_lo"] <= r["xwoba"] <= r["xwoba_hi"] and r["gap_lo"] <= r["gap"] <= r["gap_hi"])]
+    suite.check(FAH, "Every xwOBA and gap is inside its own interval", not bad, f"e.g. {bad[0]}" if bad else "")
+    bad = [r["name"] for r in rows if abs(r["gap"] - (r["woba"] - r["xwoba"] - d["league_gap"])) > 0.0016]  # three rounded numbers: up to 0.0015
+    suite.check(FAH, "The gap is wOBA minus xwOBA, less the league's gap", not bad, f"e.g. {bad[0]}" if bad else "")
+    bad = [r["name"] for r in rows if r["flag"] != ("trailed" if r["gap"] <= -d["gap"] else "ahead" if r["gap"] >= d["gap"] else "")]
+    suite.check(FAH, "A hitter is flagged exactly when his gap passes the threshold", not bad, f"e.g. {bad[0]}" if bad else "")
+    bad = [r["name"] for r in rows if r["pa"] < d["min_pa"]]
+    suite.check(FAH, "Every hitter has the minimum plate appearances", not bad, f"e.g. {bad[0]}" if bad else f"{d['min_pa']}+")
+    suite.within(FAH, "The league's gap between wOBA and xwOBA is a few thousandths at most", abs(d["league_gap"]) * 1000, 0, 10,
+                 ".1f", "thousandths")
 
 
 # -- Triple-A grades at altitude ---------------------------------------------------------------------------------------

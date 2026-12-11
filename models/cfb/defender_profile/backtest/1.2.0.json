@@ -1,11 +1,11 @@
 {
-  "run_id": "bf43d8264de2",
+  "run_id": "63ee499cbd3b",
   "model": "cfb_defender_profile",
   "version": "1.2.0",
   "kind": "full",
-  "ran_at": "2026-12-10T00:50:07Z",
-  "code_sha": "9b78d75fa37e7a75525711f9899c37b34c64d942",
-  "lockfile": "acc95e9b1b0bd1f0",
+  "ran_at": "2026-12-10T12:13:27Z",
+  "code_sha": "a6a61845568ae9075af9796e31012f19a8f4777e",
+  "lockfile": "c4419b93444d4577",
   "preregistered_at": "2026-12-06",
   "spec": {
     "preregistered_at": "2026-12-06",

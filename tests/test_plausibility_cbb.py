@@ -135,6 +135,30 @@ def test_three_point_figures_shifted_for_every_team_fail(root, tmp_path):
     assert results["Each team's net-rating rank is the ratings page's"]["ok"] is None      # files from different mornings: not compared
 
 
+def test_tempo_numbers_that_cannot_be_true_fail(root, tmp_path):
+    def doctor(d):
+        d["fit"]["spread"][2]["sd"] = 22.0                       # not a basketball miss, and outside its interval
+        d["fit"]["spread"] = d["fit"]["spread"][::-1]            # fastest first
+        d["check"]["bands"][1]["fast"]["rate"] = 0.75            # an underdog winning three in four, outside its interval
+        d["check"]["bands"][4]["slow"]["rate"] = 0.6             # further behind, winning more
+        d["check"]["slow_poss"], d["check"]["fast_poss"] = 72.0, 64.0
+        d["rule"]["b"] = 1.8
+        d["curves"][0]["rule"][0] = 0.7
+        d["fit"]["slow_minus_fast"] = 0.3
+    edit(root, "tempo", doctor)
+    ok, results = run(root, tmp_path)
+    f = failed(results)
+    for name in ("Five fifths and five gap bands in each part, slowest first",
+                 "The spread of results is basketball-sized (9 to 14 points at 55 to 80 possessions), inside its interval",
+                 "Every underdog win rate is a rate under 60%, inside its interval, from at least 100 games",
+                 "Underdogs win less often the further behind they are", "Slow games are slower than fast ones",
+                 "The rule's spread is near the fixed one at the reference pace, and grows with pace (power 0 to 1)",
+                 "Each band's curves give the underdog a chance under 50% at every pace",
+                 "The slow-against-fast difference is a few points at most, inside its interval"):
+        assert name in f, name
+    assert not ok
+
+
 def test_an_ap_poll_that_is_not_a_top_25_or_is_joined_to_the_wrong_teams_fails(root, tmp_path):
     def shuffle(d):                               # the ranks given to the bottom of Division I
         ranked = [t["ap"] for t in d["teams"] if t.get("ap") is not None]

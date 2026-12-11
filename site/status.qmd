@@ -78,9 +78,5 @@ and the site keeps showing the last data that passed. This page shows the most r
 ```
 
 ::: {.note}
-The data checks are defined in [`ingest/`](https://github.com/matt-hardman15/sparvi-site/tree/main/ingest), and
-the columns and rules each sport's data must meet are in
-[`contracts/`](https://github.com/matt-hardman15/sparvi-site/tree/main/contracts). The plausibility tests are in
-[`plausibility/`](https://github.com/matt-hardman15/sparvi-site/tree/main/plausibility); a test marked "–" needs
-data that exists only during a full rebuild and shows its result from the last one.
+A plausibility test marked "–" needs data that exists only during a full rebuild and shows its result from the last one.
 :::

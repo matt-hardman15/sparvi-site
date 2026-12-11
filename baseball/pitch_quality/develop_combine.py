@@ -99,7 +99,7 @@ def _stuff(loader: Loader, t: int, seasons: list[int], heights: pd.Series, d: pd
         keep = sorted(set(FEATURES)) + ["pitcher", "group", "rv_x"]
         tr = pd.concat([_pitches(loader, s, f"{t - 1}-03-01", heights)[keep] for s in seasons], ignore_index=True)
         CACHE.mkdir(exist_ok=True)
-        pd.DataFrame({"p": predict(_fit(tr, FEATURES, LEARNING_RATE["stuff"], N_BAGS, seed), d, FEATURES)}).to_parquet(f_p, index=False)
+        pd.DataFrame({"p": predict(_fit(tr, FEATURES, LEARNING_RATE["stuff"], N_BAGS["stuff"], seed), d, FEATURES)}).to_parquet(f_p, index=False)
         print(f"  outcome {t}: fit stuff seed {seed}", flush=True)
     return pd.read_parquet(f_p)["p"].to_numpy()
 

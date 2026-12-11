@@ -2,20 +2,20 @@
  "sport": "cbb",
  "ok": true,
  "data_through": {
-  "last_final_game": "2026-12-09"
+  "last_final_game": "2026-12-11"
  },
  "n_checks": 70,
  "n_failed": 0,
  "rows": {
   "games_2027": 6073,
-  "lines_2027": 3214,
-  "player_games_2027": 46377,
+  "lines_2027": 3259,
+  "player_games_2027": 47964,
   "rankings_2027": 483,
   "ratings_adjusted_2027": 365,
   "ratings_elo_2027": 365,
   "ratings_srs_2027": 365,
   "roster_2027": 5583,
-  "team_games_2027": 4144,
+  "team_games_2027": 4282,
   "teams_2027": 365
  },
  "checks": [
@@ -97,7 +97,7 @@
   {
    "name": "team_games_2027: row count",
    "ok": true,
-   "detail": "4,144 rows"
+   "detail": "4,282 rows"
   },
   {
    "name": "team_games_2027: one row per gameId + teamId",
@@ -122,7 +122,7 @@
   {
    "name": "team_games_2027: teamStats_possessions missing",
    "ok": true,
-   "detail": "0.48% (limit 2%)"
+   "detail": "0.47% (limit 2%)"
   },
   {
    "name": "player_games_2027: columns and types",
@@ -132,7 +132,7 @@
   {
    "name": "player_games_2027: row count",
    "ok": true,
-   "detail": "46,377 rows"
+   "detail": "47,964 rows"
   },
   {
    "name": "player_games_2027: one row per gameId + teamId + player_athleteId",
@@ -167,7 +167,7 @@
   {
    "name": "lines_2027: row count",
    "ok": true,
-   "detail": "3,214 rows"
+   "detail": "3,259 rows"
   },
   {
    "name": "lines_2027: one row per gameId + provider",
@@ -322,32 +322,32 @@
   {
    "name": "games: every final game has both scores",
    "ok": true,
-   "detail": "2,072 final games"
+   "detail": "2,141 final games"
   },
   {
    "name": "games: none left unplayed days after its date",
    "ok": true,
-   "detail": "1 of 1,929 still scheduled or in progress more than 3 days after tip-off (limit 1%)"
+   "detail": "1 of 2,002 still scheduled or in progress more than 3 days after tip-off (limit 1%)"
   },
   {
    "name": "games: the newest final game is recent",
    "ok": true,
-   "detail": "last final game 2026-12-09"
+   "detail": "last final game 2026-12-11"
   },
   {
    "name": "team_games: both sides' box scores for final games",
    "ok": true,
-   "detail": "1,990 of 1,990 (100.0%; bar 98%)"
+   "detail": "2,019 of 2,019 (100.0%; bar 98%)"
   },
   {
    "name": "player_games: a player box score for final games",
    "ok": true,
-   "detail": "1,985 of 1,990 (99.7%; bar 97%)"
+   "detail": "2,014 of 2,019 (99.8%; bar 97%)"
   },
   {
    "name": "team_games: points equal the game's score",
    "ok": true,
-   "detail": "4,144 of 4,144 (100.0%; bar 99%)"
+   "detail": "4,282 of 4,282 (100.0%; bar 99%)"
   },
   {
    "name": "ratings_adjusted: covers the Division I teams",

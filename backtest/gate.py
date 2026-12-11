@@ -13,6 +13,12 @@ candidate's report and not the published version's, so the newer of the two date
 version still needs its own passing report. A model flagged `experimental` publishes with its label as before.
 The age isn't enforced on a pull request's checks (nothing is published from one, and the pull request that repairs
 a broken backtest has to be able to pass).
+
+A restated pass (Matt, Dec 10 2026): a block with a `stored_result` writes a report each week that restates one test
+read once (backtest/runner.py `stored`, kind "stored"), and the version it restates may not be the one the site
+serves (cfb_player_share 2.0.0: the tested model, refitted with that season among its training seasons). A card that
+sets `restated_stays_experimental: true` beside its `experimental:` reason keeps that label while its passing report is
+a restatement; a report from a run of the folds validates it as before. A card without the flag is unchanged.
 """
 from __future__ import annotations
 
@@ -56,10 +62,11 @@ def status(name: str, root=None, now: datetime | None = None) -> dict:
         if age is None or age > MAX_AGE_DAYS:
             stale = ("its backtest report carries no run date" if age is None else
                      f"its backtest last ran {int(age)} days ago (limit {MAX_AGE_DAYS}): the weekly backtest run has not been landing")
-    # The validated state carries no date or age: exporters write it into site data, which must not change on a rerun.
-    if passing and stale is None:
-        return {"model": name, "version": m.version, "state": "validated", "report": path.name}
     exp = m.card.get("experimental")
+    restated = passing and rep.get("kind") == "stored" and bool(exp) and m.card.get("restated_stays_experimental") is True
+    # The validated state carries no date or age: exporters write it into site data, which must not change on a rerun.
+    if passing and stale is None and not restated:
+        return {"model": name, "version": m.version, "state": "validated", "report": path.name}
     if exp:
         return {"model": name, "version": m.version, "state": "experimental", "reason": exp,
                 "report": path.name if rep else None}

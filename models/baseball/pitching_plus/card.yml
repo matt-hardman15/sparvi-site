@@ -3,7 +3,7 @@ name: pitching_plus
 title: Pitching+
 sport: baseball
 status: champion
-version: 2.0.2
+version: 3.0.0
 owner: Matt
 spec: Stuff and location features together, in the count.
 target: Pitcher run value of the pitch (rv, denoised on balls in play), scaled to 100 = prior-season MLB average
@@ -50,7 +50,6 @@ published_in:
 - baseball/tools/rule-5
 backtest:
   preregistered_at: '2026-11-25'
-  candidate: 3.0.0
   candidate_training: '3.0.0 (registered 2026-12-09, LOC-STABLE part 2): the same model trained at learning rate
     0.005 in a bag of 20 (2.0.x: 0.03, a bag of 10). It is the training Location+ 4.0.0 passed its test with on
     Dec 1 2026: Location+ is this model''s prediction minus the same model''s without location, so train.py cannot
@@ -114,7 +113,11 @@ backtest:
     on the same fold. It is the direct comparison and is not part of the gate: the change is made for seed
     stability, which this test does not measure (stability.py does, after the change). The 2026 outcomes have been
     read by 2.0.2''s test of this block (partial r +0.140, 90% interval +0.049 to +0.236, last run Dec 9 2026).
-    This is a second registered test on that season; the candidate and its training were chosen without it.'
+    This is a second registered test on that season; the candidate and its training were chosen without it.
+
+    2026-12-10 (LOC-STABLE part 2): the `candidate: 3.0.0` line is removed. 3.0.0 passed this block on Dec 10 and
+    train.py now trains it, so the block tests the published version; nothing else in it changed. `candidate_training`
+    stays as the record of how the training was chosen.'
 experimental: 'this version has no passing backtest on record. Shown in two cases. Until the backtest workflow has
   run its test on main: the block was registered on Nov 25 2026 and the label goes away when a passing report lands.
   Or the latest run didn''t clear the gate: the gate asks that the partial correlation with next-season results

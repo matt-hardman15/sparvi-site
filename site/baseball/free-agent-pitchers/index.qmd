@@ -134,6 +134,6 @@ That doesn't make the grades a forecast on their own. Pitching+ predicted next s
 
 **What it can't tell you.** Health, medicals, and injury history; age and the aging curve; workload and role next season; contract cost; makeup and coachability. A pitcher whose results trailed his grades may have pitched hurt. Relievers' samples are small, which is why their intervals are wide.
 
-Code: [`baseball/free_agents/`](https://github.com/matt-hardman15/sparvi-site/tree/main/baseball/free_agents) · Data: Baseball Savant (Statcast) and the MLB Stats API. Sparvi is not affiliated with MLB or any club.
+Data: Baseball Savant (Statcast) and the MLB Stats API. Sparvi is not affiliated with MLB or any club.
 
 </details>

@@ -16,7 +16,7 @@ import json
 
 import numpy as np
 from features import ZONE_BOT, ZONE_TOP
-from train import KINDS, MIN_PITCHES, OUT, SEED, fitted, load, pitcher_season, predict_all, xrv100  # noqa: F401  (MIN_PITCHES: query strings)
+from train import KINDS, MIN_PITCHES, OUT, SEED, fitted, load, pitcher_season, predict_all, score_season, xrv100  # noqa: F401  (MIN_PITCHES: query strings)
 
 from sparvi.config import RAW, baseball
 from sparvi.provenance import provenance
@@ -32,7 +32,7 @@ models = fitted("oos", verify=True)
 rng = np.random.default_rng(BOOT_SEED)
 
 d_prev, d_cur = load("mlb", P), load("mlb", Y)
-predict_all(models, d_prev)
+score_season("oos", models, "mlb", P, d_prev)        # last season's predictions are stored (SCORE-CUR)
 predict_all(models, d_cur)
 a = pitcher_season(d_prev).query("pitches >= @MIN_PITCHES")
 b = pitcher_season(d_cur).query("pitches >= @MIN_PITCHES")

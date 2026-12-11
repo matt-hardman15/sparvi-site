@@ -162,8 +162,8 @@ Teams ranked 13th to 25th follow the same pattern. Title-game losers there fell 
 
 **What it can't tell you.** {{< meta cfb.tl_n >}} teams is a small sample, and the 12-team field dates only to {{< meta cfb.tl_twelve_from >}}; the counts of who stayed and who fell out are a record, not a rate. A team's fall depends on what the teams around it did, and on championship weekend most of them did nothing, which by itself limits how far anyone moves. That can't be separated from a choice by the committee not to penalize the extra game. Rank bands are coarse: a team ranked ninth and one ranked twelfth are compared with the same regular-season average. And nothing here says what the committee should do.
 
-Code: [`cfb/title_loss/`](https://github.com/matt-hardman15/sparvi-site/tree/main/cfb/title_loss) · Data provided by CollegeFootballData.com. Sparvi is not affiliated with the NCAA, the College Football Playoff, any conference, or any school.
+Data provided by CollegeFootballData.com. Sparvi is not affiliated with the NCAA, the College Football Playoff, any conference, or any school.
 
-**Model version.** [{{< meta models.cfb_power_rating >}}](https://github.com/matt-hardman15/sparvi-site/tree/main/models/cfb/power_rating/card.yml) ({{< meta models.cfb_power_rating_status >}}).
+**Model version.** {{< meta models.cfb_power_rating >}} ({{< meta models.cfb_power_rating_status >}}).
 
 </details>

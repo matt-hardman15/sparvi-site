@@ -3,11 +3,13 @@
 Three model families (MODELS), each one LightGBM regressor per pitch group (fastball / breaking / offspeed),
 all with the same target (pitcher run value of the pitch, denoised on balls in play), the same
 training seasons (every configured MLB season except the current one) and the same holdout (the
-current season, out of time). Each regressor is a bag of N_BAGS models (v2.0.0): pitchers are split
-into N_BAGS folds, model f trains on the other folds and early-stops on fold f, and a pitch's
+current season, out of time). Each regressor is a bag of N_BAGS[kind] models (v2.0.0): pitchers are split
+into that many folds, model f trains on the other folds and early-stops on fold f, and a pitch's
 prediction is the bag average. One model early-stopped on one validation slice was unstable: its
 tree count swung with which pitchers landed in the slice, and per-pitcher grades moved by up to 64
-points between seeds (review/model-changes.md, 2026-11-14). stability.py measures what remains. Seasons come from sparvi.toml; feature sets from features.py:
+points between seeds (review/model-changes.md, 2026-11-14). stability.py measures what remains. Since Location+ 4.0.0
+(LOC-STABLE) no_loc and pitching, whose difference is Location+, train at rate 0.005 in bags of 20: at 0.03 in bags of
+10 a pitcher's Location+ moved 0.74 points on average with the seed, more than the other grades. Seasons come from sparvi.toml; feature sets from features.py:
     stuff     Stuff+     what the ball does (velocity, movement, spin, release)
     pitching  Pitching+  that plus where it crossed the plate, the count and the batter's side
     no_loc    (no grade) the Pitching+ inputs without the location
@@ -41,11 +43,13 @@ AAA_MIN_PITCHES = 300  # Triple-A side of the Triple-A -> MLB check
 OUT = Path(__file__).resolve().parent / "output"
 OUT.mkdir(exist_ok=True)
 GROUPS = ["fastball", "breaking", "offspeed"]
-N_BAGS = 10
+# Bag members per model family. Stuff+ is unchanged since 2.0.0; no_loc and pitching moved to 20 (LOC-STABLE).
+# "loc" is not fitted here (see LEARNING_RATE).
+N_BAGS = {"stuff": 10, "loc": 10, "no_loc": 20, "pitching": 20}
 # Stuff+ models early-stop after very few trees at 0.03 (12-100), so where they stop moves the grades;
 # a smaller step spreads the same fit over ~10x the trees and makes the stopping point matter less.
 # "loc" is the retired location-only model (2.0.0): not fitted here, kept for the Location+ backtest's baseline.
-LEARNING_RATE = {"stuff": 0.005, "loc": 0.03, "no_loc": 0.03, "pitching": 0.03}
+LEARNING_RATE = {"stuff": 0.005, "loc": 0.03, "no_loc": 0.005, "pitching": 0.005}
 MODELS = ["stuff", "no_loc", "pitching"]  # the model families fitted
 KINDS = ["stuff", "loc", "pitching"]      # the grades
 GRADE = {"stuff": "stuff_plus", "loc": "loc_plus", "pitching": "pitching_plus"}
@@ -90,20 +94,24 @@ def fit_group(train: pd.DataFrame, valid: pd.DataFrame, features: list[str] = FE
     )
 
 
-def bag_folds(pitchers: pd.Series, seed: int = SEED, n_bags: int = N_BAGS) -> pd.Series:
+def bag_folds(pitchers: pd.Series, seed: int, n_bags: int) -> pd.Series:
     """Fold number (0..n_bags-1) for each row, by pitcher: a seeded shuffle of the sorted pitcher ids."""
     ids = np.sort(pitchers.unique())
     fold_of = dict(zip(np.random.default_rng(seed).permutation(ids), np.arange(len(ids)) % n_bags, strict=True))
     return pitchers.map(fold_of)
 
 
-def fit_kinds(tr: pd.DataFrame, kinds=MODELS, seed: int = SEED, n_bags: int = N_BAGS) -> dict:
-    """{kind: {group: [n_bags boosters]}} for the model families in `kinds`. Model f of each bag trains on every fold but f and early-stops on f;
-    its LightGBM seed is seed * 100 + f. Same seed, same data: same bags."""
-    fold = bag_folds(tr["pitcher"], seed, n_bags)
-    return {k: {g: [fit_group(tr[tr["group"].eq(g) & fold.ne(f)], tr[tr["group"].eq(g) & fold.eq(f)], FEATURE_SETS[k],
-                              seed=seed * 100 + f, learning_rate=LEARNING_RATE[k]) for f in range(n_bags)]
-                for g in GROUPS} for k in kinds}
+def fit_kinds(tr: pd.DataFrame, kinds=MODELS, seed: int = SEED, n_bags: int | None = None) -> dict:
+    """{kind: {group: [boosters]}} for the model families in `kinds`, each bag of N_BAGS[kind] models (or `n_bags` for
+    every kind, as tests do). Model f of a bag of n trains on every fold but f of the n-fold pitcher split and early-stops
+    on f; its LightGBM seed is seed * 100 + f. Same seed, same data: same bags."""
+    out = {}
+    for k in kinds:
+        n = n_bags or N_BAGS[k]
+        fold = bag_folds(tr["pitcher"], seed, n)
+        out[k] = {g: [fit_group(tr[tr["group"].eq(g) & fold.ne(f)], tr[tr["group"].eq(g) & fold.eq(f)], FEATURE_SETS[k],
+                                seed=seed * 100 + f, learning_rate=LEARNING_RATE[k]) for f in range(n)] for g in GROUPS}
+    return out
 
 
 def fitted(name: str, verify: bool = False) -> dict:
@@ -173,14 +181,35 @@ def split_half_r(df: pd.DataFrame, col: str) -> float:
     return float(h[0].corr(h[1]))
 
 
+def past_seasons() -> list[tuple[str, int]]:
+    """The season-levels train.py grades whose pitches no longer change: their predictions are stored (scored.py)."""
+    return [("mlb", y) for y in CFG.train_seasons] + [("aaa", y) for y in CFG.aaa_seasons if y < CFG.season]
+
+
+def score_season(name: str, all_models: dict, level: str, year: int, df: pd.DataFrame, store=None) -> None:
+    """predict_all for one season-level of training set `name`'s models. A past season's predictions come from the
+    store when the same models scored the same pitches before (SCORE-CUR, scored.py); the current season is scored."""
+    if year >= CFG.season:
+        predict_all(all_models, df)
+        return
+    import scored
+    cols = [XRV[k] for k in all_models] + ([XRV["loc"]] if {"pitching", "no_loc"} <= set(all_models) else [])
+    scored.get(name, level, year, df, lambda d: predict_all(all_models, d), cols, store=store)
+
+
 def main() -> None:
     Y, P = CFG.season, CFG.prev
     print(f"loading MLB {CFG.train_seasons} (train) and {Y} (holdout)...")
-    tr = pd.concat([load("mlb", y) for y in CFG.train_seasons], ignore_index=True)
-    ho = load("mlb", Y)
-
     # Early stopping uses the bag's held-out pitcher folds of the training data, never the holdout.
     all_models = fitted("production")
+    parts = []
+    for y in CFG.train_seasons:
+        parts.append(load("mlb", y))
+        score_season("production", all_models, "mlb", y, parts[-1])
+    tr = pd.concat(parts, ignore_index=True)
+    del parts
+    ho = load("mlb", Y)
+    score_season("production", all_models, "mlb", Y, ho)
     (OUT / "models").mkdir(exist_ok=True)
     for old in (OUT / "models").glob("*.txt"):
         old.unlink()
@@ -197,9 +226,8 @@ def main() -> None:
     trees = {f"{k}/{g}": [m.best_iteration for m in bag] for k, models in all_models.items() for g, bag in models.items()}
 
     metrics = {"season": Y, "min_pitches": MIN_PITCHES, "aaa_min_pitches": AAA_MIN_PITCHES,
-               "n_bags": N_BAGS, "learning_rate": LEARNING_RATE, "trees": trees}
+               "n_bags": {k: N_BAGS[k] for k in MODELS}, "learning_rate": LEARNING_RATE, "trees": trees}
     for name, df in [("train", tr), ("holdout", ho)]:
-        predict_all(all_models, df)
         # Pitch-level R^2 is tiny by nature (single-pitch outcomes are mostly noise),
         # so report it but judge the model at the pitcher level.
         for k in KINDS:
@@ -238,7 +266,7 @@ def main() -> None:
     aaa = {}
     for yr in CFG.aaa_seasons:
         d = load("aaa", yr)
-        predict_all(all_models, d)
+        score_season("production", all_models, "aaa", yr, d)
         aaa[yr] = d
         ps[("aaa", yr)] = pitcher_season(d)
     up = ps[("aaa", P)].query("pitches >= @AAA_MIN_PITCHES").merge(b, on="pitcher", suffixes=("_aaa", "_mlb"))

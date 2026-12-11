@@ -34,6 +34,28 @@ development fold: the full model at the test's seed, Stuff+ fitted on the same f
 bootstrap over pitchers that develop_pitching_gates.py uses. Only the full model is fitted (no no-location model, no
 second seed).
 
+`timing` (LOC-STABLE part 2, Dec 10 2026): what the retrain would cost the refresh, before it is built. The published
+grades train on every MLB season before the current one, not a fold's two, so the development fits don't say how long
+the refresh would take. (They train on two seasons too, it turned out: CFG.train_seasons.) For each model the retrain would fit (Stuff+ unchanged: 0.005, a bag of 10; Pitching+ and the
+no-location model at the candidate's 0.005 in a bag of 20) and each training set train.py fits (the published set and
+robustness.py's one-season set), it fits bag member 0 of every pitch group and records seconds, trees and rows; a
+bag's members train on the same number of rows, so a bag costs about its size times one member. Nothing is graded or
+scored and no outcome is read: the training seasons are the published model's own.
+
+    python baseball/pitch_quality/develop_loc_stable.py timing
+
+`register` (LOC-STABLE part 2, Dec 10 2026): the retrain's version records, made on a runner because the laptop cannot
+train them. Runs train.py and robustness.py as build.sh runs them (nothing uploaded: not official mode),
+registers Stuff+ 2.0.3, Location+ 4.0.0 and Pitching+ 3.0.0 from what they wrote, and puts the records (code, data and
+model hashes and the validation metrics, all aggregate) and the trees per bag in
+output/development_registration.json. Since SCORE-CUR it also runs train.py and robustness.py a second time, as a
+refresh does once the past seasons' predictions are stored, and records each script's minutes and whether the second
+pass wrote every output byte for byte as the first (`rerun`). stability.py is not run again: SCORE-CUR changed no
+fitting code, and with the second pass the job would pass the runner's limit; stability.json is run 48463515059's. The pull request commits the records from that file; the refresh after the
+merge trains the same models from the same data and commits the outputs.
+
+    python baseball/pitch_quality/develop_loc_stable.py register
+
 Writes output/development_location_stability.json (setups not yet run are left out).
 """
 from __future__ import annotations
@@ -197,8 +219,83 @@ def _pitching_gate_fold(loader: Loader, t: int, seasons: list[int], heights: pd.
                                       "ci90": [round(lo, 4), round(hi, 4)], "strict_gate": bool(lo > 0)}}
 
 
+RETRAIN = {"stuff": (0.005, 10), "no_loc": (0.005, 20), "pitching": (0.005, 20)}     # kind: (learning rate, bag members)
+
+
+def _timing() -> dict:
+    import time
+
+    from features import FEATURE_SETS
+    from train import load
+    out = {"setup": {k: {"learning_rate": r, "bag_members": n} for k, (r, n) in RETRAIN.items()}, "sets": {}}
+    for name, seasons in {"production": CFG.train_seasons, "oos": [CFG.prev - 1]}.items():
+        tr = pd.concat([load("mlb", y) for y in seasons], ignore_index=True)
+        per = {}
+        for k, (rate, n) in RETRAIN.items():
+            fold = bag_folds(tr["pitcher"], SEED, n)
+            for g in GROUPS:
+                t0 = time.perf_counter()
+                m = fit_group(tr[tr["group"].eq(g) & fold.ne(0)], tr[tr["group"].eq(g) & fold.eq(0)], FEATURE_SETS[k],
+                              seed=SEED * 100, learning_rate=rate)
+                sec = time.perf_counter() - t0
+                per[f"{k}/{g}"] = {"seconds_one_member": round(sec, 1), "trees": int(m.best_iteration),
+                                   "rows": int(tr["group"].eq(g).sum()), "estimated_bag_minutes": round(sec * n / 60, 1)}
+                print(f"timing {name} {k}/{g}: {sec:.0f} s, {m.best_iteration} trees; bag of {n} about {sec * n / 60:.0f} min", flush=True)
+        out["sets"][name] = {"seasons": seasons, "fits": per,
+                             "estimated_minutes": round(sum(v["estimated_bag_minutes"] for v in per.values()), 1)}
+    return out
+
+
+REGISTER = {"stuff_plus": "2.0.3", "location_plus": "4.0.0", "pitching_plus": "3.0.0"}
+
+
+def _register() -> dict:
+    import hashlib
+    import subprocess
+    import time
+
+    from sparvi.config import ROOT
+    from sparvi.registry import register
+
+    def run(script: str) -> float:
+        t0 = time.perf_counter()
+        subprocess.run([sys.executable, f"baseball/pitch_quality/{script}"], cwd=ROOT, check=True)
+        return round((time.perf_counter() - t0) / 60, 1)
+
+    def outputs() -> dict:
+        files = sorted(p for p in OUT.iterdir() if p.is_file() and not p.name.startswith("development"))
+        return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+
+    minutes = {"first": {s: run(s) for s in ["train.py", "robustness.py"]}}
+    first = outputs()
+    # SCORE-CUR's rehearsal: the build as a refresh runs it once the past seasons' predictions are stored. The second
+    # pass reads them (and the fitted models) from the local stores, scores only the current season, and must write
+    # every output byte for byte as the first did.
+    minutes["second"] = {s: run(s) for s in ["train.py", "robustness.py"]}
+    second = outputs()
+    rerun = {"identical": first == second, "files": len(first),
+             "differ": sorted(k for k in set(first) | set(second) if first.get(k) != second.get(k))}
+    metrics = json.loads((OUT / "metrics.json").read_text(encoding="utf-8"))
+    return {"records": {name: register(name, v) for name, v in REGISTER.items()},
+            "n_bags": metrics["n_bags"], "learning_rate": metrics["learning_rate"], "trees": metrics["trees"],
+            "minutes": minutes, "rerun": rerun}
+
+
 def main() -> None:
     names = sys.argv[1:] or list(SETUPS)
+    if names[0] == "register":
+        res = _register()
+        (OUT / "development_registration.json").write_text(json.dumps(res, indent=1, default=str) + "\n",
+                                                           encoding="utf-8", newline="\n")
+        print(json.dumps({"minutes": res["minutes"], "rerun": res["rerun"]}, indent=1))
+        return
+    if names[0] == "timing":
+        out_file = OUT / "development_location_stability.json"
+        res = json.loads(out_file.read_text(encoding="utf-8")) if out_file.exists() else {}
+        res["retrain_timing"] = _timing()
+        out_file.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8", newline="\n")
+        print({k: v["estimated_minutes"] for k, v in res["retrain_timing"]["sets"].items()})
+        return
     loader = Loader()
     h = loader.load("batter_heights", f"{CFG.season}-03-01")
     heights = (h.set_index("batter")["height_in"] / 12).astype(float)
