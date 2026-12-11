@@ -1,13 +1,22 @@
 name: portal
 
-# The public portal board (SC-3a) during portal windows: every day in December, January, and April, pull the coming
-# window's portal entries (one CFBD call), rebuild the board, and freeze each program's lists into the forecast ledger
+# The public portal board (SC-3a) during portal windows: every two hours from 6 a.m. to 10 p.m. US Central time in
+# November, December, January, and April (PORTAL-2H, Dec 11 2026; players announce all day, and the announced-transfer
+# wire shows only the latest 50 a position), pull the coming window's portal entries (one CFBD call a run), rebuild the
+# board, and freeze each program's lists into the forecast ledger
 # (cfb/portal/freeze.py). The board's site data and the ledger are committed separately (the ledger on its own, as
 # sparvi/ledger.py requires) and pushed with the deploy key. Off-window the weekly cfb workflow keeps the board current.
 
 on:
   schedule:
-    - cron: "30 14 * 1,4,11,12 *"   # daily at 14:30 UTC in the window months, and November: players announce before the window opens
+    # Cron is UTC. 6 a.m. to 10 p.m. Central standard time is 12:00 to 04:00 UTC (7 a.m. to 11 p.m. local in April,
+    # under daylight time). Minute 17, off the top of the hour, when GitHub delays scheduled runs most. The 00 to 04 UTC
+    # runs belong to the evening before, so the first of February and May get them too (the last evening of January
+    # and April); the first of November's are October 31's evening, three extra runs. The ledger records a list once a
+    # day at most (freeze.records), so more runs a day add no records.
+    - cron: "17 12-22/2 * 1,4,11,12 *"
+    - cron: "17 0-4/2 * 1,4,11,12 *"
+    - cron: "17 0-4/2 1 2,5 *"
   workflow_dispatch:
 
 permissions:
