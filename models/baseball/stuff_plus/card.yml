@@ -3,7 +3,7 @@ name: stuff_plus
 title: Stuff+
 sport: baseball
 status: champion
-version: 2.0.2
+version: 2.0.3
 owner: Matt
 spec: 'What the ball does: velocity, movement, spin, release, and arm angle, relative to the pitcher''s primary
   fastball. No location, no count.'

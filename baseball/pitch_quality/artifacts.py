@@ -45,6 +45,7 @@ RECORD = HERE / "model_artifacts.json"
 STORE = HERE / "output" / "models" / "store"
 PREFIX = "models/pitch_quality"
 KEY_CODE = ["train.py", "features.py"]
+KEYS: dict[str, str] = {}          # each set's key once get() has run: scored.py keys predictions by it
 
 
 class ModelMismatch(RuntimeError):
@@ -126,6 +127,7 @@ def get(name: str, seasons: list[int], fit: Callable[[], dict], *, verify: bool 
     """The fitted bags for training set `name`: from the local store, the bucket, or `fit()` (see the module note)."""
     inp = inputs(name, seasons, raw)
     key = key_of(inp)
+    KEYS[name] = key
     path = local / f"{name}-{key[:20]}.zip"
     obj = f"{PREFIX}/{name}/{key}.zip"
     if store == "env":

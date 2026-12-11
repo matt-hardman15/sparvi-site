@@ -83,7 +83,7 @@ def fit_step(tr: pd.DataFrame, y: pd.Series, rows: pd.Series, fold: pd.Series, s
     for g in GROUPS:
         use = rows & tr["group"].eq(g)
         bag = []
-        for f in range(N_BAGS):
+        for f in range(N_BAGS["stuff"]):
             a, b = use & fold.ne(f), use & fold.eq(f)
             dtr = lgb.Dataset(tr.loc[a, FEATURES], y[a])
             m = lgb.train({**PARAMS, "objective": objective, "learning_rate": lr, "seed": SEED * 100 + f}, dtr, num_boost_round=10_000,
@@ -124,7 +124,7 @@ def _fold(loader: Loader, t: int, seasons: list[int], heights: pd.Series) -> tup
     lab = labels(tr)
     v = values(tr, lab)
     lab["y_contact"] = -(lab["xw"] - v["mean_xw"]) / WOBA_SCALE          # pitcher's view, relative to the average ball in play
-    fold = bag_folds(tr["pitcher"], SEED, N_BAGS)
+    fold = bag_folds(tr["pitcher"], SEED, N_BAGS["stuff"])
     d = _pitches(loader, t - 1, f"{t}-03-01", heights)
     info = {"values": v, "train_pitches": int(len(tr)), "steps": {}}
     CACHE.mkdir(exist_ok=True)

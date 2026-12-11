@@ -32,7 +32,7 @@ import numpy as np
 import pandas as pd
 from develop import BOOT, CACHE, CFG, OUT, _code_key, _pitches, folds
 from features import FEATURES, LOC_FEATURES, PITCHING_FEATURES
-from train import GROUPS, MIN_PITCHES, N_BAGS, SEED, bag_folds, fit_group, pitcher_season, predict  # noqa: F401  (MIN_PITCHES: query strings)
+from train import GROUPS, MIN_PITCHES, SEED, bag_folds, fit_group, pitcher_season, predict  # noqa: F401  (MIN_PITCHES: query strings)
 
 from backtest.asof import Loader
 
@@ -52,11 +52,14 @@ def _ptype(d: pd.DataFrame) -> pd.DataFrame:
     return d
 
 
+BAGS = 10  # the bag size LOC-TYPE was developed with (train.py's no_loc and pitching use 20 since LOC-STABLE)
+
+
 def _fit(tr: pd.DataFrame, feats: list[str]) -> dict:
     """{group: bag}, trained as train.fit_kinds trains Location+ (pitcher folds, early stopping on the held-out fold)."""
-    fold = bag_folds(tr["pitcher"], SEED, N_BAGS)
+    fold = bag_folds(tr["pitcher"], SEED, BAGS)
     return {g: [fit_group(tr[tr["group"].eq(g) & fold.ne(f)], tr[tr["group"].eq(g) & fold.eq(f)], feats,
-                          seed=SEED * 100 + f, learning_rate=LR) for f in range(N_BAGS)] for g in GROUPS}
+                          seed=SEED * 100 + f, learning_rate=LR) for f in range(BAGS)] for g in GROUPS}
 
 
 def command(d: pd.DataFrame) -> pd.Series:

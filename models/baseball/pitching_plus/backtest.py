@@ -1,11 +1,11 @@
-"""Pitching+ in the backtest harness: the proposed 3.0.0, the same grade trained to move less between seeds (LOC-STABLE
+"""Pitching+ in the backtest harness: 3.0.0, the same grade as 2.0.x trained to move less between seeds (LOC-STABLE
 part 2).
 
 Location+ is this model's prediction minus the same model's without location, and its candidate training (4.0.0: both
 models at learning rate 0.005 in bags of 20) passed its own test on December 1, 2026. train.py cannot train the two
 models that way for Location+ and leave Pitching+ as it was: the full model is one model, so the change is a new
-Pitching+ too. This module tests that Pitching+ (CANDIDATE) under Pitching+'s own gate; train.py is unchanged until it
-passes. Stuff+ is not part of the change and is fitted as train.py fits it.
+Pitching+ too. This module tests that Pitching+ (CANDIDATE) under Pitching+'s own gate. It passed on Dec 10 2026 and
+train.py trains it since; CANDIDATE keeps its name, the setup the block was registered with. Stuff+ is not part of the change and is fitted as train.py fits it.
 
 Fold (season t): fit on the two seasons ending at t-2, grade season t-1 pitchers as of the decision date (March 1 of
 season t), and score against season t run value per 100 pitches. Pitchers with MIN_PITCHES+ pitches in both seasons.
