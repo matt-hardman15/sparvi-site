@@ -606,7 +606,9 @@ def test_pitching_plus_module_fits_stuff_only_for_the_clean_run(monkeypatch, tmp
     fits the 2.0.x training beside it on the clean run only. Training is stubbed: this checks the module's wiring."""
     mod = runner.load_module("models/baseball/pitching_plus/backtest.py")
     assert mod.CANDIDATE == (0.005, 20) and mod.V2 == (0.03, 10) and [f.name for f in mod.KEY_FILES] == ["backtest.py", "train.py", "features.py"]
-    assert ci.registry.get("pitching_plus").card["backtest"]["candidate"] == "3.0.0"
+    card = ci.registry.get("pitching_plus").card
+    # 3.0.0 passed (Dec 10) and train.py trains it: the block tests the published version, with no candidate line.
+    assert card["version"] == "3.0.0" and "candidate" not in card["backtest"] and card["backtest"]["candidate_training"].startswith("3.0.0")
     pitches = pd.DataFrame({"pitcher": [1] * 3 + [2] * 3, "game_year": 2025, "player_name": ["a"] * 3 + ["b"] * 3, "p_throws": "R",
                             "team": "X", "rv": [0.1, 0.2, 0.3, -0.1, -0.2, -0.3], "rv_x": 0.0})
     asked = []
