@@ -4,8 +4,8 @@
  "through": "2026-12-09",
  "games": 329,
  "days": 9,
- "forecasts": 331,
- "pending": 2,
+ "forecasts": 345,
+ "pending": 16,
  "voided": 0,
  "versions": [
   "1.0.0"

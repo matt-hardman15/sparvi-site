@@ -2,20 +2,20 @@
  "sport": "cbb",
  "ok": true,
  "data_through": {
-  "last_final_game": "2026-12-10"
+  "last_final_game": "2026-12-11"
  },
  "n_checks": 70,
  "n_failed": 0,
  "rows": {
   "games_2027": 6073,
-  "lines_2027": 3247,
-  "player_games_2027": 47587,
+  "lines_2027": 3259,
+  "player_games_2027": 47964,
   "rankings_2027": 483,
   "ratings_adjusted_2027": 365,
   "ratings_elo_2027": 365,
   "ratings_srs_2027": 365,
   "roster_2027": 5583,
-  "team_games_2027": 4248,
+  "team_games_2027": 4282,
   "teams_2027": 365
  },
  "checks": [
@@ -97,7 +97,7 @@
   {
    "name": "team_games_2027: row count",
    "ok": true,
-   "detail": "4,248 rows"
+   "detail": "4,282 rows"
   },
   {
    "name": "team_games_2027: one row per gameId + teamId",
@@ -132,7 +132,7 @@
   {
    "name": "player_games_2027: row count",
    "ok": true,
-   "detail": "47,587 rows"
+   "detail": "47,964 rows"
   },
   {
    "name": "player_games_2027: one row per gameId + teamId + player_athleteId",
@@ -167,7 +167,7 @@
   {
    "name": "lines_2027: row count",
    "ok": true,
-   "detail": "3,247 rows"
+   "detail": "3,259 rows"
   },
   {
    "name": "lines_2027: one row per gameId + provider",
@@ -322,7 +322,7 @@
   {
    "name": "games: every final game has both scores",
    "ok": true,
-   "detail": "2,124 final games"
+   "detail": "2,141 final games"
   },
   {
    "name": "games: none left unplayed days after its date",
@@ -332,7 +332,7 @@
   {
    "name": "games: the newest final game is recent",
    "ok": true,
-   "detail": "last final game 2026-12-10"
+   "detail": "last final game 2026-12-11"
   },
   {
    "name": "team_games: both sides' box scores for final games",
@@ -347,7 +347,7 @@
   {
    "name": "team_games: points equal the game's score",
    "ok": true,
-   "detail": "4,248 of 4,248 (100.0%; bar 99%)"
+   "detail": "4,282 of 4,282 (100.0%; bar 99%)"
   },
   {
    "name": "ratings_adjusted: covers the Division I teams",
