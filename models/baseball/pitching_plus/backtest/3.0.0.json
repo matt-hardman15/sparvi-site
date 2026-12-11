@@ -1,15 +1,14 @@
 {
-  "run_id": "041dbb61d758",
+  "run_id": "9b1ec01c08ce",
   "model": "pitching_plus",
   "version": "3.0.0",
   "kind": "full",
-  "ran_at": "2026-12-10T12:57:22Z",
-  "code_sha": "a6a61845568ae9075af9796e31012f19a8f4777e",
+  "ran_at": "2026-12-11T04:26:22Z",
+  "code_sha": "315552b7d3f7b0378cc61572f2c1f51a6f335eca",
   "lockfile": "c4419b93444d4577",
   "preregistered_at": "2026-11-25",
   "spec": {
     "preregistered_at": "2026-11-25",
-    "candidate": "3.0.0",
     "candidate_training": "3.0.0 (registered 2026-12-09, LOC-STABLE part 2): the same model trained at learning rate 0.005 in a bag of 20 (2.0.x: 0.03, a bag of 10). It is the training Location+ 4.0.0 passed its test with on Dec 1 2026: Location+ is this model's prediction minus the same model's without location, so train.py cannot adopt that training for one grade and not the other. Chosen on development folds that never read 2026 (baseball/pitch_quality/output/development_location_stability.json, outcomes 2024 and 2025, 324 and 311 pitchers, run on GitHub's runners). This block's gate statistic on those folds at seed 7 (`pitching_gate`): partial r with next-season RV/100 given Stuff+ +0.110 (90% interval +0.012 to +0.210) and +0.094 (+0.012 to +0.177), passing the strict gate on both, narrowly, as the 2.0.x training did when the gate was chosen (+0.115 and +0.091). Against the 2.0.x training on the same pitchers (`gate`, run Nov 24): r 0.299 against 0.301, edge -0.002 (-0.005 to +0.001), and 0.273 against 0.271, +0.002 (-0.002 to +0.005): no difference in accuracy. The change is made for seed stability: between two seeds the full model's pitcher averages moved 0.21 points on the first fold with this training. train.py is unchanged until this test passes; the report is written as 3.0.0 and does not validate the published version. Stuff+ is not changed and is fitted as train.py fits it.",
     "module": "models/baseball/pitching_plus/backtest.py",
     "target": "Next-season run value per 100 pitches (RV/100), MLB pitchers with 500+ pitches in both seasons",
@@ -45,7 +44,7 @@
       "note": "No sealed season yet: the only test season is 2026. The 2027 season becomes the vault when it completes.",
       "accesses": 0
     },
-    "amended": "2026-12-09 (Matt delegated the choice; LOC-STABLE part 2): `candidate: 3.0.0` and `candidate_training` are added, and the module now trains Pitching+ at learning rate 0.005 in a bag of 20. The target, fold, sample and gate are unchanged: the candidate's partial correlation with next-season RV/100 given Stuff+ must have a 90% interval above zero. One reported baseline is added, `v2_setup`: the same grade trained as 2.0.x trains it, on the same fold. It is the direct comparison and is not part of the gate: the change is made for seed stability, which this test does not measure (stability.py does, after the change). The 2026 outcomes have been read by 2.0.2's test of this block (partial r +0.140, 90% interval +0.049 to +0.236, last run Dec 9 2026). This is a second registered test on that season; the candidate and its training were chosen without it."
+    "amended": "2026-12-09 (Matt delegated the choice; LOC-STABLE part 2): `candidate: 3.0.0` and `candidate_training` are added, and the module now trains Pitching+ at learning rate 0.005 in a bag of 20. The target, fold, sample and gate are unchanged: the candidate's partial correlation with next-season RV/100 given Stuff+ must have a 90% interval above zero. One reported baseline is added, `v2_setup`: the same grade trained as 2.0.x trains it, on the same fold. It is the direct comparison and is not part of the gate: the change is made for seed stability, which this test does not measure (stability.py does, after the change). The 2026 outcomes have been read by 2.0.2's test of this block (partial r +0.140, 90% interval +0.049 to +0.236, last run Dec 9 2026). This is a second registered test on that season; the candidate and its training were chosen without it.\n2026-12-10 (LOC-STABLE part 2): the `candidate: 3.0.0` line is removed. 3.0.0 passed this block on Dec 10 and train.py now trains it, so the block tests the published version; nothing else in it changed. `candidate_training` stays as the record of how the training was chosen."
   },
   "folds": [
     2026
