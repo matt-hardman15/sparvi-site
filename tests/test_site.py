@@ -365,6 +365,28 @@ def act_cbb_three_point(p):
     assert p.locator("main a[href*='/cbb/teams/']").count() >= 3 and "validated" in p.text_content("#method") + p.text_content("main")
 
 
+def act_cbb_tempo(p):
+    """CBB-TEMPO: three dots with intervals per band; the band and season controls change the dots and the caption but
+    never the axes; the spread chart has one dot per fifth."""
+    import json
+    d = json.loads((ROOT / "site/data/cbb/tempo.json").read_text(encoding="utf-8"))
+    assert "percentage points" in p.text_content(".finding") and "?meta" not in p.text_content("main")
+    ticks = lambda host, axis: p.eval_on_selector_all(f"{host} svg [aria-label='{axis}-axis tick label'] text", "e => e.map(t => t.textContent).join('|')")  # noqa: E731
+    assert p.locator("#dog svg circle").count() == 3 and p.locator("#sd svg circle").count() == len(d["fit"]["spread"]) == 5
+    x, y = ticks("#dog", "x"), ticks("#dog", "y")
+    band = next(b for b in d["fit"]["bands"] if b["from"] == 10)
+    seg(p, "#c1", "10 to 15")
+    assert query(p)["band"] == "10" and "10 to 15 points per 100" in p.text_content("#cap1")
+    assert f"{100 * band['slow']['rate']:.1f}%" in p.text_content("#cap1")
+    assert (ticks("#dog", "x"), ticks("#dog", "y")) == (x, y), "the band control never rescales the chart"
+    sx, sy = ticks("#sd", "x"), ticks("#sd", "y")
+    seg(p, "#c2", d["check_label"])
+    assert query(p)["view"] == "check" and d["check_label"] in p.text_content("#cap2") and d["check_label"] in p.text_content("#cap1")
+    assert f"{d['check']['spread'][0]['sd']:.1f} points in the slowest fifth" in p.text_content("#cap2")
+    assert (ticks("#sd", "x"), ticks("#sd", "y")) == (sx, sy) and (ticks("#dog", "x"), ticks("#dog", "y")) == (x, y)
+    assert p.locator("main a[href*='cbb/tools/']").count() >= 3
+
+
 def act_cbb_matchup(p):
     """CBB-MATCHUP: the page's score is the Python forecast's (cbb/ratings/matchup.py) for the same teams and site."""
     import json
@@ -1521,6 +1543,7 @@ PAGES = [
     ("cbb-matchup", "/cbb/tools/matchup.html", act_cbb_matchup),
     ("cbb-forecast-record", "/cbb/tools/forecast-record.html", act_cbb_record),
     ("cbb-three-point-luck", "/cbb/three-point-luck/", act_cbb_three_point),
+    ("cbb-slow-games-and-upsets", "/cbb/slow-games-and-upsets/", act_cbb_tempo),
     ("cbb-teams", "/cbb/teams/", act_cbb_teams_index),
     ("cbb-team", "/cbb/teams/duke/", act_cbb_team),
     ("learn", "/learn/", act_learn_hub),
@@ -1798,6 +1821,7 @@ def _ld_types(rel):
     ("cbb/tools/forecast-record.html", {"BreadcrumbList", "Dataset"}),
     ("cfb/players/drew-mestemaker-5219834/index.html", {"BreadcrumbList", "ProfilePage"}),
     ("cbb/three-point-luck/index.html", {"BreadcrumbList", "Article"}),
+    ("cbb/slow-games-and-upsets/index.html", {"BreadcrumbList", "Article"}),
 ])
 def test_structured_data_by_page_type(rel, want):
     _, types = _ld_types(rel)

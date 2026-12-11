@@ -15,6 +15,7 @@ RATINGS = "Basketball team ratings"
 TEAMS = "Basketball team pages"
 MATCHUP = "Basketball matchup tool"
 THREES = "Three-point luck article"
+TEMPO = "Tempo article"
 RECORD = "Basketball forecast record"
 
 
@@ -68,6 +69,7 @@ def run(suite: Suite) -> None:
                 and bool(meta.get("model", {}).get("version")), str(meta.get("model", {}).get("state")))
     ap_poll(suite, d, rows)
     three_point(suite, {r["id"]: r for r in rows})
+    tempo(suite)
 
 
 def ap_poll(suite: Suite, d: dict, rows: list[dict]) -> None:
@@ -87,6 +89,40 @@ def ap_poll(suite: Suite, d: dict, rows: list[dict]) -> None:
     # On Dec 6 2026 every one of the AP's 25 was in the rating's top 60. Fewer than 15 in the top 75 would mean the
     # ranks were joined to the wrong teams.
     suite.check(RATINGS, "Most AP-ranked teams are in the rating's top 75", inside >= 15, f"{inside} of {len(ranked)}")
+
+
+def tempo(suite: Suite) -> None:
+    """The tempo article's file (CBB-TEMPO), past seasons only. Bounds: a Division I game has about 68 possessions (the
+    fifths' averages ran 63 to 73 in 2021-22 to 2024-25); the ratings' forecast margin misses by 11 to 12 points (SD) in
+    every season since 2021-22; an underdog by 20 or more points per 100 possessions won 4% to 7% of the time, and by 0
+    to 5 about 43% to 48%."""
+    d = suite.load(f"{DATA}/tempo.json")
+    parts = [d["fit"], d["check"]]
+    suite.check(TEMPO, "Five fifths and five gap bands in each part, slowest first",
+                all(len(x["spread"]) == 5 and len(x["bands"]) == 5 and [r["poss"] for r in x["spread"]] == sorted(r["poss"] for r in x["spread"])
+                    for x in parts), f"{[len(x['spread']) for x in parts]}")
+    odd = [r for x in parts for r in x["spread"] if not (55 <= r["poss"] <= 80 and 9 <= r["sd"] <= 14 and r["ci90"][0] < r["sd"] < r["ci90"][1])]
+    suite.check(TEMPO, "The spread of results is basketball-sized (9 to 14 points at 55 to 80 possessions), inside its interval", not odd,
+                f"e.g. {odd[0]}" if odd else "10 fifths")
+    cells = [(b["from"], k, b[k]) for x in parts for b in x["bands"] for k in ("slow", "mid", "fast")]
+    bad = [c[:2] for c in cells if not (0 <= c[2]["ci90"][0] <= c[2]["rate"] <= c[2]["ci90"][1] <= 0.6 and 0 <= c[2]["rule"] <= 0.5 and c[2]["games"] >= 100)]
+    suite.check(TEMPO, "Every underdog win rate is a rate under 60%, inside its interval, from at least 100 games", not bad,
+                f"e.g. {bad[0]}" if bad else f"{len(cells)} cells")
+    order = [[(b["slow"]["rate"] + b["mid"]["rate"] + b["fast"]["rate"]) / 3 for b in x["bands"]] for x in parts]
+    suite.check(TEMPO, "Underdogs win less often the further behind they are", all(o == sorted(o, reverse=True) for o in order),
+                str([[round(v, 3) for v in o] for o in order]))
+    suite.check(TEMPO, "Slow games are slower than fast ones", all(x["slow_poss"] < x["fast_poss"] for x in parts),
+                str([(x["slow_poss"], x["fast_poss"]) for x in parts]))
+    r = d["rule"]
+    suite.check(TEMPO, "The rule's spread is near the fixed one at the reference pace, and grows with pace (power 0 to 1)",
+                abs(r["s0"] - r["sd_fixed"]) < 0.5 and 0 < r["b"] < 1 and 9 <= r["sd_fixed"] <= 14, str(r))
+    curves = d["curves"]
+    flat = [c["from"] for c in curves if not (len(c["rule"]) == len(c["fixed"]) == len(d["curve_poss"])
+                                             and all(0 <= v <= 0.5 for v in c["rule"] + c["fixed"]))]
+    suite.check(TEMPO, "Each band's curves give the underdog a chance under 50% at every pace", not flat, f"e.g. {flat[0]}" if flat else f"{len(curves)} bands")
+    suite.check(TEMPO, "The slow-against-fast difference is a few points at most, inside its interval",
+                all(x["ci90"][0] <= x["slow_minus_fast"] <= x["ci90"][1] and abs(x["slow_minus_fast"]) < 0.1 for x in parts),
+                str([x["slow_minus_fast"] for x in parts]))
 
 
 def three_point(suite: Suite, rated: dict) -> None:

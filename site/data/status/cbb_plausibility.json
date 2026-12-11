@@ -1,7 +1,7 @@
 {
  "sport": "cbb",
  "ok": true,
- "n_checks": 43,
+ "n_checks": 51,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -262,6 +262,54 @@
    "name": "The record is graded up to within a week of the ratings",
    "ok": true,
    "detail": "2026-12-09 against 2026-12-09"
+  },
+  {
+   "tool": "Tempo article",
+   "name": "Five fifths and five gap bands in each part, slowest first",
+   "ok": true,
+   "detail": "[5, 5]"
+  },
+  {
+   "tool": "Tempo article",
+   "name": "The spread of results is basketball-sized (9 to 14 points at 55 to 80 possessions), inside its interval",
+   "ok": true,
+   "detail": "10 fifths"
+  },
+  {
+   "tool": "Tempo article",
+   "name": "Every underdog win rate is a rate under 60%, inside its interval, from at least 100 games",
+   "ok": true,
+   "detail": "30 cells"
+  },
+  {
+   "tool": "Tempo article",
+   "name": "Underdogs win less often the further behind they are",
+   "ok": true,
+   "detail": "[[0.446, 0.336, 0.236, 0.154, 0.065], [0.461, 0.357, 0.254, 0.152, 0.05]]"
+  },
+  {
+   "tool": "Tempo article",
+   "name": "Slow games are slower than fast ones",
+   "ok": true,
+   "detail": "[(64.29, 71.74), (64.7, 71.98)]"
+  },
+  {
+   "tool": "Tempo article",
+   "name": "The rule's spread is near the fixed one at the reference pace, and grows with pace (power 0 to 1)",
+   "ok": true,
+   "detail": "{'s0': 11.4678, 'b': 0.4571, 'sd_fixed': 11.466, 'p0': 68.0}"
+  },
+  {
+   "tool": "Tempo article",
+   "name": "Each band's curves give the underdog a chance under 50% at every pace",
+   "ok": true,
+   "detail": "5 bands"
+  },
+  {
+   "tool": "Tempo article",
+   "name": "The slow-against-fast difference is a few points at most, inside its interval",
+   "ok": true,
+   "detail": "[0.0203, 0.0192]"
   }
  ]
 }
