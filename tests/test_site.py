@@ -657,6 +657,16 @@ def act_free_agents(p):
     seg(p, "#c", "All"); seg(p, "#c", "Everyone")
 
 
+def act_free_agent_hitters(p):
+    assert "xwOBA" in p.text_content(".finding")
+    assert rows(p, "#t") == 25 and p.locator("#t a[href^='/baseball/players/']").count() >= 5
+    assert p.locator("#scatter svg circle").count() >= 40
+    seg(p, "#c", "Outfield"); assert query(p)["pos"] == "OF" and "outfield" in p.text_content("#scap")
+    n_of = rows(p, "#t")
+    seg(p, "#c", "Unsigned"); assert query(p)["status"] == "unsigned" and rows(p, "#t") <= n_of
+    seg(p, "#c", "All"); seg(p, "#c", "Everyone")
+
+
 def act_altitude(p):
     """R5-ALTITUDE: 30 parks with intervals; the pitcher scatter and table follow the board / all and team filters."""
     assert "movement" in p.text_content(".finding") and p.locator("#parks svg circle").count() == 30
@@ -1496,6 +1506,7 @@ PAGES = [
     ("two-week", "/baseball/two-week-signal/", act_two_week),
     ("farm-systems", "/baseball/farm-systems/", act_farm),
     ("free-agent-pitchers", "/baseball/free-agent-pitchers/", act_free_agents),
+    ("free-agent-hitters", "/baseball/free-agent-hitters/", act_free_agent_hitters),
     ("triple-a-altitude", "/baseball/triple-a-altitude/", act_altitude),
     ("stuff-leaderboard", "/baseball/tools/stuff-leaderboard.html", act_leaderboard),
     ("triple-a", "/baseball/tools/triple-a.html", act_triple_a),

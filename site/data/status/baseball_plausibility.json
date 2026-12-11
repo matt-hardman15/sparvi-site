@@ -1,7 +1,7 @@
 {
  "sport": "baseball",
  "ok": true,
- "n_checks": 92,
+ "n_checks": 99,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -508,6 +508,48 @@
    "name": "Free agents' average Stuff+ is near the MLB average (they are MLB pitchers, MLB scale)",
    "ok": true,
    "detail": "mean 95.8 (allowed 92 to 108)"
+  },
+  {
+   "tool": "Free-agent hitters",
+   "name": "One row per hitter",
+   "ok": true,
+   "detail": "61 hitters"
+  },
+  {
+   "tool": "Free-agent hitters",
+   "name": "Every wOBA and xwOBA is between .150 and .500 (MLB hitters with a real sample)",
+   "ok": true,
+   "detail": "wOBA 0.242 to 0.379"
+  },
+  {
+   "tool": "Free-agent hitters",
+   "name": "Every xwOBA and gap is inside its own interval",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "tool": "Free-agent hitters",
+   "name": "The gap is wOBA minus xwOBA, less the league's gap",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "tool": "Free-agent hitters",
+   "name": "A hitter is flagged exactly when his gap passes the threshold",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "tool": "Free-agent hitters",
+   "name": "Every hitter has the minimum plate appearances",
+   "ok": true,
+   "detail": "200+"
+  },
+  {
+   "tool": "Free-agent hitters",
+   "name": "The league's gap between wOBA and xwOBA is a few thousandths at most",
+   "ok": true,
+   "detail": "thousandths 3.9 (allowed 0 to 10)"
   },
   {
    "tool": "Triple-A altitude",

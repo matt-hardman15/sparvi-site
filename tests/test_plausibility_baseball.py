@@ -53,7 +53,7 @@ def test_committed_data_passes_and_writes_nothing(tmp_path):
     ok, results = run(ROOT, tmp_path)
     assert ok, failed(results)
     assert len(results) >= 80 and all(r["ok"] is True for r in results.values())
-    assert {r["tool"] for r in results.values()} >= {bb.LB, bb.AAA, bb.R5, bb.PP, bb.FARM, bb.TR, bb.FA, bb.ALT, bb.TWO}
+    assert {r["tool"] for r in results.values()} >= {bb.LB, bb.AAA, bb.R5, bb.PP, bb.FARM, bb.TR, bb.FA, bb.FAH, bb.ALT, bb.TWO}
     assert not (tmp_path / "status").exists()          # write=False
 
 
@@ -158,6 +158,19 @@ def test_altitude_table_that_disagrees_with_the_leaderboard_or_itself_fails(root
     assert not ok and "The adjusted Stuff+ is the published Stuff+ plus the change" in f
     assert "The as-recorded Stuff+ in the altitude table is the leaderboard's" in f
     assert "The high-altitude parks record less movement than every other park" in f
+
+
+def test_free_agent_hitters_that_disagree_with_themselves_fail(root, tmp_path):
+    def bump(d):
+        d["hitters"][0]["woba"] += 0.05              # the gap no longer follows, and the flag no longer matches it
+        d["hitters"][1]["xwoba"] = 0.9               # off any MLB scale
+        d["hitters"][2]["pa"] = 20
+    edit(root, "free_agent_hitters", bump)
+    ok, results = run(root, tmp_path)
+    f = failed(results)
+    assert not ok and "The gap is wOBA minus xwOBA, less the league's gap" in f
+    assert "Every wOBA and xwOBA is between .150 and .500 (MLB hitters with a real sample)" in f
+    assert "Every hitter has the minimum plate appearances" in f
 
 
 def test_missing_player_page_fails(root, tmp_path):

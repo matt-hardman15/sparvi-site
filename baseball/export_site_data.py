@@ -1123,6 +1123,78 @@ if not H["coef_pitching"] > H["coef_results"]:
 if not (trailed and ahead and sp):
     raise StaleProse("Free-agent article: the lists of free agents whose results trailed or ran ahead (and the top starter) are empty.")
 
+# ---- Free-agent hitters (baseball/free_agents/hitters.py; article site/baseball/free-agent-hitters/) -------------
+# wOBA and xwOBA from the Statcast pitch files (the site publishes no MLB hitter lines, so there is nothing to match);
+# hitters.py checked both against Baseball Savant's leaderboard. A hitter links to his player page only if he has one.
+FAH = read_json(ROOT / "baseball" / "free_agents" / "output" / "hitters.json")
+urls = read_json(OUT / "player_urls.json")
+fah_rows = [{**{k: x[k] for k in ("id", "name", "position", "from_team", "to_team", "date_signed", "pa", "games", "woba", "xwoba",
+                                  "xwoba_lo", "xwoba_hi", "gap", "gap_lo", "gap_hi")},
+             "flag": x["flag"] or "", "page": str(x["id"]) in urls} for x in FAH["hitters"]]
+write_json(OUT / "free_agent_hitters.json", {"season": FAH["season"], "pulled_on": FAH["pulled_on"], "min_pa": FAH["min_pa"],
+                                             "league_gap": FAH["league_gap"][str(FAH["season"])], "gap": FAH["history"]["gap"],
+                                             "hitters": fah_rows})
+HH, G3 = FAH["history"], FAH["history"]["groups"]
+pts = lambda v: f"{1000 * v:+.0f}".replace("-", "−")  # noqa: E731   thousandths of wOBA, signed
+apts = lambda v: f"{abs(1000 * v):.0f}"  # noqa: E731                 thousandths, unsigned
+pct = lambda v: f"{100 * v:.0f}%"  # noqa: E731
+three = lambda v: f"{v:.3f}".lstrip("0")  # noqa: E731                 .338
+hlink = lambda r: f"[{r['name']}](/baseball/player.html?id={r['id']})" if r["page"] else r["name"]  # noqa: E731
+hnote = lambda r: f"{hlink(r)} ({three(r['woba'])} wOBA, {three(r['xwoba'])} xwOBA{'' if not r['to_team'] else ', since signed'})"  # noqa: E731
+h_trailed = sorted((r for r in fah_rows if r["flag"] == "trailed"), key=lambda r: (r["to_team"] is not None, r["gap"]))
+h_ahead = sorted((r for r in fah_rows if r["flag"] == "ahead"), key=lambda r: (r["to_team"] is not None, -r["gap"]))
+h_best = [r for r in sorted(fah_rows, key=lambda r: -r["xwoba"]) if not r["to_team"]]
+day = date.fromisoformat(FAH["pulled_on"])
+sc = FAH["savant_check"]
+N.update({
+    "fah_n": str(len(fah_rows)), "fah_n_unsigned": str(sum(1 for r in fah_rows if not r["to_team"])),
+    "fah_n_list": str(FAH["n_list_hitters"]), "fah_min_pa": str(FAH["min_pa"]), "fah_season": str(FAH["season"]),
+    "fah_pulled": f"{day:%B} {day.day}, {day.year}", "fah_gap": apts(HH["gap"]),
+    "fah_league_gap": pts(FAH["league_gap"][str(FAH["season"])]),
+    "fah_n_trailed": str(len(h_trailed)), "fah_n_ahead": str(len(h_ahead)),
+    "fah_trailed_names": "; ".join(map(hnote, h_trailed)), "fah_ahead_names": "; ".join(map(hnote, h_ahead)),
+    "fah_best_unsigned": "; ".join(f"{hlink(r)} ({three(r['xwoba'])}, interval {three(r['xwoba_lo'])} to {three(r['xwoba_hi'])})" for r in h_best[:3]),
+    "fah_h_pairs": f"{HH['pairs']:,}", "fah_h_hitters": str(HH["hitters"]),
+    "fah_h_first": str(HH["first_season"]), "fah_h_last": str(HH["last_season"]),
+    "fah_h_gap_sd": apts(HH["gap_sd"]),
+    "fah_h_trailed_n": str(G3["trailed"]["n"]), "fah_h_trailed_gap": apts(G3["trailed"]["gap"]),
+    "fah_h_trailed_change": pts(G3["trailed"]["change"]), "fah_h_trailed_gain": apts(G3["trailed"]["change"]),
+    "fah_h_trailed_ci": f"{pts(G3['trailed']['change_ci90'][0])} to {pts(G3['trailed']['change_ci90'][1])}",
+    "fah_h_trailed_rec": pct(G3["trailed"]["recovered"]),
+    "fah_h_trailed_rec_ci": f"{pct(G3['trailed']['recovered_ci90'][0])} to {pct(G3['trailed']['recovered_ci90'][1])}",
+    "fah_h_ahead_n": str(G3["ahead"]["n"]), "fah_h_ahead_gap": apts(G3["ahead"]["gap"]),
+    "fah_h_ahead_change": pts(G3["ahead"]["change"]),
+    "fah_h_ahead_ci": f"{pts(G3['ahead']['change_ci90'][0])} to {pts(G3['ahead']['change_ci90'][1])}",
+    "fah_h_ahead_rec": pct(G3["ahead"]["recovered"]),
+    "fah_h_ahead_rec_ci": f"{pct(G3['ahead']['recovered_ci90'][0])} to {pct(G3['ahead']['recovered_ci90'][1])}",
+    "fah_h_close_n": f"{G3['close']['n']:,}", "fah_h_close_change": pts(G3["close"]["change"]),
+    "fah_h_coef_woba": f"{HH['coef_woba']:.2f}",
+    "fah_h_coef_woba_ci": f"{HH['coef_woba_ci90'][0]:.2f} to {HH['coef_woba_ci90'][1]:.2f}".replace("-", "−"),
+    "fah_h_coef_xwoba": f"{HH['coef_xwoba']:.2f}",
+    "fah_h_coef_xwoba_ci": f"{HH['coef_xwoba_ci90'][0]:.2f} to {HH['coef_xwoba_ci90'][1]:.2f}",
+    "fah_sv_x_p95": three(max(c["xwoba_p95_abs"] for c in sc.values())),
+    "fah_sv_w_corr": f"{min(c['woba_rank_corr'] for c in sc.values()):.3f}",
+    "fah_sv_w_diff": f"{apts(min(c['woba_mean_diff'] for c in sc.values()))} to {apts(max(c['woba_mean_diff'] for c in sc.values()))}",
+    "fah_sv_seasons": " and ".join(sorted(sc)),
+})
+# Claims the free-agent hitters article makes. If one stops holding, rewrite the sentence.
+if not G3["trailed"]["change_ci90"][0] > 0:
+    raise StaleProse("Free-agent hitters: 'hitters whose wOBA trailed their xwOBA gained the next season' (interval above zero) no longer holds.")
+if not G3["ahead"]["change_ci90"][1] < 0:
+    raise StaleProse("Free-agent hitters: 'hitters whose wOBA ran ahead of their xwOBA fell back' (interval below zero) no longer holds.")
+if not G3["trailed"]["recovered_ci90"][0] > 0.5:
+    raise StaleProse("Free-agent hitters: 'more than half of the gap came back' (interval above 50%) no longer holds.")
+if not HH["coef_woba_ci90"][0] < 0 < HH["coef_woba_ci90"][1]:
+    raise StaleProse("Free-agent hitters: 'last season's wOBA added nothing measurable once xwOBA was known' (interval spans zero) no longer holds.")
+if not HH["coef_xwoba_ci90"][0] > HH["coef_woba_ci90"][1]:
+    raise StaleProse("Free-agent hitters: 'xwOBA carried far more weight than wOBA' no longer holds.")
+if not 0.4 <= HH["coef_xwoba"] <= 0.65:
+    raise StaleProse("Free-agent hitters: 'next season sits about halfway between xwOBA and the league average' no longer holds.")
+if not G3["trailed"]["recovered_ci90"][1] < 1:
+    raise StaleProse("Free-agent hitters: 'the gap does not close fully for hitters who trailed' (interval below 100%) no longer holds.")
+if not (h_trailed and h_ahead and h_best):
+    raise StaleProse("Free-agent hitters: the lists of hitters whose results trailed or ran ahead (or the unsigned bats) are empty.")
+
 # ---- Triple-A grades at altitude (baseball/altitude; article site/baseball/triple-a-altitude/) -----------
 # The analysis runs by hand (it grades a Triple-A season twice) and supplies each pitcher's change; the adjusted grade
 # shown is his published Stuff+ plus that change, so the article matches the board and the leaderboard.
