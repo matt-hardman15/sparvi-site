@@ -11,6 +11,8 @@ Writes:
     site/data/cbb/three_point.json  the three-point luck article (CBB-3PT): each team's three-point rate so far, for and
                                  against, the rate expected from here, and the points per game not expected to continue;
                                  with the past seasons' results from cbb/three_point_luck/output/results.json
+    site/data/cbb/tempo.json     the tempo article (CBB-TEMPO): past seasons' results from cbb/tempo/output/results.json (the
+                                 underdog's win rate by pace within gap bands, the spread of results by pace, the rule's curves)
     site/data/cbb/graded.json    the live record (CBB-PAGES-2, cbb/graded.py): the ledger's resolved forecasts against their
                                  baselines, overall, by month and by game type; the favorite's chance against how often
                                  it won; the record day by day; the closing line as two averages over the same games;
@@ -50,6 +52,7 @@ MODEL = "cbb_team_rating"
 OUT = ROOT / "site" / "data" / "cbb"
 DEV = ROOT / "cbb" / "ratings" / "output" / "development.json"
 TP_RESULTS = ROOT / "cbb" / "three_point_luck" / "output" / "results.json"
+TEMPO_RESULTS = ROOT / "cbb" / "tempo" / "output" / "results.json"
 MIN_TEAMS = 300
 TP_MIN_GAMES = 4          # counted games before a team is listed in the three-point article
 
@@ -258,6 +261,87 @@ def three_point_numbers(tp: dict) -> dict:
     return N
 
 
+def tempo() -> dict:
+    """tempo.json: what the tempo article's two explorers draw, from the analysis's committed results (past seasons only)."""
+    res = json.loads(TEMPO_RESULTS.read_text(encoding="utf-8"))
+    label = lambda s: f"{s - 1}–{str(s)[2:]}"  # noqa: E731
+    part = lambda x: {"games": x["games"], "spread": x["spread"], "bands": x["underdogs"]["bands"],  # noqa: E731
+                      "slow_minus_fast": x["underdogs"]["slow_minus_fast"], "ci90": x["underdogs"]["slow_minus_fast_ci90"],
+                      "rule_slow_minus_fast": x["underdogs"]["rule_slow_minus_fast"],
+                      "slow_poss": x["underdogs"]["slow_poss"], "fast_poss": x["underdogs"]["fast_poss"]}
+    fit = res["seasons"]["fit"]
+    return {"fit_label": f"{label(fit[0])} to {label(fit[-1])}", "check_label": label(res["seasons"]["check"]),
+            "rule": {"s0": res["rule"]["s0"], "b": res["rule"]["b"], "sd_fixed": res["rule"]["sd_fixed"], "p0": res["p0"]},
+            "third_cuts": res["pace"]["third_cuts"], "curve_poss": res["curve_poss"], "curves": res["curves"],
+            "fit": part(res["fit"]), "check": part(res["check"])}
+
+
+def tempo_numbers() -> dict:
+    """The tempo article's prose numbers, and the claims it makes (StaleProse)."""
+    res = json.loads(TEMPO_RESULTS.read_text(encoding="utf-8"))
+    rule, pace, fit, check = res["rule"], res["pace"], res["fit"], res["check"]
+    label = lambda s: f"{s - 1}–{str(s)[2:]}"  # noqa: E731
+    pp = lambda v: f"{100 * v:.1f}"  # noqa: E731
+    ppci = lambda ci: f"{100 * ci[0]:.1f} to {100 * ci[1]:.1f}".replace("-", "−")  # noqa: E731
+    n1, n2 = lambda v: f"{v:.1f}", lambda v: f"{v:.2f}"  # noqa: E731
+    ex = res["trade"][str(10)]
+    uf, uc = fit["underdogs"], check["underdogs"]
+    sf, sc = fit["spread"], check["spread"]
+    ll_f, ll_c = fit["log_loss"], check["log_loss"]
+    b_season = [v["b"] for v in rule["by_season"].values()]
+    ll = lambda v: f"{v:.5f}"  # noqa: E731
+    llci = lambda ci: f"{ci[0]:.5f} to {ci[1]:.5f}"  # noqa: E731
+    N = {
+        "tempo_fit_first": label(res["seasons"]["fit"][0]), "tempo_fit_last": label(res["seasons"]["fit"][-1]),
+        "tempo_check": label(res["seasons"]["check"]), "tempo_fit_games": f"{fit['games']:,}", "tempo_check_games": f"{check['games']:,}",
+        "tempo_diff": pp(uf["slow_minus_fast"]), "tempo_diff_ci": ppci(uf["slow_minus_fast_ci90"]),
+        "tempo_diff_check": pp(uc["slow_minus_fast"]), "tempo_diff_check_ci": ppci(uc["slow_minus_fast_ci90"]),
+        "tempo_rule_diff": pp(uf["rule_slow_minus_fast"]),
+        "tempo_beyond": pp(fit["beyond_rule"]["est"]), "tempo_beyond_ci": ppci(fit["beyond_rule"]["ci90"]),
+        "tempo_slow_poss": f"{uf['slow_poss']:.0f}", "tempo_fast_poss": f"{uf['fast_poss']:.0f}",
+        "tempo_third_lo": n1(pace["third_cuts"][0]), "tempo_third_hi": n1(pace["third_cuts"][1]),
+        "tempo_same_pts": n1(fit["same_as_points"]["est"]), "tempo_same_pts_ci": f"{fit['same_as_points']['ci90'][0]:.1f} to {fit['same_as_points']['ci90'][1]:.1f}",
+        "tempo_ex_gap": f"{ex['gap']:.0f}", "tempo_ex_poss": f"{ex['poss']:.0f}", "tempo_ex_short": f"{ex['poss'] - ex['cut']:.0f}", "tempo_ex_cut": f"{ex['cut']:.0f}",
+        "tempo_ex_p": f"{100 * ex['p']:.1f}%", "tempo_ex_p_short": f"{100 * ex['p_short']:.1f}%",
+        "tempo_ex_same_pts": n1(ex["same_as_points"]), "tempo_ex_poss_per_point": f"{ex['poss_per_point']:.0f}",
+        "tempo_sd_fixed": n1(rule["sd_fixed"]), "tempo_sd_slow": n1(sf[0]["sd"]), "tempo_sd_fast": n1(sf[-1]["sd"]),
+        "tempo_sd_slow_poss": f"{sf[0]['poss']:.0f}", "tempo_sd_fast_poss": f"{sf[-1]['poss']:.0f}",
+        "tempo_sd_slow_check": n1(sc[0]["sd"]), "tempo_sd_fast_check": n1(sc[-1]["sd"]),
+        "tempo_b": n2(rule["b"]), "tempo_b_ci": f"{rule['b_ci90'][0]:.2f} to {rule['b_ci90'][1]:.2f}",
+        "tempo_b_min": n2(min(b_season)), "tempo_b_max": n2(max(b_season)),
+        "tempo_pace_p05": f"{pace['p05']:.0f}", "tempo_pace_p95": f"{pace['p95']:.0f}", "tempo_pace_mean": f"{pace['mean']:.0f}",
+        "tempo_actual_sd": n1(pace["actual_sd"]),
+        "tempo_ll_fixed": ll(ll_f["fixed"]), "tempo_ll_pace": ll(ll_f["pace"]), "tempo_ll_gain": ll(ll_f["gain"]), "tempo_ll_gain_ci": llci(ll_f["gain_ci90"]),
+        "tempo_ll_gain_check": ll(ll_c["gain"]), "tempo_ll_gain_check_ci": llci(ll_c["gain_ci90"]),
+        "tempo_p95_change": pp(max(ll_f["p95_change"], ll_c["p95_change"])), "tempo_max_change": pp(max(ll_f["max_change"], ll_c["max_change"])),
+        "tempo_boot": f"{res['boot']:,}", "tempo_p0": f"{res['p0']:.0f}", "tempo_s0": n1(rule["s0"]),
+    }
+    # Claims the tempo article makes. If one stops holding, rewrite the sentence.
+    if not (uf["slow_minus_fast_ci90"][0] > 0 and uf["slow_minus_fast"] < 0.04):
+        raise StaleProse("Tempo article: 'underdogs win a little more often in slow games, with an interval clear of zero' no longer holds.")
+    if not uc["slow_minus_fast"] > 0:
+        raise StaleProse("Tempo article: 'the check season pointed the same way' no longer holds.")
+    if not 0.3 < uf["rule_slow_minus_fast"] / uf["slow_minus_fast"] < 0.7:
+        raise StaleProse("Tempo article: 'the square-root rule accounts for about half of the difference' no longer holds.")
+    if not (fit["beyond_rule"]["ci90"][0] < 0 < fit["beyond_rule"]["ci90"][1]):
+        raise StaleProse("Tempo article: 'the rest of the difference is not clearly more than chance' no longer holds.")
+    if not 0.6 < fit["same_as_points"]["est"] < 1.4:
+        raise StaleProse("Tempo article: 'the whole difference is worth about one point per 100 possessions' no longer holds.")
+    if not (ex["same_as_points"] < 0.5 and ex["gain"] < 0.015):
+        raise StaleProse("Tempo article: 'five fewer possessions are worth under half a point per 100 and about a point of win chance' no longer holds.")
+    for sp in (sf, sc):
+        if not sp[-1]["sd"] > sp[0]["sd"]:
+            raise StaleProse("Tempo article: 'results land closer to the forecast in the slowest games than in the fastest' no longer holds.")
+    if not (0 < rule["b_ci90"][0] < 0.5 < rule["b_ci90"][1]):
+        raise StaleProse("Tempo article: 'the spread grows with pace, in line with the square-root rule' no longer holds.")
+    for x in (ll_f, ll_c):
+        if not (x["gain_ci90"][0] > 0 and x["gain"] < 0.001):
+            raise StaleProse("Tempo article: 'a pace-aware spread was slightly better on games it was not fitted on' no longer holds.")
+        if not x["p95_change"] < 0.01:
+            raise StaleProse("Tempo article: 'the pace-aware spread moves a win probability by under a point in 95 games of 100' no longer holds.")
+    return N
+
+
 def backtest_reference() -> dict:
     """The registered backtest of the published version, for the live record's page: a backtest, labeled as one."""
     m = registry.get(MODEL)
@@ -305,6 +389,7 @@ def main() -> None:
 
     tp = three_point(loader, on, cfg.season, ratings)
     write_json(OUT / "three_point.json", tp)
+    write_json(OUT / "tempo.json", tempo())
     write_json(OUT / "graded.json", graded(loader, cfg.season, as_of), indent=1)
 
     dev = json.loads(DEV.read_text(encoding="utf-8"))
@@ -330,6 +415,7 @@ def main() -> None:
     if not 1.0 < meta["home_court_points"] < 6.0:
         raise StaleProse("Basketball ratings page: 'home court is worth a few points' no longer holds.")
     N.update(three_point_numbers(tp))
+    N.update(tempo_numbers())
     write_numbers("cbb", N, "cbb/export_site_data.py")
     print(f"cbb: {meta['teams']} teams through {meta['through']} ({meta['games']:,} counted games); model {status['state']}")
 

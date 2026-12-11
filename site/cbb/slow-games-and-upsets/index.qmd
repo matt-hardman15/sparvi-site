@@ -1,0 +1,155 @@
+---
+title: "Slowing the game down helps an underdog, a little"
+pagetitle: "Does slowing down help a basketball underdog?"
+description: "College basketball underdogs win slightly more often in slow games. What a shorter game is worth against efficiency, and what pace does to a forecast."
+date: 2026-12-10
+categories: [College basketball, Forecasting]
+image: thumb.png
+card-key: cbb.tempo_diff
+card-prefix: "+"
+card-suffix: " pts"
+card-label: "underdog win chance, slowest games vs. fastest"
+---
+
+::: {.finding}
+At the same gap in efficiency, an underdog won {{< meta cbb.tempo_diff >}} percentage points more often in the slowest third of games (about {{< meta cbb.tempo_slow_poss >}} possessions expected) than in the fastest third (about {{< meta cbb.tempo_fast_poss >}}): 90% interval {{< meta cbb.tempo_diff_ci >}}, across {{< meta cbb.tempo_fit_games >}} games from {{< meta cbb.tempo_fit_first >}} to {{< meta cbb.tempo_fit_last >}}. That whole difference is worth about as much as being {{< meta cbb.tempo_same_pts >}} point per 100 possessions better. In {{< meta cbb.tempo_check >}}, a season none of this was fitted on, the difference was {{< meta cbb.tempo_diff_check >}} points ({{< meta cbb.tempo_diff_check_ci >}}).
+:::
+
+::: {.so-what}
+- **Slowing down helps an underdog, but only a little.** By the rule fitted here, an underdog by {{< meta cbb.tempo_ex_gap >}} points per 100 possessions wins {{< meta cbb.tempo_ex_p >}} of {{< meta cbb.tempo_ex_poss >}}-possession games and {{< meta cbb.tempo_ex_p_short >}} of {{< meta cbb.tempo_ex_short >}}-possession games.
+- **Efficiency is the bigger lever.** Those {{< meta cbb.tempo_ex_cut >}} possessions are worth what {{< meta cbb.tempo_ex_same_pts >}} points per 100 possessions of efficiency is worth. A plan that shortens the game but costs more than that in shot quality or turnovers leaves an underdog worse off.
+- **Read a forecast's range with the pace in mind.** Results land a little closer to the forecast in slow games: the typical miss was {{< meta cbb.tempo_sd_slow >}} points in the slowest fifth of games and {{< meta cbb.tempo_sd_fast >}} in the fastest. A forecast that widens its range with pace was slightly better on games it was not fitted on.
+:::
+
+## What a shorter game is worth
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c1"></div>
+  <div id="dog" class="plot-host"></div>
+  <p class="caption" id="cap1"></p>
+</div>
+```
+
+A game's expected margin grows in step with its possessions: a team that is better per possession expects to win by more in a longer game, in proportion to its length. The part of the result that is chance grows more slowly, roughly with the square root of the possessions. So in a shorter game the favorite's expected lead shrinks faster than the noise around it, and the underdog's chance rises.
+
+The effect is small because the range of possessions is narrow. Nine games in ten are expected to have between {{< meta cbb.tempo_pace_p05 >}} and {{< meta cbb.tempo_pace_p95 >}}. Under the rule fitted here, an underdog by {{< meta cbb.tempo_ex_gap >}} points per 100 possessions goes from {{< meta cbb.tempo_ex_p >}} to {{< meta cbb.tempo_ex_p_short >}} when a {{< meta cbb.tempo_ex_poss >}}-possession game becomes a {{< meta cbb.tempo_ex_short >}}-possession game. For that underdog, about {{< meta cbb.tempo_ex_poss_per_point >}} fewer possessions are worth one point per 100 of efficiency.
+
+What happened was a little larger than the rule. Within the same gap bands, underdogs won {{< meta cbb.tempo_diff >}} points more often in the slowest third of games than in the fastest; the rule, applied to the same games, accounts for {{< meta cbb.tempo_rule_diff >}} of those points. The remaining {{< meta cbb.tempo_beyond >}} (90% interval {{< meta cbb.tempo_beyond_ci >}}) is not clearly more than chance. It could also come from something about teams that play slowly, rather than from the pace itself: the pace here is what two teams' season tempos predicted, not a choice either team made that night.
+
+## How far results land from the forecast
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c2"></div>
+  <div id="sd" class="plot-host"></div>
+  <p class="caption" id="cap2"></p>
+</div>
+<script>
+(async () => {
+  const S = Sparvi, f = S.fmt, U = S.urlState;
+  const D = await S.load("/data/cbb/tempo.json");
+  const bandKey = b => String(b.from);
+  const bandLabel = b => (b.to >= 100 ? `${b.from} or more` : `${b.from} to ${b.to}`);
+  const DEF = { band: "0", view: "fit" };
+  const st = { band: D.curves.some(b => bandKey(b) === U.get("band")) ? U.get("band") : DEF.band, view: U.get("view") === "check" ? "check" : DEF.view };
+  const VIEWS = [["fit", D.fit_label], ["check", D.check_label]];
+  const pct = v => f.num(100 * v, 1) + "%";
+  const THIRDS = [["slow", "Slowest third"], ["mid", "Middle third"], ["fast", "Fastest third"]];
+  const save = () => U.set({ band: st.band, view: st.view }, DEF);
+
+  // ---- The underdog's chance by pace. One pair of axes for every band and season, so the controls never rescale it. ----
+  const xDom = [D.curve_poss[0], D.curve_poss[D.curve_poss.length - 1]], yDom = [0, 0.55];
+  function controls1() {
+    document.getElementById("c1").replaceChildren(
+      S.el("label", {}, "Underdog behind by (points per 100 possessions)", S.seg(D.curves.map(b => [bandKey(b), bandLabel(b)]), st.band, v => { st.band = v; dog(); })),
+      S.el("label", {}, "Seasons", S.seg(VIEWS, st.view, v => { st.view = v; dog(); sd(); controls2(); })));
+  }
+  function dog() {
+    const c = D.curves.find(b => bandKey(b) === st.band);
+    const band = D[st.view].bands.find(b => bandKey(b) === st.band);
+    const dots = THIRDS.map(([k, name]) => ({ name, ...band[k] }));
+    const line = D.curve_poss.map((n, i) => ({ n, rule: c.rule[i], fixed: c.fixed[i] }));
+    S.plot(document.getElementById("dog"), w => Plot.plot({ ...S.plotDefaults(w), height: Math.min(420, Math.max(320, w * 0.5)), grid: true, marginBottom: 45,
+      x: { label: "Possessions expected in the game →", domain: xDom },
+      y: { label: "↑ Underdog won", domain: yDom, tickFormat: v => f.num(100 * v, 0) + "%" },
+      marks: [
+        Plot.line(line, { x: "n", y: "fixed", stroke: "#8a8b8f", strokeDasharray: "4,4" }),
+        Plot.line(line, { x: "n", y: "rule", stroke: "#0f5257", strokeWidth: 2.5 }),
+        Plot.link(dots, { x1: "poss", x2: "poss", y1: d => d.ci90[0], y2: d => d.ci90[1], stroke: "#16181d", strokeWidth: 1.5 }),
+        Plot.dot(dots, { x: "poss", y: "rate", r: 5, fill: "#16181d" }),
+        Plot.tip(dots, Plot.pointer({ x: "poss", y: "rate", title: d => `${d.name} of games, about ${f.num(d.poss, 1)} possessions expected\n`
+          + `Underdog won ${pct(d.rate)} of ${f.int(d.games)} games (90% interval ${pct(d.ci90[0])} to ${pct(d.ci90[1])})\n`
+          + `The rule expected ${pct(d.rule)}; average gap ${f.num(d.gap, 1)} points per 100` })),
+        Plot.tip(line, Plot.pointer({ x: "n", y: "rule", title: d => `${d.n} possessions, behind by ${f.num(c.gap, 1)} per 100\nRule: ${pct(d.rule)}; one fixed range: ${pct(d.fixed)}` })),
+      ] }));
+    const s = dots[0], q = dots[2];
+    document.getElementById("cap1").textContent = `Underdogs behind by ${bandLabel(band)} points per 100 possessions (home court included), ${D[st.view === "fit" ? "fit_label" : "check_label"]}. `
+      + `Black dots are how often they won in the slowest, middle and fastest third of games by expected possessions, with 90% intervals: ${pct(s.rate)} in the slowest third and ${pct(q.rate)} in the fastest. `
+      + `The teal line is the chance the pace-aware rule gives an underdog by ${f.num(c.gap, 1)} points per 100 at each pace; the dashed gray line is the same chance with one fixed range for every game. `
+      + `The line barely rises from right to left. Switch bands: at every gap, pace moves the chance by a few points at most.`;
+    save();
+  }
+
+  // ---- The spread of results around the forecast, by fifth of expected possessions. ----
+  function controls2() {
+    document.getElementById("c2").replaceChildren(S.el("label", {}, "Seasons", S.seg(VIEWS, st.view, v => { st.view = v; dog(); sd(); controls1(); })));
+  }
+  function sd() {
+    const rows = D[st.view].spread;
+    const curve = D.curve_poss.map(n => ({ n, v: D.rule.s0 * Math.pow(n / D.rule.p0, D.rule.b) }));
+    S.plot(document.getElementById("sd"), w => Plot.plot({ ...S.plotDefaults(w), height: Math.min(380, Math.max(300, w * 0.45)), grid: true, marginBottom: 45,
+      x: { label: "Possessions expected in the game →", domain: xDom },
+      y: { label: "↑ Typical miss of the forecast margin (points, SD)", domain: [10, 13.5] },
+      marks: [
+        Plot.ruleY([D.rule.sd_fixed], { stroke: "#8a8b8f", strokeDasharray: "4,4" }),
+        Plot.line(curve, { x: "n", y: "v", stroke: "#0f5257", strokeWidth: 2.5 }),
+        Plot.link(rows, { x1: "poss", x2: "poss", y1: d => d.ci90[0], y2: d => d.ci90[1], stroke: "#16181d", strokeWidth: 1.5 }),
+        Plot.dot(rows, { x: "poss", y: "sd", r: 5, fill: "#16181d" }),
+        Plot.tip(rows, Plot.pointer({ x: "poss", y: "sd", title: d => `Fifth ${d.band} of ${rows.length}: about ${f.num(d.poss, 1)} possessions expected (${f.num(d.poss_actual, 1)} played)\n`
+          + `Typical miss ${f.num(d.sd, 2)} points (90% interval ${f.num(d.ci90[0], 2)} to ${f.num(d.ci90[1], 2)}), ${f.int(d.games)} games\n`
+          + `Rule ${f.num(d.rule, 2)}; one fixed range ${f.num(d.fixed, 2)}` })),
+      ] }));
+    const a = rows[0], z = rows[rows.length - 1];
+    document.getElementById("cap2").textContent = `Each dot is a fifth of the games in ${D[st.view === "fit" ? "fit_label" : "check_label"]}, by the possessions the two teams' tempos predicted, with a 90% interval: `
+      + `how far results landed from the ratings' forecast margin (standard deviation). It was ${f.num(a.sd, 1)} points in the slowest fifth and ${f.num(z.sd, 1)} in the fastest. `
+      + `The teal line is the pace-aware rule, fitted on ${D.fit_label}; the dashed line is one range for every game, as the daily forecasts use now. Look for the dots rising from left to right, roughly along the teal line.`;
+    save();
+  }
+  controls1(); controls2(); dog(); sd();
+})();
+</script>
+```
+
+The [team ratings](/cbb/tools/team-ratings.html) forecast each game's margin, and Sparvi's daily forecasts put one fixed range around it, {{< meta cbb.tempo_sd_fixed >}} points (one standard deviation), whatever the pace. Fitting the range to pace instead, it grows with the expected possessions to the power {{< meta cbb.tempo_b >}} (90% interval {{< meta cbb.tempo_b_ci >}}). That is in line with the square-root rule that pure chance would give. Season by season the estimate is noisy, from {{< meta cbb.tempo_b_min >}} to {{< meta cbb.tempo_b_max >}}, so it takes several seasons to see.
+
+In {{< meta cbb.tempo_check >}}, the typical miss was {{< meta cbb.tempo_sd_slow_check >}} points in the slowest fifth of games and {{< meta cbb.tempo_sd_fast_check >}} in the fastest. The forecast of the pace itself is good but not exact: the possessions a game actually had differed from the forecast by {{< meta cbb.tempo_actual_sd >}} (standard deviation).
+
+## What it means for the daily forecasts
+
+A win probability that widens its range with pace was tested against the fixed range on games neither was fitted on: each season from {{< meta cbb.tempo_fit_first >}} to {{< meta cbb.tempo_fit_last >}} with both fitted on the others in that span, and {{< meta cbb.tempo_check >}} with both fitted on all of them. The pace-aware version was better in both, by a small amount: the log loss fell by {{< meta cbb.tempo_ll_gain >}} (90% interval {{< meta cbb.tempo_ll_gain_ci >}}) and by {{< meta cbb.tempo_ll_gain_check >}} in {{< meta cbb.tempo_check >}} ({{< meta cbb.tempo_ll_gain_check_ci >}}). It moves a game's win probability by less than {{< meta cbb.tempo_p95_change >}} percentage points in 95 games of 100 and by {{< meta cbb.tempo_max_change >}} at most.
+
+The forecasts Sparvi records each morning, graded in public on the [forecast record](/cbb/tools/forecast-record.html), keep the fixed range for now. A change to how they are made is a new model version and goes through the registered backtest first. The [matchup tool](/cbb/tools/matchup.html) uses the same fixed range.
+
+The [three-point article](/cbb/three-point-luck/) covers another way early results mislead a forecast.
+
+<details class="method" id="method">
+<summary>Method, data, and limits</summary>
+
+**Data.** Team box scores from [CollegeBasketballData.com](https://collegebasketballdata.com) for every game between two teams in a Division I conference with a final score and possessions recorded: the games the [team ratings](/cbb/tools/team-ratings.html#method) count. {{< meta cbb.tempo_fit_games >}} games from {{< meta cbb.tempo_fit_first >}} to {{< meta cbb.tempo_fit_last >}} and {{< meta cbb.tempo_check_games >}} in {{< meta cbb.tempo_check >}}. Nothing from the current season is used.
+
+**Forecasts.** Every game was forecast from the ratings as they stood that morning: that season's games before its date, with last season's final ratings as the prior. The forecast gives the margin and the possessions expected from the two teams' tempos. These are the ratings alone, without the second stage the recorded forecasts add.
+
+**Definitions.** The underdog is the team the forecast had behind. Its gap is the forecast margin per 100 expected possessions, home court included: how much worse it is per trip, whatever the pace. Games are split into thirds by expected possessions at {{< meta cbb.tempo_third_lo >}} and {{< meta cbb.tempo_third_hi >}}, and into fifths for the spread, with cut points from {{< meta cbb.tempo_fit_first >}} to {{< meta cbb.tempo_fit_last >}}. The slow-against-fast difference compares the slowest and fastest thirds within each of five gap bands and averages the bands, each weighted by its games.
+
+**The rule.** The spread of the result around the forecast margin is {{< meta cbb.tempo_s0 >}} × (possessions / {{< meta cbb.tempo_p0 >}})^{{< meta cbb.tempo_b >}} points, fitted by maximum likelihood of a normal error on {{< meta cbb.tempo_fit_first >}} to {{< meta cbb.tempo_fit_last >}}. The underdog's chance under the rule is the normal probability that the result lands on its side. "Worth as much as" compares the gain in that chance with the gap reduction that would give the same gain, for an underdog by {{< meta cbb.tempo_ex_gap >}} points per 100 at {{< meta cbb.tempo_p0 >}} possessions.
+
+**Checks.** {{< meta cbb.tempo_check >}} was not read when anything was fitted, and every result is given for it separately. Intervals for win rates are Wilson intervals; every other interval comes from {{< meta cbb.tempo_boot >}} resamples of game dates. The log loss test scores each season with a rule and a fixed range fitted on other seasons only.
+
+**What it can't tell you.** The pace here is what the two teams' season tempos predicted. A coach choosing to slow a game down is a different thing: it may cost efficiency, and the other team has a say. Slow and fast teams differ in other ways too, so the difference between them is an association, not proof that pace caused it. Fouling late in close games adds possessions to the games that are close, which the expected pace does not see. And the ratings' own errors are in every forecast here: a better forecast would leave less to chance at any pace.
+
+Data provided by [CollegeBasketballData.com](https://collegebasketballdata.com). Sparvi is not affiliated with the NCAA, any conference, or any school.
+
+**Model version.** {{< meta models.cbb_team_rating >}} ({{< meta models.cbb_team_rating_status >}}).
+
+</details>
