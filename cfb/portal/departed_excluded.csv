@@ -1,0 +1,9 @@
+# Players whose pages are not kept when they leave the board (GSC-1; cfb/portal/departed.py). One row a player id.
+# to: where every path of his goes, without slashes at the ends (cfb/players is the players index). why: the reason.
+# A page that showed the wrong man is not kept: its status would be a second false claim about the real one.
+# 5089314  the wire's Hank Brown, a Sioux Falls receiver, was linked to Iowa's quarterback of that name (Dec 2 to Dec 8 2026);
+#          searches for "hank brown leaving iowa" found that page, so his address goes to Iowa's team page (Matt, Dec 11 2026).
+# 5301244  the wire's Calvin Smith, Purdue's edge Trey Smith, was linked to an SE Louisiana running back of that name.
+id,to,why
+5089314,cfb/teams/iowa,wrong man: the wire's Sioux Falls receiver was linked to Iowa's quarterback
+5301244,cfb/players,wrong man: the wire's Purdue edge was linked to an SE Louisiana running back

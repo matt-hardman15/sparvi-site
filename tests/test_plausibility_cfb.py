@@ -648,3 +648,17 @@ def test_profile_forecast_problems_fail(root):
     edit(root, board, lambda d: d["profile"].update(range_held=0.78))
     edit(root, recs, lambda d: [c.pop(k, None) for r in d["players"] for c in r["profile"] for k in ("proj", "proj_lo", "proj_hi")])
     assert name in failed(root)                              # described, and nobody carries one
+
+
+def test_a_registered_player_without_a_page_fails(root):
+    """GSC-1: a registered player with no page from the board, no kept page and no exclusion fails, and so does a kept
+    record that still carries a portal part."""
+    rel = "site/data/cfb/portal/departed.json"
+    assert pc.KEPT not in failed(root)
+    edit(root, rel, lambda d: d["excluded"].pop(next(iter(d["excluded"]))))
+    assert pc.KEPT in failed(root)
+    edit(root, rel, lambda d: d["excluded"].update({"5089314": {"to": "cfb/teams/iowa", "why": "x"}, "5301244": {"to": "cfb/players", "why": "x"}}))
+    assert pc.KEPT not in failed(root)
+    edit(root, rel, lambda d: d["players"].append({"id": "1", "kind": "off", "window": 2027, "as_of": "2026-12-01", "status": "not_listed",
+                                                   "date": "2026-12-01", "record": {"best": [["Iowa", 100]], "profile": []}}))
+    assert pc.KEPT in failed(root)

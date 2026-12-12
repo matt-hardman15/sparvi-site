@@ -32,6 +32,12 @@ Kickers and punters (ST-PAGES, Dec 9 2026) get a page from site/data/cfb/portal/
 season's rate set beside the same rate over every FBS team. A record, with no model: nothing is ranked or projected.
 One with fewer than SP_INDEX_MIN kicks and punts last season keeps his page but it is noindex.
 
+A player who leaves the board (GSC-1, Dec 11 2026) keeps his page at the same address, as indexable as it was, from
+site/data/cfb/portal/departed.json (cfb/portal/departed.py): his last record as the page showed it, with a status line
+in place of the portal parts (no landing spots, value index or forecast). The status says only what the data supports:
+withdrew, with the date, where the hand-kept rows say so, and otherwise no longer listed, with the last day he was. A page
+that showed the wrong man is not kept: its paths go where departed.json's `excluded` says.
+
 Summaries are built by rule; tests/test_cfb_player_pages.py checks that every number in one is on the page. Standard
 library only (Quarto post-render).
 """
@@ -454,7 +460,7 @@ def load(data: Path) -> tuple[list[dict], dict[str, dict]]:
         if not f.exists() or not b.exists():
             continue
         board = json.loads(b.read_text(encoding="utf-8"))
-        heads[t] = {**{k: board[k] for k in ("as_of", "model", "model_state", "proj_model", "proj_state", "tier_rules")}, "opens": wins[t]["opens"],
+        heads[t] = {**{k: board[k] for k in ("as_of", "model", "model_state", "proj_model", "proj_state", "tier_rules")}, "opens": wins[t].get("opens"),
                     # What a board made by the served models says about them (CFBM-PUBLISH): the fit list as a projected
                     # share, the profile's forecast. Left out here at first, so no page showed the forecast (Dec 5 2026).
                     **{k: board[k] for k in ("fit", "profile", "proj") if board.get(k)}}
@@ -496,7 +502,7 @@ def def_load(data: Path) -> tuple[list[dict], dict]:
         d = json.loads(f.read_text(encoding="utf-8"))
         ps = [{**x, "window": t} for x in d["players"] if "seasons" in x]
         if ps:
-            return ps, {"as_of": d["as_of"], "opens": wins[t]["opens"], "window": t, **({"profile": d["profile"]} if d.get("profile") else {})}
+            return ps, {"as_of": d["as_of"], "opens": wins[t].get("opens"), "window": t, **({"profile": d["profile"]} if d.get("profile") else {})}
     return [], {}
 
 
@@ -790,7 +796,7 @@ def sp_load(data: Path) -> tuple[list[dict], dict]:
         f = portal / f"specialists_{t}.json"
         if f.exists():
             d = json.loads(f.read_text(encoding="utf-8"))
-            return [{**x, "window": t} for x in d["players"]], {"as_of": d["as_of"], "opens": wins[t]["opens"], "window": t, "numbers": d["numbers"]}
+            return [{**x, "window": t} for x in d["players"]], {"as_of": d["as_of"], "opens": wins[t].get("opens"), "window": t, "numbers": d["numbers"]}
     return [], {}
 
 
@@ -992,7 +998,7 @@ def ol_load(data: Path) -> tuple[list[dict], dict]:
         f = portal / f"linemen_{t}.json"
         if f.exists():
             d = json.loads(f.read_text(encoding="utf-8"))
-            return [{**x, "window": t} for x in d["players"]], {"as_of": d["as_of"], "opens": wins[t]["opens"], "window": t}
+            return [{**x, "window": t} for x in d["players"]], {"as_of": d["as_of"], "opens": wins[t].get("opens"), "window": t}
     return [], {}
 
 
@@ -1123,6 +1129,124 @@ def ol_og(p: dict) -> dict:
 
 def ol_indexed(p: dict) -> bool:
     return len(p["seasons"]) >= OL_INDEX_MIN and bool(p.get("ht") and p.get("wt"))
+
+
+# ---- players who left the board (GSC-1) ------------------------------------------------------------------------------
+DEPARTED = "departed.json"
+GONE_POS = {**POS, **DEF_POS, **SP_POS, **OL_POS}
+
+
+def dep_load(data: Path) -> tuple[list[dict], dict, dict]:
+    """(records, heads, excluded) from the archive of players who left the board: each player once, from his newest
+    entry, with `kind` and `gone` (status, date, the last board's day) beside his record."""
+    f = data / "portal" / DEPARTED
+    if not f.exists():
+        return [], {}, {}
+    a = json.loads(f.read_text(encoding="utf-8"))
+    newest = {x["id"]: x for x in a.get("players", [])}
+    rows = [{**x["record"], "window": x["window"], "kind": x["kind"], "gone": {"status": x["status"], "date": x["date"], "as_of": x["as_of"]}}
+            for x in newest.values()]
+    return rows, a.get("heads", {}), a.get("excluded", {})
+
+
+def indexed(kind: str, p: dict) -> bool:
+    """The page's own rule for being indexed, by kind: a departed player's page is indexed exactly when it was."""
+    if kind == "off":
+        return bool(p.get("floor"))
+    if kind == "def":
+        return (p.get("tkl") or 0) >= DEF_INDEX_MIN
+    if kind == "sp":
+        return sp_work(sp_last(p) or {}) >= SP_INDEX_MIN
+    return ol_indexed(p)
+
+
+def gone_summary(p: dict) -> str:
+    """By rule, from the archive: who he is and what the lists last said. Never why he left: the data doesn't say."""
+    one = GONE_POS[p["pos"]][0]
+    g = p["gone"]
+    who = f"{p['name']}, {'an' if one[0] in 'aeiou' else 'a'} {one} from {p['from']} ({LEVEL.get(p['lvl'], p['lvl'])}),"
+    if g["status"] == "withdrew":
+        out = [f"{who} withdrew from the transfer portal on {long_day(g['date'])}."]
+    else:
+        out = [f"{who} is no longer listed {'as an announced transfer' if p.get('st') == 'announced' else 'in the transfer portal'}. "
+               f"He was last listed on {long_day(g['date'])}."]
+    if p.get("dest"):
+        out.append(f"When last listed, he had committed to {p['dest']}.")
+    return " ".join(out)
+
+
+def gone_stat(p: dict) -> str | None:
+    """Last season's production in a sentence, for the description; none for a lineman or a kicker."""
+    if p["kind"] == "off":
+        line = stat_line(p, last_season(p))
+        return f"He had {line}." if line else None
+    if p["kind"] == "def":
+        s = def_last(p)
+        if s and p.get("tkl") is not None:
+            return f"He was credited with {dnum(s['tkl'])} {'tackle' if s['tkl'] == 1 else 'tackles'} in {s['season']}."
+    return None
+
+
+def gone_titles(p: dict, dup: bool) -> tuple[str, str]:
+    """(title, description), within the budgets, from his status."""
+    who = f"{p['name']} ({p['from']})" if dup else p["name"]
+    g, pos = p["gone"], p["pos"]
+    if g["status"] == "withdrew":
+        opts = [f"{who} transfer: withdrew · {p['from']} {pos}", f"{who} transfer: withdrew from the portal", f"{who} withdrew from the transfer portal",
+                f"{who} withdrew from the portal", f"{who}: withdrew"]
+    elif p.get("dest"):
+        opts = [f"{who} transfer: committed to {p['dest']}", f"{who} transfer: {p['dest']}", f"{who} transfer status"]
+    else:
+        opts = [f"{who} transfer status · {p['from']} {pos}", f"{who} transfer status: {p['from']} {pos}", f"{who} transfer portal status",
+                f"{who} transfer status"]
+    title = next((x for x in opts if len(x) <= TITLE_BUDGET), who[:TITLE_BUDGET])
+    stat = gone_stat(p)
+    day = long_day(g["date"])
+    said = (f"withdrew from the transfer portal on {day}." if g["status"] == "withdrew" else
+            f"is no longer listed in the transfer portal (last listed {day})." if not p.get("dest") else
+            f"is no longer listed in the transfer portal; when last listed on {day} he had committed to {p['dest']}.")
+    leads = [gone_summary(p), f"{p['name']} ({pos}, {p['from']}) {said}", f"{p['name']} ({pos}) {said}"]
+    tails = [*([f" {stat} His record by season is here.", f" {stat}"] if stat else []), " His record by season, as it stood when he was last listed.",
+             " His record by season is here.", ""]
+    descs = [a + b for a in leads for b in tails]
+    fits = [x for x in descs if len(x) <= 155]
+    return title, next((x for x in descs if 120 <= len(x) <= 155), max(fits, key=len) if fits else descs[-1][:155])
+
+
+def after_glance(page: str) -> str:
+    """A kind's page body from its first section after "At a glance": the record, with the portal parts left above it."""
+    _, sep, rest = page.partition("<h2>At a glance</h2>")
+    if not sep:
+        raise ValueError("a player page without its At a glance section")
+    i = rest.find("<h2>")
+    return rest[i:] if i >= 0 else rest.rstrip().rsplit("\n", 1)[-1]
+
+
+def gone_body(p: dict, record_html: str, team_link) -> str:
+    one = GONE_POS[p["pos"]][0]
+    g = p["gone"]
+    state = "Withdrew from the transfer portal" if g["status"] == "withdrew" else "No longer in the transfer portal"
+    links = [team_link(p["from"]), *([team_link(p["dest"])] if p.get("dest") else []), '<a href="/cfb/players/">All portal players</a>']
+    facts = [["From", team_link(p["from"]) + f' <span class="muted">{e(LEVEL.get(p["lvl"], p["lvl"]))}</span>'], ["Position", e(one.capitalize())]]
+    if height(p.get("ht")) or p.get("wt"):
+        facts.append(["Size", e(" / ".join(x for x in (height(p.get("ht")), f"{int(p['wt'])} lb" if p.get("wt") else None) if x))])
+    if p.get("exp") is not None:
+        facts.append(["Seasons of college football", str(int(p["exp"]))])
+    facts.append(["Status", e(state if g["status"] == "withdrew" else "No longer listed")])
+    facts.append(["Withdrew" if g["status"] == "withdrew" else "Last listed", e(long_day(g["date"]))])
+    if p.get("st") == "announced" and p.get("ann"):
+        facts.append(["Said he would transfer", e(long_day(p["ann"]))])
+    elif p.get("entered"):
+        facts.append(["Entered the portal", e(long_day(p["entered"]))])
+    if p.get("dest"):
+        facts.append(["Committed to, when last listed", team_link(p["dest"])])
+    return "\n".join([f'<p class="kicker">{e(one.capitalize())} · {e(state)}</p>',
+                      f'<p class="page-summary">{e(gone_summary(p))}</p>',
+                      '<p class="note">' + " · ".join(links) + "</p>",
+                      "<h2>At a glance</h2>", _table(["", ""], facts),
+                      '<p class="note">The status is what the transfer portal lists last said. They don&#x27;t say why a player leaves them. '
+                      "His record below is as his page showed it while he was listed.</p>",
+                      after_glance(record_html)])
 
 
 INDEX_POS = [*POS, "OT", "IOL", "EDGE", "DL", "LB", "CB", "S", "K", "P"]    # the index's position order: the offense and its line, the defense front to back, the kicking game
@@ -1271,16 +1395,19 @@ def team_heads(data: Path) -> dict[str, tuple[str, int, int]]:
 def redirects(data: Path) -> dict[str, str]:
     """Every path a player's page used to have -> where it is now (both with PREFIX, no slashes at the ends). The
     registry only grows: a player whose name changed between two windows (a "Jr." the source dropped) keeps one page at
-    his newest path, and an older window's board still links the old one. A registered player with no records in any
-    window has no page: his paths go to the index. First needed Dec 4 2026."""
+    his newest path, and an older window's board still links the old one. A player who left the board keeps his page
+    from the archive (GSC-1). A registered player with neither has no page: his paths go where the archive's exclusion
+    says, or to the index. First needed Dec 4 2026."""
     f = data / "player_urls.json"
     if not f.exists():
         return {}
     have = {p["id"] for p in load(data)[0]} | {p["id"] for p in def_load(data)[0]} | {p["id"] for p in sp_load(data)[0]} | {p["id"] for p in ol_load(data)[0]}
+    gone, _, ex = dep_load(data)
+    have |= {p["id"] for p in gone}
     out = {}
     for pid, paths in json.loads(f.read_text(encoding="utf-8")).items():
         for old in paths[:-1] if pid in have else paths:
-            out[f"{PREFIX}{old}"] = f"{PREFIX}{paths[-1]}" if pid in have else PREFIX.rstrip("/")
+            out[f"{PREFIX}{old}"] = f"{PREFIX}{paths[-1]}" if pid in have else (ex.get(pid) or {}).get("to") or PREFIX.rstrip("/")
     return out
 
 
@@ -1299,11 +1426,14 @@ def build(data: Path) -> list[dict]:
     # Offensive linemen (OL-PAGES): a page each, from their own file. One with a page already keeps it.
     linemen, lhead = ol_load(data)
     linemen = [p for p in linemen if p["id"] not in {x["id"] for x in [*players, *defenders, *specialists]}]
-    paths = {p["id"]: (reg.get(p["id"]) or [path_for(p)])[-1] for p in [*players, *defenders, *specialists, *linemen]}
+    # Players who left the board (GSC-1): a page each from the archive, unless the board has him again.
+    gone, gheads, _ = dep_load(data)
+    gone = sorted((p for p in gone if p["id"] not in {x["id"] for x in [*players, *defenders, *specialists, *linemen]}), key=lambda p: p["id"])
+    paths = {p["id"]: (reg.get(p["id"]) or [path_for(p)])[-1] for p in [*players, *defenders, *specialists, *linemen, *gone]}
     slugs = {t["id"]: t["slug"] for t in json.loads((data / "teams.json").read_text(encoding="utf-8"))}
     by_key = {(p["name"], p["from"]): p["id"] for p in players}
     names: dict[str, int] = {}
-    for p in [*players, *defenders, *specialists, *linemen]:
+    for p in [*players, *defenders, *specialists, *linemen, *gone]:
         names[p["name"]] = names.get(p["name"], 0) + 1
     newest_window = max([*heads, *([dhead["window"]] if dhead else []), *([shead["window"]] if shead else []), *([lhead["window"]] if lhead else [])])      # the window a title without a year means
 
@@ -1360,6 +1490,17 @@ def build(data: Path) -> list[dict]:
         person["mainEntity"]["affiliation"] = [{"@type": "SportsTeam", "name": p["from"], "sport": "American football"}]
         pages.append({"path": f"{PREFIX}{paths[p['id']]}", "title": title, "h1": p["name"], "desc": desc,
                       "noindex": not ol_indexed(p), "body": ol_body(p, lhead, team_link), "og": ol_og(p), "ld": person})
+    for p in gone:
+        head = {**gheads[f"{p['kind']}:{p['window']}"], "as_of": p["gone"]["as_of"]}
+        record = {"off": lambda: body(p, head, team_link, player_link), "def": lambda: def_body(p, head, team_link, paths.get),
+                  "sp": lambda: sp_body(p, head, team_link), "ol": lambda: ol_body(p, head, team_link)}[p["kind"]]()
+        title, desc = gone_titles(p, names[p["name"]] > 1)
+        person = jsonld.profile_page(f"{jsonld.BASE}{PREFIX}{paths[p['id']]}/", p["name"], [], modified=p["gone"]["date"])
+        person["mainEntity"]["affiliation"] = [{"@type": "SportsTeam", "name": p["from"], "sport": "American football"}]
+        og_ = {"off": og, "def": def_og, "sp": sp_og, "ol": ol_og}[p["kind"]](p)
+        pages.append({"path": f"{PREFIX}{paths[p['id']]}", "title": title, "h1": p["name"], "desc": desc, "noindex": not indexed(p["kind"], p),
+                      "body": gone_body(p, record, team_link), "og": {**og_, "kicker": "College football · Transfer status"}, "ld": person,
+                      "lastmod": p["gone"]["date"]})
     # The index (GROWTH-2): one table, in order of school, then position, then name, which a click on a heading re-sorts
     # (site/assets/js/sort-table.js; without the script it is the same table in its first order).
     opens = ({t: h["opens"] for t, h in heads.items()} | ({dhead["window"]: dhead["opens"]} if dhead else {})
@@ -1423,6 +1564,14 @@ def build(data: Path) -> list[dict]:
     every = ('<h2 id="every-player">Every player</h2>'
              "<p>Filter the list by side of the ball, position or school, open any player's page, or tick two or three players to set them side "
              "by side. A page has the player's seasons; on offense it also has his percentile profile, similar players and the programs he fits best.</p>")
+    if gone:
+        left = sorted(gone, key=lambda p: (p["from"], p["name"], p["id"]))
+        blocks += ('<h2 id="no-longer-listed">No longer in the portal</h2>'
+                   "<p>Players who had a page here and are no longer on the transfer portal's lists. Each keeps his page, with his record.</p>"
+                   + _table(["Player", "Position", "School", "Status"],
+                            [[f'<a href="/{PREFIX}{paths[p["id"]]}/">{e(p["name"])}</a>', e(p["pos"]), team_link(p["from"]),
+                              e(f"Withdrew {long_day(p['gone']['date'])}" if p["gone"]["status"] == "withdrew" else f"Last listed {long_day(p['gone']['date'])}")]
+                             for p in left], left=4))
     pages.append({"path": PREFIX.rstrip("/"), "title": "College football transfer portal players", "h1": "Transfer portal",
                   "desc": ("Every quarterback, running back, receiver, tight end, defender, kicker and punter in the transfer portal, sortable by "
                            "position or school, each with a page." if specialists else
