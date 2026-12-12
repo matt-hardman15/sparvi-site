@@ -228,3 +228,52 @@ def test_ad_code_loads_once_for_a_person(slots):
 def test_ad_code_makes_no_request_in_a_browser_switched_off_at_me(slots):
     early, asked = _ad_requests(person=True, switched_off=True, slots=slots)
     assert early == [] and asked == []
+
+
+def test_the_sign_up_form_sends_nothing_until_its_button_and_fits_a_phone():
+    """REV-6: on a rendered team page at 390px the form is one plain form that posts to the provider named in
+    site/_signup.yml, the page makes no request to that provider on load, and nothing scrolls sideways."""
+    import mimetypes
+    import os
+    from urllib.parse import urlparse
+
+    import signup
+    cfg = signup.load_config()
+    if not signup.is_on(cfg):
+        pytest.skip("the sign-up form is off (site/_signup.yml)")
+    pages = sorted(f for f in DOCS.glob("nfl/teams/*/index.html") if "<!-- signup -->" in f.read_text(encoding="utf-8"))
+    assert pages, "with the form on, the NFL team pages carry it"
+    assert "<!-- signup -->" not in "".join(f.read_text(encoding="utf-8") for f in list(DOCS.glob("baseball/teams/*/index.html"))[:5])
+    rel = pages[0].relative_to(DOCS).parent.as_posix() + "/"
+    host = urlparse(cfg["action"]).hostname
+    sync_api = pytest.importorskip("playwright.sync_api")
+    asked = []
+    with sync_api.sync_playwright() as pw:
+        b = pw.chromium.launch(channel=os.environ.get("SPARVI_BROWSER_CHANNEL") or None)
+        ctx = b.new_context(viewport={"width": 390, "height": 844})
+
+        def serve(route):
+            u = urlparse(route.request.url)
+            if u.hostname != "sparvi.io":
+                asked.append(u.hostname)
+                return route.abort()
+            f = DOCS / u.path.lstrip("/")
+            f = f / "index.html" if f.is_dir() else f
+            if not f.is_file():
+                return route.fulfill(status=404, body="")
+            route.fulfill(status=200, body=f.read_bytes(), headers={"content-type": mimetypes.guess_type(f.name)[0] or "application/octet-stream"})
+        ctx.route("**/*", serve)
+        pg = ctx.new_page()
+        pg.goto("https://sparvi.io/" + rel, wait_until="load")
+        pg.wait_for_timeout(500)
+        form = pg.locator("aside.signup form")
+        assert form.count() == 1 and form.get_attribute("action") == cfg["action"] and form.get_attribute("method") == "post"
+        assert pg.locator("aside.signup script, aside.signup iframe, aside.signup img").count() == 0
+        field = pg.locator(f'aside.signup input[type=email][name="{cfg["email_field"]}"]')
+        field.scroll_into_view_if_needed()
+        box, button = field.bounding_box(), pg.locator("aside.signup button").bounding_box()
+        assert box["x"] >= 0 and box["x"] + box["width"] <= 390 and button["x"] + button["width"] <= 390
+        assert box["height"] >= 30 and button["height"] >= 30, "big enough to tap"
+        assert pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "nothing scrolls sideways"
+        b.close()
+    assert host not in asked, "no request to the email provider before the button is pressed"
