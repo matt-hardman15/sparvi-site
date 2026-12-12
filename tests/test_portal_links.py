@@ -100,6 +100,10 @@ def test_the_standing_test_fails_on_an_unreviewed_published_player(tmp_path, mon
 
     ok = run([["5", "Evan Aubrey", "EDGE", "Southeastern State", "SE State", "DE"]])
     assert ok["ok"] is True and "1 of 3" in ok["detail"] and asked == [(T, "2026-12-08")]      # the window before LINKS_FROM is not read
+    assert "none held" in ok["detail"]
+    # PORTAL-LINK-HOLD: an unreviewed link to a player who is not published was left out by the link: listed, not a failure
+    held = run([["5", "Evan Aubrey", "EDGE", "Southeastern State", "SE State", "DE"], ["77", "Lou Park", "WR", "Hill U", "Lake U", "WR"]])
+    assert held["ok"] is True and "1 held until reviewed" in held["detail"] and "Lou Park" in held["detail"]
     bad = run([["9", "Cal Smith", "EDGE", "Purdue", "SE State", "RB"]])
     assert bad["ok"] is False and "Cal Smith" in bad["detail"]
     assert run([], tables=[tmp_path / "no_such.parquet"])["ok"] is None

@@ -15,6 +15,12 @@ positions are in the same family. The evidence (2021 to 2026 windows, rule-3 lin
 when the linked player is on the destination's roster the next season) is in review/model-changes.md. Earlier windows
 keep their links as the published models were fitted and tested on them (`CHECKED_FROM`). A refused link ends the
 search: the entry is left unlinked, as rule 4 has only ever been tried for a name no roster holds exactly once.
+
+A rule-3 link that passes is held until a person has reviewed it (PORTAL-LINK-HOLD, Dec 11 2026): from the same window
+on, it stands only when its two schools, or the player himself, are on `cfb/portal/link_reviewed.csv`. Otherwise the
+entry is left unlinked with the method `held`, so every list made from the links (the board, the defenders', the
+specialists', the linemen's, the ledger's) leaves him out until the review row is added. The standing test lists who is
+held (`plausibility/cfb.py`). Before this, an unreviewed link stopped the whole board until it was reviewed.
 """
 from __future__ import annotations
 
@@ -23,6 +29,7 @@ import pandas as pd
 from ingest.cfb.play_players import norm
 
 CHECKED_FROM = 2027                # the first window whose rule-3 links must pass `plausible`
+HELD = "held"                      # link_method of a rule-3 link left out until it is reviewed (PORTAL-LINK-HOLD)
 FAMILY = {"QB": "QB", "PRO": "QB", "DUAL": "QB",
           "RB": "RB", "FB": "RB", "APB": "RB",
           "WR": "REC", "TE": "REC",
@@ -69,10 +76,21 @@ def _index(roster: pd.DataFrame) -> tuple[pd.Series, pd.Series, pd.Series, dict,
     return by_team_full, by_full, by_team_il, who, frozenset(r["team"].dropna())
 
 
-def link(portal: pd.DataFrame, rosters: dict[int, pd.DataFrame]) -> pd.DataFrame:
-    """portal (one season key or many) + rosters by season -> portal with player_id and link_method."""
+def reviewed_keys() -> tuple[set, set]:
+    """(school pairs, (entry school, roster school, player id) triples) of `cfb/portal/link_reviewed.csv`."""
+    from cfb.portal.links import reviewed
+    rev = reviewed()
+    return ({(r.entry_school, r.roster_school) for r in rev.itertuples() if not r.player_id},
+            {(r.entry_school, r.roster_school, r.player_id) for r in rev.itertuples() if r.player_id})
+
+
+def link(portal: pd.DataFrame, rosters: dict[int, pd.DataFrame], hold: bool = True) -> pd.DataFrame:
+    """portal (one season key or many) + rosters by season -> portal with player_id and link_method. With hold (the
+    default), a checked window's rule-3 link that nobody has reviewed is left unlinked with the method `held`;
+    `hold=False` gives the link as the rule makes it (the list a person reviews, `cfb/portal/links.py`)."""
     out = []
     cache = {}
+    keys = None
     for t, g in portal.groupby("season"):
         for s in (t - 1, t - 2):
             if s in rosters and s not in cache:
@@ -93,6 +111,11 @@ def link(portal: pd.DataFrame, rosters: dict[int, pd.DataFrame]) -> pd.DataFrame
                     team, rpos = prev[3][c[0]]
                     if not plausible(r.origin, getattr(r, "position", None), team, rpos, prev[4]):
                         break             # left unlinked: rule 4 never saw a name that is unique in the country
+                    if hold:
+                        keys = keys or reviewed_keys()
+                        if (r.origin, team) not in keys[0] and (r.origin, team, c[0]) not in keys[1]:
+                            how = HELD    # left out until a person has looked at him
+                            break
                 pid, how = c[0], method
                 break
             out.append({**r._asdict(), "player_id": pid, "link_method": how})

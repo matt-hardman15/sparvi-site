@@ -3,7 +3,7 @@ name: cfb_player_projection
 title: CFB player projection
 sport: cfb
 status: champion
-version: 2.0.3
+version: 2.0.4
 owner: Matt
 spec: 'For every QB, RB, WR, and TE on an FBS team''s projected roster as of May 1, his season yards at that team:
   QB passing yards on dropbacks, RB rushing yards, WR and TE receiving yards (RB receiving is projected as well),
@@ -539,12 +539,12 @@ backtest:
     decided_by: 'Matt, 2026-12-11: freeze the chance-of-playing term as a candidate for the 2027 test (on the recommendation
       that day). The registered test of a change to the receivers'' yards is the 2027 season (Matt, 2026-12-09:
       2026 was read by 2.0.0''s test, so a variant scored on it would be tuned on a test season)'
-    role: 'a test of the wide receivers'' and tight ends'' yards the board would show if their share were split into
+    role: a test of the wide receivers' and tight ends' yards the board would show if their share were split into
       the chance he plays at all and his share if he plays. A pass licenses making it the next version of this projection
-      for those transfers (registering it is Matt''s decision); nothing is published by this entry, and quarterbacks,
-      running backs, returners and freshmen are not part of it'
-    procedure: 'Candidate yards for a row = the champion''s yards for that row x P(plays) x a(position), so only the
-      share term changes and the plays and the rate are whatever the champion uses. Code: cfb/proj/ypt_regime.py
+      for those transfers (registering it is Matt's decision); nothing is published by this entry, and quarterbacks,
+      running backs, returners and freshmen are not part of it
+    procedure: 'Candidate yards for a row = the champion''s yards for that row x P(plays) x a(position), so only
+      the share term changes and the plays and the rate are whatever the champion uses. Code: cfb/proj/ypt_regime.py
       `calibration_rows`, `play_model` and `play_prob` as merged in sparvi-site #305 (7403bb49); a later change
       to them does not apply to this entry. P(plays): a logistic regression (scikit-learn, L2 with C = 1, inputs
       standardised, a missing input given the calibration rows'' median) of "his share at the destination was above
@@ -553,19 +553,19 @@ backtest:
       share, summed over the calibration rows where the actual share was above zero. Calibration rows: every wide
       receiver and tight end pair of the fit problem in seasons 2022 to 2026, each with the mean out-of-sample prediction
       (clipped to 0..1) of the trials the fit search chooses for 2027, each season predicted from the seasons before
-      it (cfb/research/search.py `walk_forward`, `select`); the search is the served fit''s (space v1, seed 1,
-      40 trials). The 2026 season is read only through the refit path that may read it after the opening (cfb.research.refit).
+      it (cfb/research/search.py `walk_forward`, `select`); the search is the served fit''s (space v1, seed 1, 40
+      trials). The 2026 season is read only through the refit path that may read it after the opening (cfb.research.refit).
       Nothing is fitted to 2027 and nothing is chosen by hand.'
     champion: the receivers' yards the board publishes for the row at the decision date (version 2.0.x or its successor,
       as served); its yards are the champion's column and the candidate's are derived from them
     decision_date: May 1, 2027 (the projection's own decision date, after the spring window)
-    rows: 'Wide receivers and tight ends with a portal entry in the 2027 windows whose destination on record at the
+    rows: Wide receivers and tight ends with a portal entry in the 2027 windows whose destination on record at the
       decision date is an FBS program, each at that program, in the receiving category, where the champion has yards
-      for him. A player who commits after the decision date is outside the test.'
-    frozen: 'Before the first game of the 2027 season, the rows with the champion''s and the candidate''s yards are
-      written to the private bucket once, and the file''s sha256, rows and bytes are added here under `frozen_file`
+      for him. A player who commits after the decision date is outside the test.
+    frozen: Before the first game of the 2027 season, the rows with the champion's and the candidate's yards are
+      written to the private bucket once, and the file's sha256, rows and bytes are added here under `frozen_file`
       (the only edit this entry allows before it is scored). An entry without that hash before the first game is
-      not run.'
+      not run.
     target: His 2027 receiving yards (models/cfb/player_projection/backtest.py `outcome`), 0 if he recorded none
     outcome_window: Season 2027 through the regular season, read as of the Wednesday after its last regular-season
       Saturday; scored again on the full season after the national championship game, and both are reported. The
@@ -580,8 +580,9 @@ backtest:
       as not run and nothing passes
     pass_gate:
       rule: 'both: the 90% interval of the candidate''s paired edge in mean absolute miss over the champion (players
-        resampled, 1,000 draws, seed 7) is below zero, and its rank correlation within position is not lower than the
-        champion''s. The rule the development runs were held to. Last season''s yards are reported and do not gate'
+        resampled, 1,000 draws, seed 7) is below zero, and its rank correlation within position is not lower than
+        the champion''s. The rule the development runs were held to. Last season''s yards are reported and do not
+        gate'
       decided: Matt, 2026-12-11 (the rule of the PROJ-YPT-REGIME runs, set before the first of them)
     development:
       record: cfb/proj/output/development_ypt_regime.json

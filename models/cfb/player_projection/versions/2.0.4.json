@@ -1,0 +1,46 @@
+{
+  "model": "cfb_player_projection",
+  "version": "2.0.4",
+  "status": "champion",
+  "registered": "2026-12-11",
+  "note": "PORTAL-LINK-HOLD (Dec 11 2026): the shared link code holds an unreviewed rule-3 link from the 2027 window; no earlier window's link changes, so no fitted model or metric moves.",
+  "code_hash": "706e465a9bea6f1861daf319f2cf8ccbb2eba6bc9e42746e6a012c1bfc2a6e21",
+  "code_files": {
+    "cfb/proj/pit.py": "902dee777c2765d5a40aecb3a3f8a000285ad2677511c79b4ba5e858395a02f1",
+    "cfb/proj/rebuilt.py": "3c9a05b513a66e9a6ed4e0964fbd2bbc2b38011efa7b104461746452e66df01a",
+    "cfb/proj/shares.py": "830bcad2c953eb9750f40cdb34dabc4aecfa45460c293210a09fe50fc6f1ebe0",
+    "cfb/proj/efficiency.py": "ce681798c7f31519c9fbeab9352f4e458945673effa162858fe595f43de8d871",
+    "cfb/fit/data.py": "58dff391f57113c66753217c112f80a11d54dcfb06f14cc9c7ae8b6a74247958",
+    "cfb/fit/labels.py": "a316956e9dacf516f0922bb3f7e19ea787a0906e92e255727aa2b69dc0973b7e",
+    "cfb/fit/model.py": "3c9785af11ca7bf354054b5ccd58d888582aa122ffd074bb003c96004152117e",
+    "cfb/fit/portal.py": "73fc57aa1553aa8ec29c0c7494ae41ce003244635bad280c932e2c2c43d545e3",
+    "cfb/profile/engine.py": "4d993a4d527b7cc8b68979568514f2445e82db5da02a8feb3bcb8e40c427244f",
+    "cfb/profile/events.py": "18100af1fd2f1b842dda1a3fa863876abefb27fdb880cd3a3911941c15f2d926",
+    "cfb/profile/features.yml": "f52e62e8ebb04074e7d43bad45ae1a650bdd34f77dc8cf7871511024e7b92255",
+    "ingest/cfb/play_players.py": "71bf3bacfefaa6ced314f02f869a81d69168885118531cdd16ab5a4813851cec",
+    "football/common/filters.py": "9bfebc5125b691525638b33ceaea2b563148334ae2ea17fe11572571b04f65a2"
+  },
+  "training_data": "not hashed (raw data not present)",
+  "artifacts": {
+    "cfb/proj/output/assemble_dev.json": "d3ce8f9036614e923dc4f868d66d3ff269f7a5a5cd358bfa674923b4dfd4dde4",
+    "cfb/proj/output/interval_bins.json": "e6d605bc9a8504347d18bca6b60b78e134541cfc31a6afc8a1343d0f13071ffa",
+    "cfb/proj/output/development_rebuilt.json": "214d27c18939b364a2f40613eacf4a951ba5df547cf415356b7f451f34833fd4",
+    "cfb/proj/output/development_rebuilt_ranges.json": "699067c8bc156b98f2fa281c27e1d048cb54312b55aed3e07c1a07011b1d9698",
+    "cfb/research/output/vault_2026_yards_first.json": "407e11a3a29580e70d84abbeccc6236c246a2ba468ed8ad164d54bcf7c416824"
+  },
+  "eval": {
+    "set": "Development seasons 2016-2020, every piece leave-one-season-out: projected-roster players, projected vs. actual season yards by category. The registered numbers are development numbers; the test is the backtest below.",
+    "set_keys": {
+      "n_wr": 11403
+    },
+    "primary": "r_wr_dev",
+    "higher_is_better": true
+  },
+  "metrics": {
+    "r_qb_dev": 0.5312,
+    "r_rb_dev": 0.5497,
+    "r_wr_dev": 0.4997,
+    "r_te_dev": 0.4885,
+    "coverage80_wr_dev": 0.7937
+  }
+}

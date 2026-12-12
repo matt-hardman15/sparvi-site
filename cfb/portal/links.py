@@ -6,7 +6,9 @@ school really is another one, the site says a man is transferring who has said n
 at SE Louisiana stood in for a Purdue edge the wire calls by another first name, and Iowa's quarterback for a
 Division II receiver. The rule is the fit model's code and is not changed here. This module lists what it links
 (`by_name_alone`) and holds the list of those that were looked at (`link_reviewed.csv`); the standing test
-(`plausibility/cfb.py`) fails while a published player is linked this way and is not on that list.
+(`plausibility/cfb.py`) fails if a published player is linked this way and is not on that list. Since PORTAL-LINK-HOLD
+(Dec 11 2026) the link itself leaves such an entry out until he is reviewed (`cfb.fit.portal.link`, method `held`), so
+the test lists who is held instead of stopping the board.
 
 A reviewed row is either two spellings of one school (no player id: it covers every player there) or one player (his
 roster id: the schools differ and he is still the same man, e.g. an entry that names a school he left). A link to the
@@ -41,7 +43,7 @@ def by_name_alone(L, t: int, as_of) -> pd.DataFrame:
         return pd.DataFrame(columns=COLUMNS)
     filed = pd.to_datetime(p["transferDate"], utc=True, errors="coerce").dt.tz_localize(None)
     rosters = {s: L.load(f"players_roster_{s}", min(as_of, M.done(s))) for s in (t - 2, t - 1)}
-    lk = link(p[(filed <= as_of).to_numpy()].assign(season=t), rosters)
+    lk = link(p[(filed <= as_of).to_numpy()].assign(season=t), rosters, hold=False)    # every link the rule makes, held or not
     lk = lk[lk["link_method"] == NAME_ALONE]
     r = rosters[t - 1].assign(id=rosters[t - 1]["id"].astype(str)).drop_duplicates("id").set_index("id")
     return pd.DataFrame({
@@ -56,6 +58,16 @@ def reviewed(path: Path | None = None) -> pd.DataFrame:
     """The reviewed list: entry_school, roster_school, player_id ('' for a school's two spellings), reason."""
     df = pd.read_csv(path or REVIEWED, dtype=str, comment="#", keep_default_na=False)
     return df[["entry_school", "roster_school", "player_id", "reason"]]
+
+
+def held(rows: pd.DataFrame, rev: pd.DataFrame) -> list[str]:
+    """The entries linked by name alone that nobody has reviewed: the link leaves them out (PORTAL-LINK-HOLD)."""
+    schools = {(r.entry_school, r.roster_school) for r in rev.itertuples() if not r.player_id}
+    players = {(r.entry_school, r.roster_school, r.player_id) for r in rev.itertuples() if r.player_id}
+    return [f"{r.name} ({r.position} at {r.entry_school}; the roster player is "
+            f"{r.roster_position if isinstance(r.roster_position, str) else '(no position)'} at {r.roster_school}, id {r.player_id})"
+            for r in rows.itertuples()
+            if (r.entry_school, r.roster_school) not in schools and (r.entry_school, r.roster_school, r.player_id) not in players]
 
 
 def unreviewed(rows: pd.DataFrame, published: set[str], rev: pd.DataFrame) -> tuple[list[str], int]:
