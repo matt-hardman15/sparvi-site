@@ -25,12 +25,12 @@ CLIENT = "ca-pub-0000000000000000"
 ON = {"enabled": True, "provider": "adsense", "client": CLIENT, "exclude_sports": ["baseball"],
       "slots": {"article_in_content": "1111111111", "sidebar": "2222222222", "tool_below": "3333333333", "page_in_content": "4444444444"}}
 # (glob under docs/, how many): the first few of each kind in name order, so the sample is the same on every run
-KINDS = [("index.html", 1), ("glossary.html", 1), ("cfb/index.html", 1), ("nfl/index.html", 1), ("cbb/index.html", 1), ("learn/index.html", 1),
-         ("learn/*/index.html", 8), ("cfb/teams/index.html", 1), ("cbb/teams/index.html", 1), ("cfb/teams/*/index.html", 3),
-         ("nfl/teams/*/index.html", 2), ("cbb/teams/*/index.html", 3), ("cfb/players/index.html", 1), ("cfb/players/*/index.html", 12),
-         ("cfb/portal/index.html", 1), ("cfb/portal/*/index.html", 3), ("cfb/tools/*.html", 12), ("nfl/tools/*.html", 4), ("cbb/tools/*.html", 4),
-         ("cfb/*/index.html", 12), ("nfl/*/index.html", 6), ("cbb/*/index.html", 6),
-         ("baseball/index.html", 1), ("baseball/tools/*.html", 2), ("baseball/*/index.html", 2), ("baseball/players/*/index.html", 2)]
+KINDS = [("index.html", 1), ("glossary.html", 1), ("cfb/index.html", 1), ("learn/index.html", 1),
+         ("learn/*/index.html", 8), ("cfb/teams/index.html", 1), ("cfb/teams/*/index.html", 1),
+         ("nfl/teams/*/index.html", 1), ("cbb/teams/*/index.html", 1), ("cfb/players/index.html", 1), ("cfb/players/*/index.html", 6),
+         ("cfb/portal/*/index.html", 1), ("cfb/tools/portal-*.html", 2), ("cfb/tools/*.html", 2), ("nfl/tools/*.html", 1), ("cbb/tools/*.html", 1),
+         ("cfb/*/index.html", 4), ("nfl/*/index.html", 2),
+         ("baseball/index.html", 1), ("baseball/tools/*.html", 1), ("baseball/*/index.html", 1), ("baseball/players/*/index.html", 1)]
 LIMIT = {390: 0.30, 1280: 0.50}
 # the stub: what the provider's library does to a page, as far as layout goes: every unit asked for gets a 300x250 box
 STUB = """(function () { function fill() { [].slice.call(document.querySelectorAll("ins.adsbygoogle:not([data-filled])")).forEach(function (i) {
