@@ -50,11 +50,21 @@ def test_no_unresolved_prose_numbers():
 
 
 def test_no_ads_while_switched_off():
-    """site/_ads.yml is committed off: no page has a slot, the loader or the provider's host, and there is no ads.txt."""
+    """site/_ads.yml is committed off: no page has a slot, the loader or the provider's host, and there is no ads.txt.
+    Connected for review (a publisher id, switch off): still no slot on any page, nothing of the provider's on a
+    baseball page or /me/, and ads.txt is there."""
     sys.path.insert(0, str(ROOT / "site" / "build"))
     import ads
-    if ads.is_on(ads.load_config()):
+    cfg = ads.load_config()
+    if ads.is_on(cfg):
         pytest.skip("ads are on in site/_ads.yml")
+    if ads.state(cfg) == "connected":
+        pages = {p.relative_to(DOCS).as_posix(): p.read_text(encoding="utf-8") for p in DOCS.rglob("*.html")}
+        bad = [r for r, h in pages.items() if re.search("ad-slot|data-ad-client", h)
+               or (not ads.carries_code(r, cfg["exclude_sports"]) and re.search("adsbygoogle|googlesyndication|google-adsense", h))]
+        assert not bad, f"connected for review: an ad slot, or ad code on a page that never carries it: {bad[:20]}"
+        assert "google-adsense-account" in pages["index.html"] and (DOCS / "ads.txt").exists()
+        return
     bad = [p.relative_to(DOCS).as_posix() for p in DOCS.rglob("*.html")
            if re.search("ad-slot|adsbygoogle|googlesyndication", p.read_text(encoding="utf-8"))]
     assert not bad, f"pages with ad markup while ads are off: {bad[:20]}"

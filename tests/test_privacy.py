@@ -2,8 +2,9 @@
 the two loaders in site/_partials/metadata.html. Umami runs only on sparvi.io and never records search text. Google
 Analytics (GROWTH-1) runs only on sparvi.io, for analytics alone, without cookies where consent would be needed, and
 the About page says it is there.
-The ad provider's host is allowed only while site/_ads.yml has ads on (enabled, with a publisher id); off, a page
-that names it fails here like any other host."""
+The ad provider's host is allowed only while site/_ads.yml has ads on (enabled, with a publisher id) or the site is
+connected for Google's review (a publisher id, switch off: REV-1); off, a page that names it fails here like any
+other host."""
 import re
 import sys
 
@@ -20,11 +21,12 @@ ANALYTICS = {"cloud.umami.is", "www.googletagmanager.com"}
 
 
 def allowed_hosts(cfg: dict) -> set[str]:
-    return ANALYTICS | (ads.HOSTS if ads.is_on(cfg) else set())
+    return ANALYTICS | (ads.HOSTS if ads.state(cfg) != "off" else set())
 
 
 def test_ad_hosts_are_allowed_only_when_ads_are_on():
-    assert allowed_hosts({"enabled": False, "client": "ca-pub-0000000000000000"}) == ANALYTICS
+    assert allowed_hosts({"enabled": False, "client": ""}) == ANALYTICS
+    assert allowed_hosts({"enabled": False, "client": "ca-pub-0000000000000000"}) == ANALYTICS | {"pagead2.googlesyndication.com"}
     assert allowed_hosts({"enabled": True, "client": ""}) == ANALYTICS
     assert allowed_hosts({"enabled": True, "client": "ca-pub-0000000000000000"}) == ANALYTICS | {"pagead2.googlesyndication.com"}
 

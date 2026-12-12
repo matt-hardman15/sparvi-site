@@ -29,6 +29,13 @@ The loader (one inline script on pages with a slot) runs only on sparvi.io, asks
 and within 200px of the viewport, and never asks for an in-content slot that is on the first screen once the page has
 loaded (a short tool page on a tall screen): that slot keeps its space and stays empty.
 
+Connected (REV-1): a `client` with `enabled: false`. The site is connected to the AdSense account for Google's review and
+shows no ad: no slot anywhere. This step then writes `ads.txt`, and in the head of every page outside the excluded
+sports and `/me/` the account's meta tag (what Google's check reads) and a short script that loads the AdSense
+library on sparvi.io only, after the page has loaded, never for an automated browser and never under Do Not Track,
+Global Privacy Control or the `/me/` switch. Auto ads stay off in the account, so the library has nothing to show. The
+About page's privacy section says the script is there.
+
 Run twice, it writes the same bytes; turned off again, it restores the bytes it found.
 """
 from __future__ import annotations
@@ -69,6 +76,13 @@ COPY = [
      "European Economic Area, the United Kingdom and Switzerland are asked for consent first, through Google’s certified consent "
      'message. You can change what Google uses to choose ads in <a href="https://adssettings.google.com">Google’s ad settings</a>.</p>'),
 ]
+# Connected for review, no ads yet: only the sentence that says there is no ad network changes.
+CONNECT_COPY = {
+    1: "There are no ads and no other analytics.</p>\n"
+       "<p>Google AdSense is reviewing the site before any ad is shown. During the review Google’s ad script loads on most pages "
+       "(never on a baseball page) and shows nothing. It is not loaded if your browser sends Do Not Track or Global Privacy Control.</p>",
+}
+NO_CODE = ("me/", "me.html")                         # with the excluded sports, the pages the connection code never goes on
 COPY_BLOCK = re.compile(r"<!-- ads-copy (\d+) -->.*?<!-- /ads-copy -->", re.S)
 
 
@@ -121,6 +135,13 @@ def is_on(cfg: dict) -> bool:
     return cfg.get("enabled") is True and bool(str(cfg.get("client") or "").strip())
 
 
+def state(cfg: dict) -> str:
+    """"on" (ads), "connected" (a publisher id with the switch off: the account's code and ads.txt, no ad) or "off"."""
+    if is_on(cfg):
+        return "on"
+    return "connected" if cfg.get("enabled") is False and str(cfg.get("client") or "").strip() else "off"
+
+
 def check(cfg: dict) -> None:
     if cfg.get("provider") != "adsense":
         raise SystemExit(f"ads: provider {cfg.get('provider')!r} is not supported (adsense only)")
@@ -129,6 +150,42 @@ def check(cfg: dict) -> None:
     for name, unit in cfg["slots"].items():
         if name not in SLOTS or not re.fullmatch(r"\d*", str(unit)):
             raise SystemExit(f"ads: slot {name!r}: {unit!r} (known slots: {', '.join(SLOTS)}; a unit id is digits)")
+
+
+def connect_head(client: str) -> str:
+    """What a connected page carries in its head: the account's meta tag, and the library on sparvi.io for a person."""
+    return f"""<meta name="google-adsense-account" content="{client}">
+<script>
+/* AdSense site review (site/build/ads.py, REV-1): the account's library and no ad unit. Auto ads are off in the
+   account. Only on sparvi.io, after the page has loaded; never for an automated browser, under Do Not Track or Global
+   Privacy Control, or in a browser that opened /me/. */
+(function () {{
+  if (location.hostname !== "sparvi.io" || navigator.webdriver) return;
+  var off; try {{ off = localStorage.getItem("umami.disabled"); }} catch (e) {{ off = null; }}
+  if (off || navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.globalPrivacyControl) return;
+  function add() {{
+    var s = document.createElement("script");
+    s.async = true;
+    s.crossOrigin = "anonymous";
+    s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={client}";
+    document.head.appendChild(s);
+  }}
+  if (document.readyState === "complete") setTimeout(add, 1000);
+  else window.addEventListener("load", function () {{ setTimeout(add, 1000); }});
+}})();
+</script>"""
+
+
+def carries_code(rel_path: str, exclude_sports=()) -> bool:
+    """A connected page carries the account's code unless it belongs to an excluded sport or is `/me/`."""
+    return rel_path.split("/")[0] not in set(exclude_sports) and not rel_path.startswith(NO_CODE)
+
+
+def connect(page: str, client: str) -> str:
+    if "</head>" not in page:
+        return page
+    at = page.index("</head>")
+    return page[:at] + BEGIN + connect_head(client) + END + "\n" + page[at:]
 
 
 # ---- which pages ----
@@ -314,11 +371,15 @@ def place(page: str, slots: set[str], cfg: dict) -> tuple[str, list[str]]:
     return "".join(out) + page[prev:], [name for _, name, _ in inserts if name]
 
 
-def about(page: str) -> str:
-    """The About page's copy with ads on. Raises if a sentence it must replace is not there."""
+def about(page: str, connected: bool = False) -> str:
+    """The About page's copy with ads on, or while connected for review. Raises if a sentence it must replace is not there."""
     for i, (old, new) in enumerate(COPY):
+        if connected:
+            if i not in CONNECT_COPY:
+                continue
+            new = CONNECT_COPY[i]
         if page.count(old) != 1:
-            raise SystemExit(f"ads: about.html: expected exactly one {old!r} to replace while ads are on; found {page.count(old)}. "
+            raise SystemExit(f"ads: about.html: expected exactly one {old!r} to replace while ads are on or connected; found {page.count(old)}. "
                              "The page was reworded: update COPY in site/build/ads.py so it cannot say the site has no ads.")
         page = page.replace(old, f"<!-- ads-copy {i} -->{new}<!-- /ads-copy -->")
     return page
@@ -333,7 +394,8 @@ def run(out: Path, cfg: dict, tools: list[str]) -> dict[str, list[str]]:
     on = is_on(cfg)
     if cfg.get("enabled") is True and not on:
         print("ads: WARNING: enabled is true but client is empty in _ads.yml: ads stay off")
-    if on:
+    connected = state(cfg) == "connected"
+    if on or connected:
         check(cfg)
     done: dict[str, list[str]] = {}
     for f in sorted(out.rglob("*.html")):
@@ -349,11 +411,18 @@ def run(out: Path, cfg: dict, tools: list[str]) -> dict[str, list[str]]:
                     done[rel] = placed
             if rel == ABOUT:
                 page = about(page)
+        elif connected:
+            if carries_code(rel, cfg["exclude_sports"]):
+                page = connect(page, cfg["client"])
+                if page is not had and BEGIN in page:
+                    done[rel] = []
+            if rel == ABOUT:
+                page = about(page, connected=True)
         if page != had:
             with open(f, "w", encoding="utf-8", newline="") as fh:
                 fh.write(page)
     txt = out / "ads.txt"
-    if on:
+    if on or connected:
         txt.write_text(ads_txt(cfg["client"]), encoding="utf-8", newline="\n")
     elif txt.exists():
         txt.unlink()
@@ -367,6 +436,9 @@ def main() -> int:
         n = sum(len(v) for v in done.values())
         print(f"ads: ON: {n} slots on {len(done)} article and tool pages; ads.txt written"
               + (f"; no ads on {', '.join(cfg['exclude_sports'])} pages" if cfg["exclude_sports"] else ""))
+    elif state(cfg) == "connected":
+        print(f"ads: CONNECTED for review, no ad: the account's code on {len(done)} pages; ads.txt written"
+              + (f"; none on {', '.join(cfg['exclude_sports'])} pages" if cfg["exclude_sports"] else ""))
     else:
         print("ads: off (site/_ads.yml): no slots, no script, no ads.txt")
     return 0
