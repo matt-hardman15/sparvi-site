@@ -1,0 +1,48 @@
+name: weekly-email
+
+# The weekly ratings email (REV-6). Writes the email from the committed site data and saves it in Kit as a DRAFT.
+# It never sends: the draft is read and sent by hand in Kit. Nothing is written when no rating page has a week an
+# earlier email did not cover. Commits nothing.
+# By hand: `check` asks Kit only who the key belongs to (plan, whether sending is set up); `print` shows the email in
+# the log without touching Kit. Logs here are public: the script prints no address and never the key.
+
+on:
+  schedule:
+    - cron: "0 15 * 1-2,9-12 3"   # Wednesdays Sep-Feb, the day after the NFL refresh (college football refreshes Sun/Mon)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check = test the key; print = show the email in the log; draft = save it in Kit as a draft"
+        type: choice
+        options: [check, print, draft]
+        default: check
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-email
+  cancel-in-progress: false
+
+jobs:
+  email:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      KIT_API_KEY: ${{ secrets.KIT_API_KEY }}
+      MODE: ${{ github.event_name == 'schedule' && 'draft' || inputs.mode }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      # The runner's own Python 3.12: the script uses the standard library only.
+      - name: Test the key (plan and sending set-up; no address is printed)
+        if: env.MODE == 'check'
+        run: python3 scripts/weekly_email.py --check
+
+      - name: Show the email (Kit is not asked anything)
+        if: env.MODE == 'print'
+        run: python3 scripts/weekly_email.py
+
+      - name: Save this week's email in Kit as a draft
+        if: env.MODE == 'draft' && github.ref == 'refs/heads/main'
+        run: python3 scripts/weekly_email.py --draft
