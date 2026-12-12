@@ -1,6 +1,6 @@
 ---
 title: "Oklahoma State Cowboys"
-pagetitle: "Oklahoma State football 2026: power rating by week"
+pagetitle: "Oklahoma State football 2026: 8–4, 47th of 138"
 description: "Oklahoma State (Big 12) through week 14 of 2026: 8–4, power rating +4.3, 47th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

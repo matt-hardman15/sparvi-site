@@ -83,9 +83,15 @@ def poll_sentence(t: dict, ap_date: str | None) -> str:
 
 
 def titles(t: dict, label: str, n: int, ap_date: str | None = None) -> tuple[str, str]:
-    """Title: the team and what people search for it (its ranking), then the season. Description: its current numbers."""
+    """Title: the team and what people search for it (its ranking), then the answer and the season (GSC-2, Dec 2026: lead
+    with the search's words, then the number that answers it). The rank is Sparvi's, never the NCAA's NET: the site's
+    name follows every title, and the description says whose rating it is. Before a game, the words alone.
+    Description: its current numbers."""
     name = t["team"]
-    opts = [f"{name} basketball ranking and ratings, {label}", f"{name} basketball ranking, {label}", f"{name} basketball {label}", name]
+    rk = f"{ordinal(t['rank'])} of {n}"
+    played = [f"{name} basketball ranking: {rk}, {t['w']}–{t['l']}, {label}", f"{name} basketball ranking: {rk} in {label}",
+              f"{name} basketball ranking, {label}: {ordinal(t['rank'])}", f"{name} basketball {label}: {rk}, {t['w']}–{t['l']}", f"{name} basketball {label}: {rk}"] if t["w"] + t["l"] else []
+    opts = [*played, f"{name} basketball ranking and ratings, {label}", f"{name} basketball ranking, {label}", f"{name} basketball {label}", name]
     title = next(x for x in opts if len(x) <= TITLE_BUDGET)
     lead = f"{name} is {t['w']}–{t['l']} in {label}: {ordinal(t['rank'])} of {n} in Sparvi's net rating ({sgn(t['net'])})"
     poll = "" if ap_date is None else f", No. {t['ap']} in the AP poll" if t.get("ap") else ", not in the AP Top 25"

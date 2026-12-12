@@ -1,6 +1,6 @@
 ---
 title: "UCF Knights"
-pagetitle: "UCF football 2026: power rating by week"
+pagetitle: "UCF football 2026: 6–6, 70th in power rating"
 description: "UCF (Big 12) through week 14 of 2026: 6–6, power rating −0.9, 70th of 138 FBS teams. Offense, defense, AP and CFP ranks and every game by week, 2014–2026."
 image: preview.png
 page-layout: full

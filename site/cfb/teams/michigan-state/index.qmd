@@ -1,6 +1,6 @@
 ---
 title: "Michigan State Spartans"
-pagetitle: "Michigan State football 2026: power rating by week"
+pagetitle: "Michigan State football 2026: 4–8, 85th of 138"
 description: "Michigan State (Big Ten) through week 14 of 2026: 4–8, power rating −3.8, 85th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

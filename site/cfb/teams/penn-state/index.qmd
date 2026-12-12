@@ -1,6 +1,6 @@
 ---
 title: "Penn State Nittany Lions"
-pagetitle: "Penn State football 2026: power rating by week"
+pagetitle: "Penn State football 2026: 7–5, 30th in power rating"
 description: "Penn State (Big Ten) through week 14 of 2026: 7–5, power rating +9.6, 30th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

@@ -1,6 +1,6 @@
 ---
 title: "Louisville Cardinals"
-pagetitle: "Louisville football 2026: power rating by week"
+pagetitle: "Louisville football 2026: 8–4, 18th in power rating"
 description: "Louisville (ACC) through week 14 of 2026: 8–4, power rating +13.4, 18th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

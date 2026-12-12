@@ -1,6 +1,6 @@
 ---
 title: "NC State Wolfpack"
-pagetitle: "NC State football 2026: power rating by week"
+pagetitle: "NC State football 2026: 5–7, 80th in power rating"
 description: "NC State (ACC) through week 14 of 2026: 5–7, power rating −3.2, 80th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

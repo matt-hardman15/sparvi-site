@@ -1,6 +1,6 @@
 ---
 title: "Utah State Aggies"
-pagetitle: "Utah State football 2026: power rating by week"
+pagetitle: "Utah State football 2026: 5–7, 83rd in power rating"
 description: "Utah State (Pac-12) through week 14 of 2026: 5–7, power rating −3.7, 83rd of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

@@ -1,6 +1,6 @@
 ---
 title: "Liberty Flames"
-pagetitle: "Liberty football 2026: power rating by week"
+pagetitle: "Liberty football 2026: 11–2, 22nd in power rating"
 description: "Liberty (Conference USA) through week 14 of 2026: 11–2, power rating +10.9, 22nd of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

@@ -23,10 +23,18 @@ def fit(options: list[str], lo: int, hi: int, what: str) -> str:
     raise ValueError(f"no {what} fits {lo}-{hi} characters: {options}")
 
 
-def page_title(name: str, season: int) -> str:
+def page_title(name: str, season: int, L: League | None = None, tid: str | None = None) -> str:
     """The page's <title>, without the site's suffix: the team, the season its page opens on (a former FBS team's
-    last FBS season), then what the page shows. The first option that fits; every option keeps the team and season."""
-    return fit([f"{name} football {season}: power rating by week", f"{name} football {season}: power rating",
+    last FBS season), then the answer the page gives: its record and power rank, as the tiles print them (GSC-2,
+    Dec 2026), or with no rating what the page shows. The first option that fits; every option keeps the team and
+    season. A program with a portal page keeps this title on its team page (PORTAL-PROGRAM): the portal's own page
+    answers the portal search."""
+    rated = []
+    if L is not None and tid is not None and L.val(tid, "power") is not None:
+        rank, rec = power_rank(L, tid), L.record(tid)
+        rated = [f"{name} football {season}: {rec}, {rank} in power rating", f"{name} football {season}: {rec}, {rank} of {power_n(L)}",
+                 f"{name} football {season}: {rec}, {rank}", f"{name} {season}: {rec}, {rank}"]
+    return fit([*rated, f"{name} football {season}: power rating by week", f"{name} football {season}: power rating",
                 f"{name} {season}: power rating by week", f"{name} football {season}", f"{name} {season}"],
                1, TITLE_MAX, f"title for {name}")
 

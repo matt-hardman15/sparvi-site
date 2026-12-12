@@ -1,6 +1,6 @@
 ---
 title: "Louisiana Ragin' Cajuns"
-pagetitle: "Louisiana football 2026: power rating by week"
+pagetitle: "Louisiana football 2026: 9–3, 60th in power rating"
 description: "Louisiana (Sun Belt) through week 14 of 2026: 9–3, power rating +1.4, 60th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

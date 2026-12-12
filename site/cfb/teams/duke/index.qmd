@@ -1,6 +1,6 @@
 ---
 title: "Duke Blue Devils"
-pagetitle: "Duke football 2026: power rating by week"
+pagetitle: "Duke football 2026: 7–5, 31st in power rating"
 description: "Duke (ACC) through week 14 of 2026: 7–5, power rating +8.9, 31st of 138 FBS teams. Offense, defense, AP and CFP ranks and every game by week, 2014–2026."
 image: preview.png
 page-layout: full

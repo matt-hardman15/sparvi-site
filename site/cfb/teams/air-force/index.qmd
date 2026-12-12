@@ -1,6 +1,6 @@
 ---
 title: "Air Force Falcons"
-pagetitle: "Air Force football 2026: power rating by week"
+pagetitle: "Air Force football 2026: 9–3, 62nd in power rating"
 description: "Air Force (Mountain West) through week 14 of 2026: 9–3, power rating +1.1, 62nd of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

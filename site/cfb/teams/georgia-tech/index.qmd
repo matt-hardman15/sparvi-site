@@ -1,6 +1,6 @@
 ---
 title: "Georgia Tech Yellow Jackets"
-pagetitle: "Georgia Tech football 2026: power rating by week"
+pagetitle: "Georgia Tech football 2026: 3–9, 104th of 138"
 description: "Georgia Tech (ACC) through week 14 of 2026: 3–9, power rating −7.1, 104th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

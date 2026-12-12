@@ -1,6 +1,6 @@
 ---
 title: "Western Michigan Broncos"
-pagetitle: "Western Michigan football 2026: power rating"
+pagetitle: "Western Michigan football 2026: 8–4, 79th of 138"
 description: "Western Michigan (Mid-American) through week 14 of 2026: 8–4, power rating −2.8, 79th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

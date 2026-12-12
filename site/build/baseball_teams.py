@@ -149,14 +149,19 @@ def page_body(level, club, info, season, hit, pit, players, href, through: str, 
     return "\n".join(x for x in out if x)
 
 
-def titles(level: str, name: str, season: int) -> tuple[str, str]:
+def titles(level: str, name: str, season: int, n_hit: int | None = None, n_pit: int | None = None) -> tuple[str, str]:
+    """Title: the club, the season and what the page holds, led by how many players it grades (GSC-2, Dec 2026: the
+    counts the page's tables have). Description: what each table shows."""
     budget = 60 - len(" – Sparvi")
     if level == "AAA":
-        t = [f"{name} {season} roster: Statcast profiles", f"{name} {season} Statcast roster", f"{name} {season}"]
+        t = [*([f"{name} {season} roster: {n_hit} hitters, {n_pit} pitchers", f"{name} {season}: {n_hit} hitters, {n_pit} pitchers"]
+               if n_hit and n_pit else []),
+             f"{name} {season} roster: Statcast profiles", f"{name} {season} Statcast roster", f"{name} {season}"]
         d = [f"{name} {season} Triple-A roster: every hitter's swing decisions and contact quality and every pitcher's Stuff+, with links to full profiles.",
              f"{name} {season} Triple-A roster: hitters' swing decisions and contact quality, pitchers' Stuff+, and full player profiles."]
     else:
-        t = [f"{name} {season} pitching staff: Stuff+ grades", f"{name} {season} pitchers: Stuff+", f"{name} {season} pitchers"]
+        t = [*([f"{name} {season}: Stuff+ for {n_pit} pitchers", f"{name} {season}: {n_pit} pitchers' Stuff+"] if n_pit else []),
+             f"{name} {season} pitching staff: Stuff+ grades", f"{name} {season} pitchers: Stuff+", f"{name} {season} pitchers"]
         d = [f"{name} {season} pitching staff: Stuff+, Location+, Pitching+, and results for every pitcher with 100+ MLB pitches, with full profiles.",
              f"{name} {season} pitchers: Stuff+, Location+, Pitching+, and results for every pitcher with 100+ MLB pitches."]
     title = next(x for x in t if len(x) <= budget)
@@ -175,7 +180,7 @@ def build(players: list[dict], data: Path, season: int, href: Callable[[dict], s
         hit, pit = roster(players, "AAA", club)
         org = info["org"]
         link = f'Affiliate of the <a href="/{path("MLB", org)}/">{e(MLB.get(org, org))}</a>'
-        title, desc = titles("AAA", info["name"], season)
+        title, desc = titles("AAA", info["name"], season, len(hit), len(pit))
         u = f"{jsonld.BASE}{path('AAA', club)}/"
         pages.append({"path": path("AAA", club), "title": title, "h1": info["name"], "desc": desc, "hit": hit, "pit": pit,
                       "ld": jsonld.sports_team(u, info["name"], "Baseball", "Triple-A", MLB.get(org, org)),
@@ -186,7 +191,7 @@ def build(players: list[dict], data: Path, season: int, href: Callable[[dict], s
         _, pit = roster(players, "MLB", org)
         club = aff.get(org)
         link = (f'Triple-A affiliate: <a href="/{path("AAA", club)}/">{e(cl[club]["name"])}</a>' if club else "")
-        title, desc = titles("MLB", name, season)
+        title, desc = titles("MLB", name, season, None, len(pit))
         u = f"{jsonld.BASE}{path('MLB', org)}/"
         pages.append({"path": path("MLB", org), "title": title, "h1": name, "desc": desc, "hit": [], "pit": pit,
                       "ld": jsonld.sports_team(u, name, "Baseball", "MLB"),

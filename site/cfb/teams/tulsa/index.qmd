@@ -1,6 +1,6 @@
 ---
 title: "Tulsa Golden Hurricane"
-pagetitle: "Tulsa football 2026: power rating by week"
+pagetitle: "Tulsa football 2026: 7–5, 53rd in power rating"
 description: "Tulsa (American Athletic) through week 14 of 2026: 7–5, power rating +2.7, 53rd of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

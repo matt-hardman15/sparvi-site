@@ -1,6 +1,6 @@
 ---
 title: "Kentucky Wildcats"
-pagetitle: "Kentucky football 2026: power rating by week"
+pagetitle: "Kentucky football 2026: 8–4, 50th in power rating"
 description: "Kentucky (SEC) through week 14 of 2026: 8–4, power rating +4.0, 50th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

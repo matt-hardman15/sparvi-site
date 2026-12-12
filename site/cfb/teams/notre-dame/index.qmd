@@ -1,6 +1,6 @@
 ---
 title: "Notre Dame Fighting Irish"
-pagetitle: "Notre Dame football 2026: power rating by week"
+pagetitle: "Notre Dame football 2026: 11–1, 2nd in power rating"
 description: "Notre Dame (FBS Independents) through week 14 of 2026: 11–1, power rating +26.3, 2nd of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

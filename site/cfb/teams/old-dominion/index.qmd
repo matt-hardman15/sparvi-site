@@ -1,6 +1,6 @@
 ---
 title: "Old Dominion Monarchs"
-pagetitle: "Old Dominion football 2026: power rating by week"
+pagetitle: "Old Dominion football 2026: 3–9, 123rd of 138"
 description: "Old Dominion (Sun Belt) through week 14 of 2026: 3–9, power rating −13.6, 123rd of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

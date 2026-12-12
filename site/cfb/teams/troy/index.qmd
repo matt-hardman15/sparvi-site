@@ -1,6 +1,6 @@
 ---
 title: "Troy Trojans"
-pagetitle: "Troy football 2026: power rating by week"
+pagetitle: "Troy football 2026: 4–8, 119th in power rating"
 description: "Troy (Sun Belt) through week 14 of 2026: 4–8, power rating −12.4, 119th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

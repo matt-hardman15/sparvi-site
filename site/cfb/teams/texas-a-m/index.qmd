@@ -1,6 +1,6 @@
 ---
 title: "Texas A&M Aggies"
-pagetitle: "Texas A&M football 2026: power rating by week"
+pagetitle: "Texas A&M football 2026: 4–8, 44th in power rating"
 description: "Texas A&M (SEC) through week 14 of 2026: 4–8, power rating +4.6, 44th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

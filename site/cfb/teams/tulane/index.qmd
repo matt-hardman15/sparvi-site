@@ -1,6 +1,6 @@
 ---
 title: "Tulane Green Wave"
-pagetitle: "Tulane football 2026: power rating by week"
+pagetitle: "Tulane football 2026: 6–6, 106th in power rating"
 description: "Tulane (American Athletic) through week 14 of 2026: 6–6, power rating −7.6, 106th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

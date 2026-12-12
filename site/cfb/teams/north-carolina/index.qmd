@@ -1,6 +1,6 @@
 ---
 title: "North Carolina Tar Heels"
-pagetitle: "North Carolina football 2026: power rating by week"
+pagetitle: "North Carolina football 2026: 6–6, 43rd of 138"
 description: "North Carolina (ACC) through week 14 of 2026: 6–6, power rating +4.7, 43rd of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

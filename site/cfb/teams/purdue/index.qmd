@@ -1,6 +1,6 @@
 ---
 title: "Purdue Boilermakers"
-pagetitle: "Purdue football 2026: power rating by week"
+pagetitle: "Purdue football 2026: 3–9, 95th in power rating"
 description: "Purdue (Big Ten) through week 14 of 2026: 3–9, power rating −5.8, 95th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

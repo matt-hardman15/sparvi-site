@@ -1,6 +1,6 @@
 ---
 title: "Louisiana Tech Bulldogs"
-pagetitle: "Louisiana Tech football 2026: power rating by week"
+pagetitle: "Louisiana Tech football 2026: 9–4, 52nd of 138"
 description: "Louisiana Tech (Sun Belt) through week 14 of 2026: 9–4, power rating +3.0, 52nd of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

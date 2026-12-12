@@ -1,6 +1,6 @@
 ---
 title: "Jacksonville State Gamecocks"
-pagetitle: "Jacksonville State football 2026: power rating"
+pagetitle: "Jacksonville State football 2026: 10–3, 66th of 138"
 description: "Jacksonville State (Conference USA) through week 14 of 2026: 10–3, power rating +0.1, 66th of 138 FBS teams. Week by week, with every game."
 image: preview.png
 page-layout: full

@@ -1,6 +1,6 @@
 ---
 title: "Indiana Hoosiers"
-pagetitle: "Indiana football 2026: power rating by week"
+pagetitle: "Indiana football 2026: 11–2, 4th in power rating"
 description: "Indiana (Big Ten) through week 14 of 2026: 11–2, power rating +21.5, 4th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

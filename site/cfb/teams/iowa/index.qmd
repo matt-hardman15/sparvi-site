@@ -1,6 +1,6 @@
 ---
 title: "Iowa Hawkeyes"
-pagetitle: "Iowa football 2026: power rating by week"
+pagetitle: "Iowa football 2026: 10–2, 12th in power rating"
 description: "Iowa (Big Ten) through week 14 of 2026: 10–2, power rating +17.7, 12th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

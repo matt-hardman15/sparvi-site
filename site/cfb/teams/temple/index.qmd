@@ -1,6 +1,6 @@
 ---
 title: "Temple Owls"
-pagetitle: "Temple football 2026: power rating by week"
+pagetitle: "Temple football 2026: 3–9, 112th in power rating"
 description: "Temple (American Athletic) through week 14 of 2026: 3–9, power rating −9.7, 112th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

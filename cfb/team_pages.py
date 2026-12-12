@@ -89,7 +89,7 @@ for t in teams:
     last, first = seasons[-1], seasons[0]
     name = t["name"]
     L = league(last)
-    pagetitle = page_title(name, last)          # the season the page opens on: a former FBS team's last FBS season
+    pagetitle = page_title(name, last, L, t["id"])      # the season the page opens on: a former FBS team's last FBS season
     description = page_description(L, t, last, first, CFG.season, meta["seasons"][-1])
     current = last == CFG.season
     text, num = summary(L, t, last, CFG.season, meta["seasons"][-1])

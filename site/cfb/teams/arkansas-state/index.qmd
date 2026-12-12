@@ -1,6 +1,6 @@
 ---
 title: "Arkansas State Red Wolves"
-pagetitle: "Arkansas State football 2026: power rating by week"
+pagetitle: "Arkansas State football 2026: 5–7, 115th of 138"
 description: "Arkansas State (Sun Belt) through week 14 of 2026: 5–7, power rating −10.8, 115th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

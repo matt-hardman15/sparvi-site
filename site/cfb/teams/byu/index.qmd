@@ -1,6 +1,6 @@
 ---
 title: "BYU Cougars"
-pagetitle: "BYU football 2026: power rating by week"
+pagetitle: "BYU football 2026: 10–2, 17th in power rating"
 description: "BYU (Big 12) through week 14 of 2026: 10–2, power rating +13.6, 17th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

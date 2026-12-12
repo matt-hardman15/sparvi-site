@@ -1,6 +1,6 @@
 ---
 title: "Florida State Seminoles"
-pagetitle: "Florida State football 2026: power rating by week"
+pagetitle: "Florida State football 2026: 5–7, 71st of 138"
 description: "Florida State (ACC) through week 14 of 2026: 5–7, power rating −0.9, 71st of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

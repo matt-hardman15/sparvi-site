@@ -1,6 +1,6 @@
 ---
 title: "Florida International Panthers"
-pagetitle: "Florida International football 2026: power rating"
+pagetitle: "Florida International football 2026: 5–7, 110th"
 description: "Florida International (Conference USA) through week 14 of 2026: 5–7, power rating −8.5, 110th of 138 FBS teams. Week by week, with every game."
 image: preview.png
 page-layout: full

@@ -1,6 +1,6 @@
 ---
 title: "Kent State Golden Flashes"
-pagetitle: "Kent State football 2026: power rating by week"
+pagetitle: "Kent State football 2026: 3–9, 136th of 138"
 description: "Kent State (Mid-American) through week 14 of 2026: 3–9, power rating −21.5, 136th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

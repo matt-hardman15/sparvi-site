@@ -1,6 +1,6 @@
 ---
 title: "Massachusetts Minutemen"
-pagetitle: "Massachusetts football 2026: power rating by week"
+pagetitle: "Massachusetts football 2026: 6–6, 125th of 138"
 description: "Massachusetts (Mid-American) through week 14 of 2026: 6–6, power rating −14.3, 125th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

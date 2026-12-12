@@ -1,6 +1,6 @@
 ---
 title: "Northwestern Wildcats"
-pagetitle: "Northwestern football 2026: power rating by week"
+pagetitle: "Northwestern football 2026: 7–5, 25th of 138"
 description: "Northwestern (Big Ten) through week 14 of 2026: 7–5, power rating +10.3, 25th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

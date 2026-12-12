@@ -1,6 +1,6 @@
 ---
 title: "Vanderbilt Commodores"
-pagetitle: "Vanderbilt football 2026: power rating by week"
+pagetitle: "Vanderbilt football 2026: 4–8, 57th in power rating"
 description: "Vanderbilt (SEC) through week 14 of 2026: 4–8, power rating +1.8, 57th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

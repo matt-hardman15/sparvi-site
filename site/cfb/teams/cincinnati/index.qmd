@@ -1,6 +1,6 @@
 ---
 title: "Cincinnati Bearcats"
-pagetitle: "Cincinnati football 2026: power rating by week"
+pagetitle: "Cincinnati football 2026: 6–6, 87th in power rating"
 description: "Cincinnati (Big 12) through week 14 of 2026: 6–6, power rating −3.9, 87th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

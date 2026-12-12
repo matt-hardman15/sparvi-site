@@ -120,7 +120,7 @@ def test_cfb_titles_and_descriptions_are_the_generators(cfb_pages):
     for t, L, last in pages:
         seasons = [s for s in t["seasons"] if s in meta["seasons"]]
         fm = front_matter((ROOT / "site" / "cfb" / "teams" / t["slug"] / "index.qmd").read_text(encoding="utf-8"))
-        assert fm == {"pagetitle": cfbs.page_title(t["name"], last),
+        assert fm == {"pagetitle": cfbs.page_title(t["name"], last, L, t["id"]),
                       "description": cfbs.page_description(L, t, last, seasons[0], season, meta["seasons"][-1])}, t["name"]
         title, desc = fm["pagetitle"], fm["description"]
         assert title.startswith(t["name"]) and str(last) in title.removeprefix(t["name"]) and len(title) <= 51, title

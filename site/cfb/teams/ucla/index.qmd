@@ -1,6 +1,6 @@
 ---
 title: "UCLA Bruins"
-pagetitle: "UCLA football 2026: power rating by week"
+pagetitle: "UCLA football 2026: 10–3, 32nd in power rating"
 description: "UCLA (Big Ten) through week 14 of 2026: 10–3, power rating +8.4, 32nd of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

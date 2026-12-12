@@ -1,6 +1,6 @@
 ---
 title: "Arizona Wildcats"
-pagetitle: "Arizona football 2026: power rating by week"
+pagetitle: "Arizona football 2026: 9–3, 19th in power rating"
 description: "Arizona (Big 12) through week 14 of 2026: 9–3, power rating +13.2, 19th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

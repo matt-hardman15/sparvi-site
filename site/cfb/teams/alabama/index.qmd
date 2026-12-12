@@ -1,6 +1,6 @@
 ---
 title: "Alabama Crimson Tide"
-pagetitle: "Alabama football 2026: power rating by week"
+pagetitle: "Alabama football 2026: 9–3, 8th in power rating"
 description: "Alabama (SEC) through week 14 of 2026: 9–3, power rating +19.0, 8th of 138 FBS teams. Offense, defense, AP and CFP ranks and every game by week, 2014–2026."
 image: preview.png
 page-layout: full

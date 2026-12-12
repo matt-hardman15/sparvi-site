@@ -1,6 +1,6 @@
 ---
 title: "North Texas Mean Green"
-pagetitle: "North Texas football 2026: power rating by week"
+pagetitle: "North Texas football 2026: 8–5, 38th of 138"
 description: "North Texas (American Athletic) through week 14 of 2026: 8–5, power rating +5.5, 38th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

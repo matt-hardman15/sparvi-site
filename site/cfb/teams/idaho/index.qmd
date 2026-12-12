@@ -1,6 +1,6 @@
 ---
 title: "Idaho Vandals"
-pagetitle: "Idaho football 2017: power rating by week"
+pagetitle: "Idaho football 2017: 4–8, 108th in power rating"
 description: "Idaho (Sun Belt) in 2017, its last FBS season: 4–8, final power rating −11.7, 108th of 130 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

@@ -1,6 +1,6 @@
 ---
 title: "Houston Cougars"
-pagetitle: "Houston football 2026: power rating by week"
+pagetitle: "Houston football 2026: 9–3, 41st in power rating"
 description: "Houston (Big 12) through week 14 of 2026: 9–3, power rating +5.0, 41st of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

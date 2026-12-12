@@ -1,6 +1,6 @@
 ---
 title: "San José State Spartans"
-pagetitle: "San José State football 2026: power rating by week"
+pagetitle: "San José State football 2026: 5–8, 105th of 138"
 description: "San José State (Mountain West) through week 14 of 2026: 5–8, power rating −7.5, 105th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full
