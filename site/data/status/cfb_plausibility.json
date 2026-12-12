@@ -1,7 +1,7 @@
 {
  "sport": "cfb",
  "ok": true,
- "n_checks": 41,
+ "n_checks": 42,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -244,6 +244,12 @@
    "name": "a projected percentile sits inside its range, on a board that says how the range has held",
    "ok": true,
    "detail": "1,986 projected components"
+  },
+  {
+   "tool": "Portal board",
+   "name": "every registered player keeps a page: on the board, kept after he left it, or excluded with where his address goes",
+   "ok": true,
+   "detail": "0 kept after leaving the board, 2 excluded"
   },
   {
    "tool": "Portal board",

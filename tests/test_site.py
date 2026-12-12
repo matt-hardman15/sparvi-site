@@ -84,7 +84,8 @@ def test_site_data_within_budget():
     import gzip
     # The portal board's player records are read by the page generator and not published (player_pages.py removes them
     # from the output; each player's numbers are in his page), so a visitor never downloads them.
-    files = [p for p in DATA.rglob("*.json") if not (p.parent.name == "portal" and p.name.startswith("players_"))]
+    # The same for the records of players who left the board (GSC-1, departed.json).
+    files = [p for p in DATA.rglob("*.json") if not (p.parent.name == "portal" and (p.name.startswith("players_") or p.name == "departed.json"))]
     gz = {p: len(gzip.compress(p.read_bytes(), 6)) for p in files}
     sports = {p.relative_to(DATA).parts[0] for p in files}
     assert sports <= set(GZ_BUDGET_MB) | {"cfb"}, f"no data budget for {sorted(sports - set(GZ_BUDGET_MB))}"

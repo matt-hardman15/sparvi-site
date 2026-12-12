@@ -146,6 +146,12 @@ jobs:
       - name: Offensive linemen
         run: uv run python -m cfb.portal.linemen
 
+      # GSC-1: a player who left the board since the last commit keeps his page. Compares the files just written with
+      # the committed ones, adds each one who left to site/data/cfb/portal/departed.json (it only grows), and stops if
+      # a registered player would be left with no page, or if too many left at once (a source failure looks like that).
+      - name: Players who left the board
+        run: uv run python -m cfb.portal.departed
+
       # The standing tests on the board just written. A failure stops here: the board is not committed and the run
       # ends red. Their status file changes with the board, so it is committed with it (the first refresh with
       # entrants, Nov 30 2026, left it stale and every pull request failed its pipeline check).

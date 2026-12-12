@@ -865,8 +865,18 @@ def portal_players(suite: Suite) -> None:
     suite.check(PORTAL, "player season lines are in order and within what a season can hold", not lines, lines[0] if lines else "")
     suite.check(PORTAL, "a projected percentile sits inside its range, on a board that says how the range has held", not fc,
                 fc[0] if fc else (f"{n_fc:,} projected components" if n_fc else "no window carries the profile's forecast yet"))
+    # GSC-1: a player who leaves the board keeps his page. Every registered player has one from the board, a kept page
+    # from the archive of those who left, or an exclusion that says where his address goes; a kept record carries none
+    # of what was only for a player in the portal, and a status the data supports.
+    from cfb.portal import departed as DP
+    arch_f = "site/data/cfb/portal/departed.json"
+    arch = suite.load(arch_f) if suite.path(arch_f).exists() else {}
+    kept = DP.problems(suite.path("site/data/cfb"), arch)
+    suite.check(PORTAL, KEPT, not kept,
+                kept[0] if kept else f"{len(arch.get('players', [])):,} kept after leaving the board, {len(arch.get('excluded', {})):,} excluded")
 
 
+KEPT = "every registered player keeps a page: on the board, kept after he left it, or excluded with where his address goes"
 LINKS_FROM = 2027     # the first window the name-only links were reviewed for (PORTAL-LINK); earlier boards are as published
 LINKS_SAID = 8       # how many unreviewed players a failure names: one a run made a day with two cost two runs (Dec 9 2026)
 LINKS = "Nobody is listed as transferring on the strength of his name alone, unless someone has checked him"

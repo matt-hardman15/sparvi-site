@@ -515,7 +515,7 @@ def main() -> int:
                                                head=jsonld.script(t["ld"]) if t.get("ld") else ""), encoding="utf-8", newline="\n")
             og.append({"page": f"{t['path']}/index.html", **t["og"]})
             if not t["noindex"]:
-                cfb_entries.append((u, pdate))
+                cfb_entries.append((u, t.get("lastmod") or pdate))      # a kept page of a player who left the board: his status date (GSC-1)
         cfb_entries.sort()
         moved = cp.redirects(cfb)                # a path a page used to have never 404s (cfb_players.redirects)
         for old, new in moved.items():
@@ -565,6 +565,7 @@ def main() -> int:
         print(f"player_pages: {filled} college football team pages list their portal players")
         for f in (OUT / "data" / "cfb" / "portal").glob("players_*.json"):
             f.unlink()
+        (OUT / "data" / "cfb" / "portal" / cp.DEPARTED).unlink(missing_ok=True)   # the departed players' records: in their pages (GSC-1)
         print(f"player_pages: {len(cfb_pages)} college football player pages ({len(cfb_entries)} indexed)")
     (OUT / "_og-manifest.json").write_text(json.dumps(og, ensure_ascii=False), encoding="utf-8", newline="\n")
     return 0
