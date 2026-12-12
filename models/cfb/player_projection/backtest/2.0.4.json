@@ -1,0 +1,841 @@
+{
+  "run_id": "656278f77e77",
+  "model": "cfb_player_projection",
+  "version": "2.0.4",
+  "kind": "full",
+  "ran_at": "2026-12-12T04:05:40Z",
+  "code_sha": "e5dfff881f935c35da45afbd28acbd6f670f3ba5",
+  "lockfile": "c4419b93444d4577",
+  "preregistered_at": "2026-11-16",
+  "spec": {
+    "preregistered_at": "2026-11-16",
+    "module": "models/cfb/player_projection/backtest.py",
+    "target": "Season-t yards in his category at any team: QB passing yards on dropbacks, RB rushing yards, WR and TE receiving yards; 0 if he recorded none. A transfer whose id changed at his new school is followed by the roster-based transfer link.",
+    "decision_dates": "May 1 of season t (after the spring portal window). Every input is what was public then, through the point-in-time loader.",
+    "splits": {
+      "type": "walk_forward",
+      "first_test": 2021,
+      "last_test": 2025,
+      "train_window": 1,
+      "predictor_lag": 1,
+      "decision": "05-01",
+      "train_until": "05-01",
+      "fast_folds": 1
+    },
+    "training": "Fold t trains every piece on outcome seasons 2016 through t-1 (inputs from 2014). Hyperparameters are fixed from development (2016-2020): volume ridge alpha 10, shares L2 1, efficiency K 300 / 200, interval bins from the development residuals. Training rosters use past seasons' September rosters (public long before May 1 of t).",
+    "rows": "Every QB, RB, WR, TE on an FBS team's projected season-t roster as of May 1: returners (season t-1 roster, minus players with a portal entry filed by May 1), incoming transfers (portal entries filed by May 1 whose destination is an FBS team, linked to a t-1 or t-2 roster id), and the high-school signing class. Players who appear later (walk-ons, late transfers) are outside the projection.",
+    "known_hindsight": "The portal's destination field is its current value, not what was public on May 1; some players committed later (Matt, 2026-11-15: used and flagged).",
+    "group_by": "none: rows are players in a season none of the training seasons include",
+    "block": "player",
+    "segment": "position",
+    "baselines": [
+      "carry",
+      "share_only"
+    ],
+    "baseline_definitions": {
+      "carry": "his own last-season yards in the category wherever he played (0 for freshmen)",
+      "share_only": "his last-season share of the category's pool x the destination's last-season yards in the category, transfers placed at their new team, no competition model (0 for freshmen)"
+    },
+    "primary_metric": "pearson_r",
+    "bootstrap": 2000,
+    "seed": 7,
+    "pass_gate": {
+      "beats_baseline": [
+        "carry",
+        "share_only"
+      ],
+      "min_skill": 0.0,
+      "ci_excludes_zero": true,
+      "each_segment": true
+    },
+    "gate_decided": "Matt, 2026-11-15: strict in every position group (QB, RB, WR, TE): against each of carry and share-only, the 90% interval of the correlation edge (bootstrap by player) must be above zero. A position that fails ships experimental.",
+    "covers": "from the 2027 window a transfer's yards on the board are rebuilt from the fit model's share, and that assembly has one test on a season it was not built on, registered after other results from the same season had been seen. On the 2026 regular season's transfers (890 players, read once on December 6, 2026) it ranked them by yards within position better than the projection it replaces and than last season's yards: rank correlation 0.44 vs. the earlier projection 0.32 and last season's yards 0.29; its edge over the earlier projection was 0.12 (90% interval 0.07 to 0.17). By position that edge is clear of zero for quarterbacks and running backs and not for wide receivers or tight ends, and tight ends came out 45 yards high on an average of 98. The share on the board is the fit model's, refitted with 2026 among the seasons it learns from, which no test has scored; the test scored signed transfers at the program they joined, and the board shows a player at every program. One season does not settle it; the full season is scored again after the January final. The plays and the quarterbacks' and running backs' rates are still the 1.x projection's, which on its own registered test of the 2026 season (5,335 players of every kind, the same reading of December 3) did not beat last season's yards at quarterback (0.44 vs. 0.50) and tied it at tight end. A fault has since been found in that projection's share model and fixed (a missing recruiting rating was filled differently in the rows it learned from and the rows it predicted): on the last fold of its backtest the fault alone turned a win over last season's yards into a loss at quarterback, and it was present in the projection scored on 2026. The yards on the board do not use that share. The comparison above with the earlier projection was with the faulty one, so the edge over last season's yards is the sounder measure of these yards",
+    "covers_added": "2026-12-09 (Matt: validated stands, VALIDATED-COVERS). What the passing report covers and what it does not, printed beside \"validated\" wherever the status is cited. It is this card's experimental reason, word for word; change the two together. The test, its rows and its gate are unchanged",
+    "candidate_must_beat_champion": true,
+    "candidate_rule": "G-CAND (Matt, 2026-11-30; PLAN-cfb-models, Phase 0 decision 3): when this block names a `candidate`, its module also returns the published version's prediction for the same rows as `champion`, listed in `baselines` and in `pass_gate.beats_baseline`. The candidate passes only if it clears the registered baselines as the champion had to and its paired edge over the champion has a 90% interval above zero. A candidate that ties the champion is a tie. The runner refuses a candidate block that leaves the champion out. No candidate is named yet.",
+    "too_good_r": 0.9,
+    "not_applicable": {
+      "label_permutation": "Structural model (Matt, 2026-11-16): its skill comes from roster composition (who is on the roster, experience, returning vs. new, who played), not from what it learns from targets, so shuffled targets or shuffled input plays can't bring it to zero (development season 2020: play-shuffled inputs r 0.48-0.52 vs. 0.56 real). The timestamp and future-poisoning tests check that no data after May 1 is read."
+    },
+    "secondary": "Reported, not gating: by status (returner, transfer, freshman), per fold, MAE, 80% interval coverage, RB receiving yards, and the count of season-t players who were outside the projected rosters.",
+    "limits": "Free data only: no snaps, routes, depth charts, injuries, or NIL; usage is a share of team plays, not of plays he was on the field for. 2021-2024 incompletions mostly lack the receiver (CFB-RECV-FIX), so receiving shares use yards on completions.",
+    "reproduction": "Deterministic (closed-form ridge, L-BFGS from zeros). Official runs happen in CI.",
+    "vault": {
+      "seasons": [
+        2026
+      ],
+      "note": "Season 2026 outcomes are sealed. They are read once, on Matt's go after the amendment of 2026-12-03 is merged (the regular season, read as of December 3, 2026; before that amendment it was December 7 or 8, 2026, through the conference championship games), after every candidate below has its frozen file's hash in this block (Matt, 2026-12-01, VAULT-EARLY; first set for January 2027).",
+      "accesses": 1,
+      "opened": [
+        {
+          "which": "first",
+          "as_of": "2026-12-03",
+          "games_through": "2026-11-28",
+          "run": "47038874761",
+          "code": "bcbaeae1ea24050e7ed5772530c6ca508c6e68d5",
+          "record": "cfb/research/output/vault_2026_first.json",
+          "report": "review/cfb-models/vault_2026_first.md"
+        }
+      ],
+      "candidates": [
+        {
+          "name": "search_share_v1",
+          "chosen": "Matt, 2026-12-02",
+          "role": "a component, not a candidate for the published projection: it predicts a player's share of his team's work, not yards. A pass licenses building the yards projection around it; it does not change the published version",
+          "procedure": "The search's procedure at t = 2026 (cfb/research/search.py `freeze`): the 40 trials of space v1 under seed 1 are fitted on seasons before 2026 and ranked on 2024 and 2025 by rank correlation within position group; the best 3 are fitted on every earlier season and their predictions averaged. Nothing was chosen by hand after the search of record.",
+          "problem": "share",
+          "space": "v1",
+          "trials": 40,
+          "seed": 1,
+          "target": "His share of his team's opportunities of his kind in 2026 (dropbacks, carries or targets), 0 when he was on no team or had no work (cfb/research/targets.py `y_share`)",
+          "rows": "Every QB, RB, WR and TE who was on a team in 2025 (cfb/research/matrix_problems.py `share`)",
+          "outcome_window": "Season 2026 through the regular season: games through November 28, 2026, read as of December 3, 2026 (amended 2026-12-03, Matt; see `amended` in this entry). Before the amendment: through the conference championship games, the vault opening December 7 or 8, 2026 (Matt, VAULT-EARLY). Conference championship games, bowls and the playoff are not in the first score; the same frozen file is scored again on the full season after the January 25, 2027 final, and both scores are reported. The first score decides the gate.",
+          "amended": "2026-12-03 (Matt). The first score reads the 2026 regular season (games through November 28, read as of December 3), not the season through the conference championship games, and the vault opens on Matt's go once this amendment is merged, not on December 7 or 8. It opens before the next pull of 2026 data (the runner holds the December 2 pull), so every outcome is read from the same games. Reason: the board goes to programs before the January window, and the refit and publication follow the opening; the days gained were judged worth more than the title games. No 2026 outcome had been read by anyone or anything when this was decided, and nothing else in this entry changes: the frozen file and its hash, the rows, the metric, the baselines, the gate and the rescore on the finished season. Measured first on 2025, the same code reading that season before and after its title games (review/cfb-models/early_reading.md; the aggregate files are in cfb/research/output/early_reading/).",
+          "metric": "Rank correlation within position group, rows as weights, a group under 20 rows left out (cfb/research/search.py `within`)",
+          "baselines": [
+            "continues",
+            "three_season",
+            "translated"
+          ],
+          "pass_gate": {
+            "beats_baseline": [
+              "continues",
+              "three_season",
+              "translated"
+            ],
+            "min_skill": 0.0,
+            "ci_excludes_zero": true,
+            "rule": "for each baseline named, the 90% interval of the candidate's edge (players resampled) is above zero",
+            "decided": "Matt, 2026-12-02: its own test, strict against every baseline within position group"
+          },
+          "development": {
+            "search_of_record": "cfb/research/output/search_share.json",
+            "report": "review/cfb-models/search_share.md",
+            "trials": 40,
+            "seed": 1,
+            "space": "v1",
+            "test_seasons": [
+              2022,
+              2023,
+              2024,
+              2025
+            ],
+            "selected_within": 0.548,
+            "selected_pooled": 0.5015,
+            "against": {
+              "continues": {
+                "within": 0.4249,
+                "edge_within": 0.1231,
+                "ci90": [
+                  0.1175,
+                  0.1286
+                ]
+              },
+              "three_season": {
+                "within": 0.415,
+                "edge_within": 0.133,
+                "ci90": [
+                  0.1268,
+                  0.138
+                ]
+              },
+              "translated": {
+                "within": 0.4405,
+                "edge_within": 0.1076,
+                "ci90": [
+                  0.1014,
+                  0.1132
+                ]
+              }
+            },
+            "between_seeds": 0.0072,
+            "shuffled_outcomes_within": -0.0026,
+            "rehearsal": {
+              "record": "cfb/research/output/rehearsal_share.json",
+              "season": 2025,
+              "within": 0.5626,
+              "rows_scored": 7556,
+              "inputs_compared": 6028,
+              "sealed_rows_ready": 9224
+            }
+          },
+          "frozen": {
+            "sha256": "dfc2f3b946393d8fae8c16d33236a312db4d51deabf21931c7ad70a3a7122077",
+            "object": "vault/cfbm/share/dfc2f3b946393d8fae8c16d33236a312db4d51deabf21931c7ad70a3a7122077.csv",
+            "rows": 9224,
+            "bytes": 460555,
+            "frozen_at": "2026-12-02",
+            "code": "7fdd49c77fce866f594f145316620c115a6c6764",
+            "run": "46921165801",
+            "record": "cfb/research/output/freeze_share.json"
+          }
+        },
+        {
+          "name": "search_stay_v1",
+          "chosen": "Matt, 2026-12-02",
+          "role": "a component, not a candidate for the published projection: it predicts whether a player is on the same team next season (PROJ-STAY). A pass licenses using it in place of the experience-only leave rate; it does not change the published version",
+          "procedure": "The search's procedure at t = 2026 (cfb/research/search.py `freeze`): the 40 trials of space v1 under seed 1 are fitted on seasons before 2026 and ranked on 2024 and 2025 by rank correlation within position group; the best 3 are fitted on every earlier season and their predictions averaged. Nothing was chosen by hand after the search of record.",
+          "problem": "stay",
+          "space": "v1",
+          "trials": 40,
+          "seed": 1,
+          "target": "1 if his team in 2026 is the team he was on in 2025, 0 if he was elsewhere or on no team (cfb/research/targets.py `y_stay`)",
+          "rows": "Every QB, RB, WR and TE who was on a team in 2025 (cfb/research/matrix_problems.py `stay`)",
+          "outcome_window": "Rosters and box-score lines of the 2026 season as held when the vault opens, read as of December 3, 2026 (amended 2026-12-03, Matt; see `amended` in this entry; before the amendment the vault opened December 7 or 8, 2026). Who was on which team is settled by then; the same file is scored again after the January 25, 2027 final and both scores are reported. The first score decides the gate.",
+          "amended": "2026-12-03 (Matt). The first score reads the 2026 regular season (games through November 28, read as of December 3), not the season through the conference championship games, and the vault opens on Matt's go once this amendment is merged, not on December 7 or 8. It opens before the next pull of 2026 data (the runner holds the December 2 pull), so every outcome is read from the same games. Reason: the board goes to programs before the January window, and the refit and publication follow the opening; the days gained were judged worth more than the title games. No 2026 outcome had been read by anyone or anything when this was decided, and nothing else in this entry changes: the frozen file and its hash, the rows, the metric, the baselines, the gate and the rescore on the finished season. Measured first on 2025, the same code reading that season before and after its title games (review/cfb-models/early_reading.md; the aggregate files are in cfb/research/output/early_reading/).",
+          "metric": "Rank correlation within position group, rows as weights, a group under 20 rows left out (cfb/research/search.py `within`)",
+          "baselines": [
+            "eligibility",
+            "no_entry"
+          ],
+          "pass_gate": {
+            "beats_baseline": [
+              "eligibility",
+              "no_entry"
+            ],
+            "min_skill": 0.0,
+            "ci_excludes_zero": true,
+            "rule": "for each baseline named, the 90% interval of the candidate's edge (players resampled) is above zero",
+            "decided": "Matt, 2026-12-02: its own test, strict against every baseline within position group"
+          },
+          "development": {
+            "search_of_record": "cfb/research/output/search_stay.json",
+            "report": "review/cfb-models/search_stay.md",
+            "trials": 40,
+            "seed": 1,
+            "space": "v1",
+            "test_seasons": [
+              2022,
+              2023,
+              2024,
+              2025
+            ],
+            "selected_within": 0.5502,
+            "selected_pooled": 0.5201,
+            "against": {
+              "eligibility": {
+                "within": 0.0924,
+                "edge_within": 0.4579,
+                "ci90": [
+                  0.4475,
+                  0.467
+                ]
+              },
+              "no_entry": {
+                "within": 0.3654,
+                "edge_within": 0.1848,
+                "ci90": [
+                  0.1774,
+                  0.1914
+                ]
+              }
+            },
+            "between_seeds": 0.0071,
+            "shuffled_outcomes_within": -0.0085,
+            "rehearsal": {
+              "record": "cfb/research/output/rehearsal_stay.json",
+              "season": 2025,
+              "within": 0.604,
+              "rows_scored": 7556,
+              "inputs_compared": 4933,
+              "sealed_rows_ready": 9224
+            }
+          },
+          "frozen": {
+            "sha256": "64fb2d70296bf82f24717ec8e2c8d1b94f716d3d799ba315985853250cd49f7b",
+            "object": "vault/cfbm/stay/64fb2d70296bf82f24717ec8e2c8d1b94f716d3d799ba315985853250cd49f7b.csv",
+            "rows": 9224,
+            "bytes": 259351,
+            "frozen_at": "2026-12-02",
+            "code": "7fdd49c77fce866f594f145316620c115a6c6764",
+            "run": "46921183452",
+            "record": "cfb/research/output/freeze_stay.json"
+          }
+        }
+      ],
+      "after_opening": [
+        {
+          "name": "rebuilt_yards_v1",
+          "problem": "yards",
+          "version": "rebuilt_ypt",
+          "registered": "2026-12-06, after the opening of 2026-12-03 (CFBM-PUBLISH (2)). It is not among the candidates frozen before the opening and is kept apart from them. What had been seen when it was registered: the fit candidate's frozen share had passed its own test on 2026 (its share at the destination against five baselines; cfb/research/output/vault_2026_first.json), and the published projection had been scored on 2026 by its own registered test on every player. A player's yards and his share of the work are closely related, so this test is not independent of the first. Not seen: any comparison of yards on 2026 transfers, for the rebuilt yards, the published projection or last season's yards.",
+          "decided_by": "Matt, 2026-12-06: score it once on 2026 now, from the fit candidate's frozen file, and not wait for the 2027 season",
+          "role": "a test of the yards a board would show for a transfer if they were built from the fit model's share (CFBM-PUBLISH (2)). A pass licenses publishing them as the next version of this projection for transfers, labeled experimental until a season no one has seen scores them; it does not validate the projection for returners or freshmen, and nothing is published by this entry",
+          "procedure": "cfb/proj/rebuilt.py `assemble`, version `rebuilt_ypt`, called by cfb/research/vault.py `yards`. Rows: the published projection's own transfers in its registered 2026 fold (decision date May 1, 2026), each in his position's own category (QB passing, RB rushing, WR and TE receiving), where the frozen file holds a prediction for him in that position and the destination on record for his portal entry is the program the projection has him at. Yards: the frozen share (limited to 0 to 1) x the program's projected plays x a rate. QB: projected pass plays x his projected yards per dropback. RB: projected run plays x his projected yards per carry. WR, TE: projected pass plays x his own projected yards per target (his last two seasons, the earlier at half weight, pulled toward his position's mean by n / (n + K) with a shift per level changed; the mean, the shift and K from seasons before 2026). The plays and the QB and RB rates are the published projection's own terms for that fold. Nothing is fitted to 2026 and nothing was chosen by hand after the development run of record.",
+          "target": "His 2026 yards in his position's category, as the published projection's registered test counts them (models/cfb/player_projection/backtest.py `outcome`)",
+          "outcome_window": "The reading the opening made: season 2026 through the regular season (games through November 28, 2026), read as of December 3, 2026. The season's tables are served no later than that date (cfb/research/vault.py `read_as_of`), and the reading is refused if a later row is served or if the published projection's own score in it is not the one the opening recorded (rows within 1%, score within 0.005). Scored again on the full season after the January 25, 2027 final, with the opening's rescore; both are reported and the first decides the gate.",
+          "metric": "Rank correlation with the outcome within position, averaged by rows (cfb/proj/rebuilt.py `compare`)",
+          "baselines": [
+            "published",
+            "last_season"
+          ],
+          "baseline_columns": {
+            "published": "point (the published projection's own prediction for the row)",
+            "last_season": "carry (his yards last season in the category)"
+          },
+          "min_coverage": 0.8,
+          "coverage": "the share of the published projection's 2026 transfers (own category) that are scored; under the minimum the test is reported as not run and nothing passes",
+          "pass_gate": {
+            "beats_baseline": [
+              "published"
+            ],
+            "min_skill": 0.0,
+            "ci_excludes_zero": true,
+            "rule": "the 90% interval of the rebuilt yards' edge over the published projection (players resampled, 1,000 draws, seed 7) is above zero. The edge over last season's yards is reported beside it and does not gate",
+            "decided": "Matt, 2026-12-06 (the gate proposed with the development result and the choice to score 2026; merged with this entry). Last season's yards does not gate: in development the edge over it was +0.0318 with a 90% interval from +0.0012, its low end at zero"
+          },
+          "development": {
+            "record": "cfb/proj/output/development_rebuilt.json",
+            "run": "47686867382",
+            "seasons": [
+              2023,
+              2024,
+              2025
+            ],
+            "note": "exploratory. Every one of these seasons had been seen, the published projection was debugged on them, and the receivers' assembly was corrected on them (the first version held the program's targets per pass play twice)",
+            "rows": 1839,
+            "within": 0.4103,
+            "published_within": 0.2613,
+            "last_season_within": 0.3785,
+            "edge_over_published": 0.149,
+            "ci90": [
+              0.1139,
+              0.1833
+            ],
+            "edge_over_last_season": 0.0318,
+            "ci90_last_season": [
+              0.0012,
+              0.0622
+            ]
+          },
+          "rehearsal": {
+            "record": "cfb/research/output/dress_fit_yards_2025.json",
+            "run": "47689196605",
+            "what": "season 2025 frozen as if sealed (the fit's freeze rehearsal), its bytes read back as a stored file and put through this test's own code, read as of 2025-12-03 and read finished. One of the development seasons, so not a test: it shows the code joins and scores a frozen file, and what the early reading changes",
+            "frozen_rows": 1002,
+            "published_transfers": 778,
+            "scored": 765,
+            "coverage": 0.9833,
+            "early": {
+              "within": 0.3851,
+              "published_within": 0.2369,
+              "edge_over_published": 0.1482,
+              "ci90": [
+                0.0937,
+                0.1992
+              ]
+            },
+            "finished": {
+              "within": 0.3918,
+              "published_within": 0.2347,
+              "edge_over_published": 0.1571,
+              "ci90": [
+                0.1015,
+                0.2081
+              ]
+            }
+          },
+          "frozen": {
+            "sha256": "29ed12a060ad2352f6dbea6e1383ceb3f079c19c99e7f4c99549da9c6d1856e8",
+            "object": "vault/cfbm/fit/29ed12a060ad2352f6dbea6e1383ceb3f079c19c99e7f4c99549da9c6d1856e8.csv",
+            "rows": 1047,
+            "note": "the fit candidate's frozen file (models/cfb/system_fit/card.yml, `search_fit_v1`), frozen 2026-12-02 before the opening. No other file is read"
+          },
+          "opened": [
+            {
+              "which": "first",
+              "as_of": "2026-12-03",
+              "games_through": "2026-11-28",
+              "go": "Matt, 2026-12-06, after the registration was merged (pull request 235)",
+              "run": "47703971061",
+              "code": "9a44b8bb3064918261d01c22cc61dbcc39810c70",
+              "record": "cfb/research/output/vault_2026_yards_first.json",
+              "published_transfers": 896,
+              "rows": 890,
+              "coverage": 0.9933,
+              "within": 0.4407,
+              "published_within": 0.3173,
+              "last_season_within": 0.2865,
+              "edge_over_published": 0.1234,
+              "ci90": [
+                0.0707,
+                0.175
+              ],
+              "edge_over_last_season": 0.1542,
+              "ci90_last_season": [
+                0.1032,
+                0.1995
+              ],
+              "passed": true,
+              "note": "one season, the regular season only, and not independent of the fit candidate's own test on the same season (see `registered`). By position the edge over the published projection has a 90% interval above zero for quarterbacks and running backs; for wide receivers and tight ends its low end is just under zero (the record's `by_position`). Rescored on the full season after the January 25, 2027 final; this reading decides the gate. Nothing is published by this entry"
+            }
+          ]
+        }
+      ],
+      "candidates_registered": "2026-12-02 (Matt; CFBM-V). Two component tests are registered under `vault.candidates`: the share search and the stay search (review/cfb-models/search_share.md, search_stay.md). Each has its own target, baselines and gate, decided by Matt on Dec 2; neither is a candidate for the published projection, whose registered test (yards by position against carry and share-only) is unchanged and is still scored once on 2026 for the published version."
+    },
+    "test_2027": [
+      {
+        "name": "rebuilt_yards_play_v1",
+        "problem": "yards_receivers",
+        "registered": "2026-12-11, before any 2027 game is played (PROJ-YPT-REGIME). Kept apart from `vault`, which holds the 2026 season's frozen entries. What had been seen: the development runs on 2023 to 2025 below (five runs on the same seasons; four variants failed the rule there and this one passed, so the development result is chosen from several and overstates itself). Nothing of the 2027 season exists.",
+        "decided_by": "Matt, 2026-12-11: freeze the chance-of-playing term as a candidate for the 2027 test (on the recommendation that day). The registered test of a change to the receivers' yards is the 2027 season (Matt, 2026-12-09: 2026 was read by 2.0.0's test, so a variant scored on it would be tuned on a test season)",
+        "role": "a test of the wide receivers' and tight ends' yards the board would show if their share were split into the chance he plays at all and his share if he plays. A pass licenses making it the next version of this projection for those transfers (registering it is Matt's decision); nothing is published by this entry, and quarterbacks, running backs, returners and freshmen are not part of it",
+        "procedure": "Candidate yards for a row = the champion's yards for that row x P(plays) x a(position), so only the share term changes and the plays and the rate are whatever the champion uses. Code: cfb/proj/ypt_regime.py `calibration_rows`, `play_model` and `play_prob` as merged in sparvi-site #305 (7403bb49); a later change to them does not apply to this entry. P(plays): a logistic regression (scikit-learn, L2 with C = 1, inputs standardised, a missing input given the calibration rows' median) of \"his share at the destination was above zero\" on log(fit share + 0.005), played last season (share_l1 above zero), log(share_l1 + 0.005), dst_class_change, who_elig_left, dst_room_trn_norm_share and a tight end indicator. a(position): the actual share over the fit's share, summed over the calibration rows where the actual share was above zero. Calibration rows: every wide receiver and tight end pair of the fit problem in seasons 2022 to 2026, each with the mean out-of-sample prediction (clipped to 0..1) of the trials the fit search chooses for 2027, each season predicted from the seasons before it (cfb/research/search.py `walk_forward`, `select`); the search is the served fit's (space v1, seed 1, 40 trials). The 2026 season is read only through the refit path that may read it after the opening (cfb.research.refit). Nothing is fitted to 2027 and nothing is chosen by hand.",
+        "champion": "the receivers' yards the board publishes for the row at the decision date (version 2.0.x or its successor, as served); its yards are the champion's column and the candidate's are derived from them",
+        "decision_date": "May 1, 2027 (the projection's own decision date, after the spring window)",
+        "rows": "Wide receivers and tight ends with a portal entry in the 2027 windows whose destination on record at the decision date is an FBS program, each at that program, in the receiving category, where the champion has yards for him. A player who commits after the decision date is outside the test.",
+        "frozen": "Before the first game of the 2027 season, the rows with the champion's and the candidate's yards are written to the private bucket once, and the file's sha256, rows and bytes are added here under `frozen_file` (the only edit this entry allows before it is scored). An entry without that hash before the first game is not run.",
+        "target": "His 2027 receiving yards (models/cfb/player_projection/backtest.py `outcome`), 0 if he recorded none",
+        "outcome_window": "Season 2027 through the regular season, read as of the Wednesday after its last regular-season Saturday; scored again on the full season after the national championship game, and both are reported. The first decides the gate.",
+        "metric": "mean absolute miss of yards, wide receivers and tight ends together; rank correlation within position beside it",
+        "baselines": [
+          "champion",
+          "last_season"
+        ],
+        "min_coverage": 0.8,
+        "coverage": "the share of the champion's receiver transfers that are scored; under the minimum the test is reported as not run and nothing passes",
+        "pass_gate": {
+          "rule": "both: the 90% interval of the candidate's paired edge in mean absolute miss over the champion (players resampled, 1,000 draws, seed 7) is below zero, and its rank correlation within position is not lower than the champion's. The rule the development runs were held to. Last season's yards are reported and do not gate",
+          "decided": "Matt, 2026-12-11 (the rule of the PROJ-YPT-REGIME runs, set before the first of them)"
+        },
+        "development": {
+          "record": "cfb/proj/output/development_ypt_regime.json",
+          "run": "48656586153",
+          "code": "1b0d674a",
+          "seasons": [
+            2023,
+            2024,
+            2025
+          ],
+          "note": "exploratory. Rule folds 2023 and 2024, 2025 apart. The calibration rows were predicted by trials chosen partly on the seasons they cover, so they are not untouched by the choice; what is fitted on them is a level and a chance, not a ranking. 2025 tight ends were under-called (P(plays) 0.62 against 0.77 actual)",
+          "rows": 634,
+          "champion_mae": 170.4,
+          "mae": 160.1,
+          "edge_mae": -10.28,
+          "ci90_mae": [
+            -13.26,
+            -7.39
+          ],
+          "champion_within": 0.4305,
+          "within": 0.4558,
+          "edge_within": 0.0252,
+          "ci90_within": [
+            0.011,
+            0.0407
+          ],
+          "season_2025": {
+            "rows": 483,
+            "edge_mae": -8.54,
+            "ci90_mae": [
+              -12.66,
+              -4.18
+            ],
+            "edge_within": 0.0179
+          }
+        }
+      }
+    ]
+  },
+  "folds": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "evaluation": {
+    "metric": "pearson_r",
+    "n": 26646,
+    "point": 0.6236477058138152,
+    "baselines": {
+      "carry": {
+        "value": 0.5135054397625712,
+        "paired": {
+          "est": 0.110142266051244,
+          "ci90": [
+            0.09392448513378894,
+            0.1261135995253672
+          ],
+          "n": 26646,
+          "blocks": 11976,
+          "bootstrap": 2000,
+          "seed": 7
+        }
+      },
+      "share_only": {
+        "value": 0.49884905133487967,
+        "paired": {
+          "est": 0.12479865447893557,
+          "ci90": [
+            0.10878747761263526,
+            0.13983528075397952
+          ],
+          "n": 26646,
+          "blocks": 11976,
+          "bootstrap": 2000,
+          "seed": 7
+        }
+      }
+    },
+    "by_fold": {
+      "2021": 0.6200119095001826,
+      "2022": 0.610664063825908,
+      "2023": 0.6269346221627866,
+      "2024": 0.6314075017143416,
+      "2025": 0.6323689522808
+    },
+    "segments": {
+      "QB": {
+        "metric": "pearson_r",
+        "n": 3894,
+        "point": 0.5984547152445283,
+        "baselines": {
+          "carry": {
+            "value": 0.49198477458878515,
+            "paired": {
+              "est": 0.10646994065574317,
+              "ci90": [
+                0.08210765397922881,
+                0.13166584631708908
+              ],
+              "n": 3894,
+              "blocks": 1803,
+              "bootstrap": 2000,
+              "seed": 7
+            }
+          },
+          "share_only": {
+            "value": 0.4723450123160118,
+            "paired": {
+              "est": 0.12610970292851653,
+              "ci90": [
+                0.10314867772445653,
+                0.14983248948798167
+              ],
+              "n": 3894,
+              "blocks": 1803,
+              "bootstrap": 2000,
+              "seed": 7
+            }
+          }
+        },
+        "by_fold": {
+          "2021": 0.5839489610782385,
+          "2022": 0.5804804099330656,
+          "2023": 0.598753633947246,
+          "2024": 0.6032892490071766,
+          "2025": 0.6306661189278743
+        }
+      },
+      "RB": {
+        "metric": "pearson_r",
+        "n": 5989,
+        "point": 0.5362108187287112,
+        "baselines": {
+          "carry": {
+            "value": 0.40024642275368605,
+            "paired": {
+              "est": 0.1359643959750252,
+              "ci90": [
+                0.11772315111257674,
+                0.15398863858360204
+              ],
+              "n": 5989,
+              "blocks": 2715,
+              "bootstrap": 2000,
+              "seed": 7
+            }
+          },
+          "share_only": {
+            "value": 0.3950882657377865,
+            "paired": {
+              "est": 0.14112255299092474,
+              "ci90": [
+                0.12332071335971555,
+                0.15841475814610997
+              ],
+              "n": 5989,
+              "blocks": 2715,
+              "bootstrap": 2000,
+              "seed": 7
+            }
+          }
+        },
+        "by_fold": {
+          "2021": 0.5768874581975449,
+          "2022": 0.5239064043306418,
+          "2023": 0.5543294080751081,
+          "2024": 0.568385567948576,
+          "2025": 0.4471155017065646
+        }
+      },
+      "TE": {
+        "metric": "pearson_r",
+        "n": 5518,
+        "point": 0.49476076488075815,
+        "baselines": {
+          "carry": {
+            "value": 0.4453926609954722,
+            "paired": {
+              "est": 0.04936810388528595,
+              "ci90": [
+                0.026859144785549148,
+                0.07230671754594031
+              ],
+              "n": 5518,
+              "blocks": 2416,
+              "bootstrap": 2000,
+              "seed": 7
+            }
+          },
+          "share_only": {
+            "value": 0.4406055317769125,
+            "paired": {
+              "est": 0.05415523310384568,
+              "ci90": [
+                0.031165426545721128,
+                0.07777236179554407
+              ],
+              "n": 5518,
+              "blocks": 2416,
+              "bootstrap": 2000,
+              "seed": 7
+            }
+          }
+        },
+        "by_fold": {
+          "2021": 0.48972089952762066,
+          "2022": 0.5248564436848092,
+          "2023": 0.47223158574803625,
+          "2024": 0.531469820707065,
+          "2025": 0.4596384748269525
+        }
+      },
+      "WR": {
+        "metric": "pearson_r",
+        "n": 11245,
+        "point": 0.5278785726531288,
+        "baselines": {
+          "carry": {
+            "value": 0.42976356846491376,
+            "paired": {
+              "est": 0.098115004188215,
+              "ci90": [
+                0.08498843379133995,
+                0.11089486729556368
+              ],
+              "n": 11245,
+              "blocks": 5169,
+              "bootstrap": 2000,
+              "seed": 7
+            }
+          },
+          "share_only": {
+            "value": 0.42557714901419985,
+            "paired": {
+              "est": 0.10230142363892891,
+              "ci90": [
+                0.08915443185865866,
+                0.1156927970529798
+              ],
+              "n": 11245,
+              "blocks": 5169,
+              "bootstrap": 2000,
+              "seed": 7
+            }
+          }
+        },
+        "by_fold": {
+          "2021": 0.5795776336053476,
+          "2022": 0.5170752159338752,
+          "2023": 0.5219831927791061,
+          "2024": 0.5261321376820649,
+          "2025": 0.491143374677776
+        }
+      }
+    }
+  },
+  "gate": {
+    "checks": {
+      "QB": true,
+      "RB": true,
+      "TE": true,
+      "WR": true
+    },
+    "passed": true,
+    "gap": 0.04936810388528595,
+    "per_segment": {
+      "QB": {
+        "checks": {
+          "beats_baseline": true,
+          "min_skill": true,
+          "ci_excludes_zero": true
+        },
+        "passed": true,
+        "gap": 0.10646994065574317,
+        "per_baseline": {
+          "carry": {
+            "gap": 0.10646994065574317,
+            "ci90_low": 0.08210765397922881
+          },
+          "share_only": {
+            "gap": 0.12610970292851653,
+            "ci90_low": 0.10314867772445653
+          }
+        }
+      },
+      "RB": {
+        "checks": {
+          "beats_baseline": true,
+          "min_skill": true,
+          "ci_excludes_zero": true
+        },
+        "passed": true,
+        "gap": 0.1359643959750252,
+        "per_baseline": {
+          "carry": {
+            "gap": 0.1359643959750252,
+            "ci90_low": 0.11772315111257674
+          },
+          "share_only": {
+            "gap": 0.14112255299092474,
+            "ci90_low": 0.12332071335971555
+          }
+        }
+      },
+      "TE": {
+        "checks": {
+          "beats_baseline": true,
+          "min_skill": true,
+          "ci_excludes_zero": true
+        },
+        "passed": true,
+        "gap": 0.04936810388528595,
+        "per_baseline": {
+          "carry": {
+            "gap": 0.04936810388528595,
+            "ci90_low": 0.026859144785549148
+          },
+          "share_only": {
+            "gap": 0.05415523310384568,
+            "ci90_low": 0.031165426545721128
+          }
+        }
+      },
+      "WR": {
+        "checks": {
+          "beats_baseline": true,
+          "min_skill": true,
+          "ci_excludes_zero": true
+        },
+        "passed": true,
+        "gap": 0.098115004188215,
+        "per_baseline": {
+          "carry": {
+            "gap": 0.098115004188215,
+            "ci90_low": 0.08498843379133995
+          },
+          "share_only": {
+            "gap": 0.10230142363892891,
+            "ci90_low": 0.08915443185865866
+          }
+        }
+      }
+    }
+  },
+  "leakage": {
+    "timestamp": {
+      "passed": true,
+      "folds": [
+        {
+          "fold": 2021,
+          "fit_max_available_at": null,
+          "train_until": "2021-05-01 00:00:00",
+          "predict_max_available_at": "2021-05-01 00:00:00",
+          "decision_date": "2021-05-01 00:00:00",
+          "passes": true
+        },
+        {
+          "fold": 2022,
+          "fit_max_available_at": null,
+          "train_until": "2022-05-01 00:00:00",
+          "predict_max_available_at": "2022-05-01 00:00:00",
+          "decision_date": "2022-05-01 00:00:00",
+          "passes": true
+        },
+        {
+          "fold": 2023,
+          "fit_max_available_at": null,
+          "train_until": "2023-05-01 00:00:00",
+          "predict_max_available_at": "2023-05-01 00:00:00",
+          "decision_date": "2023-05-01 00:00:00",
+          "passes": true
+        },
+        {
+          "fold": 2024,
+          "fit_max_available_at": null,
+          "train_until": "2024-05-01 00:00:00",
+          "predict_max_available_at": "2024-05-01 00:00:00",
+          "decision_date": "2024-05-01 00:00:00",
+          "passes": true
+        },
+        {
+          "fold": 2025,
+          "fit_max_available_at": null,
+          "train_until": "2025-05-01 00:00:00",
+          "predict_max_available_at": "2025-05-01 00:00:00",
+          "decision_date": "2025-05-01 00:00:00",
+          "passes": true
+        }
+      ]
+    },
+    "future_poisoning": {
+      "passed": true,
+      "cutoff": "2025-05-01 00:00:00",
+      "n": 5545
+    },
+    "label_permutation": {
+      "passed": true,
+      "not_applicable": "Structural model (Matt, 2026-11-16): its skill comes from roster composition (who is on the roster, experience, returning vs. new, who played), not from what it learns from targets, so shuffled targets or shuffled input plays can't bring it to zero (development season 2020: play-shuffled inputs r 0.48-0.52 vs. 0.56 real). The timestamp and future-poisoning tests check that no data after May 1 is read."
+    },
+    "too_good": {
+      "passed": true,
+      "r": 0.6236477058138152,
+      "ceiling": 0.9
+    },
+    "entity_overlap": {
+      "passed": true,
+      "not_applicable": "group_by: none: rows are players in a season none of the training seasons include"
+    },
+    "universe": {
+      "passed": true,
+      "predicted": 5545,
+      "scored": 5545,
+      "no_outcome": 0,
+      "note": "entities without an outcome (retired, injured, too few pitches) can't be scored; they're counted here so survivorship is visible"
+    }
+  },
+  "passed": true,
+  "primary": {
+    "metric": "pearson_r",
+    "point": 0.6236477058138152,
+    "carry": 0.5135054397625712,
+    "share_only": 0.49884905133487967
+  },
+  "revision_safe": false,
+  "approximate_tables": [
+    "teams_2014",
+    "teams_2015",
+    "teams_2016",
+    "teams_2017",
+    "teams_2018",
+    "teams_2019",
+    "teams_2020",
+    "teams_2021",
+    "teams_2022",
+    "teams_2023",
+    "teams_2024",
+    "teams_2025"
+  ]
+}
