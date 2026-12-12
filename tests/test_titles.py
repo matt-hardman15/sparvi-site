@@ -74,24 +74,30 @@ def cfb_teams():
 
 def cfb_players():
     """A portal player's page is about one portal window (its kicker says so): the window of the record it is made from.
-    A page in the newest window is of its own kind ("cfb portal now"): its title has no year (GROWTH-2)."""
+    A page in the newest window is of its own kind ("cfb portal now"): its title has no year (GROWTH-2). A page kept
+    for a player who left the board (GSC-1) is "cfb kept": its title is his transfer status, with no year."""
     cp = load("cfb_players")
     players, heads = cp.load(DATA / "cfb")
     defenders, dhead = cp.def_load(DATA / "cfb")
+    gone, _, _ = cp.dep_load(DATA / "cfb")
     newest = max([*heads, *([dhead["window"]] if dhead else [])])
-    mine = {p["id"] for p in players}
-    window = {cp.path_for(p) if not p.get("url") else p["url"]: p["window"] for p in [*players, *(d for d in defenders if d["id"] not in mine)]}
     reg = json.loads((DATA / "cfb" / "player_urls.json").read_text(encoding="utf-8"))
-    for p in [*players, *defenders]:                      # a registered path wins, as in the build
-        if reg.get(p["id"]) and p["id"] in mine | {d["id"] for d in defenders if d["id"] not in mine}:
-            window[reg[p["id"]][-1]] = p["window"]
+    window, kept = {}, set()
+    # Every kind of record the build makes a page from, each player once and in the build's order; a registered path wins.
+    for p in [*players, *defenders, *cp.sp_load(DATA / "cfb")[0], *cp.ol_load(DATA / "cfb")[0], *gone]:
+        path = (reg.get(p["id"]) or [p.get("url") or cp.path_for(p)])[-1]
+        if path not in window:
+            window[path] = p["window"]
+            if "gone" in p:
+                kept.add(path)
     out = []
     for t in cp.build(DATA / "cfb"):
         if t["path"] == "cfb/players":
             out.append(("cfb player", "", None, t["title"], t["desc"]))
             continue
-        w = window[t["path"].removeprefix(cp.PREFIX)]
-        out.append(("cfb portal now" if w == newest else "cfb player", t["h1"], w, t["title"], t["desc"]))
+        path = t["path"].removeprefix(cp.PREFIX)
+        w = window[path]
+        out.append(("cfb kept" if path in kept else "cfb portal now" if w == newest else "cfb player", t["h1"], w, t["title"], t["desc"]))
     return out
 
 
@@ -136,6 +142,10 @@ def test_titles_start_with_the_name_and_carry_the_season(pages):
         assert title.startswith(name), (kind, name, title)
         if kind == "cfb portal now":                      # the newest window's players: the search's words, no year
             assert not YEAR.search(title.removeprefix(name)) and "transfer portal" in title, title
+            checked += 1
+            continue
+        if kind == "cfb kept":                            # a player who left the board: his transfer status, no year
+            assert not YEAR.search(title.removeprefix(name)) and "transfer" in title, title
             checked += 1
             continue
         years = {int(y) for y in YEAR.findall(title.removeprefix(name))}
