@@ -37,3 +37,41 @@ def test_quarto_offset_meta_is_restored_without_search():
     assert '<meta name="quarto:offset" content="./">' in perf.ensure_offset(h, "index.html")
     kept = '<head><meta name="quarto:offset" content="../">'
     assert perf.ensure_offset(kept, "a/b/index.html") == kept
+
+
+INLINE = '<script id="quarto-html-after-body" type="application/javascript">\n  window.document.addEventListener("DOMContentLoaded", setup);\n</script>'
+
+
+def test_quartos_setup_script_is_loaded_from_one_file():
+    """PORTAL-SCALE: the same 19 KB on every page is written once; a page whose script differs keeps its own."""
+    text = perf.after_body("<body><p>x</p>" + INLINE + "</body>")
+    assert text == '\n  window.document.addEventListener("DOMContentLoaded", setup);\n'
+    name = perf.shared_name(text)
+    assert name.startswith("site_libs/quarto-after-body.") and name.endswith(".js") and name == perf.shared_name(text)
+    assert perf.shared_name(text + " ") != name, "a changed script is a new address, so a cached copy is never the wrong one"
+    page = perf.share_after_body("<body><p>x</p>" + INLINE + "</body>", text)
+    assert page == f'<body><p>x</p><script id="quarto-html-after-body" defer src="/{name}"></script></body>'
+    assert perf.share_after_body(page, text) == page                     # rerun-safe
+    other = "<body>" + INLINE.replace("setup", "another") + "</body>"
+    assert perf.share_after_body(other, text) == other
+    assert perf.share_after_body("<body>no script</body>", text) == "<body>no script</body>"
+    assert perf.share_after_body(other, None) == other
+
+
+def test_the_step_writes_the_shared_file_and_is_rerun_safe(tmp_path, monkeypatch):
+    for rel in ("index.html", "a/index.html", "a/b/index.html"):
+        f = tmp_path / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text("<html><head></head><body>" + INLINE + "</body></html>", encoding="utf-8")
+    (tmp_path / "odd.html").write_text("<html><head></head><body>" + INLINE.replace("setup", "another") + "</body></html>", encoding="utf-8")
+    monkeypatch.setattr(perf, "OUT", tmp_path)
+    monkeypatch.delenv("QUARTO_PROJECT_RENDER_ALL", raising=False)
+    assert perf.main() == 0
+    shared = list((tmp_path / "site_libs").glob("quarto-after-body.*.js"))
+    assert len(shared) == 1 and shared[0].read_text(encoding="utf-8") == perf.after_body(INLINE)
+    src = f'<script id="quarto-html-after-body" defer src="/site_libs/{shared[0].name}"></script>'
+    assert all(src in (tmp_path / rel).read_text(encoding="utf-8") for rel in ("index.html", "a/index.html", "a/b/index.html"))
+    assert "another" in (tmp_path / "odd.html").read_text(encoding="utf-8"), "the page with its own script keeps it inline"
+    before = {f: f.read_bytes() for f in tmp_path.rglob("*") if f.is_file()}
+    assert perf.main() == 0
+    assert before == {f: f.read_bytes() for f in tmp_path.rglob("*") if f.is_file()}
