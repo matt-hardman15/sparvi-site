@@ -12,6 +12,7 @@ slots:              # ad unit ids, filled by the owner
   article_in_content: ""
   sidebar: ""
   tool_below: ""
+  page_in_content: ""   # home, hubs, indexes, Learn, team, player and program pages (both of a page's units)
 # Baseball pages carry no ads and no ad code: MLB's terms for Baseball Savant data (Matt, Dec 12 2026).
 exclude_sports: [baseball]
-# pages that never carry ads: see site/build/ads.py
+# which pages carry which slots, and which never carry ads: see site/build/ads.py

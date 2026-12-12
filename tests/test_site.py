@@ -61,7 +61,7 @@ def test_no_ads_while_switched_off():
     if ads.state(cfg) == "connected":
         pages = {p.relative_to(DOCS).as_posix(): p.read_text(encoding="utf-8") for p in DOCS.rglob("*.html")}
         bad = [r for r, h in pages.items() if re.search("ad-slot|data-ad-client", h)
-               or (not ads.carries_code(r, cfg["exclude_sports"]) and re.search("adsbygoogle|googlesyndication|google-adsense", h))]
+               or (not ads.carries_code(r, cfg["exclude_sports"], h) and re.search("adsbygoogle|googlesyndication|google-adsense", h))]
         assert not bad, f"connected for review: an ad slot, or ad code on a page that never carries it: {bad[:20]}"
         assert "google-adsense-account" in pages["index.html"] and (DOCS / "ads.txt").exists()
         return

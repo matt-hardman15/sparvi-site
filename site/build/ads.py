@@ -24,6 +24,15 @@ box whose space is reserved in sparvi.css.
       between a tool's controls and its table. No sidebar: the tool pages are full width (1135px), with no margin for
       one, and the tool is not made narrower for an ad.
   A tool page that is also an article (the farm-system scores) follows the article rule.
+  Every other page that may carry ads (REV-4: home, hubs, indexes, Learn pages, team pages, player pages, a program's
+  portal page; `allowed` has the list of pages that never do):
+    - `page_end`: one unit directly above "Keep going", or at the end of <main> on a page without that block. Only on
+      a page with at least PAGE_MIN_CHARS characters of text.
+    - `page_mid`: a second unit before the page's third headed part, on a page with at least three and at least
+      PAGE_MID_CHARS characters. Never inside a table, a figure, an explorer or a list of links.
+    Both use the `page_in_content` unit id. No sidebar: these pages are not all one width.
+  On a page that carries a slot, the Google consent defaults in the head grant the advertising consents outside the EEA,
+  the United Kingdom and Switzerland (CONSENT_ON); everywhere else in the site, and with the switch off, they stay denied.
 
 The loader (one inline script on pages with a slot) runs only on sparvi.io, only after a sign of a person (`sparviPerson`,
 the visit count's test: never an automated browser; REV-2) and never in a browser switched off at `/me/` (the owner's
@@ -61,7 +70,21 @@ HOSTS = {"pagead2.googlesyndication.com"}            # every host the loader nam
 BEGIN, END = "<!-- ads -->", "<!-- /ads -->"
 BLOCK = re.compile(re.escape(BEGIN) + ".*?" + re.escape(END) + r"\n?", re.S)
 KEEP_GOING = "<!-- keep-going -->"                   # keep_going.BEGIN
-SLOTS = ("article_in_content", "sidebar", "tool_below")
+SLOTS = ("article_in_content", "sidebar", "tool_below", "page_in_content")
+NEVER = ("about.html", "404.html", "me/", "me.html", "status/", "status.html")      # with the excluded sports and noindex pages
+# A page that is not an article or a tool gets a unit only if it is long enough that the unit does not outweigh it. The
+# build cannot measure height, so the rule is on the characters of text in <main>; the bounds were set from heights
+# measured in a browser at 390px (REV-4) and tests/test_ads_rendered.py checks the result on rendered pages: units are
+# at most 30% of the content's height on a phone and 50% on a desktop (the Better Ads lines).
+PAGE_MIN_CHARS = 1500            # under this: no unit
+PAGE_MID_CHARS = 4000            # from this, and with three headed sections: a second unit, before the third
+# The Google consent defaults (site/_partials/metadata.html) deny the advertising consents everywhere, and AdSense reads
+# them. On a page that carries ads they are granted outside the EEA, the United Kingdom and Switzerland; the regional
+# default, which follows this line, stays denied.
+CONSENT_OFF = ('gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", '
+               'analytics_storage: "granted" });')
+CONSENT_ON = ('/* ads-consent */gtag("consent", "default", { ad_storage: "granted", ad_user_data: "granted", '
+              'ad_personalization: "granted", analytics_storage: "granted" });/* /ads-consent */')
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 NO_AD_CLASSES = {"finding", "so-what", "explorer", "controls", "mentioned-in", "keep-going", "static-first"}
 NO_AD_TAGS = {"details", "table", "figure", "nav", "svg", "form"}
@@ -88,7 +111,7 @@ CONNECT_COPY = {
        "<p>Google AdSense is reviewing the site before any ad is shown. During the review Google’s ad script loads on most pages "
        "(never on a baseball page) and shows nothing.</p>",
 }
-NO_CODE = ("me/", "me.html")                         # with the excluded sports, the pages the connection code never goes on
+NO_CODE = ("me/", "me.html")                         # with the excluded sports' pages, where the connection code never goes
 COPY_BLOCK = re.compile(r"<!-- ads-copy (\d+) -->.*?<!-- /ads-copy -->", re.S)
 
 
@@ -184,9 +207,9 @@ def connect_head(client: str) -> str:
 </script>"""
 
 
-def carries_code(rel_path: str, exclude_sports=()) -> bool:
-    """A connected page carries the account's code unless it belongs to an excluded sport or is `/me/`."""
-    return rel_path.split("/")[0] not in set(exclude_sports) and not rel_path.startswith(NO_CODE)
+def carries_code(rel_path: str, exclude_sports=(), html: str = "") -> bool:
+    """A connected page carries the account's code unless it belongs to an excluded sport (`excluded`) or is `/me/`."""
+    return not excluded(rel_path, html, exclude_sports) and not rel_path.startswith(NO_CODE)
 
 
 def connect(page: str, client: str) -> str:
@@ -202,41 +225,48 @@ def menu() -> list[str]:
     return [p for p in indexable.tool_pages() if p not in indexable.EXTRA_PAGES]
 
 
-def allowed(rel_path: str, html: str, *, tools: list[str] | None = None, exclude_sports=()) -> set[str]:
-    """The slots a page may carry: a subset of {article_in_content, above_keep_going, sidebar, tool_below}, empty for
-    a page that never carries ads. `rel_path` is the output path (`cfb/tools/matchup.html`). The rules, in order:
+def excluded(rel_path: str, html: str = "", exclude_sports=()) -> bool:
+    """A page of an excluded sport: one under its folder, or one that reads its data (a Learn page about a baseball
+    metric names a file under `/data/baseball/`; the preload helper every page shares names none). Such a page carries no ad and no ad code."""
+    ex = set(exclude_sports)
+    return rel_path.split("/")[0] in ex or any(re.search(rf"data/{re.escape(s)}/[\w./-]+\.json", html) for s in ex)
 
-      1. Ads go only on articles and tool pages of the four sport folders. So never: the home page, About, the
-         Glossary (`glossary.html`), Learn pages, `/me/`, `/status/` (and `status.html`), `/track-record/`, the old
-         data-quality paths `glossary/data-*`, `/alternatives/*`, `/features/*`, hubs, indexes, team pages and
-         player pages (`/cfb/players/` belongs to the portal product).
-      2. Never a page of a sport in `exclude_sports` (_ads.yml).
+
+def allowed(rel_path: str, html: str, *, tools: list[str] | None = None, exclude_sports=()) -> set[str]:
+    """The slots a page may carry, empty for a page that never carries ads. `rel_path` is the output path
+    (`cfb/tools/matchup.html`). The rules, in order (REV-4: every page type that can hold a unit):
+
+      1. Never a page of a sport in `exclude_sports` (_ads.yml), by its folder or by the data it reads (`excluded`).
+      2. Never About, `/me/`, `/status/` (and `status.html`) or the not-found page.
       3. Never a noindex page.
-      4. Never a transfer portal page: any `cfb/tools/portal-*`, and a program's portal page or the list of them
-         (`cfb/portal/`, PORTAL-PROGRAM).
-      5. An article (`<sport>/<slug>/index.html` with a dcterms.date; `teams` and `players` are not slugs) may carry
-         article_in_content, above_keep_going and sidebar. Where each goes, and when it is left out, is `place`'s job.
-      6. A page in the Tools menu that is not an article may carry tool_below only.
+      4. An article (`<sport>/<slug>/index.html` with a dcterms.date; `teams`, `players`, `tools` and `portal` are not
+         slugs) may carry article_in_content, above_keep_going and sidebar.
+      5. A tool page (a page in the Tools menu, or any `<sport>/tools/` page, the portal boards among them) that is not
+         an article may carry tool_below only: one unit, below the tool.
+      6. Every other page (home, hubs, indexes, Learn pages, team pages, player pages, a program's portal page) may
+         carry page_mid and page_end.
+    Where each goes, and when it is left out (a page too short for it), is `place`'s job.
     """
     tools = menu() if tools is None else tools
     parts = rel_path.split("/")
-    if parts[0] not in SPORTS or parts[0] in set(exclude_sports):
+    if excluded(rel_path, html, exclude_sports) or rel_path.startswith(NEVER):
         return set()
     if re.search(r'<meta\s+name="robots"\s+content="[^"]*noindex', html):
         return set()
-    if rel_path.startswith(("cfb/tools/portal-", "cfb/portal/")) or "players" in parts[1:-1] or "teams" in parts[1:-1]:
-        return set()
-    if len(parts) == 3 and parts[2] == "index.html" and parts[1] not in ("teams", "players", "tools") \
+    sport = parts[0] in SPORTS
+    if sport and len(parts) == 3 and parts[2] == "index.html" and parts[1] not in ("teams", "players", "tools", "portal") \
             and '<meta name="dcterms.date" content="' in html:
         return {"article_in_content", "above_keep_going", "sidebar"}
-    if rel_path in tools:
+    if rel_path in tools or (sport and len(parts) == 3 and parts[1] == "tools"):
         return {"tool_below"}
-    return set()
+    return {"page_mid", "page_end"}
 
 
 # ---- where on the page ----
 class _Scan(HTMLParser):
-    """Offsets in a page's <main>: where each level-2 section of the body starts and where each explorer ends."""
+    """Offsets in a page's <main>: where each level-2 section of the body starts, where each explorer ends, where each
+    headed part starts (`heads`: a level-2 section, or an <h2> that is not a section's own heading; generated pages
+    have no sections), and where <main> closes; and `chars`, the characters of text in it (scripts and styles left out)."""
 
     def __init__(self, text: str):
         super().__init__(convert_charrefs=False)
@@ -247,6 +277,10 @@ class _Scan(HTMLParser):
         self.stack: list[tuple[str, bool]] = []       # (tag, a container no ad may sit in)
         self.in_main = 0
         self.sections: list[int] = []
+        self.heads: list[int] = []
+        self.chars = 0
+        self.main_end: int | None = None
+        self._l2_depth = -1                            # stack depth just inside the last level-2 section opened
         self.explorer_ends: list[int] = []
         self._explorers: list[int] = []                # stack depths at which an explorer is open
         self.feed(text)
@@ -270,6 +304,10 @@ class _Scan(HTMLParser):
         cls = set((dict(attrs).get("class") or "").split())
         if tag == "section" and "level2" in cls and self._clean():
             self.sections.append(self._at())
+            self.heads.append(self._at())
+            self._l2_depth = len(self.stack) + 1
+        elif tag == "h2" and self._clean() and self._l2_depth != len(self.stack):
+            self.heads.append(self._at())
         if tag == "div" and "explorer" in cls:
             self._explorers.append(len(self.stack))
         self.stack.append((tag, tag in NO_AD_TAGS or bool(cls & NO_AD_CLASSES)))
@@ -285,7 +323,12 @@ class _Scan(HTMLParser):
                 if self._clean():                      # not an explorer inside a method note or another explorer
                     self.explorer_ends.append(self.text.index(">", self._at()) + 1)
         if tag == "main":
+            self.main_end = self._at()
             self.in_main -= 1
+
+    def handle_data(self, data):
+        if self.in_main and not (self.stack and self.stack[-1][0] in ("script", "style")):
+            self.chars += len("".join(data.split()))
 
 
 def slot(name: str, unit: str, extra: str = "") -> str:
@@ -354,7 +397,7 @@ def loader(client: str) -> str:
 
 def strip(page: str) -> str:
     """The page without anything this step wrote."""
-    page = BLOCK.sub("", page)
+    page = BLOCK.sub("", page).replace(CONSENT_ON, CONSENT_OFF)
     return COPY_BLOCK.sub(lambda m: COPY[int(m[1])][0], page)
 
 
@@ -363,7 +406,7 @@ def place(page: str, slots: set[str], cfg: dict) -> tuple[str, list[str]]:
     the names placed, in page order."""
     units = cfg["slots"]
     inserts: list[tuple[int, str, str]] = []           # (offset, name, html)
-    scan = _Scan(page) if slots & {"article_in_content", "tool_below"} else None
+    scan = _Scan(page) if slots & {"article_in_content", "tool_below", "page_end"} else None
     kg = page.find(KEEP_GOING)
     if "article_in_content" in slots and units.get("article_in_content") and len(scan.sections) >= 3:
         inserts.append((scan.sections[2], "article_in_content", slot("article_in_content", units["article_in_content"])))
@@ -372,6 +415,10 @@ def place(page: str, slots: set[str], cfg: dict) -> tuple[str, list[str]]:
     if "tool_below" in slots and units.get("tool_below") and scan.explorer_ends:
         last = scan.explorer_ends[-1]
         inserts.append((kg if kg >= last else last, "tool_below", slot("tool_below", units["tool_below"])))
+    if "page_end" in slots and units.get("page_in_content") and scan.main_end is not None and scan.chars >= PAGE_MIN_CHARS:
+        if "page_mid" in slots and len(scan.heads) >= 3 and scan.chars >= PAGE_MID_CHARS:
+            inserts.append((scan.heads[2], "page_mid", slot("page_mid", units["page_in_content"])))
+        inserts.append((kg if 0 <= kg < scan.main_end else scan.main_end, "page_end", slot("page_end", units["page_in_content"])))
     if "sidebar" in slots and units.get("sidebar") and "</main>" in page:
         at = page.rindex("</main>") + len("</main>")
         inserts.append((at, "sidebar", f'<div class="ad-rail">{slot("sidebar", units["sidebar"])}</div>'))
@@ -383,7 +430,14 @@ def place(page: str, slots: set[str], cfg: dict) -> tuple[str, list[str]]:
     for at, _, html in inserts:
         out += [page[prev:at], BEGIN, html, END, "\n"]
         prev = at
-    return "".join(out) + page[prev:], [name for _, name, _ in inserts if name]
+    done = "".join(out) + page[prev:]
+    if 'gtag("consent", "default"' in done:
+        if done.count(CONSENT_OFF) != 1:
+            raise SystemExit("ads: a page with ad slots has Google consent defaults this step does not recognize. The block in "
+                             "site/_partials/metadata.html was reworded: update CONSENT_OFF in site/build/ads.py, or the ads on "
+                             "that page are never personalized.")
+        done = done.replace(CONSENT_OFF, CONSENT_ON)
+    return done, [name for _, name, _ in inserts if name]
 
 
 def about(page: str, connected: bool = False) -> str:
@@ -427,7 +481,7 @@ def run(out: Path, cfg: dict, tools: list[str]) -> dict[str, list[str]]:
             if rel == ABOUT:
                 page = about(page)
         elif connected:
-            if carries_code(rel, cfg["exclude_sports"]):
+            if carries_code(rel, cfg["exclude_sports"], page):
                 page = connect(page, cfg["client"])
                 if page is not had and BEGIN in page:
                     done[rel] = []
@@ -449,7 +503,7 @@ def main() -> int:
     done = run(OUT, cfg, menu())
     if is_on(cfg):
         n = sum(len(v) for v in done.values())
-        print(f"ads: ON: {n} slots on {len(done)} article and tool pages; ads.txt written"
+        print(f"ads: ON: {n} slots on {len(done)} pages; ads.txt written"
               + (f"; no ads on {', '.join(cfg['exclude_sports'])} pages" if cfg["exclude_sports"] else ""))
     elif state(cfg) == "connected":
         print(f"ads: CONNECTED for review, no ad: the account's code on {len(done)} pages; ads.txt written"

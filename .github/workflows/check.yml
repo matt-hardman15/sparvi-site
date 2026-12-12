@@ -83,7 +83,7 @@ jobs:
     # Also runs when `changes` itself failed: a skipped job counts as passing, so never skip on an error.
     if: ${{ always() && (needs.changes.result != 'success' || needs.changes.outputs.site == 'true') }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30     # render (~10 min), every page in a browser (~6), the privacy and ad tests in a browser (~5)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.3.3 (no floating major tags after v7)
@@ -97,7 +97,7 @@ jobs:
       - run: cd site && uv run quarto render      # post-render steps need the project's Python (Pillow)
       - run: uv run playwright install --with-deps chromium
       - name: Load every page, use every control, fail on console errors
-        run: uv run pytest -q tests/test_site.py tests/test_anonymous.py
+        run: uv run pytest -q tests/test_site.py tests/test_anonymous.py tests/test_privacy.py tests/test_ads_rendered.py
       # External links (PLAN-seo S5): reported, never failing; other sites go down. Internal links are checked,
       # and fail the build, in the render itself (site/build/linkcheck.py).
       - name: External links (report only)
