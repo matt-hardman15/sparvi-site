@@ -1,10 +1,10 @@
 {
-  "run_id": "43af840effb3",
+  "run_id": "b94684e5db4e",
   "model": "cfb_player_projection",
   "version": "2.0.3",
   "kind": "full",
-  "ran_at": "2026-12-10T12:15:43Z",
-  "code_sha": "a6a61845568ae9075af9796e31012f19a8f4777e",
+  "ran_at": "2026-12-12T03:36:11Z",
+  "code_sha": "b13770a41b2036a669357510a6eb05693575ba23",
   "lockfile": "c4419b93444d4577",
   "preregistered_at": "2026-11-16",
   "spec": {
@@ -373,7 +373,69 @@
         }
       ],
       "candidates_registered": "2026-12-02 (Matt; CFBM-V). Two component tests are registered under `vault.candidates`: the share search and the stay search (review/cfb-models/search_share.md, search_stay.md). Each has its own target, baselines and gate, decided by Matt on Dec 2; neither is a candidate for the published projection, whose registered test (yards by position against carry and share-only) is unchanged and is still scored once on 2026 for the published version."
-    }
+    },
+    "test_2027": [
+      {
+        "name": "rebuilt_yards_play_v1",
+        "problem": "yards_receivers",
+        "registered": "2026-12-11, before any 2027 game is played (PROJ-YPT-REGIME). Kept apart from `vault`, which holds the 2026 season's frozen entries. What had been seen: the development runs on 2023 to 2025 below (five runs on the same seasons; four variants failed the rule there and this one passed, so the development result is chosen from several and overstates itself). Nothing of the 2027 season exists.",
+        "decided_by": "Matt, 2026-12-11: freeze the chance-of-playing term as a candidate for the 2027 test (on the recommendation that day). The registered test of a change to the receivers' yards is the 2027 season (Matt, 2026-12-09: 2026 was read by 2.0.0's test, so a variant scored on it would be tuned on a test season)",
+        "role": "a test of the wide receivers' and tight ends' yards the board would show if their share were split into the chance he plays at all and his share if he plays. A pass licenses making it the next version of this projection for those transfers (registering it is Matt's decision); nothing is published by this entry, and quarterbacks, running backs, returners and freshmen are not part of it",
+        "procedure": "Candidate yards for a row = the champion's yards for that row x P(plays) x a(position), so only the share term changes and the plays and the rate are whatever the champion uses. Code: cfb/proj/ypt_regime.py `calibration_rows`, `play_model` and `play_prob` as merged in sparvi-site #305 (7403bb49); a later change to them does not apply to this entry. P(plays): a logistic regression (scikit-learn, L2 with C = 1, inputs standardised, a missing input given the calibration rows' median) of \"his share at the destination was above zero\" on log(fit share + 0.005), played last season (share_l1 above zero), log(share_l1 + 0.005), dst_class_change, who_elig_left, dst_room_trn_norm_share and a tight end indicator. a(position): the actual share over the fit's share, summed over the calibration rows where the actual share was above zero. Calibration rows: every wide receiver and tight end pair of the fit problem in seasons 2022 to 2026, each with the mean out-of-sample prediction (clipped to 0..1) of the trials the fit search chooses for 2027, each season predicted from the seasons before it (cfb/research/search.py `walk_forward`, `select`); the search is the served fit's (space v1, seed 1, 40 trials). The 2026 season is read only through the refit path that may read it after the opening (cfb.research.refit). Nothing is fitted to 2027 and nothing is chosen by hand.",
+        "champion": "the receivers' yards the board publishes for the row at the decision date (version 2.0.x or its successor, as served); its yards are the champion's column and the candidate's are derived from them",
+        "decision_date": "May 1, 2027 (the projection's own decision date, after the spring window)",
+        "rows": "Wide receivers and tight ends with a portal entry in the 2027 windows whose destination on record at the decision date is an FBS program, each at that program, in the receiving category, where the champion has yards for him. A player who commits after the decision date is outside the test.",
+        "frozen": "Before the first game of the 2027 season, the rows with the champion's and the candidate's yards are written to the private bucket once, and the file's sha256, rows and bytes are added here under `frozen_file` (the only edit this entry allows before it is scored). An entry without that hash before the first game is not run.",
+        "target": "His 2027 receiving yards (models/cfb/player_projection/backtest.py `outcome`), 0 if he recorded none",
+        "outcome_window": "Season 2027 through the regular season, read as of the Wednesday after its last regular-season Saturday; scored again on the full season after the national championship game, and both are reported. The first decides the gate.",
+        "metric": "mean absolute miss of yards, wide receivers and tight ends together; rank correlation within position beside it",
+        "baselines": [
+          "champion",
+          "last_season"
+        ],
+        "min_coverage": 0.8,
+        "coverage": "the share of the champion's receiver transfers that are scored; under the minimum the test is reported as not run and nothing passes",
+        "pass_gate": {
+          "rule": "both: the 90% interval of the candidate's paired edge in mean absolute miss over the champion (players resampled, 1,000 draws, seed 7) is below zero, and its rank correlation within position is not lower than the champion's. The rule the development runs were held to. Last season's yards are reported and do not gate",
+          "decided": "Matt, 2026-12-11 (the rule of the PROJ-YPT-REGIME runs, set before the first of them)"
+        },
+        "development": {
+          "record": "cfb/proj/output/development_ypt_regime.json",
+          "run": "48656586153",
+          "code": "1b0d674a",
+          "seasons": [
+            2023,
+            2024,
+            2025
+          ],
+          "note": "exploratory. Rule folds 2023 and 2024, 2025 apart. The calibration rows were predicted by trials chosen partly on the seasons they cover, so they are not untouched by the choice; what is fitted on them is a level and a chance, not a ranking. 2025 tight ends were under-called (P(plays) 0.62 against 0.77 actual)",
+          "rows": 634,
+          "champion_mae": 170.4,
+          "mae": 160.1,
+          "edge_mae": -10.28,
+          "ci90_mae": [
+            -13.26,
+            -7.39
+          ],
+          "champion_within": 0.4305,
+          "within": 0.4558,
+          "edge_within": 0.0252,
+          "ci90_within": [
+            0.011,
+            0.0407
+          ],
+          "season_2025": {
+            "rows": 483,
+            "edge_mae": -8.54,
+            "ci90_mae": [
+              -12.66,
+              -4.18
+            ],
+            "edge_within": 0.0179
+          }
+        }
+      }
+    ]
   },
   "folds": [
     2021,
