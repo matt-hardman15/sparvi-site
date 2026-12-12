@@ -1,6 +1,6 @@
 ---
 title: "USC Trojans"
-pagetitle: "USC football 2026: power rating by week"
+pagetitle: "USC football 2026: 9–3, 16th in power rating"
 description: "USC (Big Ten) through week 14 of 2026: 9–3, power rating +14.1, 16th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

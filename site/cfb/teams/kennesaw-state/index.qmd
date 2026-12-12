@@ -1,6 +1,6 @@
 ---
 title: "Kennesaw State Owls"
-pagetitle: "Kennesaw State football 2026: power rating by week"
+pagetitle: "Kennesaw State football 2026: 6–6, 102nd of 138"
 description: "Kennesaw State (Conference USA) through week 14 of 2026: 6–6, power rating −6.8, 102nd of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

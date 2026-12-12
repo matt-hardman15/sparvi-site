@@ -67,7 +67,7 @@ def cfb_teams():
         last = seasons[-1]
         if last not in leagues:
             leagues[last] = cfbs.League(read("cfb", f"team_week_{last}.json"), read("cfb", f"team_games_{last}.json"), teams)
-        out.append(("cfb team", t["name"], last, cfbs.page_title(t["name"], last),
+        out.append(("cfb team", t["name"], last, cfbs.page_title(t["name"], last, leagues[last], t["id"]),
                     cfbs.page_description(leagues[last], t, last, seasons[0], cfb().season, meta["seasons"][-1])))
     return out
 

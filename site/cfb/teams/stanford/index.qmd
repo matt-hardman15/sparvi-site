@@ -1,6 +1,6 @@
 ---
 title: "Stanford Cardinal"
-pagetitle: "Stanford football 2026: power rating by week"
+pagetitle: "Stanford football 2026: 7–5, 109th in power rating"
 description: "Stanford (ACC) through week 14 of 2026: 7–5, power rating −8.2, 109th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

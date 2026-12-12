@@ -1,6 +1,6 @@
 ---
 title: "Sam Houston Bearkats"
-pagetitle: "Sam Houston football 2026: power rating by week"
+pagetitle: "Sam Houston football 2026: 1–11, 133rd of 138"
 description: "Sam Houston (Conference USA) through week 14 of 2026: 1–11, power rating −19.0, 133rd of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

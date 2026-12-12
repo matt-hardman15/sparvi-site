@@ -1,6 +1,6 @@
 ---
 title: "Washington State Cougars"
-pagetitle: "Washington State football 2026: power rating"
+pagetitle: "Washington State football 2026: 3–9, 77th of 138"
 description: "Washington State (Pac-12) through week 14 of 2026: 3–9, power rating −2.1, 77th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

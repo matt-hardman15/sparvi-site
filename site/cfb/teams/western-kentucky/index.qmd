@@ -1,6 +1,6 @@
 ---
 title: "Western Kentucky Hilltoppers"
-pagetitle: "Western Kentucky football 2026: power rating"
+pagetitle: "Western Kentucky football 2026: 4–8, 118th of 138"
 description: "Western Kentucky (Conference USA) through week 14 of 2026: 4–8, power rating −11.1, 118th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

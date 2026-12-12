@@ -1,6 +1,6 @@
 ---
 title: "Miami (OH) RedHawks"
-pagetitle: "Miami (OH) football 2026: power rating by week"
+pagetitle: "Miami (OH) football 2026: 8–4, 97th in power rating"
 description: "Miami (OH) (Mid-American) through week 14 of 2026: 8–4, power rating −5.9, 97th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

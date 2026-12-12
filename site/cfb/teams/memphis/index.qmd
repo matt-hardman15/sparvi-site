@@ -1,6 +1,6 @@
 ---
 title: "Memphis Tigers"
-pagetitle: "Memphis football 2026: power rating by week"
+pagetitle: "Memphis football 2026: 8–4, 39th in power rating"
 description: "Memphis (American Athletic) through week 14 of 2026: 8–4, power rating +5.3, 39th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

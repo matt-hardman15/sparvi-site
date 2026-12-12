@@ -1,6 +1,6 @@
 ---
 title: "UConn Huskies"
-pagetitle: "UConn football 2026: power rating by week"
+pagetitle: "UConn football 2026: 7–5, 63rd in power rating"
 description: "UConn (FBS Independents) through week 14 of 2026: 7–5, power rating +1.0, 63rd of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

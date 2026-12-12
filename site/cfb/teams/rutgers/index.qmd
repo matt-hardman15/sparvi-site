@@ -1,6 +1,6 @@
 ---
 title: "Rutgers Scarlet Knights"
-pagetitle: "Rutgers football 2026: power rating by week"
+pagetitle: "Rutgers football 2026: 3–9, 107th in power rating"
 description: "Rutgers (Big Ten) through week 14 of 2026: 3–9, power rating −8.1, 107th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

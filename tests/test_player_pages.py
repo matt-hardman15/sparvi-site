@@ -117,17 +117,20 @@ def test_titles_and_descriptions_fit_and_are_unique():
 
 
 def test_titles_name_the_player_the_page_and_the_season():
-    """The player first, then what his page holds, then the season. A pitcher with no MLB pitch is never given a title
-    that drops the level for a longer phrase when the level fits; a hitter's page is Triple-A data."""
+    """The player first, the season, and what his page holds: since GSC-2 (Dec 2026) usually its headline numbers (a
+    pitcher's Stuff+, a hitter's xwOBA). A pitcher with no MLB pitch is never given a title that drops the level for a
+    longer phrase when the level fits; a hitter's page is Triple-A data."""
     season = META["season"]
     n = Counter(p["name"] for p in PLAYERS)
     seen = Counter()
     for p in PLAYERS:
         fin = sm.final(p)
         title, _ = pp.titles(p, fin, season, n[p["name"]] > 1)
-        assert title.startswith(p["name"]) and title.endswith(f", {season}"), title
+        assert title.startswith(p["name"]) and str(season) in title.removeprefix(p["name"]), title
         pitching, hitting, aaa_only = pp.page_kind(fin)
-        assert ("pitch grades" in title) == pitching or title.endswith(f"{p['name']}, {season}"), title
+        assert ("pitch grades" in title or "Stuff+" in title) == pitching or title.endswith(f"{p['name']}, {season}"), title
+        if hitting and not pitching and sm.roles(fin):
+            assert "swing decisions" in title or "xwOBA" in title, title
         assert "MLB" not in title
         if "Triple-A" in title:
             assert aaa_only or (hitting and not pitching), title
@@ -163,7 +166,7 @@ def test_archived_page_titles_carry_the_archived_season():
     for p in PLAYERS[:400]:
         old = {**slim(p), "season": last}
         title, desc = pp.titles(old, sm.final(old), old["season"], False, trends=False)
-        assert title.startswith(p["name"]) and title.endswith(f", {last}") and str(META["season"]) not in title + desc, title
+        assert title.startswith(p["name"]) and str(last) in title and str(META["season"]) not in title + desc, title
         assert f"in {last}" in desc or f"small {last}" in desc, desc
         assert 120 <= len(desc) <= 155 and len(title) <= pp.TITLE_BUDGET and "moved through" not in desc, desc
 

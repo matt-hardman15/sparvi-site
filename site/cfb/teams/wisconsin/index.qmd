@@ -1,6 +1,6 @@
 ---
 title: "Wisconsin Badgers"
-pagetitle: "Wisconsin football 2026: power rating by week"
+pagetitle: "Wisconsin football 2026: 8–4, 28th in power rating"
 description: "Wisconsin (Big Ten) through week 14 of 2026: 8–4, power rating +10.0, 28th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

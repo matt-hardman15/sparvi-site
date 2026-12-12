@@ -1,6 +1,6 @@
 ---
 title: "LSU Tigers"
-pagetitle: "LSU football 2026: power rating by week"
+pagetitle: "LSU football 2026: 7–5, 10th in power rating"
 description: "LSU (SEC) through week 14 of 2026: 7–5, power rating +18.0, 10th of 138 FBS teams. Offense, defense, AP and CFP ranks and every game by week, 2014–2026."
 image: preview.png
 page-layout: full

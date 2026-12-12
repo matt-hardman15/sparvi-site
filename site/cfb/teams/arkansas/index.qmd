@@ -1,6 +1,6 @@
 ---
 title: "Arkansas Razorbacks"
-pagetitle: "Arkansas football 2026: power rating by week"
+pagetitle: "Arkansas football 2026: 4–8, 67th in power rating"
 description: "Arkansas (SEC) through week 14 of 2026: 4–8, power rating −0.4, 67th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

@@ -1,6 +1,6 @@
 ---
 title: "Illinois Fighting Illini"
-pagetitle: "Illinois football 2026: power rating by week"
+pagetitle: "Illinois football 2026: 6–6, 61st in power rating"
 description: "Illinois (Big Ten) through week 14 of 2026: 6–6, power rating +1.4, 61st of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

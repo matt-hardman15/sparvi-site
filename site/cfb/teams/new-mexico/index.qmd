@@ -1,6 +1,6 @@
 ---
 title: "New Mexico Lobos"
-pagetitle: "New Mexico football 2026: power rating by week"
+pagetitle: "New Mexico football 2026: 11–2, 33rd of 138"
 description: "New Mexico (Mountain West) through week 14 of 2026: 11–2, power rating +8.2, 33rd of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

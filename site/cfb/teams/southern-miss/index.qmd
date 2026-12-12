@@ -1,6 +1,6 @@
 ---
 title: "Southern Miss Golden Eagles"
-pagetitle: "Southern Miss football 2026: power rating by week"
+pagetitle: "Southern Miss football 2026: 4–8, 122nd of 138"
 description: "Southern Miss (Sun Belt) through week 14 of 2026: 4–8, power rating −13.1, 122nd of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

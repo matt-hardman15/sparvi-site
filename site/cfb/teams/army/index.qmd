@@ -1,6 +1,6 @@
 ---
 title: "Army Black Knights"
-pagetitle: "Army football 2026: power rating by week"
+pagetitle: "Army football 2026: 6–5, 69th in power rating"
 description: "Army (American Athletic) through week 14 of 2026: 6–5, power rating −0.9, 69th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

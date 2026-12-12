@@ -1,6 +1,6 @@
 ---
 title: "Michigan Wolverines"
-pagetitle: "Michigan football 2026: power rating by week"
+pagetitle: "Michigan football 2026: 6–6, 54th in power rating"
 description: "Michigan (Big Ten) through week 14 of 2026: 6–6, power rating +2.3, 54th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

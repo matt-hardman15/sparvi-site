@@ -1,6 +1,6 @@
 ---
 title: "California Golden Bears"
-pagetitle: "California football 2026: power rating by week"
+pagetitle: "California football 2026: 4–8, 116th of 138"
 description: "California (ACC) through week 14 of 2026: 4–8, power rating −11.0, 116th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

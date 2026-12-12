@@ -1,6 +1,6 @@
 ---
 title: "Colorado Buffaloes"
-pagetitle: "Colorado football 2026: power rating by week"
+pagetitle: "Colorado football 2026: 5–7, 78th in power rating"
 description: "Colorado (Big 12) through week 14 of 2026: 5–7, power rating −2.5, 78th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

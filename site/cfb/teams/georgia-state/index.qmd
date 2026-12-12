@@ -1,6 +1,6 @@
 ---
 title: "Georgia State Panthers"
-pagetitle: "Georgia State football 2026: power rating by week"
+pagetitle: "Georgia State football 2026: 5–7, 90th of 138"
 description: "Georgia State (Sun Belt) through week 14 of 2026: 5–7, power rating −5.3, 90th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

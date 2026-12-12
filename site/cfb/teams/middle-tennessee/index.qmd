@@ -1,6 +1,6 @@
 ---
 title: "Middle Tennessee Blue Raiders"
-pagetitle: "Middle Tennessee football 2026: power rating"
+pagetitle: "Middle Tennessee football 2026: 7–5, 117th of 138"
 description: "Middle Tennessee (Conference USA) through week 14 of 2026: 7–5, power rating −11.0, 117th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

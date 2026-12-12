@@ -1,6 +1,6 @@
 ---
 title: "Syracuse Orange"
-pagetitle: "Syracuse football 2026: power rating by week"
+pagetitle: "Syracuse football 2026: 5–7, 98th in power rating"
 description: "Syracuse (ACC) through week 14 of 2026: 5–7, power rating −6.0, 98th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

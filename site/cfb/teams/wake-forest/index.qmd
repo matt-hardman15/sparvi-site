@@ -1,6 +1,6 @@
 ---
 title: "Wake Forest Demon Deacons"
-pagetitle: "Wake Forest football 2026: power rating by week"
+pagetitle: "Wake Forest football 2026: 12–1, 3rd of 138"
 description: "Wake Forest (ACC) through week 14 of 2026: 12–1, power rating +22.1, 3rd of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

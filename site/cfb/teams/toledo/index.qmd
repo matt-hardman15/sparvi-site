@@ -1,6 +1,6 @@
 ---
 title: "Toledo Rockets"
-pagetitle: "Toledo football 2026: power rating by week"
+pagetitle: "Toledo football 2026: 11–2, 58th in power rating"
 description: "Toledo (Mid-American) through week 14 of 2026: 11–2, power rating +1.7, 58th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

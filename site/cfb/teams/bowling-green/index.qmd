@@ -1,6 +1,6 @@
 ---
 title: "Bowling Green Falcons"
-pagetitle: "Bowling Green football 2026: power rating by week"
+pagetitle: "Bowling Green football 2026: 3–9, 124th of 138"
 description: "Bowling Green (Mid-American) through week 14 of 2026: 3–9, power rating −13.6, 124th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

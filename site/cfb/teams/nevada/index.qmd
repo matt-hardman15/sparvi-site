@@ -1,6 +1,6 @@
 ---
 title: "Nevada Wolf Pack"
-pagetitle: "Nevada football 2026: power rating by week"
+pagetitle: "Nevada football 2026: 5–7, 103rd in power rating"
 description: "Nevada (Mountain West) through week 14 of 2026: 5–7, power rating −6.8, 103rd of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

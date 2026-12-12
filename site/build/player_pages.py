@@ -102,11 +102,36 @@ def page_kind(fin: dict) -> tuple[bool, bool, bool]:
     return pitching, "hitter" in roles, pitching and "MLB" not in fin
 
 
+def numbered_titles(who: str, fin: dict, season: int) -> list[str]:
+    """Titles that answer the search with the page's own headline numbers (GSC-2, Dec 2026), formatted as the page
+    prints them: a pitcher's Stuff+ and Pitching+ (MLB, or Triple-A when he threw no MLB pitch), a hitter's xwOBA and
+    chase rate. Searchers often add another site's name to a player's; these titles never use it. Empty for a page
+    under every threshold."""
+    roles = sm.roles(fin)
+    pitching, hitting, aaa_only = page_kind(fin)
+    r = fin["MLB"] if "MLB" in roles else fin["AAA"] if "AAA" in roles else None
+    out = []
+    if pitching and r and r.get("stuff_plus") is not None:
+        lvl = " Triple-A" if aaa_only else ""
+        stuff = f"{sm.num(r['stuff_plus'], 0)} Stuff+"
+        if r.get("pitching_plus") is not None:
+            out.append(f"{who} {season}{lvl}: {stuff}, {sm.num(r['pitching_plus'], 0)} Pitching+")
+        out += [f"{who} {season}{lvl}: {stuff} and pitch grades", f"{who} {season}{lvl}: {stuff}", f"{who} {season}: {stuff}"]
+    elif hitting and not pitching and "hitter" in roles:
+        h = fin["hitter"]
+        if h.get("xwoba") is not None:
+            x = f"{sm.woba(h['xwoba'])} xwOBA"
+            if h.get("chase_pct") is not None:
+                out += [f"{who} {season} Triple-A: {x}, {sm.pct(h['chase_pct'])} chase rate", f"{who} {season} Triple-A: {x}, {sm.pct(h['chase_pct'])} chase"]
+            out += [f"{who} {season} Triple-A: {x}", f"{who} {season}: {x}"]
+    return out
+
+
 def title_options(who: str, fin: dict, season: int) -> list[str]:
     """Titles to try, longest first: the name, what the page holds, the season. Hitting data is Triple-A only; a
     pitcher's title names the level only when he has no MLB pitches."""
     pitching, hitting, aaa_only = page_kind(fin)
-    t = []
+    t = numbered_titles(who, fin, season)
     if pitching:
         lvl = "Triple-A " if aaa_only else ""
         if hitting:

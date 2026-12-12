@@ -1,6 +1,6 @@
 ---
 title: "South Alabama Jaguars"
-pagetitle: "South Alabama football 2026: power rating by week"
+pagetitle: "South Alabama football 2026: 7–5, 99th of 138"
 description: "South Alabama (Sun Belt) through week 14 of 2026: 7–5, power rating −6.1, 99th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

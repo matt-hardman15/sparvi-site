@@ -1,6 +1,6 @@
 ---
 title: "Colorado State Rams"
-pagetitle: "Colorado State football 2026: power rating by week"
+pagetitle: "Colorado State football 2026: 3–9, 131st of 138"
 description: "Colorado State (Pac-12) through week 14 of 2026: 3–9, power rating −18.2, 131st of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

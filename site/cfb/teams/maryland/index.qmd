@@ -1,6 +1,6 @@
 ---
 title: "Maryland Terrapins"
-pagetitle: "Maryland football 2026: power rating by week"
+pagetitle: "Maryland football 2026: 4–8, 88th in power rating"
 description: "Maryland (Big Ten) through week 14 of 2026: 4–8, power rating −3.9, 88th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

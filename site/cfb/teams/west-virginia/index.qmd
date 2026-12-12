@@ -1,6 +1,6 @@
 ---
 title: "West Virginia Mountaineers"
-pagetitle: "West Virginia football 2026: power rating by week"
+pagetitle: "West Virginia football 2026: 5–7, 96th of 138"
 description: "West Virginia (Big 12) through week 14 of 2026: 5–7, power rating −5.8, 96th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

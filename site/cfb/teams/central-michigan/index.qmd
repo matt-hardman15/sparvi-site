@@ -1,6 +1,6 @@
 ---
 title: "Central Michigan Chippewas"
-pagetitle: "Central Michigan football 2026: power rating"
+pagetitle: "Central Michigan football 2026: 6–6, 113th of 138"
 description: "Central Michigan (Mid-American) through week 14 of 2026: 6–6, power rating −9.9, 113th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

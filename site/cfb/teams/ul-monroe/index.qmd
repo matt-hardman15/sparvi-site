@@ -1,6 +1,6 @@
 ---
 title: "UL Monroe Warhawks"
-pagetitle: "UL Monroe football 2026: power rating by week"
+pagetitle: "UL Monroe football 2026: 2–10, 132nd of 138"
 description: "UL Monroe (Sun Belt) through week 14 of 2026: 2–10, power rating −18.3, 132nd of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

@@ -1,6 +1,6 @@
 ---
 title: "Hawai'i Rainbow Warriors"
-pagetitle: "Hawai'i football 2026: power rating by week"
+pagetitle: "Hawai'i football 2026: 4–8, 108th in power rating"
 description: "Hawai'i (Mountain West) through week 14 of 2026: 4–8, power rating −8.1, 108th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full

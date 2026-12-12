@@ -1,6 +1,6 @@
 ---
 title: "Miami Hurricanes"
-pagetitle: "Miami football 2026: power rating by week"
+pagetitle: "Miami football 2026: 11–2, 6th in power rating"
 description: "Miami (ACC) through week 14 of 2026: 11–2, power rating +20.7, 6th of 138 FBS teams. Offense, defense, AP and CFP ranks and every game by week, 2014–2026."
 image: preview.png
 page-layout: full

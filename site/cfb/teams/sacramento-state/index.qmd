@@ -1,6 +1,6 @@
 ---
 title: "Sacramento State Hornets"
-pagetitle: "Sacramento State football 2026: power rating"
+pagetitle: "Sacramento State football 2026: 2–10, 135th of 138"
 description: "Sacramento State (Mid-American) through week 14 of 2026: 2–10, power rating −20.2, 135th of 138 FBS teams. Offense, defense, polls and every game by week."
 image: preview.png
 page-layout: full
