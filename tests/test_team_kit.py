@@ -113,3 +113,21 @@ def test_an_unknown_team_or_one_without_a_rating_is_refused(tmp_path, league):
         with pytest.raises(SystemExit, match="no power rating"):
             TK.build(gone["slug"], out=tmp_path)
     assert json.loads((TK.DATA / "teams.json").read_text(encoding="utf-8"))
+
+
+def test_a_basketball_kit_is_the_team_pages_own_sentences_with_a_plain_credit(tmp_path):
+    """GSC-4: a college basketball team's kit, from the files its page is made from; reruns change nothing."""
+    ratings, meta = TK.cbb_load()
+    t = ratings["teams"][len(ratings["teams"]) // 2]
+    d = TK.cbb_build(t["slug"], out=tmp_path)
+    assert d.name == f"cbb-{t['slug']}" and sorted(p.name for p in d.iterdir()) == ["chart.png", "embed.html", "finding.txt", "links.txt"]
+    assert Image.open(d / "chart.png").size == (1200, 675)
+    first = {p.name: p.read_bytes() for p in d.iterdir()}
+    TK.cbb_build(t["slug"], out=tmp_path)
+    assert {p.name: p.read_bytes() for p in d.iterdir()} == first
+    ct = TK.cbb_module()
+    text = (d / "finding.txt").read_text(encoding="utf-8").strip()
+    assert text.startswith(ct.summary(t, len(ratings["teams"]), meta["season_label"], ratings["through"])) and "—" not in text
+    snippet = (d / "embed.html").read_text(encoding="utf-8")
+    assert f'<a href="https://sparvi.io/cbb/teams/{t["slug"]}/">' in snippet and "utm_" not in snippet and "alt=" in snippet
+    assert all(f"utm_campaign=team-kit-cbb-{t['slug']}" in line for line in (d / "links.txt").read_text(encoding="utf-8").splitlines())

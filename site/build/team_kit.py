@@ -1,16 +1,19 @@
-"""A share kit for one college football team (GROWTH-3): what to hand a writer or post about that team.
+"""A share kit for one college football or basketball team (GROWTH-3; basketball since GSC-4, Dec 2026): what to hand
+a writer or post about that team.
 
     python site/build/team_kit.py --team memphis
+    python site/build/team_kit.py --sport cbb --team syracuse
 
 writes four files to team-kit/<slug>/ (gitignored, never part of the site):
 
-    chart.png     1200x675: the team's power rating by week this season against every FBS team
+    chart.png     1200x675: football, the team's power rating by week this season against every FBS team; basketball,
+                  its offense and defense ratings against every Division I team's (the data keeps no history by date)
     finding.txt   the finding in two sentences, from the same numbers as the chart and the team's page
     embed.html    a snippet a writer can paste, with a credit link to the team's page
     links.txt     the team page's address tagged three ways (outreach, reddit, x) by scripts/utm.py
 
-Every name and number is read from the committed site data (site/data/cfb), the files the team's page is made from,
-so the kit and the page agree. No photos or logos. The tagged links are for use off the site only.
+Every name and number is read from the committed site data (site/data/cfb or site/data/cbb), the files the team's page is
+made from, so the kit and the page agree; a basketball finding is the page's own summary and poll sentences. No photos or logos. The tagged links are for use off the site only.
 
 Run it by path: `python -m site.build.team_kit` cannot work, because `site` is one of Python's own modules.
 """
@@ -26,6 +29,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib import patheffects as pe  # noqa: E402
 
 from sparvi import plotstyle as ps  # noqa: E402
 from sparvi.config import ROOT, cfb  # noqa: E402
@@ -138,6 +142,75 @@ def links(t: dict) -> str:
     return "".join(f"{source}: {tagged(path, campaign, source)}\n" for source in ("outreach", "reddit", "x") if source in SOURCES)
 
 
+CBB = ROOT / "site" / "data" / "cbb"
+
+
+def cbb_load(data: Path = CBB) -> tuple[dict, dict]:
+    """(ratings file, meta file) of college basketball, as its team pages read them."""
+    return (json.loads((data / "ratings.json").read_text(encoding="utf-8")), json.loads((data / "meta.json").read_text(encoding="utf-8")))
+
+
+def cbb_module():
+    sys.path.insert(0, str(ROOT / "site" / "build"))
+    import cbb_teams
+    return cbb_teams
+
+
+def cbb_finding(t: dict, ratings: dict, label: str) -> str:
+    """The team page's own sentences: record, net rating and rank, the side that ranks higher, and the AP poll beside it."""
+    ct = cbb_module()
+    return " ".join(x for x in (ct.summary(t, len(ratings["teams"]), label, ratings["through"]), ct.poll_sentence(t, ratings.get("ap_date"))) if x)
+
+
+def cbb_chart(t: dict, ratings: dict, label: str, out: Path) -> None:
+    """Offense (across) against defense (up) for every Division I team in gray, this team in the brand teal and named,
+    an average team's lines dashed; up and to the right is better on both. 1200x675 exactly."""
+    ct = cbb_module()
+    teams, n = ratings["teams"], len(ratings["teams"])
+    ps.apply()
+    fig, ax = plt.subplots(figsize=(SIZE[0] / 150, SIZE[1] / 150), dpi=150)
+    ax.scatter([x["off"] for x in teams if x["id"] != t["id"]], [x["def"] for x in teams if x["id"] != t["id"]], s=10, color=FIELD, zorder=1)
+    ax.axhline(0, color=ps.MUTED, lw=0.8, ls="--", zorder=2)
+    ax.axvline(0, color=ps.MUTED, lw=0.8, ls="--", zorder=2)
+    ax.scatter([t["off"]], [t["def"]], s=70, color=TEAL, edgecolor="white", lw=1, zorder=5)
+    ax.annotate(f"{t['team']}\nnet {ct.sgn(t['net'])}, {ct.ordinal(t['rank'])} of {n}", (t["off"], t["def"]), textcoords="offset points",
+                xytext=(10, 0), ha="left", va="center", fontsize=9.5, fontweight="bold", color=TEAL,
+                path_effects=[pe.withStroke(linewidth=3, foreground="white")])
+    ax.set_xlabel("Offense: points scored above average per 100 possessions")
+    ax.set_ylabel("Defense: points prevented above\naverage per 100 possessions")
+    ax.set_title(f"{t['team']} basketball: offense and defense, {label}", pad=12)
+    fig.text(0.012, 0.012, f"Gray: the other {n - 1} Division I teams, through {ct.long_day(ratings['through'])}. {t['w']}–{t['l']}. "
+             "Up and right is better.", ha="left", va="bottom", fontsize=8, color=ps.MUTED)
+    ps.credit(fig, f"sparvi.io/cbb/teams/{t['slug']}/")
+    fig.subplots_adjust(left=0.1, right=0.985, top=0.9, bottom=0.14)
+    with matplotlib.rc_context({"savefig.bbox": "standard"}):
+        fig.savefig(out, dpi=150, metadata={"Software": None, "Credit": "sparvi.io"})
+    plt.close(fig)
+
+
+def cbb_build(slug: str, data: Path = CBB, out: Path = OUT) -> Path:
+    ratings, meta = cbb_load(data)
+    t = next((x for x in ratings["teams"] if x["slug"] == slug), None)
+    if t is None:
+        raise SystemExit(f"team_kit: no college basketball team with the slug {slug!r} (see site/data/cbb/teams.json)")
+    label = meta["season_label"]
+    d = out / f"cbb-{slug}"
+    d.mkdir(parents=True, exist_ok=True)
+    text = cbb_finding(t, ratings, label)
+    cbb_chart(t, ratings, label, d / "chart.png")
+    url = f"{BASE}/cbb/teams/{slug}/"
+    alt = f"{t['team']} basketball offense and defense ratings, {label}, against every Division I team"
+    (d / "finding.txt").write_text(text + "\n", encoding="utf-8", newline="\n")
+    (d / "embed.html").write_text(
+        f'<figure>\n  <img src="chart.png" alt="{html.escape(alt, quote=True)}" width="{SIZE[0]}" height="{SIZE[1]}" style="max-width:100%;height:auto">\n'
+        f'  <figcaption>{html.escape(text)} Source: <a href="{url}">Sparvi, {html.escape(t["team"])} basketball ratings</a>.</figcaption>\n</figure>\n',
+        encoding="utf-8", newline="\n")
+    path, campaign = f"/cbb/teams/{slug}/", f"team-kit-cbb-{slug}"[:60]
+    (d / "links.txt").write_text("".join(f"{s}: {tagged(path, campaign, s)}\n" for s in ("outreach", "reddit", "x") if s in SOURCES),
+                                 encoding="utf-8", newline="\n")
+    return d
+
+
 def build(slug: str, data: Path = DATA, out: Path = OUT, season: int | None = None) -> Path:
     season = season or cfb().season
     teams, wf, L = load(data, season)
@@ -157,9 +230,10 @@ def build(slug: str, data: Path = DATA, out: Path = OUT, season: int | None = No
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="Write a share kit for one college football team to team-kit/<slug>/.")
-    ap.add_argument("--team", required=True, help="the team's slug, as in its page address /cfb/teams/<slug>/")
+    ap = argparse.ArgumentParser(description="Write a share kit for one team to team-kit/<slug>/ (basketball: team-kit/cbb-<slug>/).")
+    ap.add_argument("--team", required=True, help="the team's slug, as in its page address /cfb/teams/<slug>/ or /cbb/teams/<slug>/")
+    ap.add_argument("--sport", choices=("cfb", "cbb"), default="cfb")
     a = ap.parse_args()
-    where = build(a.team)
+    where = cbb_build(a.team) if a.sport == "cbb" else build(a.team)
     print(f"team_kit: {where.relative_to(ROOT).as_posix()}/ (chart.png, finding.txt, embed.html, links.txt)")
     print((where / "finding.txt").read_text(encoding="utf-8").strip())
