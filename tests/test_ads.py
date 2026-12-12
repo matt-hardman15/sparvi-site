@@ -293,12 +293,15 @@ def test_about_copy(docs):
     A.run(docs, ON, TOOLS)
     h = read(docs, "about.html")
     text = re.sub(r"<!--.*?-->", "", h)
-    assert ("<p>Sparvi is a free, independent sports analytics site. Sparvi is free. It shows a small number of ads to cover hosting; "
-            "they never sit inside a tool, and there are no gambling ads.</p>") in text
+    assert ("<p>Sparvi is a free, independent sports analytics site. It is free to read and is paid for by a small number of ads. "
+            "An ad never sits inside a tool or beside its controls, and baseball pages carry none.</p>") in text
+    assert "gambling" not in text, "D5: the page makes no promise about ad categories"
     assert "doesn’t run ads" not in h and "There are no ads" not in h and "no ad networks" not in h
-    assert "They never record what you type. There are no other analytics.</p>\n<p>The ads are served by Google AdSense, which sets cookies" in text
-    assert "European Economic Area, the United Kingdom and Switzerland are asked for consent" in text and "certified consent message" in text
-    assert '<a href="https://adssettings.google.com">' in text
+    assert "They never record what you type. There are no other analytics.</p>\n<p>The ads are served by Google AdSense. Google and" in text
+    # what AdSense requires a privacy policy to say: third-party cookies, ads based on earlier visits, how to opt out
+    assert "use cookies to show ads based on your earlier visits to this site and to other sites" in text
+    assert '<a href="https://adssettings.google.com">' in text and '<a href="https://www.aboutads.info/choices/">' in text
+    assert "Switzerland are shown ads that are not personalized" in text and "consent message" not in text
     assert "ad-slot" not in h and "<script>\n/* Ads" not in h, "About carries no ad"
 
 
@@ -374,9 +377,9 @@ def test_connected_writes_the_code_and_ads_txt_and_no_slot(docs):
         assert head.count(meta) == 1 and head.count("adsbygoogle.js?client=" + CLIENT) == 1, f"{rel}: once, in the head"
         code = head[head.index("<!-- ads -->"):]
         guard = code.index('location.hostname !== "sparvi.io" || !window.sparviPerson')
-        assert guard < code.index("globalPrivacyControl") < code.index("createElement"), "the guards come before the library"
+        assert guard < code.index("if (off) return;") < code.index("createElement"), "the guards come before the library"
         assert code.index("sparviPerson(function") < code.index("add();"), "the library waits for a sign of a person"
-        assert 'navigator.doNotTrack === "1"' in code and 'localStorage.getItem("umami.disabled")' in code
+        assert 'localStorage.getItem("umami.disabled")' in code and "doNotTrack" not in code and "globalPrivacyControl" not in code
         assert "enable_page_level_ads" not in code and "adsbygoogle || []" not in code, "no Auto ads, no ad request"
     assert any(r.startswith("baseball/") for r in PAGES) and any(r.startswith("me/") for r in PAGES)
 
@@ -388,7 +391,7 @@ def test_connected_about_says_the_script_is_there(docs):
     assert "no ad networks" not in text
     assert ("There are no ads and no other analytics.</p>\n<p>Google AdSense is reviewing the site before any ad is shown. During the "
             "review Google’s ad script loads on most pages (never on a baseball page) and shows nothing.") in text
-    assert "Do Not Track or Global Privacy Control" in text
+    assert "Global Privacy Control" not in text
 
 
 def test_connected_fails_when_the_about_sentence_is_missing(docs):
