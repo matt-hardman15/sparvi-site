@@ -29,7 +29,14 @@ GZ_BUDGET_MB = {"baseball": 15, "nfl": 3, "cbb": 1, "status": 0.5, "models": 0.1
 # 4.84 of it thirteen seasons of team files (0.31 to 0.43 MB each, the largest 2025) and a new season adds about 0.4. A cap
 # on each part fails when a part grows, which is what the budget is for; a page loads one season or one window, and the
 # whole site's size is the hosting check's job (site/build/check_budget.py). Portal windows so far: 0.36 MB (2026, complete).
-CFB_GZ_MB = {"season": 0.5, "window": 0.5, "other": 0.2}
+# PORTAL-SCALE (Dec 11 2026): a window is all six of its files (board, programs, rooms, defense, specialists, linemen);
+# the defenders', kickers' and linemen's had been counted in "other", where the defenders' file alone was 0.12 of its 0.2.
+# Measured on the 2027 window's files with their players copied to January's volume (last January's board had 1,352
+# players to today's 382, so 3.5x), loaded from docs/ on Fast 4G as tests/test_perf.py does: window 0.55 MB gzipped
+# today, 0.95 MB at 3.5x, 1.19 MB at 5x. The programs file is capped (25 a list, already full); the board's and the
+# defenders' grow with entrants. Board page 1.56, 1.81, 1.94 s; defenders' page 1.60, 1.91, 2.14 s. The cap is where
+# the defenders' page reaches the 2 s budget (about 4.5x, 1.1 MB): a larger window fails here before it is slow.
+CFB_GZ_MB = {"season": 0.5, "window": 1.1, "other": 0.2}
 LEAGUE_FILE_GZ_MB = 2      # each snapshot league file (plan target for the date slider)
 PLAYER_FILE_KB = 100       # each per-player file, raw
 
@@ -60,12 +67,13 @@ def test_site_data_is_utf8_json():
 
 
 def cfb_parts(gz: dict) -> dict:
-    """{(part, year): gzipped bytes}: a season's team files, a portal window's files (its board, programs and returning rooms), and everything else. A new kind of
+    """{(part, year): gzipped bytes}: a season's team files, a portal window's files (its board, programs, returning rooms, defenders,
+    kickers and punters, and linemen), and everything else. A new kind of
     dated file must be named here before it counts as a season's (so it can't hide in a per-season allowance)."""
     out: dict = {}
     for p, v in gz.items():
         m = re.fullmatch(r"(team_week|team_games)_(\d{4})(_last4)?\.json", p.name)
-        w = re.fullmatch(r"(board|programs|rooms)_(\d{4})\.json", p.name) if p.parent.name == "portal" else None
+        w = re.fullmatch(r"(board|programs|rooms|defense|specialists|linemen)_(\d{4})\.json", p.name) if p.parent.name == "portal" else None
         key = ("season", m.group(2)) if m and p.parent.name == "cfb" else ("window", w.group(2)) if w else ("other", "files")
         out[key] = out.get(key, 0) + v
     return out
@@ -76,8 +84,10 @@ def test_cfb_budget_parts():
     gz = {DATA / "cfb" / "team_week_2025.json": 3, DATA / "cfb" / "team_week_2025_last4.json": 2, DATA / "cfb" / "team_games_2025.json": 1,
           DATA / "cfb" / "team_week_2026.json": 5, DATA / "cfb" / "portal" / "board_2027.json": 7, DATA / "cfb" / "portal" / "programs_2027.json": 1,
           DATA / "cfb" / "meta.json": 1, DATA / "cfb" / "new_thing_2026.json": 4, DATA / "cfb" / "portal" / "index.json": 1,
-          DATA / "cfb" / "portal" / "rooms_2027.json": 2, DATA / "cfb" / "portal" / "rooms_index.json": 1}
-    assert cfb_parts(gz) == {("season", "2025"): 6, ("season", "2026"): 5, ("window", "2027"): 10, ("other", "files"): 7}
+          DATA / "cfb" / "portal" / "rooms_2027.json": 2, DATA / "cfb" / "portal" / "rooms_index.json": 1,
+          DATA / "cfb" / "portal" / "defense_2027.json": 3, DATA / "cfb" / "portal" / "specialists_2027.json": 1,
+          DATA / "cfb" / "portal" / "linemen_2027.json": 1}
+    assert cfb_parts(gz) == {("season", "2025"): 6, ("season", "2026"): 5, ("window", "2027"): 15, ("other", "files"): 7}
 
 
 def test_site_data_within_budget():

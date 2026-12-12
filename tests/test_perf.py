@@ -61,6 +61,9 @@ def base_url():
     ("/nfl/tools/team-efficiency.html", "#t table tbody tr"),
     ("/cfb/tools/team-ratings.html", "#t table tbody tr"),
     ("/nfl/teams/kc/", "#tiles .stat-row"),
+    # The portal tools draw a static table for search engines first: ready is the script's table (PORTAL-SCALE).
+    ("/cfb/tools/portal-board.html", "#t table:not(.static-rows) tbody tr"),
+    ("/cfb/tools/portal-defense.html", "#t table:not(.static-rows) tbody tr"),
 ])
 def test_interactive_within_budget(base_url, path, ready):
     sync = pytest.importorskip("playwright.sync_api")
