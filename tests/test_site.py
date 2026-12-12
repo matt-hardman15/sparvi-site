@@ -911,7 +911,8 @@ def act_cfb_portal_coming(p):
             select(p, "#c", "Program", prog); wait(p, 400)
             room = rm["programs"][prog]["QB"]
             assert f"{prog}'s room at QB" in p.text_content("#room") and "not a depth chart" in p.text_content("#room")
-            assert [x.strip() for x in p.locator("#room tbody tr td:first-child").all_text_contents()] == [r[1] for r in room["players"]]
+            # a player whose eligibility estimate is the flag's (one season left, or none) carries " *" after his name (SHARE-LEVEL)
+            assert [x.strip().removesuffix(" *") for x in p.locator("#room tbody tr td:first-child").all_text_contents()] == [r[1] for r in room["players"]]
             assert f"{round(100 * room['players'][0][3])}%" in p.locator("#room tbody tr").first.text_content()
             assert rm["state"] in p.text_content("#room") and p.locator("#room details.why-state").count() == 1
             assert not p.locator(".room-new").first.is_hidden() and "rank correlation of" in p.text_content("#room-note")
