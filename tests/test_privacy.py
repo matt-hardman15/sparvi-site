@@ -132,9 +132,10 @@ def test_google_analytics_loader_is_guarded():
     ga = ga_block((DOCS / "index.html").read_text(encoding="utf-8"))
     guard, load = ga.index('location.hostname !== "sparvi.io"'), ga.index("googletagmanager.com")
     assert guard < ga.index("dataLayer") < load, "nothing is set up or loaded before the host check"
-    stop = ga.index("navigator.globalPrivacyControl) return;")
-    assert stop < ga.index("dataLayer"), "Do Not Track, Global Privacy Control and /me/ stop it before anything runs"
-    assert 'navigator.doNotTrack === "1"' in ga[:stop] and 'localStorage.getItem("umami.disabled")' in ga[:stop]
+    stop = ga.index("if (off) return;")
+    assert stop < ga.index("dataLayer"), "the /me/ switch stops it before anything runs"
+    assert 'localStorage.getItem("umami.disabled")' in ga[:stop]
+    assert "doNotTrack" not in ga and "globalPrivacyControl" not in ga, "D4 (Dec 12 2026): no longer stopped by those signals"
     # Analytics only: the advertising consents are never granted, and the advertising features are off.
     assert ga.count('ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied"') == 2
     assert not re.search(r'ad_\w+: "granted"', ga) and "gtag(\"consent\", \"update\"" not in ga
@@ -160,7 +161,7 @@ def test_about_page_says_what_is_loaded():
     about = (DOCS / "about.html").read_text(encoding="utf-8")
     privacy = about[about.index('id="privacy"'):]
     privacy = privacy[:privacy.index("</section>")]
-    for words in ("Umami", "Cloudflare Web Analytics", "Google Analytics", "sets cookies", "Do Not Track", "Global Privacy Control",
+    for words in ("Umami", "Cloudflare Web Analytics", "Google Analytics", "sets cookies", "Do Not Track",
                   "European Economic Area, the United Kingdom and Switzerland", "no other analytics"):
         assert words in privacy, words
 

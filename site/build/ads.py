@@ -35,8 +35,7 @@ Connected (REV-1): a `client` with `enabled: false`. The site is connected to th
 shows no ad: no slot anywhere. This step then writes `ads.txt`, and in the head of every page outside the excluded
 sports and `/me/` the account's meta tag (what Google's check reads) and a short script that loads the AdSense
 library on sparvi.io only, after the page has loaded and there has been a sign of a person (`sparviPerson`, the test
-the visit count uses: site/_partials/metadata.html), and never under Do Not Track, Global Privacy Control or the
-`/me/` switch. Auto ads stay off in the account, so the library has nothing to show. The
+the visit count uses: site/_partials/metadata.html), and never in a browser switched off at `/me/`. Auto ads stay off in the account, so the library has nothing to show. The
 About page's privacy section says the script is there.
 
 Run twice, it writes the same bytes; turned off again, it restores the bytes it found.
@@ -72,18 +71,22 @@ NO_AD_TAGS = {"details", "table", "figure", "nav", "svg", "form"}
 ABOUT = "about.html"
 COPY = [
     ("It doesn’t run ads or sell anything.",
-     "Sparvi is free. It shows a small number of ads to cover hosting; they never sit inside a tool, and there are no gambling ads."),
+     "It is free to read and is paid for by a small number of ads. An ad never sits inside a tool or beside its controls, and "
+     "baseball pages carry none."),
     ("There are no ads, no ad networks, and no other analytics.</p>",
      "There are no other analytics.</p>\n"
-     "<p>The ads are served by Google AdSense, which sets cookies and may use them to personalize the ads you see. Visitors in the "
-     "European Economic Area, the United Kingdom and Switzerland are asked for consent first, through Google’s certified consent "
-     'message. You can change what Google uses to choose ads in <a href="https://adssettings.google.com">Google’s ad settings</a>.</p>'),
+     "<p>The ads are served by Google AdSense. Google and the advertising companies it works with use cookies to show ads based on "
+     "your earlier visits to this site and to other sites. You can turn personalized ads off in "
+     '<a href="https://adssettings.google.com">Google’s ad settings</a>, and for many advertising companies at once at '
+     '<a href="https://www.aboutads.info/choices/">aboutads.info</a>. Visitors in the European Economic Area, the United Kingdom and '
+     "Switzerland are shown ads that are not personalized. No ad is requested for an automated browser, and there are no ads on "
+     "baseball pages.</p>"),
 ]
 # Connected for review, no ads yet: only the sentence that says there is no ad network changes.
 CONNECT_COPY = {
     1: "There are no ads and no other analytics.</p>\n"
        "<p>Google AdSense is reviewing the site before any ad is shown. During the review Google’s ad script loads on most pages "
-       "(never on a baseball page) and shows nothing. It is not loaded if your browser sends Do Not Track or Global Privacy Control.</p>",
+       "(never on a baseball page) and shows nothing.</p>",
 }
 NO_CODE = ("me/", "me.html")                         # with the excluded sports, the pages the connection code never goes on
 COPY_BLOCK = re.compile(r"<!-- ads-copy (\d+) -->.*?<!-- /ads-copy -->", re.S)
@@ -161,12 +164,11 @@ def connect_head(client: str) -> str:
 <script>
 /* AdSense site review (site/build/ads.py, REV-1): the account's library and no ad unit. Auto ads are off in the
    account. Only on sparvi.io, after the page has loaded and there has been a sign of a person (sparviPerson, in the
-   page's head: never an automated browser); never under Do Not Track or Global Privacy Control, or in a browser
-   switched off at /me/. */
+   page's head: never an automated browser), and never in a browser switched off at /me/. */
 (function () {{
   if (location.hostname !== "sparvi.io" || !window.sparviPerson) return;
   var off; try {{ off = localStorage.getItem("umami.disabled"); }} catch (e) {{ off = null; }}
-  if (off || navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.globalPrivacyControl) return;
+  if (off) return;
   function add() {{
     var s = document.createElement("script");
     s.async = true;
@@ -293,13 +295,14 @@ def slot(name: str, unit: str, extra: str = "") -> str:
 
 def loader(client: str) -> str:
     """The one script: nothing off sparvi.io, fixed-size units only, each asked for when it is displayed and near the
-    viewport. No consent code of our own: the owner sets up Google's certified consent message in AdSense, and the
+    viewport. No consent code and no banner of our own (REV-3, D3): without a certified consent message Google shows
+    visitors in the EEA, the United Kingdom and Switzerland ads that are not personalized, and the
     AdSense script serves it itself. No Auto ads: nothing here sets page-level ads, and they stay off in the account."""
     return f"""<script>
 /* Ads (site/build/ads.py). Runs only on sparvi.io, once there has been a sign of a person (sparviPerson, in the page's
    head: never an automated browser), and never in a browser switched off at /me/. Fixed-size units in the slots the
    build wrote, nothing else.
-   Consent: Google's certified consent message, set up in the AdSense account, is served by the AdSense script itself. */
+   No consent banner: visitors in the EEA, the United Kingdom and Switzerland get ads that are not personalized. */
 (function () {{
   if (location.hostname !== "sparvi.io" || !window.sparviPerson) return;
   var off; try {{ off = localStorage.getItem("umami.disabled"); }} catch (e) {{ off = null; }}
