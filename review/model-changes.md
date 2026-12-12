@@ -2,6 +2,28 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-11 · CFB system fit 2.0.13 → 2.0.14, CFB player projection 2.0.3 → 2.0.4 (patches: an unreviewed name-only link is held, not published; PORTAL-LINK-HOLD)
+**Why.** Since PORTAL-LINK (Dec 8), a portal entry linked to the one roster player in the country with his name (rule 3)
+had to be covered by a row of `cfb/portal/link_reviewed.csv` before it could be published, and the standing test stopped
+the whole board until it was. On the 2021 to 2026 windows that kind of link to another school with the position agreeing
+was right 147 times in 164: nearly always the right man, but each one needs a person. With the portal job running every
+two hours in the window (PORTAL-2H) and January's volume, one such entry would keep the board from refreshing for
+everyone until someone reviewed him (the run of Dec 11 stopped on three).
+
+**What changed.** From the 2027 window on, `cfb.fit.portal.link` leaves a rule-3 link that the review list does not cover
+unlinked, with the method `held`. Every list made from the links (the board, the defenders', the specialists', the
+linemen's, the ledger's) already leaves out an unlinked entry, so a held player is off the site and out of the forecast
+record until his review row is added; the next run then publishes him. A review row covers his two schools or him alone,
+as before. The standing test keeps its rule (a published player linked by name alone and not reviewed fails it, so a
+broken hold still stops the board) and now lists the held players on /status/. `cfb/portal/links.py` reads the links
+without the hold (`hold=False`), which is the list a person reviews. A stricter school test was measured first and not
+taken (PORTAL-SAME-SCHOOL: 184 kept, 166 right, against 185 and 167).
+
+**Metrics.** None change. Entry by entry, no link of the 2021 to 2026 windows differs with and without the hold (7, 30,
+31, 65, 130 and 40 rule-3 links kept), so no fitted model, backtest or stored result moves. On the laptop's copy of the
+2027 window (1,013 entries with the wire's), 5 links are held and 13 reviewed ones stand; every link that changed is a
+hold. A held player's lists in the ledger change the day he is held and again the day he is reviewed, as any list does.
+
 ## 2026-12-10 · Location+ 3.0.1 → 4.0.0, Pitching+ 2.0.2 → 3.0.0 (new training), Stuff+ 2.0.2 → 2.0.3 (patch; LOC-STABLE part 2, SCORE-CUR)
 **What.** `train.py` trains the two models behind Location+ and Pitching+ (Pitching+ and its no-location twin) at
 learning rate 0.005 in bags of 20, with a pitcher split per model family; Stuff+ keeps 0.005 in bags of 10. Past

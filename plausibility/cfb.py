@@ -884,17 +884,24 @@ def portal_links(suite: Suite) -> None:
     loaders = {w["window"]: B.UpcomingLoader(w["window"]) for w in wins}
     if not suite.needs(PORTAL, LINKS, *[p for t, L in loaders.items() for p in LK.tables(L, t)]):
         return
-    rev, bad, said = LK.reviewed(), [], []
+    rev, bad, said, kept_out = LK.reviewed(), [], [], []
     for w in wins:
         t = w["window"]
         published = {str(p["id"]) for p in suite.load(f"site/data/cfb/portal/board_{t}.json")["players"]}
         for kind in ("defense", "specialists", "linemen"):            # every file a page is made from
             if suite.path(f"site/data/cfb/portal/{kind}_{t}.json").exists():
                 published |= {str(p["id"]) for p in suite.load(f"site/data/cfb/portal/{kind}_{t}.json")["players"]}
-        b, n = LK.unreviewed(LK.by_name_alone(loaders[t], t, w["as_of"]), published, rev)
+        rows = LK.by_name_alone(loaders[t], t, w["as_of"])
+        b, n = LK.unreviewed(rows, published, rev)
         bad += [f"{t}: {x}" for x in b]
+        kept_out += [f"{t}: {x}" for x in LK.held(rows, rev)]
         said.append(f"{t}: {n} of {len(published):,} players linked by name alone, each reviewed")
-    suite.check(PORTAL, LINKS, not bad, f"{len(bad)} not reviewed: {'; '.join(bad[:LINKS_SAID])}" if bad else (", ".join(said) or "no window to check yet"))
+    # PORTAL-LINK-HOLD (Dec 11 2026): an unreviewed link is left out by the link itself, so the board keeps refreshing
+    # and the players waiting for a review are listed here. A published one means the hold failed: that still stops it.
+    wait = (f"; {len(kept_out)} held until reviewed (add a row to cfb/portal/link_reviewed.csv): {'; '.join(kept_out[:LINKS_SAID])}"
+            if kept_out else "; none held")
+    suite.check(PORTAL, LINKS, not bad, f"{len(bad)} not reviewed: {'; '.join(bad[:LINKS_SAID])}" if bad
+                else ((", ".join(said) or "no window to check yet") + wait))
 
 
 def matchup_tool(suite: Suite) -> None:
