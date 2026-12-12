@@ -45,6 +45,69 @@ def test_umami_loader_is_guarded():
     assert 'track("search", { control: labelOf(el) })' in html, "search events carry the control only, never the text"
 
 
+def test_a_view_waits_for_a_person():
+    """GSC-5: Umami's automatic view is off and the loader sends the view itself, only after a sign of a person and never
+    under automation."""
+    html = (DOCS / "index.html").read_text(encoding="utf-8")
+    assert '"data-auto-track", "false"' in html and "if (!navigator.webdriver)" in html
+    assert '["scroll", "pointermove", "touchstart", "keydown"]' in html and "setTimeout(seen, 3000)" in html
+
+
+STUB = """window.__sent = []; window.umami = { track: function () { window.__sent.push(["track"].concat([].slice.call(arguments))); },
+  identify: function (x) { window.__sent.push(["identify", x]); } };
+var me = document.currentScript; if (!me || me.getAttribute("data-auto-track") !== "false") window.__sent.push(["track"]);"""
+# (the stub records Umami's own automatic view unless the loader switched it off, as the real script would)
+
+
+def _visit(person: bool, query: str = ""):
+    """Load the home page as https://sparvi.io/ from docs/, with Umami's script replaced by a stub that records calls."""
+    sync_api = pytest.importorskip("playwright.sync_api")
+    import os
+    with sync_api.sync_playwright() as pw:
+        b = pw.chromium.launch(channel=os.environ.get("SPARVI_BROWSER_CHANNEL") or None)
+        ctx = b.new_context()
+        if person:
+            ctx.add_init_script("Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });")
+
+        def serve(route):
+            from urllib.parse import urlparse
+            path = urlparse(route.request.url).path
+            f = DOCS / (path.lstrip("/") or "index.html")
+            if f.is_dir():
+                f = f / "index.html"
+            if not f.exists():
+                return route.fulfill(status=404, body="")
+            kind = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json"}.get(f.suffix, "application/octet-stream")
+            route.fulfill(status=200, body=f.read_bytes(), headers={"content-type": kind})
+
+        ctx.route("https://sparvi.io/**", serve)
+        ctx.route("https://cloud.umami.is/**", lambda r: r.fulfill(status=200, body=STUB, headers={"content-type": "text/javascript"}))
+        ctx.route("https://www.googletagmanager.com/**", lambda r: r.fulfill(status=200, body="", headers={"content-type": "text/javascript"}))
+        pg = ctx.new_page()
+        pg.goto("https://sparvi.io/" + query, wait_until="load")
+        pg.wait_for_function("window.umami !== undefined")
+        before = pg.evaluate("window.__sent.slice()")
+        if person:
+            pg.mouse.wheel(0, 400)
+            pg.mouse.move(50, 50)
+            pg.mouse.move(80, 90)
+        pg.wait_for_timeout(3500)
+        after = pg.evaluate("window.__sent.slice()")
+        b.close()
+    return before, after
+
+
+def test_a_headless_browser_records_nothing():
+    before, after = _visit(person=False)
+    assert before == [] and after == []                     # not even after the three seconds
+
+
+def test_a_person_scrolling_records_one_view_with_the_outreach_label():
+    before, after = _visit(person=True, query="?utm_source=outreach&utm_medium=outreach&utm_content=Test-Tag")
+    assert before == []                                     # no view before a sign of a person (well under three seconds)
+    assert after == [["identify", "outreach-test-tag"], ["track"]]   # one view, once, after the label
+
+
 def test_outreach_label_is_narrow():
     """Only a visit from an emailed link (medium "outreach") stores a tag, never under Do Not Track, and the About page
     says so."""

@@ -71,8 +71,11 @@ $endif$
      clicks on links that leave the site. A visit that arrives from a link Sparvi emailed (campaign medium
      "outreach" with a utm_content tag, e.g. the portal-pilot links, one tag per program) keeps that tag in this
      browser's localStorage ("sparvi.ref") and labels its later visits with it via umami.identify, so a program's
-     return visits show up in Umami under "outreach-<tag>". Nothing else is stored. Pandoc template: write a dollar
-     sign as two. -->
+     return visits show up in Umami under "outreach-<tag>". Nothing else is stored.
+     A page view counts only once there is a sign of a person (GSC-5, Dec 2026): a scroll, pointer move, touch or key
+     press, or three seconds with the page in view; never for a browser driven by automation (navigator.webdriver).
+     Umami's automatic page view is off (data-auto-track) and the view is sent here, once, with the outreach label.
+     Same data as before, fewer bot rows. Pandoc template: write a dollar sign as two. -->
 <script>
   (function () {
     if (location.hostname !== "sparvi.io") return;
@@ -81,6 +84,7 @@ $endif$
     s.setAttribute("data-website-id", "946fd54c-2dd9-4728-998a-c974eb444efa");
     s.setAttribute("data-domains", "sparvi.io");
     s.setAttribute("data-do-not-track", "true");
+    s.setAttribute("data-auto-track", "false");
     var ref = null;
     if (navigator.doNotTrack !== "1" && window.doNotTrack !== "1") {
       try {
@@ -89,7 +93,27 @@ $endif$
         ref = localStorage.getItem("sparvi.ref");
       } catch (e) { ref = null; }
     }
-    if (ref) s.addEventListener("load", function () { if (window.umami && umami.identify) umami.identify("outreach-" + ref); });
+    var person = false, loaded = false, counted = false, timer = null, SIGNS = ["scroll", "pointermove", "touchstart", "keydown"];
+    var view = function () {
+      if (counted || !person || !loaded || !window.umami || !umami.track) return;
+      counted = true;
+      if (ref && umami.identify) umami.identify("outreach-" + ref);
+      umami.track();
+    };
+    var seen = function () {
+      person = true; clearTimeout(timer);
+      SIGNS.forEach(function (n) { window.removeEventListener(n, seen, true); });
+      view();
+    };
+    var wait = function () {
+      if (document.visibilityState === "visible") timer = setTimeout(seen, 3000);
+      else document.addEventListener("visibilitychange", wait, { once: true });
+    };
+    if (!navigator.webdriver) {
+      SIGNS.forEach(function (n) { window.addEventListener(n, seen, { capture: true, passive: true }); });
+      wait();
+    }
+    s.addEventListener("load", function () { loaded = true; view(); });
     document.head.appendChild(s);
     var track = function (name, data) { if (window.umami && umami.track) umami.track(name, data); };
     var labelOf = function (el) {
