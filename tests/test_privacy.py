@@ -163,3 +163,61 @@ def test_about_page_says_what_is_loaded():
     for words in ("Umami", "Cloudflare Web Analytics", "Google Analytics", "sets cookies", "Do Not Track", "Global Privacy Control",
                   "European Economic Area, the United Kingdom and Switzerland", "no other analytics"):
         assert words in privacy, words
+
+
+# ---- the ad code waits for a person too (REV-2) ----
+def _ad_requests(person: bool, switched_off: bool = False, slots: bool = False):
+    """A small page as https://sparvi.io/: the rendered site's person test, then the ad code (the review code, or the
+    slots' loader with one unit far down the page). Returns the requests made to the ad provider."""
+    sync_api = pytest.importorskip("playwright.sync_api")
+    import os
+    html = (DOCS / "index.html").read_text(encoding="utf-8")
+    helper = next(s for s in re.findall(r"<script>.*?</script>", html, re.S) if "window.sparviPerson = " in s)
+    client = "ca-pub-0000000000000000"
+    if slots:
+        body = '<p style="height:3000px">Text.</p>' + ads.slot("tool_below", "1111111111") + ads.loader(client)
+        page = f"<!doctype html><html><head>{helper}</head><body>{body}</body></html>"
+    else:
+        page = f"<!doctype html><html><head>{helper}{ads.connect_head(client)}</head><body><p style='height:3000px'>Text.</p></body></html>"
+    asked = []
+    with sync_api.sync_playwright() as pw:
+        b = pw.chromium.launch(channel=os.environ.get("SPARVI_BROWSER_CHANNEL") or None)
+        ctx = b.new_context()
+        if person:
+            ctx.add_init_script("Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });")
+        if switched_off:
+            ctx.add_init_script("try { localStorage.setItem('umami.disabled', '1'); } catch (e) {}")
+        ctx.route("https://sparvi.io/**", lambda r: r.fulfill(status=200, body=page, headers={"content-type": "text/html"}))
+
+        def provider(route):
+            asked.append(route.request.url)
+            route.fulfill(status=200, body="", headers={"content-type": "text/javascript"})
+        ctx.route("https://pagead2.googlesyndication.com/**", provider)
+        pg = ctx.new_page()
+        pg.goto("https://sparvi.io/", wait_until="load")
+        pg.wait_for_timeout(500)
+        early = list(asked)
+        if person:
+            pg.mouse.move(50, 50)
+            pg.mouse.wheel(0, 3000)
+        pg.wait_for_timeout(4500)
+        b.close()
+    return early, asked
+
+
+@pytest.mark.parametrize("slots", [False, True])
+def test_ad_code_makes_no_request_for_an_automated_browser(slots):
+    early, asked = _ad_requests(person=False, slots=slots)
+    assert early == [] and asked == []                      # not even after the three seconds
+
+
+@pytest.mark.parametrize("slots", [False, True])
+def test_ad_code_loads_for_a_person_and_only_after_a_sign_of_one(slots):
+    early, asked = _ad_requests(person=True, slots=slots)
+    assert early == [] and len(asked) == 1 and "adsbygoogle.js?client=ca-pub-0000000000000000" in asked[0]
+
+
+@pytest.mark.parametrize("slots", [False, True])
+def test_ad_code_makes_no_request_in_a_browser_switched_off_at_me(slots):
+    early, asked = _ad_requests(person=True, switched_off=True, slots=slots)
+    assert early == [] and asked == []

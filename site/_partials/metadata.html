@@ -65,6 +65,30 @@ $else$
 <script src="/assets/js/sparvi.js"></script>
 $endif$
 
+<!-- One test of "a person is here", shared by the visit count below and the ad code (site/build/ads.py; REV-2):
+     sparviPerson(f) calls f once there has been a scroll, pointer move, touch or key press, or three seconds with the
+     page in view, and never for a browser driven by automation (navigator.webdriver). Nothing is sent or stored. -->
+<script>
+  (function () {
+    var person = false, timer = null, waiting = [], SIGNS = ["scroll", "pointermove", "touchstart", "keydown"];
+    var seen = function () {
+      if (person) return;
+      person = true; clearTimeout(timer);
+      SIGNS.forEach(function (n) { window.removeEventListener(n, seen, true); });
+      waiting.splice(0).forEach(function (f) { f(); });
+    };
+    var wait = function () {
+      if (document.visibilityState === "visible") timer = setTimeout(seen, 3000);
+      else document.addEventListener("visibilitychange", wait, { once: true });
+    };
+    window.sparviPerson = function (f) { if (person) f(); else waiting.push(f); };
+    if (!navigator.webdriver) {
+      SIGNS.forEach(function (n) { window.addEventListener(n, seen, { capture: true, passive: true }); });
+      wait();
+    }
+  })();
+</script>
+
 <!-- Umami analytics (cookieless; see the About page's Privacy section). Loads only on sparvi.io, so local
      builds and CI never call it, and honors Do Not Track. Besides page views it records, as totals:
      which tool control was used and the option picked (never what's typed into a search box), and
@@ -73,7 +97,7 @@ $endif$
      browser's localStorage ("sparvi.ref") and labels its later visits with it via umami.identify, so a program's
      return visits show up in Umami under "outreach-<tag>". Nothing else is stored.
      A page view counts only once there is a sign of a person (GSC-5, Dec 2026): a scroll, pointer move, touch or key
-     press, or three seconds with the page in view; never for a browser driven by automation (navigator.webdriver).
+     press, or three seconds with the page in view; never for a browser driven by automation (sparviPerson, above).
      Umami's automatic page view is off (data-auto-track) and the view is sent here, once, with the outreach label.
      Same data as before, fewer bot rows. Pandoc template: write a dollar sign as two. -->
 <script>
@@ -93,26 +117,14 @@ $endif$
         ref = localStorage.getItem("sparvi.ref");
       } catch (e) { ref = null; }
     }
-    var person = false, loaded = false, counted = false, timer = null, SIGNS = ["scroll", "pointermove", "touchstart", "keydown"];
+    var person = false, loaded = false, counted = false;
     var view = function () {
       if (counted || !person || !loaded || !window.umami || !umami.track) return;
       counted = true;
       if (ref && umami.identify) umami.identify("outreach-" + ref);
       umami.track();
     };
-    var seen = function () {
-      person = true; clearTimeout(timer);
-      SIGNS.forEach(function (n) { window.removeEventListener(n, seen, true); });
-      view();
-    };
-    var wait = function () {
-      if (document.visibilityState === "visible") timer = setTimeout(seen, 3000);
-      else document.addEventListener("visibilitychange", wait, { once: true });
-    };
-    if (!navigator.webdriver) {
-      SIGNS.forEach(function (n) { window.addEventListener(n, seen, { capture: true, passive: true }); });
-      wait();
-    }
+    sparviPerson(function () { person = true; view(); });
     s.addEventListener("load", function () { loaded = true; view(); });
     document.head.appendChild(s);
     var track = function (name, data) { if (window.umami && umami.track) umami.track(name, data); };

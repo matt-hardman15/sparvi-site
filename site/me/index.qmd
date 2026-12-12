@@ -1,5 +1,6 @@
 ---
 # For the site's owner: leave this browser out of the visit counts (Umami and the Google Analytics loader read localStorage['umami.disabled']).
+# The ad code reads the same value (site/build/ads.py): a browser switched off here loads no ad and no ad script.
 # Linked from nowhere, noindex, so it stays out of the sitemap. No ads here, ever.
 title: "This browser"
 pagetitle: "Leave this browser out of the visit counts"
@@ -9,7 +10,7 @@ include-in-header:
   - text: '<meta name="robots" content="noindex">'
 ---
 
-Sparvi counts visits with Umami and Google Analytics ([what they record](/about.html#privacy)). This page turns both off for the browser it is opened in, by setting one value in the browser's local storage. Nothing is sent anywhere, and it applies to this browser on this device only.
+Sparvi counts visits with Umami and Google Analytics ([what they record](/about.html#privacy)). This page turns both off for the browser it is opened in, by setting one value in the browser's local storage. A browser switched off here also loads no ads and no ad script. Nothing is sent anywhere, and it applies to this browser on this device only.
 
 ```{=html}
 <p id="me-state" class="finding" aria-live="polite">Checking…</p>

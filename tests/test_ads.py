@@ -275,7 +275,7 @@ def test_loader(docs):
     js = re.findall(r"<!-- ads -->(<script>.*?</script>)<!-- /ads -->\n</body>", h, re.S)
     assert len(js) == 1 and h.count("googlesyndication") == 1
     js = js[0]
-    assert js.index('if (location.hostname !== "sparvi.io") return;') < js.index("function fill") < js.index("IntersectionObserver(") < js.index("querySelectorAll")
+    assert js.index('if (location.hostname !== "sparvi.io" || !window.sparviPerson) return;') < js.index("function fill") < js.index("IntersectionObserver(") < js.index("querySelectorAll")
     assert js.index("ad-skip") < js.index("io.observe(el)") and "window.innerHeight" in js
     assert f's.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={CLIENT}";' in js
     assert "s.async = true;" in js and 's.crossOrigin = "anonymous";' in js
@@ -373,8 +373,9 @@ def test_connected_writes_the_code_and_ads_txt_and_no_slot(docs):
         head = h[:h.index("</head>")]
         assert head.count(meta) == 1 and head.count("adsbygoogle.js?client=" + CLIENT) == 1, f"{rel}: once, in the head"
         code = head[head.index("<!-- ads -->"):]
-        guard = code.index('location.hostname !== "sparvi.io" || navigator.webdriver')
+        guard = code.index('location.hostname !== "sparvi.io" || !window.sparviPerson')
         assert guard < code.index("globalPrivacyControl") < code.index("createElement"), "the guards come before the library"
+        assert code.index("sparviPerson(function") < code.index("add();"), "the library waits for a sign of a person"
         assert 'navigator.doNotTrack === "1"' in code and 'localStorage.getItem("umami.disabled")' in code
         assert "enable_page_level_ads" not in code and "adsbygoogle || []" not in code, "no Auto ads, no ad request"
     assert any(r.startswith("baseball/") for r in PAGES) and any(r.startswith("me/") for r in PAGES)
@@ -414,3 +415,22 @@ def test_connected_reruns_to_the_same_bytes_and_every_change_of_state_starts_cle
     assert snapshot(docs) == once
     A.run(docs, OFF, TOOLS)
     assert snapshot(docs) == before, "off restores the bytes the other steps wrote"
+
+
+def test_the_slots_loader_waits_for_a_person_and_honors_the_me_switch(docs):
+    """REV-2: no ad request for an automated browser or the owner's own browser."""
+    A.run(docs, ON, TOOLS)
+    h = read(docs, "cfb/what-a-loss-costs/index.html")
+    code = h[h.rindex("<script>\n/* Ads"):]
+    first = code.index("IntersectionObserver")
+    assert code.index('location.hostname !== "sparvi.io" || !window.sparviPerson') < code.index('localStorage.getItem("umami.disabled")') \
+        < code.index("if (off) return;") < first
+    assert "sparviPerson(function () {" in code and code.count("setTimeout(start, 1000)") == 2
+    start = code[code.index("sparviPerson(function () {"):]
+    assert "setTimeout(start, 1000)" in start, "start runs only inside the person callback"
+
+
+def test_the_person_test_is_in_every_page_head_before_the_loaders():
+    src = (ROOT / "site" / "_partials" / "metadata.html").read_text(encoding="utf-8")
+    assert src.count("window.sparviPerson = ") == 1 and src.count("if (!navigator.webdriver)") == 1
+    assert src.index("window.sparviPerson = ") < src.index("cloud.umami.is") and "sparviPerson(function () { person = true; view(); });" in src

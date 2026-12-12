@@ -25,15 +25,18 @@ box whose space is reserved in sparvi.css.
       one, and the tool is not made narrower for an ad.
   A tool page that is also an article (the farm-system scores) follows the article rule.
 
-The loader (one inline script on pages with a slot) runs only on sparvi.io, asks for a slot only when it is displayed
+The loader (one inline script on pages with a slot) runs only on sparvi.io, only after a sign of a person (`sparviPerson`,
+the visit count's test: never an automated browser; REV-2) and never in a browser switched off at `/me/` (the owner's
+own visits make no ad request), asks for a slot only when it is displayed
 and within 200px of the viewport, and never asks for an in-content slot that is on the first screen once the page has
 loaded (a short tool page on a tall screen): that slot keeps its space and stays empty.
 
 Connected (REV-1): a `client` with `enabled: false`. The site is connected to the AdSense account for Google's review and
 shows no ad: no slot anywhere. This step then writes `ads.txt`, and in the head of every page outside the excluded
 sports and `/me/` the account's meta tag (what Google's check reads) and a short script that loads the AdSense
-library on sparvi.io only, after the page has loaded, never for an automated browser and never under Do Not Track,
-Global Privacy Control or the `/me/` switch. Auto ads stay off in the account, so the library has nothing to show. The
+library on sparvi.io only, after the page has loaded and there has been a sign of a person (`sparviPerson`, the test
+the visit count uses: site/_partials/metadata.html), and never under Do Not Track, Global Privacy Control or the
+`/me/` switch. Auto ads stay off in the account, so the library has nothing to show. The
 About page's privacy section says the script is there.
 
 Run twice, it writes the same bytes; turned off again, it restores the bytes it found.
@@ -157,10 +160,11 @@ def connect_head(client: str) -> str:
     return f"""<meta name="google-adsense-account" content="{client}">
 <script>
 /* AdSense site review (site/build/ads.py, REV-1): the account's library and no ad unit. Auto ads are off in the
-   account. Only on sparvi.io, after the page has loaded; never for an automated browser, under Do Not Track or Global
-   Privacy Control, or in a browser that opened /me/. */
+   account. Only on sparvi.io, after the page has loaded and there has been a sign of a person (sparviPerson, in the
+   page's head: never an automated browser); never under Do Not Track or Global Privacy Control, or in a browser
+   switched off at /me/. */
 (function () {{
-  if (location.hostname !== "sparvi.io" || navigator.webdriver) return;
+  if (location.hostname !== "sparvi.io" || !window.sparviPerson) return;
   var off; try {{ off = localStorage.getItem("umami.disabled"); }} catch (e) {{ off = null; }}
   if (off || navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.globalPrivacyControl) return;
   function add() {{
@@ -170,8 +174,10 @@ def connect_head(client: str) -> str:
     s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={client}";
     document.head.appendChild(s);
   }}
-  if (document.readyState === "complete") setTimeout(add, 1000);
-  else window.addEventListener("load", function () {{ setTimeout(add, 1000); }});
+  sparviPerson(function () {{
+    if (document.readyState === "complete") add();
+    else window.addEventListener("load", add);
+  }});
 }})();
 </script>"""
 
@@ -290,10 +296,14 @@ def loader(client: str) -> str:
     viewport. No consent code of our own: the owner sets up Google's certified consent message in AdSense, and the
     AdSense script serves it itself. No Auto ads: nothing here sets page-level ads, and they stay off in the account."""
     return f"""<script>
-/* Ads (site/build/ads.py). Runs only on sparvi.io. Fixed-size units in the slots the build wrote, nothing else.
+/* Ads (site/build/ads.py). Runs only on sparvi.io, once there has been a sign of a person (sparviPerson, in the page's
+   head: never an automated browser), and never in a browser switched off at /me/. Fixed-size units in the slots the
+   build wrote, nothing else.
    Consent: Google's certified consent message, set up in the AdSense account, is served by the AdSense script itself. */
 (function () {{
-  if (location.hostname !== "sparvi.io") return;
+  if (location.hostname !== "sparvi.io" || !window.sparviPerson) return;
+  var off; try {{ off = localStorage.getItem("umami.disabled"); }} catch (e) {{ off = null; }}
+  if (off) return;
   var lib = false;
   function shown(el) {{ return el.offsetWidth > 0 && getComputedStyle(el).display !== "none"; }}
   function fill(el) {{
@@ -331,8 +341,10 @@ def loader(client: str) -> str:
     }});
   }}
   /* after the page has loaded and its tool has drawn: until then an explorer is empty and what is under it sits higher */
-  if (document.readyState === "complete") setTimeout(start, 1000);
-  else window.addEventListener("load", function () {{ setTimeout(start, 1000); }});
+  sparviPerson(function () {{
+    if (document.readyState === "complete") setTimeout(start, 1000);
+    else window.addEventListener("load", function () {{ setTimeout(start, 1000); }});
+  }});
 }})();
 </script>"""
 
