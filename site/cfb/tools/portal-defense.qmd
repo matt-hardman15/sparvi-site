@@ -33,8 +33,9 @@ label.need-two { display: block; margin: .3rem 0 .6rem; font-size: .9rem; }</sty
 (async () => {
   const S = Sparvi, f = S.fmt, U = S.urlState;
   const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
-  const index = await S.load("/data/cfb/portal/index.json");
-  const teams = new Map((await S.load("/data/cfb/teams.json")).map(t => [t.id, t]));
+  // Fetched side by side and preloaded by site/_partials/metadata.html (PORTAL-SCALE).
+  const [index, teamRows] = await Promise.all([S.load("/data/cfb/portal/index.json"), S.load("/data/cfb/teams.json")]);
+  const teams = new Map(teamRows.map(t => [t.id, t]));
   // Only windows whose board lists defenders (the listing began with the January 2027 window).
   const WINS = index.windows.filter(w => w.defenders != null);
   const GRP = { EDGE: "Edge", DB: "Defensive backs", LB: "Linebackers", DL: "Defensive line" };

@@ -33,18 +33,20 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
 (async () => {
   const S = Sparvi, f = S.fmt, U = S.urlState;
   const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
-  const index = await S.load("/data/cfb/portal/index.json");
+  // The three small files the page starts from are fetched side by side (PORTAL-SCALE: one after another they held
+  // the board and programs files back by about 0.65 s on Fast 4G); site/_partials/metadata.html preloads them.
+  const [index, roomIndex, teamRows] = await Promise.all(["/data/cfb/portal/index.json", "/data/cfb/portal/rooms_index.json",
+    "/data/cfb/teams.json"].map(u => S.load(u)));
   // Returning rooms (CFBM-PUBLISH 4, cfb_player_share): a file for each window this index lists (cfb/portal/room.py),
   // read when a program is first picked (the page opens on all entrants and does not need it). The index says what
   // the model is and how it was tested, for the notes.
-  const roomIndex = await S.load("/data/cfb/portal/rooms_index.json");
   const roomWindows = roomIndex.windows.map(String), roomCache = {};
   function roomsFor(win) {
     if (!roomWindows.includes(win)) return null;
     if (!(win in roomCache)) { roomCache[win] = null; S.load(`/data/cfb/portal/rooms_${win}.json`).then(d => { roomCache[win] = d; draw(); }); }
     return roomCache[win];
   }
-  const teams = new Map((await S.load("/data/cfb/teams.json")).map(t => [t.id, t]));
+  const teams = new Map(teamRows.map(t => [t.id, t]));
   const WINDOWS = index.windows.map(w => String(w.window));
   // Default: the newest window with entrants (the coming window is listed before it opens, with programs only).
   const DEF = { win: String((index.windows.find(w => w.players !== 0) || index.windows[0]).window), pos: "QB", lvl: "all", tier: "all", prog: "", q: "", min: "any", list: "proj", status: "all" };
@@ -97,14 +99,20 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
   const day = d => (d ? `${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)} ${+d.slice(8, 10)}` : "");
   const statusText = r => (r.st === "announced" ? `Announced ${day(r.ann)}` : `In the portal${r.entered ? ` ${day(r.entered)}` : ""}`);
   const htwt = r => `${r.ht ? `${Math.floor(r.ht / 12)}'${r.ht % 12}"` : "—"} / ${r.wt ?? "—"}`;
-  let board, programs;
+  let board, programs, programsP;
+  // PORTAL-SCALE: the programs file (each program's lists, about 0.3 MB gzipped and capped at 25 a list) is read only
+  // when a program is picked. On first load the table of all entrants draws from the board file alone, with this in its
+  // place, and the program menu and notes fill when the file arrives; a link that names a program waits for both.
+  const PENDING = { programs: [], numbers: { backup_min: {} }, top: 0 };
   // A window with no entrants yet hasn't opened: say when it does instead of showing a build date next to an empty list.
   const opensIn = w => (w.opens ? MONTHS[+w.opens.slice(5, 7) - 1] : null);
   const winName = w => (w.opens ? `${MONTHS[+w.opens.slice(5, 7) - 1]} ${w.opens.slice(0, 4)} window` : `${w.window} season`);   // "January 2027 window"
   const winNote = w => (w.players === 0 ? (opensIn(w) ? `opens in ${opensIn(w)}` : "not open yet") : `as of ${w.as_of}`);
 
-  async function load() {
-    [board, programs] = await Promise.all([S.load(`/data/cfb/portal/board_${st.win}.json`), S.load(`/data/cfb/portal/programs_${st.win}.json`)]);
+  async function load(first = false) {
+    programsP = S.load(`/data/cfb/portal/programs_${st.win}.json`);
+    board = await S.load(`/data/cfb/portal/board_${st.win}.json`);
+    programs = first && !st.prog ? PENDING : await programsP;
     if (st.prog && !programs.programs.some(p => p.team === st.prog)) st.prog = "";
   }
 
@@ -366,7 +374,8 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
       + `Statistics are from the ${+st.win - 1} season. Color on adjusted EPA/play ranks him among players at his position (orange better, blue worse). `
       + `Players with too few plays have no percentile, strengths, or similar players.`;
   }
-  await load(); controls(); draw();
+  await load(true); controls(); draw();
+  if (programs === PENDING) { programs = await programsP; controls(); draw(); }
   // A link that names a program (an email, a team page) opens on that program's note and list, not on the introduction above it.
   if (U.get("prog") && prog.firstChild && !location.hash) prog.scrollIntoView({ block: "start" });
   const rules = document.getElementById("tier-rules");

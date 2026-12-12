@@ -25,8 +25,9 @@ Put two or three defenders from the [portal defenders list](/cfb/tools/portal-de
   const S = Sparvi, f = S.fmt, U = S.urlState;
   const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
   const MAX = 3;
-  const index = await S.load("/data/cfb/portal/index.json");
-  const teams = new Map((await S.load("/data/cfb/teams.json")).map(t => [t.id, t]));
+  // Fetched side by side and preloaded by site/_partials/metadata.html (PORTAL-SCALE).
+  const [index, teamRows] = await Promise.all([S.load("/data/cfb/portal/index.json"), S.load("/data/cfb/teams.json")]);
+  const teams = new Map(teamRows.map(t => [t.id, t]));
   const WINS = index.windows.filter(w => w.defenders != null);
   const GRP = { EDGE: "Edge", DB: "Defensive backs", LB: "Linebackers", DL: "Defensive line" };
   const ONE = { EDGE: "edge players", DB: "defensive backs", LB: "linebackers", DL: "defensive linemen" };

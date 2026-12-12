@@ -44,6 +44,11 @@ $endif$
       var fast = (q.get("view") || "pitchers") === "pitchers" && !w && !q.get("asof") && (q.get("since") || "prev") === "prev";
       add("snapshots_grades_" + (q.get("level") || "MLB").toLowerCase() + (fast ? "_latest" : w) + ".json"); }
     else if (/\/baseball\/players\/[a-z0-9-]+-\d+\/(index\.html)?$$/.test(p)) { add("meta.json"); add("translation_fits.json"); }
+    else if (/\/cfb\/tools\/portal-(board|defense|compare|compare-defense)(\.html)?$$/.test(p)) {
+      // PORTAL-SCALE: the files every portal tool starts from; the window's own files are read once these say which.
+      var at = function (f) { var l = document.createElement("link"); l.rel = "preload"; l.as = "fetch";
+        l.crossOrigin = "anonymous"; l.href = "/data/cfb/" + f; document.head.appendChild(l); };
+      at("portal/index.json"); at("teams.json"); if (/portal-board/.test(p)) at("portal/rooms_index.json"); }
     else if (/\/baseball\/farm-systems\/(index\.html)?$$/.test(p)) { ["results", "orgs", "players"].forEach(function (f) { add("farm_" + f + ".json"); });
       // The drill-down's weekly chart is on by default (pitchers, current season); other views don't load it.
       if ((q.get("side") || "pitchers") === "pitchers" && !q.get("dy")) add("farm_staff.json"); }
