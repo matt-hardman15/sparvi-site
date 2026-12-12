@@ -35,6 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import baseball_teams as bt  # noqa: E402
 import cbb_teams as ct  # noqa: E402
 import cfb_players as cp  # noqa: E402
+import cfb_latest as cl  # noqa: E402
 import cfb_programs as cg  # noqa: E402
 import jsonld  # noqa: E402
 import summarize as sm  # noqa: E402
@@ -530,7 +531,7 @@ def main() -> int:
             + "</urlset>\n", encoding="utf-8", newline="\n")
         # A program's transfer portal page and the list of programs (cfb_programs.py, PORTAL-PROGRAM): the same shell,
         # their own sitemap. Written from the same committed files as the player pages, so they carry the same date.
-        program_pages = cg.build(cfb)
+        program_pages = cg.build(cfb) + cl.build(cfb)       # and the portal by day (cfb_latest.py, GSC-3)
         for t in program_pages:
             d = OUT / t["path"]
             d.mkdir(parents=True, exist_ok=True)
@@ -538,7 +539,7 @@ def main() -> int:
                                           encoding="utf-8", newline="\n")
             og.append({"page": f"{t['path']}/index.html", **t["og"]})
         if program_pages:
-            gdate = max(pdate, git_date(["site/build/cfb_programs.py"]) or pdate)
+            gdate = max(pdate, git_date(["site/build/cfb_programs.py", "site/build/cfb_latest.py"]) or pdate)
             (OUT / "sitemap-cfb-portal.xml").write_text(
                 '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                 + "".join(f"  <url>\n    <loc>{BASE}{t['path']}/</loc>\n    <lastmod>{gdate}</lastmod>\n  </url>\n"

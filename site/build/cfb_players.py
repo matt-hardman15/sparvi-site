@@ -1561,7 +1561,9 @@ def build(data: Path) -> list[dict]:
     lead = (f"<p>Every player in the transfer portal with a page here, as of {e(long_day(newest['as_of']))}: {listing(said)} in the "
             f"{e(window_label(opens[newest_window]))}" + (f", and {older:,} from earlier windows" if older else "")
             + ". The two boards go into detail on the players; the list below is every one of them at a glance.</p>")
-    every = ('<h2 id="every-player">Every player</h2>'
+    every = ('<p><a href="/cfb/portal/latest/">The portal day by day</a>: who entered, who said he will transfer and who left the lists '
+             "in the last two weeks.</p>"
+             '<h2 id="every-player">Every player</h2>'
              "<p>Filter the list by side of the ball, position or school, open any player's page, or tick two or three players to set them side "
              "by side. A page has the player's seasons; on offense it also has his percentile profile, similar players and the programs he fits best.</p>")
     if gone:
