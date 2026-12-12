@@ -15,13 +15,13 @@
    "tool": "Stuff+ leaderboard",
    "name": "MLB league mean of Location+ is 100 on the MLB scale (final date, pitch-weighted)",
    "ok": true,
-   "detail": "mean 100.00 (expected 100 ± 2)"
+   "detail": "mean 100.07 (expected 100 ± 2)"
   },
   {
    "tool": "Stuff+ leaderboard",
    "name": "MLB league mean of Pitching+ is 100 on the MLB scale (final date, pitch-weighted)",
    "ok": true,
-   "detail": "mean 99.29 (expected 100 ± 2)"
+   "detail": "mean 99.25 (expected 100 ± 2)"
   },
   {
    "tool": "Stuff+ leaderboard",
@@ -39,7 +39,7 @@
    "tool": "Stuff+ leaderboard",
    "name": "Qualified MLB pitchers' Location+ has an SD near 10 (10 points = 1 SD)",
    "ok": true,
-   "detail": "SD 11.2 (allowed 7.5 to 12.5)"
+   "detail": "SD 11.3 (allowed 7.5 to 12.5)"
   },
   {
    "tool": "Stuff+ leaderboard",
@@ -69,7 +69,7 @@
    "tool": "Stuff+ leaderboard",
    "name": "Triple-A league mean of Location+ is below MLB's and inside 75-98 (MLB scale)",
    "ok": true,
-   "detail": "Triple-A 84.4, MLB 100.0 (final date, pitch-weighted)"
+   "detail": "Triple-A 84.6, MLB 100.1 (final date, pitch-weighted)"
   },
   {
    "tool": "Stuff+ leaderboard",
@@ -93,13 +93,13 @@
    "tool": "Stuff+ leaderboard",
    "name": "Triple-A Pitching+ shortfall equals the Stuff+ and Location+ shortfalls combined, in runs",
    "ok": true,
-   "detail": "Pitching+ 0.562 vs Stuff+ 0.203 + Location+ 0.375 = 0.578 runs per 100 pitches (ratio 0.97, allowed 0.75 to 1.5); in MLB SDs: 1.54 vs 0.88 and 1.56"
+   "detail": "Pitching+ 0.563 vs Stuff+ 0.203 + Location+ 0.360 = 0.563 runs per 100 pitches (ratio 1.00, allowed 0.75 to 1.5); in MLB SDs: 1.54 vs 0.88 and 1.54"
   },
   {
    "tool": "Stuff+ leaderboard",
    "name": "The Pitching+ reference SD is larger than either component's and smaller than their sum",
    "ok": true,
-   "detail": "Stuff+ 0.230, Location+ 0.241, Pitching+ 0.364 runs per 100 pitches"
+   "detail": "Stuff+ 0.230, Location+ 0.234, Pitching+ 0.365 runs per 100 pitches"
   },
   {
    "tool": "Stuff+ leaderboard",
@@ -129,31 +129,31 @@
    "tool": "Stuff+ leaderboard",
    "name": "MLB breaking pitch grades average 100 within their group (±3)",
    "ok": true,
-   "detail": "Stuff+ 100.8, Location+ 98.9, Pitching+ 99.5"
+   "detail": "Stuff+ 100.8, Location+ 98.8, Pitching+ 99.5"
   },
   {
    "tool": "Stuff+ leaderboard",
    "name": "MLB offspeed pitch grades average 100 within their group (±3)",
    "ok": true,
-   "detail": "Stuff+ 100.3, Location+ 99.6, Pitching+ 99.8"
+   "detail": "Stuff+ 100.3, Location+ 99.5, Pitching+ 99.8"
   },
   {
    "tool": "Stuff+ leaderboard",
    "name": "Triple-A fastball pitch grades average below 100 and above 80 (MLB scale)",
    "ok": true,
-   "detail": "Stuff+ 94.6, Location+ 91.9, Pitching+ 91.4"
+   "detail": "Stuff+ 94.6, Location+ 92.0, Pitching+ 91.4"
   },
   {
    "tool": "Stuff+ leaderboard",
    "name": "Triple-A breaking pitch grades average below 100 and above 80 (MLB scale)",
    "ok": true,
-   "detail": "Stuff+ 95.6, Location+ 90.9, Pitching+ 91.5"
+   "detail": "Stuff+ 95.6, Location+ 91.0, Pitching+ 91.5"
   },
   {
    "tool": "Stuff+ leaderboard",
    "name": "Triple-A offspeed pitch grades average below 100 and above 80 (MLB scale)",
    "ok": true,
-   "detail": "Stuff+ 95.3, Location+ 89.9, Pitching+ 90.9"
+   "detail": "Stuff+ 95.3, Location+ 89.8, Pitching+ 90.9"
   },
   {
    "tool": "Stuff+ leaderboard",
