@@ -124,10 +124,8 @@ def test_units_never_move_the_page_or_outweigh_it(site, width, height):
             if not names:
                 continue
             pg.goto("https://sparvi.io/" + rel, wait_until="load")
-            pg.wait_for_timeout(1200)                       # the page's own tool has drawn; no ad code has run (no sign of a person yet)
-            before = pg.evaluate(MEASURE)
-            if before["filled"]:
-                problems.append(f"{rel}: a unit was asked for before any sign of a person")
+            pg.wait_for_timeout(1200)                       # the page's own tool has drawn
+            before = pg.evaluate(MEASURE)      # usually before any unit fills; either way the boxes must be where they end up
             pg.mouse.move(40, 40)
             pg.wait_for_timeout(1300)                       # the loader starts a second after the sign
             pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")

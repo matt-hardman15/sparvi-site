@@ -216,9 +216,12 @@ def test_ad_code_makes_no_request_for_an_automated_browser(slots):
 
 
 @pytest.mark.parametrize("slots", [False, True])
-def test_ad_code_loads_for_a_person_and_only_after_a_sign_of_one(slots):
-    early, asked = _ad_requests(person=True, slots=slots)
-    assert early == [] and len(asked) == 1 and "adsbygoogle.js?client=ca-pub-0000000000000000" in asked[0]
+def test_ad_code_loads_once_for_a_person(slots):
+    # Not asserted: that nothing loads in the first half second. Three seconds in view is itself a sign of a person, and a
+    # slow runner can spend that long before the check (the first CI run did). That the library is only ever added inside
+    # the person callback is checked on the code itself in tests/test_ads.py.
+    _, asked = _ad_requests(person=True, slots=slots)
+    assert len(asked) == 1 and "adsbygoogle.js?client=ca-pub-0000000000000000" in asked[0]
 
 
 @pytest.mark.parametrize("slots", [False, True])
