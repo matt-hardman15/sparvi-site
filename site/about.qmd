@@ -25,6 +25,8 @@ Sparvi counts visits with [Umami](https://umami.is) and [Cloudflare Web Analytic
 
 Sparvi also uses [Google Analytics](https://support.google.com/analytics/answer/11593727), for visit counts only. It sets cookies in your browser (their names start with `_ga`) that tell a returning visitor from a new one, and it records the pages read, the site that sent you, your rough location and device type, and clicks on links that leave the site. Visitors in the European Economic Area, the United Kingdom and Switzerland get no cookies from it. Its advertising features (Google Signals, remarketing, ad personalization) are switched off, and it is sent a page's address without the choices made in a tool. Google's [opt-out add-on](https://tools.google.com/dlpage/gaoptout) blocks it in any browser. There are no ads, no ad networks, and no other analytics.
 
+Team and tool pages have a form for the weekly ratings email. Nothing is sent until you press its button; then your browser sends the address you typed to [Kit](https://kit.com), the service that sends the email, and Kit emails you a link to confirm it. The address is used for that email and nothing else, and it is never sold or shared. Every email has a link that stops them, and Kit records whether an email was opened and which of its links were clicked.
+
 ## Who runs it
 
 Sparvi is an independent site, built and run by one analyst. It isn't affiliated with any team, league, school, or sportsbook.
