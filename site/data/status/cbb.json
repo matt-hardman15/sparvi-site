@@ -2,20 +2,20 @@
  "sport": "cbb",
  "ok": true,
  "data_through": {
-  "last_final_game": "2026-12-11"
+  "last_final_game": "2026-12-12"
  },
  "n_checks": 70,
  "n_failed": 0,
  "rows": {
   "games_2027": 6073,
-  "lines_2027": 3376,
-  "player_games_2027": 48012,
+  "lines_2027": 3411,
+  "player_games_2027": 48339,
   "rankings_2027": 483,
   "ratings_adjusted_2027": 365,
   "ratings_elo_2027": 365,
   "ratings_srs_2027": 365,
   "roster_2027": 5583,
-  "team_games_2027": 4286,
+  "team_games_2027": 4316,
   "teams_2027": 365
  },
  "checks": [
@@ -97,7 +97,7 @@
   {
    "name": "team_games_2027: row count",
    "ok": true,
-   "detail": "4,286 rows"
+   "detail": "4,316 rows"
   },
   {
    "name": "team_games_2027: one row per gameId + teamId",
@@ -122,7 +122,7 @@
   {
    "name": "team_games_2027: teamStats_possessions missing",
    "ok": true,
-   "detail": "0.47% (limit 2%)"
+   "detail": "0.46% (limit 2%)"
   },
   {
    "name": "player_games_2027: columns and types",
@@ -132,7 +132,7 @@
   {
    "name": "player_games_2027: row count",
    "ok": true,
-   "detail": "48,012 rows"
+   "detail": "48,339 rows"
   },
   {
    "name": "player_games_2027: one row per gameId + teamId + player_athleteId",
@@ -167,7 +167,7 @@
   {
    "name": "lines_2027: row count",
    "ok": true,
-   "detail": "3,376 rows"
+   "detail": "3,411 rows"
   },
   {
    "name": "lines_2027: one row per gameId + provider",
@@ -322,7 +322,7 @@
   {
    "name": "games: every final game has both scores",
    "ok": true,
-   "detail": "2,143 final games"
+   "detail": "2,158 final games"
   },
   {
    "name": "games: none left unplayed days after its date",
@@ -332,7 +332,7 @@
   {
    "name": "games: the newest final game is recent",
    "ok": true,
-   "detail": "last final game 2026-12-11"
+   "detail": "last final game 2026-12-12"
   },
   {
    "name": "team_games: both sides' box scores for final games",
@@ -347,7 +347,7 @@
   {
    "name": "team_games: points equal the game's score",
    "ok": true,
-   "detail": "4,286 of 4,286 (100.0%; bar 99%)"
+   "detail": "4,316 of 4,316 (100.0%; bar 99%)"
   },
   {
    "name": "ratings_adjusted: covers the Division I teams",
