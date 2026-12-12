@@ -7,7 +7,7 @@ provider: adsense
 # A publisher id here with `enabled: false` connects the site to the AdSense account for Google's review (REV-1): ads.txt,
 # the account's code in each page's head (not on the excluded sports' pages or /me/), no ad anywhere, and the About
 # page says so. Auto ads stay off in the account.
-client: ""          # publisher id, ca-pub-…
+client: "ca-pub-6741045083785920"   # publisher id
 slots:              # ad unit ids, filled by the owner
   article_in_content: ""
   sidebar: ""
