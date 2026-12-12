@@ -138,3 +138,22 @@ def test_play_runs_on_receiver_rows_that_already_carry_share_l1(monkeypatch):
     monkeypatch.setattr(Y, "_paired", lambda *a, **k: {})
     out = Y.play(recv, lab)
     assert set(out["models"]) == {"2023", "2024"} and out["calibration"]["2024"]["WR"]["rows"] > 0
+
+
+def test_the_2027_receivers_test_is_registered_apart_from_the_2026_vault():
+    """Matt, Dec 11 2026: the chance-of-playing term is frozen for the 2027 season. Its entry names the code as merged,
+    the rule the development runs were held to and their record, and leaves the 2026 vault's entries alone."""
+    import json
+
+    import yaml
+
+    from sparvi.config import ROOT
+    block = yaml.safe_load((ROOT / "models/cfb/player_projection/card.yml").read_text(encoding="utf-8"))["backtest"]
+    (e,) = block["test_2027"]
+    assert e["name"] == "rebuilt_yards_play_v1" and e["decided_by"].startswith("Matt, 2026-12-11")
+    assert "7403bb49" in e["procedure"] and "frozen_file" not in e and e["baselines"] == ["champion", "last_season"]
+    assert "below zero" in e["pass_gate"]["rule"] and "not lower" in e["pass_gate"]["rule"]
+    rec = json.loads((ROOT / e["development"]["record"]).read_text(encoding="utf-8"))["play"]["assembled"]["consistent"]
+    assert rec["play"]["edge_mae"]["point"] == e["development"]["edge_mae"] and rec["play"]["within"] == e["development"]["within"]
+    assert [round(v, 2) for v in rec["play"]["edge_mae"]["interval_90"]] == e["development"]["ci90_mae"]
+    assert [c["name"] for c in block["vault"]["after_opening"]] == ["rebuilt_yards_v1"]
