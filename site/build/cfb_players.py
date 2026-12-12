@@ -1571,7 +1571,7 @@ def build(data: Path) -> list[dict]:
                    + _table(["Player", "Position", "School", "Status"],
                             [[f'<a href="/{PREFIX}{paths[p["id"]]}/">{e(p["name"])}</a>', e(p["pos"]), team_link(p["from"]),
                               e(f"Withdrew {long_day(p['gone']['date'])}" if p["gone"]["status"] == "withdrew" else f"Last listed {long_day(p['gone']['date'])}")]
-                             for p in left], left=3))
+                             for p in left], left=4))
     pages.append({"path": PREFIX.rstrip("/"), "title": "College football transfer portal players", "h1": "Transfer portal",
                   "desc": ("Every quarterback, running back, receiver, tight end, defender, kicker and punter in the transfer portal, sortable by "
                            "position or school, each with a page." if specialists else
