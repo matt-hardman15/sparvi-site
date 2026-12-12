@@ -460,7 +460,7 @@ def load(data: Path) -> tuple[list[dict], dict[str, dict]]:
         if not f.exists() or not b.exists():
             continue
         board = json.loads(b.read_text(encoding="utf-8"))
-        heads[t] = {**{k: board[k] for k in ("as_of", "model", "model_state", "proj_model", "proj_state", "tier_rules")}, "opens": wins[t]["opens"],
+        heads[t] = {**{k: board[k] for k in ("as_of", "model", "model_state", "proj_model", "proj_state", "tier_rules")}, "opens": wins[t].get("opens"),
                     # What a board made by the served models says about them (CFBM-PUBLISH): the fit list as a projected
                     # share, the profile's forecast. Left out here at first, so no page showed the forecast (Dec 5 2026).
                     **{k: board[k] for k in ("fit", "profile", "proj") if board.get(k)}}
@@ -502,7 +502,7 @@ def def_load(data: Path) -> tuple[list[dict], dict]:
         d = json.loads(f.read_text(encoding="utf-8"))
         ps = [{**x, "window": t} for x in d["players"] if "seasons" in x]
         if ps:
-            return ps, {"as_of": d["as_of"], "opens": wins[t]["opens"], "window": t, **({"profile": d["profile"]} if d.get("profile") else {})}
+            return ps, {"as_of": d["as_of"], "opens": wins[t].get("opens"), "window": t, **({"profile": d["profile"]} if d.get("profile") else {})}
     return [], {}
 
 
@@ -796,7 +796,7 @@ def sp_load(data: Path) -> tuple[list[dict], dict]:
         f = portal / f"specialists_{t}.json"
         if f.exists():
             d = json.loads(f.read_text(encoding="utf-8"))
-            return [{**x, "window": t} for x in d["players"]], {"as_of": d["as_of"], "opens": wins[t]["opens"], "window": t, "numbers": d["numbers"]}
+            return [{**x, "window": t} for x in d["players"]], {"as_of": d["as_of"], "opens": wins[t].get("opens"), "window": t, "numbers": d["numbers"]}
     return [], {}
 
 
@@ -998,7 +998,7 @@ def ol_load(data: Path) -> tuple[list[dict], dict]:
         f = portal / f"linemen_{t}.json"
         if f.exists():
             d = json.loads(f.read_text(encoding="utf-8"))
-            return [{**x, "window": t} for x in d["players"]], {"as_of": d["as_of"], "opens": wins[t]["opens"], "window": t}
+            return [{**x, "window": t} for x in d["players"]], {"as_of": d["as_of"], "opens": wins[t].get("opens"), "window": t}
     return [], {}
 
 
