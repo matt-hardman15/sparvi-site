@@ -97,7 +97,7 @@ jobs:
       - run: cd site && uv run quarto render      # post-render steps need the project's Python (Pillow)
       - run: uv run playwright install --with-deps chromium
       - name: Load every page, use every control, fail on console errors
-        run: uv run pytest -q tests/test_site.py tests/test_anonymous.py
+        run: uv run pytest -q tests/test_site.py tests/test_anonymous.py tests/test_privacy.py tests/test_ads_rendered.py
       # External links (PLAN-seo S5): reported, never failing; other sites go down. Internal links are checked,
       # and fail the build, in the render itself (site/build/linkcheck.py).
       - name: External links (report only)

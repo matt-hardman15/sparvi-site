@@ -137,8 +137,11 @@ def test_google_analytics_loader_is_guarded():
     assert 'localStorage.getItem("umami.disabled")' in ga[:stop]
     assert "doNotTrack" not in ga and "globalPrivacyControl" not in ga, "D4 (Dec 12 2026): no longer stopped by those signals"
     # Analytics only: the advertising consents are never granted, and the advertising features are off.
-    assert ga.count('ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied"') == 2
-    assert not re.search(r'ad_\w+: "granted"', ga) and "gtag(\"consent\", \"update\"" not in ga
+    # With ads on (site/_ads.yml), a page that carries a slot grants them outside the EEA, the United Kingdom and
+    # Switzerland (ads.CONSENT_ON); the regional default stays denied.
+    with_ads = ads.is_on(ads.load_config()) and ads.CONSENT_ON in ga
+    assert ga.count('ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied"') == (1 if with_ads else 2)
+    assert bool(re.search(r'ad_\w+: "granted"', ga)) == with_ads and "gtag(\"consent\", \"update\"" not in ga
     assert "allow_google_signals: false, allow_ad_personalization_signals: false" in ga
     # No cookies where consent would be needed: the regional default covers the EEA, the United Kingdom and Switzerland.
     region = re.search(r'analytics_storage: "denied",\s*region: \[(.*?)\]', ga, re.S)

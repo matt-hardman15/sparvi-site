@@ -15,7 +15,7 @@ TOOLS = ["cfb/tools/team-ratings.html", "cfb/tools/matchup.html", "cfb/tools/por
          "cbb/tools/team-ratings.html", "baseball/tools/triple-a.html", "baseball/farm-systems/index.html"]
 CLIENT = "ca-pub-0000000000000000"
 ON = {"enabled": True, "provider": "adsense", "client": CLIENT, "exclude_sports": ["baseball"],
-      "slots": {"article_in_content": "1111111111", "sidebar": "2222222222", "tool_below": "3333333333"}}
+      "slots": {"article_in_content": "1111111111", "sidebar": "2222222222", "tool_below": "3333333333", "page_in_content": "4444444444"}}
 CONNECTED = {**ON, "enabled": False}                # a publisher id with the switch off: connected for review, no ad
 OFF = {**ON, "enabled": False, "client": ""}
 NO_CLIENT = {**ON, "client": ""}
@@ -44,6 +44,17 @@ ABOUT = page("About Sparvi", "<p>Sparvi is a free, independent sports analytics 
              '<section id="privacy" class="level2"><h2>Privacy</h2>\n<p>Sparvi counts visits with Umami. They never record what you type. '
              "There are no ads, no ad networks, and no other analytics.</p>\n</section>\n", kg=False)
 NOINDEX = '<meta name="robots" content="noindex">'
+LONG = "<p>" + "Words of text. " * 150 + "</p>\n"         # about 1,800 characters: over PAGE_MIN_CHARS, under PAGE_MID_CHARS
+
+
+def part(i, body=LONG):
+    """A headed part of a generated page: an <h2> with no section around it."""
+    return f"<h2>Part {i}</h2>\n{body}"
+
+
+GA = ('<script>gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", '
+      'analytics_storage: "granted" });\ngtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", '
+      'ad_personalization: "denied", analytics_storage: "denied",\n      region: ["AT", "GB", "CH"] });</script>')
 PAGES = {
     "index.html": page("Home", sec(1) + sec(2) + sec(3), kg=False),
     "about.html": ABOUT,
@@ -77,11 +88,22 @@ PAGES = {
     "baseball/farm-systems/index.html": page("Farm systems", ARTICLE, date="2026-07-01"),
     "baseball/tools/triple-a.html": page("Triple-A explorer", EXPLORER),
     "baseball/players/a-b-2/index.html": page("A B", sec(1) + sec(2) + sec(3), kg=False),
+    # pages long enough for a unit (REV-4)
+    "cfb/teams/texas/index.html": page("Texas", part(1) + part(2) + part(3) + part(4), head=GA),
+    "cfb/players/c-d-3/index.html": page("C D", part(1) + part(2), kg=False),
+    "learn/long/index.html": page("A long Learn page", sec(1, LONG) + sec(2, LONG) + sec(3, LONG), kg=False),
+    "learn/stuff/index.html": page("Stuff+", sec(1, LONG) + sec(2, LONG) + '<script>S.load("/data/baseball/stuff_pitchers.json")</script>', kg=False),
+    "cbb/index.html": page("College basketball", sec(1, LONG), head=GA, kg=False),
 }
 WITH_ADS = {"cfb/what-a-loss-costs/index.html": ["article_in_content", "above_keep_going", "sidebar"],
             "cfb/short/index.html": ["above_keep_going", "sidebar"],
             "cfb/tools/team-ratings.html": ["tool_below"], "cfb/tools/matchup.html": ["tool_below"],
-            "cbb/tools/team-ratings.html": ["tool_below"]}
+            "cbb/tools/team-ratings.html": ["tool_below"],
+            "cfb/tools/portal-board.html": ["tool_below"], "cfb/tools/portal-compare.html": ["tool_below"],
+            "cfb/teams/texas/index.html": ["page_mid", "page_end"], "cfb/players/c-d-3/index.html": ["page_end"],
+            "learn/long/index.html": ["page_mid", "page_end"], "cbb/index.html": ["page_end"]}
+NEVER = {"about.html", "status.html", "status/index.html", "me/index.html", "cfb/hidden/index.html", "learn/stuff/index.html"} \
+    | {r for r in PAGES if r.startswith("baseball/")}
 
 
 @pytest.fixture
@@ -153,31 +175,43 @@ def test_ads_are_on_only_with_the_switch_and_a_client():
 # ---- which pages ----
 @pytest.mark.parametrize("rel", sorted(PAGES))
 def test_allowed_page_by_page(rel):
-    want = {"cfb/what-a-loss-costs/index.html": {"article_in_content", "above_keep_going", "sidebar"},
-            "cfb/short/index.html": {"article_in_content", "above_keep_going", "sidebar"},
-            "cfb/tools/team-ratings.html": {"tool_below"}, "cfb/tools/matchup.html": {"tool_below"},
-            "cbb/tools/team-ratings.html": {"tool_below"}}
-    assert A.allowed(rel, PAGES[rel], tools=TOOLS, exclude_sports=["baseball"]) == want.get(rel, set())
+    art = {"article_in_content", "above_keep_going", "sidebar"}
+    want = {"cfb/what-a-loss-costs/index.html": art, "cfb/short/index.html": art}
+    want.update({r: {"tool_below"} for r in PAGES if "/tools/" in r})
+    want.update({r: set() for r in NEVER})
+    assert A.allowed(rel, PAGES[rel], tools=TOOLS, exclude_sports=["baseball"]) == want.get(rel, {"page_mid", "page_end"})
 
 
 def test_allowed_follows_exclude_sports():
     art, tool, farm = "baseball/one/index.html", "baseball/tools/triple-a.html", "baseball/farm-systems/index.html"
-    for rel in (art, tool, farm):
+    for rel in (art, tool, farm, "baseball/players/a-b-2/index.html"):
         assert A.allowed(rel, PAGES[rel], tools=TOOLS, exclude_sports=["baseball"]) == set()
     assert A.allowed(art, PAGES[art], tools=TOOLS) == {"article_in_content", "above_keep_going", "sidebar"}
     assert A.allowed(tool, PAGES[tool], tools=TOOLS) == {"tool_below"}
     assert A.allowed(farm, PAGES[farm], tools=TOOLS) == {"article_in_content", "above_keep_going", "sidebar"}, "a tool that is an article"
     assert A.allowed("cfb/tools/matchup.html", PAGES["cfb/tools/matchup.html"], tools=TOOLS, exclude_sports=["cfb"]) == set()
-    # never, whatever the list says: portal pages, player and team pages, noindex pages, pages outside the sport folders
-    for rel in ("cfb/tools/portal-board.html", "cfb/portal/kansas/index.html", "cfb/portal/index.html", "cfb/players/a-b-1/index.html", "baseball/players/a-b-2/index.html", "cfb/hidden/index.html",
-                "cfb/teams/alabama/index.html", "learn/epa/index.html", "me/index.html", "index.html", "about.html", "glossary.html"):
+    # never, whatever the list says: About, /me/, /status/, a noindex page
+    for rel in ("about.html", "me/index.html", "status.html", "status/index.html", "cfb/hidden/index.html"):
         assert A.allowed(rel, PAGES[rel], tools=TOOLS + [rel]) == set(), rel
 
 
-def test_the_real_tools_menu_has_no_portal_or_team_page_with_ads():
-    got = {rel for rel in A.menu() if A.allowed(rel, "", exclude_sports=["baseball"])}
-    assert got and all(r.split("/")[0] in ("nfl", "cfb", "cbb") and "/tools/" in r and "portal" not in r for r in got), got
-    assert A.allowed("cbb/teams/index.html", "") == set(), "the team index reads like a tool but is not in the menu"
+def test_a_page_that_reads_an_excluded_sports_data_is_that_sports_page():
+    """A Learn page about a baseball metric is a baseball page: no ad and no ad code. The preload helper every page
+    shares names the folder and no file, and does not count."""
+    rel = "learn/stuff/index.html"
+    assert A.excluded(rel, PAGES[rel], ["baseball"]) and not A.excluded(rel, PAGES[rel], ["nfl"]) and not A.excluded(rel, PAGES[rel])
+    assert A.allowed(rel, PAGES[rel], tools=TOOLS, exclude_sports=["baseball"]) == set()
+    assert not A.carries_code(rel, ["baseball"], PAGES[rel])
+    helper = 'l.href = "/data/baseball/" + f; document.head.appendChild(l);'
+    assert not A.excluded("learn/epa/index.html", helper, ["baseball"])
+    assert A.excluded("index.html", 'fetch("data/baseball/meta.json")', ["baseball"])
+
+
+def test_the_real_tools_menu_pages_carry_one_unit_below_the_tool():
+    got = {rel: A.allowed(rel, "", exclude_sports=["baseball"]) for rel in A.menu()}
+    assert got and all(s == (set() if r.startswith("baseball/") else {"tool_below"}) for r, s in got.items()), got
+    assert A.allowed("cfb/tools/portal-board.html", "") == {"tool_below"}, "the portal boards are tools (REV-4)"
+    assert A.allowed("cbb/teams/index.html", "") == {"page_mid", "page_end"}, "the team index is not in the menu: a page, not a tool"
 
 
 # ---- off ----
@@ -257,8 +291,9 @@ def test_tool_slot_is_below_the_explorer_and_above_keep_going(docs):
     assert re.search(re.escape(EXPLORER) + r'<!-- ads --><aside class="ad-slot ad-tool-below"[^>]*></aside><!-- /ads -->\n\n<p>Notes', m)
 
 
-def test_phone_rule_at_most_one_in_content_unit(docs):
-    """The stylesheet hides .ad-extra under 768px and the sidebar rail under 1200px; what is left is one unit a page."""
+def test_phone_rule_at_most_two_units_a_page_and_one_on_articles_and_tools(docs):
+    """The stylesheet hides .ad-extra under 768px and the sidebar rail under 1200px; what is left is one unit on an
+    article or a tool page and at most two on any other page."""
     css = (ROOT / "site" / "assets" / "css" / "sparvi.css").read_text(encoding="utf-8")
     assert re.search(r"@media \(max-width: 767\.98px\) \{ \.ad-slot\.ad-extra \{ display: none; \} \}", css)
     assert re.search(r"^\.ad-rail \{ display: none; \}", css, re.M) and "@media (min-width: 1200px)" in css
@@ -266,7 +301,7 @@ def test_phone_rule_at_most_one_in_content_unit(docs):
     A.run(docs, ON, TOOLS)
     for rel in WITH_ADS:
         on_phone = [c for c, _ in slots(read(docs, rel)) if "ad-extra" not in c.split() and "ad-sidebar" not in c.split()]
-        assert len(on_phone) == 1, f"{rel}: {on_phone}"
+        assert on_phone == ["ad-page-mid", "ad-page-end"] or len(on_phone) == 1, f"{rel}: {on_phone}"
 
 
 def test_loader(docs):
@@ -368,7 +403,7 @@ def test_connected_writes_the_code_and_ads_txt_and_no_slot(docs):
     for rel in PAGES:
         h = read(docs, rel)
         assert "ad-slot" not in h and "ad-rail" not in h and "data-ad-client" not in h, f"{rel}: connected shows no ad"
-        out = rel.startswith(("baseball/", "me/"))
+        out = rel.startswith(("baseball/", "me/")) or rel == "learn/stuff/index.html"      # a baseball page by its data
         assert (meta in h) == (not out) and (rel in done) == (not out), rel
         if out:
             assert "googlesyndication" not in h and "adsense" not in h.lower(), f"{rel}: no ad code on this page"
@@ -437,3 +472,78 @@ def test_the_person_test_is_in_every_page_head_before_the_loaders():
     src = (ROOT / "site" / "_partials" / "metadata.html").read_text(encoding="utf-8")
     assert src.count("window.sparviPerson = ") == 1 and src.count("if (!navigator.webdriver)") == 1
     assert src.index("window.sparviPerson = ") < src.index("cloud.umami.is") and "sparviPerson(function () { person = true; view(); });" in src
+
+
+# ---- every other page type (REV-4) ----
+def test_a_long_page_gets_a_unit_at_its_end_and_a_second_before_its_third_part(docs):
+    A.run(docs, ON, TOOLS)
+    h = read(docs, "cfb/teams/texas/index.html")
+    assert [c for c, _ in slots(h)] == ["ad-page-mid", "ad-page-end"] and {u for _, u in slots(h)} == {"4444444444"}
+    mid, end = h.index('class="ad-slot ad-page-mid"'), h.index('class="ad-slot ad-page-end"')
+    assert h.index("<h2>Part 2</h2>") < mid < h.index("<h2>Part 3</h2>"), "before the third headed part"
+    assert h[:h.index("<h2>Part 3</h2>")].rstrip().endswith("<!-- /ads -->")
+    assert h.index("<h2>Part 4</h2>") < end < h.index("<!-- keep-going -->") and "<!-- /ads -->\n<!-- keep-going -->" in h
+    assert "ad-rail" not in h, "no sidebar on these pages"
+    h = read(docs, "learn/long/index.html")                # level-2 sections, no Keep going block
+    assert [c for c, _ in slots(h)] == ["ad-page-mid", "ad-page-end"]
+    assert h.index('class="ad-slot ad-page-mid"') < h.index('<section id="s3"') and '<!-- /ads -->\n<section id="s3"' in h
+    assert "<!-- /ads -->\n</main>" in h, "the end unit closes <main> on a page without Keep going"
+    for rel in ("cfb/teams/texas/index.html", "learn/long/index.html", "cfb/players/c-d-3/index.html", "cbb/index.html"):
+        h = read(docs, rel)
+        for m in re.finditer(r'<aside class="ad-slot', h):
+            assert not inside(h, m.start()) & (A.NO_AD_CLASSES | A.NO_AD_TAGS), rel
+
+
+def test_a_page_with_fewer_than_three_parts_or_less_text_gets_one_unit(docs):
+    A.run(docs, ON, TOOLS)
+    assert [c for c, _ in slots(read(docs, "cfb/players/c-d-3/index.html"))] == ["ad-page-end"], "two parts"
+    assert [c for c, _ in slots(read(docs, "cbb/index.html"))] == ["ad-page-end"], "one part"
+    two = page("Three short parts", part(1, LONG) + part(2, "<p>Text.</p>") + part(3, "<p>Text.</p>"), kg=False)
+    out, placed = A.place(two, {"page_mid", "page_end"}, ON)
+    assert placed == ["page_end"], "three parts but under PAGE_MID_CHARS"
+
+
+def test_a_short_page_gets_no_unit(docs):
+    """The content rule: a unit never outweighs the page. The bound is on text, set from heights measured in a browser."""
+    A.run(docs, ON, TOOLS)
+    for rel in ("index.html", "glossary.html", "cfb/index.html", "cfb/teams/alabama/index.html", "nfl/teams/jax/index.html",
+                "cfb/players/a-b-1/index.html", "cfb/portal/kansas/index.html", "track-record/index.html"):
+        assert A.allowed(rel, PAGES[rel], tools=TOOLS, exclude_sports=["baseball"]) == {"page_mid", "page_end"}
+        assert read(docs, rel) == PAGES[rel], f"{rel}: too short for a unit, untouched"
+    scan = A._Scan(page("x", "<p>" + "a b " * 10 + "</p><script>var long = 'not counted not counted';</script><style>p { color: red }</style>", kg=False))
+    assert scan.chars == len("x") + 20, "text only: no script, no style, no spaces"
+    under = page("Just under", "<p>" + "a" * (A.PAGE_MIN_CHARS - len("Justunder") - 1) + "</p>", kg=False)
+    assert A.place(under, {"page_mid", "page_end"}, ON) == (under, [])
+    at = under.replace("<p>a", "<p>aa")
+    assert A.place(at, {"page_mid", "page_end"}, ON)[1] == ["page_end"]
+    assert A.PAGE_MIN_CHARS >= 1500 and A.PAGE_MID_CHARS >= 4000, "lower either only with new browser measurements (REV-4)"
+
+
+def test_a_page_with_slots_grants_the_ad_consents_outside_europe_and_off_restores_them(docs):
+    before = snapshot(docs)
+    A.run(docs, ON, TOOLS)
+    for rel in ("cfb/teams/texas/index.html", "cbb/index.html"):
+        h = read(docs, rel)
+        assert h.count(A.CONSENT_ON) == 1 and A.CONSENT_OFF not in h
+        assert 'ad_storage: "granted", ad_user_data: "granted", ad_personalization: "granted"' in h
+        region = h[h.index(A.CONSENT_ON) + len(A.CONSENT_ON):]
+        assert region.count('ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "denied"') == 1 \
+            and "region:" in region, "the regional default follows and stays denied"
+    A.run(docs, CONNECTED, TOOLS)
+    assert A.CONSENT_ON not in read(docs, "cbb/index.html") and A.CONSENT_OFF in read(docs, "cbb/index.html"), "connected: denied everywhere"
+    A.run(docs, OFF, TOOLS)
+    assert snapshot(docs) == before
+
+
+def test_the_build_fails_on_consent_defaults_it_does_not_recognize(docs):
+    f = docs / "cbb/index.html"
+    f.write_bytes(f.read_bytes().replace(b'ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "granted"',
+                                         b'analytics_storage: "granted", ad_storage: "denied"'))
+    with pytest.raises(SystemExit, match="consent defaults"):
+        A.run(docs, ON, TOOLS)
+
+
+def test_the_consent_line_is_the_one_in_the_page_head():
+    src = (ROOT / "site" / "_partials" / "metadata.html").read_text(encoding="utf-8")
+    assert src.count(A.CONSENT_OFF) == 1, "metadata.html's first consent default changed: update ads.CONSENT_OFF and CONSENT_ON"
+    assert src.index(A.CONSENT_OFF) < src.index("region:"), "the regional default must come after it"
