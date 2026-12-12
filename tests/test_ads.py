@@ -16,7 +16,8 @@ TOOLS = ["cfb/tools/team-ratings.html", "cfb/tools/matchup.html", "cfb/tools/por
 CLIENT = "ca-pub-0000000000000000"
 ON = {"enabled": True, "provider": "adsense", "client": CLIENT, "exclude_sports": ["baseball"],
       "slots": {"article_in_content": "1111111111", "sidebar": "2222222222", "tool_below": "3333333333"}}
-OFF = {**ON, "enabled": False}
+CONNECTED = {**ON, "enabled": False}                # a publisher id with the switch off: connected for review, no ad
+OFF = {**ON, "enabled": False, "client": ""}
 NO_CLIENT = {**ON, "client": ""}
 KG = '<!-- keep-going --><nav class="keep-going" aria-label="Keep going"><h2>Keep going</h2><ul><li><a href="/cfb/">x</a></li></ul></nav><!-- /keep-going -->\n'
 EXPLORER = ('<div class="explorer"><div class="controls" id="c"><label>Team<select><option>a</option></select></label></div>'
@@ -122,12 +123,13 @@ def inside(html, at):
 # ---- the committed switch ----
 def test_the_committed_switch_is_off():
     cfg = A.load_config()
-    assert cfg["enabled"] is False and cfg["client"] == "", \
-        "site/_ads.yml must be committed with enabled: false and an empty client. Turning ads on is the owner's decision: " \
-        "if that is what this change does on purpose, edit this test in the same commit."
-    assert not A.is_on(cfg)
+    assert cfg["enabled"] is False and re.fullmatch(r"(ca-pub-\d{10,20})?", cfg["client"]), \
+        "site/_ads.yml must be committed with enabled: false, and a client that is empty or the publisher id (connected for " \
+        "review, REV-1). Turning ads on is the owner's decision: if that is what this change does on purpose, edit this test " \
+        "in the same commit."
+    assert not A.is_on(cfg) and A.state(cfg) in ("off", "connected")
     assert cfg["provider"] == "adsense" and set(cfg["slots"]) == set(A.SLOTS) and not any(cfg["slots"].values())
-    assert cfg["exclude_sports"] == ["baseball"], "baseball stays out until Matt confirms the Statcast and MLB Stats API terms"
+    assert cfg["exclude_sports"] == ["baseball"], "baseball pages carry no ads and no ad code (MLB's terms)"
 
 
 def test_config_parser():
@@ -144,6 +146,8 @@ def test_config_parser():
 def test_ads_are_on_only_with_the_switch_and_a_client():
     assert A.is_on(ON) and not A.is_on(OFF) and not A.is_on(NO_CLIENT)
     assert not A.is_on({**ON, "enabled": "yes"})
+    assert [A.state(c) for c in (ON, CONNECTED, NO_CLIENT, {**ON, "enabled": "yes"}, {**NO_CLIENT, "enabled": False})] == \
+        ["on", "connected", "off", "off", "off"]
 
 
 # ---- which pages ----
@@ -351,3 +355,62 @@ def test_keep_going_rewritten_after_ads_keeps_the_unit_above_it(docs):
     f.write_bytes(on.replace(KG, "").replace("</main>", KG + "</main>").encode("utf-8"))
     A.run(docs, ON, TOOLS)
     assert f.read_text(encoding="utf-8") == on
+
+
+# ---- connected for review (REV-1): the account's code and ads.txt, no ad ----
+def test_connected_writes_the_code_and_ads_txt_and_no_slot(docs):
+    done = A.run(docs, CONNECTED, TOOLS)
+    assert (docs / "ads.txt").read_bytes() == b"google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0\n"
+    meta = f'<meta name="google-adsense-account" content="{CLIENT}">'
+    for rel in PAGES:
+        h = read(docs, rel)
+        assert "ad-slot" not in h and "ad-rail" not in h and "data-ad-client" not in h, f"{rel}: connected shows no ad"
+        out = rel.startswith(("baseball/", "me/"))
+        assert (meta in h) == (not out) and (rel in done) == (not out), rel
+        if out:
+            assert "googlesyndication" not in h and "adsense" not in h.lower(), f"{rel}: no ad code on this page"
+            continue
+        head = h[:h.index("</head>")]
+        assert head.count(meta) == 1 and head.count("adsbygoogle.js?client=" + CLIENT) == 1, f"{rel}: once, in the head"
+        code = head[head.index("<!-- ads -->"):]
+        guard = code.index('location.hostname !== "sparvi.io" || navigator.webdriver')
+        assert guard < code.index("globalPrivacyControl") < code.index("createElement"), "the guards come before the library"
+        assert 'navigator.doNotTrack === "1"' in code and 'localStorage.getItem("umami.disabled")' in code
+        assert "enable_page_level_ads" not in code and "adsbygoogle || []" not in code, "no Auto ads, no ad request"
+    assert any(r.startswith("baseball/") for r in PAGES) and any(r.startswith("me/") for r in PAGES)
+
+
+def test_connected_about_says_the_script_is_there(docs):
+    A.run(docs, CONNECTED, TOOLS)
+    text = re.sub(r"<!--.*?-->", "", read(docs, "about.html"))
+    assert "It doesn’t run ads or sell anything." in text, "still true: no ad is shown"
+    assert "no ad networks" not in text
+    assert ("There are no ads and no other analytics.</p>\n<p>Google AdSense is reviewing the site before any ad is shown. During the "
+            "review Google’s ad script loads on most pages (never on a baseball page) and shows nothing.") in text
+    assert "Do Not Track or Global Privacy Control" in text
+
+
+def test_connected_fails_when_the_about_sentence_is_missing(docs):
+    (docs / "about.html").write_bytes(ABOUT.replace(A.COPY[1][0], "Reworded.</p>").encode("utf-8"))
+    with pytest.raises(SystemExit, match="about.html"):
+        A.run(docs, CONNECTED, TOOLS)
+
+
+def test_connected_needs_a_real_publisher_id(docs):
+    with pytest.raises(SystemExit, match="publisher id"):
+        A.run(docs, {**CONNECTED, "client": 'x"><script>'}, TOOLS)
+
+
+def test_connected_reruns_to_the_same_bytes_and_every_change_of_state_starts_clean(docs):
+    before = snapshot(docs)
+    A.run(docs, CONNECTED, TOOLS)
+    once = snapshot(docs)
+    A.run(docs, CONNECTED, TOOLS)
+    assert snapshot(docs) == once and once != before
+    A.run(docs, ON, TOOLS)
+    on = snapshot(docs)
+    assert b"google-adsense-account" not in b"".join(on.values()), "on: the slots' loader, not the review code"
+    A.run(docs, CONNECTED, TOOLS)
+    assert snapshot(docs) == once
+    A.run(docs, OFF, TOOLS)
+    assert snapshot(docs) == before, "off restores the bytes the other steps wrote"

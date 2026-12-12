@@ -4,11 +4,14 @@
 # Kept flat on purpose: ads.py reads it with the standard library (scalars, one-level maps, [a, b] lists).
 enabled: false
 provider: adsense
-client: ""          # publisher id, ca-pub-…
+# A publisher id here with `enabled: false` connects the site to the AdSense account for Google's review (REV-1): ads.txt,
+# the account's code in each page's head (not on the excluded sports' pages or /me/), no ad anywhere, and the About
+# page says so. Auto ads stay off in the account.
+client: "ca-pub-6741045083785920"   # publisher id
 slots:              # ad unit ids, filled by the owner
   article_in_content: ""
   sidebar: ""
   tool_below: ""
-# Baseball pages carry no ads until Matt confirms the Statcast and MLB Stats API terms allow it; remove the entry to include them.
+# Baseball pages carry no ads and no ad code: MLB's terms for Baseball Savant data (Matt, Dec 12 2026).
 exclude_sports: [baseball]
 # pages that never carry ads: see site/build/ads.py
