@@ -207,7 +207,7 @@
    "tool": "Basketball forecast record",
    "name": "Every graded game is counted once in each breakdown",
    "ok": true,
-   "detail": "406 games on 12 days, 30 pending"
+   "detail": "416 games on 12 days, 20 pending"
   },
   {
    "tool": "Basketball forecast record",
@@ -243,19 +243,19 @@
    "tool": "Basketball forecast record",
    "name": "The forecast's average miss is basketball-sized (6.5 to 13 points)",
    "ok": true,
-   "detail": "miss 9.28 (allowed 6.5 to 13)"
+   "detail": "miss 9.16 (allowed 6.5 to 13)"
   },
   {
    "tool": "Basketball forecast record",
    "name": "The 80% range holds between 65% and 92% of results",
    "ok": true,
-   "detail": "share 0.766 (allowed 0.65 to 0.92)"
+   "detail": "share 0.772 (allowed 0.65 to 0.92)"
   },
   {
    "tool": "Basketball forecast record",
    "name": "The closing line's average is over graded games only, and is a line's (7 to 12 points)",
    "ok": true,
-   "detail": "406 games, 8.963"
+   "detail": "416 games, 8.87"
   },
   {
    "tool": "Basketball forecast record",
