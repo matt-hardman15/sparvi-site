@@ -11,6 +11,11 @@ weight is the school's, not a measurement. The pages say so. Two roster fields a
 up (Dec 9 2026, the 2027 window's 73 linemen): the class year (95 of 165 roster lines say first year, and a player can
 be a senior two seasons running) and the position (159 of 165 say "OL").
 
+Declared for the draft (Matt, Dec 14 2026): the file's `declared` names the offensive linemen at FBS programs on the
+declarations table (ingest/cfb/declared.py): name, the position the tracker gives, program and day. A fact about who
+is leaving a line, with no share beside it, because there is nothing to take a share of. One who is on the listing
+itself (in the portal too) is not repeated. A machine without the table writes none.
+
 Its own module and file (linemen_<window>.json), written by its own step of the daily job after the kickers and
 punters, so that cfb/portal/export.py (the fit card's code) does not change with it. It reads only the tables every
 pull keeps, so any machine with the raw data can write it.
@@ -34,6 +39,7 @@ from cfb.portal import specialists as SP
 POSITIONS = ("OT", "IOL")                    # the portal entry's position, in the listing's order
 HISTORY = 5                                  # roster seasons on a page
 HEIGHT, WEIGHT = (66, 84), (200, 420)        # a listed size a lineman can have, in inches and pounds; outside it, left out
+DRAFT_POSITIONS = ("OT", "OG", "G", "T", "C", "OL", "IOL")     # an offensive lineman, as a draft tracker lists one
 
 
 def _size(ht, wt) -> dict:
@@ -92,6 +98,25 @@ def rows(L, t: int, as_of) -> list[dict]:
     return sorted(out, key=lambda d: (order[d["pos"]], d["name"], d["id"]))          # by name: the listing ranks nobody
 
 
+def declared(L, t: int, as_of, listed: list[dict]) -> list[dict]:
+    """The offensive linemen at FBS programs who have declared for the draft and are not among `listed` (the file's
+    rows): {"name", "pos", "from", "day"}, by program and name."""
+    name = f"players_declared_{t}"
+    tab = (getattr(L, "tables", None) or {}).get(name)
+    if tab is None or not tab[1].path.exists():
+        return []
+    from ingest.cfb.declared import leaving, name_key
+    d = leaving(L.load(name, as_of))
+    fbs = set(M.season(M.live(L), t - 1, as_of)["conf"])
+    have = {(r["from"], name_key(r["name"])) for r in listed}
+    out = []
+    for r in d.sort_values(["school", "name"]).itertuples():
+        pos = str(r.position or "").upper()
+        if pos in DRAFT_POSITIONS and r.school in fbs and (r.school, name_key(r.name)) not in have:
+            out.append({"name": r.name, "pos": pos, "from": r.school, "day": None if pd.isna(r.announced) else str(r.announced)})
+    return out
+
+
 def document(L, t: int, as_of, urls) -> dict:
     """site/data/cfb/portal/linemen_<t>.json, whole: the rows, each with his estimated seasons left (the board's
     rule, a count confirmed by hand in its place) and his page's path from the registry at `urls` (the one registry,
@@ -103,7 +128,9 @@ def document(L, t: int, as_of, urls) -> dict:
     out = [EL.apply({**r, **({} if seasons_left(r["exp"], t) is None else {"left": seasons_left(r["exp"], t)})}, known) for r in rows(L, t, as_of)]
     reg = P.register_urls(urls, out)
     out = [{**r, "url": reg[r["id"]][-1]} for r in out]
-    return {"window": t, "as_of": str(pd.Timestamp(as_of).date()), "positions": list(POSITIONS), "players": out}
+    went = declared(L, t, as_of, out)
+    return {"window": t, "as_of": str(pd.Timestamp(as_of).date()), "positions": list(POSITIONS), "players": out,
+            **({"declared": went} if went else {})}
 
 
 def export(t: int, as_of) -> int:

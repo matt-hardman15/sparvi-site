@@ -114,7 +114,9 @@ label.need-two { display: block; margin: .3rem 0 .6rem; font-size: .9rem; }</sty
   // disruption (tackles for loss, passes defended, interceptions), and how much of each is portal entries so far.
   function openText(o) {
     if (!o || o.tkl == null) return "no tackles on record";
-    const from = o.tkl_p >= 0.005 ? ` (${f.pct(o.tkl_p)} through the portal so far)` : "";
+    const parts = [o.tkl_p >= 0.005 ? `${f.pct(o.tkl_p)} through the portal so far` : null,
+                   o.tkl_d >= 0.005 ? `${f.pct(o.tkl_d)} to the NFL draft` : null].filter(Boolean);   // a declared player (Dec 14 2026)
+    const from = parts.length ? ` (${parts.join(", ")})` : "";
     return `about ${f.pct(o.tkl)} of its tackles${from}` + (o.hav == null ? "" : ` and ${f.pct(o.hav)} of its disruption`);
   }
   function drawProgram() {
@@ -123,7 +125,9 @@ label.need-two { display: block; margin: .3rem 0 .6rem; font-size: .9rem; }</sty
     el.replaceChildren(S.el("div", { class: "so-what" },
       S.el("p", {}, S.el("strong", {}, P.team), P.conf ? ` (${P.conf}). ` : ". ", `Expected to leave from last season's defense:`),
       S.el("ul", {}, ...data.rooms.map(r => S.el("li", {}, S.el("strong", {}, ROOM[r]), `: ${openText(P.open[r])}.`))),
-      S.el("p", { class: "muted" }, `A share is of what the box score credited to that room's players, not of snaps. Leaving means a portal entry so far, `
+      (P.declared || []).length ? S.el("p", { class: "muted", id: "prog-declared" },
+        `Declared for the NFL draft, so counted as leaving: ${P.declared.map(v => `${v[0]} (${ROOM[v[1]].toLowerCase()})`).join(", ")}.`) : "",
+      S.el("p", { class: "muted" }, `A share is of what the box score credited to that room's players, not of snaps. Leaving means a portal entry so far, a declaration for the NFL draft, `
         + `or a senior at the rate seniors have left before; underclassmen who haven't entered count as returning. `
         + (data.need && P.lvl ? `Under this box are ${P.team}'s need lists, made by a stated rule; the table after them is still every program's defenders.`
                               : `The list below is every program's defenders in the portal, not a list chosen for ${P.team}.`))));
@@ -204,7 +208,7 @@ label.need-two { display: block; margin: .3rem 0 .6rem; font-size: .9rem; }</sty
     const n = data.numbers || {};
     document.getElementById("ocap").textContent = `${programs.size} FBS programs, as of ${data.as_of}. DL is the front (line and edge together), LB linebackers, DB defensive backs. `
       + `Each figure is the share of that room's ${+st.win - 1} tackles, or of its disruption (tackles for loss, passes defended and interceptions), credited to players expected to leave: `
-      + `portal entries so far, plus players past their ${n.underclass === 3 ? "third" : `${n.underclass}th`} season at the rate such players have been gone the next season`
+      + `portal entries so far, ${n.declared ? `the ${n.declared} who ${n.declared === 1 ? "has" : "have"} declared for the NFL draft, ` : ``}plus players past their ${n.underclass === 3 ? "third" : `${n.underclass}th`} season at the rate such players have been gone the next season`
       + (n.leave_players ? ` (measured on ${f.int(n.leave_players)} players over the ${n.leave_seasons} seasons before)` : ``) + `. Not snaps: the record has none.`;
   }
 

@@ -40,6 +40,10 @@ def main() -> int:
     from ingest.cfb import announced as A
     got = A.pull(t)
     print("BOARD-DEFENSE announcements:", json.dumps({k: got.get(k) for k in ("rows", "new", "missed", "error", "status")}))
+    # The declarations as the daily job reads them before it builds (two public pages), counts only.
+    from ingest.cfb import declared as DC
+    s = DC.pull(t)
+    print("BOARD-DEFENSE declarations:", json.dumps({k: (len(v) if isinstance(v, list) else v) for k, v in s.items() if k != "status"}))
     n = X.export_defense(B.UpcomingLoader(t), t, day)
     d = json.loads((X.OUT / f"defense_{t}.json").read_text(encoding="utf-8"))
     print(f"BOARD-DEFENSE window {t} as of {day.date()}: {n} defenders, {len(d['programs'])} programs, {round(time.time() - t0)} s")
@@ -47,6 +51,9 @@ def main() -> int:
     print(f"BOARD-DEFENSE announced and not in the portal yet: {d.get('announced')} ({len(said)} rows), by group {sorted(Counter(r['grp'] for r in said).items())}, "
           f"by level {sorted(Counter(r['lvl'] for r in said).items())}, with a profile {sum(1 for r in said if (r.get('prof') or {}).get('reg'))}")
     print("BOARD-DEFENSE leave rates:", json.dumps(d["numbers"]))
+    went = [v for x in d["programs"] for v in x.get("declared", [])]
+    print(f"BOARD-DEFENSE declared for the draft: {len(went)} defenders at {sum(1 for x in d['programs'] if x.get('declared'))} programs, "
+          f"by room {sorted(Counter(v[1] for v in went).items())}, largest share of a room's tackles {max([v[2] or 0 for v in went], default=0):.3f}")
     for room in d["rooms"]:
         v = [x["open"][room]["tkl"] for x in d["programs"] if "tkl" in x["open"].get(room, {})]
         p = [x["open"][room]["tkl_p"] for x in d["programs"] if "tkl_p" in x["open"].get(room, {})]

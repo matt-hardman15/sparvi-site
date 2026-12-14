@@ -172,6 +172,46 @@ def test_the_standing_test_passes_a_real_looking_file_and_fails_each_doctored_on
         "another position": {**doc, "players": [_tackle(pos="TE"), _guard()]}, "a path the registry does not hold": {**doc, "players": [_tackle(url="o-wall-800"), _guard()]},
         "announced and filed": {**doc, "players": [_tackle(st="announced", ann="2026-12-01"), _guard()]}, "nine seasons left": {**doc, "players": [_tackle(left=9), _guard()]},
         "another window's file": {**doc, "window": 2026},
+        "a statistic on a declared lineman": {**doc, "declared": [{"name": "Dan Draft", "pos": "OG", "from": "Alpha", "day": None, "snaps": 700}]},
+        "a declared lineman who is on the listing": {**doc, "declared": [{"name": _tackle()["name"], "pos": "OT", "from": _tackle()["from"], "day": None}]},
+        "declared linemen out of order": {**doc, "declared": [{"name": "Zed", "pos": "C", "from": "Beta", "day": None},
+                                                              {"name": "Dan Draft", "pos": "OG", "from": "Alpha", "day": None}]},
+        "an empty list of declared linemen": {**doc, "declared": []},
     }
     for what, d in doctored.items():
         assert PC.lineman_problems(d, 2027, urls)[0], what
+
+
+class _Path:
+    def exists(self):
+        return True
+
+
+class _Table:
+    path = _Path()
+
+
+class _DeclaredLoader:
+    def __init__(self, rows):
+        self.rows, self.tables = rows, {"players_declared_2027": ("cfb", _Table())}
+
+    def load(self, name, as_of, columns=None):
+        return pd.DataFrame(self.rows, columns=["season", "source", "source_id", "name", "position", "school", "class_year", "status", "announced"])
+
+
+def test_declared_linemen_are_named_by_program_with_no_statistic_and_never_twice(monkeypatch):
+    """Dec 14 2026: the file names the offensive linemen at FBS programs who have declared for the draft. Not a player at
+    another position, not one who is only returning, not one at a school outside FBS, and not one the listing already has."""
+    from plausibility import cfb as PC
+    monkeypatch.setattr(OL.M, "live", lambda loader: loader)
+    monkeypatch.setattr(OL.M, "season", lambda loader, s, as_of: {"conf": {"Alpha": "SEC", "Beta": "MAC"}})
+    rows = [(2027, "pfn", "1", "Dan Draft", "OG", "Beta", "JR", "declared", "2026-12-10"), (2027, "pfn", "2", "Cy Center", "c", "Alpha", "JR", "declared", None),
+            (2027, "pfn", "3", "Wes Wideout", "WR", "Alpha", "JR", "declared", "2026-12-09"), (2027, "pfn", "4", "Stan Stays", "OT", "Alpha", "JR", "returning", None),
+            (2027, "pfn", "5", "Fred Fcs", "OT", "Gamma", "SR", "declared", None), (2027, "pfn", "6", "OTTO WALL JR.", "OT", "Alpha", "JR", "declared", None),
+            (2027, "nfl", "7", "Ned Nfl", "OT", "Alpha", "JR", "declared", None)]
+    listed = [{"id": "800", "name": "Otto Wall", "from": "Alpha"}]
+    went = OL.declared(_DeclaredLoader(rows), 2027, pd.Timestamp("2026-12-14"), listed)
+    assert went == [{"name": "Cy Center", "pos": "C", "from": "Alpha", "day": None}, {"name": "Dan Draft", "pos": "OG", "from": "Beta", "day": "2026-12-10"}]
+    assert OL.declared(type("L", (), {"tables": {}})(), 2027, pd.Timestamp("2026-12-14"), listed) == []          # no table on this machine
+    doc = {"window": 2027, "as_of": "2026-12-14", "positions": ["OT", "IOL"], "players": [_tackle(), _guard()], "declared": went}
+    assert PC.lineman_problems(doc, 2027, {"800": ["o-wall-800", "otto-wall-800"], "801": ["gus-pull-801"]}) == ([], 2)
