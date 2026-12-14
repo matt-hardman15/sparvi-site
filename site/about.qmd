@@ -31,4 +31,6 @@ Team and tool pages have a form for the weekly ratings email. Nothing is sent un
 
 Sparvi is an independent site, built and run by one analyst. It isn't affiliated with any team, league, school, or sportsbook.
 
+Sparvi also works directly with football staffs in the transfer window: [what a program gets](/staffs/).
+
 Corrections, questions, and ideas are welcome: email [contact@sparvi.io](mailto:contact@sparvi.io). Sparvi is also on [X](https://x.com/SparviAnalytics).

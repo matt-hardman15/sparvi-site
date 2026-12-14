@@ -1590,6 +1590,7 @@ PAGES = [
     ("learn-opponent-adjusted-epa", "/learn/opponent-adjusted-epa/", act_learn_adjusted),
     ("glossary", "/glossary.html", None),
     ("about", "/about.html", None),
+    ("staffs", "/staffs/", None),
     ("me", "/me/", act_me),
     ("status", "/status.html", act_status),
 ]
@@ -1847,6 +1848,7 @@ def _ld_types(rel):
     ("baseball/players/ryan-ramsey-687547/index.html", {"BreadcrumbList", "ProfilePage"}),
     ("baseball/teams/aaa/oma/index.html", {"BreadcrumbList", "SportsTeam"}),
     ("glossary.html", {"BreadcrumbList"}),
+    ("staffs/index.html", {"BreadcrumbList"}),
     ("learn/index.html", {"BreadcrumbList"}),
     ("learn/stuff-plus/index.html", {"BreadcrumbList", "Article"}),
     ("cbb/tools/team-ratings.html", {"BreadcrumbList", "Dataset"}),

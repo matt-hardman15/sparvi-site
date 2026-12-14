@@ -1,0 +1,40 @@
+---
+# What Sparvi does for a football staff (STAFF-PAGE, Dec 14 2026): the page an outreach email's reader lands on when he asks
+# what Sparvi is. No name on it (ANON-1), no ads on it ever (site/build/ads.py NEVER), no price. Every claim is something a
+# program's public portal page already shows; nothing here calls a projection tested.
+no-chart-libs: true
+title: "For football staffs"
+pagetitle: "Sparvi for football staffs: portal and roster analysis"
+description: "Sparvi is an analytics consulting service for football staffs: a portal board built around your roster, updated every morning, with a read on each name."
+---
+
+::: {.finding}
+Sparvi is an analytics consulting service for football staffs. In the transfer window it gives a program one board: what the roster is losing, who in the portal fills it and why, updated every morning.
+:::
+
+## What a program gets
+
+- **A board at every position where work is leaving.** The share of last season's dropbacks, carries, targets and tackles on the way out of each room, and the portal players who fit it, in order.
+- **Production adjusted for the opponent.** Every player is graded per play after adjusting for the opponents he faced, with his level and his share of his team's work beside it. A starter and a rotation player are never read as the same thing.
+- **Who is back.** The returning room at each position and the share of the work each player is expected to take, so a need is measured against the roster.
+- **A read on every name.** Why he is on the list, what he did and in what role, the seasons he has left, and the question to answer on tape.
+- **A note the day someone new fits.** The portal is read every morning. When a player who belongs on a program's list goes in, its staff hears that day.
+- **A closer look on request.** Any position or player a staff wants examined in more depth.
+
+## See the work
+
+Every program on the board has a public page built from the same analysis: [the transfer portal by program](/cfb/portal/). Every player has one too, from [the portal listing](/cfb/players/), and [each day's entries](/cfb/portal/latest/) are listed as they come in. The ratings behind the level adjustments are [published for every team](/cfb/tools/team-ratings.html), with the method beside them.
+
+A program Sparvi works with gets that analysis built with its staff: its needs in its order, its own questions answered, and a written read on each name.
+
+## What it is not
+
+Production data only. There is no film, and nothing on medicals, character, academics or what a player will cost. It tells a staff who to watch, not who to sign. Seasons left are counted from a player's seasons in college and are not a compliance record.
+
+## This cycle
+
+Sparvi is working with two programs at no cost in the January 2027 window.
+
+## Contact
+
+Email [contact@sparvi.io](mailto:contact@sparvi.io). The reply comes from the analyst who builds the boards.
