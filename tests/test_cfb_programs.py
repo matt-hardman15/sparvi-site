@@ -101,3 +101,28 @@ def test_program_links_from_the_portals_pages_come_here():
     teams = {"Alpha State": {"slug": "alpha-state", "seasons": [2025, 2026]}, "Old U": {"slug": "old-u", "seasons": [2025]}}
     assert SP._team(teams, "Alpha State") == '<a href="/cfb/portal/alpha-state/">Alpha State</a>'        # a clean address: static rows can link it
     assert SP._team(teams, "Old U") == '<a href="/cfb/teams/old-u/">Old U</a>' and SP._team(teams, "Gamma & Co") == "Gamma &amp; Co"
+
+
+def test_every_program_gets_an_offensive_line_section_with_no_statistic():
+    """Dec 14 2026: the linemen listed as leaving a program and those committed to it, as the rosters describe them, the
+    declared ones named, and the sentence that says the record has no statistics. A program with nobody says so."""
+    link = lambda t: "—" if not t else f"<a>{t}</a>"                                      # noqa: E731
+    row = lambda **kw: {"id": "1", "name": "Otto Wall", "pos": "OT", "from": "Alpha", "lvl": "Power", "ht": 77, "wt": 310, "exp": 3, "left": 2,   # noqa: E731
+                        "seasons": [], "url": "otto-wall-1", **kw}
+    doc = {"players": [row(), row(id="2", name="Gus <Pull>", pos="IOL", url="gus-pull-2", dest="Beta", left=None, wt=None),
+                       row(id="3", name="Al Said", url="al-said-3", **{"from": "Gamma"}, lvl="FCS", dest="Alpha", st="announced")],
+           "declared": [{"name": "Dan Draft", "pos": "OG", "from": "Alpha", "day": "2026-12-12"}]}
+    a = G.line_html("Alpha", doc, link)
+    assert '<h2 id="line">Offensive line: in the portal and committed</h2>' in a
+    assert "<p>2 offensive linemen from Alpha are in the transfer portal, and 1 has committed to it.</p>" in a
+    assert '<a href="/cfb/players/otto-wall-1/">Otto Wall</a></td><td class=l>Tackle</td><td>6&#x27;5&quot;, 310 lb</td><td>2</td><td>—</td>' in a
+    assert "Gus &lt;Pull&gt;</a></td><td class=l>Interior</td><td>6&#x27;5&quot;</td><td>—</td><td><a>Beta</a></td>" in a
+    assert 'Al Said</a> <span class="muted">(announced)</span></td><td class=l>Tackle</td><td class=l><a>Gamma</a></td><td>FCS</td>' in a
+    assert "Declared for the NFL draft, so counted as leaving: Dan Draft (OG)." in a and G.NO_LINE_STATS in a
+    b = G.line_html("Beta", doc, link)
+    assert "<p>No offensive lineman from Beta is in the transfer portal, and 1 has committed to it.</p>" in b and "<strong>In the portal</strong>" not in b
+    z = G.line_html("Zeta", doc, link)
+    assert "<p>No offensive lineman from Zeta is in the transfer portal, and none has committed to it, so far.</p>" in z and "<table" not in z and G.NO_LINE_STATS in z
+    assert G.line_html("Alpha", None, link) == ""
+    import re
+    assert not re.search(r"\d+(\.\d+)?%", a)                                              # no share, rate or grade anywhere in the section
