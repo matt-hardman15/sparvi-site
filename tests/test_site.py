@@ -1105,8 +1105,9 @@ def act_cfb_players_index(p):
     where = p.locator("#pf-team option").nth(1).get_attribute("value")
     p.select_option("#pf-team", where); p.wait_for_url("**/cfb/portal/**"); p.wait_for_load_state("networkidle")   # choosing a program opens its portal page
     assert where.startswith("/cfb/portal/") and "in the transfer portal" in p.text_content("h1")
-    # One page for the program: who is moving, its offense position by position, its defense, and the boards' views of it.
-    assert [h.get_attribute("id") for h in p.locator("main h2[id]").all()][:4] == ["moves", "offense", "defense", "read"]
+    # One page for the program: who is moving, its offense position by position, its offensive line, its defense, and the boards' views of it.
+    assert [h.get_attribute("id") for h in p.locator("main h2[id]").all()][:5] == ["moves", "offense", "line", "defense", "read"]
+    assert "no statistics for offensive linemen" in p.text_content("main")
     assert p.locator("h3#qb, h3#rb, h3#wr, h3#te").count() == 4 and p.locator("a[href*='portal-board.html?prog=']").count() >= 5
     assert p.locator("a[href*='portal-defense.html?prog=']").count() >= 1 and p.locator("a[href*='cfb/teams/']").count() >= 1
     assert "null" not in p.text_content("main") and "None" not in p.text_content("main")
@@ -1802,7 +1803,9 @@ def test_entity_page_titles_carry_a_season():
                 continue
             entity += 1
             if m is None or not re.search(r"(?<!\d)(?:19|20)\d\d(?!\d)", m.group(1)):
-                if m and prefix == "cfb/players/" and " transfer portal" in m.group(1):
+                # ... or one who left the board, titled by his transfer status (GSC-1; tests/test_titles.py "cfb kept"). The first
+                # real one was Marcel Reed's, on Dec 14 2026, and this test had only the first exception.
+                if m and prefix == "cfb/players/" and re.search(r" transfer portal| transfer status| transfer: |withdrew", m.group(1)):
                     portal_now += 1
                     continue
                 no_season.append((f.relative_to(DOCS).as_posix(), m and m.group(1)))
