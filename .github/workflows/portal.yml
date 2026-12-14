@@ -68,6 +68,11 @@ jobs:
       - name: Pull announced transfers
         run: uv run python -m ingest.cfb.announced
 
+      # Players who have declared for the draft with eligibility left (PORTAL-DECLARED): two page reads, no key. If the
+      # tracker refuses, the last table (in the cache) is kept.
+      - name: Pull draft declarations
+        run: uv run python -m ingest.cfb.declared
+
       - name: Save raw CFB data
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:

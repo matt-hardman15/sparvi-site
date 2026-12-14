@@ -96,6 +96,14 @@ def player_checks(c: Checks, d, cfg) -> None:
         bad = c.sql(f"select count(*) from read_parquet('{ann.as_posix()}') where status not in ('announced', 'entered', 'withdrawn') "
                     f"or try_cast(announced as date) is null or try_cast(announced as date) > current_date + 1")[0]
         c.add(f"{ann.stem}: statuses and dates", bad == 0, f"{bad} rows with an unknown status or a date that is missing or ahead")
+    # Draft declarations for the coming season (PORTAL-DECLARED): the file is there once the first pull has run.
+    dec = d / f"declared_{ss['portal'][-1]}.parquet"
+    if dec.exists() and c.table(dec.stem, dec, "declared"):
+        bad = c.sql(f"select count(*) from read_parquet('{dec.as_posix()}') where status not in ('declared', 'returning') "
+                    f"or source not in ('pfn', 'nfl', 'manual') or (source <> 'nfl' and try_cast(announced as date) is null) "
+                    f"or try_cast(announced as date) > current_date + 1")[0]
+        c.add(f"{dec.stem}: statuses, sources and dates", bad == 0,
+              f"{bad} rows with an unknown status or source, or a date that is missing or ahead")
     for s in ss["recruits"]:
         if players.recruits_done(s):
             f = d / f"recruits_{s}.parquet"

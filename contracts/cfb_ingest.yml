@@ -319,6 +319,26 @@ tables:
       status: VARCHAR
       announced: VARCHAR
       withdrawn: VARCHAR
+  declared:
+    description: "Players who have declared for the NFL draft with eligibility left, or said they are returning (ingest/cfb/declared.py). Never published raw"
+    files: "cfb/players/declared_{season}.parquet"
+    key: [source, source_id]
+    min_rows: 0                  # the coming season only; empty until the first declarations
+    max_null:
+      source_id: 0
+      name: 0
+      school: 0
+      status: 0
+    columns:
+      season: BIGINT
+      source: VARCHAR
+      source_id: VARCHAR
+      name: VARCHAR
+      position: VARCHAR
+      school: VARCHAR
+      class_year: VARCHAR
+      status: VARCHAR
+      announced: VARCHAR           # the second list gives no date
   recruits:
     description: High-school recruiting class of each year (signed the winter before that season)
     files: "cfb/players/recruits_{season}.parquet"
