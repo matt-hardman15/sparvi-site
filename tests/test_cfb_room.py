@@ -196,3 +196,14 @@ def test_the_standing_test_passes_a_sound_file_and_fails_each_doctored_one(monke
     assert doctored(lambda d: wr(d)["declared"][0].__setitem__(3, "2026-12-25"))                          # a day after the file's
     assert doctored(lambda d: d.update(declared=3))                                                        # a count the rooms do not hold
     assert 1.0 < ROOM_SUM_MAX <= 2.0
+
+
+def test_the_index_is_compared_with_the_file_as_the_export_writes_it():
+    """The index leaves out the file's programs, the players left out and the two counts of declarations; the standing
+    test compares them the same way (it compared the counts too, and stopped the board of Dec 14 2026)."""
+    from plausibility import cfb as PC
+    doc = {"window": 2027, "as_of": "2026-12-14", "model": "CFB player share v2.0.1", "state": "experimental", "reason": "why",
+           "declared": 11, "declared_unlinked": 10, "left_out": {"n": 3}, "programs": {"A": {}}}
+    about = {"window": 2027, "as_of": "2026-12-14", "model": "CFB player share v2.0.1", "state": "experimental", "reason": "why"}
+    assert PC.rooms_index_matches(about, doc)
+    assert not PC.rooms_index_matches({**about, "model": "CFB player share v2.0.0"}, doc) and not PC.rooms_index_matches(None, doc)
