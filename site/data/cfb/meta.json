@@ -250,10 +250,11 @@
    11,
    12,
    13,
-   14
+   14,
+   15
   ]
  },
- "last_week": 14,
+ "last_week": 15,
  "min_week": 4,
  "trailing_weeks": 4,
  "defs": {
@@ -266,22 +267,22 @@
   }
  },
  "power_model": {
-  "home_points": 2.622534478567861,
-  "points_per_net_epa": 19.768413090568743,
-  "points_per_elo": 0.029001907415853623,
+  "home_points": 2.6225344785678466,
+  "points_per_net_epa": 19.768413090569318,
+  "points_per_elo": 0.029001907415851878,
   "margin_sd": 15.81,
   "components": {
    "season": 2026,
-   "week": 14,
+   "week": 15,
    "n_teams": 138,
-   "sd_power": 11.035257806723086,
-   "sd_epa": 3.353602577377415,
-   "sd_elo": 7.841076960670469,
-   "share_epa": 0.29373825608256526,
-   "share_elo": 0.706261743917435,
-   "r_power_elo": 0.9939681069637539,
-   "r_power_epa": 0.9665657479614822,
-   "r_epa_elo": 0.9326141900156003
+   "sd_power": 11.031904632485247,
+   "sd_epa": 3.3525944871472015,
+   "sd_elo": 7.838271120598058,
+   "share_epa": 0.29376581745576386,
+   "share_elo": 0.7062341825442365,
+   "r_power_elo": 0.9939829881050016,
+   "r_power_epa": 0.9666532874405949,
+   "r_epa_elo": 0.9327863606761703
   }
  },
  "poll_week": {
@@ -764,6 +765,7 @@
     11,
     12,
     13,
+    14,
     14
    ],
    "cfp": [
@@ -780,12 +782,13 @@
     11,
     12,
     13,
+    14,
     14
    ]
   }
  },
  "poll_gaps": {
-  "week": 14,
+  "week": 15,
   "rows": [
    {
     "team": "Houston",
@@ -848,6 +851,12 @@
     "gap": 5
    },
    {
+    "team": "Auburn",
+    "ap": 23,
+    "power": 28,
+    "gap": 5
+   },
+   {
     "team": "Texas",
     "ap": 5,
     "power": 9,
@@ -869,12 +878,6 @@
     "team": "Oklahoma",
     "ap": 17,
     "power": 20,
-    "gap": 3
-   },
-   {
-    "team": "Auburn",
-    "ap": 23,
-    "power": 26,
     "gap": 3
    },
    {
@@ -910,8 +913,8 @@
    {
     "team": "Indiana",
     "ap": 8,
-    "power": 4,
-    "gap": -4
+    "power": 5,
+    "gap": -3
    },
    {
     "team": "Alabama",
@@ -934,8 +937,8 @@
    {
     "team": "Ohio State",
     "ap": 22,
-    "power": 5,
-    "gap": -17
+    "power": 4,
+    "gap": -18
    }
   ]
  }
