@@ -9,7 +9,10 @@
 # on3:82333  Marcel Reed, Texas A&M quarterback: the wire reported on Nov 30 2026 that he would enter. He answered
 #            the same day that it was news to him and his father told KBTX it was not true; no entry or
 #            announcement has followed, so he is left out (Dec 14 2026). Remove this row if he enters.
+# on3:34744  the wire's "Derek Lagway", Baylor quarterback, is DJ Lagway on every roster and in every report
+#            (Dec 14 2026); the board printed the wire's first name.
 season,source_id,firstName,lastName,position,origin,status,announced,withdrawn
 2027,on3:17394,Trey,Smith,,,,,
 2027,on3:317213,,,,,not_listed,,
 2027,on3:82333,,,,,not_listed,,
+2027,on3:34744,DJ,Lagway,,,,,
