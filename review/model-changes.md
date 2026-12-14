@@ -2,6 +2,25 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-14 · CFB player share 2.0.0 → 2.0.1 (patch: a player who declared for the draft is not in a returning room; PORTAL-DECLARED)
+**Why.** A returning room lists the players taken to be back: eligibility left by Sparvi's estimate and not in the portal
+(Matt, Dec 9). A draft declaration makes that wrong and no portal entry records it, so a declared starter sat in his
+program's room with a projected share, and the room's other projections were scaled around him.
+
+**What changed.** `cfb/portal/room.py` reads the declarations table (`ingest/cfb/declared.py`: Pro Football Network's
+tracker and hand rows; NFL.com's list is a cross-check only), links each declaration to the one scored player of that
+name on that team, takes him out of the room before it is counted and scaled, and lists him under the room's `declared`
+with last season's share. A declaration that links to nobody, or to two players, changes nothing and is counted. A
+declared player who is on the board stays the board's. The program page and the board's room panel name him as
+"declared for the NFL draft, so not counted as back". The standing test checks the new list. Nothing is written to the
+ledger, whose lists are built from portal entries alone. Also a fix in the same file: a room whose projections added to a hair over one was
+scaled by a factor that rounds to 1.0 and written as "a scale of 1.0", which the standing test refuses as not a reduction;
+the portal run of Dec 14 stopped on one such room and the board did not refresh. Such a room now states no scale.
+
+**Metrics.** None change: the fitted model, its ranges and its stored test are the ones 2.0.0 published, and no row is
+scored differently. A room a player declared from shows one player fewer, and where it was scaled to add to one it is
+scaled without him.
+
 ## 2026-12-11 · CFB system fit 2.0.13 → 2.0.14, CFB player projection 2.0.3 → 2.0.4 (patches: an unreviewed name-only link is held, not published; PORTAL-LINK-HOLD)
 **Why.** Since PORTAL-LINK (Dec 8), a portal entry linked to the one roster player in the country with his name (rule 3)
 had to be covered by a row of `cfb/portal/link_reviewed.csv` before it could be published, and the standing test stopped

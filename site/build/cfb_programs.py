@@ -125,6 +125,9 @@ def room_html(team: str, pos: str, rooms: dict | None) -> str:
             out.append(f'<p class="caption">{" ".join(notes)}</p>')
     else:
         out.append("</p>")
+    if room.get("declared"):
+        who = ", ".join(f"{e(r[1])} ({pct(r[2], 0)} last season)" for r in room["declared"])
+        out.append(f"<p>Declared for the NFL draft, so not counted as back: {who}.</p>")
     if rooms.get("recruit_class") is not None and room["signees"]:
         out.append(f"<p>Committed {'recruit' if len(room['signees']) == 1 else 'recruits'} ({rooms['recruit_class']} class): "
                    f"{e(', '.join(room['signees']))}. A recruit has no projected share: the model reads college seasons.</p>")

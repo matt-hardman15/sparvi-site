@@ -63,8 +63,8 @@ def _day(s: str) -> str:
 
 
 def name_key(name: str) -> str:
-    """A name as two lists can be compared: lower case, letters only, no Jr. or III."""
-    parts = [re.sub(r"[^a-z]", "", p) for p in name.lower().split()]
+    """A name as two lists can be compared: lower case, letters and digits only, no Jr. or III."""
+    parts = [re.sub(r"[^a-z0-9]", "", p) for p in name.lower().split()]
     return "".join(p for p in parts if p and p not in SUFFIX)
 
 

@@ -23,7 +23,7 @@ from plausibility.cfb import ROOM_SUM_MAX, room_problems
 from sparvi.config import ROOT, cfb
 
 KINDS = ("no reason", "range's level", "beside a board", "rooms for", "shown and", "on the board", "no name", "has share",
-         "not in order", "add to", "recruits not")
+         "not in order", "add to", "recruits not", "declared for the draft", "declared players")
 
 
 def q(v: list[float]) -> str:
@@ -45,6 +45,10 @@ def main() -> int:
     RM.SUMMARY.write_text(json.dumps(V._plain(res), indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     print(f"BOARD-ROOM window {t} as of {day.date()}: {res['players']:,} players scored, {res['players_at_fbs_programs']:,} at "
           f"{res['programs']} FBS programs, {res['unnamed']} without a name, {round(time.time() - t0)} s")
+    # PORTAL-DECLARED: the declarations as the daily job reads them just before (two public pages), counts only.
+    from ingest.cfb import declared as DC
+    s = DC.pull(t)
+    print("BOARD-ROOM declarations:", json.dumps({k: (len(v) if isinstance(v, list) else v) for k, v in s.items() if k != "status"}))
     print("BOARD-ROOM written:", json.dumps(RM.export(t, day)))
     d = json.loads((RM.OUT / f"rooms_{t}.json").read_text(encoding="utf-8"))
     print("BOARD-ROOM head:", json.dumps({k: d[k] for k in ("model", "state", "top", "range_level", "range_rows", "range_seasons", "range_held", "left_out", "recruit_class")}))
@@ -62,6 +66,10 @@ def main() -> int:
               f"(bound {ROOM_SUM_MAX}); range width: {q(width)}; last season's share of those shown: {q(last)}; "
               f"recruits a room: median {statistics.median(len(r['signees']) for r in rooms)}, most {max(len(r['signees']) for r in rooms)}, "
               f"rooms with any {sum(1 for r in rooms if r['signees'])}")
+    went = [(g, x) for p in d["programs"].values() for g, r in p.items() for x in r.get("declared", [])]
+    print(f"BOARD-ROOM declared for the draft: {d.get('declared')} taken out of a room ({d.get('declared_unlinked')} declarations "
+          f"linked to no scored player), by position {json.dumps({g: sum(1 for k, _ in went if k == g) for g in RM.GROUPS})}; "
+          f"last season's share of those taken out (5/25/50/75/95%): {q([x[2] for _, x in went])}")
     programs = json.loads((RM.OUT / f"programs_{t}.json").read_text(encoding="utf-8"))
     bad, n = room_problems(d, board, programs)
     kinds = {k: sum(1 for b in bad if k in b) for k in KINDS}
