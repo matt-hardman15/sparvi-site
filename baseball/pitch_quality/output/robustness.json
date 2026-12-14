@@ -3,11 +3,11 @@
   "predictor_season": 2025,
   "outcome_season": 2026,
   "n": 324,
-  "r_stuff_prev_to_rv_cur": 0.3068834680844296,
-  "r_rv_prev_to_rv_cur": 0.19259585980517263,
+  "r_stuff_prev_to_rv_cur": 0.306872117672286,
+  "r_rv_prev_to_rv_cur": 0.19259105995074266,
   "gap_ci90": [
-    0.010181795449927235,
-    0.2158979066253775
+    0.010190257664388316,
+    0.21588551638028516
   ],
   "bootstrap_samples": 2000,
   "provenance": {

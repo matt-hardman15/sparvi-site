@@ -1,7 +1,7 @@
 {
  "sport": "baseball",
  "ok": true,
- "n_checks": 99,
+ "n_checks": 100,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -382,6 +382,12 @@
    "name": "A player on both lists is in the same organization on each",
    "ok": true,
    "detail": ""
+  },
+  {
+   "tool": "Rule 5 board",
+   "name": "A player taken in the draft went to another organization, and the page's counts are the rows' counts",
+   "ok": true,
+   "detail": "10 pitchers and 8 hitters of 61 selections"
   },
   {
    "tool": "Rule 5 board",
