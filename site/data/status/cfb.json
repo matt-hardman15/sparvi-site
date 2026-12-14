@@ -6,10 +6,11 @@
   "week": 15,
   "last_game": "2026-12-12"
  },
- "n_checks": 1059,
+ "n_checks": 1067,
  "n_failed": 0,
  "rows": {
-  "announced_2027": 589,
+  "announced_2027": 641,
+  "declared_2027": 52,
   "games_2014": 868,
   "games_2015": 870,
   "games_2016": 873,
@@ -120,7 +121,7 @@
   "portal_2024": 3378,
   "portal_2025": 4499,
   "portal_2026": 4484,
-  "portal_2027": 1259,
+  "portal_2027": 1295,
   "rankings_2014": 1050,
   "rankings_2015": 951,
   "rankings_2016": 950,
@@ -2083,7 +2084,7 @@
   {
    "name": "plays_2026: row count",
    "ok": true,
-   "detail": "290,646 rows (last accepted 289,778)"
+   "detail": "290,646 rows (last accepted 290,646)"
   },
   {
    "name": "plays_2026: one row per id",
@@ -2168,7 +2169,7 @@
   {
    "name": "lines_2026: row count",
    "ok": true,
-   "detail": "2,548 rows (last accepted 2,541)"
+   "detail": "2,548 rows (last accepted 2,548)"
   },
   {
    "name": "lines_2026: one row per game_id + provider",
@@ -4103,7 +4104,7 @@
   {
    "name": "player_stats_2026: row count",
    "ok": true,
-   "detail": "166,611 rows (last accepted 166,447)"
+   "detail": "166,611 rows (last accepted 166,611)"
   },
   {
    "name": "player_stats_2026: one row per playerId + team + category + statType",
@@ -4133,7 +4134,7 @@
   {
    "name": "player_usage_2026: row count",
    "ok": true,
-   "detail": "5,607 rows (last accepted 5,604)"
+   "detail": "5,607 rows (last accepted 5,607)"
   },
   {
    "name": "player_usage_2026: one row per id + team",
@@ -4158,7 +4159,7 @@
   {
    "name": "player_ppa_2026: row count",
    "ok": true,
-   "detail": "5,607 rows (last accepted 5,604)"
+   "detail": "5,607 rows (last accepted 5,607)"
   },
   {
    "name": "player_ppa_2026: one row per id + team",
@@ -4758,7 +4759,7 @@
   {
    "name": "play_players_2026: row count",
    "ok": true,
-   "detail": "316,317 rows (last accepted 315,365)"
+   "detail": "316,317 rows (last accepted 316,317)"
   },
   {
    "name": "play_players_2026: one row per play_id + role",
@@ -5013,7 +5014,7 @@
   {
    "name": "portal_2027: row count",
    "ok": true,
-   "detail": "1,259 rows (last accepted 1,259)"
+   "detail": "1,295 rows (last accepted 1,259)"
   },
   {
    "name": "portal_2027: one row per firstName + lastName + origin + transferDate",
@@ -5043,7 +5044,7 @@
   {
    "name": "announced_2027: row count",
    "ok": true,
-   "detail": "589 rows (last accepted 589)"
+   "detail": "641 rows (last accepted 589)"
   },
   {
    "name": "announced_2027: one row per source + source_id",
@@ -5079,6 +5080,46 @@
    "name": "announced_2027: statuses and dates",
    "ok": true,
    "detail": "0 rows with an unknown status or a date that is missing or ahead"
+  },
+  {
+   "name": "declared_2027: columns and types",
+   "ok": true,
+   "detail": "9 contract columns"
+  },
+  {
+   "name": "declared_2027: row count",
+   "ok": true,
+   "detail": "52 rows"
+  },
+  {
+   "name": "declared_2027: one row per source + source_id",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "declared_2027: source_id missing",
+   "ok": true,
+   "detail": "0.00% (limit 0%)"
+  },
+  {
+   "name": "declared_2027: name missing",
+   "ok": true,
+   "detail": "0.00% (limit 0%)"
+  },
+  {
+   "name": "declared_2027: school missing",
+   "ok": true,
+   "detail": "0.00% (limit 0%)"
+  },
+  {
+   "name": "declared_2027: status missing",
+   "ok": true,
+   "detail": "0.00% (limit 0%)"
+  },
+  {
+   "name": "declared_2027: statuses, sources and dates",
+   "ok": true,
+   "detail": "0 rows with an unknown status or source, or a date that is missing or ahead"
   },
   {
    "name": "recruits_2014: columns and types",
