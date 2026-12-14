@@ -19,6 +19,10 @@ on:
         description: "Rebuild even if the raw data and code haven't changed since the last refresh"
         type: boolean
         default: false
+      mass_update_tables:
+        description: "Snapshot tables whose mass change has been looked at and should be recorded (space-separated; empty = none)"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -134,7 +138,21 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        run: uv run python -m ingest.snapshot baseball --require
+          MASS_UPDATE_TABLES: ${{ inputs.mass_update_tables }}
+        # A table more than 20% of whose rows change at once is refused (usually a format change at the source). After
+        # comparing the file with the snapshot state, name the table in `mass_update_tables` on a run started by hand:
+        # it is recorded first, with the override for it alone, and the ordinary snapshot then covers the rest. Never
+        # on a scheduled run (the input is empty there). First used Dec 14 2026: Savant began serving sz_top and sz_bot
+        # to three decimals, which changed nearly every 2026 row.
+        run: |
+          if [ -n "$MASS_UPDATE_TABLES" ]; then
+            if ! printf '%s\n' "$MASS_UPDATE_TABLES" | grep -qE '^[a-z0-9_]+( [a-z0-9_]+)*$'; then
+              echo "mass_update_tables may hold only table names (lowercase letters, digits and _), separated by single spaces"; exit 1
+            fi
+            # shellcheck disable=SC2086  # the names are split on purpose, and checked above
+            uv run python -m ingest.snapshot baseball --require --allow-mass-update --only $MASS_UPDATE_TABLES
+          fi
+          uv run python -m ingest.snapshot baseball --require
 
       # Training is repeatable on one machine but not bit-for-bit across CPU models, so rebuilding
       # unchanged data on a different runner can move published numbers in the last digits. Skip the
