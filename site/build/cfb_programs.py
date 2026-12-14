@@ -88,7 +88,9 @@ def defense_text(o: dict | None) -> str:
     """What a room is losing (the defenders' list's sentence)."""
     if not o or o.get("tkl") is None:
         return "no tackles on record"
-    via = f" ({pct(o['tkl_p'])} through the portal so far)" if (o.get("tkl_p") or 0) >= 0.005 else ""
+    parts = ([f"{pct(o['tkl_p'])} through the portal so far"] if (o.get("tkl_p") or 0) >= 0.005 else []) \
+        + ([f"{pct(o['tkl_d'])} to the NFL draft"] if (o.get("tkl_d") or 0) >= 0.005 else [])
+    via = f" ({', '.join(parts)})" if parts else ""
     return f"about {pct(o['tkl'])} of its tackles{via}" + ("" if o.get("hav") is None else f" and {pct(o['hav'])} of its disruption")
 
 
@@ -157,7 +159,13 @@ def fit_html(P: dict, pos: str, board: dict, by_id: dict, team_link) -> str:
     return "<p><strong>Entrants who fit</strong>, best fit first:</p>" + cp._table(head, rows, left=3) + f'<p class="caption">{more}</p>'
 
 
-def body(P: dict, slug: str, head: dict, board: dict, by_id: dict, rooms: dict | None, defense: dict | None, moved: dict | None, team_link) -> str:
+def declared_line(names: list[str], what: str) -> str:
+    """The sentence naming a program's players who have declared for the draft (defenders, or offensive linemen)."""
+    return f'<p class="muted">Declared for the NFL draft, so counted as leaving{what}: {e(", ".join(names))}.</p>' if names else ""
+
+
+def body(P: dict, slug: str, head: dict, board: dict, by_id: dict, rooms: dict | None, defense: dict | None, moved: dict | None, team_link,
+         linemen: dict | None = None) -> str:
     team, window = P["team"], cp.window_label(head["opens"])
     leaving, arriving = (moved or {}).get("leaving", 0), (moved or {}).get("arriving", 0)
     style = P.get("style") or {}
@@ -190,6 +198,10 @@ def body(P: dict, slug: str, head: dict, board: dict, by_id: dict, rooms: dict |
         out.append(f"<p>{e(open_text(pos, (P.get('open') or {}).get(pos), (P.get('open_portal') or {}).get(pos)))}</p>")
         out.append(room_html(team, pos, rooms))
         out.append(fit_html(P, pos, board, by_id, team_link))
+    line = [f"{v['name']} ({v['pos']})" for v in (linemen or {}).get("declared", []) if v["from"] == team]
+    if line:
+        out.append('<h3 id="ol">Offensive line</h3>')
+        out.append(declared_line(line, " (the record has no statistics for offensive linemen, so no share is given)"))
 
     if defense:
         D = next((x for x in defense.get("programs") or [] if x["team"] == team), None)
@@ -198,8 +210,9 @@ def body(P: dict, slug: str, head: dict, board: dict, by_id: dict, rooms: dict |
             order = sorted(defense.get("rooms") or list(ROOM), key=lambda r: -((D["open"].get(r) or {}).get("tkl") or 0))
             out.append('<ul class="team-index">' + "".join(
                 f"<li><strong>{e(ROOM.get(r, r))}</strong>: {e(defense_text(D['open'].get(r)))}.</li>" for r in order) + "</ul>")
+            out.append(declared_line([f"{v[0]} ({ROOM.get(v[1], v[1]).lower()})" for v in D.get("declared", [])], ""))
             out.append('<p class="caption">The share of last season\'s tackles, and of disruption (tackles for loss, passes defended and interceptions), '
-                       "credited to players expected to leave: portal entries so far, and players in their later seasons at the rate such players have left before. "
+                       "credited to players expected to leave: portal entries so far, players who have declared for the NFL draft, and players in their later seasons at the rate such players have left before. "
                        + (f'<a href="{e(defense_href(team))}">The portal defenders listed against these openings</a>, room by room'
                           if defense.get("need") else f'<a href="{e(defense_href(team))}">{e(team)} on the defenders\' list</a>')
                        + ". A match of production with what is leaving, not scheme fit: the record has no fronts, coverages or alignments.</p>")
@@ -228,7 +241,7 @@ def build(data: Path) -> list[dict]:
     board, programs = load(f"board_{t}.json"), load(f"programs_{t}.json")
     if not board or not programs:
         return []
-    rooms, defense = load(f"rooms_{t}.json"), load(f"defense_{t}.json")
+    rooms, defense, linemen = load(f"rooms_{t}.json"), load(f"defense_{t}.json"), load(f"linemen_{t}.json")
     teams = {x["id"]: x for x in json.loads((data / "teams.json").read_text(encoding="utf-8"))}
     by_id = {r["id"]: r for r in board["players"]}
     moved = cp.team_portal(data)
@@ -249,7 +262,7 @@ def build(data: Path) -> list[dict]:
         slug, m = here[P["team"]], moved.get(here[P["team"]]) or {}
         pages.append({"path": f"{PREFIX}{slug}", "title": title(P["team"]), "h1": f"{P['team']} in the transfer portal",
                       "desc": description(P["team"], window, m.get("leaving", 0), m.get("arriving", 0)), "noindex": False,
-                      "body": body(P, slug, board, board, by_id, rooms, defense, m, team_link),
+                      "body": body(P, slug, board, board, by_id, rooms, defense, m, team_link, linemen),
                       "og": {"title": f"{P['team']} transfer portal", "kicker": "College football · Transfer portal", "sub": f"{P['conf']} · {window}",
                              "stats": [("Leaving", str(m.get("leaving", 0))), ("Committed", str(m.get("arriving", 0)))]}})
     if not pages:

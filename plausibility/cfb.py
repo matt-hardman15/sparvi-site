@@ -487,6 +487,11 @@ def lineman_problems(d: dict, window: int, urls: dict) -> tuple[list[str], int]:
     order = [(d["positions"].index(r["pos"]) if r["pos"] in d["positions"] else 9, r["name"], r["id"]) for r in ps]
     if order != sorted(order) or len({r["id"] for r in ps}) != len(ps) or any(o[0] == 9 for o in order):
         bad.append(f"{window}: offensive linemen are not one row a player, tackles first and then by name")
+    went = d.get("declared", [])
+    listed = {(r["from"], r["name"]) for r in ps}
+    if ("declared" in d and not went) or [(v.get("from"), v.get("name")) for v in went] != sorted((v.get("from"), v.get("name")) for v in went) \
+            or any(set(v) != {"name", "pos", "from", "day"} or not v["name"] or not v["from"] or (v["from"], v["name"]) in listed for v in went):
+        bad.append(f"{window}: declared linemen are not a name, a position, a program and a day each, by program and name, and off the listing: {went}")
     allowed = {"id", "name", "pos", "from", "lvl", "ht", "wt", "exp", "left", "left_by", "seasons", "dest", "entered", "st", "ann", "url"}
 
     def size(x: dict) -> bool:
@@ -761,9 +766,16 @@ def portal(suite: Suite) -> None:
         for x in d["programs"]:
             for room, o in x["open"].items():
                 if (room not in d.get("rooms", []) or o.get("n", 0) < 1 or "tkl" not in o
-                        or any(not (0 <= o[f"{k}_p"] <= o[k] + 1e-9 <= 1 + 1e-9) for k in ("tkl", "hav") if k in o)):
-                    dp.append(f"{w['window']}: {x['team']} {room} opening is {o}")
+                        or any(not (0 <= o[f"{k}_p"] <= o[k] + 1e-9 <= 1 + 1e-9) for k in ("tkl", "hav") if k in o)
+                        # the portal's part and the draft's (a declared player, Dec 14 2026) are different players: together within the whole
+                        or any(not (0 <= o[f"{k}_d"] and o[f"{k}_p"] + o[f"{k}_d"] <= o[k] + 2e-3) for k in ("tkl", "hav") if f"{k}_d" in o)
+                        or ("tkl_d" in o) != any(v[1] == room for v in x.get("declared", []))):
+                    dp.append(f"{w['window']}: {x['team']} {room} opening is {o} with declared {x.get('declared')}")
                     break
+            if any(len(v) != 4 or not v[0] or v[1] not in x["open"] or (v[2] is not None and not 0 <= v[2] <= 1) for v in x.get("declared", [])):
+                dp.append(f"{w['window']}: {x['team']} lists as declared {x['declared']}")
+        if d.get("numbers", {}).get("declared", 0) != sum(len(x.get("declared", [])) for x in d["programs"]):
+            dp.append(f"{w['window']}: the file counts {d['numbers'].get('declared')} declared defenders and lists another number")
     suite.check(PORTAL, "a defender's page fields and a program's defensive openings hold together: rooms, paths, shares one player can hold, season lines that add up", not dp,
                 dp[0] if dp else (f"{n_dp:,} defenders" if n_dp else "no window has defenders' pages yet"))
     # A defender's profile (DEF-PROFILE), in files written since then.

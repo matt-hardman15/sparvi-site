@@ -36,6 +36,12 @@ def test_the_openings_are_said_as_the_boards_say_them():
     assert G.defense_text({"tkl": 0.504, "tkl_p": 0.158, "hav": 0.419}) == "about 50.4% of its tackles (15.8% through the portal so far) and 41.9% of its disruption"
     assert G.defense_text({"tkl": 0.611, "tkl_p": 0.0, "hav": None}) == "about 61.1% of its tackles"
     assert G.defense_text(None) == G.defense_text({"tkl": None}) == "no tackles on record"
+    # A declared player (Dec 14 2026): the draft's part beside the portal's, or alone.
+    assert G.defense_text({"tkl": 0.504, "tkl_p": 0.158, "tkl_d": 0.12, "hav": 0.419}).startswith(
+        "about 50.4% of its tackles (15.8% through the portal so far, 12.0% to the NFL draft) and")
+    assert G.defense_text({"tkl": 0.2, "tkl_p": 0.0, "tkl_d": 0.2, "hav": None}) == "about 20.0% of its tackles (20.0% to the NFL draft)"
+    assert G.declared_line([], "") == "" and G.declared_line(["A <B> (linebackers)", "C D (front)"], "") == (
+        '<p class="muted">Declared for the NFL draft, so counted as leaving: A &lt;B&gt; (linebackers), C D (front).</p>')
 
 
 def test_a_room_names_recruits_and_never_rates_them():
