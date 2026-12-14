@@ -8,6 +8,13 @@ gives a single season, or no estimate, is listed with a flag, because that estim
 programs on 2022 to 2025, 65% of starting quarterbacks it gave one season were back, against 91% with three or more;
 cfb/research/output/share_back_rule.json). Nobody on the board is in the room he is leaving.
 
+A player who has declared for the NFL draft is not back either (PORTAL-DECLARED, Matt, Dec 14 2026; version 2.0.1): no
+portal entry says so, so the declarations table (ingest/cfb/declared.py: the tracker's rows and hand rows) is read,
+each declaration is linked to the one player of that name on that team's scored rows, and he is taken out of the room
+before it is scaled and listed under `declared` with last season's share. A declaration that links to nobody (a
+lineman, a defender, a name spelled another way) changes nothing and is counted in the summary. Nothing here is
+written to the ledger.
+
 The model (2.0.0, SHARE-LEVEL) is the share-back model: the share candidate's procedure fitted on players who were back
 with their team (cfb/research/matrix_problems.py `share_back`), scored once on 2026 and passed (the share card's
 `clean_test`), refitted with that season and kept in the private bucket (cfb/research/serve.py `from_refit`; its record
@@ -182,14 +189,44 @@ def signees(recruits: pd.DataFrame, fbs: set[str]) -> dict[tuple[str, str], list
     return {k: sorted(g["name"]) for k, g in r.groupby(["committedTo", "group"])}
 
 
-def rooms(sc: pd.DataFrame, entrants: set[str], fbs: list[str], recruits: pd.DataFrame | None = None, top: int = TOP) -> dict:
+def _name_key(name) -> str:
+    from ingest.cfb.declared import name_key
+    return name_key(str(name)) if isinstance(name, str) else ""
+
+
+def link_declared(sc: pd.DataFrame, declared: pd.DataFrame | None) -> tuple[dict[str, str], list[str]]:
+    """(player id -> the day he declared, the declarations linked to nobody). A declaration is linked to the one scored
+    player on that team whose name is the same once case, punctuation and a Jr. or III are set aside; two such players,
+    or none, link nobody: a wrong man out of a room is worse than a declared one left in it."""
+    if declared is None or not len(declared):
+        return {}, []
+    by = sc.assign(key=sc["name"].map(_name_key)).groupby(["team", "key"])["player_id"].agg(lambda s: sorted(set(s.astype(str))))
+    linked, loose = {}, []
+    for r in declared.sort_values(["school", "name"]).itertuples():
+        ids = by.get((r.school, _name_key(r.name)), [])
+        if len(ids) == 1:
+            linked[ids[0]] = None if pd.isna(r.announced) else str(r.announced)
+        else:
+            loose.append(f"{r.name} ({r.school})")
+    return linked, loose
+
+
+def rooms(sc: pd.DataFrame, entrants: set[str], fbs: list[str], recruits: pd.DataFrame | None = None, top: int = TOP,
+          declared: dict[str, str] | None = None) -> dict:
     """Per FBS program and position: `players` (the `top` by projected share among the players taken to be back: id,
     name, last season's share, projected share, the range's ends, and 1 when his eligibility is flagged), `more` (how
     many others are taken to be back), `out` (players the estimate gives no season left, not listed), `scaled` (the
     factor a room's projections and ranges were multiplied by so that they add to one, or None) and `signees`. A
     player on the board is never in the room of the program he is leaving. A program with nobody at a position has an
-    empty list there."""
+    empty list there. `declared` (player id -> day) are the players who have declared for the draft: each is taken out
+    before anything else is counted or scaled, and listed in his room's `declared` (id, name, last season's share, the
+    day), largest share first; a room nobody declared from has no such key. One who is also on the board is the board's."""
     d = sc[sc["team"].isin(set(fbs)) & ~sc["player_id"].astype(str).isin(entrants) & sc["name"].notna() & (sc["name"] != "")]
+    draft = d[d["player_id"].astype(str).isin(set(declared or {}))]
+    d = d[~d["player_id"].astype(str).isin(set(declared or {}))]
+    draft = draft.sort_values(["share_l1", "name", "player_id"], ascending=[False, True, True])
+    went = {key: [[str(r.player_id), r.name, _r(r.share_l1), declared[str(r.player_id)]] for r in g.itertuples()]
+            for key, g in draft.groupby(["team", "segment"], sort=False)}
     left = d["seasons_left"].astype(float) if "seasons_left" in d.columns else pd.Series(np.nan, index=d.index)
     gone = d[left <= 0]
     d = d[~(left <= 0)].assign(flag=(left.isna() | (left <= FLAG_AT)).astype(int), p=d["prediction"].clip(0, 1))
@@ -206,22 +243,30 @@ def rooms(sc: pd.DataFrame, entrants: set[str], fbs: list[str], recruits: pd.Dat
         for g in GROUPS:
             x = by.get((team, g))
             shown = [] if x is None else [[str(r.player_id), r.name, _r(r.share_l1), _r(r.p), _r(r.lo80), _r(r.hi80), int(r.flag)] for r in x.head(top).itertuples()]
-            factor = None if x is None or x["k"].iloc[0] >= 1.0 else _r(x["k"].iloc[0])
+            # A room a hair over one is scaled by a factor that prints as 1.0: the page has nothing to say about it, and
+            # the standing test takes a stated scale to be a reduction (the portal run of Dec 14 2026 stopped on one).
+            factor = None if x is None or _r(x["k"].iloc[0]) >= 1.0 else _r(x["k"].iloc[0])
             out[team][g] = {"players": shown, "more": 0 if x is None else max(0, len(x) - top), "out": int(n_out.get((team, g), 0)),
-                            "scaled": factor, "signees": sg.get((team, g), [])}
+                            "scaled": factor, "signees": sg.get((team, g), []),
+                            **({"declared": went[(team, g)]} if (team, g) in went else {})}
     return out
 
 
-def document(t: int, as_of: pd.Timestamp, sc: pd.DataFrame, board: dict, fbs: list[str], recruits: pd.DataFrame | None) -> dict:
-    """rooms_<t>.json. `board` is the window's board file as just written: its players are the ones a room leaves out."""
+def document(t: int, as_of: pd.Timestamp, sc: pd.DataFrame, board: dict, fbs: list[str], recruits: pd.DataFrame | None,
+             declared: pd.DataFrame | None = None) -> dict:
+    """rooms_<t>.json. `board` is the window's board file as just written: its players are the ones a room leaves out.
+    `declared` is the declarations the board acts on (ingest.cfb.declared.leaving), or None on a machine without them."""
     if str(sc["as_of"].iloc[0]) != str(pd.Timestamp(as_of).date()) or int(sc["window"].iloc[0]) != t:
         raise NotScored(f"the scored rooms on this machine are for window {int(sc['window'].iloc[0])} as of {sc['as_of'].iloc[0]}, "
                         f"not window {t} as of {pd.Timestamp(as_of).date()}")
     if board["window"] != t or board["as_of"] != str(pd.Timestamp(as_of).date()):
         raise NotScored(f"the board on file is window {board['window']} as of {board['as_of']}, not window {t} as of {pd.Timestamp(as_of).date()}")
     entrants = {str(p["id"]) for p in board["players"]}
+    linked, loose = link_declared(sc[sc["team"].isin(set(fbs))], declared)
+    programs = rooms(sc, entrants, fbs, recruits, declared=linked)
+    n = sum(len(v.get("declared", [])) for p in programs.values() for v in p.values())
     return {**head(t, as_of), "left_out": len(entrants), "recruit_class": t if recruits is not None else None,
-            "programs": rooms(sc, entrants, fbs, recruits)}
+            "declared": n, "declared_unlinked": len(loose), "programs": programs}
 
 
 def export(t: int, as_of: pd.Timestamp) -> dict:
@@ -236,16 +281,21 @@ def export(t: int, as_of: pd.Timestamp) -> dict:
     fbs = sorted(L.load(f"teams_{t}", as_of, columns=["school"])["school"].unique())
     from ingest.cfb.players import seasons
     rec = L.load(f"players_recruits_{t}", as_of) if t in seasons()["recruits"] else None
-    doc = document(t, as_of, sc, board, fbs, rec)
+    from ingest.cfb.declared import leaving
+    dec = f"players_declared_{t}"
+    declared = leaving(L.load(dec, as_of)) if dec in L.tables and L.tables[dec][1].path.exists() else None
+    doc = document(t, as_of, sc, board, fbs, rec, declared)
     write_json(OUT / f"rooms_{t}.json", doc)
     # The index: which windows have rooms, and for each what the page's notes say about the model (the rooms file
     # itself is read only when a program is picked).
     idx = OUT / "rooms_index.json"
     old = json.loads(idx.read_text(encoding="utf-8")) if idx.exists() else {}
-    about = {**old.get("about", {}), str(t): {k: v for k, v in doc.items() if k not in ("programs", "left_out")}}
+    about = {**old.get("about", {}), str(t): {k: v for k, v in doc.items()
+                                              if k not in ("programs", "left_out", "declared", "declared_unlinked")}}
     write_json(idx, {"windows": sorted(set(old.get("windows", [])) | {t}, reverse=True), "about": about})
     n = sum(len(v["players"]) for p in doc["programs"].values() for v in p.values())
     return {"window": t, "as_of": doc["as_of"], "programs": len(doc["programs"]), "shown": n,
+            "declared": doc["declared"], "declared_unlinked": doc["declared_unlinked"],
             "signees": sum(len(v["signees"]) for p in doc["programs"].values() for v in p.values())}
 
 

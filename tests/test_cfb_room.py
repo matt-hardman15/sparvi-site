@@ -71,6 +71,40 @@ def test_a_room_lists_who_is_taken_to_be_back_flags_one_season_left_and_adds_to_
     assert RM.rooms(scored(), entrants=set(), fbs=["Alpha"])["Alpha"]["WR"]["scaled"] == round(1 / 1.375, 3)   # eleven add to 1.375
 
 
+def test_a_room_a_hair_over_one_states_no_scale():
+    """The portal run of Dec 14 2026 stopped on a room scaled by 0.9997, written as a scale of 1.0."""
+    d = scored().query("team == 'Beta'").assign(prediction=[0.6, 0.4003], lo80=[0.5, 0.3], hi80=[0.7, 0.5])
+    qb = RM.rooms(d, entrants=set(), fbs=["Beta"])["Beta"]["QB"]
+    assert qb["scaled"] is None and sum(p[3] for p in qb["players"]) <= 1.0005
+    board = {"window": 2027, "as_of": "2026-12-08", "players": []}
+    doc = {"window": 2027, "as_of": "2026-12-08", "state": "validated", "range_level": 0.8, "range_held": 0.8, "top": RM.TOP,
+           "given_back": True, "scale_above": 1.0, "programs": {"Beta": RM.rooms(d, set(), ["Beta"])["Beta"]}}
+    assert room_problems(json.loads(json.dumps(doc)), board, {"programs": [{"team": "Beta"}]})[0] == []
+
+
+DECLARED = pd.DataFrame({"name": ["Ann Starter", "Wide 03 Jr.", "Nobody Here", "Ed Over", "Cy Leaving"],
+                         "school": ["Alpha", "Alpha", "Alpha", "Alpha", "Alpha"],
+                         "announced": ["2026-12-05", "2026-12-06", "2026-12-06", "2026-12-07", "2026-12-07"]})
+
+
+def test_a_declared_player_leaves_the_room_before_it_is_scaled_and_is_listed_as_declared():
+    """PORTAL-DECLARED: linked by name on his own team (a Jr. set aside); a name on no roster, or on another team's,
+    links nobody; a declared player who is on the board stays the board's."""
+    sc = scored()
+    linked, loose = RM.link_declared(sc, DECLARED)
+    assert linked == {"q1": "2026-12-05", "w3": "2026-12-06", "q3": "2026-12-07"}
+    assert loose == ["Ed Over (Alpha)", "Nobody Here (Alpha)"], "Ed Over plays for Beta"
+    r = RM.rooms(sc, entrants={"q3"}, fbs=["Alpha", "Beta"], declared=linked)
+    qb, wr = r["Alpha"]["QB"], r["Alpha"]["WR"]
+    assert [p[0] for p in qb["players"]] == ["q2"] and qb["declared"] == [["q1", "Ann Starter", 0.8, "2026-12-05"]]
+    assert "w3" not in {p[0] for p in wr["players"]} and wr["declared"] == [["w3", "Wide 03", 0.2, "2026-12-06"]]
+    assert len(wr["players"]) + wr["more"] == 10 and wr["scaled"] == round(1 / (1.375 - 0.155), 3), "scaled without him"
+    assert "declared" not in r["Beta"]["QB"] and "declared" not in RM.rooms(sc, {"q3"}, ["Alpha"])["Alpha"]["QB"]
+    two = pd.concat([sc, sc[sc["player_id"] == "q1"].assign(player_id="q9")])
+    assert RM.link_declared(two, DECLARED.head(1)) == ({}, ["Ann Starter (Alpha)"]), "two players of one name link nobody"
+    assert RM.link_declared(sc, None) == ({}, []) and RM.link_declared(sc, DECLARED.head(0)) == ({}, [])
+
+
 def test_the_file_is_refused_for_another_days_board_or_table(monkeypatch):
     monkeypatch.setattr(RM, "ranges", lambda: {"level": 0.8, "rows": 100, "seasons": [2022, 2025], "held_out": {"all": 0.79}})
     board = {"window": 2027, "as_of": "2026-12-08", "players": [{"id": "q3"}]}
@@ -128,9 +162,11 @@ def test_the_standing_test_passes_a_sound_file_and_fails_each_doctored_one(monke
     monkeypatch.setattr(RM, "ranges", lambda: {"level": 0.8, "rows": 100, "seasons": [2022, 2025], "held_out": {"all": 0.79}})
     board = {"window": 2027, "as_of": "2026-12-08", "players": [{"id": "q3"}]}
     programs = {"programs": [{"team": "Alpha"}, {"team": "Beta"}]}
-    good = json.loads(json.dumps(RM.document(2027, DAY, scored(), board, ["Alpha", "Beta"], RECRUITS)))
+    good = json.loads(json.dumps(RM.document(2027, DAY, scored(), board, ["Alpha", "Beta"], RECRUITS, DECLARED.iloc[1:])))
     bad, n = room_problems(good, board, programs)
     assert bad == [] and n == 2 + RM.TOP + 2 and good["given_back"] is True
+    assert good["declared"] == 1 and good["declared_unlinked"] == 2, "the receiver; the player on the board is the board's"
+    assert room_problems(json.loads(json.dumps(RM.document(2027, DAY, scored(), board, ["Alpha", "Beta"], RECRUITS))), board, programs)[0] == []
 
     def doctored(change) -> bool:
         d = copy.deepcopy(good)
@@ -153,4 +189,10 @@ def test_the_standing_test_passes_a_sound_file_and_fails_each_doctored_one(monke
     assert doctored(lambda d: d.update(as_of="2026-12-07"))                                                # another day's rooms
     assert doctored(lambda d: d["programs"]["Alpha"]["WR"].update(more=0, players=d["programs"]["Alpha"]["WR"]["players"] + [["w99", "Wide 99", 0.1, 0.01, 0.0, 0.2]]))   # more than the top
     assert doctored(lambda d: [r.__setitem__(3, 0.9) or r.__setitem__(5, 0.95) for r in d["programs"]["Alpha"]["WR"]["players"]])                                     # eight players with 90% each
+    wr = lambda d: d["programs"]["Alpha"]["WR"]                                        # noqa: E731
+    assert doctored(lambda d: wr(d)["declared"].append(["q3", "Cy Leaving", 0.05, "2026-12-07"]))        # declared and on the board
+    assert doctored(lambda d: wr(d)["declared"].append([wr(d)["players"][0][0], "Wide 00", 0.2, "2026-12-07"]))   # declared and still in the room
+    assert doctored(lambda d: wr(d)["declared"][0].__setitem__(2, 1.4))                                   # a share above one
+    assert doctored(lambda d: wr(d)["declared"][0].__setitem__(3, "2026-12-25"))                          # a day after the file's
+    assert doctored(lambda d: d.update(declared=3))                                                        # a count the rooms do not hold
     assert 1.0 < ROOM_SUM_MAX <= 2.0

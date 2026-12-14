@@ -216,6 +216,9 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
             ? `This room's projections added to more than ${pct(rooms.scale_above)} of the work, so they and their ranges are scaled down to ${pct(rooms.scale_above)}. `
             : `Each projection is his share if he is back; a room whose projections add to more than ${pct(rooms.scale_above)} is scaled down to ${pct(rooms.scale_above)}. `)
         : `A projected share counts the chance that he is not on the team or does not play, so a senior out of eligibility is listed with a small one. `)
+      + ((room.declared || []).length
+        ? `Declared for the NFL draft, so not counted as back: ${room.declared.map(r => `${esc(r[1])} (${pct(r[2])} last season)`).join(", ")}. `
+        : "")
       + `These shares and an entrant's in the list below come from two models and are not made to add to 100%: this is not a depth chart. `
       + (rooms.recruit_class == null ? "" : room.signees.length
         ? `Committed high-school recruits, class of ${rooms.recruit_class}: ${room.signees.map(esc).join(", ")}. They have no projected share: the model reads college seasons.`

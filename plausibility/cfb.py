@@ -347,8 +347,11 @@ def room_problems(doc: dict, board: dict, programs: dict) -> tuple[list[str], in
     """(what is wrong with a window's returning rooms, how many players they show). The rule (cfb/portal/room.py): a
     room for every program on the board at every position; at most `top` players, each with a name, shares inside 0 to
     1 and a range that holds his projection, in order of projected share; nobody who is on the board (a program's room
-    never holds a player it is losing); recruits by name only, in name order; and the model's standing stated."""
+    never holds a player it is losing); recruits by name only, in name order; and the model's standing stated. A
+    player who declared for the draft (PORTAL-DECLARED) is listed once, with a name, a share and a day, is not in the
+    room and not on the board, and the file's count is the rooms' count."""
     bad, n, w = [], 0, doc.get("window")
+    n_declared, seen_declared = 0, set()
     if doc.get("state") != "validated" and not doc.get("reason"):
         bad.append(f"{w}: the share model is {doc.get('state')} and the file gives no reason")
     if not (0.5 <= (doc.get("range_level") or 0) <= 0.95) or not (0.5 <= (doc.get("range_held") or 0) <= 1.0):
@@ -390,9 +393,21 @@ def room_problems(doc: dict, board: dict, programs: dict) -> tuple[list[str], in
                 bad.append(f"{where}: the projected shares shown add to {sum(proj):.2f}")
             if doc.get("given_back") and (room.get("out", 0) < 0 or (room.get("scaled") is not None and not 0 < room["scaled"] < 1)):
                 bad.append(f"{where}: {room.get('out')} left out and a scale of {room.get('scaled')}")
+            shown = {str(r[0]) for r in rows}
+            for entry in room.get("declared", []):
+                n_declared += 1
+                pid, name, last, day = (list(entry) + [None] * 4)[:4]
+                dated = day is None or (isinstance(day, str) and len(day) == 10 and day[:4].isdigit() and day <= str(doc.get("as_of")))
+                if (len(entry) != 4 or not str(name or "").strip() or last is None or not 0 <= last <= 1 or not dated
+                        or str(pid) in shown or str(pid) in on_board or str(pid) in seen_declared):
+                    bad.append(f"{where}: {name} is listed as declared for the draft with share {last} on {day}, in the room, on the "
+                               "board or twice")
+                seen_declared.add(str(pid))
             s = room["signees"]
             if any(not isinstance(x, str) or not x.strip() for x in s) or s != sorted(set(s)):
                 bad.append(f"{where}: recruits not a list of distinct names in name order")
+    if n_declared != doc.get("declared", 0) or doc.get("declared_unlinked", 0) < 0:
+        bad.append(f"{w}: the file counts {doc.get('declared')} declared players and its rooms list {n_declared}")
     return bad, n
 
 
