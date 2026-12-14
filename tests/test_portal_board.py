@@ -584,3 +584,31 @@ def test_seasons_left_confirmed_by_hand_replaces_the_estimate(tmp_path):
         f.write_text(head + bad, encoding="utf-8")
         with pytest.raises(ValueError):
             EL.rows(f)
+
+
+def test_a_declared_defender_leaves_in_full_and_his_room_says_how_much(monkeypatch):
+    """Dec 14 2026: a defender on the declarations table counts as leaving whatever his class. His room's record gives the
+    part of the opening that is declarations, his program names him, a declared player who is in the portal too stays
+    the portal's, and a name two defenders at the school share links nobody."""
+    from cfb.fit import model as M
+    from cfb.portal import defense_open as DO
+    day = pd.Timestamp("2026-12-14")
+    now = _def_stats([("p", "A", "LB", 50.0, 5.0, 0, 0), ("s", "A", "LB", 30.0, 5.0, 0, 0), ("u", "A", "LB", 20.0, 0.0, 0, 0),
+                      ("c", "A", "CB", 10.0, 0.0, 4, 0), ("d", "A", "CB", 30.0, 0.0, 0, 0)])
+    L = _DefLoader({2026: now})
+    monkeypatch.setattr(M, "live", lambda loader: loader)
+    monkeypatch.setattr(M, "done", lambda s: pd.Timestamp(s + 1, 1, 20))
+    monkeypatch.setattr(M, "season", lambda loader, s, as_of: {"conf": {"A": "Sun Belt"}})
+    monkeypatch.setattr(DO, "_fbs", lambda loader, s, as_of: {"A"})
+    monkeypatch.setattr(DO, "_links", lambda loader, s, as_of: {"p"})
+    monkeypatch.setattr(DO, "_exp", lambda loader, s, as_of: pd.Series({k: 2 for k in "psucd"}))      # every one an underclassman
+    monkeypatch.setattr(DO, "leave_rates", lambda loader, t, as_of: ({}, 0))
+    monkeypatch.setattr(DO, "_names", lambda loader, s, as_of: {"p": "Pat Portal", "s": "Sam Stay", "u": "Ulric Young Jr.", "c": "Cal Corner", "d": "Cal Corner"})
+    assert DO.openings(L, 2027, day)[0][0]["open"]["LB"] == {"n": 3, "tkl": 0.5, "tkl_p": 0.5, "hav": 0.5, "hav_p": 0.5}   # no table here: as before
+    table = pd.DataFrame({"school": ["A", "A", "A", "B"], "name": ["ULRIC YOUNG", "Cal Corner", "Pat Portal", "Sam Stay"],
+                          "announced": ["2026-12-10", None, "2026-12-11", "2026-12-12"]})
+    monkeypatch.setattr(DO, "_declarations", lambda loader, t, as_of: table)
+    progs, numbers = DO.openings(L, 2027, day)
+    assert progs[0]["open"]["LB"] == {"n": 3, "tkl": 0.7, "tkl_p": 0.5, "tkl_d": 0.2, "hav": 0.5, "hav_p": 0.5, "hav_d": 0.0}
+    assert progs[0]["open"]["DB"] == {"n": 2, "tkl": 0.0, "tkl_p": 0.0, "hav": 0.0, "hav_p": 0.0}       # two Cal Corners: neither is taken out
+    assert progs[0]["declared"] == [["Ulric Young Jr.", "LB", 0.2, "2026-12-10"]] and numbers["declared"] == 1

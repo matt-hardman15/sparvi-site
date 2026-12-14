@@ -34,9 +34,14 @@ def main() -> int:
     day = pd.Timestamp(a.as_of) if a.as_of else pd.Timestamp.now(tz="UTC").tz_localize(None).normalize()
     t = max(w for w, _ in X.windows(day))
     t0 = time.time()
+    # The declarations as the daily job reads them before it builds (two public pages), counts only.
+    from ingest.cfb import declared as DC
+    s = DC.pull(t)
+    print(f"{TAG} declarations:", json.dumps({k: (len(v) if isinstance(v, list) else v) for k, v in s.items() if k != "status"}))
     n = OL.export(t, day)
     ps = json.loads((X.OUT / f"linemen_{t}.json").read_text(encoding="utf-8"))["players"]
     print(f"{TAG} window {t} as of {day.date()}: {n} players, {round(time.time() - t0)} s")
+    print(f"{TAG} declared for the draft and named in the file: {len(json.loads((X.OUT / f'linemen_{t}.json').read_text(encoding='utf-8')).get('declared', []))}")
     print(f"{TAG} by position {sorted(Counter(r['pos'] for r in ps).items())}, by level {sorted(Counter(r['lvl'] for r in ps).items())}, "
           f"committed {sum(1 for r in ps if r.get('dest'))}, announced only {sum(1 for r in ps if r.get('st') == 'announced')}")
     print(f"{TAG} roster lines a player {sorted(Counter(len(r['seasons']) for r in ps).items())}; with no listed height or weight "

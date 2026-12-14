@@ -501,6 +501,9 @@ def test_defender_page_and_opening_problems_fail(root):
     assert doctored(lambda d: d["players"][i].pop("seasons"))                                   # no lines for his page
     assert doctored(lambda d: next(iter(d["programs"][0]["open"].values())).update(tkl=1.4))    # more than everything leaving
     assert doctored(lambda d: next(iter(d["programs"][0]["open"].values())).update(tkl_p=0.99, tkl=0.2))   # the portal's part above the whole
+    assert doctored(lambda d: next(iter(d["programs"][0]["open"].values())).update(tkl_d=0.1))              # a draft part and nobody declared
+    assert doctored(lambda d: d["programs"][0].update(declared=[["A Name", next(iter(d["programs"][0]["open"])), 0.1, None]]))   # declared, and no part
+    assert doctored(lambda d: d["numbers"].update(declared=3))                                                 # a count the programs do not hold
     assert doctored(lambda d: d["programs"].append(d["programs"][0]))                           # a program twice
     assert doctored(lambda d: d.update(programs=d["programs"][:20]))                            # most programs missing
 

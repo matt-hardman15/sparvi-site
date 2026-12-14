@@ -10,7 +10,12 @@ For each FBS program and room, two shares of last season's work:
 Leaving means: a portal entry filed by the board's date (certain), or, for a player past his third season on a roster,
 the rate at which such players have been gone the next season (mostly eligibility running out), by room and seasons of
 experience, measured on the five seasons before. An underclassman who has not entered the portal counts as returning,
-as on offense (model.UNDERCLASS and the reasons given there). Early NFL entries are not predicted.
+as on offense (model.UNDERCLASS and the reasons given there). Early NFL entries are not predicted, but one that has
+been announced is counted (Matt, Dec 14 2026): a defender on the declarations table (ingest/cfb/declared.py, which the
+returning rooms read too) leaves in full, whatever his class, and a room's record says how much of its opening that
+is (`tkl_d`, `hav_d`) and the program's who (`declared`). A declaration links to the one defender with a line at that
+school whose name is the same once case, punctuation and a Jr. or III are set aside; two such players, or none, link
+nobody. A machine without the table counts none.
 
 Rooms, not the listing's four groups. The season statistics carry a position for every defender, and it does not
 split the front the way a portal entry does: most linemen are just "DL", and an edge player is "DL", "DE", "LB" or
@@ -126,6 +131,41 @@ def _exp(L, s: int, as_of) -> pd.Series:
     return D.experience(s, {y: M.season(L, y, as_of)["roster"] for y in range(M.FIRST_SEASON, s + 1)}, M.recruits(L, s, as_of))
 
 
+def _declarations(L, t: int, as_of) -> pd.DataFrame | None:
+    """The declarations the board acts on for season t (the tracker's and hand rows that say declared), or None where
+    the table is not on this machine."""
+    name = f"players_declared_{t}"
+    tab = (getattr(L, "tables", None) or {}).get(name)
+    if tab is None or not tab[1].path.exists():
+        return None
+    from ingest.cfb.declared import leaving
+    return leaving(L.load(name, as_of))
+
+
+def _names(L, s: int, as_of) -> dict[str, str]:
+    ro = M.season(L, s, as_of)["roster"]
+    full = (ro["firstName"].fillna("") + " " + ro["lastName"].fillna("")).str.strip()
+    return dict(zip(ro["id"].astype(str), full, strict=True))
+
+
+def declared(L, t: int, as_of, w: pd.DataFrame) -> dict[str, tuple[str, str | None]]:
+    """pid -> (his name, the day he declared) for the defenders of `w` (workload rows) who have declared for the draft."""
+    d = _declarations(L, t, as_of)
+    if d is None or not len(d) or w.empty:
+        return {}
+    from ingest.cfb.declared import name_key
+    names = _names(L, t - 1, as_of)
+    x = w.assign(name=w["pid"].map(names))
+    x = x[x["name"].notna() & (x["name"] != "")]
+    by = x.assign(key=x["name"].map(name_key)).groupby(["team", "key"])["pid"].agg(lambda s: sorted(set(s)))
+    out = {}
+    for r in d.sort_values(["school", "name"]).itertuples():
+        ids = by.get((r.school, name_key(r.name)), [])
+        if len(ids) == 1:
+            out[ids[0]] = (names[ids[0]], None if pd.isna(r.announced) else str(r.announced))
+    return out
+
+
 def leave_rates(L, t: int, as_of) -> tuple[dict[tuple[str, int], float], int]:
     """(P(gone next season, not through the portal | room, experience), players it was measured on), from the
     LEAVE_SEASONS transitions before season t, at programs in FBS in both seasons."""
@@ -150,7 +190,10 @@ def openings(L, t: int, as_of) -> tuple[list[dict], dict]:
     """(one dict an FBS program, the numbers the page quotes). A program: {"team", "conf", "lvl" (Power or G5: what its
     need lists compare a player's level with, DEF-NEED), "open": {room: {"tkl", "hav",
     "tkl_p", "hav_p", "n"}}}: the shares leaving, the part of each that is portal entries filed so far, and how many
-    of the room's players had a line last season. A room with no tackles on record is left out."""
+    of the room's players had a line last season. A room with no tackles on record is left out. A room a player has
+    declared for the draft from also has "tkl_d" and "hav_d" (the part that is declarations; a declared player who
+    is in the portal too counts as the portal's), and his program "declared": [name, room, his share of the room's
+    tackles, the day], largest share first."""
     as_of = pd.Timestamp(as_of)
     L = M.live(L)
     s = t - 1
@@ -159,9 +202,11 @@ def openings(L, t: int, as_of) -> tuple[list[dict], dict]:
     w = workload(L, s, cut)
     w = w[w["team"].isin(_fbs(L, s, as_of))].copy()
     w["portal"] = w["pid"].isin(_links(L, t, as_of))
+    dec = declared(L, t, as_of, w)
+    w["draft"] = w["pid"].isin(set(dec)) & ~w["portal"]
     ex = w["pid"].map(_exp(L, s, as_of)).fillna(1).clip(1, 6).astype(int)
     rate = [0.0 if x <= M.UNDERCLASS else p_leave.get((r, x), p_leave.get(("*", x), DEFAULT_RATE)) for r, x in zip(w["room"], ex, strict=True)]
-    w["p"] = np.where(w["portal"], 1.0, rate)
+    w["p"] = np.where(w["portal"] | w["draft"], 1.0, rate)
     conf = M.season(L, s, as_of)["conf"]
     out = []
     for team, g in w.groupby("team"):
@@ -176,10 +221,16 @@ def openings(L, t: int, as_of) -> tuple[list[dict], dict]:
                 if sh.notna().any():
                     rec[k] = round(float(min(1.0, (sh * r["p"]).sum())), 3)
                     rec[f"{k}_p"] = round(float(min(1.0, sh.where(r["portal"], 0.0).sum())), 3)
+                    if r["draft"].any():
+                        rec[f"{k}_d"] = round(float(min(1.0, sh.where(r["draft"], 0.0).sum())), 3)
             rooms[room] = rec
         if rooms:
-            out.append({"team": team, "conf": conf.get(team), "lvl": LB.tier(team, s, conf), "open": rooms})
+            went = g[g["draft"] & g["room"].isin(set(rooms))].sort_values(["tkl_sh", "pid"], ascending=[False, True])
+            went = [[dec[r.pid][0], r.room, None if pd.isna(r.tkl_sh) else round(float(r.tkl_sh), 3), dec[r.pid][1]] for r in went.itertuples()]
+            out.append({"team": team, "conf": conf.get(team), "lvl": LB.tier(team, s, conf), "open": rooms,
+                        **({"declared": went} if went else {})})
     numbers = {"underclass": M.UNDERCLASS, "leave_seasons": M.LEAVE_SEASONS, "leave_min_share": MIN_SHARE, "leave_players": n_rates,
+               "declared": sum(len(x.get("declared", [])) for x in out),
                "leave_rates": {room: {str(x): round(p_leave[(room, x)], 2) for x in range(M.UNDERCLASS + 1, 7) if (room, x) in p_leave}
                                for room in DF.ROOMS}}
     return out, numbers
