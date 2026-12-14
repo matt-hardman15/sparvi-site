@@ -299,6 +299,17 @@ def rule5(suite: Suite, meta: dict) -> None:
     org_p = {r["player_id"]: r["org"] for r in pit}
     clash = [r["name"] for r in hit if r["player_id"] in org_p and org_p[r["player_id"]] != r["org"]]
     suite.check(R5, "A player on both lists is in the same organization on each", not clash, f"e.g. {clash[0]}" if clash else "")
+    draft = meta["rule5"].get("draft") or {}
+    if draft.get("aaa", 0) + draft.get("mlb", 0):         # the draft has been recorded (baseball/rule5/draft_results.py)
+        clubs = {r["org"] for r in pit + hit}
+        tp, th = [r for r in pit if r.get("drafted_by")], [r for r in hit if r.get("drafted_by")]
+        bad = [r["name"] for r in tp + th
+               if r["drafted_by"] == r["org"] or r["drafted_by"] not in clubs or r.get("drafted_phase") not in ("MLB", "AAA")]
+        counts = (len(tp) == draft["board_pitchers"] and len(th) == draft["board_hitters"]
+                  and len({r["player_id"] for r in tp + th}) <= draft["aaa"] + draft["mlb"])
+        suite.check(R5, "A player taken in the draft went to another organization, and the page's counts are the rows' counts",
+                    not bad and counts, f"e.g. {bad[0]}" if bad else f"{len(tp)} pitchers and {len(th)} hitters of "
+                    f"{draft['aaa'] + draft['mlb']} selections")
     bad = [r["name"] for r in pit if None not in (r["k_pct"], r["bb_pct"], r["k_bb_pct"])
            and abs(r["k_bb_pct"] - (r["k_pct"] - r["bb_pct"])) > 0.0011]
     suite.check(R5, "K-BB% is strikeout rate minus walk rate", not bad, f"e.g. {bad[0]}" if bad else f"{len(pit)} pitchers")

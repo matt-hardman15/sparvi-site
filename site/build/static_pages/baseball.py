@@ -133,6 +133,22 @@ def triple_a() -> Static:
                   caption=f"The first {len(out)} of {len(rows)} hitters by xwOBA percentile. Pitchers, every earlier week and the MLB translation load with the page.")
 
 
+def _r5_picks(r5: dict) -> int:
+    d = r5.get("draft") or {}
+    return d.get("aaa", 0) + d.get("mlb", 0)
+
+
+def _r5_draft(r5: dict) -> str:
+    """The draft sentence: scheduled until the data carries its selections (baseball/rule5/draft_results.py)."""
+    d, n = r5.get("draft") or {}, _r5_picks(r5)
+    if not n:
+        return f"The draft is scheduled for {long_date(r5['draft_date'])}."
+    held = (f"{d['mlb']} in the MLB phase and {d['aaa']} in the minor-league phase" if d["mlb"]
+            else f"{d['aaa']} in the minor-league phase; the MLB phase was not held")
+    return (f"Clubs selected {n} players on {long_date(d['date'])} ({held}), {d['board_pitchers'] + d['board_hitters']} of them from this board, "
+            "which is the pool as it stood before the draft.")
+
+
 def rule5() -> Static:
     """Default view: pitchers with 50 or more batters faced, every organization and role, sorted by Stuff+."""
     meta, pitchers, hitters = load("baseball/meta.json"), load("baseball/rule5_pitchers.json"), load("baseball/rule5_hitters.json")
@@ -143,10 +159,12 @@ def rule5() -> Static:
     summary = (f"{len(pitchers)} pitchers and {len(hitters)} hitters who played at Triple-A in {meta['season']} are likely eligible for the Rule 5 Draft "
                f"and not on a 40-man roster. Of the {len(rows)} pitchers who faced {R5_MIN} or more batters, {_player(top['player_id'], top['name'])} "
                f"({esc(top['org'])}) has the highest Stuff+ at {num(top['stuff_plus'], 0)}, and {average} grade at 100 or better, the average of a "
-               f"qualified MLB pitcher. The draft is scheduled for {long_date(r5['draft_date'])}.")
-    cols = [("Pitcher", "l"), ("Org", "l"), ("Age", ""), ("Role", "l"), ("BF", ""), ("Stuff+", ""), ("Loc+", ""), ("Pitching+", ""), ("K%", ""), ("BB%", ""),
+               f"qualified MLB pitcher. {_r5_draft(r5)}")
+    taken = bool(_r5_picks(r5))               # the script shows the column once the data carries the selections
+    cols = [("Pitcher", "l"), ("Org", "l"), *([("Taken by", "l")] if taken else []), ("Age", ""), ("Role", "l"), ("BF", ""), ("Stuff+", ""), ("Loc+", ""), ("Pitching+", ""), ("K%", ""), ("BB%", ""),
             ("K−BB%", ""), ("CSW%", ""), ("FB velo", ""), ("Best pitch", ""), ("MLB G", ""), ("Eligibility", "l")]
-    out = [[_player(r["player_id"], r["name"]), _text(r["org"]), _text(r["age"]), _text(r["role"]), _text(r["bf"]), num(r["stuff_plus"], 0),
+    out = [[_player(r["player_id"], r["name"]), _text(r["org"]), *([_text(r.get("drafted_by"))] if taken else []), _text(r["age"]), _text(r["role"]),
+            _text(r["bf"]), num(r["stuff_plus"], 0),
             num(r["loc_plus"], 0), num(r["pitching_plus"], 0), pct(r["k_pct"]), pct(r["bb_pct"]), pct(r["k_bb_pct"]), pct(r["csw_pct"]), num(r["fb_velo"]),
             f'{esc(r["best_pt"])} <span class="muted">{num(r["best_pt_stuff"], 0)}</span>' if r.get("best_pt") else DASH,
             _text(r["mlb_g"] or None), esc(r["status"])] for r in rows[:ROWS]]
