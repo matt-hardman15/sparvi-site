@@ -4,7 +4,7 @@
 # program's public portal page already shows; nothing here calls a projection tested.
 no-chart-libs: true
 title: "For football staffs"
-pagetitle: "Sparvi for football staffs: portal and roster analysis"
+pagetitle: "For football staffs: portal and roster analysis"
 description: "Sparvi is an analytics consulting service for football staffs: a portal board built around your roster, updated every morning, with a read on each name."
 ---
 
