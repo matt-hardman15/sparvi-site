@@ -61,6 +61,7 @@ PAGES = {
     "glossary.html": page("Glossary", sec(1) + sec(2) + sec(3), kg=False),
     "status.html": page("Data status", kg=False),
     "status/index.html": page("Data status", kg=False),
+    "staffs/index.html": page("For football staffs", sec(1) + sec(2) + sec(3), kg=False),
     "track-record/index.html": page("Track record", kg=False),
     "me/index.html": page("Me", sec(1) + sec(2) + sec(3), date="2026-12-01", head=NOINDEX, kg=False),
     "learn/epa/index.html": page("EPA", sec(1) + sec(2) + sec(3), date="2026-11-01", kg=False),
@@ -102,7 +103,7 @@ WITH_ADS = {"cfb/what-a-loss-costs/index.html": ["article_in_content", "above_ke
             "cfb/tools/portal-board.html": ["tool_below"], "cfb/tools/portal-compare.html": ["tool_below"],
             "cfb/teams/texas/index.html": ["page_mid", "page_end"], "cfb/players/c-d-3/index.html": ["page_end"],
             "learn/long/index.html": ["page_mid", "page_end"], "cbb/index.html": ["page_end"]}
-NEVER = {"about.html", "status.html", "status/index.html", "me/index.html", "cfb/hidden/index.html", "learn/stuff/index.html"} \
+NEVER = {"about.html", "status.html", "status/index.html", "me/index.html", "staffs/index.html", "cfb/hidden/index.html", "learn/stuff/index.html"} \
     | {r for r in PAGES if r.startswith("baseball/")}
 
 
@@ -191,7 +192,7 @@ def test_allowed_follows_exclude_sports():
     assert A.allowed(farm, PAGES[farm], tools=TOOLS) == {"article_in_content", "above_keep_going", "sidebar"}, "a tool that is an article"
     assert A.allowed("cfb/tools/matchup.html", PAGES["cfb/tools/matchup.html"], tools=TOOLS, exclude_sports=["cfb"]) == set()
     # never, whatever the list says: About, /me/, /status/, a noindex page
-    for rel in ("about.html", "me/index.html", "status.html", "status/index.html", "cfb/hidden/index.html"):
+    for rel in ("about.html", "me/index.html", "status.html", "status/index.html", "staffs/index.html", "cfb/hidden/index.html"):
         assert A.allowed(rel, PAGES[rel], tools=TOOLS + [rel]) == set(), rel
 
 
