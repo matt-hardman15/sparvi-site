@@ -468,6 +468,13 @@ def specialist_problems(d: dict, window: int, urls: dict) -> tuple[list[str], in
 OL_HEIGHT, OL_WEIGHT = (66, 84), (200, 420)      # a listed size a lineman can have (cfb/portal/linemen.py leaves out anything else)
 
 
+def rooms_index_matches(about: dict | None, doc: dict) -> bool:
+    """Whether the rooms index describes the model as the window's file does. The index carries everything in the file
+    except its programs, the players left out, and the two counts of draft declarations (cfb/portal/room.py `export`).
+    On Dec 14 2026 this compared the counts too, and stopped the first board that had them."""
+    return about == {k: v for k, v in doc.items() if k not in ("programs", "left_out", "declared", "declared_unlinked")}
+
+
 def lineman_problems(d: dict, window: int, urls: dict) -> tuple[list[str], int]:
     """(what is wrong with a linemen's file, players checked). One row an offensive lineman, tackles first and by name
     inside each (the listing ranks nobody), each with the path the registry holds; a roster line is a season of the
@@ -786,7 +793,7 @@ def portal(suite: Suite) -> None:
     ridx = "site/data/cfb/portal/rooms_index.json"
     for t in (suite.load(ridx)["windows"] if suite.path(ridx).exists() else []):
         doc = suite.load(f"site/data/cfb/portal/rooms_{t}.json")
-        if suite.load(ridx).get("about", {}).get(str(t)) != {k: v for k, v in doc.items() if k not in ("programs", "left_out")}:
+        if not rooms_index_matches(suite.load(ridx).get("about", {}).get(str(t)), doc):
             rp.append(f"{t}: the rooms index does not describe the model as the window's file does")
         bad, n = room_problems(suite.load(f"site/data/cfb/portal/rooms_{t}.json"), suite.load(f"site/data/cfb/portal/board_{t}.json"),
                                suite.load(f"site/data/cfb/portal/programs_{t}.json"))
