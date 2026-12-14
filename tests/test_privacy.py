@@ -53,6 +53,9 @@ def test_a_view_waits_for_a_person():
     html = (DOCS / "index.html").read_text(encoding="utf-8")
     assert '"data-auto-track", "false"' in html and "if (!navigator.webdriver)" in html
     assert '["scroll", "pointermove", "touchstart", "keydown"]' in html and "setTimeout(seen, 3000)" in html
+    # PERSON-OWN: the test asks for the page's own framework script, and the page names that script.
+    assert "!!window.bootstrap || !document.querySelector('script[src*=\"site_libs/bootstrap/\"]')" in html
+    assert re.search(r'<script[^>]*src="[^"]*site_libs/bootstrap/bootstrap\.min\.js"', html)
 
 
 STUB = """window.__sent = []; window.umami = { track: function () { window.__sent.push(["track"].concat([].slice.call(arguments))); },
@@ -61,8 +64,9 @@ var me = document.currentScript; if (!me || me.getAttribute("data-auto-track") !
 # (the stub records Umami's own automatic view unless the loader switched it off, as the real script would)
 
 
-def _visit(person: bool, query: str = ""):
-    """Load the home page as https://sparvi.io/ from docs/, with Umami's script replaced by a stub that records calls."""
+def _visit(person: bool, query: str = "", challenged: bool = False):
+    """Load the home page as https://sparvi.io/ from docs/, with Umami's script replaced by a stub that records calls.
+    `challenged`: the site's framework files answer as the edge answers a data-center browser, with a challenge page."""
     sync_api = pytest.importorskip("playwright.sync_api")
     import os
     with sync_api.sync_playwright() as pw:
@@ -74,6 +78,8 @@ def _visit(person: bool, query: str = ""):
         def serve(route):
             from urllib.parse import urlparse
             path = urlparse(route.request.url).path
+            if challenged and path.startswith("/site_libs/"):
+                return route.fulfill(status=403, body="<html>Just a moment...</html>", headers={"content-type": "text/html"})
             f = DOCS / (path.lstrip("/") or "index.html")
             if f.is_dir():
                 f = f / "index.html"
@@ -102,6 +108,13 @@ def _visit(person: bool, query: str = ""):
 def test_a_headless_browser_records_nothing():
     before, after = _visit(person=False)
     assert before == [] and after == []                     # not even after the three seconds
+
+
+def test_a_browser_whose_framework_files_were_challenged_records_nothing():
+    """PERSON-OWN: it hides automation, scrolls, moves the pointer and stays more than three seconds, as the Singapore
+    renderers of Dec 14 2026 did; the page's own script never ran, so no view is sent."""
+    before, after = _visit(person=True, challenged=True)
+    assert before == [] and after == []
 
 
 def test_a_person_scrolling_records_one_view_with_the_outreach_label():
@@ -170,13 +183,16 @@ def test_about_page_says_what_is_loaded():
 
 
 # ---- the ad code waits for a person too (REV-2) ----
-def _ad_requests(person: bool, switched_off: bool = False, slots: bool = False):
+def _ad_requests(person: bool, switched_off: bool = False, slots: bool = False, own: bool = True):
     """A small page as https://sparvi.io/: the rendered site's person test, then the ad code (the review code, or the
     slots' loader with one unit far down the page). Returns the requests made to the ad provider."""
     sync_api = pytest.importorskip("playwright.sync_api")
     import os
     html = (DOCS / "index.html").read_text(encoding="utf-8")
     helper = next(s for s in re.findall(r"<script>.*?</script>", html, re.S) if "window.sparviPerson = " in s)
+    # The page names the framework script, as every rendered page does; `own` says whether it ran (PERSON-OWN).
+    helper = ('<script defer src="/site_libs/bootstrap/bootstrap.min.js"></script>'
+              + ("<script>window.bootstrap = {};</script>" if own else "") + helper)
     client = "ca-pub-0000000000000000"
     if slots:
         body = '<p style="height:3000px">Text.</p>' + ads.slot("tool_below", "1111111111") + ads.loader(client)
@@ -213,6 +229,12 @@ def _ad_requests(person: bool, switched_off: bool = False, slots: bool = False):
 def test_ad_code_makes_no_request_for_an_automated_browser(slots):
     early, asked = _ad_requests(person=False, slots=slots)
     assert early == [] and asked == []                      # not even after the three seconds
+
+
+@pytest.mark.parametrize("slots", [False, True])
+def test_ad_code_makes_no_request_when_the_pages_own_script_never_ran(slots):
+    early, asked = _ad_requests(person=True, slots=slots, own=False)
+    assert early == [] and asked == []
 
 
 @pytest.mark.parametrize("slots", [False, True])
