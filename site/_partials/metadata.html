@@ -67,12 +67,21 @@ $endif$
 
 <!-- One test of "a person is here", shared by the visit count below and the ad code (site/build/ads.py; REV-2):
      sparviPerson(f) calls f once there has been a scroll, pointer move, touch or key press, or three seconds with the
-     page in view, and never for a browser driven by automation (navigator.webdriver). Nothing is sent or stored. -->
+     page in view, and never for a browser driven by automation (navigator.webdriver). Nothing is sent or stored.
+     PERSON-OWN (Dec 14 2026): and only on a page whose own framework script ran. A crawler that renders a copy of a
+     page from a data center has its requests for the site's files challenged at the edge, but the analytics script
+     comes from another host and counted it (261 "visitors" from Singapore in a few minutes that day). A page that
+     names the framework script and never ran it is not being read by a person. -->
 <script>
   (function () {
     var person = false, timer = null, waiting = [], SIGNS = ["scroll", "pointermove", "touchstart", "keydown"];
+    var own = function () { return !!window.bootstrap || !document.querySelector('script[src*="site_libs/bootstrap/"]'); };
     var seen = function () {
       if (person) return;
+      if (!own()) {                                  // not yet (the script is deferred), or never: ask once more at load
+        if (document.readyState !== "complete") window.addEventListener("load", seen, { once: true });
+        return;
+      }
       person = true; clearTimeout(timer);
       SIGNS.forEach(function (n) { window.removeEventListener(n, seen, true); });
       waiting.splice(0).forEach(function (f) { f(); });
