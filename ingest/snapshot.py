@@ -126,6 +126,8 @@ def cfb_player_tables() -> list[Table]:
     # Announcements ahead of the window (PORTAL-ANNOUNCED): each status is recorded when first seen. The coming window only.
     nxt = ss["portal"][-1]
     t += [Table(f"players_announced_{nxt}", OUT / f"announced_{nxt}.parquet", ("source", "source_id"))]
+    # Draft declarations ahead of the same season (PORTAL-DECLARED): recorded when first seen, as the announcements are.
+    t += [Table(f"players_declared_{nxt}", OUT / f"declared_{nxt}.parquet", ("source", "source_id"))]
     # A class that is still being recruited is re-ranked by the source in one sweep (the 2027 class on Dec 2 2026, the
     # start of the signing period: 2,370 of 2,942 rows, mostly rankings shifted by newly ranked players), so the
     # mass-update guard is off until the class is final. It had the table refused in the weekly refresh, and it would

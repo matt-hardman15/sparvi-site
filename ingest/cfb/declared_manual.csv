@@ -1,0 +1,6 @@
+# Draft declarations added or corrected by hand (PORTAL-DECLARED; ingest/cfb/declared.py). One row per player.
+# season: the season he would have played (the draft's year). status: declared | returning. announced: YYYY-MM-DD.
+# school: as CFBD names it. source_id: any stable text (e.g. name-school) for a declaration neither list has.
+# To correct one of the tracker's rows, give source_id as pfn:<the tracker's id>: filled fields replace the tracker's,
+# and the status not_listed leaves the row out. Say in a comment line where the fact was reported.
+season,source_id,name,position,school,class_year,status,announced
