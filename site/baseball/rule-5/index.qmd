@@ -23,7 +23,7 @@ Of {{< meta baseball.r5_n_qual_pitchers >}} unprotected Triple-A pitchers with a
 
 - **For pitchers, read the stuff before the stat line.** Triple-A Stuff+ carried into MLB results (r = {{< meta baseball.stuff_aaa_r_stuff >}} for pitchers who moved up) and Triple-A results didn't (r = {{< meta baseball.stuff_aaa_r_results >}}). An exposed reliever with MLB-average stuff is the classic Rule 5 pick, because a bullpen can carry him all season.
 - **For hitters, weight chase and contact quality over batting average or xwOBA.** [Swing decisions hold up from one sample to the next; short-run results don't.](/baseball/two-week-signal/) A Rule 5 hitter has to survive a full season on an MLB bench, so plate discipline is what keeps him there.
-- **Check the eligibility reason before acting on a name.** Eligibility here is estimated from signing dates and ages, so hover the status for the reasoning. The draft itself is in doubt: it's scheduled for {{< meta baseball.r5_draft >}}, but the MLB phase only happens if a labor deal is in place after the CBA expires {{< meta baseball.r5_cba >}}.
+- **Check the eligibility reason before acting on a name.** Eligibility here is estimated from signing dates and ages, so hover the status for the reasoning. The draft's MLB phase was not held on {{< meta baseball.r5_draft >}}: the labor agreement expired {{< meta baseball.r5_cba >}} with no new one in place. The minor-league phase went ahead that day, and [the board](/baseball/tools/rule-5.html) names the club that took each player selected from it.
 :::
 
 ```{=html}

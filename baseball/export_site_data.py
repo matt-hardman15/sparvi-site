@@ -21,6 +21,7 @@ import pandas as pd
 import yaml
 
 from backtest.gate import require_passing
+from baseball.rule5 import draft_results as r5draft
 from sparvi.config import ROOT, baseball, section
 from sparvi.io import tail_dates, write_json, write_numbers, write_records
 from sparvi.player_archive import archive, path_for
@@ -171,8 +172,13 @@ r5p = with_org(pr.merge(e5, on="player_id").merge(aaa_stuff, on="player_id", how
                .merge(best, on="player_id", how="left").merge(mlb_g, on="player_id", how="left"))
 r5p["k_bb_pct"] = r5p["k_pct"] - r5p["bb_pct"]
 r5p["mlb_g"] = r5p["mlb_g"].fillna(0).astype(int)
+# The draft's selections (baseball/rule5/draft_results.py): the club that took him, if one did. `org` stays the club
+# that left him unprotected, because the board is the pool as it stood before the draft.
+R5_PICKS = r5draft.load()
+R5_DRAFT = ["drafted_by", "drafted_phase"]
+r5p = r5draft.marks(r5p, R5_PICKS)
 cols = ["player_id", "name", "org", "team", "age", "role", "games", "games_started", "pitches", "bf", *GRADES,
-        "k_pct", "bb_pct", "k_bb_pct", "csw_pct", "fb_velo", "best_pt", "best_pt_stuff", "mlb_g", "status", "reason"]
+        "k_pct", "bb_pct", "k_bb_pct", "csw_pct", "fb_velo", "best_pt", "best_pt_stuff", "mlb_g", "status", "reason", *R5_DRAFT]
 write_records(OUT / "rule5_pitchers.json", r5p[cols].sort_values("player_id"), required=cols,
               not_null=["player_id", "name", "status", "reason", "role"], min_rows=50,
               digits=dict.fromkeys(GRADES, 1) | {"best_pt_stuff": 1, "k_pct": 4, "bb_pct": 4, "k_bb_pct": 4, "csw_pct": 4, "fb_velo": 1})
@@ -183,8 +189,9 @@ R5_LINE = ["avg", "obp", "slg", "hr", "sb", "cs", "positions", "n_positions", "p
            "def_e", "def_fpct", "c_sb", "c_cs", "c_cs_pct", "c_pb"]
 hs = pd.read_csv(R5 / "hitter_stats.csv")
 r5h = with_org(h.merge(e5, on="player_id").merge(hs[["player_id", *R5_LINE]], on="player_id", how="left"))
+r5h = r5draft.marks(r5h, R5_PICKS)
 cols = (["player_id", "name", "org", "team", "age", "position", "pa", "xwoba", "k_pct", "bb_pct"] + R5_HIT
-        + [f"{c}_pctl" for c in R5_HIT] + R5_LINE + ["status", "reason"])
+        + [f"{c}_pctl" for c in R5_HIT] + R5_LINE + ["status", "reason", *R5_DRAFT])
 write_records(OUT / "rule5_hitters.json", r5h[cols].sort_values("player_id"), required=cols,
               not_null=["player_id", "name", "status", "reason", "pos_group"], min_rows=50,
               digits={"xwoba": 3, "k_pct": 4, "bb_pct": 4, "chase_pct": 4, "zone_contact_pct": 4, "ev90": 1, "hard_hit_pct": 4,
@@ -365,6 +372,7 @@ meta = {
     "location_metrics": locm,
     "shape_results": strip(shape_res),
     "rule5": {"snapshot_date": r5res["snapshot_date"], "statuses": R5_STATUSES, "versatile_g": r5res["versatile_g"],
+              "draft": r5draft.summary(R5_PICKS, r5p, r5h),
               **section("baseball", "rule5")},
     # Snapshot calendars, for the date slider and for prorating pitch minimums at earlier dates.
     "snapshots": {lvl: {"dates": [pd.Timestamp(d).strftime("%Y-%m-%d") for d in g["snapshot_date"]], "team_games": g["team_games"].tolist(),
@@ -931,6 +939,19 @@ top_h = qh.sort_values("composite", ascending=False).head(5)
 if len(top_p) < 5 or len(top_h) < 5:
     raise StaleProse("Rule 5 article names five pitchers and five hitters.")
 val = r5res["validation"]
+# The draft-day check: what was held, and whether the board had the players who were taken.
+r5d = r5draft.summary(R5_PICKS, r5p, r5h)
+r5d_known = elig.merge(R5_PICKS[["player_id"]], on="player_id")          # selected players the board's pool covers
+r5d_missed = r5d_known[~r5d_known["status"].isin(R5_STATUSES)]
+if r5d["date"] != section("baseball", "rule5")["draft_date"]:
+    raise StaleProse("The Rule 5 pages describe the draft in sparvi.toml as held: record it with "
+                     "baseball/rule5/draft_results.py after it happens, or reword the pages for a draft still to come.")
+if r5d["mlb"] or not r5d["aaa"]:
+    raise StaleProse("Rule 5 article says the MLB phase was not held and the minor-league phase was.")
+if len(r5d_missed):
+    raise StaleProse(f"Rule 5 pages call the board the pool as it stood before the draft, but {r5d_missed['name'].iloc[0]} "
+                     "was drafted and the eligibility estimate had him off it: say so on the pages.")
+taken = lambda d: f"; taken by {d['drafted_by']}" if isinstance(d["drafted_by"], str) else ""  # noqa: E731
 if val["agreement"] < 0.8:
     raise StaleProse("Rule 5 method box says the eligibility estimate met the 80% validation target.")
 N |= {
@@ -940,8 +961,11 @@ N |= {
     "r5_n_pitchers": f"{len(r5p):,}", "r5_n_hitters": f"{len(r5h):,}",
     "r5_n_qual_pitchers": f"{len(qp):,}", "r5_n_qual_hitters": f"{len(qh):,}",
     "r5_n_stuff_100": f"{int((qp['stuff_plus'] >= 100).sum()):,}",
-    "r5_top_pitchers": "; ".join(f"{d['name']} ({d['org']}, {d['role']}, Stuff+ {d['stuff_plus']:.0f})" for _, d in top_p.iterrows()),
-    "r5_top_hitters": "; ".join(f"{d['name']} ({d['org']}, {d['position']}, {d['pa']} PA)" for _, d in top_h.iterrows()),
+    "r5_top_pitchers": "; ".join(f"{d['name']} ({d['org']}, {d['role']}, Stuff+ {d['stuff_plus']:.0f}{taken(d)})" for _, d in top_p.iterrows()),
+    "r5_top_hitters": "; ".join(f"{d['name']} ({d['org']}, {d['position']}, {d['pa']} PA{taken(d)})" for _, d in top_h.iterrows()),
+    "r5_draft_n": f"{r5d['aaa'] + r5d['mlb']:,}", "r5_draft_n_known": f"{len(r5d_known):,}",
+    "r5_draft_n_board": f"{r5d['board_pitchers'] + r5d['board_hitters']:,}",
+    "r5_draft_n_board_p": f"{r5d['board_pitchers']:,}", "r5_draft_n_board_h": f"{r5d['board_hitters']:,}",
     "r5_n_mlb_time": f"{int((r5p['mlb_g'] > 0).sum()):,}",
     "r5_n_likely": f"{int((r5p['status'] == 'Likely eligible').sum() + (r5h['status'] == 'Likely eligible').sum()):,}",
     "r5_n_unknown": f"{int((r5p['status'] == 'Unknown').sum() + (r5h['status'] == 'Unknown').sum()):,}",

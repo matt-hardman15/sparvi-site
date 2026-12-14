@@ -130,6 +130,37 @@ def test_grade_that_differs_between_tools_fails(root, tmp_path):
     assert "Pitchers' Stuff+, Location+, Pitching+ equal their Triple-A leaderboard grades (MLB scale)" in failed(results)
 
 
+DRAFT_CHECK = "A player taken in the draft went to another organization, and the page's counts are the rows' counts"
+
+
+def test_a_draft_mark_that_cannot_be_right_fails(root, tmp_path):
+    """The draft marks (M2 draft-day check): passes when a selection names another club and the counts agree; fails when a
+    player is "taken" by the club that left him unprotected, and when the page's count is not the rows' count."""
+    def record(n):
+        def fn(meta):
+            meta["rule5"]["draft"] = {"date": "2026-12-09", "mlb": 0, "aaa": 61, "board_pitchers": n, "board_hitters": 0}
+        return fn
+
+    def mark(to):
+        def fn(rows):
+            for r in rows:
+                r["drafted_by"], r["drafted_phase"] = None, None
+            other = next(r["org"] for r in rows if r["org"] != rows[0]["org"])
+            rows[0]["drafted_by"], rows[0]["drafted_phase"] = (other if to == "other" else rows[0]["org"]), "AAA"
+        return fn
+    edit(root, "meta", record(1))
+    edit(root, "rule5_pitchers", mark("other"))
+    ok, results = run(root, tmp_path)
+    assert results[DRAFT_CHECK]["ok"] is True, results[DRAFT_CHECK]
+    edit(root, "rule5_pitchers", mark("same"))
+    ok, results = run(root, tmp_path)
+    assert not ok and DRAFT_CHECK in failed(results)
+    edit(root, "rule5_pitchers", mark("other"))
+    edit(root, "meta", record(2))
+    ok, results = run(root, tmp_path)
+    assert not ok and DRAFT_CHECK in failed(results)
+
+
 def test_duplicates_decreasing_counts_and_bad_intervals_fail(root, tmp_path):
     edit(root, "stuff_pitchers", lambda rows: rows.append(dict(rows[0])))
 

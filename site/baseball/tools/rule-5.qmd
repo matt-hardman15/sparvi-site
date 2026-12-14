@@ -30,10 +30,18 @@ Every {{< meta baseball.season >}} Triple-A player who is [likely eligible](/lea
                pos: POS.some(([k]) => k === U.get("pos")) ? U.get("pos") : DEF.pos,
                min: U.get("min") == null ? null : +U.get("min"), agemax: U.get("agemax") == null ? null : +U.get("agemax") };
   const ap = f.apDate;
+  // The draft's selections, once the data carries them (baseball/rule5/draft_results.py).
+  const DR = R5.draft, DRAFT = !!DR && DR.aaa + DR.mlb > 0;
   if (R5.snapshot_date <= R5.protection_deadline) {
     document.getElementById("r5banner").replaceChildren(S.el("div", { class: "flag-list" },
       S.el("strong", {}, "Preliminary. "),
       `Rosters as of ${ap(R5.snapshot_date)}; clubs can protect players until the ${ap(R5.protection_deadline)} deadline, so some names here will be added to 40-man rosters. The board is final once it's rebuilt after the deadline.`));
+  } else if (DRAFT) {
+    const phase = DR.mlb ? `${DR.mlb} in the MLB phase and ${DR.aaa} in the minor-league phase`
+      : `${DR.aaa} in the minor-league phase; the MLB phase was not held`;
+    document.getElementById("r5banner").replaceChildren(S.el("div", { class: "flag-list" },
+      S.el("strong", {}, "After the draft. "),
+      `Clubs selected ${DR.aaa + DR.mlb} players on ${ap(DR.date)} (${phase}). ${DR.board_pitchers + DR.board_hitters} of them are on this board, which is the pool as it stood before the draft: the Taken by column names the club that selected each, and Org is the club that left him unprotected.`));
   }
   const orgs = [...new Set(pitchers.concat(hitters).map(d => d.org))].filter(Boolean).sort();
   const c = document.getElementById("c");
@@ -53,7 +61,9 @@ Every {{< meta baseball.season >}} Triple-A player who is [likely eligible](/lea
   const pc = (key, label, title) => ({ key, label, fmt: v => v == null ? "—" : Math.round(v), heat: "pct", heatVal: r => r[key], title: (title ? title + ". " : "") + AAA_PCT + "." });
   const pCols = [
     { key: "name", label: "Pitcher", align: "l", html: r => S.playerLink(r.player_id, r.name) },
-    { key: "org", label: "Org", align: "l" }, { key: "age", label: "Age" },
+    { key: "org", label: "Org", align: "l" },
+    ...(DRAFT ? [{ key: "drafted_by", label: "Taken by", align: "l", title: "The club that selected him in the Rule 5 Draft. Org is the club that left him unprotected." }] : []),
+    { key: "age", label: "Age" },
     { key: "role", label: "Role", align: "l", title: "SP starter · RP reliever · Swing (see glossary)" },
     { key: "bf", label: "BF" },
     { key: "stuff_plus", label: "Stuff+", heat: "plus", fmt: v => f.num(v, 0), title: `What the ball does: velocity, movement, spin, release. ${MLB_SCALE}. Qualified Triple-A pitchers average ${aaaAvg("stuff")}.` },
@@ -74,7 +84,9 @@ Every {{< meta baseball.season >}} Triple-A player who is [likely eligible](/lea
     : `${r.def_pos} ${r.def_fpct == null ? "—" : f.woba(r.def_fpct)}, ${r.def_e} E`;
   const hCols = [
     { key: "name", label: "Hitter", align: "l", html: r => S.playerLink(r.player_id, r.name) },
-    { key: "org", label: "Org", align: "l" }, { key: "age", label: "Age" },
+    { key: "org", label: "Org", align: "l" },
+    ...(DRAFT ? [{ key: "drafted_by", label: "Taken by", align: "l", title: "The club that selected him in the Rule 5 Draft. Org is the club that left him unprotected." }] : []),
+    { key: "age", label: "Age" },
     { key: "pa", label: "PA" },
     pc("chase_pct_pctl", "Chase pctl", "Higher = chases less"),
     pc("zone_contact_pct_pctl", "Z-Contact pctl"), pc("ev90_pctl", "EV90 pctl", "90th-percentile exit velocity"),
@@ -131,5 +143,5 @@ K−BB ${f.pct(d.k_bb_pct)} · ${d.bf} BF`
 ::: {.note}
 **Scales.** Stuff+, Loc+, Pitching+, and the best pitch's grade are on the **MLB scale**: 100 is the average qualified MLB pitcher of {{< meta baseball.scale_ref_season >}} and 10 points is one standard deviation, so 100 here means major-league-average, and the typical qualified Triple-A pitcher is about {{< meta baseball.stuff_aaa_mean >}} Stuff+, {{< meta baseball.loc_mean_aaa_cur >}} Location+, and {{< meta baseball.pitching_mean_aaa_cur >}} Pitching+ (Pitching+ is its own model; shortfalls in stuff and location add up, so its Triple-A average is below both). Hitters' percentile columns are on the **Triple-A scale**: percentiles among qualified Triple-A hitters. Rates, velocity, and slash lines are raw Triple-A numbers.
 
-{{< meta baseball.season >}} regular-season Triple-A data. 40-man rosters as of {{< meta baseball.r5_snapshot >}}; the protection deadline is {{< meta baseball.r5_deadline >}} and the Rule 5 Draft is scheduled for {{< meta baseball.r5_draft >}}. Players who elected free agency after the season or were released aren't under contract and can't be drafted, so they're excluded. Hitters' lines, positions, and fielding are {{< meta baseball.season >}} Triple-A season totals from the MLB Stats API; fielding percentage counts errors, not range, so read it as a check, not a grade. Eligibility statuses: **Eligible** (signing date and age known), **Likely eligible** (signing date estimated from the draft year), **Unknown** (no signing record found). How the estimate works and how it checked out: [method](/baseball/rule-5/#method).
+{{< meta baseball.season >}} regular-season Triple-A data. 40-man rosters as of {{< meta baseball.r5_snapshot >}}; the protection deadline was {{< meta baseball.r5_deadline >}}, and the Rule 5 Draft's minor-league phase was held {{< meta baseball.r5_draft >}} (the MLB phase was not held, with no labor agreement in place after {{< meta baseball.r5_cba >}}). The board is the pool as it stood before the draft. Players who elected free agency after the season or were released aren't under contract and can't be drafted, so they're excluded. Hitters' lines, positions, and fielding are {{< meta baseball.season >}} Triple-A season totals from the MLB Stats API; fielding percentage counts errors, not range, so read it as a check, not a grade. Eligibility statuses: **Eligible** (signing date and age known), **Likely eligible** (signing date estimated from the draft year), **Unknown** (no signing record found). How the estimate works and how it checked out: [method](/baseball/rule-5/#method).
 :::
