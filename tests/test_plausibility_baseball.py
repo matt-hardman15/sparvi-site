@@ -148,7 +148,11 @@ def test_a_draft_mark_that_cannot_be_right_fails(root, tmp_path):
             other = next(r["org"] for r in rows if r["org"] != rows[0]["org"])
             rows[0]["drafted_by"], rows[0]["drafted_phase"] = (other if to == "other" else rows[0]["org"]), "AAA"
         return fn
+    def clear(rows):                         # the committed board has real marks since the refresh of Dec 14 2026
+        for r in rows:
+            r["drafted_by"], r["drafted_phase"] = None, None
     edit(root, "meta", record(1))
+    edit(root, "rule5_hitters", clear)
     edit(root, "rule5_pitchers", mark("other"))
     ok, results = run(root, tmp_path)
     assert results[DRAFT_CHECK]["ok"] is True, results[DRAFT_CHECK]
