@@ -6,6 +6,10 @@
 #            "Calvin" he was linked to the only Calvin Smith on a roster, a running back at SE Louisiana (Dec 8 2026).
 # on3:317213 the wire's Hank Brown is a receiver from Sioux Falls (Division II, no roster here); he was linked to the
 #            only Hank Brown on a roster, Iowa's quarterback (Dec 8 2026).
+# on3:82333  Marcel Reed, Texas A&M quarterback: the wire reported on Nov 30 2026 that he would enter. He answered
+#            the same day that it was news to him and his father told KBTX it was not true; no entry or
+#            announcement has followed, so he is left out (Dec 14 2026). Remove this row if he enters.
 season,source_id,firstName,lastName,position,origin,status,announced,withdrawn
 2027,on3:17394,Trey,Smith,,,,,
 2027,on3:317213,,,,,not_listed,,
+2027,on3:82333,,,,,not_listed,,
