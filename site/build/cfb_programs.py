@@ -164,6 +164,47 @@ def declared_line(names: list[str], what: str) -> str:
     return f'<p class="muted">Declared for the NFL draft, so counted as leaving{what}: {e(", ".join(names))}.</p>' if names else ""
 
 
+OL_NAME = {"OT": "Tackle", "IOL": "Interior"}
+NO_LINE_STATS = ("The record has no statistics for offensive linemen: no snaps, starts, pressures allowed or grades. So nothing here is ranked, "
+                 "and no share of the line is given. A listed size is the school's, not a measurement.")
+
+
+def line_html(team: str, linemen: dict | None, team_link) -> str:
+    """The program's offensive line in the portal (Matt, Dec 14 2026): the linemen listed as leaving it and those
+    committed to it, from the linemen's file, each with what the rosters say of him and nothing else, and the linemen
+    who have declared for the draft. On every program's page, also when nobody is listed, so the section is where a
+    reader looks. Tackles first and by name, as the file has them: the listing ranks nobody."""
+    if not linemen:
+        return ""
+    ps = linemen.get("players") or []
+    out_, in_ = [p for p in ps if p["from"] == team], [p for p in ps if p.get("dest") == team]
+
+    def who(p: dict) -> str:
+        return f'<a href="/{cp.PREFIX}{e(p["url"])}/">{e(p["name"])}</a>' + (' <span class="muted">(announced)</span>' if p.get("st") == "announced" else "")
+
+    def size(p: dict) -> str:
+        return ", ".join(x for x in (cp.height(p.get("ht")), f"{p['wt']} lb" if p.get("wt") else None) if x) or "—"
+
+    def left(p: dict) -> str:
+        return "—" if p.get("left") is None else str(p["left"])
+    out = ['<h2 id="line">Offensive line: in the portal and committed</h2>']
+    said = [cp.count(len(out_), f"offensive lineman from {e(team)} is", f"offensive linemen from {e(team)} are") + " in the transfer portal" if out_
+            else f"No offensive lineman from {e(team)} is in the transfer portal",
+            (cp.count(len(in_), "has", "have") + " committed to it") if in_ else ("none has committed to it" if not out_ else "none has committed to it so far")]
+    out.append(f"<p>{said[0]}, and {said[1]}{'' if in_ or out_ else ', so far'}.</p>")
+    if out_:
+        out.append("<p><strong>In the portal</strong></p>" + cp._table(
+            ["Player", "Position", "Listed size", "Seasons left", "Committed to"],
+            [[who(p), OL_NAME.get(p["pos"], e(p["pos"])), e(size(p)), left(p), team_link(p.get("dest"))] for p in out_]))
+    if in_:
+        out.append("<p><strong>Committed</strong></p>" + cp._table(
+            ["Player", "Position", "From", "Level", "Listed size", "Seasons left"],
+            [[who(p), OL_NAME.get(p["pos"], e(p["pos"])), team_link(p["from"]), e(cp.LEVEL.get(p["lvl"], p["lvl"])), e(size(p)), left(p)] for p in in_], left=3))
+    out.append(declared_line([f"{v['name']} ({v['pos']})" for v in linemen.get("declared", []) if v["from"] == team], ""))
+    out.append(f'<p class="caption">{NO_LINE_STATS} <a href="/{cp.PREFIX}">Every portal player</a>, offensive linemen among them.</p>')
+    return "".join(out)
+
+
 def body(P: dict, slug: str, head: dict, board: dict, by_id: dict, rooms: dict | None, defense: dict | None, moved: dict | None, team_link,
          linemen: dict | None = None) -> str:
     team, window = P["team"], cp.window_label(head["opens"])
@@ -198,10 +239,7 @@ def body(P: dict, slug: str, head: dict, board: dict, by_id: dict, rooms: dict |
         out.append(f"<p>{e(open_text(pos, (P.get('open') or {}).get(pos), (P.get('open_portal') or {}).get(pos)))}</p>")
         out.append(room_html(team, pos, rooms))
         out.append(fit_html(P, pos, board, by_id, team_link))
-    line = [f"{v['name']} ({v['pos']})" for v in (linemen or {}).get("declared", []) if v["from"] == team]
-    if line:
-        out.append('<h3 id="ol">Offensive line</h3>')
-        out.append(declared_line(line, " (the record has no statistics for offensive linemen, so no share is given)"))
+    out.append(line_html(team, linemen, team_link))
 
     if defense:
         D = next((x for x in defense.get("programs") or [] if x["team"] == team), None)
