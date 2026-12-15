@@ -1,0 +1,330 @@
+sport,position,group,n,percentile,dollars,start,end
+Football,Quarterback,FBS: A4,207,90,1052428,2026-01-01,2026-11-30
+Football,Quarterback,FBS: A4,207,75,317775,2026-01-01,2026-11-30
+Football,Quarterback,FBS: A4,207,50,77625,2026-01-01,2026-11-30
+Football,Quarterback,FBS: A4,207,25,11100,2026-01-01,2026-11-30
+Football,Quarterback,FBS: A4,207,10,1570,2026-01-01,2026-11-30
+Football,Running Back,FBS: A4,270,90,215002,2026-01-01,2026-11-30
+Football,Running Back,FBS: A4,270,75,99962,2026-01-01,2026-11-30
+Football,Running Back,FBS: A4,270,50,26530,2026-01-01,2026-11-30
+Football,Running Back,FBS: A4,270,25,3086,2026-01-01,2026-11-30
+Football,Running Back,FBS: A4,270,10,1500,2026-01-01,2026-11-30
+Football,Wide Receiver,FBS: A4,465,90,264637,2026-01-01,2026-11-30
+Football,Wide Receiver,FBS: A4,465,75,102550,2026-01-01,2026-11-30
+Football,Wide Receiver,FBS: A4,465,50,33000,2026-01-01,2026-11-30
+Football,Wide Receiver,FBS: A4,465,25,4000,2026-01-01,2026-11-30
+Football,Wide Receiver,FBS: A4,465,10,1500,2026-01-01,2026-11-30
+Football,Tight End,FBS: A4,247,90,161402,2026-01-01,2026-11-30
+Football,Tight End,FBS: A4,247,75,85285,2026-01-01,2026-11-30
+Football,Tight End,FBS: A4,247,50,25000,2026-01-01,2026-11-30
+Football,Tight End,FBS: A4,247,25,2686,2026-01-01,2026-11-30
+Football,Tight End,FBS: A4,247,10,1560,2026-01-01,2026-11-30
+Football,Offensive Lineman,FBS: A4,639,90,238822,2026-01-01,2026-11-30
+Football,Offensive Lineman,FBS: A4,639,75,100000,2026-01-01,2026-11-30
+Football,Offensive Lineman,FBS: A4,639,50,25000,2026-01-01,2026-11-30
+Football,Offensive Lineman,FBS: A4,639,25,2151,2026-01-01,2026-11-30
+Football,Offensive Lineman,FBS: A4,639,10,1550,2026-01-01,2026-11-30
+Football,Defensive Lineman,FBS: A4,630,90,250010,2026-01-01,2026-11-30
+Football,Defensive Lineman,FBS: A4,630,75,104247,2026-01-01,2026-11-30
+Football,Defensive Lineman,FBS: A4,630,50,30000,2026-01-01,2026-11-30
+Football,Defensive Lineman,FBS: A4,630,25,2312,2026-01-01,2026-11-30
+Football,Defensive Lineman,FBS: A4,630,10,1500,2026-01-01,2026-11-30
+Football,Linebacker,FBS: A4,419,90,250120,2026-01-01,2026-11-30
+Football,Linebacker,FBS: A4,419,75,100000,2026-01-01,2026-11-30
+Football,Linebacker,FBS: A4,419,50,25000,2026-01-01,2026-11-30
+Football,Linebacker,FBS: A4,419,25,1600,2026-01-01,2026-11-30
+Football,Linebacker,FBS: A4,419,10,1500,2026-01-01,2026-11-30
+Football,Defensive Back,FBS: A4,694,90,214250,2026-01-01,2026-11-30
+Football,Defensive Back,FBS: A4,694,75,100000,2026-01-01,2026-11-30
+Football,Defensive Back,FBS: A4,694,50,26500,2026-01-01,2026-11-30
+Football,Defensive Back,FBS: A4,694,25,2100,2026-01-01,2026-11-30
+Football,Defensive Back,FBS: A4,694,10,1500,2026-01-01,2026-11-30
+Football,Kicker,FBS: A4,90,75,31206,2026-01-01,2026-11-30
+Football,Kicker,FBS: A4,90,50,7250,2026-01-01,2026-11-30
+Football,Kicker,FBS: A4,90,25,1570,2026-01-01,2026-11-30
+Football,Punter,FBS: A4,37,50,2600,2026-01-01,2026-11-30
+Football,Long Snapper,FBS: A4,48,75,10125,2026-01-01,2026-11-30
+Football,Long Snapper,FBS: A4,48,50,2010,2026-01-01,2026-11-30
+Football,Long Snapper,FBS: A4,48,25,1500,2026-01-01,2026-11-30
+Football,Position Unspecified,FBS: A4,407,90,50000,2026-01-01,2026-11-30
+Football,Position Unspecified,FBS: A4,407,75,9655,2026-01-01,2026-11-30
+Football,Position Unspecified,FBS: A4,407,50,1600,2026-01-01,2026-11-30
+Football,Position Unspecified,FBS: A4,407,25,1500,2026-01-01,2026-11-30
+Football,Position Unspecified,FBS: A4,407,10,1000,2026-01-01,2026-11-30
+Football,Quarterback,FBS: Non-A4,102,90,15642,2026-01-01,2026-11-30
+Football,Quarterback,FBS: Non-A4,102,75,3045,2026-01-01,2026-11-30
+Football,Quarterback,FBS: Non-A4,102,50,1560,2026-01-01,2026-11-30
+Football,Quarterback,FBS: Non-A4,102,25,1500,2026-01-01,2026-11-30
+Football,Quarterback,FBS: Non-A4,102,10,1500,2026-01-01,2026-11-30
+Football,Running Back,FBS: Non-A4,123,90,4909,2026-01-01,2026-11-30
+Football,Running Back,FBS: Non-A4,123,75,1600,2026-01-01,2026-11-30
+Football,Running Back,FBS: Non-A4,123,50,1500,2026-01-01,2026-11-30
+Football,Running Back,FBS: Non-A4,123,25,1500,2026-01-01,2026-11-30
+Football,Running Back,FBS: Non-A4,123,10,1500,2026-01-01,2026-11-30
+Football,Wide Receiver,FBS: Non-A4,240,90,3298,2026-01-01,2026-11-30
+Football,Wide Receiver,FBS: Non-A4,240,75,1600,2026-01-01,2026-11-30
+Football,Wide Receiver,FBS: Non-A4,240,50,1560,2026-01-01,2026-11-30
+Football,Wide Receiver,FBS: Non-A4,240,25,1500,2026-01-01,2026-11-30
+Football,Wide Receiver,FBS: Non-A4,240,10,1500,2026-01-01,2026-11-30
+Football,Tight End,FBS: Non-A4,132,90,3000,2026-01-01,2026-11-30
+Football,Tight End,FBS: Non-A4,132,75,1586,2026-01-01,2026-11-30
+Football,Tight End,FBS: Non-A4,132,50,1560,2026-01-01,2026-11-30
+Football,Tight End,FBS: Non-A4,132,25,1500,2026-01-01,2026-11-30
+Football,Tight End,FBS: Non-A4,132,10,1500,2026-01-01,2026-11-30
+Football,Offensive Lineman,FBS: Non-A4,313,90,1650,2026-01-01,2026-11-30
+Football,Offensive Lineman,FBS: Non-A4,313,75,1580,2026-01-01,2026-11-30
+Football,Offensive Lineman,FBS: Non-A4,313,50,1560,2026-01-01,2026-11-30
+Football,Offensive Lineman,FBS: Non-A4,313,25,1500,2026-01-01,2026-11-30
+Football,Offensive Lineman,FBS: Non-A4,313,10,1500,2026-01-01,2026-11-30
+Football,Defensive Lineman,FBS: Non-A4,290,90,3000,2026-01-01,2026-11-30
+Football,Defensive Lineman,FBS: Non-A4,290,75,1600,2026-01-01,2026-11-30
+Football,Defensive Lineman,FBS: Non-A4,290,50,1570,2026-01-01,2026-11-30
+Football,Defensive Lineman,FBS: Non-A4,290,25,1500,2026-01-01,2026-11-30
+Football,Defensive Lineman,FBS: Non-A4,290,10,1500,2026-01-01,2026-11-30
+Football,Linebacker,FBS: Non-A4,210,90,3100,2026-01-01,2026-11-30
+Football,Linebacker,FBS: Non-A4,210,75,1600,2026-01-01,2026-11-30
+Football,Linebacker,FBS: Non-A4,210,50,1550,2026-01-01,2026-11-30
+Football,Linebacker,FBS: Non-A4,210,25,1500,2026-01-01,2026-11-30
+Football,Linebacker,FBS: Non-A4,210,10,1500,2026-01-01,2026-11-30
+Football,Defensive Back,FBS: Non-A4,343,90,3000,2026-01-01,2026-11-30
+Football,Defensive Back,FBS: Non-A4,343,75,1600,2026-01-01,2026-11-30
+Football,Defensive Back,FBS: Non-A4,343,50,1550,2026-01-01,2026-11-30
+Football,Defensive Back,FBS: Non-A4,343,25,1500,2026-01-01,2026-11-30
+Football,Defensive Back,FBS: Non-A4,343,10,1500,2026-01-01,2026-11-30
+Football,Kicker,FBS: Non-A4,50,75,1595,2026-01-01,2026-11-30
+Football,Kicker,FBS: Non-A4,50,50,1570,2026-01-01,2026-11-30
+Football,Kicker,FBS: Non-A4,50,25,1500,2026-01-01,2026-11-30
+Football,Punter,FBS: Non-A4,25,50,1500,2026-01-01,2026-11-30
+Football,Long Snapper,FBS: Non-A4,26,50,1560,2026-01-01,2026-11-30
+Football,Position Unspecified,FBS: Non-A4,203,90,1636,2026-01-01,2026-11-30
+Football,Position Unspecified,FBS: Non-A4,203,75,1580,2026-01-01,2026-11-30
+Football,Position Unspecified,FBS: Non-A4,203,50,1560,2026-01-01,2026-11-30
+Football,Position Unspecified,FBS: Non-A4,203,25,1500,2026-01-01,2026-11-30
+Football,Position Unspecified,FBS: Non-A4,203,10,1500,2026-01-01,2026-11-30
+Football,Quarterback,FCS: Non-A4,39,50,3500,2026-01-01,2026-11-30
+Football,Running Back,FCS: Non-A4,25,50,2500,2026-01-01,2026-11-30
+Football,Wide Receiver,FCS: Non-A4,39,50,2000,2026-01-01,2026-11-30
+Football,Tight End,FCS: Non-A4,15,50,3000,2026-01-01,2026-11-30
+Football,Offensive Lineman,FCS: Non-A4,45,75,4298,2026-01-01,2026-11-30
+Football,Offensive Lineman,FCS: Non-A4,45,50,1500,2026-01-01,2026-11-30
+Football,Offensive Lineman,FCS: Non-A4,45,25,200,2026-01-01,2026-11-30
+Football,Defensive Lineman,FCS: Non-A4,39,50,1900,2026-01-01,2026-11-30
+Football,Linebacker,FCS: Non-A4,33,50,3500,2026-01-01,2026-11-30
+Football,Defensive Back,FCS: Non-A4,36,50,2440,2026-01-01,2026-11-30
+Football,Position Unspecified,FCS: Non-A4,19,50,955,2026-01-01,2026-11-30
+Men's Basketball,Southeastern Conference,,155,90,79980,2025-06-11,2026-04-06
+Men's Basketball,Southeastern Conference,,155,75,34850,2025-06-11,2026-04-06
+Men's Basketball,Southeastern Conference,,155,50,10320,2025-06-11,2026-04-06
+Men's Basketball,Southeastern Conference,,155,25,3355,2025-06-11,2026-04-06
+Men's Basketball,Southeastern Conference,,155,10,1235,2025-06-11,2026-04-06
+Men's Basketball,Big Ten Conference,,144,90,100000,2025-06-11,2026-04-06
+Men's Basketball,Big Ten Conference,,144,75,40188,2025-06-11,2026-04-06
+Men's Basketball,Big Ten Conference,,144,50,9100,2025-06-11,2026-04-06
+Men's Basketball,Big Ten Conference,,144,25,3750,2025-06-11,2026-04-06
+Men's Basketball,Big Ten Conference,,144,10,1500,2025-06-11,2026-04-06
+Men's Basketball,Big 12 Conference,,112,90,134091,2025-06-11,2026-04-06
+Men's Basketball,Big 12 Conference,,112,75,27500,2025-06-11,2026-04-06
+Men's Basketball,Big 12 Conference,,112,50,10000,2025-06-11,2026-04-06
+Men's Basketball,Big 12 Conference,,112,25,4194,2025-06-11,2026-04-06
+Men's Basketball,Big 12 Conference,,112,10,1650,2025-06-11,2026-04-06
+Men's Basketball,Atlantic Coast Conference,,95,75,21622,2025-06-11,2026-04-06
+Men's Basketball,Atlantic Coast Conference,,95,50,6250,2025-06-11,2026-04-06
+Men's Basketball,Atlantic Coast Conference,,95,25,1762,2025-06-11,2026-04-06
+Men's Basketball,Non-A4,,458,90,30375,2025-06-11,2026-04-06
+Men's Basketball,Non-A4,,458,75,12630,2025-06-11,2026-04-06
+Men's Basketball,Non-A4,,458,50,5000,2025-06-11,2026-04-06
+Men's Basketball,Non-A4,,458,25,1250,2025-06-11,2026-04-06
+Men's Basketball,Non-A4,,458,10,500,2025-06-11,2026-04-06
+Women's Basketball,Southeastern Conference,,122,90,49575,2025-06-11,2026-04-06
+Women's Basketball,Southeastern Conference,,122,75,18225,2025-06-11,2026-04-06
+Women's Basketball,Southeastern Conference,,122,50,7370,2025-06-11,2026-04-06
+Women's Basketball,Southeastern Conference,,122,25,5000,2025-06-11,2026-04-06
+Women's Basketball,Southeastern Conference,,122,10,1518,2025-06-11,2026-04-06
+Women's Basketball,Big Ten Conference,,162,90,40930,2025-06-11,2026-04-06
+Women's Basketball,Big Ten Conference,,162,75,18739,2025-06-11,2026-04-06
+Women's Basketball,Big Ten Conference,,162,50,8820,2025-06-11,2026-04-06
+Women's Basketball,Big Ten Conference,,162,25,3992,2025-06-11,2026-04-06
+Women's Basketball,Big Ten Conference,,162,10,1502,2025-06-11,2026-04-06
+Women's Basketball,Big 12 Conference,,97,75,12000,2025-06-11,2026-04-06
+Women's Basketball,Big 12 Conference,,97,50,6250,2025-06-11,2026-04-06
+Women's Basketball,Big 12 Conference,,97,25,4600,2025-06-11,2026-04-06
+Women's Basketball,Atlantic Coast Conference,,100,90,42175,2025-06-11,2026-04-06
+Women's Basketball,Atlantic Coast Conference,,100,75,17732,2025-06-11,2026-04-06
+Women's Basketball,Atlantic Coast Conference,,100,50,7130,2025-06-11,2026-04-06
+Women's Basketball,Atlantic Coast Conference,,100,25,2011,2025-06-11,2026-04-06
+Women's Basketball,Atlantic Coast Conference,,100,10,592,2025-06-11,2026-04-06
+Women's Basketball,Non-A4,,315,90,8472,2025-06-11,2026-04-06
+Women's Basketball,Non-A4,,315,75,4000,2025-06-11,2026-04-06
+Women's Basketball,Non-A4,,315,50,1250,2025-06-11,2026-04-06
+Women's Basketball,Non-A4,,315,25,600,2025-06-11,2026-04-06
+Women's Basketball,Non-A4,,315,10,170,2025-06-11,2026-04-06
+Baseball,A4,,711,90,50000,2025-06-11,2026-06-30
+Baseball,A4,,711,75,20120,2025-06-11,2026-06-30
+Baseball,A4,,711,50,8000,2025-06-11,2026-06-30
+Baseball,A4,,711,25,1495,2025-06-11,2026-06-30
+Baseball,A4,,711,10,595,2025-06-11,2026-06-30
+Baseball,Non-A4,,190,90,6257,2025-06-11,2026-06-30
+Baseball,Non-A4,,190,75,3000,2025-06-11,2026-06-30
+Baseball,Non-A4,,190,50,1000,2025-06-11,2026-06-30
+Baseball,Non-A4,,190,25,341,2025-06-11,2026-06-30
+Baseball,Non-A4,,190,10,92,2025-06-11,2026-06-30
+Women's Volleyball,A4,,423,90,18058,2025-06-11,2026-06-30
+Women's Volleyball,A4,,423,75,8000,2025-06-11,2026-06-30
+Women's Volleyball,A4,,423,50,3200,2025-06-11,2026-06-30
+Women's Volleyball,A4,,423,25,1000,2025-06-11,2026-06-30
+Women's Volleyball,A4,,423,10,300,2025-06-11,2026-06-30
+Women's Volleyball,Non-A4,,218,90,3650,2025-06-11,2026-06-30
+Women's Volleyball,Non-A4,,218,75,1900,2025-06-11,2026-06-30
+Women's Volleyball,Non-A4,,218,50,650,2025-06-11,2026-06-30
+Women's Volleyball,Non-A4,,218,25,158,2025-06-11,2026-06-30
+Women's Volleyball,Non-A4,,218,10,50,2025-06-11,2026-06-30
+Softball,A4,,408,90,21826,2025-06-11,2026-06-30
+Softball,A4,,408,75,7448,2025-06-11,2026-06-30
+Softball,A4,,408,50,2500,2025-06-11,2026-06-30
+Softball,A4,,408,25,915,2025-06-11,2026-06-30
+Softball,A4,,408,10,250,2025-06-11,2026-06-30
+Softball,Non-A4,,173,90,2485,2025-06-11,2026-06-30
+Softball,Non-A4,,173,75,1150,2025-06-11,2026-06-30
+Softball,Non-A4,,173,50,500,2025-06-11,2026-06-30
+Softball,Non-A4,,173,25,100,2025-06-11,2026-06-30
+Softball,Non-A4,,173,10,34,2025-06-11,2026-06-30
+Women's Soccer,A4,,363,90,10000,2025-06-11,2026-06-30
+Women's Soccer,A4,,363,75,4975,2025-06-11,2026-06-30
+Women's Soccer,A4,,363,50,1500,2025-06-11,2026-06-30
+Women's Soccer,A4,,363,25,500,2025-06-11,2026-06-30
+Women's Soccer,A4,,363,10,133,2025-06-11,2026-06-30
+Women's Soccer,Non-A4,,230,90,3000,2025-06-11,2026-06-30
+Women's Soccer,Non-A4,,230,75,1200,2025-06-11,2026-06-30
+Women's Soccer,Non-A4,,230,50,600,2025-06-11,2026-06-30
+Women's Soccer,Non-A4,,230,25,140,2025-06-11,2026-06-30
+Women's Soccer,Non-A4,,230,10,50,2025-06-11,2026-06-30
+Women's Gymnastics,A4,,234,90,13640,2025-06-11,2026-06-30
+Women's Gymnastics,A4,,234,75,7920,2025-06-11,2026-06-30
+Women's Gymnastics,A4,,234,50,2478,2025-06-11,2026-06-30
+Women's Gymnastics,A4,,234,25,1000,2025-06-11,2026-06-30
+Women's Gymnastics,A4,,234,10,263,2025-06-11,2026-06-30
+Women's Gymnastics,Non-A4,,49,75,1900,2025-06-11,2026-06-30
+Women's Gymnastics,Non-A4,,49,50,1150,2025-06-11,2026-06-30
+Women's Gymnastics,Non-A4,,49,25,285,2025-06-11,2026-06-30
+"Women's Track, Outdoor",A4,,229,90,45360,2025-06-11,2026-06-30
+"Women's Track, Outdoor",A4,,229,75,11935,2025-06-11,2026-06-30
+"Women's Track, Outdoor",A4,,229,50,2500,2025-06-11,2026-06-30
+"Women's Track, Outdoor",A4,,229,25,500,2025-06-11,2026-06-30
+"Women's Track, Outdoor",A4,,229,10,200,2025-06-11,2026-06-30
+"Women's Track, Outdoor",Non-A4,,111,90,6148,2025-06-11,2026-06-30
+"Women's Track, Outdoor",Non-A4,,111,75,1930,2025-06-11,2026-06-30
+"Women's Track, Outdoor",Non-A4,,111,50,720,2025-06-11,2026-06-30
+"Women's Track, Outdoor",Non-A4,,111,25,137,2025-06-11,2026-06-30
+"Women's Track, Outdoor",Non-A4,,111,10,47,2025-06-11,2026-06-30
+Men's Wrestling,A4,,145,90,43961,2025-06-11,2026-06-30
+Men's Wrestling,A4,,145,75,13500,2025-06-11,2026-06-30
+Men's Wrestling,A4,,145,50,4500,2025-06-11,2026-06-30
+Men's Wrestling,A4,,145,25,1498,2025-06-11,2026-06-30
+Men's Wrestling,A4,,145,10,680,2025-06-11,2026-06-30
+Men's Wrestling,Non-A4,,35,50,2000,2025-06-11,2026-06-30
+Men's Ice Hockey,A4,,102,90,31050,2025-06-11,2026-06-30
+Men's Ice Hockey,A4,,102,75,14832,2025-06-11,2026-06-30
+Men's Ice Hockey,A4,,102,50,9050,2025-06-11,2026-06-30
+Men's Ice Hockey,A4,,102,25,4000,2025-06-11,2026-06-30
+Men's Ice Hockey,A4,,102,10,1020,2025-06-11,2026-06-30
+Men's Ice Hockey,Non-A4,,52,75,5000,2025-06-11,2026-06-30
+Men's Ice Hockey,Non-A4,,52,50,2000,2025-06-11,2026-06-30
+Men's Ice Hockey,Non-A4,,52,25,1238,2025-06-11,2026-06-30
+"Men's Track, Outdoor",A4,,129,90,79500,2025-06-11,2026-06-30
+"Men's Track, Outdoor",A4,,129,75,22000,2025-06-11,2026-06-30
+"Men's Track, Outdoor",A4,,129,50,5000,2025-06-11,2026-06-30
+"Men's Track, Outdoor",A4,,129,25,1400,2025-06-11,2026-06-30
+"Men's Track, Outdoor",A4,,129,10,290,2025-06-11,2026-06-30
+"Men's Track, Outdoor",Non-A4,,43,75,1385,2025-06-11,2026-06-30
+"Men's Track, Outdoor",Non-A4,,43,50,440,2025-06-11,2026-06-30
+"Men's Track, Outdoor",Non-A4,,43,25,200,2025-06-11,2026-06-30
+Women's Swimming and Diving,A4,,146,90,8928,2025-06-11,2026-06-30
+Women's Swimming and Diving,A4,,146,75,2150,2025-06-11,2026-06-30
+Women's Swimming and Diving,A4,,146,50,755,2025-06-11,2026-06-30
+Women's Swimming and Diving,A4,,146,25,400,2025-06-11,2026-06-30
+Women's Swimming and Diving,A4,,146,10,106,2025-06-11,2026-06-30
+Women's Swimming and Diving,Non-A4,,34,50,336,2025-06-11,2026-06-30
+Men's Golf,A4,,117,90,42556,2025-06-11,2026-06-30
+Men's Golf,A4,,117,75,12000,2025-06-11,2026-06-30
+Men's Golf,A4,,117,50,5000,2025-06-11,2026-06-30
+Men's Golf,A4,,117,25,1750,2025-06-11,2026-06-30
+Men's Golf,A4,,117,10,800,2025-06-11,2026-06-30
+Men's Golf,Non-A4,,68,75,4225,2025-06-11,2026-06-30
+Men's Golf,Non-A4,,68,50,1500,2025-06-11,2026-06-30
+Men's Golf,Non-A4,,68,25,650,2025-06-11,2026-06-30
+Women's Cross Country,A4,,125,90,27100,2025-06-11,2026-06-30
+Women's Cross Country,A4,,125,75,3500,2025-06-11,2026-06-30
+Women's Cross Country,A4,,125,50,1100,2025-06-11,2026-06-30
+Women's Cross Country,A4,,125,25,700,2025-06-11,2026-06-30
+Women's Cross Country,A4,,125,10,232,2025-06-11,2026-06-30
+Women's Cross Country,Non-A4,,67,75,1425,2025-06-11,2026-06-30
+Women's Cross Country,Non-A4,,67,50,600,2025-06-11,2026-06-30
+Women's Cross Country,Non-A4,,67,25,90,2025-06-11,2026-06-30
+Women's Golf,A4,,112,90,25720,2025-06-11,2026-06-30
+Women's Golf,A4,,112,75,9438,2025-06-11,2026-06-30
+Women's Golf,A4,,112,50,2500,2025-06-11,2026-06-30
+Women's Golf,A4,,112,25,1000,2025-06-11,2026-06-30
+Women's Golf,A4,,112,10,320,2025-06-11,2026-06-30
+Women's Golf,Non-A4,,54,75,3000,2025-06-11,2026-06-30
+Women's Golf,Non-A4,,54,50,1000,2025-06-11,2026-06-30
+Women's Golf,Non-A4,,54,25,624,2025-06-11,2026-06-30
+Women's Lacrosse,A4,,145,90,6550,2025-06-11,2026-06-30
+Women's Lacrosse,A4,,145,75,2000,2025-06-11,2026-06-30
+Women's Lacrosse,A4,,145,50,625,2025-06-11,2026-06-30
+Women's Lacrosse,A4,,145,25,500,2025-06-11,2026-06-30
+Women's Lacrosse,A4,,145,10,88,2025-06-11,2026-06-30
+Women's Lacrosse,Non-A4,,53,75,867,2025-06-11,2026-06-30
+Women's Lacrosse,Non-A4,,53,50,224,2025-06-11,2026-06-30
+Women's Lacrosse,Non-A4,,53,25,62,2025-06-11,2026-06-30
+Women's Tennis,A4,,61,75,3446,2025-06-11,2026-06-30
+Women's Tennis,A4,,61,50,1262,2025-06-11,2026-06-30
+Women's Tennis,A4,,61,25,509,2025-06-11,2026-06-30
+Women's Tennis,Non-A4,,20,50,870,2025-06-11,2026-06-30
+Men's Soccer,A4,,89,75,2613,2025-06-11,2026-06-30
+Men's Soccer,A4,,89,50,2222,2025-06-11,2026-06-30
+Men's Soccer,A4,,89,25,1200,2025-06-11,2026-06-30
+Men's Soccer,Non-A4,,39,50,600,2025-06-11,2026-06-30
+"Men's Track, Indoor",A4,,56,75,15782,2025-06-11,2026-06-30
+"Men's Track, Indoor",A4,,56,50,3050,2025-06-11,2026-06-30
+"Men's Track, Indoor",A4,,56,25,1100,2025-06-11,2026-06-30
+"Men's Track, Indoor",Non-A4,,22,50,370,2025-06-11,2026-06-30
+Men's Cross Country,A4,,51,75,24984,2025-06-11,2026-06-30
+Men's Cross Country,A4,,51,50,2500,2025-06-11,2026-06-30
+Men's Cross Country,A4,,51,25,886,2025-06-11,2026-06-30
+Men's Cross Country,Non-A4,,29,50,341,2025-06-11,2026-06-30
+Men's Tennis,A4,,56,75,24917,2025-06-11,2026-06-30
+Men's Tennis,A4,,56,50,7172,2025-06-11,2026-06-30
+Men's Tennis,A4,,56,25,4750,2025-06-11,2026-06-30
+Men's Tennis,Non-A4,,10,50,2000,2025-06-11,2026-06-30
+"Women's Track, Indoor",A4,,46,75,6691,2025-06-11,2026-06-30
+"Women's Track, Indoor",A4,,46,50,1600,2025-06-11,2026-06-30
+"Women's Track, Indoor",A4,,46,25,608,2025-06-11,2026-06-30
+"Women's Track, Indoor",Non-A4,,26,50,521,2025-06-11,2026-06-30
+Women's Ice Hockey,A4,,28,50,3413,2025-06-11,2026-06-30
+Women's Ice Hockey,Non-A4,,34,50,960,2025-06-11,2026-06-30
+Men's Lacrosse,A4,,52,75,6575,2025-06-11,2026-06-30
+Men's Lacrosse,A4,,52,50,1662,2025-06-11,2026-06-30
+Men's Lacrosse,A4,,52,25,1000,2025-06-11,2026-06-30
+Men's Lacrosse,Non-A4,,27,50,601,2025-06-11,2026-06-30
+Women's Beach Volleyball,A4,,29,50,1300,2025-06-11,2026-06-30
+Women's Beach Volleyball,Non-A4,,37,50,600,2025-06-11,2026-06-30
+Men's Swimming and Diving,A4,,70,75,3875,2025-06-11,2026-06-30
+Men's Swimming and Diving,A4,,70,50,825,2025-06-11,2026-06-30
+Men's Swimming and Diving,A4,,70,25,281,2025-06-11,2026-06-30
+Men's Swimming and Diving,Non-A4,,19,50,1000,2025-06-11,2026-06-30
+Women's Rowing,A4,,80,75,1000,2025-06-11,2026-06-30
+Women's Rowing,A4,,80,50,500,2025-06-11,2026-06-30
+Women's Rowing,A4,,80,25,500,2025-06-11,2026-06-30
+Women's Rowing,Non-A4,,15,50,165,2025-06-11,2026-06-30
+Field Hockey,A4,,45,75,3425,2025-06-11,2026-06-30
+Field Hockey,A4,,45,50,1000,2025-06-11,2026-06-30
+Field Hockey,A4,,45,25,200,2025-06-11,2026-06-30
+Field Hockey,Non-A4,,16,50,900,2025-06-11,2026-06-30
+Men's Gymnastics,A4,,23,50,865,2025-06-11,2026-06-30
+Women's Stunt,A4,,11,50,117,2025-06-11,2026-06-30
+Men's Volleyball,A4,,20,50,900,2025-06-11,2026-06-30
+Men's Volleyball,Non-A4,,19,50,504,2025-06-11,2026-06-30
+Women's Equestrian,A4,,18,50,650,2025-06-11,2026-06-30
+Women's Water Polo,Non-A4,,21,50,30,2025-06-11,2026-06-30
+Women's Acrobatics and Tumbling,A4,,13,50,565,2025-06-11,2026-06-30
+Women's Fencing,A4,,15,50,500,2025-06-11,2026-06-30

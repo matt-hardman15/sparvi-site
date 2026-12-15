@@ -1,0 +1,37 @@
+{
+ "commission_nil.csv": {
+  "pages": [
+   "https://www.collegesportscommission.org/nil-go-transparency-report/"
+  ],
+  "retrieved": "2026-12-15",
+  "rows": 329,
+  "sha256": "a0f229890dcb0cba6e78bdefadee91bddd78e08ba1dc04b914ee0963a6e9f7d5"
+ },
+ "commission_revenue_share.csv": {
+  "pages": [
+   "https://www.collegesportscommission.org/school-revenue-share-compensation-report/"
+  ],
+  "retrieved": "2026-12-15",
+  "rows": 681,
+  "sha256": "2140a3bf7097deb5c6a1d47f1e7a3546aea2c8a2ae6a05d5881e48d01dbd5546"
+ },
+ "survey_bands.csv": {
+  "pages": [
+   "https://www.espn.com/college-football/story/_/id/46050629/college-football-2025-position-cost-transfers",
+   "https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge",
+   "https://www.espn.com/college-football/story/_/id/49568548/college-football-2026-position-cost-transfer-portal"
+  ],
+  "retrieved": "2026-12-15",
+  "rows": 59,
+  "sha256": "571012f3031d081e390cb5778a7f92c8ae2304e96f9028a7e9e48f221b2b3449"
+ },
+ "team_budgets.csv": {
+  "pages": [
+   "https://bleacherreport.com/articles/25499892-ohio-state-texas-oregon-top-athletics-cfb-roster-spending-estimates-new-report",
+   "https://bleacherreport.com/articles/25543667-wild-cfb-stats-reveal-exactly-how-money-impacts-wins-and-latest-estimated-payrolls-cfp-teams"
+  ],
+  "retrieved": "2026-12-15",
+  "rows": 18,
+  "sha256": "9342faaec29e2128f8e46c54247d64b312760b5a336d787fc92361a53b49e45c"
+ }
+}

@@ -1,0 +1,60 @@
+source,cycle,position,tier,low,high,published,page
+ESPN,2025,Quarterback,typical,1000000,2000000,2025-08-24,https://www.espn.com/college-football/story/_/id/46050629/college-football-2025-position-cost-transfers
+ESPN,2025,Running back,typical,300000,700000,2025-08-24,https://www.espn.com/college-football/story/_/id/46050629/college-football-2025-position-cost-transfers
+ESPN,2025,Wide receiver,typical,400000,800000,2025-08-24,https://www.espn.com/college-football/story/_/id/46050629/college-football-2025-position-cost-transfers
+ESPN,2025,Tight end,typical,200000,400000,2025-08-24,https://www.espn.com/college-football/story/_/id/46050629/college-football-2025-position-cost-transfers
+ESPN,2025,Offensive tackle,typical,500000,1000000,2025-08-24,https://www.espn.com/college-football/story/_/id/46050629/college-football-2025-position-cost-transfers
+ESPN,2025,Offensive guard/center,typical,300000,700000,2025-08-24,https://www.espn.com/college-football/story/_/id/46050629/college-football-2025-position-cost-transfers
+ESPN,2025,Edge rushers,typical,500000,1000000,2025-08-24,https://www.espn.com/college-football/story/_/id/46050629/college-football-2025-position-cost-transfers
+ESPN,2025,Defensive tackles,typical,300000,800000,2025-08-24,https://www.espn.com/college-football/story/_/id/46050629/college-football-2025-position-cost-transfers
+ESPN,2025,Linebackers,typical,200000,500000,2025-08-24,https://www.espn.com/college-football/story/_/id/46050629/college-football-2025-position-cost-transfers
+ESPN,2025,Cornerbacks,typical,300000,800000,2025-08-24,https://www.espn.com/college-football/story/_/id/46050629/college-football-2025-position-cost-transfers
+ESPN,2025,Safeties,typical,300000,700000,2025-08-24,https://www.espn.com/college-football/story/_/id/46050629/college-football-2025-position-cost-transfers
+CBS Sports,2026,Quarterback,high,3500000,,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Quarterback,average,1500000,2500000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Quarterback,low,750000,1000000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Running back,high,1000000,,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Running back,average,400000,700000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Running back,low,250000,,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Wide receiver,high,1000000,2000000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Wide receiver,average,500000,800000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Wide receiver,low,300000,500000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Tight end,high,600000,800000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Tight end,average,300000,500000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Tight end,low,200000,300000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Offensive Tackle,high,1000000,,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Offensive Tackle,average,500000,1000000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Offensive Tackle,low,300000,500000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Interior Offensive Line,high,600000,800000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Interior Offensive Line,average,300000,500000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Interior Offensive Line,low,200000,300000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,EDGE,high,1000000,1700000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,EDGE,average,600000,1000000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,EDGE,low,300000,500000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Defensive tackle,high,800000,,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Defensive tackle,average,500000,700000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Defensive tackle,low,250000,500000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Linebacker,high,700000,,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Linebacker,average,250000,500000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Linebacker,low,150000,250000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Cornerback,high,800000,,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Cornerback,average,400000,700000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Cornerback,low,150000,350000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Safety,high,700000,1000000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Safety,average,350000,500000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Safety,low,200000,350000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+CBS Sports,2026,Specialists,typical,50000,200000,2025-12-30,https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge
+ESPN,2026,Quarterbacks,typical,1000000,3000000,2026-08-11,https://www.espn.com/college-football/story/_/id/49568548/college-football-2026-position-cost-transfer-portal
+ESPN,2026,Running backs,typical,300000,800000,2026-08-11,https://www.espn.com/college-football/story/_/id/49568548/college-football-2026-position-cost-transfer-portal
+ESPN,2026,Wide receivers,typical,400000,1000000,2026-08-11,https://www.espn.com/college-football/story/_/id/49568548/college-football-2026-position-cost-transfer-portal
+ESPN,2026,Tight ends,typical,300000,600000,2026-08-11,https://www.espn.com/college-football/story/_/id/49568548/college-football-2026-position-cost-transfer-portal
+ESPN,2026,Offensive tackles,typical,600000,1200000,2026-08-11,https://www.espn.com/college-football/story/_/id/49568548/college-football-2026-position-cost-transfer-portal
+ESPN,2026,Guards/centers,typical,400000,800000,2026-08-11,https://www.espn.com/college-football/story/_/id/49568548/college-football-2026-position-cost-transfer-portal
+ESPN,2026,Edge rushers,typical,500000,1200000,2026-08-11,https://www.espn.com/college-football/story/_/id/49568548/college-football-2026-position-cost-transfer-portal
+ESPN,2026,Defensive tackles,typical,500000,1000000,2026-08-11,https://www.espn.com/college-football/story/_/id/49568548/college-football-2026-position-cost-transfer-portal
+ESPN,2026,Linebackers,typical,300000,700000,2026-08-11,https://www.espn.com/college-football/story/_/id/49568548/college-football-2026-position-cost-transfer-portal
+ESPN,2026,Cornerbacks,typical,400000,900000,2026-08-11,https://www.espn.com/college-football/story/_/id/49568548/college-football-2026-position-cost-transfer-portal
+ESPN,2026,Safeties,typical,300000,900000,2026-08-11,https://www.espn.com/college-football/story/_/id/49568548/college-football-2026-position-cost-transfer-portal
+ESPN,2026,Kickers,typical,50000,200000,2026-08-11,https://www.espn.com/college-football/story/_/id/49568548/college-football-2026-position-cost-transfer-portal
+ESPN,2026,Punters,typical,50000,150000,2026-08-11,https://www.espn.com/college-football/story/_/id/49568548/college-football-2026-position-cost-transfer-portal
+ESPN,2026,Long-snappers,typical,10000,50000,2026-08-11,https://www.espn.com/college-football/story/_/id/49568548/college-football-2026-position-cost-transfer-portal

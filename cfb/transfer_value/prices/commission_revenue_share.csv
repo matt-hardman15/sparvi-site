@@ -1,0 +1,682 @@
+gender,sport,position,group,zeros,n,percentile,dollars,basis
+mens,Baseball,All Positions,A4 Conferences,with,2498,90,20000,Payments in the 2025-26 cap year
+mens,Baseball,All Positions,A4 Conferences,with,2498,75,500,Payments in the 2025-26 cap year
+mens,Baseball,All Positions,A4 Conferences,with,2498,50,0,Payments in the 2025-26 cap year
+mens,Baseball,All Positions,A4 Conferences,with,2498,25,0,Payments in the 2025-26 cap year
+mens,Baseball,All Positions,A4 Conferences,with,2498,10,0,Payments in the 2025-26 cap year
+mens,Baseball,All Positions,A4 Conferences,without,712,90,62000,Payments in the 2025-26 cap year
+mens,Baseball,All Positions,A4 Conferences,without,712,75,30000,Payments in the 2025-26 cap year
+mens,Baseball,All Positions,A4 Conferences,without,712,50,12000,Payments in the 2025-26 cap year
+mens,Baseball,All Positions,A4 Conferences,without,712,25,5000,Payments in the 2025-26 cap year
+mens,Baseball,All Positions,A4 Conferences,without,712,10,500,Payments in the 2025-26 cap year
+mens,Baseball,All Positions,Non-A4 Conferences,without,747,90,24500,Payments in the 2025-26 cap year
+mens,Baseball,All Positions,Non-A4 Conferences,without,747,75,15000,Payments in the 2025-26 cap year
+mens,Baseball,All Positions,Non-A4 Conferences,without,747,50,7500,Payments in the 2025-26 cap year
+mens,Baseball,All Positions,Non-A4 Conferences,without,747,25,3000,Payments in the 2025-26 cap year
+mens,Baseball,All Positions,Non-A4 Conferences,without,747,10,500,Payments in the 2025-26 cap year
+mens,Basketball,All Positions,Atlantic Coast Conference,with,276,90,500500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Atlantic Coast Conference,with,276,75,300000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Atlantic Coast Conference,with,276,50,38000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Atlantic Coast Conference,with,276,25,0,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Atlantic Coast Conference,with,276,10,0,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Big 12 Conference,with,248,90,579000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Big 12 Conference,with,248,75,285500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Big 12 Conference,with,248,50,100000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Big 12 Conference,with,248,25,4500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Big 12 Conference,with,248,10,0,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Big Ten Conference,with,278,90,462500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Big Ten Conference,with,278,75,271000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Big Ten Conference,with,278,50,48000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Big Ten Conference,with,278,25,0,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Big Ten Conference,with,278,10,0,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Southeastern Conference,with,253,90,339500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Southeastern Conference,with,253,75,157500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Southeastern Conference,with,253,50,0,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Southeastern Conference,with,253,25,0,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Southeastern Conference,with,253,10,0,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Non-A4 Conferences,with,3667,90,165000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Non-A4 Conferences,with,3667,75,50000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Non-A4 Conferences,with,3667,50,8500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Non-A4 Conferences,with,3667,25,0,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Non-A4 Conferences,with,3667,10,0,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Atlantic Coast Conference,without,169,90,648000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Atlantic Coast Conference,without,169,75,440000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Atlantic Coast Conference,without,169,50,225000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Atlantic Coast Conference,without,169,25,50000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Atlantic Coast Conference,without,169,10,20500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Big 12 Conference,without,196,90,662500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Big 12 Conference,without,196,75,350000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Big 12 Conference,without,196,50,150500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Big 12 Conference,without,196,25,54000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Big 12 Conference,without,196,10,21500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Big Ten Conference,without,165,90,559500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Big Ten Conference,without,165,75,397500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Big Ten Conference,without,165,50,187500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Big Ten Conference,without,165,25,80000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Big Ten Conference,without,165,10,21500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Southeastern Conference,without,114,90,599500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Southeastern Conference,without,114,75,322000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Southeastern Conference,without,114,50,175000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Southeastern Conference,without,114,25,117500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Southeastern Conference,without,114,10,50000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Non-A4 Conferences,without,2303,90,250000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Non-A4 Conferences,without,2303,75,92500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Non-A4 Conferences,without,2303,50,33000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Non-A4 Conferences,without,2303,25,10500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Basketball,All Positions,Non-A4 Conferences,without,2303,10,4500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+mens,Cross Country,All Positions,A4 Conferences,without,24,50,500,Payments in the 2025-26 cap year
+mens,Cross Country,All Positions,Non-A4 Conferences,without,18,50,500,Payments in the 2025-26 cap year
+mens,Fencing,All Positions,A4 Conferences,with,149,90,500,Payments in the 2025-26 cap year
+mens,Fencing,All Positions,A4 Conferences,with,149,75,0,Payments in the 2025-26 cap year
+mens,Fencing,All Positions,A4 Conferences,with,149,50,0,Payments in the 2025-26 cap year
+mens,Fencing,All Positions,A4 Conferences,with,149,25,0,Payments in the 2025-26 cap year
+mens,Fencing,All Positions,A4 Conferences,with,149,10,0,Payments in the 2025-26 cap year
+mens,Fencing,All Positions,A4 Conferences,without,26,50,500,Payments in the 2025-26 cap year
+mens,Football,Defensive Back,A4,with,1463,90,381000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,A4,with,1463,75,204000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,A4,with,1463,50,75000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,A4,with,1463,25,16000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,A4,with,1463,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,A4,without,1170,90,419000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,A4,without,1170,75,250000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,A4,without,1170,50,114000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,A4,without,1170,25,50000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,A4,without,1170,10,22500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,Non-A4 (FBS),with,1318,90,72500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,Non-A4 (FBS),with,1318,75,30000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,Non-A4 (FBS),with,1318,50,5000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,Non-A4 (FBS),with,1318,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,Non-A4 (FBS),with,1318,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,Non-A4 (FBS),without,776,90,94000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,Non-A4 (FBS),without,776,75,55000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,Non-A4 (FBS),without,776,50,24000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,Non-A4 (FBS),without,776,25,8000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,Non-A4 (FBS),without,776,10,3000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,Non-A4 (FCS),with,1941,90,2500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,Non-A4 (FCS),with,1941,75,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,Non-A4 (FCS),with,1941,50,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,Non-A4 (FCS),with,1941,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,Non-A4 (FCS),with,1941,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,Non-A4 (FCS),without,251,90,20000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,Non-A4 (FCS),without,251,75,12000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,Non-A4 (FCS),without,251,50,6000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,Non-A4 (FCS),without,251,25,2500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Back,Non-A4 (FCS),without,251,10,1500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,A4,with,1078,90,500000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,A4,with,1078,75,277000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,A4,with,1078,50,110000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,A4,with,1078,25,28000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,A4,with,1078,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,A4,without,910,90,519000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,A4,without,910,75,311500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,A4,without,910,50,155500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,A4,without,910,25,59000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,A4,without,910,10,25000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,Non-A4 (FBS),with,1034,90,86000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,Non-A4 (FBS),with,1034,75,38500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,Non-A4 (FBS),with,1034,50,6500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,Non-A4 (FBS),with,1034,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,Non-A4 (FBS),with,1034,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,Non-A4 (FBS),without,633,90,111000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,Non-A4 (FBS),without,633,75,65500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,Non-A4 (FBS),without,633,50,28000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,Non-A4 (FBS),without,633,25,10000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,Non-A4 (FBS),without,633,10,4000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,Non-A4 (FCS),with,1371,90,5000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,Non-A4 (FCS),with,1371,75,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,Non-A4 (FCS),with,1371,50,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,Non-A4 (FCS),with,1371,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,Non-A4 (FCS),with,1371,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,Non-A4 (FCS),without,233,90,24000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,Non-A4 (FCS),without,233,75,15000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,Non-A4 (FCS),without,233,50,6500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,Non-A4 (FCS),without,233,25,4000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Defensive Lineman,Non-A4 (FCS),without,233,10,2000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Kicker,A4,with,197,90,96000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Kicker,A4,with,197,75,50000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Kicker,A4,with,197,50,1000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Kicker,A4,with,197,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Kicker,A4,with,197,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Kicker,A4,without,102,90,124500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Kicker,A4,without,102,75,91000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Kicker,A4,without,102,50,48500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Kicker,A4,without,102,25,23500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Kicker,A4,without,102,10,7500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Kicker,Non-A4 (FBS),with,183,90,22000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Kicker,Non-A4 (FBS),with,183,75,5500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Kicker,Non-A4 (FBS),with,183,50,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Kicker,Non-A4 (FBS),with,183,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Kicker,Non-A4 (FBS),with,183,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Kicker,Non-A4 (FBS),without,63,75,24000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Kicker,Non-A4 (FBS),without,63,50,12000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Kicker,Non-A4 (FBS),without,63,25,5000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Kicker,Non-A4 (FCS),without,14,50,7000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,A4,with,869,90,371000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,A4,with,869,75,183000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,A4,with,869,50,67000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,A4,with,869,25,2500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,A4,with,869,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,A4,without,659,90,430500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,A4,without,659,75,240000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,A4,without,659,50,109000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,A4,without,659,25,49000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,A4,without,659,10,21500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,Non-A4 (FBS),with,786,90,75000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,Non-A4 (FBS),with,786,75,30000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,Non-A4 (FBS),with,786,50,2000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,Non-A4 (FBS),with,786,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,Non-A4 (FBS),with,786,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,Non-A4 (FBS),without,427,90,106000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,Non-A4 (FBS),without,427,75,62500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,Non-A4 (FBS),without,427,50,25500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,Non-A4 (FBS),without,427,25,7000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,Non-A4 (FBS),without,427,10,2500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,Non-A4 (FCS),with,1130,90,3000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,Non-A4 (FCS),with,1130,75,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,Non-A4 (FCS),with,1130,50,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,Non-A4 (FCS),with,1130,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,Non-A4 (FCS),with,1130,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,Non-A4 (FCS),without,148,90,25000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,Non-A4 (FCS),without,148,75,17000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,Non-A4 (FCS),without,148,50,7000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,Non-A4 (FCS),without,148,25,3000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Linebacker,Non-A4 (FCS),without,148,10,2000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Long Snapper,A4,with,151,90,44000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Long Snapper,A4,with,151,75,19000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Long Snapper,A4,with,151,50,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Long Snapper,A4,with,151,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Long Snapper,A4,with,151,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Long Snapper,A4,without,61,75,44000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Long Snapper,A4,without,61,50,25500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Long Snapper,A4,without,61,25,12000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Long Snapper,Non-A4 (FBS),with,140,90,12000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Long Snapper,Non-A4 (FBS),with,140,75,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Long Snapper,Non-A4 (FBS),with,140,50,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Long Snapper,Non-A4 (FBS),with,140,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Long Snapper,Non-A4 (FBS),with,140,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Long Snapper,Non-A4 (FBS),without,33,50,10000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,A4,with,1426,90,463500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,A4,with,1426,75,264000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,A4,with,1426,50,75500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,A4,with,1426,25,12000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,A4,with,1426,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,A4,without,1142,90,503000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,A4,without,1142,75,306000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,A4,without,1142,50,125000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,A4,without,1142,25,48000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,A4,without,1142,10,20000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,Non-A4 (FBS),with,1278,90,95000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,Non-A4 (FBS),with,1278,75,36000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,Non-A4 (FBS),with,1278,50,4500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,Non-A4 (FBS),with,1278,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,Non-A4 (FBS),with,1278,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,Non-A4 (FBS),without,712,90,125000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,Non-A4 (FBS),without,712,75,75000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,Non-A4 (FBS),without,712,50,30000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,Non-A4 (FBS),without,712,25,10000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,Non-A4 (FBS),without,712,10,4000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,Non-A4 (FCS),with,1855,90,4000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,Non-A4 (FCS),with,1855,75,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,Non-A4 (FCS),with,1855,50,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,Non-A4 (FCS),with,1855,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,Non-A4 (FCS),with,1855,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,Non-A4 (FCS),without,281,90,24000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,Non-A4 (FCS),without,281,75,15000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,Non-A4 (FCS),without,281,50,7000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,Non-A4 (FCS),without,281,25,3000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Offensive Lineman,Non-A4 (FCS),without,281,10,1500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Punter,A4,with,132,90,100000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Punter,A4,with,132,75,62500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Punter,A4,with,132,50,1500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Punter,A4,with,132,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Punter,A4,with,132,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Punter,A4,without,68,75,89500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Punter,A4,without,68,50,59500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Punter,A4,without,68,25,25000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Punter,Non-A4 (FBS),with,110,90,25000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Punter,Non-A4 (FBS),with,110,75,6500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Punter,Non-A4 (FBS),with,110,50,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Punter,Non-A4 (FBS),with,110,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Punter,Non-A4 (FBS),with,110,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Punter,Non-A4 (FBS),without,42,75,25000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Punter,Non-A4 (FBS),without,42,50,11000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Punter,Non-A4 (FBS),without,42,25,5500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Punter,Non-A4 (FCS),without,11,50,5000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,A4,with,370,90,1253000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,A4,with,370,75,350000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,A4,with,370,50,77500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,A4,with,370,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,A4,with,370,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,A4,without,263,90,1637000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,A4,without,263,75,621000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,A4,without,263,50,200000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,A4,without,263,25,59500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,A4,without,263,10,22500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,Non-A4 (FBS),with,326,90,232500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,Non-A4 (FBS),with,326,75,68500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,Non-A4 (FBS),with,326,50,8500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,Non-A4 (FBS),with,326,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,Non-A4 (FBS),with,326,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,Non-A4 (FBS),without,188,90,311000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,Non-A4 (FBS),without,188,75,160500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,Non-A4 (FBS),without,188,50,47000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,Non-A4 (FBS),without,188,25,16000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,Non-A4 (FBS),without,188,10,5500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,Non-A4 (FCS),with,502,90,6000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,Non-A4 (FCS),with,502,75,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,Non-A4 (FCS),with,502,50,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,Non-A4 (FCS),with,502,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,Non-A4 (FCS),with,502,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,Non-A4 (FCS),without,74,75,26000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,Non-A4 (FCS),without,74,50,15000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Quarterback,Non-A4 (FCS),without,74,25,5000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,A4,with,501,90,305000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,A4,with,501,75,175000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,A4,with,501,50,60000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,A4,with,501,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,A4,with,501,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,A4,without,370,90,375500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,A4,without,370,75,224500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,A4,without,370,50,108500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,A4,without,370,25,48000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,A4,without,370,10,20000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,Non-A4 (FBS),with,471,90,72500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,Non-A4 (FBS),with,471,75,30000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,Non-A4 (FBS),with,471,50,3500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,Non-A4 (FBS),with,471,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,Non-A4 (FBS),with,471,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,Non-A4 (FBS),without,265,90,121000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,Non-A4 (FBS),without,265,75,55000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,Non-A4 (FBS),without,265,50,24000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,Non-A4 (FBS),without,265,25,8500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,Non-A4 (FBS),without,265,10,3000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,Non-A4 (FCS),with,695,90,4500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,Non-A4 (FCS),with,695,75,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,Non-A4 (FCS),with,695,50,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,Non-A4 (FCS),with,695,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,Non-A4 (FCS),with,695,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,Non-A4 (FCS),without,104,90,25500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,Non-A4 (FCS),without,104,75,14500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,Non-A4 (FCS),without,104,50,6500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,Non-A4 (FCS),without,104,25,3000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Running Back,Non-A4 (FCS),without,104,10,2000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,A4,with,504,90,262500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,A4,with,504,75,150000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,A4,with,504,50,50000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,A4,with,504,25,500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,A4,with,504,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,A4,without,379,90,300000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,A4,without,379,75,189500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,A4,without,379,50,90000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,A4,without,379,25,38500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,A4,without,379,10,15000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,Non-A4 (FBS),with,444,90,50000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,Non-A4 (FBS),with,444,75,20000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,Non-A4 (FBS),with,444,50,1000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,Non-A4 (FBS),with,444,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,Non-A4 (FBS),with,444,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,Non-A4 (FBS),without,237,90,80000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,Non-A4 (FBS),without,237,75,40000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,Non-A4 (FBS),without,237,50,18500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,Non-A4 (FBS),without,237,25,6500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,Non-A4 (FBS),without,237,10,2500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,Non-A4 (FCS),with,574,90,2500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,Non-A4 (FCS),with,574,75,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,Non-A4 (FCS),with,574,50,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,Non-A4 (FCS),with,574,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,Non-A4 (FCS),with,574,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,Non-A4 (FCS),without,80,75,12000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,Non-A4 (FCS),without,80,50,5000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Tight End,Non-A4 (FCS),without,80,25,2000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,A4,with,1007,90,375000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,A4,with,1007,75,190500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,A4,with,1007,50,60000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,A4,with,1007,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,A4,with,1007,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,A4,without,730,90,469000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,A4,without,730,75,247000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,A4,without,730,50,110000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,A4,without,730,25,49000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,A4,without,730,10,18000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,Non-A4 (FBS),with,922,90,75000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,Non-A4 (FBS),with,922,75,28000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,Non-A4 (FBS),with,922,50,2500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,Non-A4 (FBS),with,922,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,Non-A4 (FBS),with,922,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,Non-A4 (FBS),without,501,90,106000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,Non-A4 (FBS),without,501,75,56000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,Non-A4 (FBS),without,501,50,24000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,Non-A4 (FBS),without,501,25,7500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,Non-A4 (FBS),without,501,10,2500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,Non-A4 (FCS),with,1375,90,2500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,Non-A4 (FCS),with,1375,75,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,Non-A4 (FCS),with,1375,50,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,Non-A4 (FCS),with,1375,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,Non-A4 (FCS),with,1375,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,Non-A4 (FCS),without,165,90,25000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,Non-A4 (FCS),without,165,75,17000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,Non-A4 (FCS),without,165,50,7000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,Non-A4 (FCS),without,165,25,3500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Wide Receiver,Non-A4 (FCS),without,165,10,2000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Position Unspecified,A4,with,162,90,295500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Position Unspecified,A4,with,162,75,210500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Position Unspecified,A4,with,162,50,106000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Position Unspecified,A4,with,162,25,15000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Position Unspecified,A4,with,162,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Position Unspecified,A4,without,132,90,344500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Position Unspecified,A4,without,132,75,231000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Position Unspecified,A4,without,132,50,147000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Position Unspecified,A4,without,132,25,55000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Position Unspecified,A4,without,132,10,15000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Position Unspecified,Non-A4 (FBS),with,513,90,49500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Position Unspecified,Non-A4 (FBS),with,513,75,16000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Position Unspecified,Non-A4 (FBS),with,513,50,4000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Position Unspecified,Non-A4 (FBS),with,513,25,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Position Unspecified,Non-A4 (FBS),with,513,10,0,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Position Unspecified,Non-A4 (FBS),without,347,90,61000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Position Unspecified,Non-A4 (FBS),without,347,75,26500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Position Unspecified,Non-A4 (FBS),without,347,50,9000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Position Unspecified,Non-A4 (FBS),without,347,25,4000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Position Unspecified,Non-A4 (FBS),without,347,10,2000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Position Unspecified,Non-A4 (FCS),without,95,75,11000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Position Unspecified,Non-A4 (FCS),without,95,50,4000,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Football,Position Unspecified,Non-A4 (FCS),without,95,25,2500,"Payments in calendar year 2026 · agreements as of November 30, 2026"
+mens,Golf,All Positions,A4 Conferences,with,596,90,500,Payments in the 2025-26 cap year
+mens,Golf,All Positions,A4 Conferences,with,596,75,0,Payments in the 2025-26 cap year
+mens,Golf,All Positions,A4 Conferences,with,596,50,0,Payments in the 2025-26 cap year
+mens,Golf,All Positions,A4 Conferences,with,596,25,0,Payments in the 2025-26 cap year
+mens,Golf,All Positions,A4 Conferences,with,596,10,0,Payments in the 2025-26 cap year
+mens,Golf,All Positions,A4 Conferences,without,92,75,4500,Payments in the 2025-26 cap year
+mens,Golf,All Positions,A4 Conferences,without,92,50,500,Payments in the 2025-26 cap year
+mens,Golf,All Positions,A4 Conferences,without,92,25,500,Payments in the 2025-26 cap year
+mens,Golf,All Positions,Non-A4 Conferences,without,107,90,14000,Payments in the 2025-26 cap year
+mens,Golf,All Positions,Non-A4 Conferences,without,107,75,7000,Payments in the 2025-26 cap year
+mens,Golf,All Positions,Non-A4 Conferences,without,107,50,3000,Payments in the 2025-26 cap year
+mens,Golf,All Positions,Non-A4 Conferences,without,107,25,1000,Payments in the 2025-26 cap year
+mens,Golf,All Positions,Non-A4 Conferences,without,107,10,500,Payments in the 2025-26 cap year
+mens,Ice Hockey,All Positions,A4 Conferences,with,187,90,20000,Payments in the 2025-26 cap year
+mens,Ice Hockey,All Positions,A4 Conferences,with,187,75,8500,Payments in the 2025-26 cap year
+mens,Ice Hockey,All Positions,A4 Conferences,with,187,50,500,Payments in the 2025-26 cap year
+mens,Ice Hockey,All Positions,A4 Conferences,with,187,25,0,Payments in the 2025-26 cap year
+mens,Ice Hockey,All Positions,A4 Conferences,with,187,10,0,Payments in the 2025-26 cap year
+mens,Ice Hockey,All Positions,A4 Conferences,without,104,90,25000,Payments in the 2025-26 cap year
+mens,Ice Hockey,All Positions,A4 Conferences,without,104,75,15000,Payments in the 2025-26 cap year
+mens,Ice Hockey,All Positions,A4 Conferences,without,104,50,6500,Payments in the 2025-26 cap year
+mens,Ice Hockey,All Positions,A4 Conferences,without,104,25,4000,Payments in the 2025-26 cap year
+mens,Ice Hockey,All Positions,A4 Conferences,without,104,10,500,Payments in the 2025-26 cap year
+mens,Ice Hockey,All Positions,Non-A4 Conferences,with,791,90,8000,Payments in the 2025-26 cap year
+mens,Ice Hockey,All Positions,Non-A4 Conferences,with,791,75,0,Payments in the 2025-26 cap year
+mens,Ice Hockey,All Positions,Non-A4 Conferences,with,791,50,0,Payments in the 2025-26 cap year
+mens,Ice Hockey,All Positions,Non-A4 Conferences,with,791,25,0,Payments in the 2025-26 cap year
+mens,Ice Hockey,All Positions,Non-A4 Conferences,with,791,10,0,Payments in the 2025-26 cap year
+mens,Ice Hockey,All Positions,Non-A4 Conferences,without,169,90,23500,Payments in the 2025-26 cap year
+mens,Ice Hockey,All Positions,Non-A4 Conferences,without,169,75,13000,Payments in the 2025-26 cap year
+mens,Ice Hockey,All Positions,Non-A4 Conferences,without,169,50,7500,Payments in the 2025-26 cap year
+mens,Ice Hockey,All Positions,Non-A4 Conferences,without,169,25,4500,Payments in the 2025-26 cap year
+mens,Ice Hockey,All Positions,Non-A4 Conferences,without,169,10,2000,Payments in the 2025-26 cap year
+mens,Lacrosse,All Positions,A4 Conferences,with,601,90,500,Payments in the 2025-26 cap year
+mens,Lacrosse,All Positions,A4 Conferences,with,601,75,0,Payments in the 2025-26 cap year
+mens,Lacrosse,All Positions,A4 Conferences,with,601,50,0,Payments in the 2025-26 cap year
+mens,Lacrosse,All Positions,A4 Conferences,with,601,25,0,Payments in the 2025-26 cap year
+mens,Lacrosse,All Positions,A4 Conferences,with,601,10,0,Payments in the 2025-26 cap year
+mens,Lacrosse,All Positions,A4 Conferences,without,66,75,500,Payments in the 2025-26 cap year
+mens,Lacrosse,All Positions,A4 Conferences,without,66,50,500,Payments in the 2025-26 cap year
+mens,Lacrosse,All Positions,A4 Conferences,without,66,25,500,Payments in the 2025-26 cap year
+mens,Lacrosse,All Positions,Non-A4 Conferences,without,16,50,5000,Payments in the 2025-26 cap year
+mens,Skiing,All Positions,A4 Conferences,without,16,50,2000,Payments in the 2025-26 cap year
+mens,Soccer,All Positions,A4 Conferences,with,753,90,500,Payments in the 2025-26 cap year
+mens,Soccer,All Positions,A4 Conferences,with,753,75,0,Payments in the 2025-26 cap year
+mens,Soccer,All Positions,A4 Conferences,with,753,50,0,Payments in the 2025-26 cap year
+mens,Soccer,All Positions,A4 Conferences,with,753,25,0,Payments in the 2025-26 cap year
+mens,Soccer,All Positions,A4 Conferences,with,753,10,0,Payments in the 2025-26 cap year
+mens,Soccer,All Positions,A4 Conferences,without,109,90,8500,Payments in the 2025-26 cap year
+mens,Soccer,All Positions,A4 Conferences,without,109,75,2500,Payments in the 2025-26 cap year
+mens,Soccer,All Positions,A4 Conferences,without,109,50,1500,Payments in the 2025-26 cap year
+mens,Soccer,All Positions,A4 Conferences,without,109,25,500,Payments in the 2025-26 cap year
+mens,Soccer,All Positions,A4 Conferences,without,109,10,500,Payments in the 2025-26 cap year
+mens,Soccer,All Positions,Non-A4 Conferences,without,143,90,10000,Payments in the 2025-26 cap year
+mens,Soccer,All Positions,Non-A4 Conferences,without,143,75,5000,Payments in the 2025-26 cap year
+mens,Soccer,All Positions,Non-A4 Conferences,without,143,50,1500,Payments in the 2025-26 cap year
+mens,Soccer,All Positions,Non-A4 Conferences,without,143,25,500,Payments in the 2025-26 cap year
+mens,Soccer,All Positions,Non-A4 Conferences,without,143,10,500,Payments in the 2025-26 cap year
+mens,Swimming and Diving,All Positions,A4 Conferences,without,56,75,500,Payments in the 2025-26 cap year
+mens,Swimming and Diving,All Positions,A4 Conferences,without,56,50,500,Payments in the 2025-26 cap year
+mens,Swimming and Diving,All Positions,A4 Conferences,without,56,25,500,Payments in the 2025-26 cap year
+mens,Tennis,All Positions,A4 Conferences,with,534,90,500,Payments in the 2025-26 cap year
+mens,Tennis,All Positions,A4 Conferences,with,534,75,0,Payments in the 2025-26 cap year
+mens,Tennis,All Positions,A4 Conferences,with,534,50,0,Payments in the 2025-26 cap year
+mens,Tennis,All Positions,A4 Conferences,with,534,25,0,Payments in the 2025-26 cap year
+mens,Tennis,All Positions,A4 Conferences,with,534,10,0,Payments in the 2025-26 cap year
+mens,Tennis,All Positions,A4 Conferences,without,66,75,9000,Payments in the 2025-26 cap year
+mens,Tennis,All Positions,A4 Conferences,without,66,50,3000,Payments in the 2025-26 cap year
+mens,Tennis,All Positions,A4 Conferences,without,66,25,500,Payments in the 2025-26 cap year
+mens,Tennis,All Positions,Non-A4 Conferences,without,52,75,10000,Payments in the 2025-26 cap year
+mens,Tennis,All Positions,Non-A4 Conferences,without,52,50,6000,Payments in the 2025-26 cap year
+mens,Tennis,All Positions,Non-A4 Conferences,without,52,25,1500,Payments in the 2025-26 cap year
+mens,Track & Field (Indoor),All Positions,A4 Conferences,without,26,50,500,Payments in the 2025-26 cap year
+mens,Track & Field (Indoor),All Positions,Non-A4 Conferences,without,61,75,3000,Payments in the 2025-26 cap year
+mens,Track & Field (Indoor),All Positions,Non-A4 Conferences,without,61,50,500,Payments in the 2025-26 cap year
+mens,Track & Field (Indoor),All Positions,Non-A4 Conferences,without,61,25,500,Payments in the 2025-26 cap year
+mens,Track & Field (Outdoor),All Positions,A4 Conferences,without,215,90,7500,Payments in the 2025-26 cap year
+mens,Track & Field (Outdoor),All Positions,A4 Conferences,without,215,75,3500,Payments in the 2025-26 cap year
+mens,Track & Field (Outdoor),All Positions,A4 Conferences,without,215,50,1000,Payments in the 2025-26 cap year
+mens,Track & Field (Outdoor),All Positions,A4 Conferences,without,215,25,500,Payments in the 2025-26 cap year
+mens,Track & Field (Outdoor),All Positions,A4 Conferences,without,215,10,500,Payments in the 2025-26 cap year
+mens,Track & Field (Outdoor),All Positions,Non-A4 Conferences,without,124,90,6500,Payments in the 2025-26 cap year
+mens,Track & Field (Outdoor),All Positions,Non-A4 Conferences,without,124,75,2500,Payments in the 2025-26 cap year
+mens,Track & Field (Outdoor),All Positions,Non-A4 Conferences,without,124,50,1000,Payments in the 2025-26 cap year
+mens,Track & Field (Outdoor),All Positions,Non-A4 Conferences,without,124,25,500,Payments in the 2025-26 cap year
+mens,Track & Field (Outdoor),All Positions,Non-A4 Conferences,without,124,10,500,Payments in the 2025-26 cap year
+mens,Volleyball,All Positions,Non-A4 Conferences,without,14,50,13500,Payments in the 2025-26 cap year
+mens,Wrestling,All Positions,A4 Conferences,with,833,90,1000,Payments in the 2025-26 cap year
+mens,Wrestling,All Positions,A4 Conferences,with,833,75,0,Payments in the 2025-26 cap year
+mens,Wrestling,All Positions,A4 Conferences,with,833,50,0,Payments in the 2025-26 cap year
+mens,Wrestling,All Positions,A4 Conferences,with,833,25,0,Payments in the 2025-26 cap year
+mens,Wrestling,All Positions,A4 Conferences,with,833,10,0,Payments in the 2025-26 cap year
+mens,Wrestling,All Positions,A4 Conferences,without,89,75,30500,Payments in the 2025-26 cap year
+mens,Wrestling,All Positions,A4 Conferences,without,89,50,10000,Payments in the 2025-26 cap year
+mens,Wrestling,All Positions,A4 Conferences,without,89,25,1000,Payments in the 2025-26 cap year
+mens,Wrestling,All Positions,Non-A4 Conferences,without,21,50,6000,Payments in the 2025-26 cap year
+womens,Acrobatics and Tumbling,All Positions,A4 Conferences,with,93,75,500,Payments in the 2025-26 cap year
+womens,Acrobatics and Tumbling,All Positions,A4 Conferences,with,93,50,500,Payments in the 2025-26 cap year
+womens,Acrobatics and Tumbling,All Positions,A4 Conferences,with,93,25,0,Payments in the 2025-26 cap year
+womens,Acrobatics and Tumbling,All Positions,A4 Conferences,without,49,75,500,Payments in the 2025-26 cap year
+womens,Acrobatics and Tumbling,All Positions,A4 Conferences,without,49,50,500,Payments in the 2025-26 cap year
+womens,Acrobatics and Tumbling,All Positions,A4 Conferences,without,49,25,500,Payments in the 2025-26 cap year
+womens,Basketball,All Positions,Atlantic Coast Conference,with,239,90,85000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Atlantic Coast Conference,with,239,75,47000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Atlantic Coast Conference,with,239,50,10000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Atlantic Coast Conference,with,239,25,0,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Atlantic Coast Conference,with,239,10,0,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Big 12 Conference,with,213,90,70500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Big 12 Conference,with,213,75,34000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Big 12 Conference,with,213,50,11500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Big 12 Conference,with,213,25,0,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Big 12 Conference,with,213,10,0,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Big Ten Conference,with,252,90,165000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Big Ten Conference,with,252,75,84500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Big Ten Conference,with,252,50,31000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Big Ten Conference,with,252,25,8500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Big Ten Conference,with,252,10,0,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Southeastern Conference,with,213,90,67500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Southeastern Conference,with,213,75,35000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Southeastern Conference,with,213,50,0,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Southeastern Conference,with,213,25,0,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Southeastern Conference,with,213,10,0,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Non-A4 Conferences,with,3330,90,20000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Non-A4 Conferences,with,3330,75,6500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Non-A4 Conferences,with,3330,50,0,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Non-A4 Conferences,with,3330,25,0,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Non-A4 Conferences,with,3330,10,0,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Atlantic Coast Conference,without,150,90,125500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Atlantic Coast Conference,without,150,75,67500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Atlantic Coast Conference,without,150,50,37500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Atlantic Coast Conference,without,150,25,14500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Atlantic Coast Conference,without,150,10,6000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Big 12 Conference,without,145,90,112500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Big 12 Conference,without,145,75,45500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Big 12 Conference,without,145,50,21000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Big 12 Conference,without,145,25,11500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Big 12 Conference,without,145,10,8000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Big Ten Conference,without,200,90,175500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Big Ten Conference,without,200,75,108000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Big Ten Conference,without,200,50,50000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Big Ten Conference,without,200,25,19500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Big Ten Conference,without,200,10,11500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Southeastern Conference,without,98,75,64000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Southeastern Conference,without,98,50,45000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Southeastern Conference,without,98,25,15500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Non-A4 Conferences,without,1468,90,36000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Non-A4 Conferences,without,1468,75,19000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Non-A4 Conferences,without,1468,50,8000,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Non-A4 Conferences,without,1468,25,3500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Basketball,All Positions,Non-A4 Conferences,without,1468,10,1500,"Payments from July 1, 2025 to April 6, 2026 · payments due after April 6 are not included"
+womens,Beach Volleyball,All Positions,A4 Conferences,with,185,90,1500,Payments in the 2025-26 cap year
+womens,Beach Volleyball,All Positions,A4 Conferences,with,185,75,500,Payments in the 2025-26 cap year
+womens,Beach Volleyball,All Positions,A4 Conferences,with,185,50,0,Payments in the 2025-26 cap year
+womens,Beach Volleyball,All Positions,A4 Conferences,with,185,25,0,Payments in the 2025-26 cap year
+womens,Beach Volleyball,All Positions,A4 Conferences,with,185,10,0,Payments in the 2025-26 cap year
+womens,Beach Volleyball,All Positions,A4 Conferences,without,53,75,2000,Payments in the 2025-26 cap year
+womens,Beach Volleyball,All Positions,A4 Conferences,without,53,50,1000,Payments in the 2025-26 cap year
+womens,Beach Volleyball,All Positions,A4 Conferences,without,53,25,500,Payments in the 2025-26 cap year
+womens,Beach Volleyball,All Positions,Non-A4 Conferences,without,18,50,3000,Payments in the 2025-26 cap year
+womens,Bowling,All Positions,Non-A4 Conferences,without,18,50,500,Payments in the 2025-26 cap year
+womens,Cross Country,All Positions,A4 Conferences,without,22,50,500,Payments in the 2025-26 cap year
+womens,Equestrian,All Positions,A4 Conferences,with,354,90,500,Payments in the 2025-26 cap year
+womens,Equestrian,All Positions,A4 Conferences,with,354,75,0,Payments in the 2025-26 cap year
+womens,Equestrian,All Positions,A4 Conferences,with,354,50,0,Payments in the 2025-26 cap year
+womens,Equestrian,All Positions,A4 Conferences,with,354,25,0,Payments in the 2025-26 cap year
+womens,Equestrian,All Positions,A4 Conferences,with,354,10,0,Payments in the 2025-26 cap year
+womens,Equestrian,All Positions,A4 Conferences,without,74,75,500,Payments in the 2025-26 cap year
+womens,Equestrian,All Positions,A4 Conferences,without,74,50,500,Payments in the 2025-26 cap year
+womens,Equestrian,All Positions,A4 Conferences,without,74,25,500,Payments in the 2025-26 cap year
+womens,Fencing,All Positions,A4 Conferences,with,157,90,500,Payments in the 2025-26 cap year
+womens,Fencing,All Positions,A4 Conferences,with,157,75,0,Payments in the 2025-26 cap year
+womens,Fencing,All Positions,A4 Conferences,with,157,50,0,Payments in the 2025-26 cap year
+womens,Fencing,All Positions,A4 Conferences,with,157,25,0,Payments in the 2025-26 cap year
+womens,Fencing,All Positions,A4 Conferences,with,157,10,0,Payments in the 2025-26 cap year
+womens,Fencing,All Positions,A4 Conferences,without,23,50,500,Payments in the 2025-26 cap year
+womens,Field Hockey,All Positions,A4 Conferences,without,33,50,500,Payments in the 2025-26 cap year
+womens,Field Hockey,All Positions,Non-A4 Conferences,without,55,75,4500,Payments in the 2025-26 cap year
+womens,Field Hockey,All Positions,Non-A4 Conferences,without,55,50,500,Payments in the 2025-26 cap year
+womens,Field Hockey,All Positions,Non-A4 Conferences,without,55,25,500,Payments in the 2025-26 cap year
+womens,Golf,All Positions,A4 Conferences,with,534,90,500,Payments in the 2025-26 cap year
+womens,Golf,All Positions,A4 Conferences,with,534,75,0,Payments in the 2025-26 cap year
+womens,Golf,All Positions,A4 Conferences,with,534,50,0,Payments in the 2025-26 cap year
+womens,Golf,All Positions,A4 Conferences,with,534,25,0,Payments in the 2025-26 cap year
+womens,Golf,All Positions,A4 Conferences,with,534,10,0,Payments in the 2025-26 cap year
+womens,Golf,All Positions,A4 Conferences,without,82,75,6500,Payments in the 2025-26 cap year
+womens,Golf,All Positions,A4 Conferences,without,82,50,1000,Payments in the 2025-26 cap year
+womens,Golf,All Positions,A4 Conferences,without,82,25,500,Payments in the 2025-26 cap year
+womens,Golf,All Positions,Non-A4 Conferences,without,53,75,5000,Payments in the 2025-26 cap year
+womens,Golf,All Positions,Non-A4 Conferences,without,53,50,3000,Payments in the 2025-26 cap year
+womens,Golf,All Positions,Non-A4 Conferences,without,53,25,1000,Payments in the 2025-26 cap year
+womens,Gymnastics,All Positions,A4 Conferences,with,620,90,3000,Payments in the 2025-26 cap year
+womens,Gymnastics,All Positions,A4 Conferences,with,620,75,0,Payments in the 2025-26 cap year
+womens,Gymnastics,All Positions,A4 Conferences,with,620,50,0,Payments in the 2025-26 cap year
+womens,Gymnastics,All Positions,A4 Conferences,with,620,25,0,Payments in the 2025-26 cap year
+womens,Gymnastics,All Positions,A4 Conferences,with,620,10,0,Payments in the 2025-26 cap year
+womens,Gymnastics,All Positions,A4 Conferences,without,93,75,14500,Payments in the 2025-26 cap year
+womens,Gymnastics,All Positions,A4 Conferences,without,93,50,6000,Payments in the 2025-26 cap year
+womens,Gymnastics,All Positions,A4 Conferences,without,93,25,2500,Payments in the 2025-26 cap year
+womens,Gymnastics,All Positions,Non-A4 Conferences,without,35,50,1500,Payments in the 2025-26 cap year
+womens,Ice Hockey,All Positions,Non-A4 Conferences,without,28,50,500,Payments in the 2025-26 cap year
+womens,Lacrosse,All Positions,A4 Conferences,without,90,75,4000,Payments in the 2025-26 cap year
+womens,Lacrosse,All Positions,A4 Conferences,without,90,50,500,Payments in the 2025-26 cap year
+womens,Lacrosse,All Positions,A4 Conferences,without,90,25,500,Payments in the 2025-26 cap year
+womens,Lacrosse,All Positions,Non-A4 Conferences,without,81,75,500,Payments in the 2025-26 cap year
+womens,Lacrosse,All Positions,Non-A4 Conferences,without,81,50,500,Payments in the 2025-26 cap year
+womens,Lacrosse,All Positions,Non-A4 Conferences,without,81,25,500,Payments in the 2025-26 cap year
+womens,Rifle,All Positions,A4 Conferences,without,10,50,500,Payments in the 2025-26 cap year
+womens,Rowing,All Positions,A4 Conferences,without,146,90,1000,Payments in the 2025-26 cap year
+womens,Rowing,All Positions,A4 Conferences,without,146,75,500,Payments in the 2025-26 cap year
+womens,Rowing,All Positions,A4 Conferences,without,146,50,500,Payments in the 2025-26 cap year
+womens,Rowing,All Positions,A4 Conferences,without,146,25,500,Payments in the 2025-26 cap year
+womens,Rowing,All Positions,A4 Conferences,without,146,10,500,Payments in the 2025-26 cap year
+womens,Rowing,All Positions,Non-A4 Conferences,without,52,75,500,Payments in the 2025-26 cap year
+womens,Rowing,All Positions,Non-A4 Conferences,without,52,50,500,Payments in the 2025-26 cap year
+womens,Rowing,All Positions,Non-A4 Conferences,without,52,25,500,Payments in the 2025-26 cap year
+womens,Skiing,All Positions,A4 Conferences,without,13,50,2500,Payments in the 2025-26 cap year
+womens,Soccer,All Positions,A4 Conferences,with,1878,90,500,Payments in the 2025-26 cap year
+womens,Soccer,All Positions,A4 Conferences,with,1878,75,0,Payments in the 2025-26 cap year
+womens,Soccer,All Positions,A4 Conferences,with,1878,50,0,Payments in the 2025-26 cap year
+womens,Soccer,All Positions,A4 Conferences,with,1878,25,0,Payments in the 2025-26 cap year
+womens,Soccer,All Positions,A4 Conferences,with,1878,10,0,Payments in the 2025-26 cap year
+womens,Soccer,All Positions,A4 Conferences,without,315,90,10000,Payments in the 2025-26 cap year
+womens,Soccer,All Positions,A4 Conferences,without,315,75,5500,Payments in the 2025-26 cap year
+womens,Soccer,All Positions,A4 Conferences,without,315,50,1000,Payments in the 2025-26 cap year
+womens,Soccer,All Positions,A4 Conferences,without,315,25,500,Payments in the 2025-26 cap year
+womens,Soccer,All Positions,A4 Conferences,without,315,10,500,Payments in the 2025-26 cap year
+womens,Soccer,All Positions,Non-A4 Conferences,without,205,90,6000,Payments in the 2025-26 cap year
+womens,Soccer,All Positions,Non-A4 Conferences,without,205,75,3000,Payments in the 2025-26 cap year
+womens,Soccer,All Positions,Non-A4 Conferences,without,205,50,1000,Payments in the 2025-26 cap year
+womens,Soccer,All Positions,Non-A4 Conferences,without,205,25,500,Payments in the 2025-26 cap year
+womens,Soccer,All Positions,Non-A4 Conferences,without,205,10,500,Payments in the 2025-26 cap year
+womens,Softball,All Positions,A4 Conferences,with,1362,90,7500,Payments in the 2025-26 cap year
+womens,Softball,All Positions,A4 Conferences,with,1362,75,0,Payments in the 2025-26 cap year
+womens,Softball,All Positions,A4 Conferences,with,1362,50,0,Payments in the 2025-26 cap year
+womens,Softball,All Positions,A4 Conferences,with,1362,25,0,Payments in the 2025-26 cap year
+womens,Softball,All Positions,A4 Conferences,with,1362,10,0,Payments in the 2025-26 cap year
+womens,Softball,All Positions,A4 Conferences,without,310,90,35000,Payments in the 2025-26 cap year
+womens,Softball,All Positions,A4 Conferences,without,310,75,20000,Payments in the 2025-26 cap year
+womens,Softball,All Positions,A4 Conferences,without,310,50,6000,Payments in the 2025-26 cap year
+womens,Softball,All Positions,A4 Conferences,without,310,25,1000,Payments in the 2025-26 cap year
+womens,Softball,All Positions,A4 Conferences,without,310,10,500,Payments in the 2025-26 cap year
+womens,Softball,All Positions,Non-A4 Conferences,without,332,90,15000,Payments in the 2025-26 cap year
+womens,Softball,All Positions,Non-A4 Conferences,without,332,75,5000,Payments in the 2025-26 cap year
+womens,Softball,All Positions,Non-A4 Conferences,without,332,50,2000,Payments in the 2025-26 cap year
+womens,Softball,All Positions,Non-A4 Conferences,without,332,25,500,Payments in the 2025-26 cap year
+womens,Softball,All Positions,Non-A4 Conferences,without,332,10,500,Payments in the 2025-26 cap year
+womens,Swimming and Diving,All Positions,A4 Conferences,without,112,90,5000,Payments in the 2025-26 cap year
+womens,Swimming and Diving,All Positions,A4 Conferences,without,112,75,1000,Payments in the 2025-26 cap year
+womens,Swimming and Diving,All Positions,A4 Conferences,without,112,50,1000,Payments in the 2025-26 cap year
+womens,Swimming and Diving,All Positions,A4 Conferences,without,112,25,500,Payments in the 2025-26 cap year
+womens,Swimming and Diving,All Positions,A4 Conferences,without,112,10,500,Payments in the 2025-26 cap year
+womens,Swimming and Diving,All Positions,Non-A4 Conferences,without,95,75,3000,Payments in the 2025-26 cap year
+womens,Swimming and Diving,All Positions,Non-A4 Conferences,without,95,50,500,Payments in the 2025-26 cap year
+womens,Swimming and Diving,All Positions,Non-A4 Conferences,without,95,25,500,Payments in the 2025-26 cap year
+womens,Tennis,All Positions,A4 Conferences,with,629,90,1000,Payments in the 2025-26 cap year
+womens,Tennis,All Positions,A4 Conferences,with,629,75,0,Payments in the 2025-26 cap year
+womens,Tennis,All Positions,A4 Conferences,with,629,50,0,Payments in the 2025-26 cap year
+womens,Tennis,All Positions,A4 Conferences,with,629,25,0,Payments in the 2025-26 cap year
+womens,Tennis,All Positions,A4 Conferences,with,629,10,0,Payments in the 2025-26 cap year
+womens,Tennis,All Positions,A4 Conferences,without,96,75,6000,Payments in the 2025-26 cap year
+womens,Tennis,All Positions,A4 Conferences,without,96,50,2000,Payments in the 2025-26 cap year
+womens,Tennis,All Positions,A4 Conferences,without,96,25,500,Payments in the 2025-26 cap year
+womens,Tennis,All Positions,Non-A4 Conferences,without,87,75,8000,Payments in the 2025-26 cap year
+womens,Tennis,All Positions,Non-A4 Conferences,without,87,50,3000,Payments in the 2025-26 cap year
+womens,Tennis,All Positions,Non-A4 Conferences,without,87,25,1500,Payments in the 2025-26 cap year
+womens,Track & Field (Indoor),All Positions,A4 Conferences,without,48,75,7500,Payments in the 2025-26 cap year
+womens,Track & Field (Indoor),All Positions,A4 Conferences,without,48,50,1000,Payments in the 2025-26 cap year
+womens,Track & Field (Indoor),All Positions,A4 Conferences,without,48,25,500,Payments in the 2025-26 cap year
+womens,Track & Field (Outdoor),All Positions,A4 Conferences,with,2840,90,500,Payments in the 2025-26 cap year
+womens,Track & Field (Outdoor),All Positions,A4 Conferences,with,2840,75,0,Payments in the 2025-26 cap year
+womens,Track & Field (Outdoor),All Positions,A4 Conferences,with,2840,50,0,Payments in the 2025-26 cap year
+womens,Track & Field (Outdoor),All Positions,A4 Conferences,with,2840,25,0,Payments in the 2025-26 cap year
+womens,Track & Field (Outdoor),All Positions,A4 Conferences,with,2840,10,0,Payments in the 2025-26 cap year
+womens,Track & Field (Outdoor),All Positions,A4 Conferences,without,290,90,6000,Payments in the 2025-26 cap year
+womens,Track & Field (Outdoor),All Positions,A4 Conferences,without,290,75,4000,Payments in the 2025-26 cap year
+womens,Track & Field (Outdoor),All Positions,A4 Conferences,without,290,50,500,Payments in the 2025-26 cap year
+womens,Track & Field (Outdoor),All Positions,A4 Conferences,without,290,25,500,Payments in the 2025-26 cap year
+womens,Track & Field (Outdoor),All Positions,A4 Conferences,without,290,10,500,Payments in the 2025-26 cap year
+womens,Track & Field (Outdoor),All Positions,Non-A4 Conferences,without,221,90,6000,Payments in the 2025-26 cap year
+womens,Track & Field (Outdoor),All Positions,Non-A4 Conferences,without,221,75,1000,Payments in the 2025-26 cap year
+womens,Track & Field (Outdoor),All Positions,Non-A4 Conferences,without,221,50,500,Payments in the 2025-26 cap year
+womens,Track & Field (Outdoor),All Positions,Non-A4 Conferences,without,221,25,500,Payments in the 2025-26 cap year
+womens,Track & Field (Outdoor),All Positions,Non-A4 Conferences,without,221,10,500,Payments in the 2025-26 cap year
+womens,Triathlon,All Positions,A4 Conferences,without,15,50,500,Payments in the 2025-26 cap year
+womens,Volleyball,All Positions,A4 Conferences,with,1153,90,26000,Payments in the 2025-26 cap year
+womens,Volleyball,All Positions,A4 Conferences,with,1153,75,5000,Payments in the 2025-26 cap year
+womens,Volleyball,All Positions,A4 Conferences,with,1153,50,0,Payments in the 2025-26 cap year
+womens,Volleyball,All Positions,A4 Conferences,with,1153,25,0,Payments in the 2025-26 cap year
+womens,Volleyball,All Positions,A4 Conferences,with,1153,10,0,Payments in the 2025-26 cap year
+womens,Volleyball,All Positions,A4 Conferences,without,466,90,50000,Payments in the 2025-26 cap year
+womens,Volleyball,All Positions,A4 Conferences,without,466,75,25500,Payments in the 2025-26 cap year
+womens,Volleyball,All Positions,A4 Conferences,without,466,50,10000,Payments in the 2025-26 cap year
+womens,Volleyball,All Positions,A4 Conferences,without,466,25,2000,Payments in the 2025-26 cap year
+womens,Volleyball,All Positions,A4 Conferences,without,466,10,500,Payments in the 2025-26 cap year
+womens,Volleyball,All Positions,Non-A4 Conferences,without,326,90,13500,Payments in the 2025-26 cap year
+womens,Volleyball,All Positions,Non-A4 Conferences,without,326,75,6000,Payments in the 2025-26 cap year
+womens,Volleyball,All Positions,Non-A4 Conferences,without,326,50,3000,Payments in the 2025-26 cap year
+womens,Volleyball,All Positions,Non-A4 Conferences,without,326,25,1000,Payments in the 2025-26 cap year
+womens,Volleyball,All Positions,Non-A4 Conferences,without,326,10,500,Payments in the 2025-26 cap year
