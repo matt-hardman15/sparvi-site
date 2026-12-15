@@ -1442,6 +1442,28 @@ def act_cfb_former_team(p):
     assert opts[0] == "2017" and "2026" not in opts
 
 
+def act_cfb_transfer_classes(p):
+    """TV-1: four classes on one scale whatever the teams or seasons; a dot and a row a team; the program search."""
+    import json
+    d = json.loads((ROOT / "site/data/cfb/transfer_classes.json").read_text(encoding="utf-8"))
+    assert "points" in p.text_content(".finding") and "?meta" not in p.text_content("main")
+    ticks = lambda host, axis: p.eval_on_selector_all(f"{host} svg [aria-label='{axis}-axis tick label'] text", "e => e.map(t => t.textContent).join('|')")  # noqa: E731
+    assert p.locator("#rel svg circle").count() == 4
+    x = ticks("#rel", "x")
+    seg(p, "#c1", "Power conferences")
+    assert query(p)["scope"] == "power4" and ticks("#rel", "x") == x and f"{d['relation']['power4']['all']['team_seasons']}" in p.text_content("#cap1")
+    n = len(d["teams"])
+    assert p.locator("#teams svg circle").count() == n and rows(p, "#t2") == 25
+    tx, ty = ticks("#teams", "x"), ticks("#teams", "y")
+    seg(p, "#c2", "Players lost")
+    assert query(p)["cls"] == "out" and (ticks("#teams", "x"), ticks("#teams", "y")) == (tx, ty)
+    p.select_option("#c2 select", "SEC")
+    assert query(p)["conf"] == "SEC" and rows(p, "#t2") == sum(t["conf"] == "SEC" for t in d["teams"])
+    p.fill("#c3 input", "indiana")
+    assert rows(p, "#t3") == 1 and "indiana" not in p.url
+    assert p.locator("main a[href*='/cfb/tools/']").count() >= 1 and "What it can" in p.text_content("#method")
+
+
 def act_cfb_loss_cost(p):
     assert "spots" in p.text_content(".finding")
     assert p.locator("#scatter svg circle").count() >= 100
@@ -1626,6 +1648,7 @@ PAGES = [
     ("cfb-portal-coming-window", "/cfb/tools/portal-board.html?win=2027", act_cfb_portal_coming),
     ("cfb-ranked-vs-good", "/cfb/ranked-vs-good/", act_cfb_article),
     ("cfb-what-a-loss-costs", "/cfb/what-a-loss-costs/", act_cfb_loss_cost),
+    ("cfb-transfer-portal-vs-recruiting", "/cfb/transfer-portal-vs-recruiting/", act_cfb_transfer_classes),
     ("cfb-title-game-loss", "/cfb/title-game-loss/", act_cfb_title_loss),
     ("cfb-coaching-changes", "/cfb/coaching-changes/", act_cfb_carousel),
     ("cfb-which-transfers-start", "/cfb/which-transfers-start/", act_cfb_transfers),

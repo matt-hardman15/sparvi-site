@@ -1,7 +1,7 @@
 {
  "sport": "cfb",
  "ok": true,
- "n_checks": 43,
+ "n_checks": 44,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -76,6 +76,12 @@
    "name": "Every program's draft counts add up, and the drafts are the size of a draft",
    "ok": true,
    "detail": "3,078 picks, 2015 to 2026"
+  },
+  {
+   "tool": "Transfer class article",
+   "name": "Class sizes, ranks and ratings agree, and no class is worth more points than a class could be",
+   "ok": true,
+   "detail": "136 teams through week 15"
   },
   {
    "tool": "Matchup tool",
