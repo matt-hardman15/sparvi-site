@@ -10,7 +10,7 @@ include-in-header:
   - text: '<meta name="robots" content="noindex">'
 ---
 
-Sparvi counts visits with Umami and Google Analytics ([what they record](/about.html#privacy)). This page turns both off for the browser it is opened in, by setting one value in the browser's local storage. A browser switched off here also loads no ads and no ad script. Nothing is sent anywhere, and it applies to this browser on this device only.
+Sparvi counts visits with Umami and Google Analytics ([what they record](/privacy/)). This page turns both off for the browser it is opened in, by setting one value in the browser's local storage. A browser switched off here also loads no ads and no ad script. Nothing is sent anywhere, and it applies to this browser on this device only.
 
 ```{=html}
 <p id="me-state" class="finding" aria-live="polite">Checking…</p>

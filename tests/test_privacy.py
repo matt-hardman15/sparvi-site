@@ -1,7 +1,7 @@
-"""The About page's privacy promise, checked on the rendered site: no page loads a script from another host except
+"""The privacy page's promise, checked on the rendered site: no page loads a script from another host except
 the two loaders in site/_partials/metadata.html. Umami runs only on sparvi.io and never records search text. Google
 Analytics (GROWTH-1) runs only on sparvi.io, for analytics alone, without cookies where consent would be needed, and
-the About page says it is there.
+the privacy page says it is there.
 The ad provider's host is allowed only while site/_ads.yml has ads on (enabled, with a publisher id) or the site is
 connected for Google's review (a publisher id, switch off: REV-1); off, a page that names it fails here like any
 other host."""
@@ -124,14 +124,13 @@ def test_a_person_scrolling_records_one_view_with_the_outreach_label():
 
 
 def test_outreach_label_is_narrow():
-    """Only a visit from an emailed link (medium "outreach") stores a tag, never under Do Not Track, and the About page
-    says so."""
+    """Only a visit from an emailed link (medium "outreach") stores a tag, never under Do Not Track, and the privacy
+    page says so."""
     html = (DOCS / "index.html").read_text(encoding="utf-8")
     assert 'q.get("utm_medium") === "outreach" && tag' in html
     assert html.index('navigator.doNotTrack !== "1"') < html.index('localStorage.setItem("sparvi.ref"')
     assert 'umami.identify("outreach-" + ref)' in html
-    about = (DOCS / "about.html").read_text(encoding="utf-8")
-    assert "link Sparvi emailed you" in about
+    assert "link Sparvi emailed you" in (DOCS / "privacy" / "index.html").read_text(encoding="utf-8")
 
 
 def ga_block(html: str) -> str:
@@ -173,13 +172,23 @@ def test_every_page_carries_the_same_loaders():
     assert len(set(re.findall(r"G-[A-Z0-9]{8,}", home))) == 1
 
 
-def test_about_page_says_what_is_loaded():
-    about = (DOCS / "about.html").read_text(encoding="utf-8")
-    privacy = about[about.index('id="privacy"'):]
-    privacy = privacy[:privacy.index("</section>")]
+def test_privacy_page_says_what_is_loaded():
+    privacy = (DOCS / "privacy" / "index.html").read_text(encoding="utf-8")
+    privacy = privacy[privacy.index("<main"):privacy.rindex("</main>")]
     for words in ("Umami", "Cloudflare Web Analytics", "Google Analytics", "sets cookies", "Do Not Track",
-                  "European Economic Area, the United Kingdom and Switzerland", "no other analytics"):
+                  "European Economic Area, the United Kingdom and Switzerland", "no other analytics", "AdSense", "It does not stop for a Do Not Track signal"):
         assert words in privacy, words
+
+
+def test_every_kind_of_page_links_the_privacy_page():
+    """One page of each kind, generated pages included: the footer carries the link."""
+    for pattern in ("index.html", "about.html", "cfb/index.html", "cfb/teams/*/index.html", "cfb/players/*/index.html", "cfb/portal/*/index.html",
+                    "cbb/players/*/index.html", "nfl/teams/*/index.html", "baseball/players/*/index.html"):
+        f = next(iter(sorted(DOCS.glob(pattern))), None)
+        if f is None:
+            continue                                       # a render of some pages only
+        html = f.read_text(encoding="utf-8")
+        assert 'href="/privacy/"' in html[html.index("<footer"):], f.relative_to(DOCS)
 
 
 # ---- the ad code waits for a person too (REV-2) ----
