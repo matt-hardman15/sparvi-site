@@ -388,6 +388,32 @@ def act_cbb_three_point(p):
     assert p.locator("main a[href*='/cbb/teams/']").count() >= 3 and "validated" in p.text_content("#method") + p.text_content("main")
 
 
+def act_cbb_home_court(p):
+    """CBB-HOME: the league chart keeps one x scale for its four splits; the team chart has a dot per listed team and
+    keeps its scale for both views and any conference; the table follows the filter and links team pages."""
+    import json
+    d = json.loads((ROOT / "site/data/cbb/home_court.json").read_text(encoding="utf-8"))
+    assert "points a game" in p.text_content(".finding") and "?meta" not in p.text_content("main")
+    ticks = lambda host, axis: p.eval_on_selector_all(f"{host} svg [aria-label='{axis}-axis tick label'] text", "e => e.map(t => t.textContent).join('|')")  # noqa: E731
+    assert p.locator("#league svg circle").count() == len(d["seasons"])
+    x = ticks("#league", "x")
+    seg(p, "#c1", "Conferences")
+    assert query(p)["view"] == "conferences" and p.locator("#league svg circle").count() == len(d["conferences"]) and ticks("#league", "x") == x
+    seg(p, "#c1", "Crowd size")
+    assert p.locator("#league svg circle").count() == len(d["crowds"]) and ticks("#league", "x") == x and "attendance" in p.text_content("#cap1")
+    n = len(d["teams"])
+    assert p.locator("#teams svg circle").count() == n and rows(p, "#t") == 25 and p.locator("#t a[href*='/cbb/teams/']").count() == 25
+    assert d["teams"][0]["team"] in p.text_content("#cap2") and "Best estimate" in p.text_content("#tcap")
+    tx = ticks("#teams", "x")
+    seg(p, "#c2", "As measured")
+    assert query(p)["mode"] == "raw" and ticks("#teams", "x") == tx and "exactly as measured" in p.text_content("#cap2")
+    p.select_option("#c2 select", "Big 12")
+    wait(p)
+    big12 = sum(t["conf"] == "Big 12" for t in d["teams"])
+    assert query(p)["conf"] == "Big 12" and rows(p, "#t") == min(25, big12) and p.locator("#teams svg circle").count() == n and ticks("#teams", "x") == tx
+    assert p.locator("main a[href*='/cbb/tools/']").count() >= 3 and "What it can" in p.text_content("#method")
+
+
 def act_cbb_tempo(p):
     """CBB-TEMPO: three dots with intervals per band; the band and season controls change the dots and the caption but
     never the axes; the spread chart has one dot per fifth."""
@@ -1642,6 +1668,7 @@ PAGES = [
     ("cbb-forecast-record", "/cbb/tools/forecast-record.html", act_cbb_record),
     ("cbb-three-point-luck", "/cbb/three-point-luck/", act_cbb_three_point),
     ("cbb-slow-games-and-upsets", "/cbb/slow-games-and-upsets/", act_cbb_tempo),
+    ("cbb-home-court-advantage", "/cbb/home-court-advantage/", act_cbb_home_court),
     ("cbb-teams", "/cbb/teams/", act_cbb_teams_index),
     ("cbb-team", "/cbb/teams/duke/", act_cbb_team),
     ("cbb-conferences", "/cbb/conferences/", act_cbb_conferences_index),

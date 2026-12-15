@@ -1,0 +1,171 @@
+---
+title: "Home court is worth three points, whoever's building it is"
+pagetitle: "College basketball home court advantage, by team"
+description: "Home court advantage in college basketball is about three points. Every team's edge, how much of it is real, and why a famous building adds little."
+date: 2026-12-15
+categories: [College basketball, Forecasting]
+image: thumb.png
+card-key: cbb.home_edge
+card-prefix: ""
+card-suffix: " pts"
+card-label: "a game: what home court is worth in Division I"
+---
+
+::: {.finding}
+Home court was worth {{< meta cbb.home_edge >}} points a game in Division I from {{< meta cbb.home_fit_first >}} to {{< meta cbb.home_fit_last >}} (90% interval {{< meta cbb.home_edge_ci >}}, {{< meta cbb.home_games >}} games) and {{< meta cbb.home_edge_check >}} in {{< meta cbb.home_check >}}. Buildings differ much less than their reputations: about {{< meta cbb.home_real_share >}} of the spread in teams' measured edges is real, and a team's edge over those seasons had a correlation of only {{< meta cbb.home_r_check >}} with its edge the season after. Forecasts that gave each home team its own edge were no better than forecasts that gave every home team the same one.
+:::
+
+::: {.so-what}
+- **Use about three points for any home team.** Moving a game from one team's floor to the other's is a swing of {{< meta cbb.home_swing >}} points. Between two even teams, the home side wins about {{< meta cbb.home_even_win >}} of the time.
+- **Don't add points for a famous building.** The largest measured edge, {{< meta cbb.home_top_team >}}'s {{< meta cbb.home_top_raw >}} points, is best estimated at {{< meta cbb.home_top_edge >}}. Taking each team's measured edge at face value made the next season's forecasts worse by {{< meta cbb.home_fc_raw >}} points a game.
+- **The level of the league matters more than the building.** In conference games the edge ran from {{< meta cbb.home_conf_top_edge >}} points in the {{< meta cbb.home_conf_top >}} to {{< meta cbb.home_conf_low_edge >}} in the {{< meta cbb.home_conf_low >}} League, and from {{< meta cbb.home_crowd_small_edge >}} in the smallest crowds to {{< meta cbb.home_crowd_big_edge >}} in the largest.
+:::
+
+## What home court is worth
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c1"></div>
+  <div id="league" class="plot-host"></div>
+  <p class="caption" id="cap1"></p>
+</div>
+```
+
+Home teams won {{< meta cbb.home_win >}} of their games from {{< meta cbb.home_fit_first >}} to {{< meta cbb.home_fit_last >}}, but most of that is scheduling: strong teams host more games than they play away. The edge here is what is left after the two teams' strength is taken out, measured against what the [team ratings](/cbb/tools/team-ratings.html) expect of the same two teams on a neutral floor. It was between {{< meta cbb.home_season_lo >}} and {{< meta cbb.home_season_hi >}} points in every season since {{< meta cbb.home_fit_first >}}. On a neutral floor the team listed as the home team had no edge ({{< meta cbb.home_neutral_edge >}} points over {{< meta cbb.home_neutral_games >}} games), which is what a working yardstick should show.
+
+The edge is larger where the basketball is bigger. In conference games, where every member hosts and visits, it was {{< meta cbb.home_conf_top_edge >}} points in the {{< meta cbb.home_conf_top >}} ({{< meta cbb.home_conf_top_ci >}}) and {{< meta cbb.home_conf_low_edge >}} in the {{< meta cbb.home_conf_low >}} League ({{< meta cbb.home_conf_low_ci >}}). Sorting conference games by announced attendance gives the same picture: {{< meta cbb.home_crowd_small_edge >}} points in the quarter of games with the smallest crowds (about {{< meta cbb.home_crowd_small >}} people) and {{< meta cbb.home_crowd_big_edge >}} in the quarter with the largest (about {{< meta cbb.home_crowd_big >}}). It is also larger in non-conference games ({{< meta cbb.home_nonconf_edge >}} points) than in conference games ({{< meta cbb.home_conf_edge >}}).
+
+That does not show the crowd itself is the cause. In {{< meta cbb.home_empty >}}, when most buildings were empty or close to it, the edge was {{< meta cbb.home_edge_empty >}} points ({{< meta cbb.home_edge_empty_ci >}}): the same as in the seasons since. Only {{< meta cbb.home_empty_share >}} of that season's games list a crowd at all, with a median of {{< meta cbb.home_empty_crowd >}} people, against {{< meta cbb.home_later_crowd_lo >}} to {{< meta cbb.home_later_crowd_hi >}} in later seasons. Travel, a familiar floor and the schedule's shape were all still there that season. Programs with big crowds differ from programs with small ones in many ways besides the noise.
+
+## One building against another
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c2"></div>
+  <div id="teams" class="plot-host"></div>
+  <p class="caption" id="cap2"></p>
+  <div id="t"></div>
+  <p class="caption" id="tcap"></p>
+</div>
+<script>
+(async () => {
+  const S = Sparvi, f = S.fmt, U = S.urlState;
+  const D = await S.load("/data/cbb/home_court.json");
+  const VIEWS = { seasons: "Seasons", crowds: "Crowd size", conferences: "Conferences", kinds: "Type of game" };
+  const MODES = { edge: "Best estimate", raw: "As measured" };
+  const confs = [...new Set(D.teams.map(d => d.conf))].sort();
+  const DEF = { view: "seasons", mode: "edge", conf: "all" };
+  const st = { view: VIEWS[U.get("view")] ? U.get("view") : DEF.view, mode: MODES[U.get("mode")] ? U.get("mode") : DEF.mode,
+               conf: confs.includes(U.get("conf")) ? U.get("conf") : DEF.conf, q: "" };
+  const save = () => U.set({ view: st.view, mode: st.mode, conf: st.conf }, DEF);
+  const pts = v => f.num(v, 1).replace("-", "−");
+  const Z = 1.645;
+
+  // ---- The league's edge, split four ways. One x scale for every view. ----
+  const every = [...D.seasons, ...D.crowds, ...D.conferences, ...D.kinds];
+  const xDom = [Math.floor(Math.min(...every.map(d => d.ci90[0]))), Math.ceil(Math.max(...every.map(d => d.ci90[1])))];
+  const NOTE = {
+    seasons: `Each dot is one season's home edge with a 90% interval. ${D.seasons[0].label} was played in empty or nearly empty buildings (median listed crowd ${f.int(D.seasons[0].crowd_median)}, and only ${f.num(100 * D.seasons[0].crowd_share, 0)}% of games list one); look for its dot sitting in line with the rest.`,
+    crowds: `Conference games from ${D.seasons[1].label} to ${D.check_label} in ${D.crowds.length} equal groups by announced attendance; the label is each group's median crowd. Look for the edge rising with the crowd, ${pts(D.crowds[D.crowds.length - 1].edge - D.crowds[0].edge)} points from the smallest group to the largest.`,
+    conferences: `Conference games only, ${D.seasons[1].label} to ${D.check_label}, where every member hosts and visits. Look for the major conferences at the top and how wide each interval is: most conferences cannot be told apart from their neighbors.`,
+    kinds: `Games from ${D.seasons[1].label} to ${D.check_label}. On a neutral floor the "home" team is only the one listed first, so its edge should be zero, and it is.`,
+  };
+  function league() {
+    const rows = D[st.view];
+    S.plot(document.getElementById("league"), w => Plot.plot({ ...S.plotDefaults(w), height: 70 + 24 * rows.length, marginLeft: st.view === "kinds" ? 150 : 110, marginBottom: 45, grid: true,
+      x: { label: "Home edge (points a game) →", domain: xDom },
+      y: { label: null, domain: rows.map(d => d.label) },
+      marks: [
+        Plot.ruleX([0], { stroke: "#16181d" }),
+        Plot.ruleX([D.league], { stroke: "#0f5257", strokeDasharray: "4,4" }),
+        Plot.link(rows, { x1: d => d.ci90[0], x2: d => d.ci90[1], y1: "label", y2: "label", stroke: "#16181d", strokeWidth: 1.5 }),
+        Plot.dot(rows, { x: "edge", y: "label", r: 5, fill: "#16181d" }),
+        Plot.tip(rows, Plot.pointer({ x: "edge", y: "label", title: d => `${d.label}\nHome edge ${pts(d.edge)} points a game (90% interval ${pts(d.ci90[0])} to ${pts(d.ci90[1])})\n${f.int(d.games)} games` })),
+      ] }));
+    document.getElementById("cap1").textContent = `${NOTE[st.view]} The dashed teal line is the edge over all games from ${D.fit_label}, ${pts(D.league)} points.`;
+    save();
+  }
+  document.getElementById("c1").replaceChildren(S.el("label", {}, "Split the edge by", S.seg(Object.entries(VIEWS), st.view, v => { st.view = v; league(); })));
+
+  // ---- Every team. One x scale for both views and every filter: the measured values with their intervals set it. ----
+  const all = D.teams;
+  const tDom = [Math.floor(Math.min(...all.map(d => d.raw - Z * d.se))), Math.ceil(Math.max(...all.map(d => d.raw + Z * d.se)))];
+  const val = d => (st.mode === "edge" ? d.edge : d.raw);
+  const range = d => (st.mode === "edge" ? [d.lo, d.hi] : [d.raw - Z * d.se, d.raw + Z * d.se]);
+  document.getElementById("c2").replaceChildren(
+    S.el("label", {}, "Show", S.seg(Object.entries(MODES), st.mode, v => { st.mode = v; teams(); })),
+    S.select("Conference", [["all", "All of Division I"], ...confs.map(c => [c, c])], st.conf, v => { st.conf = v; teams(); }),
+    S.search("Find a team", "Team", v => { st.q = v.toLowerCase(); teams(); }, st.q));
+  let table = null;
+  function teams() {
+    const order = [...all].sort((a, b) => val(b) - val(a));
+    order.forEach((d, i) => { d.pos = i + 1; });
+    const on = d => st.conf === "all" || d.conf === st.conf;
+    const shown = order.filter(on);
+    S.plot(document.getElementById("teams"), w => Plot.plot({ ...S.plotDefaults(w), height: Math.min(520, Math.max(380, w * 0.6)), marginBottom: 45, grid: true,
+      x: { label: "Home edge (points a game) →", domain: tDom },
+      y: { label: "↑ Teams, largest edge at the top", domain: [all.length + 1, 0], ticks: [] },
+      marks: [
+        Plot.ruleX([D.league], { stroke: "#0f5257", strokeDasharray: "4,4" }),
+        Plot.link(order, { x1: d => range(d)[0], x2: d => range(d)[1], y1: "pos", y2: "pos", stroke: d => (on(d) ? "#b9babf" : "#e6e7ea"), strokeWidth: 1, clip: true }),
+        Plot.dot(order, { x: val, y: "pos", r: d => (on(d) && st.conf !== "all" ? 4 : 2), fill: d => (on(d) ? "#16181d" : "#c4c5c9"), clip: true }),
+        Plot.tip(order, Plot.pointer({ x: val, y: "pos", title: d => `${d.team} (${d.conf})\nBest estimate ${pts(d.edge)} points a game (90% range ${pts(d.lo)} to ${pts(d.hi)})\n`
+          + `As measured ${pts(d.raw)}, give or take ${pts(Z * d.se)}\n${d.home_games} home and ${d.road_games} road games` })),
+      ] }));
+    const a = shown[0], z = shown[shown.length - 1];
+    document.getElementById("cap2").textContent = `${shown.length} teams${st.conf === "all" ? "" : " in the " + st.conf + " (the rest of Division I is faded)"} with at least ${D.min_games} home and ${D.min_games} road games from ${D.fit_label}. `
+      + (st.mode === "edge"
+        ? `Each dot is the best estimate of a team's home edge with its 90% range, after the measured value is pulled toward the league's ${pts(D.league)} points (dashed line) by how little of the spread among teams is real. `
+          + `Of those shown, ${a.team} is highest at ${pts(a.edge)} and ${z.team} lowest at ${pts(z.edge)}. Look at how many ranges cross the dashed line: nearly all of them.`
+        : `Each dot is a team's edge exactly as measured, home results against road results, give or take its 90% margin of error. ${a.team} is highest of those shown at ${pts(a.raw)} and ${z.team} lowest at ${pts(z.raw)}. `
+          + `Look at how wide every line is. Switch to "Best estimate" to see what is left once that noise is allowed for.`);
+    const cols = [
+      { key: "team", label: "Team", align: "l", html: r => S.cbbTeamLink(r.slug, r.team), sortVal: r => r.team },
+      { key: "edge", label: "Best estimate", fmt: pts, title: "The home edge in points a game after shrinking toward the league's" },
+      { key: "lo", label: "90% range", html: r => `${pts(r.lo)} to ${pts(r.hi)}`, sortVal: r => r.lo, title: "Where the team's true edge sits nine times in ten" },
+      { key: "raw", label: "As measured", fmt: pts, title: "Home results less road results against the ratings, less the league's edge" },
+      { key: "se", label: "± (90%)", fmt: v => pts(Z * v), title: "The measured value's 90% margin of error" },
+      { key: "conf", label: "Conference", align: "l" },
+      { key: "home_games", label: "Home games", fmt: f.int },
+      { key: "road_games", label: "Road games", fmt: f.int },
+    ];
+    table ||= S.table(document.getElementById("t"), cols, { sortKey: "edge", desc: true, pageSize: 25 });
+    table.update(st.q ? shown.filter(d => d.team.toLowerCase().includes(st.q)) : shown);
+    document.getElementById("tcap").textContent = `Points a game, ${D.fit_label}. "As measured" is the raw figure; "Best estimate" is the one to use. Conference is the team's conference now. Select a column heading to sort.`;
+    save();
+  }
+  league(); teams();
+})();
+</script>
+```
+
+Measured one team at a time, home edges look very different. From {{< meta cbb.home_fit_first >}} to {{< meta cbb.home_fit_last >}} the measured values for {{< meta cbb.home_teams >}} teams had a spread of {{< meta cbb.home_sd_raw >}} points (standard deviation). But a team's edge is the difference between two averages of a few dozen games each, and a single result lands {{< meta cbb.home_resid_sd >}} points from expectation in a typical game. Chance alone would give a spread of {{< meta cbb.home_sd_noise >}} points. What is left for real differences is a spread of about {{< meta cbb.home_sd_true >}} points: roughly {{< meta cbb.home_real_share >}} of the variation seen.
+
+So the best estimate of any team's edge keeps about {{< meta cbb.home_weight >}} of its distance from the league's and gives the rest back. {{< meta cbb.home_top_team >}} measured {{< meta cbb.home_top_raw >}} points, the most of any team; its best estimate is {{< meta cbb.home_top_edge >}} (90% range {{< meta cbb.home_top_ci >}}), about {{< meta cbb.home_top_over >}} above the league's. It is the only building whose range clears the league's edge, and no team's range sits wholly below it. No team's best estimate is below {{< meta cbb.home_low_edge >}} points: on this evidence, no Division I team is without a home edge.
+
+## Does a building's edge last?
+
+Two checks say a little, and not enough to use. A team's measured edge from {{< meta cbb.home_fit_first >}} to {{< meta cbb.home_fit_last >}} had a correlation of {{< meta cbb.home_r_check >}} with its edge in {{< meta cbb.home_check >}} (90% interval {{< meta cbb.home_r_check_ci >}}, {{< meta cbb.home_r_check_teams >}} teams). Splitting the earlier seasons into two halves gives {{< meta cbb.home_r_halves >}} ({{< meta cbb.home_r_halves_ci >}}). Both are above zero, so some buildings are worth a little more than others, and both are weak.
+
+The practical test is a forecast. For the {{< meta cbb.home_fc_games >}} games of {{< meta cbb.home_check >}} played on a team's own floor, the ratings' forecast that morning missed the margin by {{< meta cbb.home_fc_mae >}} points on average with the same edge for every home team. Giving each home team its own best estimate changed that by {{< meta cbb.home_fc_shrunk >}} points, in the wrong direction (90% interval {{< meta cbb.home_fc_shrunk_ci >}}). Giving each its measured edge made it worse by {{< meta cbb.home_fc_raw >}} ({{< meta cbb.home_fc_raw_ci >}}).
+
+That is why the [matchup tool](/cbb/tools/matchup.html) and the forecasts on the [forecast record](/cbb/tools/forecast-record.html) give every home team the same edge. The [conference pages](/cbb/conferences/) show how each league's teams rate. Two other things that mislead a forecast are covered in the articles on [three-point luck](/cbb/three-point-luck/) and [pace](/cbb/slow-games-and-upsets/).
+
+<details class="method" id="method">
+<summary>Method, data, and limits</summary>
+
+**Data.** Team box scores from [CollegeBasketballData.com](https://collegebasketballdata.com) for every game between two teams in a Division I conference with a final score and possessions recorded: the games the [team ratings](/cbb/tools/team-ratings.html#method) count. {{< meta cbb.home_games >}} games on a team's own floor from {{< meta cbb.home_fit_first >}} to {{< meta cbb.home_fit_last >}}, {{< meta cbb.home_check_games >}} in {{< meta cbb.home_check >}} and {{< meta cbb.home_empty_games >}} in {{< meta cbb.home_empty >}}. Attendance is the figure the source lists for the game. Nothing from the current season is used.
+
+**The yardstick.** Each season's games are compared with that season's final ratings with home court taken out: the margin the two teams would be expected to have on a neutral floor. The ratings pull every team toward average, so the expected margin of a mismatch is a little too small, and strong teams host more than they visit; left alone that would be counted as home court. The expectation is therefore stretched by {{< meta cbb.home_compression >}}, the amount that fits the results from {{< meta cbb.home_fit_first >}} to {{< meta cbb.home_fit_last >}} best, neutral floors included. A game's result less that expectation is its residual; the league's edge is the average residual of games on a team's own floor.
+
+**A team's edge.** The team's average residual at home less its average on the road, less the league's edge. A team that is better or worse than its rating moves both averages the same way, so the difference removes it. A team needs {{< meta cbb.home_min_games >}} home and {{< meta cbb.home_min_games >}} road games; {{< meta cbb.home_teams_listed >}} of the {{< meta cbb.home_teams >}} that qualified are in Division I now and listed. The best estimate shrinks the measured value toward the league's by the share of the spread among teams that is not chance (the variance among teams less the average squared standard error), and its 90% range comes from the same calculation.
+
+**Checks.** {{< meta cbb.home_check >}} was not read when any team's edge was estimated. The carry-over to it counts teams with at least {{< meta cbb.home_min_check >}} home and {{< meta cbb.home_min_check >}} road games that season. The forecast test uses the ratings as they stood each morning of {{< meta cbb.home_check >}}, not the final ones. Intervals for the league's edge and the forecast test come from {{< meta cbb.home_boot >}} resamples of game dates; intervals for the correlations resample teams.
+
+**What it can't tell you.** Why home teams do better: travel, a familiar floor, officiating and the crowd are not separated here, and the comparison of crowd sizes is an association. A team's edge is an average over seasons with different rosters, coaches and sometimes buildings. Teams with few seasons in Division I are not listed. The shrinkage treats every team's true edge as drawn from one bell curve, which is cautious for a building with a real cause behind it, such as altitude. And the ratings' own errors are in every residual.
+
+Data provided by [CollegeBasketballData.com](https://collegebasketballdata.com). Sparvi is not affiliated with the NCAA, any conference, or any school.
+
+**Model version.** {{< meta models.cbb_team_rating >}} ({{< meta models.cbb_team_rating_status >}}).
+
+</details>

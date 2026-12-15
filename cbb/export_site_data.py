@@ -16,6 +16,8 @@ Writes:
     site/data/cbb/three_point.json  the three-point luck article (CBB-3PT): each team's three-point rate so far, for and
                                  against, the rate expected from here, and the points per game not expected to continue;
                                  with the past seasons' results from cbb/three_point_luck/output/results.json
+    site/data/cbb/home_court.json  the home court article (CBB-HOME): past seasons' results from cbb/home_court/output/results.json
+                                 with each team's name and page beside its estimate
     site/data/cbb/tempo.json     the tempo article (CBB-TEMPO): past seasons' results from cbb/tempo/output/results.json (the
                                  underdog's win rate by pace within gap bands, the spread of results by pace, the rule's curves)
     site/data/cbb/graded.json    the live record (CBB-PAGES-2, cbb/graded.py): the ledger's resolved forecasts against their
@@ -59,6 +61,7 @@ OUT = ROOT / "site" / "data" / "cbb"
 DEV = ROOT / "cbb" / "ratings" / "output" / "development.json"
 TP_RESULTS = ROOT / "cbb" / "three_point_luck" / "output" / "results.json"
 TEMPO_RESULTS = ROOT / "cbb" / "tempo" / "output" / "results.json"
+HOME_RESULTS = ROOT / "cbb" / "home_court" / "output" / "results.json"
 MIN_TEAMS = 300
 TP_MIN_GAMES = 4          # counted games before a team is listed in the three-point article
 
@@ -358,6 +361,115 @@ def tempo() -> dict:
             "fit": part(res["fit"]), "check": part(res["check"])}
 
 
+def _season_label(s: int) -> str:
+    return f"{s - 1}–{str(s)[2:]}"
+
+
+def home_court(teams: list[dict]) -> dict:
+    """home_court.json: what the home court article's explorers draw, from the analysis's committed results (past seasons
+    only). `teams`: this season's {id, slug, team, conf}; a team no longer in Division I is left out of the table."""
+    res = json.loads(HOME_RESULTS.read_text(encoding="utf-8"))
+    by = {t["id"]: t for t in teams}
+    fit = res["seasons"]["fit"]
+    rows = [{"slug": by[r["team"]]["slug"], "team": by[r["team"]]["team"], "conf": by[r["team"]]["conf"], "home_games": r["home_games"],
+             "road_games": r["road_games"], "raw": r["raw"], "se": r["se"], "edge": r["edge"], "lo": r["lo"], "hi": r["hi"]}
+            for r in res["teams"] if r["team"] in by]
+    part = lambda x: {k: x[k] for k in ("games", "edge", "ci90")}  # noqa: E731
+    lg = res["league"]
+    return {"fit_label": f"{_season_label(fit[0])} to {_season_label(fit[-1])}", "check_label": _season_label(res["seasons"]["check"]),
+            "league": lg["fit"]["edge"], "min_games": res["min_games"],
+            "seasons": [{"label": _season_label(x["season"]), **part(x), "crowd_median": x["crowd_median"], "crowd_share": x["crowd_share"]} for x in lg["by_season"]],
+            "kinds": [{"label": "Conference games", **part(lg["conference"])}, {"label": "Non-conference games", **part(lg["non_conference"])},
+                      {"label": "Neutral floors", **part(lg["neutral"])}],
+            "crowds": [{"label": f"About {b['crowd']:,}", "crowd": b["crowd"], **part(b)} for b in res["crowd"]["bands"]],
+            "conferences": [{"label": c["conf"], **part(c)} for c in res["conferences"]],
+            "teams": rows}
+
+
+PLAIN_CONFERENCES = {"ACC", "Big 12", "Big East", "Big Ten", "SEC", "Pac-12", "Ivy", "Patriot", "Southland", "Big Sky", "Big South", "Big West",
+                     "Horizon", "Mountain West", "Sun Belt", "WCC", "Missouri Valley", "Atlantic 10", "A-10", "MAC", "SWAC", "MEAC"}
+
+
+def home_court_numbers(doc: dict) -> dict:
+    """The home court article's prose numbers, and the claims it makes (StaleProse)."""
+    from statistics import NormalDist
+    res = json.loads(HOME_RESULTS.read_text(encoding="utf-8"))
+    lg, sp, per, fc, crowd = res["league"], res["spread"], res["persistence"], res["forecast"], res["crowd"]["bands"]
+    fit, check = lg["fit"], lg["check"]
+    empty = lg["by_season"][0]
+    later = lg["by_season"][1:]
+    n1, n2 = lambda v: f"{v:.1f}", lambda v: f"{v:.2f}"  # noqa: E731
+    ci = lambda c, f=n1: f"{f(c[0])} to {f(c[1])}"  # noqa: E731
+    top_c, low_c = res["conferences"][0], res["conferences"][-1]
+    top = doc["teams"][0]
+    N = {
+        "home_fit_first": _season_label(res["seasons"]["fit"][0]), "home_fit_last": _season_label(res["seasons"]["fit"][-1]),
+        "home_check": _season_label(res["seasons"]["check"]), "home_empty": _season_label(res["seasons"]["empty"]),
+        "home_edge": n1(fit["edge"]), "home_edge_ci": ci(fit["ci90"]), "home_games": f"{fit['games']:,}", "home_swing": n1(2 * fit["edge"]),
+        "home_edge_check": n1(check["edge"]), "home_edge_check_ci": ci(check["ci90"]), "home_check_games": f"{check['games']:,}",
+        "home_win": f"{100 * fit['home_win']:.0f}%", "home_even_win": f"{100 * NormalDist().cdf(fit['edge'] / res['resid_sd']):.0f}%",
+        "home_edge_empty": n1(empty["edge"]), "home_edge_empty_ci": ci(empty["ci90"]), "home_empty_games": f"{empty['games']:,}",
+        "home_empty_share": f"{100 * empty['crowd_share']:.0f}%", "home_empty_crowd": f"{empty['crowd_median']:,}",
+        "home_later_crowd_lo": f"{min(x['crowd_median'] for x in later):,}", "home_later_crowd_hi": f"{max(x['crowd_median'] for x in later):,}",
+        "home_season_lo": n1(min(x["edge"] for x in later)), "home_season_hi": n1(max(x["edge"] for x in later)),
+        "home_conf_edge": n1(lg["conference"]["edge"]), "home_conf_ci": ci(lg["conference"]["ci90"]),
+        "home_nonconf_edge": n1(lg["non_conference"]["edge"]), "home_nonconf_ci": ci(lg["non_conference"]["ci90"]),
+        "home_neutral_edge": n1(abs(lg["neutral"]["edge"])), "home_neutral_games": f"{lg['neutral']['games']:,}",
+        "home_crowd_small": f"{crowd[0]['crowd']:,}", "home_crowd_small_edge": n1(crowd[0]["edge"]), "home_crowd_small_ci": ci(crowd[0]["ci90"]),
+        "home_crowd_big": f"{crowd[-1]['crowd']:,}", "home_crowd_big_edge": n1(crowd[-1]["edge"]), "home_crowd_big_ci": ci(crowd[-1]["ci90"]),
+        "home_crowd_games": f"{res['crowd']['games']:,}",
+        "home_conf_top": top_c["conf"], "home_conf_top_edge": n1(top_c["edge"]), "home_conf_top_ci": ci(top_c["ci90"]),
+        "home_conf_low": low_c["conf"], "home_conf_low_edge": n1(low_c["edge"]), "home_conf_low_ci": ci(low_c["ci90"]),
+        "home_teams": str(sp["teams"]), "home_teams_listed": str(len(doc["teams"])), "home_min_games": str(res["min_games"]),
+        "home_sd_raw": n1(sp["sd_raw"]), "home_sd_noise": n1(sp["sd_noise"]), "home_sd_true": n1(sp["sd_true"]),
+        "home_real_share": f"{100 * sp['reliability']:.0f}%", "home_weight": f"{100 * sp['mean_weight']:.0f}%",
+        "home_r_check": n2(per["fit_to_check"]["r"]), "home_r_check_ci": ci(per["fit_to_check"]["ci90"], n2), "home_r_check_teams": str(per["fit_to_check"]["teams"]),
+        "home_r_halves": n2(per["halves"]["r"]), "home_r_halves_ci": ci(per["halves"]["ci90"], n2),
+        "home_fc_games": f"{fc['games']:,}", "home_fc_mae": n2(fc["mae"]), "home_fc_shrunk": n2(fc["shrunk"]["change"]), "home_fc_shrunk_ci": ci(fc["shrunk"]["ci90"], n2),
+        "home_fc_raw": n2(fc["raw"]["change"]), "home_fc_raw_ci": ci(fc["raw"]["ci90"], n2),
+        "home_top_team": top["team"], "home_top_raw": n1(top["raw"]), "home_top_edge": n1(top["edge"]), "home_top_ci": ci([top["lo"], top["hi"]]),
+        "home_top_over": n1(top["edge"] - fit["edge"]), "home_top_games": str(top["home_games"]),
+        "home_low_edge": n1(doc["teams"][-1]["edge"]),
+        "home_compression": f"{100 * res['compression']:.0f}%", "home_resid_sd": n1(res["resid_sd"]), "home_boot": f"{res['boot']:,}",
+        "home_min_check": str(res["min_check"]),
+    }
+    # Claims the home court article makes. If one stops holding, rewrite the sentence.
+    if not (2.5 <= fit["ci90"][0] and fit["ci90"][1] <= 3.5):
+        raise StaleProse("Home court article: 'about three points' no longer holds.")
+    if not (abs(check["edge"] - fit["edge"]) < 0.6 and check["ci90"][0] > 2.0):
+        raise StaleProse("Home court article: 'the check season was close to the others' no longer holds.")
+    if not (empty["ci90"][0] <= fit["edge"] <= empty["ci90"][1] and empty["crowd_share"] < 0.6 and empty["crowd_median"] < 0.5 * min(x["crowd_median"] for x in later)):
+        raise StaleProse("Home court article: 'the edge was the same size in the season of empty and near-empty buildings' no longer holds.")
+    edges = [b["edge"] for b in crowd]
+    if not (edges == sorted(edges) and crowd[-1]["ci90"][0] > crowd[0]["ci90"][1]):
+        raise StaleProse("Home court article: 'the edge rises with the size of the crowd, clear of chance at the ends' no longer holds.")
+    if not (top_c["ci90"][0] > low_c["ci90"][1] and top_c["conf"] in PLAIN_CONFERENCES and low_c["conf"] == "Patriot"):
+        raise StaleProse("Home court article: the strongest and weakest conferences' edges are no longer clearly apart, the weakest is no "
+                         "longer the Patriot League (the sentence adds 'League'), or the strongest has a name it would print as a code.")
+    if not (len(crowd) == 4 and [t["team"] for t in doc["teams"] if t["lo"] > fit["edge"]] == [top["team"]] and not any(t["hi"] < fit["edge"] for t in doc["teams"])):
+        raise StaleProse("Home court article: 'the quarter of games with the smallest crowds', 'the only building whose range clears the "
+                         "league's edge' or 'none clearly below it' no longer holds.")
+    if not lg["non_conference"]["ci90"][0] > lg["conference"]["ci90"][1]:
+        raise StaleProse("Home court article: 'larger in non-conference games' no longer holds.")
+    if not (abs(lg["neutral"]["edge"]) < 0.5 and lg["neutral"]["ci90"][0] < 0 < lg["neutral"]["ci90"][1]):
+        raise StaleProse("Home court article: 'the listed home team has no edge on a neutral floor' no longer holds.")
+    if not 0.15 <= sp["reliability"] <= 0.35:
+        raise StaleProse("Home court article: 'about a quarter of the spread among teams is real' no longer holds.")
+    for k in ("fit_to_check", "halves"):
+        if not (0 < per[k]["ci90"][0] and per[k]["r"] < 0.25):
+            raise StaleProse(f"Home court article: 'a weak carry-over that is not zero' no longer holds ({k}).")
+    if not (fc["shrunk"]["change"] > 0 and fc["shrunk"]["ci90"][0] > -0.005 and abs(fc["shrunk"]["change"]) < 0.05):
+        raise StaleProse("Home court article: 'a team's own edge, even shrunk, did not improve the forecasts' no longer holds.")
+    if not fc["raw"]["ci90"][0] > 0.05:
+        raise StaleProse("Home court article: 'the unshrunk edges made the forecasts clearly worse' no longer holds.")
+    if not (top["raw"] > 2 * top["edge"] and top["lo"] > fit["edge"] and 1.5 < top["edge"] - fit["edge"] < 3):
+        raise StaleProse("Home court article: 'the top building's measured edge is more than twice its best estimate, which is about two "
+                         "points above the league's and clear of it' no longer holds.")
+    if not doc["teams"][-1]["edge"] > 1.0:
+        raise StaleProse("Home court article: 'no building's best estimate is under a point' no longer holds.")
+    return N
+
+
 def tempo_numbers() -> dict:
     """The tempo article's prose numbers, and the claims it makes (StaleProse)."""
     res = json.loads(TEMPO_RESULTS.read_text(encoding="utf-8"))
@@ -478,6 +590,8 @@ def main() -> None:
     tp = three_point(loader, on, cfg.season, ratings)
     write_json(OUT / "three_point.json", tp)
     write_json(OUT / "tempo.json", tempo())
+    hc = home_court([{"id": int(r.id), "slug": r.slug, "team": r.school, "conf": r.conference} for r in tl.itertuples()])
+    write_json(OUT / "home_court.json", hc)
     write_json(OUT / "graded.json", graded(loader, cfg.season, as_of), indent=1)
 
     dev = json.loads(DEV.read_text(encoding="utf-8"))
@@ -504,6 +618,7 @@ def main() -> None:
         raise StaleProse("Basketball ratings page: 'home court is worth a few points' no longer holds.")
     N.update(three_point_numbers(tp))
     N.update(tempo_numbers())
+    N.update(home_court_numbers(hc))
     write_numbers("cbb", N, "cbb/export_site_data.py")
     print(f"cbb: {meta['teams']} teams through {meta['through']} ({meta['games']:,} counted games); model {status['state']}")
 

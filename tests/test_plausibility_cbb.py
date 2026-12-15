@@ -270,3 +270,27 @@ def test_the_players_check_passes_a_real_looking_file_and_fails_each_doctored_on
     assert suite_cbb.player_problems(doc(swap(pts=97)), rows, games) == ([], 5)
     debut = player(id=9, name="New Man", g=1, gs=1, min=38, pts=44, fgm=15, fga=22, tpm=6, tpa=9, ftm=8, fta=9)
     assert suite_cbb.player_problems(doc([*team, debut]), rows, games) == ([], 6)
+
+
+def test_home_court_numbers_that_cannot_be_true_fail(root, tmp_path):
+    def doctor(d):
+        d["seasons"][0]["edge"] = 7.5                            # not a home edge, outside its interval, far from the league's
+        d["kinds"][2]["edge"], d["kinds"][2]["ci90"] = 2.0, [1.5, 2.5]      # an edge on a neutral floor
+        d["crowds"][0]["crowd"] = 60000
+        d["conferences"] = d["conferences"][::-1]
+        d["teams"][3]["raw"] = 25.0
+        d["teams"][5]["edge"] = d["league"] - 1.0                # past the league's edge from a measured value above it
+        d["teams"][0], d["teams"][1] = d["teams"][1], d["teams"][0]
+    edit(root, "home_court", doctor)
+    ok, results = run(root, tmp_path)
+    f = failed(results)
+    for name in ("Every split's home edge is half a point to six, inside its interval, from at least 200 games",
+                 "The league's edge is about three points and every season is near it",
+                 "The listed home team has no edge on a neutral floor",
+                 "Crowd bands run from the smallest crowd to the largest, each a crowd a college arena holds",
+                 "Conferences are listed once each, largest edge first",
+                 "Every listed team has a page, enough games, and an edge a building could have",
+                 "A best estimate sits between the measured edge and the league's",
+                 "Teams are listed by best estimate, largest first"):
+        assert name in f, name
+    assert not ok
