@@ -1,9 +1,9 @@
 {
  "season": 2027,
  "season_label": "2026–27",
- "through": "2026-12-13",
+ "through": "2026-12-14",
  "teams": 365,
- "games": 1842,
+ "games": 1853,
  "league_efficiency": 107.3,
  "league_tempo": 68.5,
  "home_court_points": 3.1,
@@ -42,9 +42,9 @@
   "WCC"
  ],
  "matchup": {
-  "efficiency": 107.301,
-  "tempo": 68.496,
-  "home_court": 2.263,
+  "efficiency": 107.316,
+  "tempo": 68.5,
+  "home_court": 2.238,
   "margin_sd": 11.51
  },
  "ap_date": "2026-12-14",
