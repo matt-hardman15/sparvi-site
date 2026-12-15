@@ -1,6 +1,6 @@
 """NFL draft picks by program (CFB-DRAFT): /cfb/draft/, and the draft section of every football team page.
 
-Reads site/data/cfb/draft.json (cfb/draft/export.py: counts by program, never a named pick) and teams.json. Called by
+Reads site/data/cfb/draft.json (cfb/draft/export.py: counts by program, and its first-round picks by name) and teams.json. Called by
 player_pages.py after render:
 
     build(data)    -> [{path, title, h1, desc, body, og}]     the one page, /cfb/draft/
@@ -69,6 +69,9 @@ def section(doc: dict, r: dict, name: str, n: int) -> str:
         years = doc["years"][-RECENT:]
         out.append(_table(["By position", *doc["groups"], "Total"], [["Picks", *(str(x) for x in r["by_group"]), str(r["total"])]], left=1))
         out.append(_table(["By draft", *(str(y) for y in years)], [["Picks", *(str(x) for x in r["by_year"][-RECENT:])]], left=1))
+    if r.get("first_picks"):
+        out.append("<h4>First-round picks</h4>" + _table(["Draft", "Pick", "Player", "Position"],
+                                                         [[str(y), str(k), e(name), e(g)] for y, k, name, g in r["first_picks"]], left=1))
     out.append(f'<p class="caption">Counts of players picked from this program, by the college the draft lists. {GROUPING} '
                f'<a href="/{PATH}/">Every program\'s draft picks</a>. {CREDIT}</p></div>')
     return "".join(out)

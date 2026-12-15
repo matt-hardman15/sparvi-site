@@ -105,7 +105,9 @@ def test_site_data_within_budget():
     # The portal board's player records are read by the page generator and not published (player_pages.py removes them
     # from the output; each player's numbers are in his page), so a visitor never downloads them.
     # The same for the records of players who left the board (GSC-1, departed.json).
-    files = [p for p in DATA.rglob("*.json") if not (p.parent.name == "portal" and (p.name.startswith("players_") or p.name == "departed.json"))]
+    # And for basketball's past seasons (CBB-PLAYERS, cbb/archive/players_<season>.json): in each player's page, removed from the output.
+    files = [p for p in DATA.rglob("*.json") if not (p.parent.name == "portal" and (p.name.startswith("players_") or p.name == "departed.json"))
+             and not (p.parent.name == "archive" and p.parent.parent.name == "cbb" and p.name.startswith("players_"))]
     gz = {p: len(gzip.compress(p.read_bytes(), 6)) for p in files}
     sports = {p.relative_to(DATA).parts[0] for p in files}
     assert sports <= set(GZ_BUDGET_MB) | {"cfb"}, f"no data budget for {sorted(sports - set(GZ_BUDGET_MB))}"
@@ -1399,7 +1401,7 @@ def act_cfb_team(p):
     # The portal slot (CFB-PLAYER-PAGES): once on the page; filled only when the open window has this team's players.
     assert p.locator("#team-portal").count() == 1
     # CFB-DRAFT: the draft section is in its slot, with the program's counts and a link to every program's.
-    assert "NFL draft picks" in p.text_content("#team-draft h3") and p.locator("#team-draft table.s-table").count() == 2
+    assert "NFL draft picks" in p.text_content("#team-draft h3") and p.locator("#team-draft table.s-table").count() >= 2
     assert p.locator("#team-draft a[href*='cfb/draft/']").count() == 1
     # (Quarto's page script writes site links relative to the page once it has loaded, so links are matched on the path.)
     if p.locator("#team-portal a[href*='cfb/portal/']").count():      # a program with a portal page: that page has the portal's title

@@ -1,4 +1,4 @@
-"""NFL draft picks by program (CFB-DRAFT): the export counts what the picks table holds and names nobody; the page and
+"""NFL draft picks by program (CFB-DRAFT): the export counts what the picks table holds and names only first-round picks; the page and
 the team sections say what the file says; the standing test fails on doctored copies."""
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ def picks(years=(2025, 2026), per=256) -> pd.DataFrame:
         for k in range(1, per + 1):
             team = "Alpha" if k <= 3 else "Beta" if k == 4 else FILL[(k - 5) % 50] if k < 250 else "Small College"
             pos = "Quarterback" if k == 1 else "Punter" if k == 4 else "Cornerback"
-            rows.append({"draftYear": float(y), "overall": float(k), "round": float(min(7, 1 + (k - 1) // 37)), "position": pos, "collegeTeam": team})
+            rows.append({"draftYear": float(y), "overall": float(k), "round": float(min(7, 1 + (k - 1) // 32)), "position": pos, "collegeTeam": team, "name": f"P{y}-{k}"})
     return pd.DataFrame(rows)
 
 
@@ -41,11 +41,14 @@ def test_the_export_counts_by_program_draft_round_and_position():
     assert (doc["first"], doc["last"], doc["years"], doc["picks"], doc["elsewhere"]) == (2025, 2026, [2025, 2026], 512, 14) and doc["groups"] == X.GROUPS
     by = {r["team"]: r for r in doc["programs"]}
     a, b, g = by["Alpha"], by["Beta"], by["Gamma"]
-    assert a == {"team": "Alpha", "total": 6, "first_round": 6, "rank": 51, "by_year": [3, 3], "by_round": [6, 0, 0, 0, 0, 0, 0], "by_group": [2, 0, 0, 0, 0, 0, 0, 4, 0]}
+    assert a == {"team": "Alpha", "total": 6, "first_round": 6, "rank": 51, "by_year": [3, 3], "by_round": [6, 0, 0, 0, 0, 0, 0], "by_group": [2, 0, 0, 0, 0, 0, 0, 4, 0],
+                 "first_picks": [[2026, 1, "P2026-1", "QB"], [2026, 2, "P2026-2", "DB"], [2026, 3, "P2026-3", "DB"],
+                                 [2025, 1, "P2025-1", "QB"], [2025, 2, "P2025-2", "DB"], [2025, 3, "P2025-3", "DB"]]}
     assert (b["total"], b["rank"], b["by_group"][-1]) == (2, 52, 2) and (g["total"], g["rank"]) == (0, 53)
     assert [r["team"] for r in doc["programs"]][-3:] == ["Alpha", "Beta", "Gamma"] and doc["programs"][0]["rank"] == 1 and by["F00"]["total"] == 10
     assert not suite_cfb.draft_problems(doc, [t["id"] for t in TEAMS])
-    assert "name" not in json.dumps(doc)                                            # counts only: nobody is named
+    named = sum(len(r["first_picks"]) for r in doc["programs"])                     # only first-round picks are named: 32 a draft here,
+    assert named == sum(r["first_round"] for r in doc["programs"]) == 64 and "P2026-40" not in json.dumps(doc)       # none from elsewhere
 
 
 def test_the_export_stops_on_a_table_it_cannot_count():
@@ -76,7 +79,12 @@ def test_the_standing_test_fails_on_each_doctored_file():
         "picks that are not all accounted for": lambda d: d.update(elsewhere=40),
         "most picks from elsewhere": lambda d: d.update(picks=900, elsewhere=402),
         "too many picks for the drafts": lambda d: d.update(picks=560, elsewhere=62),
-        "a named player": lambda d: d["programs"][0].update(names=["Al Ace"]),
+        "a named player outside the first round": lambda d: d["programs"][0].update(names=["Al Ace"]),
+        "a first-round pick left out": lambda d: d["programs"][-3]["first_picks"].pop(),
+        "a first-round pick at number 60": lambda d: d["programs"][-3]["first_picks"][0].__setitem__(1, 60),
+        "a first-round pick with no name": lambda d: d["programs"][-3]["first_picks"][0].__setitem__(2, " "),
+        "one pick given to two programs": lambda d: d["programs"][-2]["first_picks"].__setitem__(0, list(d["programs"][-3]["first_picks"][0])),
+        "first-round picks oldest first": lambda d: d["programs"][-3]["first_picks"].reverse(),
         "25 picks in one draft": lambda d: d["programs"][0].update(total=28, by_year=[25, 3], by_round=[28, 0, 0, 0, 0, 0, 0], by_group=[2, 0, 0, 0, 0, 0, 0, 26, 0], first_round=28),
         "a draft missing from the years": lambda d: d.update(years=[2025]),
     }
@@ -99,7 +107,9 @@ def test_the_sentences_say_what_the_counts_say():
     assert "largest group" not in cd.team_sentence(doc, level, "Alpha", N)          # two groups level: neither is the largest
     assert "tied for 1st" in cd.team_sentence(doc, by["F00"], "F00", N)              # 45 programs level on ten picks
     s = cd.section(doc, a, "Alpha", N)
-    assert s.startswith('<div class="explorer" id="team-draft"><h3>NFL draft picks, 2025 to 2026</h3>') and s.count("<table") == 2 and 'href="/cfb/draft/"' in s
+    assert s.startswith('<div class="explorer" id="team-draft"><h3>NFL draft picks, 2025 to 2026</h3>') and s.count("<table") == 3 and 'href="/cfb/draft/"' in s
+    assert "<h4>First-round picks</h4>" in s and "<td class=l>2026</td><td>1</td><td>P2026-1</td><td>QB</td>" in s
+    assert "First-round picks" not in cd.section(doc, {**b, "first_round": 0, "first_picks": []}, "Beta", N)
     assert cd.section(doc, g, "Gamma", N).count("<table") == 0
 
 
