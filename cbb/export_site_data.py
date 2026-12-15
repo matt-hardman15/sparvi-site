@@ -8,6 +8,8 @@ Writes:
     site/data/cbb/meta.json      the season, the date the ratings run through, league terms, the model's version and state
     site/data/cbb/teams.json     every Division I team: id, page slug, name, conference (CBB-PAGES-1b)
     site/data/cbb/team_games.json  each team's games this season: date, opponent, site and, once final, the score
+    site/data/cbb/team_players.json  each team's players this season (CBB-ROSTER): games, starts, and season totals of
+                                 minutes, points, rebounds, assists, steals, blocks, turnovers and shots made and tried
     site/data/cbb/three_point.json  the three-point luck article (CBB-3PT): each team's three-point rate so far, for and
                                  against, the rate expected from here, and the points per game not expected to continue;
                                  with the past seasons' results from cbb/three_point_luck/output/results.json
@@ -23,7 +25,8 @@ Writes:
 
 The ratings are the published team rating's (cbb/ratings/daily.py `morning`): this season's counted games before today,
 with last season's final ratings as the prior. Only our own ratings, team names, conferences and win-loss records are
-written, and for the three-point article each team's season-to-date three-point rates and attempts per game: no box
+written, for the three-point article each team's season-to-date three-point rates and attempts per game, and for the
+team pages each player's season totals (CBB-ROSTER: sums over his games, never a game's line): no box
 scores, no lines, none of the source's ratings (no raw data in site/ or the repo). The live record holds averages over
 games and no game's forecast, score or line.
 
@@ -103,6 +106,36 @@ def team_games(loader, season: int, as_of, teams: pd.DataFrame, on: pd.Timestamp
                 out[int(me)].append([str(r.day.date()), int(opp) if opp in known else None, str(opp_name), site,
                                      "final" if final else "no score" if played else "postponed" if r.status == "postponed" else "scheduled",
                                      int(pf) if final else None, int(pa) if final else None])
+    return out
+
+
+PLAYER_FIELDS = ["id", "name", "pos", "g", "gs", "min", "pts", "reb", "ast", "stl", "blk", "tov", "fgm", "fga", "tpm", "tpa", "ftm", "fta"]
+_PLAYER_SUMS = {"min": "player_minutes", "pts": "player_points", "reb": "player_rebounds_total", "ast": "player_assists",
+                "stl": "player_steals", "blk": "player_blocks", "tov": "player_turnovers", "fgm": "player_fieldGoals_made",
+                "fga": "player_fieldGoals_attempted", "tpm": "player_threePointFieldGoals_made", "tpa": "player_threePointFieldGoals_attempted",
+                "ftm": "player_freeThrows_made", "fta": "player_freeThrows_attempted"}
+
+
+def team_players(loader, season: int, as_of, teams: pd.DataFrame, on: pd.Timestamp) -> dict:
+    """{team id: [PLAYER_FIELDS values, ...]} for every player with a minute in a game before game day `on` (the games
+    the records run through): games played, starts, and season totals. Most minutes first. Totals, so a page can show
+    a per-game figure or a percentage and a reader can check either; a position the source leaves blank is None."""
+    cols = ["gameId", "teamId", "startDate", "player_athleteId", "player_name", "player_position", "player_starter", *_PLAYER_SUMS.values()]
+    p = loader.load(f"cbb_player_games_{season}", as_of, columns=cols).drop_duplicates(["gameId", "teamId", "player_athleteId"])
+    p = p[p["teamId"].isin(set(teams["id"])) & (M.game_day(p["startDate"]) < on) & (p["player_minutes"].fillna(0) > 0)]
+    p = p.sort_values(["startDate", "gameId"])
+    out: dict[int, list] = {int(t): [] for t in teams["id"]}
+    if p.empty:
+        return out
+    g = p.groupby(["teamId", "player_athleteId"], sort=False)
+    d = g[list(_PLAYER_SUMS.values())].sum().rename(columns={v: k for k, v in _PLAYER_SUMS.items()})
+    d["g"], d["gs"] = g.size(), g["player_starter"].apply(lambda s: int(s.fillna(False).astype(bool).sum()))
+    d["name"], d["pos"] = g["player_name"].last(), g["player_position"].last()
+    d = d.reset_index().sort_values(["teamId", "min", "name", "player_athleteId"], ascending=[True, False, True, True])
+    for r in d.itertuples():
+        pos = r.pos if isinstance(r.pos, str) and r.pos.strip() and r.pos != "NA" else None
+        out[int(r.teamId)].append([int(r.player_athleteId), str(r.name), pos, int(r.g), int(r.gs),
+                                   *(int(round(float(getattr(r, k)))) for k in PLAYER_FIELDS[5:])])
     return out
 
 
@@ -386,6 +419,8 @@ def main() -> None:
     write_json(OUT / "team_games.json", {"season": cfg.season, "through": meta["through"],
                                          "fields": ["date", "opp", "opp_name", "site", "status", "pf", "pa"],
                                          "teams": team_games(loader, cfg.season, as_of, tl, on)})
+    write_json(OUT / "team_players.json", {"season": cfg.season, "through": meta["through"], "fields": PLAYER_FIELDS,
+                                           "teams": team_players(loader, cfg.season, as_of, tl, on)})
 
     tp = three_point(loader, on, cfg.season, ratings)
     write_json(OUT / "three_point.json", tp)
