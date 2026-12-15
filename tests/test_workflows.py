@@ -50,7 +50,8 @@ def test_the_cfb_research_workflow_lets_only_aggregates_out():
                      "uv run python scripts/dev_results.py emit cfb/research/output/share_back.json",
                      "uv run python scripts/dev_results.py emit cfb/research/output/share_back_rule.json",
                      "uv run python scripts/dev_results.py emit cfb/research/output/freeze_share_back.json",
-                     'uv run python scripts/dev_results.py emit "cfb/research/output/vault_2026_share_back_$WHICH.json"']
+                     'uv run python scripts/dev_results.py emit "cfb/research/output/vault_2026_share_back_$WHICH.json"',
+                     "uv run python scripts/dev_results.py emit cfb/transfer_value/output/predict.json"]
     saved = [s["with"]["path"] for s in steps if "cache/save" in str(s.get("uses"))]
     assert saved == ["data/raw/cfb/research/blocks"]
     # Blocks are reused only on the same model of processor (two processors round a matrix solve differently, and the
