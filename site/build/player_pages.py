@@ -33,13 +33,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import baseball_teams as bt  # noqa: E402
-import cbb_players as cq  # noqa: E402
 import cbb_teams as ct  # noqa: E402
 import cfb_players as cp  # noqa: E402
 import cfb_latest as cl  # noqa: E402
 import cfb_programs as cg  # noqa: E402
 import jsonld  # noqa: E402
 import summarize as sm  # noqa: E402
+import cbb_players as cq  # noqa: E402, I001  (after cbb_teams, which it imports)
 
 SITE = Path(__file__).resolve().parents[1]
 REPO = SITE.parent
