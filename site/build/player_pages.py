@@ -42,6 +42,7 @@ import cfb_programs as cg  # noqa: E402
 import jsonld  # noqa: E402
 import summarize as sm  # noqa: E402
 import cbb_players as cq  # noqa: E402, I001  (after cbb_teams, which it imports)
+import cbb_leaders as cx  # noqa: E402, I001
 
 SITE = Path(__file__).resolve().parents[1]
 REPO = SITE.parent
@@ -287,7 +288,7 @@ def libs(shell: str, team: bool) -> str:
 
 
 def fill(shell: str, title: str, h1: str, desc: str, body_html: str, canonical: str, noindex: bool, head: str = "") -> str:
-    out = libs(shell, team=canonical.startswith((f"{BASE}baseball/teams/", f"{BASE}{ct.PREFIX}", f"{BASE}{cp.PREFIX}", f"{BASE}{cg.PREFIX}", f"{BASE}{cc.PREFIX}")))
+    out = libs(shell, team=canonical.startswith((f"{BASE}baseball/teams/", f"{BASE}{ct.PREFIX}", f"{BASE}{cp.PREFIX}", f"{BASE}{cg.PREFIX}", f"{BASE}{cc.PREFIX}", f"{BASE}{cx.PREFIX}")))
     out = out.replace("ZZTITLEZZ", e(title)).replace("ZZHONEZZ", e(h1)).replace("ZZDESCRIPTIONZZ", e(desc))
     out = out.replace("ZZBODYZZ", body_html)
     head = f'<link rel="canonical" href="{canonical}">' + ('\n<meta name="robots" content="noindex">' if noindex else "") \
@@ -537,8 +538,8 @@ def main() -> int:
     cbb = SITE / "data" / "cbb"
     if (cbb / "team_games.json").exists():
         cbb_entries = []
-        bdate = max(x for x in (git_date(["site/data/cbb"]), git_date(["site/build/cbb_teams.py", "site/build/cbb_conferences.py"]), "1970-01-01") if x)
-        for t in [*ct.build(cbb), *cc.build(cbb)]:      # team pages, then the conference pages (CBB-CONF)
+        bdate = max(x for x in (git_date(["site/data/cbb"]), git_date(["site/build/cbb_teams.py", "site/build/cbb_conferences.py", "site/build/cbb_leaders.py"]), "1970-01-01") if x)
+        for t in [*ct.build(cbb), *cc.build(cbb), *cx.build(cbb)]:      # team pages, the conference pages (CBB-CONF), the leaders (CBB-LEADERS)
             u = f"{BASE}{t['path']}/"
             d = OUT / t["path"]
             d.mkdir(parents=True, exist_ok=True)
@@ -551,7 +552,7 @@ def main() -> int:
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             + "".join(f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{d}</lastmod>\n  </url>\n" for u, d in cbb_entries)
             + "</urlset>\n", encoding="utf-8", newline="\n")
-        print(f"player_pages: {len(cbb_entries)} college basketball team and conference pages")
+        print(f"player_pages: {len(cbb_entries)} college basketball team, conference and leaders pages")
     # College football player pages (cfb_players.py): same shell, their own sitemap. A page under the backup minimum
     # is noindex and not in the sitemap; the records the pages were made from are not published a second time.
     cfb = SITE / "data" / "cfb"
