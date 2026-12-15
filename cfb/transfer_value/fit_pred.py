@@ -16,7 +16,6 @@ import pandas as pd
 
 from cfb.research import matrix_problems as MP
 from cfb.research import search as S
-from cfb.research import store
 from cfb.transfer_value.predict import FIT
 from sparvi.config import ROOT
 
@@ -30,14 +29,11 @@ def reproduced(got: dict, record: dict) -> bool:
 
 
 def predictions() -> pd.DataFrame:
-    store.load_groups()
-    ctx, parts = store.Ctx(), []
-    for t in range(MP.FIT_FIRST, LAST + 1):
-        d = MP.season_frame(ctx, t)
-        parts.append(d[d["y_share_dst"].notna()])              # the fit problem's rows; the rest of a matrix is not held
-        ctx.release(before=t, over=0)
-    p = MP.fit(pd.concat(parts, ignore_index=True))
-    del parts
+    # Built exactly as the search of record built it, from 2018 on. Loading only the portal seasons (2021 on) changes the
+    # order of the input columns, the boosted trees draw columns by position, and the scores moved by up to 0.014.
+    p = MP.build("fit")
+    if int(p.rows["season"].max()) != LAST:
+        raise SystemExit(f"the rows run to {int(p.rows['season'].max())}; this study stops at {LAST}")
     r = S.run(p, TRIALS, SEED)
     got, record = r["summary"], json.loads(RECORD.read_text(encoding="utf-8"))["summary"]
     print("fit procedure by season:", got["by_season"], "on record:", record["by_season"], "rows", got["rows"], record["rows"], flush=True)
