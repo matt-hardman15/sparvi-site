@@ -36,6 +36,7 @@ import baseball_teams as bt  # noqa: E402
 import cbb_teams as ct  # noqa: E402
 import cfb_players as cp  # noqa: E402
 import cfb_latest as cl  # noqa: E402
+import cfb_draft as cd  # noqa: E402
 import cfb_programs as cg  # noqa: E402
 import jsonld  # noqa: E402
 import summarize as sm  # noqa: E402
@@ -593,6 +594,29 @@ def main() -> int:
             f.unlink()
         (OUT / "data" / "cfb" / "portal" / cp.DEPARTED).unlink(missing_ok=True)   # the departed players' records: in their pages (GSC-1)
         print(f"player_pages: {len(cfb_pages)} college football player pages ({len(cfb_entries)} indexed)")
+    # NFL draft picks by program (cfb_draft.py, CFB-DRAFT): one page, and a section in the slot each team page leaves.
+    draft_data = SITE / "data" / "cfb"
+    for t in cd.build(draft_data):
+        d = OUT / t["path"]
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(fill(shell, t["title"], t["h1"], t["desc"], t["body"], f"{BASE}{t['path']}/", noindex=False),
+                                      encoding="utf-8", newline="\n")
+        og.append({"page": f"{t['path']}/index.html", **t["og"]})
+        ddate = max(x for x in (git_date(["site/data/cfb/draft.json"]), git_date(["site/build/cfb_draft.py"]), "1970-01-01") if x)
+        (OUT / "sitemap-cfb-draft.xml").write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            f"  <url>\n    <loc>{BASE}{t['path']}/</loc>\n    <lastmod>{ddate}</lastmod>\n  </url>\n</urlset>\n", encoding="utf-8", newline="\n")
+    drafted = cd.sections(draft_data)
+    put = 0
+    for f in sorted((OUT / "cfb" / "teams").glob("*/index.html")) if drafted else []:
+        page = f.read_text(encoding="utf-8")
+        if cd.SLOT in page and f.parent.name in drafted:
+            f.write_text(page.replace(cd.SLOT, drafted[f.parent.name], 1), encoding="utf-8", newline="\n")
+            put += 1
+    if put != len(drafted):
+        raise SystemExit(f"player_pages: {len(drafted)} programs have a draft section but {put} team pages had the slot for it")
+    if drafted:
+        print(f"player_pages: {put} college football team pages have their draft section")
     (OUT / "_og-manifest.json").write_text(json.dumps(og, ensure_ascii=False), encoding="utf-8", newline="\n")
     return 0
 
