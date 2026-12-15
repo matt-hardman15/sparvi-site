@@ -1523,6 +1523,33 @@ def act_cfb_transfer_price(p):
     assert "What it can" in p.text_content("#method")
 
 
+def act_cfb_transfer_roster(p):
+    """TV-4: the four sources by season, a dot and a row a team, kept against added on one scale, and the position rooms."""
+    import json
+    d = json.loads((ROOT / "site/data/cfb/transfer_roster.json").read_text(encoding="utf-8"))
+    assert "transfers" in p.text_content(".finding") and "?meta" not in p.text_content("main")
+    ticks = lambda host, axis: p.eval_on_selector_all(f"{host} svg [aria-label='{axis}-axis tick label'] text", "e => e.map(t => t.textContent).join('|')")  # noqa: E731
+    bars = p.locator("#by svg [aria-label='bar'] rect")
+    assert bars.count() == 4 * len(d["seasons"]["work"])
+    seg(p, "#c1", "Passes")
+    seg(p, "#c1", "Power conferences")
+    assert query(p)["unit"] == "passes" and query(p)["scope"] == "power4" and bars.count() == 4 * len(d["seasons"]["work"]) and "passes" in p.text_content("#cap1")
+    assert p.locator("#teams svg circle").count() == len(d["teams"]) and rows(p, "#t2") == 25
+    tx = ticks("#teams", "x"), ticks("#teams", "y")
+    p.select_option("#c2 select", "SEC")
+    assert query(p)["conf"] == "SEC" and rows(p, "#t2") == sum(t["conf"] == "SEC" for t in d["teams"]) and (ticks("#teams", "x"), ticks("#teams", "y")) == tx
+    p.select_option("#c2 select", "all")
+    p.fill("#c2 input", "notre")
+    assert rows(p, "#t2") == 1 and "notre" not in p.url
+    x = ticks("#kept", "x")
+    seg(p, "#c3", f"{d['seasons']['check'][0]}–{d['seasons']['check'][-1]}")
+    assert query(p)["part"] == "check" and ticks("#kept", "x") == x and p.locator("#kept svg circle").count() == 2 and f"{d['kept']['fbs']['check']['team_seasons']}" in p.text_content("#cap3")
+    x = ticks("#rooms", "x")
+    seg(p, "#c4", "Power conferences")
+    assert query(p)["rs"] == "power4" and ticks("#rooms", "x") == x and p.locator("#rooms svg circle").count() == 8
+    assert "What it can" in p.text_content("#method")
+
+
 def act_cfb_loss_cost(p):
     assert "spots" in p.text_content(".finding")
     assert p.locator("#scatter svg circle").count() >= 100
@@ -1708,6 +1735,7 @@ PAGES = [
     ("cfb-ranked-vs-good", "/cfb/ranked-vs-good/", act_cfb_article),
     ("cfb-what-a-loss-costs", "/cfb/what-a-loss-costs/", act_cfb_loss_cost),
     ("cfb-transfer-portal-value", "/cfb/transfer-portal-value/", act_cfb_transfer_price),
+    ("cfb-transfer-roster-share", "/cfb/transfer-roster-share/", act_cfb_transfer_roster),
     ("cfb-transfer-portal-vs-recruiting", "/cfb/transfer-portal-vs-recruiting/", act_cfb_transfer_classes),
     ("cfb-title-game-loss", "/cfb/title-game-loss/", act_cfb_title_loss),
     ("cfb-coaching-changes", "/cfb/coaching-changes/", act_cfb_carousel),

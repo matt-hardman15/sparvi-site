@@ -145,7 +145,7 @@ Relations fitted on {{< meta cfb.tv_first >}} to {{< meta cfb.tv_fit_last >}} we
 
 No one publishes what each program spent on transfers. [The Athletic](https://www.nytimes.com/athletic/interactive/college-football-nil-spending-budgets/) estimated whole roster budgets for this season. Across {{< meta cfb.tv_bud_n >}} teams, bigger budgets went with better ratings: a correlation of {{< meta cfb.tv_bud_r >}} ({{< meta cfb.tv_bud_r_ci >}}). But they matched last season's ratings even more closely, {{< meta cfb.tv_bud_last >}} ({{< meta cfb.tv_bud_last_ci >}}): good programs have more to spend. Between teams level last season, the correlation was {{< meta cfb.tv_bud_given >}} ({{< meta cfb.tv_bud_given_ci >}}), or {{< meta cfb.tv_bud_pts >}} points for each extra $10 million ({{< meta cfb.tv_bud_pts_ci >}}). One season of estimates can't show that spending more made a team better.
 
-For the players behind these classes, see the [transfer portal page](/cfb/players/) and [which transfers start](/cfb/which-transfers-start/).
+For the players behind these classes, see the [transfer portal page](/cfb/players/), [which transfers start](/cfb/which-transfers-start/) and [how much of each team's work transfers do](/cfb/transfer-roster-share/).
 
 <details class="method" id="method">
 <summary>Method, data, and limits</summary>

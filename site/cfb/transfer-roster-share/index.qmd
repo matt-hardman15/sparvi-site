@@ -1,0 +1,178 @@
+---
+title: "Transfers now do nearly half the work in college football"
+pagetitle: "How much of a college football team is transfers?"
+description: "Transfers do almost half the work on college football teams. See every team's split between transfers and recruits, and what goes with winning."
+date: 2026-12-15
+categories: [College football, Transfer portal]
+image: thumb.png
+card-key: cfb.tr_all_last
+card-label: "of passes, carries, catches and tackles came from transfers"
+---
+
+::: {.finding}
+Players who had been on another team did {{< meta cfb.tr_all_last >}} of the work on FBS teams in {{< meta cfb.tr_last >}}, up from {{< meta cfb.tr_all_first >}} in {{< meta cfb.tr_first >}}. The 12 best teams of each season since {{< meta cfb.tr_t_first >}} got {{< meta cfb.tr_top >}} of it from transfers, and teams ranked 51st or lower {{< meta cfb.tr_low >}}. But between teams level the season before, the share of work done by transfers shows no clear link with how good they became.
+:::
+
+::: {.so-what}
+- **Don't aim for a set share of transfers.** The two top-rated teams of {{< meta cfb.tr_last >}} were built in opposite ways: {{< meta cfb.tr_one >}} got {{< meta cfb.tr_one_pct >}} of its work from transfers, {{< meta cfb.tr_two >}} {{< meta cfb.tr_two_pct >}}.
+- **Count what you keep as well as what you add.** Both go with a better season. Keeping led over all seasons, but in {{< meta cfb.tr_k_next >}} and {{< meta cfb.tr_k_last >}} the two were level.
+- **Don't judge a quarterback room by its high school ratings.** They say less about how a team will do than any other position's, and quarterbacks take the largest share of the money.
+:::
+
+## Where the work comes from
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c1"></div>
+  <div id="by" class="plot-host"></div>
+  <p class="caption" id="cap1"></p>
+</div>
+```
+
+Work is what the box score counts: pass attempts, carries, catches and tackles. In {{< meta cfb.tr_last >}}, transfers threw {{< meta cfb.tr_pass_last >}} of passes and made {{< meta cfb.tr_tak_last >}} of tackles. Offensive linemen have no statistics; {{< meta cfb.tr_ol_last >}} of those on FBS rosters were transfers, starters or not.
+
+## Every team's split
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c2"></div>
+  <div id="teams" class="plot-host"></div>
+  <p class="caption" id="cap2"></p>
+  <div id="t2"></div>
+</div>
+```
+
+## Keep players or add them?
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c3"></div>
+  <div id="kept" class="plot-host"></div>
+  <p class="caption" id="cap3"></p>
+</div>
+```
+
+The average team kept {{< meta cfb.tr_m_kept_first >}} of the previous season's work in {{< meta cfb.tr_first >}} and {{< meta cfb.tr_m_kept_last >}} in {{< meta cfb.tr_k_last >}}. Over {{< meta cfb.tr_kn >}} team-seasons, one standard deviation more kept went with {{< meta cfb.tr_kept >}} points of [power rating](/cfb/tools/team-ratings.html) ({{< meta cfb.tr_kept_ci >}}), and one more of work added from other schools with {{< meta cfb.tr_added >}} ({{< meta cfb.tr_added_ci >}}). In the last two seasons that gap closed: {{< meta cfb.tr_kept_new >}} and {{< meta cfb.tr_added_new >}}.
+
+Neither makes a clearly better forecast. Last season's rating alone missed the {{< meta cfb.tr_k_next >}} and {{< meta cfb.tr_k_last >}} ratings by {{< meta cfb.tr_mae >}} points; knowing both cut that by {{< meta cfb.tr_cut >}} ({{< meta cfb.tr_cut_ci >}}).
+
+## Does the money go to the positions that matter?
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c4"></div>
+  <div id="rooms" class="plot-host"></div>
+  <p class="caption" id="cap4"></p>
+</div>
+<script>
+(async () => {
+  const S = Sparvi, f = S.fmt, U = S.urlState;
+  const [D, TEAMS] = await Promise.all([S.load("/data/cfb/transfer_roster.json"), S.load("/data/cfb/teams.json")]);
+  const info = Object.fromEntries(TEAMS.map(t => [t.id, t])), a = D.seasons, last = a.work.at(-1), now = a.check.at(-1);
+  const SCOPES = { fbs: "All FBS", power4: "Power conferences" };
+  const UNITS = { overall: "All work", passes: "Passes", carries: "Carries", catches: "Catches", tackles: "Tackles" };
+  const SRC = { transfer_new: "Transfer, first season here", transfer_back: "Transfer, here before", recruited_new: "New, first college roster", recruited_back: "Recruited, here before" }, KEYS = Object.keys(SRC);
+  const COLOR = { domain: KEYS, range: ["#0f5257", "#5f9ea3", "#8a8b8f", "#c9cacd"], tickFormat: k => SRC[k], legend: true };
+  const PARTS = { all: "All seasons", fit: `${a.fit[0]}–${a.fit.at(-1)}`, check: `${a.check[0]}–${now}` };
+  const confs = [...new Set(D.teams.map(t => t.conf))].sort();
+  const DEF = { scope: "fbs", unit: "overall", conf: "all", who: "fbs", part: "all", rs: "fbs" };
+  const get = (k, ok) => (ok(U.get(k)) ? U.get(k) : DEF[k]);
+  const st = { scope: get("scope", v => SCOPES[v]), unit: get("unit", v => UNITS[v]), conf: get("conf", v => confs.includes(v)), who: get("who", v => SCOPES[v]), part: get("part", v => PARTS[v]), rs: get("rs", v => SCOPES[v]) };
+  const save = () => U.set({ ...st }, DEF), pc = v => f.num(100 * v, 0) + "%", sgn = (v, d = 1) => (v > 0 ? "+" : v < 0 ? "−" : "") + f.num(Math.abs(v), d);
+
+  document.getElementById("c1").replaceChildren(
+    S.el("label", {}, "Work", S.seg(Object.entries(UNITS), st.unit, v => { st.unit = v; by(); })),
+    S.el("label", {}, "Teams", S.seg(Object.entries(SCOPES), st.scope, v => { st.scope = v; by(); })));
+  function by() {
+    const rows = a.work.flatMap(s => { let y = 0; return KEYS.map(k => { const v = D.by_season[s][st.scope][st.unit][k], d = { s: String(s), k, v, y1: y, y2: y + v, mid: y + v / 2 }; y += v; return d; }); });
+    S.plot(document.getElementById("by"), w => Plot.plot({ ...S.plotDefaults(w), height: 340, marginBottom: 40, color: COLOR,
+      x: { label: null, type: "band", tickSize: 0, tickFormat: s => (w < 500 ? "’" + s.slice(2) : s) }, y: { label: "↑ Share of the average team's work", domain: [0, 1], tickFormat: pc, grid: true },
+      marks: [Plot.barY(rows, { x: "s", y1: "y1", y2: "y2", fill: "k", clip: true }), Plot.ruleY([0]),
+        Plot.tip(rows, Plot.pointer({ x: "s", y: "mid", title: d => `${d.s}\n${SRC[d.k]}: ${pc(d.v)}` }))] }));
+    document.getElementById("cap1").textContent = `${SCOPES[st.scope]}, ${UNITS[st.unit].toLowerCase()}${st.unit === "overall" ? " (offense and defense count equally)" : ""}. The two teal bands are transfers: players who had been on another team's roster. Look for how much they grow from season to season.`;
+    save();
+  }
+
+  D.teams.forEach(t => { t.tr = t.transfer_back + t.transfer_new; });
+  const ym = Math.ceil(Math.max(...D.teams.map(t => Math.abs(t.power))) / 5) * 5;
+  let q = "", table = null;
+  document.getElementById("c2").replaceChildren(
+    S.select("Conference", [["all", "All conferences"], ...confs.map(c => [c, c])], st.conf, v => { st.conf = v; teams(); }),
+    S.search("Search", "Find a team", v => { q = v; teams(); }));
+  function teams() {
+    const on = t => (st.conf === "all" || t.conf === st.conf) && (!q || t.team.toLowerCase().includes(q)), shown = D.teams.filter(on);
+    S.plot(document.getElementById("teams"), w => Plot.plot({ ...S.plotDefaults(w), height: Math.min(460, Math.max(330, w * 0.55)), grid: true, marginBottom: 45,
+      x: { label: "Work done by transfers →", domain: [0, 1], tickFormat: pc }, y: { label: "↑ Final power rating", domain: [-ym, ym] },
+      marks: [Plot.ruleY([0], { stroke: "#8a8b8f" }), Plot.dot(D.teams, { x: "tr", y: "power", r: 5, fill: "#0f5257", fillOpacity: t => (on(t) ? 0.75 : 0.1), clip: true }),
+        Plot.tip(shown, Plot.pointer({ x: "tr", y: "power", title: t => `${t.team} (#${t.rank})\nRating ${sgn(t.power)}\nFrom transfers: ${pc(t.tr)}\nOf passes ${pc(t.passes)}, carries ${pc(t.carries)}\nOf catches ${pc(t.catches)}, tackles ${pc(t.tackles)}` }))] }));
+    document.getElementById("cap2").textContent = `Each dot is an FBS team in ${last}; ${shown.length} shown. Right: more of its work done by transfers. Up: a better final rating. Look for how widely the best teams are spread.`;
+    const cols = [{ key: "rank", label: "Rank", fmt: v => "#" + v, title: "By final power rating" }, { key: "team", label: "Team", align: "l", html: r => S.cfbTeamLink(info[r.team], info[r.team] ? info[r.team].name : r.team), sortVal: r => r.team },
+      { key: "tr", label: "Transfers", fmt: pc, title: "Share of all work done by players who had been on another team" }, { key: "transfer_new", label: "First season", fmt: pc, title: "Share done by transfers new to the team" },
+      ...["passes", "carries", "catches", "tackles"].map(u => ({ key: u, label: UNITS[u], fmt: pc, title: `Share of ${u} by transfers` }))];
+    table ||= S.table(document.getElementById("t2"), cols, { sortKey: "rank", desc: false, pageSize: 25 });
+    table.update(shown);
+    save();
+  }
+
+  // One row a name, with its interval; one scale for every choice of teams and seasons.
+  const forest = (host, rows, name, x, height, left, tip) => S.plot(document.getElementById(host), w => Plot.plot({ ...S.plotDefaults(w), height, marginLeft: left, marginBottom: 45, x: { grid: true, ...x(w) },
+    y: { label: null, domain: rows.map(d => d.k), tickFormat: k => name(k, w), tickSize: 0 },
+    marks: [Plot.ruleX([0], { stroke: "#16181d" }), Plot.link(rows, { x1: "lo", x2: "hi", y1: "k", y2: "k", stroke: "#8a8b8f", strokeWidth: 2 }), Plot.dot(rows, { x: "v", y: "k", r: 6, fill: "#0f5257" }),
+      Plot.tip(rows, Plot.pointer({ x: "v", y: "k", title: tip }))] }));
+  const KA = { kept: "Work kept", added: "Work added" }, ends = Object.values(D.kept).flatMap(s => Object.values(s)).flatMap(p => [...p.kept.ci90, ...p.added.ci90]);
+  const kd = [Math.min(0, Math.floor(Math.min(...ends))), Math.ceil(Math.max(...ends))];
+  document.getElementById("c3").replaceChildren(
+    S.el("label", {}, "Teams", S.seg(Object.entries(SCOPES), st.who, v => { st.who = v; kept(); })),
+    S.el("label", {}, "Seasons", S.seg(Object.entries(PARTS), st.part, v => { st.part = v; kept(); })));
+  function kept() {
+    const p = D.kept[st.who][st.part], rows = Object.keys(KA).map(k => ({ k, v: p[k].points, lo: p[k].ci90[0], hi: p[k].ci90[1] }));
+    forest("kept", rows, k => KA[k], w => ({ domain: kd, label: w < 500 ? "Points of rating →" : "Points of rating for one standard deviation more →" }), 170, 95,
+      d => `${KA[d.k]}\n${sgn(d.v)} points (90% interval ${sgn(d.lo)} to ${sgn(d.hi)})`);
+    document.getElementById("cap3").textContent = `${SCOPES[st.who]}, ${st.part === "all" ? `${a.fit[0]} to ${now}` : PARTS[st.part]}: ${f.int(p.team_seasons)} team-seasons, between teams rated the same the season before. `
+      + `Kept: last season's work done by players still on the roster. Added: what new transfers did at their old schools. Lines are 90% intervals.`;
+    save();
+  }
+
+  const POS = { QB: "Quarterbacks", RB: "Running backs", WR: "Receivers", TE: "Tight ends", OL: "Offensive line", DL: "Defensive line", LB: "Linebackers", DB: "Defensive backs" };
+  const order = Object.keys(POS).sort((x, y) => D.money[y] - D.money[x]), re = Object.values(D.rooms).flatMap(s => order.flatMap(g => s[g].ci90));
+  const rd = [Math.min(0, Math.floor(Math.min(...re) * 10) / 10), Math.ceil(Math.max(...re) * 10) / 10];
+  document.getElementById("c4").replaceChildren(S.el("label", {}, "Teams", S.seg(Object.entries(SCOPES), st.rs, v => { st.rs = v; rooms(); })));
+  function rooms() {
+    const p = D.rooms[st.rs], rows = order.map(g => ({ k: g, v: p[g].est, lo: p[g].ci90[0], hi: p[g].ci90[1] }));
+    forest("rooms", rows, (k, w) => `${w < 500 ? k : POS[k]}, ${f.num(D.money[k], 0)}%`, w => ({ domain: rd, label: w < 500 ? "Correlation with rating →" : "Correlation between the room's recruiting and the team's rating →" }), 320, 150,
+      d => `${POS[d.k]}\nCorrelation ${f.num(d.v, 2)} (90% interval ${f.num(d.lo, 2)} to ${f.num(d.hi, 2)})\nShare of money: ${f.num(D.money[d.k], 1)}%`);
+    document.getElementById("cap4").textContent = `Beside each position is its share of revenue-share money at the average Power Four program in 2025 (Opendorse), largest first. Dots: how closely the high school ratings of the position's best players go with the team's rating, between teams rated the same the season before. `
+      + `${SCOPES[st.rs]}, ${f.int(p.team_seasons)} team-seasons. If money followed recruiting's link with winning, the dots would step left going down.`;
+    save();
+  }
+  by(); teams(); kept(); rooms();
+})();
+</script>
+```
+
+Quarterbacks take {{< meta cfb.tr_qb_money >}} of the money at the average Power Four program, the most of any position, by [Opendorse's 2025 report](https://biz.opendorse.com/wp-content/uploads/2026/01/College-Football-Wrapped-How-NIL-Changed-the-Game-in-2025.pdf). Yet the high school ratings in a quarterback room are the weakest guide to a team's season: a correlation of {{< meta cfb.tr_qb_r >}} ({{< meta cfb.tr_qb_r_ci >}}), {{< meta cfb.tr_qb_gap >}} below the average of the other rooms ({{< meta cfb.tr_qb_gap_ci >}}). The offensive line's are the strongest, at {{< meta cfb.tr_ol_r >}} ({{< meta cfb.tr_ol_r_ci >}}), though not by a clear margin.
+
+That does not make quarterbacks overpaid. [Highly ranked transfer quarterbacks](/cfb/transfer-portal-value/) return more than transfers at any other skill position. What these figures question is paying for a high school rating.
+
+For how whole classes compare, see [transfer portal against recruiting](/cfb/transfer-portal-vs-recruiting/). The players now moving are on the [transfer portal page](/cfb/players/).
+
+<details class="method" id="method">
+<summary>Method, data, and limits</summary>
+
+**Data.** Rosters, player statistics and high school ratings from [CollegeFootballData.com](https://collegefootballdata.com); team ratings are Sparvi's. The share of work is through {{< meta cfb.tr_last >}}. The keep-or-add and position comparisons run to {{< meta cfb.tr_k_last >}}, with team ratings through week {{< meta cfb.tr_week >}}, before the bowls.
+
+**Who counts as a transfer.** A player who appeared on another FBS or FCS team's roster in any season since 2014. Someone from a junior college or a lower division looks like a new player, so the transfer share is a little low. As a check, of {{< meta cfb.tr_label_n >}} players the portal lists as arriving in {{< meta cfb.tr_last >}} and found on a roster, {{< meta cfb.tr_label >}} were labeled new transfers.
+
+**Share of work.** Offense is the average of the shares of pass attempts, carries and catches; defense is the share of tackles; overall is the average of the two. The groups of teams by rank use {{< meta cfb.tr_t_first >}} to {{< meta cfb.tr_last >}}: {{< meta cfb.tr_top_n >}} team-seasons in the top 12 and {{< meta cfb.tr_low_n >}} at 51st or lower. With last season's rating held equal, the transfer share's correlation with the rating was {{< meta cfb.tr_share_r >}} ({{< meta cfb.tr_share_ci >}}), and {{< meta cfb.tr_share_p4 >}} ({{< meta cfb.tr_share_p4_ci >}}) in the power conferences.
+
+**Kept and added.** Both are fitted together with last season's rating and standardized within each season. A standard deviation was about {{< meta cfb.tr_sd_kept >}} points of share for work kept and {{< meta cfb.tr_sd_added >}} for work added in the last two seasons. Keeping led adding by {{< meta cfb.tr_lead >}} points over all seasons ({{< meta cfb.tr_lead_ci >}}), by {{< meta cfb.tr_lead_p4 >}} in the power conferences ({{< meta cfb.tr_lead_p4_ci >}}), and by {{< meta cfb.tr_lead_new >}} in the last two seasons ({{< meta cfb.tr_lead_new_ci >}}). Work done at a smaller school counts the same as work done at a bigger one.
+
+**Position rooms.** The average high school rating of the room's best players: two quarterbacks, two backs, four receivers, two tight ends, seven offensive linemen, six defensive linemen, four linebackers and six defensive backs. With all eight rooms together the offensive line went with {{< meta cfb.tr_ol_pts >}} points for a standard deviation ({{< meta cfb.tr_ol_pts_ci >}}), but not clearly more than zero inside the power conferences. An average over two players is noisier than one over seven, which may lower the quarterbacks' figure. The quarterback comparison was added after the first results were seen; the other tests were written before.
+
+**What it can't tell you.** These are associations, not effects. Programs that keep players are often those that are winning and did not change coaches. Tackles and carries measure playing time, not quality, and the data has no snap counts. The money shares come from one company's report on one season. Intervals are 90%, from {{< meta cfb.tr_boot >}} resamples of teams.
+
+Data provided by CollegeFootballData.com. Sparvi is not affiliated with the NCAA, any conference, or any school.
+
+**Model version.** {{< meta models.cfb_power_rating >}} ({{< meta models.cfb_power_rating_status >}}).
+
+</details>

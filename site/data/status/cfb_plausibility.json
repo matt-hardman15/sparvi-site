@@ -1,7 +1,7 @@
 {
  "sport": "cfb",
  "ok": true,
- "n_checks": 45,
+ "n_checks": 46,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -10,6 +10,12 @@
    "name": "Returns, ranks and prices agree, and no pay figure sits beside a player's name",
    "ok": true,
    "detail": "2,958 transfers, 397 named"
+  },
+  {
+   "tool": "Transfer roster article",
+   "name": "Each team's work adds up by source, ranks follow ratings, and the academies have no transfers",
+   "ok": true,
+   "detail": "136 teams"
   },
   {
    "tool": "Team ratings",
