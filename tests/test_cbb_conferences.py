@@ -92,6 +92,9 @@ def test_records_count_only_final_games_between_members_and_standings_follow_the
     order = cc.standings(teams[:3], rec)
     assert [t["team"] for t in order] == ["Beta", "Alpha", "Gamma"]                  # level on record: the better rating first
     assert cc.lead_sentence(order, rec, "X") == "In conference play, Beta leads at 2–0."
+    # Two members can meet in a game that is not a conference game (the source's mark, the row's eighth value): it is left out.
+    marked = {"1": [[*g(2, "final", 60, 70), False], [*g(3, "final", 80, 70), True]], "2": [[*g(1, "final", 70, 60), False]], "3": [[*g(1, "final", 70, 80), True]]}
+    assert cc.conference_records(teams[:3], marked) == {1: (1, 0), 2: (0, 0), 3: (0, 1)}
     none = {t["id"]: (0, 0) for t in teams}
     assert "has played a conference game yet" in cc.lead_sentence(cc.standings(teams[:3], none), none, "X")
     tie = {1: (1, 0), 2: (1, 0), 3: (1, 0), 5: (1, 0)}

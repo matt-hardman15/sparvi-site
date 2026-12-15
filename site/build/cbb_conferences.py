@@ -5,8 +5,9 @@
 - /cbb/conferences/: every conference by its teams' average net rating.
 
 Reads site/data/cbb (ratings.json, team_games.json, meta.json; written by cbb/export_site_data.py): nothing new is
-exported for these pages. A conference record here is a team's final games against the other members of its
-conference, which is what the files can say; a conference's own tiebreakers are not applied and the page says so.
+exported for these pages. A conference record counts the final games the source marks as conference games (two
+members can meet in a game that does not count, as Kansas and Houston did in November 2026); a conference's own
+tiebreakers are not applied and the page says so. The source marks conference tournament games the same way.
 Summaries are built by rule. Standard library only (Quarto post-render).
 """
 from __future__ import annotations
@@ -51,11 +52,13 @@ def link(conf: str, text: str | None = None) -> str:
 
 
 def conference_records(teams: list[dict], games: dict) -> dict[int, tuple[int, int]]:
-    """{team id: (wins, losses)} in final games against members of the team's own conference."""
+    """{team id: (wins, losses)} in final conference games: against a member of the team's own conference, and marked a
+    conference game by the source (a row written before the export carried the mark counts on membership alone)."""
     conf = {t["id"]: t["conf"] for t in teams}
     out = {}
     for t in teams:
-        mine = [g for g in games.get(str(t["id"]), []) if g[4] == "final" and g[1] is not None and conf.get(g[1]) == t["conf"]]
+        mine = [g for g in games.get(str(t["id"]), []) if g[4] == "final" and g[1] is not None and conf.get(g[1]) == t["conf"]
+                and (len(g) < 8 or g[7])]
         out[t["id"]] = (sum(g[5] > g[6] for g in mine), sum(g[5] < g[6] for g in mine))
     return out
 
@@ -129,7 +132,8 @@ def body(c: dict, rec: dict, every: list[dict], n: int, label: str, through: str
            '<h2 id="standings">Standings and ratings</h2>',
            ct._table(head, rows),
            f'<p class="note">Through the games of {e(long_day(through))}. In order of conference record (wins minus losses, then wins), then net '
-           f"rating. Conf is a team's record in games against other {e(short)} members; the conference's own tiebreakers are not applied. "
+           f"rating. Conf is a team's record in {e(short)} conference games (a game between two members that does not count in the standings is "
+           "left out); the conference's own tiebreakers are not applied. "
            f"Rank is the team's place among all {n} Division I teams by net rating. Net, offense and defense are points per 100 possessions "
            "better than an average team; tempo is possessions per 40 minutes."
            + (f" AP is the Associated Press Top 25 of {e(long_day(ap_date))}, shown for comparison." if ap_date else "") + "</p>",
