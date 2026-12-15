@@ -10,6 +10,7 @@ Writes:
     site/data/cbb/team_games.json  each team's games this season: date, opponent, site and, once final, the score
     site/data/cbb/team_players.json  each team's players this season (CBB-ROSTER): games, starts, and season totals of
                                  minutes, points, rebounds, assists, steals, blocks, turnovers and shots made and tried
+    site/data/cbb/player_urls.json   the address of each player's page (CBB-PLAYERS): only grows
     site/data/cbb/three_point.json  the three-point luck article (CBB-3PT): each team's three-point rate so far, for and
                                  against, the rate expected from here, and the points per game not expected to continue;
                                  with the past seasons' results from cbb/three_point_luck/output/results.json
@@ -49,7 +50,7 @@ from cbb.three_point_luck import analysis as TP
 from sparvi import ledger, registry
 from sparvi.config import RAW, ROOT, cbb
 from sparvi.io import SchemaError, StaleProse, write_json, write_numbers
-from sparvi.urls import slug
+from sparvi.urls import slug, update_registry
 
 MODEL = "cbb_team_rating"
 OUT = ROOT / "site" / "data" / "cbb"
@@ -137,6 +138,15 @@ def team_players(loader, season: int, as_of, teams: pd.DataFrame, on: pd.Timesta
         out[int(r.teamId)].append([int(r.player_athleteId), str(r.name), pos, int(r.g), int(r.gs),
                                    *(int(round(float(getattr(r, k)))) for k in PLAYER_FIELDS[5:])])
     return out
+
+
+PAGE_MINUTES = 100            # a player has a page of his own once he has played this much in a season (CBB-PLAYERS)
+
+
+def page_players(teams: dict) -> dict[int, str]:
+    """{player id: name} of the players in a team_players document who have a page: PAGE_MINUTES or more this season."""
+    k_id, k_name, k_min = (PLAYER_FIELDS.index(k) for k in ("id", "name", "min"))
+    return {int(p[k_id]): str(p[k_name]) for ps in teams.values() for p in ps if p[k_min] >= PAGE_MINUTES}
 
 
 def margin_sd(loader, earlier: list[int], season: int) -> float:
@@ -419,8 +429,11 @@ def main() -> None:
     write_json(OUT / "team_games.json", {"season": cfg.season, "through": meta["through"],
                                          "fields": ["date", "opp", "opp_name", "site", "status", "pf", "pa"],
                                          "teams": team_games(loader, cfg.season, as_of, tl, on)})
-    write_json(OUT / "team_players.json", {"season": cfg.season, "through": meta["through"], "fields": PLAYER_FIELDS,
-                                           "teams": team_players(loader, cfg.season, as_of, tl, on)})
+    by_team = team_players(loader, cfg.season, as_of, tl, on)
+    write_json(OUT / "team_players.json", {"season": cfg.season, "through": meta["through"], "fields": PLAYER_FIELDS, "teams": by_team})
+    # The address of every player page (CBB-PLAYERS): only grows, so a page never loses its address and a changed
+    # spelling keeps the old one as a redirect (site/build/cbb_players.py).
+    write_json(OUT / "player_urls.json", update_registry(OUT / "player_urls.json", page_players(by_team)))
 
     tp = three_point(loader, on, cfg.season, ratings)
     write_json(OUT / "three_point.json", tp)
