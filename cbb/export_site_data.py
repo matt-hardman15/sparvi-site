@@ -87,11 +87,13 @@ def team_list(loader, season: int, as_of) -> pd.DataFrame:
 
 
 def team_games(loader, season: int, as_of, teams: pd.DataFrame, on: pd.Timestamp) -> dict:
-    """{team id: [[game day, opponent id or None, opponent name, 'H' | 'A' | 'N', status, points for, points against], ...]}
+    """{team id: [[game day, opponent id or None, opponent name, 'H' | 'A' | 'N', status, points for, points against,
+    conference game], ...]}
     for every game on the schedule (any opponent), in date order; status is final, scheduled, postponed or "no score"
     (played, but the source has no score). A score is shown once the game is final and was
-    played before game day `on`, the same games the records and ratings run through."""
-    cols = ["id", "startDate", "status", "neutralSite", "homeTeamId", "homeTeam", "awayTeamId", "awayTeam", "homePoints", "awayPoints"]
+    played before game day `on`, the same games the records and ratings run through. Conference game is the source's
+    flag: two members can meet in a game that does not count in their conference's standings (CBB-CONF)."""
+    cols = ["id", "startDate", "status", "neutralSite", "homeTeamId", "homeTeam", "awayTeamId", "awayTeam", "homePoints", "awayPoints", "conferenceGame"]
     g = loader.load(f"cbb_games_{season}", as_of, columns=cols).drop_duplicates("id")
     g = g[g["status"].isin(["final", "scheduled", "in_progress", "postponed"])].assign(day=M.game_day(g["startDate"]))
     g = g.sort_values(["day", "startDate", "id"])
@@ -101,12 +103,13 @@ def team_games(loader, season: int, as_of, teams: pd.DataFrame, on: pd.Timestamp
         played = r.status == "final" and r.day < on
         final = played and pd.notna(r.homePoints) and pd.notna(r.awayPoints) and r.homePoints != r.awayPoints
         neutral = bool(r.neutralSite) if pd.notna(r.neutralSite) else False
+        conf = bool(r.conferenceGame) if pd.notna(r.conferenceGame) else False
         for me, opp, opp_name, site, pf, pa in ((r.homeTeamId, r.awayTeamId, r.awayTeam, "N" if neutral else "H", r.homePoints, r.awayPoints),
                                                 (r.awayTeamId, r.homeTeamId, r.homeTeam, "N" if neutral else "A", r.awayPoints, r.homePoints)):
             if me in out:
                 out[int(me)].append([str(r.day.date()), int(opp) if opp in known else None, str(opp_name), site,
                                      "final" if final else "no score" if played else "postponed" if r.status == "postponed" else "scheduled",
-                                     int(pf) if final else None, int(pa) if final else None])
+                                     int(pf) if final else None, int(pa) if final else None, conf])
     return out
 
 
@@ -427,7 +430,7 @@ def main() -> None:
     tl = team_list(loader, cfg.season, as_of)
     write_json(OUT / "teams.json", [{"id": int(r.id), "slug": r.slug, "team": r.school, "conf": r.conference} for r in tl.itertuples()])
     write_json(OUT / "team_games.json", {"season": cfg.season, "through": meta["through"],
-                                         "fields": ["date", "opp", "opp_name", "site", "status", "pf", "pa"],
+                                         "fields": ["date", "opp", "opp_name", "site", "status", "pf", "pa", "conf"],
                                          "teams": team_games(loader, cfg.season, as_of, tl, on)})
     by_team = team_players(loader, cfg.season, as_of, tl, on)
     write_json(OUT / "team_players.json", {"season": cfg.season, "through": meta["through"], "fields": PLAYER_FIELDS, "teams": by_team})
