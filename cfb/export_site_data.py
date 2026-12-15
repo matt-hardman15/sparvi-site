@@ -459,6 +459,13 @@ tv_res = json.loads(TV.T.OUT.read_text(encoding="utf-8"))
 write_json(OUT / "transfer_classes.json", TV.document(tv_res))
 N.update(TV.numbers(tv_res))
 
+# ---- What a transfer returns for his position's price (TV-2; cfb/transfer_value/value.py writes the results by hand) ----
+from cfb.transfer_value import value_export as TP  # noqa: E402
+
+tp_res = json.loads(TP.V.OUT.read_text(encoding="utf-8"))
+write_json(OUT / "transfer_price.json", TP.document(tp_res))
+N.update(TP.numbers(tp_res))
+
 # ---- "Did the committee pick the best 12?" (cfb/cfp/selection.py, run by hand; frozen at selection day) ----
 C = json.loads((ROOT / "cfb" / "cfp" / "output" / "results.json").read_text(encoding="utf-8"))
 cs, hist, cg = C["season"], C["history"], C["games"]

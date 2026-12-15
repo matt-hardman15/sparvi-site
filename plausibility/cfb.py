@@ -1064,7 +1064,50 @@ def transfer_classes(suite: Suite) -> None:
                 bad[0] if bad else f"{len(d['teams'])} teams through week {d['seasons']['current_through_week']}")
 
 
+PRICE_FILE = "site/data/cfb/transfer_price.json"
+PRICE = "Transfer price article"
+
+
+def transfer_price_problems(d: dict, ids: list[str]) -> list[str]:
+    """What is wrong with the transfer price article's file (TV-2). Bounds: the best quarterback seasons return about 150
+    points over a backup and the best at other positions about 60; survey prices for a starter at these positions have
+    run from $200,000 to $3 million; about a quarter of transfers win a role."""
+    bad, rows = [], d["players"]
+    if len({(r["pid"], r["team"]) for r in rows}) != len(rows) or len(rows) < 200:
+        bad.append(f"{len(rows)} named players, or one listed twice")
+    for r in rows:
+        top = 200 if r["pos"] == "QB" else 80
+        if not (r["player"].strip() and r["team"] in ids and r["pos"] in ("QB", "RB", "WR", "TE") and r["level"] in ("Power", "G5") and 0 <= r["share"] <= 1 and -80 <= r["vor"] <= top
+                and abs(r["diff"] - (r["vor"] - r["expected"])) < 0.11 and (r["won_role"] or (r["rank"] or 999) <= 50) and not (r["won_role"] and r["share"] == 0)):
+            bad.append(f"{r['player']}: {r}")
+        if set(r) != {"player", "pid", "pos", "from", "team", "level", "rank", "tier", "won_role", "share", "vor", "expected", "diff"}:
+            bad.append(f"{r['player']}: the row carries {sorted(r)}")                  # never a price or a pay figure beside a name
+    for part, groups in d["tiers"].items():
+        for g, ts in groups.items():
+            for t, x in ts.items():
+                if x["n"] < d["min"]:
+                    bad += [f"{part}, {g}, {t}: an average of {x['n']} players"] if "vor" in x else []
+                elif not (x["vor"]["ci90"][0] <= x["vor"]["est"] <= x["vor"]["ci90"][1] and abs(x["vor"]["est"]) <= (70 if g == "QB" else 15) and 0 <= x["won_role"]["est"] <= 0.95):
+                    bad.append(f"{part}, {g}, {t}: {x}")
+    if sum(x["n"] for ts in d["tiers"]["all"].values() for x in ts.values()) != d["n"]:
+        bad.append("the ranking groups do not add up to every transfer")
+    for g, x in d["positions"].items():
+        for s, p in x["price"].items():
+            if not (100_000 <= p["low"] < p["high"] <= 5_000_000 and abs(p["per_million"] - x["vor"]["est"] / ((p["low"] + p["high"]) / 2e6)) < 0.11 and p["ci90"][0] <= p["per_million"] <= p["ci90"][1]):
+                bad.append(f"{g}, {s}: {p}")
+    return bad
+
+
+def transfer_price(suite: Suite) -> None:
+    if not suite.path(PRICE_FILE).exists():
+        return
+    d = suite.load(PRICE_FILE)
+    bad = transfer_price_problems(d, [t["id"] for t in suite.load("site/data/cfb/teams.json")])
+    suite.check(PRICE, "Returns, ranks and prices agree, and no pay figure sits beside a player's name", not bad, bad[0] if bad else f"{d['n']:,} transfers, {len(d['players'])} named")
+
+
 def run(suite: Suite) -> None:
+    transfer_price(suite)
     ratings(suite)
     draft(suite)
     transfer_classes(suite)
