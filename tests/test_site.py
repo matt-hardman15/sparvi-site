@@ -1399,7 +1399,7 @@ def act_cfb_team(p):
     # The portal slot (CFB-PLAYER-PAGES): once on the page; filled only when the open window has this team's players.
     assert p.locator("#team-portal").count() == 1
     # CFB-DRAFT: the draft section is in its slot, with the program's counts and a link to every program's.
-    assert "NFL draft picks" in p.text_content("#team-draft h3") and p.locator("#team-draft table.s-table").count() == 2
+    assert "NFL draft picks" in p.text_content("#team-draft h3") and p.locator("#team-draft table.s-table").count() >= 2
     assert p.locator("#team-draft a[href*='cfb/draft/']").count() == 1
     # (Quarto's page script writes site links relative to the page once it has loaded, so links are matched on the path.)
     if p.locator("#team-portal a[href*='cfb/portal/']").count():      # a program with a portal page: that page has the portal's title

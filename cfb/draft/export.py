@@ -10,9 +10,11 @@ and a build without those tables keeps the published file. Writes site/data/cfb/
     years, groups   the order of every by_year and by_group list
     picks           every pick in those drafts; elsewhere = picks from colleges without a Sparvi team page
     programs        one row per team page: total, first_round, rank (by total; ties share a rank), by_year, by_round
-                    (rounds 1 to 7), by_group. A program with no pick is listed with zeros.
+                    (rounds 1 to 7), by_group, and first_picks: its first-round picks as [draft, overall pick, name,
+                    position group], newest first. A program with no pick is listed with zeros.
 
-Counts only: no player is named and no pick's row is published (terms: no redistribution of the source's tables).
+Counts, and the first-round picks by name (Matt, Dec 15 2026): about one pick in eight. No other player is named and
+no other field of a pick's row is published (terms: no bulk redistribution of the source's tables).
 A position the grouping does not know stops the export.
 """
 from __future__ import annotations
@@ -40,7 +42,7 @@ def load() -> pd.DataFrame:
     files = sorted(SRC.glob("draft_*.parquet"))
     if not files:
         raise FileNotFoundError(f"no draft tables in {SRC}")
-    d = pd.concat([pd.read_parquet(f, columns=["draftYear", "overall", "round", "position", "collegeTeam"]) for f in files], ignore_index=True)
+    d = pd.concat([pd.read_parquet(f, columns=["draftYear", "overall", "round", "position", "collegeTeam", "name"]) for f in files], ignore_index=True)
     return d.astype({"draftYear": int, "overall": int, "round": int})
 
 
@@ -48,6 +50,8 @@ def document(d: pd.DataFrame, teams: list[dict]) -> dict:
     """The published file from the picks table and the team pages' list (site/data/cfb/teams.json)."""
     if d.duplicated(["draftYear", "overall"]).any() or d["collegeTeam"].isna().any():
         raise SchemaError("cfb draft: a pick is listed twice or has no college")
+    if d.loc[d["round"] == 1, "name"].fillna("").str.strip().eq("").any():
+        raise SchemaError("cfb draft: a first-round pick has no name")
     unknown = sorted(set(d["position"].dropna()) - set(GROUP_OF)) + (["(none)"] if d["position"].isna().any() else [])
     if unknown:
         raise SchemaError(f"cfb draft: positions the grouping does not know: {unknown}")
@@ -68,7 +72,10 @@ def document(d: pd.DataFrame, teams: list[dict]) -> dict:
         rows.append({"team": team, "total": int(len(x)), "first_round": int((x["round"] == 1).sum()),
                      "by_year": [int((x["draftYear"] == y).sum()) for y in years],
                      "by_round": [int((x["round"] == r).sum()) for r in ROUNDS],
-                     "by_group": [int((x["group"] == g).sum()) for g in GROUPS]})
+                     "by_group": [int((x["group"] == g).sum()) for g in GROUPS],
+                     "first_picks": [[int(p.draftYear), int(p.overall), str(p.name).strip(), p.group]
+                                     for p in x[x["round"] == 1].sort_values(["draftYear", "overall"], ascending=[False, True])[
+                                         ["draftYear", "overall", "name", "group"]].itertuples(index=False)]})
     rows.sort(key=lambda r: (-r["total"], -r["first_round"], r["team"]))
     totals = [r["total"] for r in rows]
     for r in rows:
