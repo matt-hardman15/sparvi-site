@@ -1491,6 +1491,26 @@ def act_cfb_carousel(p):
     assert rows(p, "#cur") >= 1 and "first-year head coach" in p.text_content("#ccap")
 
 
+def act_nfl_turnovers(p):
+    """NFL-TURNOVERS: a dot and a row for every team; the conference filter narrows the table, not the chart's axes; the
+    past seasons' chart keeps one pair of axes for both sides."""
+    import json
+    d = json.loads((ROOT / "site/data/nfl/turnovers.json").read_text(encoding="utf-8"))
+    assert "%" in p.text_content(".finding") and "?meta" not in p.text_content("main")
+    n = len(d["teams"])
+    ticks = lambda host, axis: p.eval_on_selector_all(f"{host} svg [aria-label='{axis}-axis tick label'] text", "e => e.map(t => t.textContent).join('|')")  # noqa: E731
+    assert p.locator("#now svg circle").count() == n and rows(p, "#t") == n and p.locator("#t a[href*='/nfl/teams/']").count() == n
+    assert d["teams"][0]["name"] in p.text_content("#cap1") and f"week {d['through_week']}" in p.text_content("#cap1")
+    x = ticks("#now", "x")
+    seg(p, "#c1", "AFC")
+    assert query(p)["conf"] == "AFC" and rows(p, "#t") == n // 2 and p.locator("#now svg circle").count() == n and ticks("#now", "x") == x
+    assert p.locator("#hist svg circle").count() == len(d["history"]["rows"]) and "takeaways" in p.text_content("#cap2")
+    hx, hy = ticks("#hist", "x"), ticks("#hist", "y")
+    seg(p, "#c2", "Giveaways")
+    assert query(p)["side"] == "give" and "giveaways a game" in p.text_content("#cap2") and (ticks("#hist", "x"), ticks("#hist", "y")) == (hx, hy)
+    assert p.locator("main a[href*='/nfl/tools/']").count() >= 2 and "What it can" in p.text_content("#method")
+
+
 def act_nfl_offense_defense(p):
     assert "times as closely" in p.text_content(".finding")
     assert rows(p, "#games") >= 2 or "No regular-season games" in p.text_content("#games")
@@ -1589,6 +1609,7 @@ PAGES = [
     ("nfl", "/nfl/", act_nfl_index),
     ("nfl-jax-article", "/nfl/is-jacksonville-the-best/", act_nfl_jax),
     ("nfl-offense-or-defense", "/nfl/offense-or-defense/", act_nfl_offense_defense),
+    ("nfl-turnover-luck", "/nfl/turnover-luck/", act_nfl_turnovers),
     ("nfl-fourth-downs", "/nfl/fourth-downs/", act_nfl_fourth_downs),
     ("nfl-team-efficiency", "/nfl/tools/team-efficiency.html", act_nfl_efficiency),
     ("nfl-matchup", "/nfl/tools/matchup.html", act_nfl_matchup),

@@ -15,6 +15,7 @@ from plausibility.common import Suite, sd
 
 EFF, GAMES, FOURTH, MATCHUPS = "Team efficiency", "Team pages and game logs", "Fourth-down decisions", "Offense or defense"
 MU = "Matchup tool"
+TO = "Turnover article"
 # sd(adjusted - raw) / sd(raw) EPA/play across the 32 teams, at the last week of a season. Below the floor the
 # "opponent-adjusted" view is the raw view (Nov 2026, with the forecast penalty: 0.03 on offense, 0.04 on defense;
 # with its own penalties the smallest in any season is 0.06, on offense, whose correction comes from the more heavily
@@ -262,6 +263,59 @@ def run(suite: Suite) -> None:
     fourth_downs(suite)
     matchups(suite)
     matchup_tool(suite)
+    turnovers(suite)
+
+
+def turnover_problems(d: dict, last_week: int, teams: list[dict]) -> list[str]:
+    """What is wrong with the turnover article's file (NFL-TURNOVERS). Bounds: NFL teams have averaged 1.2 to 1.3
+    giveaways a game on passes and runs since 2016 (so 0.8 to 1.8 for a league average, and under 3.5 a game for a
+    team); a turnover has cost 3.9 expected points; the most a team's results have leaned on turnovers this season is
+    3.4 points a game (so 6 at most); a share kept is a share."""
+    bad = []
+    rows, ids = d["teams"], {t["id"]: t["name"] for t in teams}
+    if not (len(rows) == len({r["id"] for r in rows}) and {r["id"] for r in rows} <= set(ids) and len(rows) >= 30):
+        bad.append(f"{len(rows)} teams, not one row for each of the league's")
+    if sum(r["take"] for r in rows) != sum(r["give"] for r in rows):
+        bad.append(f"takeaways ({sum(r['take'] for r in rows)}) and giveaways ({sum(r['give'] for r in rows)}) do not add up to the same number")
+    if sum(r["games"] for r in rows) != 2 * d["games"] or sum(r["w"] for r in rows) != sum(r["l"] for r in rows):
+        bad.append("team games are not two a game, or wins do not equal losses")
+    if not (1 <= d["through_week"] <= last_week and all(r["games"] <= d["through_week"] for r in rows)):
+        bad.append(f"through week {d['through_week']} with the site through week {last_week}")
+    lg = d["league"]
+    if not (0.8 <= lg["take"] <= 1.8 and abs(lg["take"] - lg["give"]) < 0.002 and 3.0 <= d["cost"] <= 5.0):
+        bad.append(f"league rates {lg} at {d['cost']} points a turnover")
+    for r in rows:
+        ok = (ids.get(r["id"]) == r["name"] and r["w"] + r["l"] + r["t"] == r["games"] >= 1 and 0 <= r["take_int"] <= r["take"] and 0 <= r["give_int"] <= r["give"]
+              and r["take"] <= 3.5 * r["games"] and r["give"] <= 3.5 * r["games"]
+              and abs(r["take_pg"] - r["take"] / r["games"]) < 0.001 and abs(r["give_pg"] - r["give"] / r["games"]) < 0.001 and abs(r["fade"]) <= 6
+              and abs(r["expected"]) <= abs(r["take_pg"] - r["give_pg"]) + 0.3)
+        gap = (r["take_pg"] - lg["take"]) - (r["give_pg"] - lg["give"])
+        if not ok or (abs(gap) > 0.3 and r["fade"] * gap <= 0):
+            bad.append(f"{r['id']}: {r}")
+    if [r["fade"] for r in rows] != sorted((r["fade"] for r in rows), reverse=True):
+        bad.append("teams are not listed most helped first")
+    for c in d["cuts"]:
+        for side in ("take", "give", "margin"):
+            x = c[side]
+            if not all(-0.5 <= v <= 1 for v in (x["fit"], x["check"])) or not (x["fit_ci90"][0] <= x["fit"] <= x["fit_ci90"][1] and x["check_ci90"][0] <= x["check"] <= x["check_ci90"][1]):
+                bad.append(f"after {c['cut']} games, {side}: {x}")
+    if d["show_cut"] not in [c["cut"] for c in d["cuts"]] or not (d["m"]["take"] > 0 and d["m"]["give"] > 0):
+        bad.append("the cut shown is not one of the cuts, or the rule's games are not positive")
+    F = {k: i for i, k in enumerate(d["history"]["fields"])}
+    hist = d["history"]["rows"]
+    if not (len(hist) >= 250 and len({(r[F["season"]], r[F["team"]]) for r in hist}) == len(hist)
+            and all(0 <= r[i] <= 4 for r in hist for i in range(2, 6)) and all(r[F["season"]] < d["season"] for r in hist)):
+        bad.append("the past seasons' rows are not one a team-season of completed seasons, with rates a team could have")
+    return bad
+
+
+def turnovers(suite: Suite) -> None:
+    if not suite.path("site/data/nfl/turnovers.json").exists():       # written by the first export after NFL-TURNOVERS shipped
+        return
+    d = suite.load("site/data/nfl/turnovers.json")
+    bad = turnover_problems(d, suite.load("site/data/nfl/meta.json")["last_week"], suite.load("site/data/nfl/teams.json"))
+    suite.check(TO, "Turnover counts add up, every rate is one a team could have, and no result leans on turnovers by more than six points a game",
+                not bad, bad[0] if bad else f"{len(d['teams'])} teams through week {d['through_week']}")
 
 
 # -- Matchup tool ------------------------------------------------------------------------------------------------------
