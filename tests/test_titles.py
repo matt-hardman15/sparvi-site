@@ -105,7 +105,9 @@ def cbb_teams():
     ct = load("cbb_teams")
     if not (DATA / "cbb" / "team_games.json").exists():
         return []
-    return [("cbb team", t["h1"] if t["path"] != "cbb/teams" else "", None, t["title"], t["desc"]) for t in ct.build(DATA / "cbb")]
+    cc = load("cbb_conferences")
+    return ([("cbb team", t["h1"] if t["path"] != "cbb/teams" else "", None, t["title"], t["desc"]) for t in ct.build(DATA / "cbb")]
+            + [("cbb conference", "", None, t["title"], t["desc"]) for t in cc.build(DATA / "cbb")])
 
 
 @pytest.fixture(scope="module")
