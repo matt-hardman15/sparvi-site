@@ -416,4 +416,14 @@ if not mu_data["line"]["points_per_net"] > 0 or not 0 < mu_data["line"]["home_po
     raise StaleProse("NFL matchup tool: 'a better rating and home field both add to the expected margin' no longer holds.")
 write_json(OUT / "matchup.json", mu_data)
 N.update(mu_numbers)
+
+# ---- Turnover article (NFL-TURNOVERS; nfl/turnovers/analysis.py writes the past seasons' results by hand) -------
+from nfl.turnovers import export as TO  # noqa: E402
+
+to_data = TO.document(CFG.season, json.loads((OUT / "teams.json").read_text(encoding="utf-8")))
+if to_data["through_week"] != meta["last_week"]:
+    raise SchemaError(f"turnovers.json is through week {to_data['through_week']}, the site through week {meta['last_week']}: "
+                      "the play-by-play and the football database are from different pulls")
+write_json(OUT / "turnovers.json", to_data)
+N.update(TO.numbers(to_data))
 write_numbers("nfl", N, "nfl/export_site_data.py")

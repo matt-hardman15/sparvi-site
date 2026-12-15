@@ -1,7 +1,7 @@
 {
  "sport": "nfl",
  "ok": true,
- "n_checks": 22,
+ "n_checks": 23,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -136,6 +136,12 @@
    "name": "The matchup tool is through the same week as the rest of the NFL pages",
    "ok": true,
    "detail": "week 13"
+  },
+  {
+   "tool": "Turnover article",
+   "name": "Turnover counts add up, every rate is one a team could have, and no result leans on turnovers by more than six points a game",
+   "ok": true,
+   "detail": "32 teams through week 12"
   }
  ]
 }

@@ -1,0 +1,171 @@
+---
+title: "Takeaways don't carry over. Giveaways do, a little."
+pagetitle: "NFL turnover margin: what carries over, by team"
+description: "After eight games an NFL team keeps almost none of its takeaway edge and about a fifth of its giveaway edge. Which records lean on turnovers this season."
+date: 2026-12-15
+categories: [NFL, Forecasting]
+image: thumb.png
+card-key: nfl.to_take_kept
+card-prefix: ""
+card-suffix: ""
+card-label: "of a team's takeaway edge after eight games carries over"
+---
+
+::: {.finding}
+After {{< meta nfl.to_cut >}} games, a team kept {{< meta nfl.to_take_kept >}} of its edge in takeaways over the rest of the season (90% interval {{< meta nfl.to_take_ci >}}) and {{< meta nfl.to_give_kept >}} of its edge in giveaways ({{< meta nfl.to_give_ci >}}), across {{< meta nfl.to_fit_n >}} team-seasons from {{< meta nfl.to_fit_first >}} to {{< meta nfl.to_fit_last >}}. In {{< meta nfl.to_check_first >}} to {{< meta nfl.to_check_last >}}, seasons nothing here was fitted on, the shares were {{< meta nfl.to_take_kept_check >}} and {{< meta nfl.to_give_kept_check >}}. A turnover costs the offense about {{< meta nfl.to_cost >}} expected points, so a turnover margin is a large part of a record and a small part of what comes next.
+:::
+
+::: {.so-what}
+- **Don't count on a defense's takeaways continuing.** For the rest of a season, the league-average rate predicted a team's takeaways as well as anything built on its own start: {{< meta nfl.to_pred_take_league >}} a game off against {{< meta nfl.to_pred_take_so_far >}} for the team's own rate so far.
+- **Giveaways are partly the offense's own doing.** Count about {{< meta nfl.to_w_give >}} of an offense's gap from the league after {{< meta nfl.to_cut >}} games, the same as mixing in {{< meta nfl.to_m_give >}} league-average games.
+- **Mark down a record built on turnovers.** A team a turnover a game better than the league through {{< meta nfl.to_cut >}} games has gained about {{< meta nfl.to_ex_points >}} points a game from it and should expect about {{< meta nfl.to_ex_keep_points >}} from here. Through week {{< meta nfl.to_week >}}, {{< meta nfl.to_top_team >}} has been helped most ({{< meta nfl.to_top_fade >}} points a game not expected to last) and {{< meta nfl.to_low_team >}} hurt most ({{< meta nfl.to_low_fade >}}).
+:::
+
+## This season: whose results lean on turnovers
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c1"></div>
+  <div id="now" class="plot-host"></div>
+  <p class="caption" id="cap1"></p>
+  <div id="t"></div>
+  <p class="caption" id="tcap"></p>
+</div>
+```
+
+Each team's takeaways and giveaways a game are compared with this season's league average. The rule below says how much of each gap to expect from here. The rest, priced at {{< meta nfl.to_cost >}} points a turnover, is the part of the team's scoring margin so far that is not expected to continue. It says nothing about how good the team is otherwise: the [team ratings](/nfl/tools/team-efficiency.html) measure that from every play.
+
+## How much of a start carries over
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c2"></div>
+  <div id="hist" class="plot-host"></div>
+  <p class="caption" id="cap2"></p>
+</div>
+<script>
+(async () => {
+  const S = Sparvi, f = S.fmt, U = S.urlState;
+  const D = await S.load("/data/nfl/turnovers.json");
+  const CONFS = { all: "All teams", AFC: "AFC", NFC: "NFC" };
+  const SIDES = { take: "Takeaways", give: "Giveaways" };
+  const DEF = { conf: "all", side: "take" };
+  const st = { conf: CONFS[U.get("conf")] ? U.get("conf") : DEF.conf, side: SIDES[U.get("side")] ? U.get("side") : DEF.side };
+  const save = () => U.set({ conf: st.conf, side: st.side }, DEF);
+  const info = Object.fromEntries((await S.load("/data/nfl/teams.json")).map(t => [t.id, t]));
+  const sgn = (v, d = 1) => (v > 0 ? "+" : v < 0 ? "−" : "") + f.num(Math.abs(v), d);
+  const rec = d => `${d.w}–${d.l}${d.t ? "–" + d.t : ""}`;
+
+  // ---- This season. One pair of axes whatever the filter: every team sets the scale. ----
+  const all = D.teams;
+  const top = Math.ceil(10 * Math.max(...all.flatMap(d => [d.take_pg, d.give_pg]))) / 10 + 0.1;
+  const lim = Math.max(...all.map(d => Math.abs(d.fade)));
+  const byFade = [...all].sort((a, b) => b.fade - a.fade);
+  byFade.forEach((d, i) => { d.pctl = 100 * (1 - i / (all.length - 1)); });
+  document.getElementById("c1").replaceChildren(S.el("label", {}, "Conference", S.seg(Object.entries(CONFS), st.conf, v => { st.conf = v; now(); })));
+  let table = null;
+  function now() {
+    const on = d => st.conf === "all" || info[d.id].conf === st.conf;
+    const shown = byFade.filter(on);
+    S.plot(document.getElementById("now"), w => Plot.plot({ ...S.plotDefaults(w), height: Math.min(520, Math.max(360, w * 0.62)), grid: true, marginBottom: 45,
+      x: { label: "Giveaways a game →", domain: [0, top] },
+      y: { label: "↑ Takeaways a game", domain: [0, top] },
+      color: { type: "diverging", domain: [-lim, lim], pivot: 0, range: ["#2a78d6", "#d9d8d3", "#eb6834"], legend: true, label: "Points a game not expected to last" },
+      marks: [
+        Plot.ruleX([D.league.give], { stroke: "#8a8b8f", strokeDasharray: "4,4" }),
+        Plot.ruleY([D.league.take], { stroke: "#8a8b8f", strokeDasharray: "4,4" }),
+        Plot.dot(all, { x: "give_pg", y: "take_pg", r: 7, fill: "fade", fillOpacity: d => (on(d) ? 1 : 0.15), stroke: "#16181d", strokeOpacity: d => (on(d) ? 0.6 : 0.1), clip: true }),
+        Plot.text(all, { x: "give_pg", y: "take_pg", text: "id", dy: -13, fontSize: 10, fillOpacity: d => (on(d) ? 1 : 0.2), clip: true }),
+        Plot.tip(all, Plot.pointer({ x: "give_pg", y: "take_pg", title: d => `${d.name} (${rec(d)})\n${d.take} takeaways, ${d.give} giveaways in ${d.games} games: margin ${sgn(d.take - d.give, 0)}\n`
+          + `Expected margin from here: ${sgn(d.expected, 2)} a game\nPoints a game not expected to last: ${sgn(d.fade)}` })),
+      ] }));
+    const a = shown[0], z = shown[shown.length - 1];
+    document.getElementById("cap1").textContent = `${shown.length} teams${st.conf === "all" ? "" : " in the " + st.conf + " (the rest are faded)"} through week ${D.through_week} of ${D.season}. `
+      + `Up: more takeaways a game. Left: fewer giveaways. The dashed lines are the league's averages (${f.num(D.league.take, 2)} of each a game). `
+      + `Orange teams' results have been helped by turnovers that are not expected to continue at that rate, blue teams' hurt. `
+      + `${a.name} is the most helped of those shown (${sgn(a.fade)} points a game) and ${z.name} the most hurt (${sgn(z.fade)}). Hover for a team's numbers.`;
+    const cols = [
+      { key: "name", label: "Team", align: "l", html: r => S.nflTeamLink(r.id, r.name), sortVal: r => r.name },
+      { key: "w", label: "Record", html: rec, sortVal: r => r.w - r.l },
+      { key: "fade", label: "Points a game", fmt: v => sgn(v), heat: "pct", heatVal: r => r.pctl, title: "Scoring margin a game from turnovers that is not expected to last. Positive: turnovers have helped the team's results." },
+      { key: "margin", label: "Margin", html: r => sgn(r.take - r.give, 0), sortVal: r => r.take - r.give, title: "Takeaways less giveaways, season to date" },
+      { key: "take", label: "Takeaways", fmt: f.int, title: "Interceptions and fumbles recovered by the defense on passes and runs" },
+      { key: "give", label: "Giveaways", fmt: f.int, title: "Interceptions thrown and fumbles lost on passes and runs" },
+      { key: "expected", label: "Expected from here", fmt: v => sgn(v, 2), title: "The turnover margin a game the rule expects over the rest of the season, against the league average" },
+      { key: "games", label: "Games", fmt: f.int },
+    ];
+    table ||= S.table(document.getElementById("t"), cols, { sortKey: "fade", desc: true, pageSize: 32 });
+    table.update(shown);
+    document.getElementById("tcap").textContent = `"Points a game" is the part of a team's scoring margin so far that came from turnovers it is not expected to keep getting, at ${f.num(D.cost, 1)} points a turnover: positive means its results flatter it (orange), negative that they sell it short (blue). `
+      + `Passes and runs only; turnovers on kicks and returns are not counted. Updated each Tuesday. Select a column heading to sort.`;
+    save();
+  }
+
+  // ---- Past seasons: the first `show_cut` games against the rest. One pair of axes for both sides. ----
+  const H = D.history, F = Object.fromEntries(H.fields.map((k, i) => [k, i]));
+  const hmax = Math.ceil(10 * Math.max(...H.rows.flatMap(r => [r[F.take_start], r[F.take_rest], r[F.give_start], r[F.give_rest]]))) / 10;
+  const cut = D.cuts.find(c => c.cut === D.show_cut);
+  document.getElementById("c2").replaceChildren(S.el("label", {}, "Show", S.seg(Object.entries(SIDES), st.side, v => { st.side = v; hist(); })));
+  function hist() {
+    const k = st.side, word = SIDES[k].toLowerCase();
+    const pts = H.rows.map(r => ({ season: r[F.season], team: r[F.team], x: r[F[k + "_start"]], y: r[F[k + "_rest"]], check: r[F.season] >= D.check_from }));
+    const fit = pts.filter(d => !d.check);
+    const mx = fit.reduce((s, d) => s + d.x, 0) / fit.length, my = fit.reduce((s, d) => s + d.y, 0) / fit.length;
+    const line = [0, hmax].map(x => ({ x, y: my + cut[k].fit * (x - mx) }));
+    S.plot(document.getElementById("hist"), w => Plot.plot({ ...S.plotDefaults(w), height: Math.min(480, Math.max(340, w * 0.58)), grid: true, marginBottom: 45,
+      x: { label: `${SIDES[k]} a game, first ${D.show_cut} games →`, domain: [0, hmax] },
+      y: { label: `↑ ${SIDES[k]} a game, rest of the season`, domain: [0, hmax] },
+      marks: [
+        Plot.line([{ x: 0, y: 0 }, { x: hmax, y: hmax }], { x: "x", y: "y", stroke: "#8a8b8f", strokeDasharray: "4,4" }),
+        Plot.dot(pts, { x: "x", y: "y", r: 3, fill: d => (d.check ? "#16181d" : "#a9aaae"), fillOpacity: 0.75, clip: true }),
+        Plot.line(line, { x: "x", y: "y", stroke: "#0f5257", strokeWidth: 2.5, clip: true }),
+        Plot.tip(pts, Plot.pointer({ x: "x", y: "y", title: d => `${info[d.team] ? info[d.team].name : d.team}, ${d.season}\nFirst ${D.show_cut} games: ${f.num(d.x, 2)} ${word} a game\nRest of the season: ${f.num(d.y, 2)}` })),
+      ] }));
+    document.getElementById("cap2").textContent = `Each dot is a team's season: its ${word} a game in the first ${D.show_cut} games against the rest. Gray dots are ${D.fit_label}, black dots ${D.check_label}. `
+      + `If a start carried over in full the dots would follow the dashed line. The teal line is what happened in ${D.fit_label}: a team kept ${f.num(100 * cut[k].fit, 0)}% of its gap from the league `
+      + `(90% interval ${f.num(100 * cut[k].fit_ci90[0], 0)}% to ${f.num(100 * cut[k].fit_ci90[1], 0)}%), and ${f.num(100 * cut[k].check, 0)}% in ${D.check_label}. Look for how flat the teal line is, and switch sides: it is flatter for takeaways.`;
+    save();
+  }
+  now(); hist();
+})();
+</script>
+```
+
+Takeaways after {{< meta nfl.to_cut >}} games told almost nothing about takeaways afterward. The share kept from {{< meta nfl.to_fit_first >}} to {{< meta nfl.to_fit_last >}} was {{< meta nfl.to_take_kept >}}, with an interval that includes zero. Giveaways carried over more, {{< meta nfl.to_give_kept >}}, and clearly more than nothing: an offense's interceptions depend partly on its quarterback, who is usually the same man in the second half of the season. The margin as a whole kept {{< meta nfl.to_margin_kept >}} ({{< meta nfl.to_margin_ci >}}).
+
+The later seasons kept more: {{< meta nfl.to_take_kept_check >}} of a takeaway edge ({{< meta nfl.to_take_check_ci >}}), {{< meta nfl.to_give_kept_check >}} of a giveaway edge ({{< meta nfl.to_give_check_ci >}}) and {{< meta nfl.to_margin_kept_check >}} of the margin ({{< meta nfl.to_margin_check_ci >}}). Those are {{< meta nfl.to_check_n >}} team-seasons, so the intervals are wide, and every one of them still leaves well over half of a start behind. From one full season to the next, turnover margin had a correlation of {{< meta nfl.to_next_r >}} ({{< meta nfl.to_next_ci >}}).
+
+## A rule, and how it tested
+
+The share a team keeps grows with the games behind it. One number for each side describes that: after n games, keep n / (n + m) of the gap from the league. Fitted on {{< meta nfl.to_fit_first >}} to {{< meta nfl.to_fit_last >}}, m is {{< meta nfl.to_m_give >}} games for giveaways and {{< meta nfl.to_m_take >}} for takeaways, far longer than a season. After {{< meta nfl.to_cut >}} games that keeps {{< meta nfl.to_w_give >}} of a giveaway gap and {{< meta nfl.to_w_take >}} of a takeaway gap.
+
+On {{< meta nfl.to_check_first >}} to {{< meta nfl.to_check_last >}}, predicting the rest of each team's season after {{< meta nfl.to_cut >}} games, the rule missed a team's giveaways by {{< meta nfl.to_pred_give_rule >}} a game on average. Taking the rate so far at face value missed by {{< meta nfl.to_pred_give_so_far >}}, and the league average by {{< meta nfl.to_pred_give_league >}}. For takeaways the three were {{< meta nfl.to_pred_take_rule >}}, {{< meta nfl.to_pred_take_so_far >}} and {{< meta nfl.to_pred_take_league >}}. The rule clearly beat the rate so far on both sides. It was only slightly better than assuming every team is average, which is the point: a team's own turnovers so far add little.
+
+## What a turnover is worth, and what was not shown
+
+A turnover cost the offense {{< meta nfl.to_cost >}} expected points against an ordinary play: {{< meta nfl.to_cost_int >}} for an interception and {{< meta nfl.to_cost_fum >}} for a lost fumble, from {{< meta nfl.to_cost_n >}} turnovers. Teams averaged {{< meta nfl.to_rate >}} giveaways a game, and full-season margins spread {{< meta nfl.to_margin_sd >}} a game (standard deviation) from team to team.
+
+One test did not settle. If turnovers fade faster than the rest of a team's play, then of two teams with the same scoring margin after {{< meta nfl.to_cut >}} games, the one with the better turnover margin should score worse afterward. From {{< meta nfl.to_fit_first >}} to {{< meta nfl.to_fit_last >}} each extra turnover a game of early margin went with {{< meta nfl.to_res_fit >}} points a game later (90% interval {{< meta nfl.to_res_fit_ci >}}); in the later seasons the estimate was {{< meta nfl.to_res_check >}} ({{< meta nfl.to_res_check_ci >}}). Both intervals include zero. With this many team-seasons the test cannot see an effect of the size the carry-over numbers imply, so the case here rests on the turnovers themselves, not on proof in the scores.
+
+The [fourth-down article](/nfl/fourth-downs/) covers another decision where expected points disagree with habit, and [offense or defense](/nfl/offense-or-defense/) covers which side's numbers hold up from week to week. The [matchup tool](/nfl/tools/matchup.html) forecasts a game from the ratings.
+
+<details class="method" id="method">
+<summary>Method, data, and limits</summary>
+
+**Data.** Play-by-play from [nflverse](https://github.com/nflverse) (CC-BY 4.0), regular seasons {{< meta nfl.to_fit_first >}} to {{< meta nfl.to_check_last >}}: {{< meta nfl.to_fit_games >}} games in {{< meta nfl.to_fit_first >}} to {{< meta nfl.to_fit_last >}}. The table of this season's teams is rebuilt each Tuesday.
+
+**Definitions.** Passes and runs only. A giveaway is an interception thrown or a fumble lost by the offense on such a play; a takeaway is the same play from the defense's side. Turnovers on kicks, punts and returns are not counted, so a team's totals here can be lower than its official ones. Rates are per game and compared with that season's league average over the same games.
+
+**Carry-over.** Each team-season is split into its first {{< meta nfl.to_cut >}} games and the rest (at least {{< meta nfl.to_min_rest >}} games). The share kept is the slope of the rest on the start, both as gaps from the league. The same was done at four other cut points to fit the rule.
+
+**The rule and the table.** After n games a team's gap from the league is expected to shrink to n / (n + m) of itself, with m fitted to the kept shares at every cut. "Points a game not expected to last" is the part of each gap the rule does not keep, takeaways less giveaways, times the cost of a turnover.
+
+**Cost of a turnover.** The offense's average expected points added on turnover plays, less its average on every other pass and run, {{< meta nfl.to_fit_first >}} to {{< meta nfl.to_fit_last >}}. It includes the field position lost and any return.
+
+**Checks.** {{< meta nfl.to_check_first >}} to {{< meta nfl.to_check_last >}} were not read when the rule was fitted. Intervals come from {{< meta nfl.to_boot >}} resamples of team-seasons.
+
+**What it can't tell you.** Why a team's turnovers happened: tipped passes, forced fumbles and bad throws are not told apart, and the source used here does not record fumbles that the offense recovered. A team that changes quarterbacks is a different offense, and the rule does not know it. The rule treats every team alike, so a defense that truly forces more turnovers is sold short by it. And the test on scores did not confirm the effect, as the last section says.
+
+Data from [nflverse](https://github.com/nflverse) (CC-BY 4.0). Sparvi is not affiliated with the NFL or any team.
+
+</details>
