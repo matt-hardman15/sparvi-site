@@ -37,21 +37,6 @@ def label(season: int) -> str:
     return f"{season - 1}–{str(season)[2:]}"
 
 
-def lines(pid: int, current: dict, archive: list[dict], team_names: dict) -> list[dict]:
-    """A player's seasons, oldest first: {season, label, team (id), team_name, row, current}. Two teams in one season
-    are two lines."""
-    out = []
-    for doc in archive:
-        for tid, ps in doc["teams"].items():
-            out += [{"season": doc["season"], "label": doc["label"], "team": int(tid), "team_name": doc["names"][tid], "row": p, "current": False}
-                    for p in ps if p[F["id"]] == pid]
-    if current:
-        for tid, ps in current["teams"].items():
-            out += [{"season": current["season"], "label": label(current["season"]), "team": int(tid),
-                     "team_name": team_names.get(int(tid), tid), "row": p, "current": True} for p in ps if p[F["id"]] == pid]
-    return sorted(out, key=lambda x: (x["season"], -x["row"][F["min"]]))
-
-
 def position(p: list) -> str:
     return POSITION.get(p[F["pos"]] or "", "player")
 
@@ -67,7 +52,7 @@ def summary(name: str, mine: list[dict], lead: list[str]) -> str:
     s = (f"{name} {'averages' if now else 'averaged'} {averages(p)} in {per_game(p, 'min')} minutes a game for {last['team_name']} in "
          f"{last['label']}, over {p[F['g']]} {'game' if p[F['g']] == 1 else 'games'} ({p[F['gs']]} {'start' if p[F['gs']] == 1 else 'starts'}).")
     if lead:
-        s += f" He leads the team in {ct.conf_join(lead) if hasattr(ct, 'conf_join') else _join(lead)} a game."
+        s += f" He leads the team in {_join(lead)} a game."
     seasons = sorted({x["season"] for x in mine})
     schools = list(dict.fromkeys(x["team_name"] for x in mine))
     if len(seasons) > 1:
@@ -123,7 +108,7 @@ def body(name: str, mine: list[dict], lead: list[str], team: dict | None, mates:
                 f'({ct.sgn(team["net"])} points per 100 possessions against an average team).</p>']
         if mates:
             out.append('<ul class="team-index">' + "".join(f'<li><a href="/{PREFIX}{path}/">{e(n)}</a></li>' for n, path in mates) + "</ul>")
-    out.append("<p class=\"note\">A player has a page once he has played 100 minutes in a season; a season under 100 minutes is not listed. "
+    out.append("<p class=\"note\">A player has a page once he has played 100 minutes in a season; an earlier season under 100 minutes is not listed. "
                f"Seasons before 2020–21 are not on file. {CREDIT}</p>")
     return "\n".join(out)
 

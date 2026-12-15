@@ -33,6 +33,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import baseball_teams as bt  # noqa: E402
+import cbb_players as cq  # noqa: E402
 import cbb_teams as ct  # noqa: E402
 import cfb_players as cp  # noqa: E402
 import cfb_latest as cl  # noqa: E402
@@ -507,6 +508,29 @@ def main() -> int:
         + "</urlset>\n", encoding="utf-8", newline="\n")
     print(f"player_pages: {len(team_entries)} team pages")
 
+    # College basketball player pages (cbb_players.py, CBB-PLAYERS): plain HTML in the same shell, their own sitemap,
+    # one shared preview card. An earlier address of a player redirects. The archive they read is not published again.
+    cbb_players, cbb_moved = cq.build(SITE / "data" / "cbb")
+    if cbb_players:
+        qdate = max(x for x in (git_date(["site/data/cbb"]), git_date(["site/build/cbb_players.py"]), "1970-01-01") if x)
+        plain = libs(shell, team=True)
+        for t in cbb_players:
+            d = OUT / t["path"]
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "index.html").write_text(fill(plain, t["title"], t["h1"], t["desc"], t["body"], f"{BASE}{t['path']}/", noindex=False,
+                                               head=jsonld.script(t["ld"])), encoding="utf-8", newline="\n")
+            og.append({"page": f"{t['path']}/index.html", **t["og"]})
+        for old, new in sorted(cbb_moved.items()):
+            d = OUT / old
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "index.html").write_text(redirect(f"{BASE}{new}/"), encoding="utf-8", newline="\n")
+        (OUT / "sitemap-cbb-players.xml").write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + "".join(f"  <url>\n    <loc>{BASE}{t['path']}/</loc>\n    <lastmod>{qdate}</lastmod>\n  </url>\n" for t in sorted(cbb_players, key=lambda t: t["path"]))
+            + "</urlset>\n", encoding="utf-8", newline="\n")
+        print(f"player_pages: {len(cbb_players)} college basketball player pages, {len(cbb_moved)} redirects")
+    for f in (OUT / "data" / "cbb" / "archive").glob("players_*.json"):
+        f.unlink()
     # College basketball team pages (cbb_teams.py): same shell, their own sitemap.
     cbb = SITE / "data" / "cbb"
     if (cbb / "team_games.json").exists():
