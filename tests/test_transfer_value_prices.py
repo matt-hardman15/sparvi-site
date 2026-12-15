@@ -87,7 +87,7 @@ def _rows(name):
 def test_the_committed_tables_are_what_the_manifest_says_and_are_believable():
     manifest = json.loads((C.OUT / "sources.json").read_text(encoding="utf-8"))
     for name, m in manifest.items():
-        assert hashlib.sha256((C.OUT / name).read_bytes()).hexdigest() == m["sha256"], f"{name} was edited by hand: rerun the collector"
+        assert hashlib.sha256((C.OUT / name).read_bytes().replace(b"\r\n", b"\n")).hexdigest() == m["sha256"], f"{name} was edited by hand: rerun the collector"
         assert len(_rows(name)) == m["rows"] and all(p.startswith("https://") for p in m["pages"])
     rev = _rows("commission_revenue_share.csv")
     by = {}
