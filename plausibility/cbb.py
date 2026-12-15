@@ -61,27 +61,6 @@ def player_problems(doc: dict, rows: list[dict], games: dict) -> tuple[list[str]
     return bad, n
 
 
-PAGE_MINUTES = 100            # cbb/export_site_data.py: the minutes at which a player gets a page
-
-
-def player_url_problems(reg: dict, doc: dict) -> list[str]:
-    """What is wrong with the player pages' addresses (CBB-PLAYERS): every player with a page's worth of minutes this
-    season has one; an address is the player's name and his id, and no two players share one."""
-    bad = []
-    k_id, k_name, k_min = (PLAYER_FIELDS.index(k) for k in ("id", "name", "min"))
-    for ps in doc["teams"].values():
-        bad += [f"{p[k_name]} has {p[k_min]} minutes and no address" for p in ps if p[k_min] >= PAGE_MINUTES and str(p[k_id]) not in reg]
-    seen: dict[str, str] = {}
-    for pid, paths in reg.items():
-        if not paths or len(set(paths)) != len(paths):
-            bad.append(f"player {pid}: addresses {paths}")
-        for path in paths:
-            if not path.endswith(f"-{pid}") or not all(c.isdigit() or "a" <= c <= "z" or c == "-" for c in path) or path in seen:
-                bad.append(f"player {pid}: address {path!r}" + (f" is also player {seen[path]}'s" if path in seen else ""))
-            seen[path] = pid
-    return bad
-
-
 def run(suite: Suite) -> None:
     d, meta = suite.load(f"{DATA}/ratings.json"), suite.load(f"{DATA}/meta.json")
     rows = d["teams"]
@@ -141,6 +120,27 @@ def run(suite: Suite) -> None:
     ap_poll(suite, d, rows)
     three_point(suite, {r["id"]: r for r in rows})
     tempo(suite)
+
+
+PAGE_MINUTES = 100            # cbb/export_site_data.py: the minutes at which a player gets a page
+
+
+def player_url_problems(reg: dict, doc: dict) -> list[str]:
+    """What is wrong with the player pages' addresses (CBB-PLAYERS): every player with a page's worth of minutes this
+    season has one; an address is the player's name and his id, and no two players share one."""
+    bad = []
+    k_id, k_name, k_min = (PLAYER_FIELDS.index(k) for k in ("id", "name", "min"))
+    for ps in doc["teams"].values():
+        bad += [f"{p[k_name]} has {p[k_min]} minutes and no address" for p in ps if p[k_min] >= PAGE_MINUTES and str(p[k_id]) not in reg]
+    seen: dict[str, str] = {}
+    for pid, paths in reg.items():
+        if not paths or len(set(paths)) != len(paths):
+            bad.append(f"player {pid}: addresses {paths}")
+        for path in paths:
+            if not path.endswith(f"-{pid}") or not all(c.isdigit() or "a" <= c <= "z" or c == "-" for c in path) or path in seen:
+                bad.append(f"player {pid}: address {path!r}" + (f" is also player {seen[path]}'s" if path in seen else ""))
+            seen[path] = pid
+    return bad
 
 
 def ap_poll(suite: Suite, d: dict, rows: list[dict]) -> None:

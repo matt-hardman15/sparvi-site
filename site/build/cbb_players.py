@@ -107,7 +107,7 @@ def body(name: str, mine: list[dict], lead: list[str], team: dict | None, mates:
                 f'<p>{school(last)} is {team["w"]}–{team["l"]} and {ordinal(team["rank"])} of {team["n"]} Division I teams in net rating '
                 f'({ct.sgn(team["net"])} points per 100 possessions against an average team).</p>']
         if mates:
-            out.append('<ul class="team-index">' + "".join(f'<li><a href="/{PREFIX}{path}/">{e(n)}</a></li>' for n, path in mates) + "</ul>")
+            out.append('<h3>Teammates</h3><ul class="team-index">' + "".join(f'<li><a href="/{PREFIX}{path}/">{e(n)}</a></li>' for n, path in mates) + "</ul>")
     out.append("<p class=\"note\">A player has a page once he has played 100 minutes in a season; an earlier season under 100 minutes is not listed. "
                f"Seasons before 2020–21 are not on file. {CREDIT}</p>")
     return "\n".join(out)
