@@ -965,8 +965,57 @@ def matchup_tool(suite: Suite) -> None:
         suite.within(MU, "The best team is a 25 to 80 point favorite over the worst on a neutral field", gap, 25, 80, ".1f", "points")
 
 
+DRAFT = "NFL draft picks by college"
+DRAFT_FILE = "site/data/cfb/draft.json"
+
+
+def draft_problems(doc: dict, team_ids: list[str]) -> list[str]:
+    """What is wrong with the draft counts (CFB-DRAFT). One row for every team page; each program's picks by draft, by
+    round and by position add up to its total; first-round picks are its round-one count; ranks follow the totals;
+    the programs' picks and the picks from elsewhere are every pick; a draft has 240 to 270 picks (253 to 262 in the
+    drafts of 2015 to 2026) and no program has more than 20 in one (the most through 2026 was 15); nothing in the file
+    names a player."""
+    bad = []
+    rows, years = doc["programs"], doc["years"]
+    if sorted(r["team"] for r in rows) != sorted(team_ids):
+        bad.append("the programs are not the team pages, one row each")
+    if years != list(range(doc["first"], doc["last"] + 1)) or len(doc["groups"]) != 9:
+        bad.append("the drafts or the position groups are not as described")
+    for r in rows:
+        if set(r) != {"team", "total", "first_round", "rank", "by_year", "by_round", "by_group"}:
+            bad.append(f"{r.get('team')}: fields {sorted(r)}")
+            continue
+        if not (sum(r["by_year"]) == sum(r["by_round"]) == sum(r["by_group"]) == r["total"] and len(r["by_year"]) == len(years)
+                and len(r["by_round"]) == 7 and len(r["by_group"]) == 9 and r["first_round"] == r["by_round"][0]
+                and min(r["by_year"] + r["by_round"] + r["by_group"]) >= 0 and max(r["by_year"]) <= 20):
+            bad.append(f"{r['team']}: its counts do not add up or are not a program's")
+        if r["rank"] != 1 + sum(x["total"] > r["total"] for x in rows):
+            bad.append(f"{r['team']}: rank {r['rank']}")
+    if [r["total"] for r in rows] != sorted((r["total"] for r in rows), reverse=True):
+        bad.append("programs are not listed from most picks to fewest")
+    made = sum(r["total"] for r in rows)
+    if made + doc["elsewhere"] != doc["picks"] or not 0 <= doc["elsewhere"] <= 0.15 * doc["picks"]:
+        bad.append(f"{made} picks from programs and {doc['elsewhere']} from elsewhere against {doc['picks']} in all")
+    if not 240 * len(years) <= doc["picks"] <= 270 * len(years):
+        bad.append(f"{doc['picks']} picks in {len(years)} drafts")
+    for k in range(len(years)):
+        if sum(r["by_year"][k] for r in rows) > 270:
+            bad.append(f"more than a draft's picks in {years[k]}")
+    return bad
+
+
+def draft(suite: Suite) -> None:
+    if not suite.path(DRAFT_FILE).exists():
+        return
+    doc = suite.load(DRAFT_FILE)
+    bad = draft_problems(doc, [t["id"] for t in suite.load(DRAFT_FILE.replace("draft.json", "teams.json"))])
+    suite.check(DRAFT, "Every program's draft counts add up, and the drafts are the size of a draft", not bad,
+                bad[0] if bad else f"{doc['picks']:,} picks, {doc['first']} to {doc['last']}")
+
+
 def run(suite: Suite) -> None:
     ratings(suite)
+    draft(suite)
     matchup_tool(suite)
     game_logs(suite)
     pbp(suite)

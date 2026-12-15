@@ -18,6 +18,7 @@
   <p class="caption" id="gcap"></p>
 </div>
 <div id="team-portal"></div>
+<div id="team-draft"></div>
 <script>
 (async () => {
   const S = Sparvi, f = S.fmt, U = S.urlState;
