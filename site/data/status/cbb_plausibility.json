@@ -1,7 +1,7 @@
 {
  "sport": "cbb",
  "ok": true,
- "n_checks": 53,
+ "n_checks": 61,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -322,6 +322,54 @@
    "name": "The slow-against-fast difference is a few points at most, inside its interval",
    "ok": true,
    "detail": "[0.0203, 0.0192]"
+  },
+  {
+   "tool": "Home court article",
+   "name": "Every split's home edge is half a point to six, inside its interval, from at least 200 games",
+   "ok": true,
+   "detail": "44 splits"
+  },
+  {
+   "tool": "Home court article",
+   "name": "The league's edge is about three points and every season is near it",
+   "ok": true,
+   "detail": "3.057 with seasons [2.999, 2.869, 3.381, 2.942, 3.027, 2.707]"
+  },
+  {
+   "tool": "Home court article",
+   "name": "The listed home team has no edge on a neutral floor",
+   "ok": true,
+   "detail": "{'label': 'Neutral floors', 'games': 3476, 'edge': -0.038, 'ci90': [-0.317, 0.252]}"
+  },
+  {
+   "tool": "Home court article",
+   "name": "Crowd bands run from the smallest crowd to the largest, each a crowd a college arena holds",
+   "ok": true,
+   "detail": "[817, 1793, 3755, 10224]"
+  },
+  {
+   "tool": "Home court article",
+   "name": "Conferences are listed once each, largest edge first",
+   "ok": true,
+   "detail": "32 conferences"
+  },
+  {
+   "tool": "Home court article",
+   "name": "Every listed team has a page, enough games, and an edge a building could have",
+   "ok": true,
+   "detail": "356 teams"
+  },
+  {
+   "tool": "Home court article",
+   "name": "A best estimate sits between the measured edge and the league's",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "tool": "Home court article",
+   "name": "Teams are listed by best estimate, largest first",
+   "ok": true,
+   "detail": ""
   }
  ]
 }

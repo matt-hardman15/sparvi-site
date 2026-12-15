@@ -16,6 +16,7 @@ TEAMS = "Basketball team pages"
 MATCHUP = "Basketball matchup tool"
 THREES = "Three-point luck article"
 TEMPO = "Tempo article"
+HOME = "Home court article"
 RECORD = "Basketball forecast record"
 
 
@@ -137,6 +138,7 @@ def run(suite: Suite) -> None:
     ap_poll(suite, d, rows)
     three_point(suite, {r["id"]: r for r in rows})
     tempo(suite)
+    home_court(suite, rows)
 
 
 PAGE_MINUTES = 100            # cbb/export_site_data.py: the minutes at which a player gets a page
@@ -240,6 +242,39 @@ def tempo(suite: Suite) -> None:
     suite.check(TEMPO, "The slow-against-fast difference is a few points at most, inside its interval",
                 all(x["ci90"][0] <= x["slow_minus_fast"] <= x["ci90"][1] and abs(x["slow_minus_fast"]) < 0.1 for x in parts),
                 str([x["slow_minus_fast"] for x in parts]))
+
+
+def home_court(suite: Suite, rows: list[dict]) -> None:
+    """The home court article's file (CBB-HOME), past seasons only. Bounds: published estimates of Division I home court
+    run about 2.5 to 4 points; here every season from 2020-21 to 2025-26 was between 2.7 and 3.4, conferences 1.5 to 4.5
+    and crowd bands 2.1 to 3.5 (so 0.5 to 6 for any split of at least 200 games); a neutral floor has no edge. A team's
+    measured edge ran -2.4 to 12.0 with a standard error near 2; its best estimate ran 1.7 to 5.3, and the 90% ranges 0.0 to 7.0."""
+    d = suite.load(f"{DATA}/home_court.json")
+    splits = [(k, r) for k in ("seasons", "crowds", "conferences") for r in d[k]] + [("kinds", r) for r in d["kinds"][:2]]
+    odd = [(k, r["label"]) for k, r in splits if not (r["games"] >= 200 and 0.5 <= r["ci90"][0] <= r["edge"] <= r["ci90"][1] <= 6)]
+    suite.check(HOME, "Every split's home edge is half a point to six, inside its interval, from at least 200 games", not odd,
+                f"e.g. {odd[0]}" if odd else f"{len(splits)} splits")
+    suite.check(HOME, "The league's edge is about three points and every season is near it",
+                2.5 <= d["league"] <= 3.6 and all(abs(r["edge"] - d["league"]) < 1 for r in d["seasons"]) and len(d["seasons"]) >= 6,
+                f"{d['league']} with seasons {[r['edge'] for r in d['seasons']]}")
+    n = d["kinds"][2]
+    suite.check(HOME, "The listed home team has no edge on a neutral floor", n["label"] == "Neutral floors" and abs(n["edge"]) < 0.6 and n["ci90"][0] < 0 < n["ci90"][1], str(n))
+    crowd = [r["crowd"] for r in d["crowds"]]
+    suite.check(HOME, "Crowd bands run from the smallest crowd to the largest, each a crowd a college arena holds",
+                crowd == sorted(crowd) and len(set(crowd)) == len(crowd) and 100 <= crowd[0] and crowd[-1] <= 25000, str(crowd))
+    confs = [r["label"] for r in d["conferences"]]
+    suite.check(HOME, "Conferences are listed once each, largest edge first",
+                len(set(confs)) == len(confs) >= 25 and [r["edge"] for r in d["conferences"]] == sorted((r["edge"] for r in d["conferences"]), reverse=True),
+                f"{len(confs)} conferences")
+    teams = d["teams"]
+    known = {r["slug"]: r for r in rows}
+    bad = [t["team"] for t in teams if not (t["slug"] in known and known[t["slug"]]["team"] == t["team"] and min(t["home_games"], t["road_games"]) >= d["min_games"]
+                                            and -6 <= t["raw"] <= 14 and 1 <= t["se"] <= 3.5 and -1.5 <= t["lo"] < t["edge"] < t["hi"] <= 8.5)]
+    suite.check(HOME, "Every listed team has a page, enough games, and an edge a building could have", not bad and len({t["slug"] for t in teams}) == len(teams) >= 300,
+                f"e.g. {bad[0]}" if bad else f"{len(teams)} teams")
+    pulled = [t["team"] for t in teams if not (abs(t["edge"] - d["league"]) <= abs(t["raw"] - d["league"]) + 0.01 and (t["edge"] - d["league"]) * (t["raw"] - d["league"]) >= -0.01)]
+    suite.check(HOME, "A best estimate sits between the measured edge and the league's", not pulled, f"e.g. {pulled[0]}" if pulled else "")
+    suite.check(HOME, "Teams are listed by best estimate, largest first", [t["edge"] for t in teams] == sorted((t["edge"] for t in teams), reverse=True), "")
 
 
 def three_point(suite: Suite, rated: dict) -> None:
