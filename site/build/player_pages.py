@@ -285,7 +285,7 @@ def libs(shell: str, team: bool) -> str:
 
 
 def fill(shell: str, title: str, h1: str, desc: str, body_html: str, canonical: str, noindex: bool, head: str = "") -> str:
-    out = libs(shell, team=canonical.startswith((f"{BASE}baseball/teams/", f"{BASE}{ct.PREFIX}", f"{BASE}{cp.PREFIX}", f"{BASE}{cg.PREFIX}")))
+    out = libs(shell, team=canonical.startswith((f"{BASE}baseball/teams/", f"{BASE}{ct.PREFIX}", f"{BASE}{cp.PREFIX}", f"{BASE}{cg.PREFIX}", f"{BASE}{cc.PREFIX}")))
     out = out.replace("ZZTITLEZZ", e(title)).replace("ZZHONEZZ", e(h1)).replace("ZZDESCRIPTIONZZ", e(desc))
     out = out.replace("ZZBODYZZ", body_html)
     head = f'<link rel="canonical" href="{canonical}">' + ('\n<meta name="robots" content="noindex">' if noindex else "") \
