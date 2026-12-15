@@ -1,0 +1,3796 @@
+{
+ "seasons": {
+  "work": [
+   2018,
+   2019,
+   2020,
+   2021,
+   2022,
+   2023,
+   2024,
+   2025
+  ],
+  "share": [
+   2023,
+   2024,
+   2025
+  ],
+  "fit": [
+   2018,
+   2019,
+   2020,
+   2021,
+   2022,
+   2023,
+   2024
+  ],
+  "check": [
+   2025,
+   2026
+  ],
+  "current_through_week": 15
+ },
+ "boot": 2000,
+ "seed": 7,
+ "by_season": {
+  "2018": {
+   "fbs": {
+    "teams": 130,
+    "passes": {
+     "recruited_back": 0.675,
+     "recruited_new": 0.15,
+     "transfer_back": 0.083,
+     "transfer_new": 0.091
+    },
+    "carries": {
+     "recruited_back": 0.742,
+     "recruited_new": 0.173,
+     "transfer_back": 0.039,
+     "transfer_new": 0.046
+    },
+    "catches": {
+     "recruited_back": 0.809,
+     "recruited_new": 0.124,
+     "transfer_back": 0.035,
+     "transfer_new": 0.033
+    },
+    "tackles": {
+     "recruited_back": 0.851,
+     "recruited_new": 0.108,
+     "transfer_back": 0.015,
+     "transfer_new": 0.026
+    },
+    "overall": {
+     "recruited_back": 0.796,
+     "recruited_new": 0.128,
+     "transfer_back": 0.034,
+     "transfer_new": 0.041
+    }
+   },
+   "power4": {
+    "teams": 65,
+    "passes": {
+     "recruited_back": 0.668,
+     "recruited_new": 0.151,
+     "transfer_back": 0.099,
+     "transfer_new": 0.083
+    },
+    "carries": {
+     "recruited_back": 0.716,
+     "recruited_new": 0.197,
+     "transfer_back": 0.033,
+     "transfer_new": 0.054
+    },
+    "catches": {
+     "recruited_back": 0.799,
+     "recruited_new": 0.146,
+     "transfer_back": 0.025,
+     "transfer_new": 0.029
+    },
+    "tackles": {
+     "recruited_back": 0.844,
+     "recruited_new": 0.122,
+     "transfer_back": 0.008,
+     "transfer_new": 0.025
+    },
+    "overall": {
+     "recruited_back": 0.786,
+     "recruited_new": 0.143,
+     "transfer_back": 0.03,
+     "transfer_new": 0.04
+    }
+   }
+  },
+  "2019": {
+   "fbs": {
+    "teams": 130,
+    "passes": {
+     "recruited_back": 0.666,
+     "recruited_new": 0.121,
+     "transfer_back": 0.083,
+     "transfer_new": 0.129
+    },
+    "carries": {
+     "recruited_back": 0.752,
+     "recruited_new": 0.139,
+     "transfer_back": 0.052,
+     "transfer_new": 0.057
+    },
+    "catches": {
+     "recruited_back": 0.8,
+     "recruited_new": 0.108,
+     "transfer_back": 0.034,
+     "transfer_new": 0.057
+    },
+    "tackles": {
+     "recruited_back": 0.837,
+     "recruited_new": 0.102,
+     "transfer_back": 0.027,
+     "transfer_new": 0.034
+    },
+    "overall": {
+     "recruited_back": 0.788,
+     "recruited_new": 0.112,
+     "transfer_back": 0.042,
+     "transfer_new": 0.058
+    }
+   },
+   "power4": {
+    "teams": 65,
+    "passes": {
+     "recruited_back": 0.624,
+     "recruited_new": 0.153,
+     "transfer_back": 0.075,
+     "transfer_new": 0.149
+    },
+    "carries": {
+     "recruited_back": 0.714,
+     "recruited_new": 0.173,
+     "transfer_back": 0.051,
+     "transfer_new": 0.062
+    },
+    "catches": {
+     "recruited_back": 0.801,
+     "recruited_new": 0.11,
+     "transfer_back": 0.038,
+     "transfer_new": 0.05
+    },
+    "tackles": {
+     "recruited_back": 0.831,
+     "recruited_new": 0.12,
+     "transfer_back": 0.023,
+     "transfer_new": 0.026
+    },
+    "overall": {
+     "recruited_back": 0.772,
+     "recruited_new": 0.133,
+     "transfer_back": 0.039,
+     "transfer_new": 0.057
+    }
+   }
+  },
+  "2020": {
+   "fbs": {
+    "teams": 127,
+    "passes": {
+     "recruited_back": 0.662,
+     "recruited_new": 0.093,
+     "transfer_back": 0.125,
+     "transfer_new": 0.12
+    },
+    "carries": {
+     "recruited_back": 0.704,
+     "recruited_new": 0.157,
+     "transfer_back": 0.068,
+     "transfer_new": 0.071
+    },
+    "catches": {
+     "recruited_back": 0.789,
+     "recruited_new": 0.122,
+     "transfer_back": 0.049,
+     "transfer_new": 0.04
+    },
+    "tackles": {
+     "recruited_back": 0.814,
+     "recruited_new": 0.106,
+     "transfer_back": 0.041,
+     "transfer_new": 0.039
+    },
+    "overall": {
+     "recruited_back": 0.766,
+     "recruited_new": 0.115,
+     "transfer_back": 0.061,
+     "transfer_new": 0.058
+    }
+   },
+   "power4": {
+    "teams": 65,
+    "passes": {
+     "recruited_back": 0.652,
+     "recruited_new": 0.124,
+     "transfer_back": 0.084,
+     "transfer_new": 0.14
+    },
+    "carries": {
+     "recruited_back": 0.706,
+     "recruited_new": 0.172,
+     "transfer_back": 0.057,
+     "transfer_new": 0.065
+    },
+    "catches": {
+     "recruited_back": 0.788,
+     "recruited_new": 0.127,
+     "transfer_back": 0.038,
+     "transfer_new": 0.047
+    },
+    "tackles": {
+     "recruited_back": 0.839,
+     "recruited_new": 0.093,
+     "transfer_back": 0.032,
+     "transfer_new": 0.037
+    },
+    "overall": {
+     "recruited_back": 0.777,
+     "recruited_new": 0.117,
+     "transfer_back": 0.046,
+     "transfer_new": 0.06
+    }
+   }
+  },
+  "2021": {
+   "fbs": {
+    "teams": 130,
+    "passes": {
+     "recruited_back": 0.646,
+     "recruited_new": 0.075,
+     "transfer_back": 0.117,
+     "transfer_new": 0.162
+    },
+    "carries": {
+     "recruited_back": 0.687,
+     "recruited_new": 0.106,
+     "transfer_back": 0.081,
+     "transfer_new": 0.127
+    },
+    "catches": {
+     "recruited_back": 0.753,
+     "recruited_new": 0.084,
+     "transfer_back": 0.06,
+     "transfer_new": 0.103
+    },
+    "tackles": {
+     "recruited_back": 0.792,
+     "recruited_new": 0.064,
+     "transfer_back": 0.06,
+     "transfer_new": 0.085
+    },
+    "overall": {
+     "recruited_back": 0.743,
+     "recruited_new": 0.076,
+     "transfer_back": 0.073,
+     "transfer_new": 0.108
+    }
+   },
+   "power4": {
+    "teams": 65,
+    "passes": {
+     "recruited_back": 0.729,
+     "recruited_new": 0.045,
+     "transfer_back": 0.108,
+     "transfer_new": 0.118
+    },
+    "carries": {
+     "recruited_back": 0.705,
+     "recruited_new": 0.108,
+     "transfer_back": 0.07,
+     "transfer_new": 0.117
+    },
+    "catches": {
+     "recruited_back": 0.768,
+     "recruited_new": 0.086,
+     "transfer_back": 0.061,
+     "transfer_new": 0.085
+    },
+    "tackles": {
+     "recruited_back": 0.8,
+     "recruited_new": 0.063,
+     "transfer_back": 0.054,
+     "transfer_new": 0.082
+    },
+    "overall": {
+     "recruited_back": 0.767,
+     "recruited_new": 0.071,
+     "transfer_back": 0.067,
+     "transfer_new": 0.095
+    }
+   }
+  },
+  "2022": {
+   "fbs": {
+    "teams": 131,
+    "passes": {
+     "recruited_back": 0.559,
+     "recruited_new": 0.075,
+     "transfer_back": 0.139,
+     "transfer_new": 0.227
+    },
+    "carries": {
+     "recruited_back": 0.593,
+     "recruited_new": 0.131,
+     "transfer_back": 0.112,
+     "transfer_new": 0.165
+    },
+    "catches": {
+     "recruited_back": 0.647,
+     "recruited_new": 0.105,
+     "transfer_back": 0.097,
+     "transfer_new": 0.152
+    },
+    "tackles": {
+     "recruited_back": 0.692,
+     "recruited_new": 0.096,
+     "transfer_back": 0.077,
+     "transfer_new": 0.135
+    },
+    "overall": {
+     "recruited_back": 0.646,
+     "recruited_new": 0.1,
+     "transfer_back": 0.097,
+     "transfer_new": 0.158
+    }
+   },
+   "power4": {
+    "teams": 65,
+    "passes": {
+     "recruited_back": 0.558,
+     "recruited_new": 0.069,
+     "transfer_back": 0.129,
+     "transfer_new": 0.243
+    },
+    "carries": {
+     "recruited_back": 0.563,
+     "recruited_new": 0.16,
+     "transfer_back": 0.11,
+     "transfer_new": 0.167
+    },
+    "catches": {
+     "recruited_back": 0.672,
+     "recruited_new": 0.103,
+     "transfer_back": 0.088,
+     "transfer_new": 0.137
+    },
+    "tackles": {
+     "recruited_back": 0.71,
+     "recruited_new": 0.093,
+     "transfer_back": 0.069,
+     "transfer_new": 0.127
+    },
+    "overall": {
+     "recruited_back": 0.654,
+     "recruited_new": 0.102,
+     "transfer_back": 0.089,
+     "transfer_new": 0.155
+    }
+   }
+  },
+  "2023": {
+   "fbs": {
+    "teams": 133,
+    "passes": {
+     "recruited_back": 0.478,
+     "recruited_new": 0.069,
+     "transfer_back": 0.174,
+     "transfer_new": 0.279
+    },
+    "carries": {
+     "recruited_back": 0.548,
+     "recruited_new": 0.096,
+     "transfer_back": 0.14,
+     "transfer_new": 0.216
+    },
+    "catches": {
+     "recruited_back": 0.586,
+     "recruited_new": 0.081,
+     "transfer_back": 0.126,
+     "transfer_new": 0.207
+    },
+    "tackles": {
+     "recruited_back": 0.64,
+     "recruited_new": 0.08,
+     "transfer_back": 0.109,
+     "transfer_new": 0.17
+    },
+    "overall": {
+     "recruited_back": 0.589,
+     "recruited_new": 0.081,
+     "transfer_back": 0.128,
+     "transfer_new": 0.202
+    }
+   },
+   "power4": {
+    "teams": 69,
+    "passes": {
+     "recruited_back": 0.435,
+     "recruited_new": 0.055,
+     "transfer_back": 0.193,
+     "transfer_new": 0.318
+    },
+    "carries": {
+     "recruited_back": 0.545,
+     "recruited_new": 0.104,
+     "transfer_back": 0.154,
+     "transfer_new": 0.197
+    },
+    "catches": {
+     "recruited_back": 0.584,
+     "recruited_new": 0.093,
+     "transfer_back": 0.115,
+     "transfer_new": 0.208
+    },
+    "tackles": {
+     "recruited_back": 0.65,
+     "recruited_new": 0.083,
+     "transfer_back": 0.102,
+     "transfer_new": 0.165
+    },
+    "overall": {
+     "recruited_back": 0.586,
+     "recruited_new": 0.083,
+     "transfer_back": 0.128,
+     "transfer_new": 0.203
+    }
+   }
+  },
+  "2024": {
+   "fbs": {
+    "teams": 134,
+    "passes": {
+     "recruited_back": 0.412,
+     "recruited_new": 0.078,
+     "transfer_back": 0.197,
+     "transfer_new": 0.313
+    },
+    "carries": {
+     "recruited_back": 0.476,
+     "recruited_new": 0.11,
+     "transfer_back": 0.148,
+     "transfer_new": 0.266
+    },
+    "catches": {
+     "recruited_back": 0.504,
+     "recruited_new": 0.076,
+     "transfer_back": 0.175,
+     "transfer_new": 0.246
+    },
+    "tackles": {
+     "recruited_back": 0.571,
+     "recruited_new": 0.076,
+     "transfer_back": 0.133,
+     "transfer_new": 0.221
+    },
+    "overall": {
+     "recruited_back": 0.517,
+     "recruited_new": 0.082,
+     "transfer_back": 0.153,
+     "transfer_new": 0.248
+    }
+   },
+   "power4": {
+    "teams": 68,
+    "passes": {
+     "recruited_back": 0.394,
+     "recruited_new": 0.084,
+     "transfer_back": 0.2,
+     "transfer_new": 0.321
+    },
+    "carries": {
+     "recruited_back": 0.5,
+     "recruited_new": 0.119,
+     "transfer_back": 0.127,
+     "transfer_new": 0.254
+    },
+    "catches": {
+     "recruited_back": 0.504,
+     "recruited_new": 0.086,
+     "transfer_back": 0.18,
+     "transfer_new": 0.23
+    },
+    "tackles": {
+     "recruited_back": 0.592,
+     "recruited_new": 0.064,
+     "transfer_back": 0.133,
+     "transfer_new": 0.212
+    },
+    "overall": {
+     "recruited_back": 0.529,
+     "recruited_new": 0.08,
+     "transfer_back": 0.151,
+     "transfer_new": 0.24
+    }
+   }
+  },
+  "2025": {
+   "fbs": {
+    "teams": 136,
+    "passes": {
+     "recruited_back": 0.371,
+     "recruited_new": 0.079,
+     "transfer_back": 0.219,
+     "transfer_new": 0.331
+    },
+    "carries": {
+     "recruited_back": 0.445,
+     "recruited_new": 0.118,
+     "transfer_back": 0.135,
+     "transfer_new": 0.303
+    },
+    "catches": {
+     "recruited_back": 0.436,
+     "recruited_new": 0.093,
+     "transfer_back": 0.129,
+     "transfer_new": 0.341
+    },
+    "tackles": {
+     "recruited_back": 0.502,
+     "recruited_new": 0.085,
+     "transfer_back": 0.136,
+     "transfer_new": 0.278
+    },
+    "overall": {
+     "recruited_back": 0.459,
+     "recruited_new": 0.091,
+     "transfer_back": 0.148,
+     "transfer_new": 0.301
+    }
+   },
+   "power4": {
+    "teams": 68,
+    "passes": {
+     "recruited_back": 0.375,
+     "recruited_new": 0.105,
+     "transfer_back": 0.192,
+     "transfer_new": 0.329
+    },
+    "carries": {
+     "recruited_back": 0.478,
+     "recruited_new": 0.135,
+     "transfer_back": 0.129,
+     "transfer_new": 0.258
+    },
+    "catches": {
+     "recruited_back": 0.429,
+     "recruited_new": 0.089,
+     "transfer_back": 0.131,
+     "transfer_new": 0.351
+    },
+    "tackles": {
+     "recruited_back": 0.541,
+     "recruited_new": 0.066,
+     "transfer_back": 0.136,
+     "transfer_new": 0.257
+    },
+    "overall": {
+     "recruited_back": 0.484,
+     "recruited_new": 0.088,
+     "transfer_back": 0.143,
+     "transfer_new": 0.285
+    }
+   }
+  }
+ },
+ "roster": {
+  "DB": {
+   "players": 2882,
+   "recruited_back": 0.452,
+   "recruited_new": 0.265,
+   "transfer_back": 0.082,
+   "transfer_new": 0.201
+  },
+  "DL": {
+   "players": 2461,
+   "recruited_back": 0.433,
+   "recruited_new": 0.269,
+   "transfer_back": 0.084,
+   "transfer_new": 0.214
+  },
+  "LB": {
+   "players": 1782,
+   "recruited_back": 0.501,
+   "recruited_new": 0.268,
+   "transfer_back": 0.074,
+   "transfer_new": 0.157
+  },
+  "OL": {
+   "players": 2625,
+   "recruited_back": 0.485,
+   "recruited_new": 0.267,
+   "transfer_back": 0.078,
+   "transfer_new": 0.171
+  },
+  "QB": {
+   "players": 704,
+   "recruited_back": 0.366,
+   "recruited_new": 0.305,
+   "transfer_back": 0.099,
+   "transfer_new": 0.229
+  },
+  "RB": {
+   "players": 1066,
+   "recruited_back": 0.473,
+   "recruited_new": 0.278,
+   "transfer_back": 0.07,
+   "transfer_new": 0.179
+  },
+  "TE": {
+   "players": 981,
+   "recruited_back": 0.472,
+   "recruited_new": 0.269,
+   "transfer_back": 0.081,
+   "transfer_new": 0.178
+  },
+  "WR": {
+   "players": 2051,
+   "recruited_back": 0.422,
+   "recruited_new": 0.3,
+   "transfer_back": 0.076,
+   "transfer_new": 0.203
+  },
+  "other": {
+   "players": 1039,
+   "recruited_back": 0.413,
+   "recruited_new": 0.281,
+   "transfer_back": 0.083,
+   "transfer_new": 0.223
+  }
+ },
+ "tiers": [
+  {
+   "tier": "1 to 12",
+   "teams": 36,
+   "passes": {
+    "recruited_back": 0.564,
+    "recruited_new": 0.017,
+    "transfer_back": 0.157,
+    "transfer_new": 0.261
+   },
+   "carries": {
+    "recruited_back": 0.561,
+    "recruited_new": 0.108,
+    "transfer_back": 0.113,
+    "transfer_new": 0.217
+   },
+   "catches": {
+    "recruited_back": 0.539,
+    "recruited_new": 0.093,
+    "transfer_back": 0.124,
+    "transfer_new": 0.244
+   },
+   "tackles": {
+    "recruited_back": 0.632,
+    "recruited_new": 0.083,
+    "transfer_back": 0.101,
+    "transfer_new": 0.184
+   },
+   "overall": {
+    "recruited_back": 0.593,
+    "recruited_new": 0.078,
+    "transfer_back": 0.116,
+    "transfer_new": 0.213
+   }
+  },
+  {
+   "tier": "13 to 25",
+   "teams": 39,
+   "passes": {
+    "recruited_back": 0.475,
+    "recruited_new": 0.084,
+    "transfer_back": 0.215,
+    "transfer_new": 0.227
+   },
+   "carries": {
+    "recruited_back": 0.573,
+    "recruited_new": 0.117,
+    "transfer_back": 0.128,
+    "transfer_new": 0.182
+   },
+   "catches": {
+    "recruited_back": 0.503,
+    "recruited_new": 0.096,
+    "transfer_back": 0.168,
+    "transfer_new": 0.233
+   },
+   "tackles": {
+    "recruited_back": 0.595,
+    "recruited_new": 0.075,
+    "transfer_back": 0.138,
+    "transfer_new": 0.193
+   },
+   "overall": {
+    "recruited_back": 0.556,
+    "recruited_new": 0.087,
+    "transfer_back": 0.154,
+    "transfer_new": 0.203
+   }
+  },
+  {
+   "tier": "26 to 50",
+   "teams": 75,
+   "passes": {
+    "recruited_back": 0.49,
+    "recruited_new": 0.068,
+    "transfer_back": 0.202,
+    "transfer_new": 0.24
+   },
+   "carries": {
+    "recruited_back": 0.5,
+    "recruited_new": 0.107,
+    "transfer_back": 0.153,
+    "transfer_new": 0.24
+   },
+   "catches": {
+    "recruited_back": 0.511,
+    "recruited_new": 0.083,
+    "transfer_back": 0.177,
+    "transfer_new": 0.23
+   },
+   "tackles": {
+    "recruited_back": 0.588,
+    "recruited_new": 0.068,
+    "transfer_back": 0.14,
+    "transfer_new": 0.204
+   },
+   "overall": {
+    "recruited_back": 0.544,
+    "recruited_new": 0.077,
+    "transfer_back": 0.159,
+    "transfer_new": 0.22
+   }
+  },
+  {
+   "tier": "51 and below",
+   "teams": 253,
+   "passes": {
+    "recruited_back": 0.37,
+    "recruited_new": 0.085,
+    "transfer_back": 0.198,
+    "transfer_new": 0.347
+   },
+   "carries": {
+    "recruited_back": 0.463,
+    "recruited_new": 0.107,
+    "transfer_back": 0.143,
+    "transfer_new": 0.287
+   },
+   "catches": {
+    "recruited_back": 0.504,
+    "recruited_new": 0.08,
+    "transfer_back": 0.133,
+    "transfer_new": 0.283
+   },
+   "tackles": {
+    "recruited_back": 0.553,
+    "recruited_new": 0.084,
+    "transfer_back": 0.124,
+    "transfer_new": 0.239
+   },
+   "overall": {
+    "recruited_back": 0.499,
+    "recruited_new": 0.088,
+    "transfer_back": 0.141,
+    "transfer_new": 0.273
+   }
+  }
+ ],
+ "share": {
+  "fbs": {
+   "transfers": {
+    "est": 0.081,
+    "ci90": [
+     -0.006,
+     0.166
+    ]
+   },
+   "transfer_new": {
+    "est": 0.051,
+    "ci90": [
+     -0.036,
+     0.137
+    ]
+   },
+   "team_seasons": 398
+  },
+  "power4": {
+   "transfers": {
+    "est": 0.074,
+    "ci90": [
+     -0.052,
+     0.197
+    ]
+   },
+   "transfer_new": {
+    "est": 0.049,
+    "ci90": [
+     -0.093,
+     0.187
+    ]
+   },
+   "team_seasons": 205
+  }
+ },
+ "kept": {
+  "fbs": {
+   "fit": {
+    "team_seasons": 907,
+    "kept_overall": {
+     "r": {
+      "est": 0.274,
+      "ci90": [
+       0.221,
+       0.33
+      ]
+     },
+     "points": {
+      "est": 2.25,
+      "ci90": [
+       1.86,
+       2.65
+      ]
+     }
+    },
+    "added_overall": {
+     "r": {
+      "est": 0.094,
+      "ci90": [
+       0.035,
+       0.153
+      ]
+     },
+     "points": {
+      "est": 1.2,
+      "ci90": [
+       0.76,
+       1.65
+      ]
+     }
+    },
+    "lead": {
+     "est": 1.05,
+     "ci90": [
+      0.52,
+      1.56
+     ]
+    }
+   },
+   "check": {
+    "team_seasons": 270,
+    "kept_overall": {
+     "r": {
+      "est": 0.168,
+      "ci90": [
+       0.08,
+       0.257
+      ]
+     },
+     "points": {
+      "est": 2.18,
+      "ci90": [
+       1.48,
+       2.93
+      ]
+     }
+    },
+    "added_overall": {
+     "r": {
+      "est": 0.176,
+      "ci90": [
+       0.082,
+       0.27
+      ]
+     },
+     "points": {
+      "est": 2.15,
+      "ci90": [
+       1.44,
+       2.89
+      ]
+     }
+    },
+    "lead": {
+     "est": 0.02,
+     "ci90": [
+      -0.78,
+      0.81
+     ]
+    }
+   },
+   "all": {
+    "team_seasons": 1177,
+    "kept_overall": {
+     "r": {
+      "est": 0.25,
+      "ci90": [
+       0.202,
+       0.296
+      ]
+     },
+     "points": {
+      "est": 2.17,
+      "ci90": [
+       1.85,
+       2.52
+      ]
+     }
+    },
+    "added_overall": {
+     "r": {
+      "est": 0.113,
+      "ci90": [
+       0.056,
+       0.172
+      ]
+     },
+     "points": {
+      "est": 1.4,
+      "ci90": [
+       0.97,
+       1.84
+      ]
+     }
+    },
+    "lead": {
+     "est": 0.77,
+     "ci90": [
+      0.29,
+      1.23
+     ]
+    }
+   }
+  },
+  "power4": {
+   "fit": {
+    "team_seasons": 462,
+    "kept_overall": {
+     "r": {
+      "est": 0.267,
+      "ci90": [
+       0.189,
+       0.343
+      ]
+     },
+     "points": {
+      "est": 2.37,
+      "ci90": [
+       1.74,
+       3.02
+      ]
+     }
+    },
+    "added_overall": {
+     "r": {
+      "est": 0.03,
+      "ci90": [
+       -0.055,
+       0.118
+      ]
+     },
+     "points": {
+      "est": 0.9,
+      "ci90": [
+       0.24,
+       1.58
+      ]
+     }
+    },
+    "lead": {
+     "est": 1.47,
+     "ci90": [
+      0.74,
+      2.2
+     ]
+    }
+   },
+   "check": {
+    "team_seasons": 136,
+    "kept_overall": {
+     "r": {
+      "est": 0.12,
+      "ci90": [
+       -0.033,
+       0.258
+      ]
+     },
+     "points": {
+      "est": 1.64,
+      "ci90": [
+       0.44,
+       2.82
+      ]
+     }
+    },
+    "added_overall": {
+     "r": {
+      "est": 0.078,
+      "ci90": [
+       -0.06,
+       0.234
+      ]
+     },
+     "points": {
+      "est": 1.37,
+      "ci90": [
+       0.26,
+       2.65
+      ]
+     }
+    },
+    "lead": {
+     "est": 0.27,
+     "ci90": [
+      -1.12,
+      1.45
+     ]
+    }
+   },
+   "all": {
+    "team_seasons": 598,
+    "kept_overall": {
+     "r": {
+      "est": 0.237,
+      "ci90": [
+       0.169,
+       0.304
+      ]
+     },
+     "points": {
+      "est": 2.17,
+      "ci90": [
+       1.61,
+       2.75
+      ]
+     }
+    },
+    "added_overall": {
+     "r": {
+      "est": 0.04,
+      "ci90": [
+       -0.041,
+       0.126
+      ]
+     },
+     "points": {
+      "est": 0.99,
+      "ci90": [
+       0.36,
+       1.64
+      ]
+     }
+    },
+    "lead": {
+     "est": 1.18,
+     "ci90": [
+      0.52,
+      1.78
+     ]
+    }
+   }
+  }
+ },
+ "kept_rooms": {
+  "fbs": {
+   "kept": {
+    "team_seasons": 1177,
+    "kept_QB": {
+     "r": {
+      "est": 0.13,
+      "ci90": [
+       0.08,
+       0.181
+      ]
+     },
+     "points": {
+      "est": 0.68,
+      "ci90": [
+       0.33,
+       1.05
+      ]
+     }
+    },
+    "kept_RB": {
+     "r": {
+      "est": 0.086,
+      "ci90": [
+       0.04,
+       0.13
+      ]
+     },
+     "points": {
+      "est": 0.33,
+      "ci90": [
+       -0.02,
+       0.66
+      ]
+     }
+    },
+    "kept_REC": {
+     "r": {
+      "est": 0.13,
+      "ci90": [
+       0.082,
+       0.176
+      ]
+     },
+     "points": {
+      "est": 0.57,
+      "ci90": [
+       0.2,
+       0.92
+      ]
+     }
+    },
+    "kept_DL": {
+     "r": {
+      "est": 0.104,
+      "ci90": [
+       0.06,
+       0.151
+      ]
+     },
+     "points": {
+      "est": 0.41,
+      "ci90": [
+       0.08,
+       0.76
+      ]
+     }
+    },
+    "kept_LB": {
+     "r": {
+      "est": 0.159,
+      "ci90": [
+       0.112,
+       0.202
+      ]
+     },
+     "points": {
+      "est": 0.75,
+      "ci90": [
+       0.39,
+       1.08
+      ]
+     }
+    },
+    "kept_DB": {
+     "r": {
+      "est": 0.154,
+      "ci90": [
+       0.108,
+       0.2
+      ]
+     },
+     "points": {
+      "est": 0.62,
+      "ci90": [
+       0.28,
+       0.95
+      ]
+     }
+    }
+   },
+   "added": {
+    "team_seasons": 1177,
+    "added_QB": {
+     "r": {
+      "est": 0.052,
+      "ci90": [
+       0.001,
+       0.103
+      ]
+     },
+     "points": {
+      "est": 0.26,
+      "ci90": [
+       -0.1,
+       0.61
+      ]
+     }
+    },
+    "added_RB": {
+     "r": {
+      "est": 0.045,
+      "ci90": [
+       -0.004,
+       0.097
+      ]
+     },
+     "points": {
+      "est": 0.08,
+      "ci90": [
+       -0.29,
+       0.45
+      ]
+     }
+    },
+    "added_REC": {
+     "r": {
+      "est": 0.094,
+      "ci90": [
+       0.042,
+       0.145
+      ]
+     },
+     "points": {
+      "est": 0.47,
+      "ci90": [
+       0.09,
+       0.83
+      ]
+     }
+    },
+    "added_DL": {
+     "r": {
+      "est": 0.083,
+      "ci90": [
+       0.041,
+       0.127
+      ]
+     },
+     "points": {
+      "est": 0.42,
+      "ci90": [
+       0.12,
+       0.73
+      ]
+     }
+    },
+    "added_LB": {
+     "r": {
+      "est": 0.019,
+      "ci90": [
+       -0.026,
+       0.068
+      ]
+     },
+     "points": {
+      "est": -0.14,
+      "ci90": [
+       -0.47,
+       0.22
+      ]
+     }
+    },
+    "added_DB": {
+     "r": {
+      "est": 0.106,
+      "ci90": [
+       0.062,
+       0.152
+      ]
+     },
+     "points": {
+      "est": 0.61,
+      "ci90": [
+       0.29,
+       0.95
+      ]
+     }
+    }
+   }
+  },
+  "power4": {
+   "kept": {
+    "team_seasons": 598,
+    "kept_QB": {
+     "r": {
+      "est": 0.126,
+      "ci90": [
+       0.058,
+       0.195
+      ]
+     },
+     "points": {
+      "est": 0.68,
+      "ci90": [
+       0.2,
+       1.17
+      ]
+     }
+    },
+    "kept_RB": {
+     "r": {
+      "est": 0.103,
+      "ci90": [
+       0.039,
+       0.166
+      ]
+     },
+     "points": {
+      "est": 0.62,
+      "ci90": [
+       0.16,
+       1.09
+      ]
+     }
+    },
+    "kept_REC": {
+     "r": {
+      "est": 0.135,
+      "ci90": [
+       0.071,
+       0.197
+      ]
+     },
+     "points": {
+      "est": 0.79,
+      "ci90": [
+       0.29,
+       1.28
+      ]
+     }
+    },
+    "kept_DL": {
+     "r": {
+      "est": 0.075,
+      "ci90": [
+       0.02,
+       0.132
+      ]
+     },
+     "points": {
+      "est": 0.32,
+      "ci90": [
+       -0.12,
+       0.75
+      ]
+     }
+    },
+    "kept_LB": {
+     "r": {
+      "est": 0.144,
+      "ci90": [
+       0.076,
+       0.212
+      ]
+     },
+     "points": {
+      "est": 0.69,
+      "ci90": [
+       0.2,
+       1.22
+      ]
+     }
+    },
+    "kept_DB": {
+     "r": {
+      "est": 0.101,
+      "ci90": [
+       0.031,
+       0.169
+      ]
+     },
+     "points": {
+      "est": 0.36,
+      "ci90": [
+       -0.14,
+       0.87
+      ]
+     }
+    }
+   },
+   "added": {
+    "team_seasons": 598,
+    "added_QB": {
+     "r": {
+      "est": 0.009,
+      "ci90": [
+       -0.063,
+       0.082
+      ]
+     },
+     "points": {
+      "est": 0.03,
+      "ci90": [
+       -0.46,
+       0.5
+      ]
+     }
+    },
+    "added_RB": {
+     "r": {
+      "est": 0.014,
+      "ci90": [
+       -0.06,
+       0.089
+      ]
+     },
+     "points": {
+      "est": -0.01,
+      "ci90": [
+       -0.54,
+       0.48
+      ]
+     }
+    },
+    "added_REC": {
+     "r": {
+      "est": 0.062,
+      "ci90": [
+       -0.019,
+       0.139
+      ]
+     },
+     "points": {
+      "est": 0.33,
+      "ci90": [
+       -0.2,
+       0.86
+      ]
+     }
+    },
+    "added_DL": {
+     "r": {
+      "est": 0.03,
+      "ci90": [
+       -0.034,
+       0.095
+      ]
+     },
+     "points": {
+      "est": 0.11,
+      "ci90": [
+       -0.32,
+       0.53
+      ]
+     }
+    },
+    "added_LB": {
+     "r": {
+      "est": -0.023,
+      "ci90": [
+       -0.083,
+       0.039
+      ]
+     },
+     "points": {
+      "est": -0.3,
+      "ci90": [
+       -0.73,
+       0.16
+      ]
+     }
+    },
+    "added_DB": {
+     "r": {
+      "est": 0.091,
+      "ci90": [
+       0.028,
+       0.158
+      ]
+     },
+     "points": {
+      "est": 0.6,
+      "ci90": [
+       0.17,
+       1.07
+      ]
+     }
+    }
+   }
+  }
+ },
+ "forecast": {
+  "fbs": {
+   "team_seasons": 270,
+   "mae": {
+    "last": 5.619,
+    "kept": 5.592,
+    "added": 5.561,
+    "both": 5.449
+   },
+   "kept_cuts": {
+    "est": 0.027,
+    "ci90": [
+     -0.153,
+     0.208
+    ]
+   },
+   "added_cuts": {
+    "est": 0.058,
+    "ci90": [
+     -0.009,
+     0.124
+    ]
+   },
+   "both_cuts": {
+    "est": 0.17,
+    "ci90": [
+     -0.029,
+     0.365
+    ]
+   }
+  },
+  "power4": {
+   "team_seasons": 136,
+   "mae": {
+    "last": 5.372,
+    "kept": 5.434,
+    "added": 5.372,
+    "both": 5.429
+   },
+   "kept_cuts": {
+    "est": -0.062,
+    "ci90": [
+     -0.312,
+     0.164
+    ]
+   },
+   "added_cuts": {
+    "est": 0.0,
+    "ci90": [
+     -0.027,
+     0.029
+    ]
+   },
+   "both_cuts": {
+    "est": -0.057,
+    "ci90": [
+     -0.303,
+     0.196
+    ]
+   }
+  }
+ },
+ "rooms": {
+  "fbs": {
+   "team_seasons": 1177,
+   "room_QB": {
+    "r": {
+     "est": 0.154,
+     "ci90": [
+      0.112,
+      0.195
+     ]
+    },
+    "points": {
+     "est": -0.52,
+     "ci90": [
+      -1.08,
+      0.05
+     ]
+    }
+   },
+   "room_RB": {
+    "r": {
+     "est": 0.196,
+     "ci90": [
+      0.154,
+      0.239
+     ]
+    },
+    "points": {
+     "est": -0.07,
+     "ci90": [
+      -0.68,
+      0.55
+     ]
+    }
+   },
+   "room_WR": {
+    "r": {
+     "est": 0.239,
+     "ci90": [
+      0.195,
+      0.281
+     ]
+    },
+    "points": {
+     "est": 0.67,
+     "ci90": [
+      -0.09,
+      1.46
+     ]
+    }
+   },
+   "room_TE": {
+    "r": {
+     "est": 0.215,
+     "ci90": [
+      0.173,
+      0.258
+     ]
+    },
+    "points": {
+     "est": 0.32,
+     "ci90": [
+      -0.27,
+      0.92
+     ]
+    }
+   },
+   "room_OL": {
+    "r": {
+     "est": 0.257,
+     "ci90": [
+      0.212,
+      0.3
+     ]
+    },
+    "points": {
+     "est": 1.31,
+     "ci90": [
+      0.49,
+      2.18
+     ]
+    }
+   },
+   "room_DL": {
+    "r": {
+     "est": 0.234,
+     "ci90": [
+      0.191,
+      0.276
+     ]
+    },
+    "points": {
+     "est": 0.45,
+     "ci90": [
+      -0.34,
+      1.34
+     ]
+    }
+   },
+   "room_LB": {
+    "r": {
+     "est": 0.241,
+     "ci90": [
+      0.193,
+      0.285
+     ]
+    },
+    "points": {
+     "est": 0.77,
+     "ci90": [
+      0.02,
+      1.48
+     ]
+    }
+   },
+   "room_DB": {
+    "r": {
+     "est": 0.22,
+     "ci90": [
+      0.177,
+      0.263
+     ]
+    },
+    "points": {
+     "est": -0.37,
+     "ci90": [
+      -1.25,
+      0.5
+     ]
+    }
+   }
+  },
+  "power4": {
+   "team_seasons": 598,
+   "room_QB": {
+    "r": {
+     "est": 0.123,
+     "ci90": [
+      0.06,
+      0.184
+     ]
+    },
+    "points": {
+     "est": -0.2,
+     "ci90": [
+      -0.94,
+      0.53
+     ]
+    }
+   },
+   "room_RB": {
+    "r": {
+     "est": 0.153,
+     "ci90": [
+      0.075,
+      0.226
+     ]
+    },
+    "points": {
+     "est": -0.15,
+     "ci90": [
+      -1.07,
+      0.8
+     ]
+    }
+   },
+   "room_WR": {
+    "r": {
+     "est": 0.219,
+     "ci90": [
+      0.154,
+      0.276
+     ]
+    },
+    "points": {
+     "est": 0.71,
+     "ci90": [
+      -0.3,
+      1.74
+     ]
+    }
+   },
+   "room_TE": {
+    "r": {
+     "est": 0.19,
+     "ci90": [
+      0.125,
+      0.253
+     ]
+    },
+    "points": {
+     "est": 0.37,
+     "ci90": [
+      -0.36,
+      1.1
+     ]
+    }
+   },
+   "room_OL": {
+    "r": {
+     "est": 0.22,
+     "ci90": [
+      0.146,
+      0.284
+     ]
+    },
+    "points": {
+     "est": 0.88,
+     "ci90": [
+      -0.25,
+      2.06
+     ]
+    }
+   },
+   "room_DL": {
+    "r": {
+     "est": 0.228,
+     "ci90": [
+      0.164,
+      0.286
+     ]
+    },
+    "points": {
+     "est": 1.13,
+     "ci90": [
+      0.12,
+      2.38
+     ]
+    }
+   },
+   "room_LB": {
+    "r": {
+     "est": 0.235,
+     "ci90": [
+      0.158,
+      0.301
+     ]
+    },
+    "points": {
+     "est": 1.21,
+     "ci90": [
+      0.18,
+      2.17
+     ]
+    }
+   },
+   "room_DB": {
+    "r": {
+     "est": 0.19,
+     "ci90": [
+      0.123,
+      0.252
+     ]
+    },
+    "points": {
+     "est": -0.63,
+     "ci90": [
+      -1.97,
+      0.54
+     ]
+    }
+   }
+  }
+ },
+ "qb_less_rest": {
+  "fbs": {
+   "est": -0.075,
+   "ci90": [
+    -0.111,
+    -0.04
+   ]
+  },
+  "power4": {
+   "est": -0.082,
+   "ci90": [
+    -0.146,
+    -0.018
+   ]
+  }
+ },
+ "money": {
+  "QB": 16.9,
+  "RB": 8.9,
+  "WR": 15.4,
+  "TE": 4.5,
+  "OL": 14.2,
+  "DL": 13.7,
+  "LB": 11.9,
+  "DB": 13.0,
+  "K/P": 1.5
+ },
+ "best": {
+  "QB": 2,
+  "RB": 2,
+  "WR": 4,
+  "TE": 2,
+  "OL": 7,
+  "DL": 6,
+  "LB": 4,
+  "DB": 6
+ },
+ "labels": {
+  "season": 2025,
+  "found": 2794,
+  "labelled_new_transfer": 0.916
+ },
+ "sd_check": {
+  "kept": 0.156,
+  "added": 0.203
+ },
+ "teams": [
+  {
+   "team": "Indiana",
+   "conf": "Big Ten",
+   "power": 32.5,
+   "rank": 1,
+   "recruited_back": 0.31,
+   "recruited_new": 0.014,
+   "transfer_back": 0.286,
+   "transfer_new": 0.39,
+   "passes": 0.941,
+   "carries": 0.852,
+   "catches": 0.613,
+   "tackles": 0.551
+  },
+  {
+   "team": "Notre Dame",
+   "conf": "FBS Independents",
+   "power": 29.4,
+   "rank": 2,
+   "recruited_back": 0.833,
+   "recruited_new": 0.048,
+   "transfer_back": 0.0,
+   "transfer_new": 0.118,
+   "passes": 0.0,
+   "carries": 0.002,
+   "catches": 0.309,
+   "tackles": 0.134
+  },
+  {
+   "team": "Ohio State",
+   "conf": "Big Ten",
+   "power": 27.1,
+   "rank": 3,
+   "recruited_back": 0.664,
+   "recruited_new": 0.141,
+   "transfer_back": 0.121,
+   "transfer_new": 0.074,
+   "passes": 0.0,
+   "carries": 0.208,
+   "catches": 0.233,
+   "tackles": 0.243
+  },
+  {
+   "team": "Texas Tech",
+   "conf": "Big 12",
+   "power": 25.2,
+   "rank": 4,
+   "recruited_back": 0.582,
+   "recruited_new": 0.019,
+   "transfer_back": 0.118,
+   "transfer_new": 0.281,
+   "passes": 0.076,
+   "carries": 0.038,
+   "catches": 0.56,
+   "tackles": 0.573
+  },
+  {
+   "team": "Oregon",
+   "conf": "Big Ten",
+   "power": 23.5,
+   "rank": 5,
+   "recruited_back": 0.46,
+   "recruited_new": 0.139,
+   "transfer_back": 0.246,
+   "transfer_new": 0.155,
+   "passes": 0.947,
+   "carries": 0.414,
+   "catches": 0.39,
+   "tackles": 0.218
+  },
+  {
+   "team": "Miami",
+   "conf": "ACC",
+   "power": 22.2,
+   "rank": 6,
+   "recruited_back": 0.331,
+   "recruited_new": 0.115,
+   "transfer_back": 0.046,
+   "transfer_new": 0.508,
+   "passes": 0.944,
+   "carries": 0.339,
+   "catches": 0.431,
+   "tackles": 0.536
+  },
+  {
+   "team": "Georgia",
+   "conf": "SEC",
+   "power": 21.0,
+   "rank": 7,
+   "recruited_back": 0.802,
+   "recruited_new": 0.051,
+   "transfer_back": 0.037,
+   "transfer_new": 0.11,
+   "passes": 0.0,
+   "carries": 0.103,
+   "catches": 0.502,
+   "tackles": 0.093
+  },
+  {
+   "team": "Utah",
+   "conf": "Big 12",
+   "power": 20.1,
+   "rank": 8,
+   "recruited_back": 0.375,
+   "recruited_new": 0.122,
+   "transfer_back": 0.097,
+   "transfer_new": 0.406,
+   "passes": 0.903,
+   "carries": 0.772,
+   "catches": 0.504,
+   "tackles": 0.279
+  },
+  {
+   "team": "Ole Miss",
+   "conf": "SEC",
+   "power": 19.3,
+   "rank": 9,
+   "recruited_back": 0.296,
+   "recruited_new": 0.03,
+   "transfer_back": 0.052,
+   "transfer_new": 0.622,
+   "passes": 0.854,
+   "carries": 0.934,
+   "catches": 0.788,
+   "tackles": 0.49
+  },
+  {
+   "team": "Texas",
+   "conf": "SEC",
+   "power": 16.6,
+   "rank": 10,
+   "recruited_back": 0.785,
+   "recruited_new": 0.089,
+   "transfer_back": 0.019,
+   "transfer_new": 0.108,
+   "passes": 0.026,
+   "carries": 0.005,
+   "catches": 0.236,
+   "tackles": 0.164
+  },
+  {
+   "team": "Vanderbilt",
+   "conf": "SEC",
+   "power": 16.6,
+   "rank": 11,
+   "recruited_back": 0.427,
+   "recruited_new": 0.072,
+   "transfer_back": 0.385,
+   "transfer_new": 0.117,
+   "passes": 0.988,
+   "carries": 0.571,
+   "catches": 0.283,
+   "tackles": 0.388
+  },
+  {
+   "team": "Penn State",
+   "conf": "Big Ten",
+   "power": 16.4,
+   "rank": 12,
+   "recruited_back": 0.698,
+   "recruited_new": 0.049,
+   "transfer_back": 0.099,
+   "transfer_new": 0.155,
+   "passes": 0.0,
+   "carries": 0.028,
+   "catches": 0.478,
+   "tackles": 0.338
+  },
+  {
+   "team": "Iowa",
+   "conf": "Big Ten",
+   "power": 16.3,
+   "rank": 13,
+   "recruited_back": 0.697,
+   "recruited_new": 0.021,
+   "transfer_back": 0.031,
+   "transfer_new": 0.25,
+   "passes": 0.997,
+   "carries": 0.271,
+   "catches": 0.283,
+   "tackles": 0.047
+  },
+  {
+   "team": "Texas A&M",
+   "conf": "SEC",
+   "power": 15.5,
+   "rank": 14,
+   "recruited_back": 0.598,
+   "recruited_new": 0.067,
+   "transfer_back": 0.147,
+   "transfer_new": 0.188,
+   "passes": 0.012,
+   "carries": 0.149,
+   "catches": 0.601,
+   "tackles": 0.415
+  },
+  {
+   "team": "USC",
+   "conf": "Big Ten",
+   "power": 15.5,
+   "rank": 15,
+   "recruited_back": 0.399,
+   "recruited_new": 0.197,
+   "transfer_back": 0.297,
+   "transfer_new": 0.107,
+   "passes": 0.962,
+   "carries": 0.237,
+   "catches": 0.046,
+   "tackles": 0.393
+  },
+  {
+   "team": "Alabama",
+   "conf": "SEC",
+   "power": 15.1,
+   "rank": 16,
+   "recruited_back": 0.672,
+   "recruited_new": 0.097,
+   "transfer_back": 0.162,
+   "transfer_new": 0.07,
+   "passes": 0.065,
+   "carries": 0.092,
+   "catches": 0.431,
+   "tackles": 0.267
+  },
+  {
+   "team": "Washington",
+   "conf": "Big Ten",
+   "power": 15.0,
+   "rank": 17,
+   "recruited_back": 0.542,
+   "recruited_new": 0.111,
+   "transfer_back": 0.139,
+   "transfer_new": 0.208,
+   "passes": 0.035,
+   "carries": 0.366,
+   "catches": 0.212,
+   "tackles": 0.49
+  },
+  {
+   "team": "James Madison",
+   "conf": "Sun Belt",
+   "power": 14.4,
+   "rank": 18,
+   "recruited_back": 0.623,
+   "recruited_new": 0.014,
+   "transfer_back": 0.062,
+   "transfer_new": 0.3,
+   "passes": 0.034,
+   "carries": 0.324,
+   "catches": 0.738,
+   "tackles": 0.36
+  },
+  {
+   "team": "SMU",
+   "conf": "ACC",
+   "power": 14.2,
+   "rank": 19,
+   "recruited_back": 0.497,
+   "recruited_new": 0.056,
+   "transfer_back": 0.178,
+   "transfer_new": 0.269,
+   "passes": 0.002,
+   "carries": 0.639,
+   "catches": 0.751,
+   "tackles": 0.43
+  },
+  {
+   "team": "Tennessee",
+   "conf": "SEC",
+   "power": 12.3,
+   "rank": 20,
+   "recruited_back": 0.525,
+   "recruited_new": 0.106,
+   "transfer_back": 0.122,
+   "transfer_new": 0.246,
+   "passes": 0.924,
+   "carries": 0.362,
+   "catches": 0.349,
+   "tackles": 0.192
+  },
+  {
+   "team": "Oklahoma",
+   "conf": "SEC",
+   "power": 12.2,
+   "rank": 21,
+   "recruited_back": 0.51,
+   "recruited_new": 0.087,
+   "transfer_back": 0.054,
+   "transfer_new": 0.348,
+   "passes": 0.937,
+   "carries": 0.433,
+   "catches": 0.677,
+   "tackles": 0.123
+  },
+  {
+   "team": "BYU",
+   "conf": "Big 12",
+   "power": 11.7,
+   "rank": 22,
+   "recruited_back": 0.602,
+   "recruited_new": 0.229,
+   "transfer_back": 0.083,
+   "transfer_new": 0.086,
+   "passes": 0.02,
+   "carries": 0.065,
+   "catches": 0.214,
+   "tackles": 0.239
+  },
+  {
+   "team": "South Florida",
+   "conf": "American Athletic",
+   "power": 11.4,
+   "rank": 23,
+   "recruited_back": 0.629,
+   "recruited_new": 0.088,
+   "transfer_back": 0.076,
+   "transfer_new": 0.207,
+   "passes": 0.121,
+   "carries": 0.257,
+   "catches": 0.32,
+   "tackles": 0.333
+  },
+  {
+   "team": "Michigan",
+   "conf": "Big Ten",
+   "power": 11.2,
+   "rank": 24,
+   "recruited_back": 0.463,
+   "recruited_new": 0.286,
+   "transfer_back": 0.081,
+   "transfer_new": 0.169,
+   "passes": 0.003,
+   "carries": 0.252,
+   "catches": 0.257,
+   "tackles": 0.33
+  },
+  {
+   "team": "Louisville",
+   "conf": "ACC",
+   "power": 11.0,
+   "rank": 25,
+   "recruited_back": 0.42,
+   "recruited_new": 0.023,
+   "transfer_back": 0.138,
+   "transfer_new": 0.419,
+   "passes": 0.949,
+   "carries": 0.176,
+   "catches": 0.496,
+   "tackles": 0.574
+  },
+  {
+   "team": "Missouri",
+   "conf": "SEC",
+   "power": 10.3,
+   "rank": 26,
+   "recruited_back": 0.33,
+   "recruited_new": 0.102,
+   "transfer_back": 0.126,
+   "transfer_new": 0.442,
+   "passes": 0.75,
+   "carries": 0.655,
+   "catches": 0.323,
+   "tackles": 0.56
+  },
+  {
+   "team": "North Texas",
+   "conf": "American Athletic",
+   "power": 9.4,
+   "rank": 27,
+   "recruited_back": 0.474,
+   "recruited_new": 0.18,
+   "transfer_back": 0.043,
+   "transfer_new": 0.304,
+   "passes": 0.015,
+   "carries": 0.05,
+   "catches": 0.086,
+   "tackles": 0.643
+  },
+  {
+   "team": "Clemson",
+   "conf": "ACC",
+   "power": 9.2,
+   "rank": 28,
+   "recruited_back": 0.893,
+   "recruited_new": 0.043,
+   "transfer_back": 0.0,
+   "transfer_new": 0.064,
+   "passes": 0.0,
+   "carries": 0.0,
+   "catches": 0.078,
+   "tackles": 0.102
+  },
+  {
+   "team": "Arizona",
+   "conf": "Big 12",
+   "power": 8.7,
+   "rank": 29,
+   "recruited_back": 0.47,
+   "recruited_new": 0.076,
+   "transfer_back": 0.095,
+   "transfer_new": 0.359,
+   "passes": 0.036,
+   "carries": 0.664,
+   "catches": 0.776,
+   "tackles": 0.415
+  },
+  {
+   "team": "Old Dominion",
+   "conf": "Sun Belt",
+   "power": 8.1,
+   "rank": 30,
+   "recruited_back": 0.618,
+   "recruited_new": 0.22,
+   "transfer_back": 0.082,
+   "transfer_new": 0.081,
+   "passes": 0.0,
+   "carries": 0.119,
+   "catches": 0.115,
+   "tackles": 0.247
+  },
+  {
+   "team": "Auburn",
+   "conf": "SEC",
+   "power": 7.7,
+   "rank": 31,
+   "recruited_back": 0.432,
+   "recruited_new": 0.117,
+   "transfer_back": 0.063,
+   "transfer_new": 0.389,
+   "passes": 0.931,
+   "carries": 0.458,
+   "catches": 0.371,
+   "tackles": 0.317
+  },
+  {
+   "team": "LSU",
+   "conf": "SEC",
+   "power": 7.7,
+   "rank": 32,
+   "recruited_back": 0.468,
+   "recruited_new": 0.086,
+   "transfer_back": 0.106,
+   "transfer_new": 0.339,
+   "passes": 0.348,
+   "carries": 0.196,
+   "catches": 0.577,
+   "tackles": 0.517
+  },
+  {
+   "team": "Kansas State",
+   "conf": "Big 12",
+   "power": 7.5,
+   "rank": 33,
+   "recruited_back": 0.8,
+   "recruited_new": 0.036,
+   "transfer_back": 0.03,
+   "transfer_new": 0.134,
+   "passes": 0.0,
+   "carries": 0.144,
+   "catches": 0.314,
+   "tackles": 0.176
+  },
+  {
+   "team": "TCU",
+   "conf": "Big 12",
+   "power": 7.3,
+   "rank": 34,
+   "recruited_back": 0.593,
+   "recruited_new": 0.049,
+   "transfer_back": 0.222,
+   "transfer_new": 0.137,
+   "passes": 0.102,
+   "carries": 0.254,
+   "catches": 0.703,
+   "tackles": 0.364
+  },
+  {
+   "team": "Pittsburgh",
+   "conf": "ACC",
+   "power": 6.9,
+   "rank": 35,
+   "recruited_back": 0.464,
+   "recruited_new": 0.265,
+   "transfer_back": 0.16,
+   "transfer_new": 0.111,
+   "passes": 0.317,
+   "carries": 0.259,
+   "catches": 0.54,
+   "tackles": 0.171
+  },
+  {
+   "team": "South Carolina",
+   "conf": "SEC",
+   "power": 6.9,
+   "rank": 36,
+   "recruited_back": 0.606,
+   "recruited_new": 0.064,
+   "transfer_back": 0.128,
+   "transfer_new": 0.202,
+   "passes": 0.009,
+   "carries": 0.393,
+   "catches": 0.483,
+   "tackles": 0.365
+  },
+  {
+   "team": "Toledo",
+   "conf": "Mid-American",
+   "power": 6.8,
+   "rank": 37,
+   "recruited_back": 0.518,
+   "recruited_new": 0.021,
+   "transfer_back": 0.22,
+   "transfer_new": 0.24,
+   "passes": 0.806,
+   "carries": 0.741,
+   "catches": 0.461,
+   "tackles": 0.252
+  },
+  {
+   "team": "Virginia",
+   "conf": "ACC",
+   "power": 6.8,
+   "rank": 38,
+   "recruited_back": 0.282,
+   "recruited_new": 0.038,
+   "transfer_back": 0.044,
+   "transfer_new": 0.636,
+   "passes": 0.994,
+   "carries": 0.783,
+   "catches": 0.752,
+   "tackles": 0.517
+  },
+  {
+   "team": "Iowa State",
+   "conf": "Big 12",
+   "power": 6.4,
+   "rank": 39,
+   "recruited_back": 0.889,
+   "recruited_new": 0.011,
+   "transfer_back": 0.012,
+   "transfer_new": 0.088,
+   "passes": 0.0,
+   "carries": 0.011,
+   "catches": 0.29,
+   "tackles": 0.1
+  },
+  {
+   "team": "UTSA",
+   "conf": "American Athletic",
+   "power": 5.8,
+   "rank": 40,
+   "recruited_back": 0.492,
+   "recruited_new": 0.025,
+   "transfer_back": 0.319,
+   "transfer_new": 0.164,
+   "passes": 0.919,
+   "carries": 0.274,
+   "catches": 0.174,
+   "tackles": 0.51
+  },
+  {
+   "team": "NC State",
+   "conf": "ACC",
+   "power": 5.3,
+   "rank": 41,
+   "recruited_back": 0.576,
+   "recruited_new": 0.068,
+   "transfer_back": 0.19,
+   "transfer_new": 0.166,
+   "passes": 0.002,
+   "carries": 0.387,
+   "catches": 0.546,
+   "tackles": 0.4
+  },
+  {
+   "team": "Duke",
+   "conf": "ACC",
+   "power": 4.9,
+   "rank": 42,
+   "recruited_back": 0.448,
+   "recruited_new": 0.151,
+   "transfer_back": 0.0,
+   "transfer_new": 0.401,
+   "passes": 0.988,
+   "carries": 0.392,
+   "catches": 0.39,
+   "tackles": 0.213
+  },
+  {
+   "team": "Florida State",
+   "conf": "ACC",
+   "power": 4.9,
+   "rank": 43,
+   "recruited_back": 0.351,
+   "recruited_new": 0.108,
+   "transfer_back": 0.106,
+   "transfer_new": 0.436,
+   "passes": 0.917,
+   "carries": 0.635,
+   "catches": 0.56,
+   "tackles": 0.379
+  },
+  {
+   "team": "Georgia Tech",
+   "conf": "ACC",
+   "power": 4.8,
+   "rank": 44,
+   "recruited_back": 0.348,
+   "recruited_new": 0.056,
+   "transfer_back": 0.385,
+   "transfer_new": 0.212,
+   "passes": 0.926,
+   "carries": 0.637,
+   "catches": 0.335,
+   "tackles": 0.56
+  },
+  {
+   "team": "Arizona State",
+   "conf": "Big 12",
+   "power": 4.7,
+   "rank": 45,
+   "recruited_back": 0.191,
+   "recruited_new": 0.022,
+   "transfer_back": 0.686,
+   "transfer_new": 0.102,
+   "passes": 0.998,
+   "carries": 0.871,
+   "catches": 0.821,
+   "tackles": 0.678
+  },
+  {
+   "team": "Illinois",
+   "conf": "Big Ten",
+   "power": 4.7,
+   "rank": 46,
+   "recruited_back": 0.606,
+   "recruited_new": 0.015,
+   "transfer_back": 0.278,
+   "transfer_new": 0.101,
+   "passes": 0.992,
+   "carries": 0.227,
+   "catches": 0.371,
+   "tackles": 0.228
+  },
+  {
+   "team": "East Carolina",
+   "conf": "American Athletic",
+   "power": 4.6,
+   "rank": 47,
+   "recruited_back": 0.377,
+   "recruited_new": 0.042,
+   "transfer_back": 0.437,
+   "transfer_new": 0.144,
+   "passes": 0.945,
+   "carries": 0.631,
+   "catches": 0.519,
+   "tackles": 0.463
+  },
+  {
+   "team": "Florida",
+   "conf": "SEC",
+   "power": 4.3,
+   "rank": 48,
+   "recruited_back": 0.754,
+   "recruited_new": 0.131,
+   "transfer_back": 0.057,
+   "transfer_new": 0.059,
+   "passes": 0.0,
+   "carries": 0.003,
+   "catches": 0.115,
+   "tackles": 0.191
+  },
+  {
+   "team": "Texas State",
+   "conf": "Sun Belt",
+   "power": 3.8,
+   "rank": 49,
+   "recruited_back": 0.465,
+   "recruited_new": 0.039,
+   "transfer_back": 0.254,
+   "transfer_new": 0.243,
+   "passes": 0.017,
+   "carries": 0.679,
+   "catches": 0.636,
+   "tackles": 0.549
+  },
+  {
+   "team": "Arkansas",
+   "conf": "SEC",
+   "power": 3.7,
+   "rank": 50,
+   "recruited_back": 0.203,
+   "recruited_new": 0.021,
+   "transfer_back": 0.385,
+   "transfer_new": 0.391,
+   "passes": 0.858,
+   "carries": 0.818,
+   "catches": 0.84,
+   "tackles": 0.715
+  },
+  {
+   "team": "Tulane",
+   "conf": "American Athletic",
+   "power": 3.4,
+   "rank": 51,
+   "recruited_back": 0.332,
+   "recruited_new": 0.066,
+   "transfer_back": 0.161,
+   "transfer_new": 0.442,
+   "passes": 1.0,
+   "carries": 0.469,
+   "catches": 0.676,
+   "tackles": 0.489
+  },
+  {
+   "team": "Navy",
+   "conf": "American Athletic",
+   "power": 3.3,
+   "rank": 52,
+   "recruited_back": 0.99,
+   "recruited_new": 0.01,
+   "transfer_back": 0.0,
+   "transfer_new": 0.0,
+   "passes": 0.0,
+   "carries": 0.0,
+   "catches": 0.0,
+   "tackles": 0.0
+  },
+  {
+   "team": "UNLV",
+   "conf": "Mountain West",
+   "power": 3.1,
+   "rank": 53,
+   "recruited_back": 0.235,
+   "recruited_new": 0.018,
+   "transfer_back": 0.039,
+   "transfer_new": 0.707,
+   "passes": 0.995,
+   "carries": 0.649,
+   "catches": 0.799,
+   "tackles": 0.678
+  },
+  {
+   "team": "Wake Forest",
+   "conf": "ACC",
+   "power": 3.1,
+   "rank": 54,
+   "recruited_back": 0.423,
+   "recruited_new": 0.013,
+   "transfer_back": 0.011,
+   "transfer_new": 0.553,
+   "passes": 0.998,
+   "carries": 0.403,
+   "catches": 0.707,
+   "tackles": 0.425
+  },
+  {
+   "team": "Boise State",
+   "conf": "Mountain West",
+   "power": 2.9,
+   "rank": 55,
+   "recruited_back": 0.768,
+   "recruited_new": 0.031,
+   "transfer_back": 0.082,
+   "transfer_new": 0.12,
+   "passes": 0.004,
+   "carries": 0.157,
+   "catches": 0.321,
+   "tackles": 0.242
+  },
+  {
+   "team": "Washington State",
+   "conf": "Pac-12",
+   "power": 2.7,
+   "rank": 56,
+   "recruited_back": 0.267,
+   "recruited_new": 0.1,
+   "transfer_back": 0.229,
+   "transfer_new": 0.404,
+   "passes": 0.767,
+   "carries": 0.897,
+   "catches": 0.276,
+   "tackles": 0.619
+  },
+  {
+   "team": "San Diego State",
+   "conf": "Mountain West",
+   "power": 2.3,
+   "rank": 57,
+   "recruited_back": 0.367,
+   "recruited_new": 0.077,
+   "transfer_back": 0.18,
+   "transfer_new": 0.376,
+   "passes": 0.897,
+   "carries": 0.461,
+   "catches": 0.325,
+   "tackles": 0.549
+  },
+  {
+   "team": "Army",
+   "conf": "American Athletic",
+   "power": 2.1,
+   "rank": 58,
+   "recruited_back": 0.992,
+   "recruited_new": 0.008,
+   "transfer_back": 0.0,
+   "transfer_new": 0.0,
+   "passes": 0.0,
+   "carries": 0.0,
+   "catches": 0.0,
+   "tackles": 0.0
+  },
+  {
+   "team": "Northwestern",
+   "conf": "Big Ten",
+   "power": 1.4,
+   "rank": 59,
+   "recruited_back": 0.659,
+   "recruited_new": 0.04,
+   "transfer_back": 0.014,
+   "transfer_new": 0.287,
+   "passes": 0.979,
+   "carries": 0.115,
+   "catches": 0.348,
+   "tackles": 0.121
+  },
+  {
+   "team": "Kansas",
+   "conf": "Big 12",
+   "power": 1.3,
+   "rank": 60,
+   "recruited_back": 0.564,
+   "recruited_new": 0.004,
+   "transfer_back": 0.029,
+   "transfer_new": 0.403,
+   "passes": 0.0,
+   "carries": 0.246,
+   "catches": 0.81,
+   "tackles": 0.512
+  },
+  {
+   "team": "Memphis",
+   "conf": "American Athletic",
+   "power": 1.2,
+   "rank": 61,
+   "recruited_back": 0.192,
+   "recruited_new": 0.048,
+   "transfer_back": 0.079,
+   "transfer_new": 0.681,
+   "passes": 0.896,
+   "carries": 0.674,
+   "catches": 0.417,
+   "tackles": 0.858
+  },
+  {
+   "team": "Nebraska",
+   "conf": "Big Ten",
+   "power": 1.2,
+   "rank": 62,
+   "recruited_back": 0.69,
+   "recruited_new": 0.116,
+   "transfer_back": 0.033,
+   "transfer_new": 0.161,
+   "passes": 0.013,
+   "carries": 0.005,
+   "catches": 0.315,
+   "tackles": 0.276
+  },
+  {
+   "team": "Ohio",
+   "conf": "Mid-American",
+   "power": 1.1,
+   "rank": 63,
+   "recruited_back": 0.483,
+   "recruited_new": 0.091,
+   "transfer_back": 0.346,
+   "transfer_new": 0.08,
+   "passes": 0.974,
+   "carries": 0.761,
+   "catches": 0.151,
+   "tackles": 0.223
+  },
+  {
+   "team": "Western Michigan",
+   "conf": "Mid-American",
+   "power": 1.0,
+   "rank": 64,
+   "recruited_back": 0.206,
+   "recruited_new": 0.197,
+   "transfer_back": 0.276,
+   "transfer_new": 0.321,
+   "passes": 0.862,
+   "carries": 0.389,
+   "catches": 0.535,
+   "tackles": 0.598
+  },
+  {
+   "team": "Baylor",
+   "conf": "Big 12",
+   "power": 0.7,
+   "rank": 65,
+   "recruited_back": 0.509,
+   "recruited_new": 0.103,
+   "transfer_back": 0.263,
+   "transfer_new": 0.125,
+   "passes": 0.986,
+   "carries": 0.144,
+   "catches": 0.579,
+   "tackles": 0.206
+  },
+  {
+   "team": "Cincinnati",
+   "conf": "Big 12",
+   "power": 0.4,
+   "rank": 66,
+   "recruited_back": 0.271,
+   "recruited_new": 0.023,
+   "transfer_back": 0.41,
+   "transfer_new": 0.296,
+   "passes": 0.923,
+   "carries": 0.811,
+   "catches": 0.929,
+   "tackles": 0.526
+  },
+  {
+   "team": "Houston",
+   "conf": "Big 12",
+   "power": 0.4,
+   "rank": 67,
+   "recruited_back": 0.151,
+   "recruited_new": 0.012,
+   "transfer_back": 0.189,
+   "transfer_new": 0.648,
+   "passes": 1.0,
+   "carries": 0.734,
+   "catches": 0.851,
+   "tackles": 0.813
+  },
+  {
+   "team": "Fresno State",
+   "conf": "Mountain West",
+   "power": 0.0,
+   "rank": 68,
+   "recruited_back": 0.453,
+   "recruited_new": 0.016,
+   "transfer_back": 0.035,
+   "transfer_new": 0.496,
+   "passes": 1.0,
+   "carries": 0.374,
+   "catches": 0.322,
+   "tackles": 0.497
+  },
+  {
+   "team": "Kentucky",
+   "conf": "SEC",
+   "power": 0.0,
+   "rank": 69,
+   "recruited_back": 0.537,
+   "recruited_new": 0.053,
+   "transfer_back": 0.111,
+   "transfer_new": 0.299,
+   "passes": 0.161,
+   "carries": 0.703,
+   "catches": 0.511,
+   "tackles": 0.361
+  },
+  {
+   "team": "Mississippi State",
+   "conf": "SEC",
+   "power": -0.4,
+   "rank": 70,
+   "recruited_back": 0.186,
+   "recruited_new": 0.099,
+   "transfer_back": 0.359,
+   "transfer_new": 0.357,
+   "passes": 0.803,
+   "carries": 0.755,
+   "catches": 0.934,
+   "tackles": 0.601
+  },
+  {
+   "team": "New Mexico",
+   "conf": "Mountain West",
+   "power": -1.0,
+   "rank": 71,
+   "recruited_back": 0.126,
+   "recruited_new": 0.056,
+   "transfer_back": 0.035,
+   "transfer_new": 0.783,
+   "passes": 0.946,
+   "carries": 0.867,
+   "catches": 0.912,
+   "tackles": 0.727
+  },
+  {
+   "team": "Minnesota",
+   "conf": "Big Ten",
+   "power": -1.4,
+   "rank": 72,
+   "recruited_back": 0.755,
+   "recruited_new": 0.026,
+   "transfer_back": 0.089,
+   "transfer_new": 0.13,
+   "passes": 0.008,
+   "carries": 0.143,
+   "catches": 0.351,
+   "tackles": 0.271
+  },
+  {
+   "team": "UConn",
+   "conf": "FBS Independents",
+   "power": -1.5,
+   "rank": 73,
+   "recruited_back": 0.378,
+   "recruited_new": 0.049,
+   "transfer_back": 0.34,
+   "transfer_new": 0.232,
+   "passes": 0.947,
+   "carries": 0.258,
+   "catches": 0.743,
+   "tackles": 0.496
+  },
+  {
+   "team": "Wisconsin",
+   "conf": "Big Ten",
+   "power": -1.6,
+   "rank": 74,
+   "recruited_back": 0.42,
+   "recruited_new": 0.19,
+   "transfer_back": 0.061,
+   "transfer_new": 0.329,
+   "passes": 0.827,
+   "carries": 0.186,
+   "catches": 0.299,
+   "tackles": 0.343
+  },
+  {
+   "team": "Marshall",
+   "conf": "Sun Belt",
+   "power": -1.7,
+   "rank": 75,
+   "recruited_back": 0.159,
+   "recruited_new": 0.026,
+   "transfer_back": 0.071,
+   "transfer_new": 0.744,
+   "passes": 0.943,
+   "carries": 0.784,
+   "catches": 0.747,
+   "tackles": 0.805
+  },
+  {
+   "team": "UCF",
+   "conf": "Big 12",
+   "power": -2.3,
+   "rank": 76,
+   "recruited_back": 0.171,
+   "recruited_new": 0.036,
+   "transfer_back": 0.141,
+   "transfer_new": 0.652,
+   "passes": 0.99,
+   "carries": 0.923,
+   "catches": 0.76,
+   "tackles": 0.694
+  },
+  {
+   "team": "Utah State",
+   "conf": "Mountain West",
+   "power": -2.3,
+   "rank": 77,
+   "recruited_back": 0.155,
+   "recruited_new": 0.074,
+   "transfer_back": 0.319,
+   "transfer_new": 0.452,
+   "passes": 1.0,
+   "carries": 0.938,
+   "catches": 0.822,
+   "tackles": 0.622
+  },
+  {
+   "team": "Rutgers",
+   "conf": "Big Ten",
+   "power": -2.5,
+   "rank": 78,
+   "recruited_back": 0.549,
+   "recruited_new": 0.011,
+   "transfer_back": 0.2,
+   "transfer_new": 0.24,
+   "passes": 0.974,
+   "carries": 0.257,
+   "catches": 0.265,
+   "tackles": 0.381
+  },
+  {
+   "team": "Jacksonville State",
+   "conf": "Conference USA",
+   "power": -2.6,
+   "rank": 79,
+   "recruited_back": 0.433,
+   "recruited_new": 0.098,
+   "transfer_back": 0.061,
+   "transfer_new": 0.409,
+   "passes": 0.348,
+   "carries": 0.592,
+   "catches": 0.569,
+   "tackles": 0.436
+  },
+  {
+   "team": "Louisiana Tech",
+   "conf": "Conference USA",
+   "power": -3.0,
+   "rank": 80,
+   "recruited_back": 0.504,
+   "recruited_new": 0.309,
+   "transfer_back": 0.094,
+   "transfer_new": 0.093,
+   "passes": 0.0,
+   "carries": 0.002,
+   "catches": 0.107,
+   "tackles": 0.338
+  },
+  {
+   "team": "Maryland",
+   "conf": "Big Ten",
+   "power": -3.5,
+   "rank": 81,
+   "recruited_back": 0.341,
+   "recruited_new": 0.443,
+   "transfer_back": 0.044,
+   "transfer_new": 0.172,
+   "passes": 0.0,
+   "carries": 0.01,
+   "catches": 0.423,
+   "tackles": 0.288
+  },
+  {
+   "team": "Hawai'i",
+   "conf": "Mountain West",
+   "power": -3.7,
+   "rank": 82,
+   "recruited_back": 0.66,
+   "recruited_new": 0.098,
+   "transfer_back": 0.141,
+   "transfer_new": 0.101,
+   "passes": 0.0,
+   "carries": 0.235,
+   "catches": 0.34,
+   "tackles": 0.292
+  },
+  {
+   "team": "Michigan State",
+   "conf": "Big Ten",
+   "power": -3.8,
+   "rank": 83,
+   "recruited_back": 0.444,
+   "recruited_new": 0.025,
+   "transfer_back": 0.302,
+   "transfer_new": 0.23,
+   "passes": 0.542,
+   "carries": 0.419,
+   "catches": 0.537,
+   "tackles": 0.563
+  },
+  {
+   "team": "Virginia Tech",
+   "conf": "ACC",
+   "power": -4.0,
+   "rank": 84,
+   "recruited_back": 0.256,
+   "recruited_new": 0.139,
+   "transfer_back": 0.325,
+   "transfer_new": 0.28,
+   "passes": 0.987,
+   "carries": 0.599,
+   "catches": 0.322,
+   "tackles": 0.575
+  },
+  {
+   "team": "Western Kentucky",
+   "conf": "Conference USA",
+   "power": -4.4,
+   "rank": 85,
+   "recruited_back": 0.289,
+   "recruited_new": 0.08,
+   "transfer_back": 0.132,
+   "transfer_new": 0.499,
+   "passes": 0.555,
+   "carries": 0.562,
+   "catches": 0.505,
+   "tackles": 0.722
+  },
+  {
+   "team": "California",
+   "conf": "ACC",
+   "power": -5.0,
+   "rank": 86,
+   "recruited_back": 0.259,
+   "recruited_new": 0.225,
+   "transfer_back": 0.08,
+   "transfer_new": 0.437,
+   "passes": 0.022,
+   "carries": 0.807,
+   "catches": 0.736,
+   "tackles": 0.512
+  },
+  {
+   "team": "Liberty",
+   "conf": "Conference USA",
+   "power": -5.0,
+   "rank": 87,
+   "recruited_back": 0.355,
+   "recruited_new": 0.037,
+   "transfer_back": 0.181,
+   "transfer_new": 0.427,
+   "passes": 0.978,
+   "carries": 0.731,
+   "catches": 0.672,
+   "tackles": 0.422
+  },
+  {
+   "team": "UCLA",
+   "conf": "Big Ten",
+   "power": -5.7,
+   "rank": 88,
+   "recruited_back": 0.241,
+   "recruited_new": 0.014,
+   "transfer_back": 0.174,
+   "transfer_new": 0.572,
+   "passes": 0.905,
+   "carries": 0.981,
+   "catches": 0.633,
+   "tackles": 0.651
+  },
+  {
+   "team": "Miami (OH)",
+   "conf": "Mid-American",
+   "power": -5.8,
+   "rank": 89,
+   "recruited_back": 0.623,
+   "recruited_new": 0.013,
+   "transfer_back": 0.159,
+   "transfer_new": 0.205,
+   "passes": 0.493,
+   "carries": 0.586,
+   "catches": 0.503,
+   "tackles": 0.201
+  },
+  {
+   "team": "Stanford",
+   "conf": "ACC",
+   "power": -6.0,
+   "rank": 90,
+   "recruited_back": 0.655,
+   "recruited_new": 0.014,
+   "transfer_back": 0.076,
+   "transfer_new": 0.255,
+   "passes": 0.665,
+   "carries": 0.13,
+   "catches": 0.446,
+   "tackles": 0.249
+  },
+  {
+   "team": "Boston College",
+   "conf": "ACC",
+   "power": -6.1,
+   "rank": 91,
+   "recruited_back": 0.549,
+   "recruited_new": 0.123,
+   "transfer_back": 0.157,
+   "transfer_new": 0.171,
+   "passes": 0.958,
+   "carries": 0.492,
+   "catches": 0.077,
+   "tackles": 0.147
+  },
+  {
+   "team": "Colorado",
+   "conf": "Big 12",
+   "power": -6.4,
+   "rank": 92,
+   "recruited_back": 0.252,
+   "recruited_new": 0.111,
+   "transfer_back": 0.238,
+   "transfer_new": 0.399,
+   "passes": 0.579,
+   "carries": 0.509,
+   "catches": 0.424,
+   "tackles": 0.771
+  },
+  {
+   "team": "Troy",
+   "conf": "Sun Belt",
+   "power": -6.5,
+   "rank": 93,
+   "recruited_back": 0.594,
+   "recruited_new": 0.069,
+   "transfer_back": 0.189,
+   "transfer_new": 0.148,
+   "passes": 0.483,
+   "carries": 0.19,
+   "catches": 0.307,
+   "tackles": 0.348
+  },
+  {
+   "team": "Kennesaw State",
+   "conf": "Conference USA",
+   "power": -6.7,
+   "rank": 94,
+   "recruited_back": 0.319,
+   "recruited_new": 0.05,
+   "transfer_back": 0.153,
+   "transfer_new": 0.478,
+   "passes": 1.0,
+   "carries": 0.799,
+   "catches": 0.492,
+   "tackles": 0.499
+  },
+  {
+   "team": "Florida International",
+   "conf": "Conference USA",
+   "power": -7.2,
+   "rank": 95,
+   "recruited_back": 0.568,
+   "recruited_new": 0.094,
+   "transfer_back": 0.024,
+   "transfer_new": 0.314,
+   "passes": 0.376,
+   "carries": 0.328,
+   "catches": 0.502,
+   "tackles": 0.275
+  },
+  {
+   "team": "North Carolina",
+   "conf": "ACC",
+   "power": -7.3,
+   "rank": 96,
+   "recruited_back": 0.314,
+   "recruited_new": 0.096,
+   "transfer_back": 0.057,
+   "transfer_new": 0.533,
+   "passes": 0.98,
+   "carries": 0.491,
+   "catches": 0.189,
+   "tackles": 0.626
+  },
+  {
+   "team": "Air Force",
+   "conf": "Mountain West",
+   "power": -7.4,
+   "rank": 97,
+   "recruited_back": 0.628,
+   "recruited_new": 0.372,
+   "transfer_back": 0.0,
+   "transfer_new": 0.0,
+   "passes": 0.0,
+   "carries": 0.0,
+   "catches": 0.0,
+   "tackles": 0.0
+  },
+  {
+   "team": "Missouri State",
+   "conf": "Conference USA",
+   "power": -7.5,
+   "rank": 98,
+   "recruited_back": 0.26,
+   "recruited_new": 0.126,
+   "transfer_back": 0.326,
+   "transfer_new": 0.288,
+   "passes": 0.871,
+   "carries": 0.761,
+   "catches": 0.534,
+   "tackles": 0.505
+  },
+  {
+   "team": "West Virginia",
+   "conf": "Big 12",
+   "power": -7.5,
+   "rank": 99,
+   "recruited_back": 0.336,
+   "recruited_new": 0.154,
+   "transfer_back": 0.068,
+   "transfer_new": 0.442,
+   "passes": 0.07,
+   "carries": 0.159,
+   "catches": 0.635,
+   "tackles": 0.732
+  },
+  {
+   "team": "Georgia Southern",
+   "conf": "Sun Belt",
+   "power": -8.1,
+   "rank": 100,
+   "recruited_back": 0.522,
+   "recruited_new": 0.058,
+   "transfer_back": 0.221,
+   "transfer_new": 0.198,
+   "passes": 0.97,
+   "carries": 0.301,
+   "catches": 0.322,
+   "tackles": 0.308
+  },
+  {
+   "team": "Southern Miss",
+   "conf": "Sun Belt",
+   "power": -8.2,
+   "rank": 101,
+   "recruited_back": 0.128,
+   "recruited_new": 0.047,
+   "transfer_back": 0.021,
+   "transfer_new": 0.804,
+   "passes": 0.998,
+   "carries": 0.914,
+   "catches": 0.893,
+   "tackles": 0.714
+  },
+  {
+   "team": "Central Michigan",
+   "conf": "Mid-American",
+   "power": -8.4,
+   "rank": 102,
+   "recruited_back": 0.566,
+   "recruited_new": 0.075,
+   "transfer_back": 0.202,
+   "transfer_new": 0.157,
+   "passes": 0.937,
+   "carries": 0.499,
+   "catches": 0.176,
+   "tackles": 0.18
+  },
+  {
+   "team": "South Alabama",
+   "conf": "Sun Belt",
+   "power": -8.4,
+   "rank": 103,
+   "recruited_back": 0.377,
+   "recruited_new": 0.098,
+   "transfer_back": 0.388,
+   "transfer_new": 0.137,
+   "passes": 0.948,
+   "carries": 0.641,
+   "catches": 0.231,
+   "tackles": 0.443
+  },
+  {
+   "team": "Delaware",
+   "conf": "Conference USA",
+   "power": -8.7,
+   "rank": 104,
+   "recruited_back": 0.607,
+   "recruited_new": 0.097,
+   "transfer_back": 0.151,
+   "transfer_new": 0.145,
+   "passes": 0.0,
+   "carries": 0.309,
+   "catches": 0.466,
+   "tackles": 0.334
+  },
+  {
+   "team": "Louisiana",
+   "conf": "Sun Belt",
+   "power": -8.7,
+   "rank": 105,
+   "recruited_back": 0.76,
+   "recruited_new": 0.051,
+   "transfer_back": 0.099,
+   "transfer_new": 0.091,
+   "passes": 0.12,
+   "carries": 0.029,
+   "catches": 0.235,
+   "tackles": 0.251
+  },
+  {
+   "team": "Wyoming",
+   "conf": "Mountain West",
+   "power": -9.0,
+   "rank": 106,
+   "recruited_back": 0.533,
+   "recruited_new": 0.194,
+   "transfer_back": 0.047,
+   "transfer_new": 0.225,
+   "passes": 0.0,
+   "carries": 0.262,
+   "catches": 0.167,
+   "tackles": 0.402
+  },
+  {
+   "team": "Arkansas State",
+   "conf": "Sun Belt",
+   "power": -9.3,
+   "rank": 107,
+   "recruited_back": 0.445,
+   "recruited_new": 0.102,
+   "transfer_back": 0.14,
+   "transfer_new": 0.313,
+   "passes": 0.0,
+   "carries": 0.35,
+   "catches": 0.653,
+   "tackles": 0.572
+  },
+  {
+   "team": "Temple",
+   "conf": "American Athletic",
+   "power": -9.7,
+   "rank": 108,
+   "recruited_back": 0.242,
+   "recruited_new": 0.108,
+   "transfer_back": 0.317,
+   "transfer_new": 0.333,
+   "passes": 1.0,
+   "carries": 0.837,
+   "catches": 0.698,
+   "tackles": 0.455
+  },
+  {
+   "team": "Purdue",
+   "conf": "Big Ten",
+   "power": -9.8,
+   "rank": 109,
+   "recruited_back": 0.387,
+   "recruited_new": 0.01,
+   "transfer_back": 0.013,
+   "transfer_new": 0.59,
+   "passes": 0.158,
+   "carries": 0.292,
+   "catches": 0.689,
+   "tackles": 0.825
+  },
+  {
+   "team": "Buffalo",
+   "conf": "Mid-American",
+   "power": -11.1,
+   "rank": 110,
+   "recruited_back": 0.511,
+   "recruited_new": 0.048,
+   "transfer_back": 0.176,
+   "transfer_new": 0.266,
+   "passes": 0.87,
+   "carries": 0.235,
+   "catches": 0.515,
+   "tackles": 0.343
+  },
+  {
+   "team": "App State",
+   "conf": "Sun Belt",
+   "power": -11.5,
+   "rank": 111,
+   "recruited_back": 0.307,
+   "recruited_new": 0.158,
+   "transfer_back": 0.059,
+   "transfer_new": 0.477,
+   "passes": 0.878,
+   "carries": 0.573,
+   "catches": 0.575,
+   "tackles": 0.396
+  },
+  {
+   "team": "Eastern Michigan",
+   "conf": "Mid-American",
+   "power": -11.7,
+   "rank": 112,
+   "recruited_back": 0.261,
+   "recruited_new": 0.117,
+   "transfer_back": 0.265,
+   "transfer_new": 0.358,
+   "passes": 1.0,
+   "carries": 0.953,
+   "catches": 0.433,
+   "tackles": 0.449
+  },
+  {
+   "team": "Nevada",
+   "conf": "Mountain West",
+   "power": -11.7,
+   "rank": 113,
+   "recruited_back": 0.252,
+   "recruited_new": 0.177,
+   "transfer_back": 0.267,
+   "transfer_new": 0.304,
+   "passes": 0.288,
+   "carries": 0.809,
+   "catches": 0.85,
+   "tackles": 0.493
+  },
+  {
+   "team": "Bowling Green",
+   "conf": "Mid-American",
+   "power": -12.2,
+   "rank": 114,
+   "recruited_back": 0.295,
+   "recruited_new": 0.098,
+   "transfer_back": 0.101,
+   "transfer_new": 0.507,
+   "passes": 0.854,
+   "carries": 0.482,
+   "catches": 0.735,
+   "tackles": 0.525
+  },
+  {
+   "team": "Florida Atlantic",
+   "conf": "American Athletic",
+   "power": -12.3,
+   "rank": 115,
+   "recruited_back": 0.246,
+   "recruited_new": 0.112,
+   "transfer_back": 0.075,
+   "transfer_new": 0.567,
+   "passes": 0.979,
+   "carries": 0.259,
+   "catches": 0.562,
+   "tackles": 0.684
+  },
+  {
+   "team": "Northern Illinois",
+   "conf": "Mid-American",
+   "power": -12.5,
+   "rank": 116,
+   "recruited_back": 0.496,
+   "recruited_new": 0.312,
+   "transfer_back": 0.141,
+   "transfer_new": 0.05,
+   "passes": 0.111,
+   "carries": 0.105,
+   "catches": 0.155,
+   "tackles": 0.26
+  },
+  {
+   "team": "Syracuse",
+   "conf": "ACC",
+   "power": -12.7,
+   "rank": 117,
+   "recruited_back": 0.329,
+   "recruited_new": 0.164,
+   "transfer_back": 0.181,
+   "transfer_new": 0.325,
+   "passes": 0.824,
+   "carries": 0.472,
+   "catches": 0.6,
+   "tackles": 0.38
+  },
+  {
+   "team": "UAB",
+   "conf": "American Athletic",
+   "power": -13.1,
+   "rank": 118,
+   "recruited_back": 0.341,
+   "recruited_new": 0.031,
+   "transfer_back": 0.245,
+   "transfer_new": 0.384,
+   "passes": 0.993,
+   "carries": 0.805,
+   "catches": 0.22,
+   "tackles": 0.584
+  },
+  {
+   "team": "San Jos\u00e9 State",
+   "conf": "Mountain West",
+   "power": -13.3,
+   "rank": 119,
+   "recruited_back": 0.683,
+   "recruited_new": 0.131,
+   "transfer_back": 0.066,
+   "transfer_new": 0.119,
+   "passes": 0.066,
+   "carries": 0.132,
+   "catches": 0.498,
+   "tackles": 0.138
+  },
+  {
+   "team": "Coastal Carolina",
+   "conf": "Sun Belt",
+   "power": -13.4,
+   "rank": 120,
+   "recruited_back": 0.306,
+   "recruited_new": 0.099,
+   "transfer_back": 0.223,
+   "transfer_new": 0.372,
+   "passes": 0.985,
+   "carries": 0.408,
+   "catches": 0.463,
+   "tackles": 0.572
+  },
+  {
+   "team": "Oregon State",
+   "conf": "Pac-12",
+   "power": -13.9,
+   "rank": 121,
+   "recruited_back": 0.523,
+   "recruited_new": 0.048,
+   "transfer_back": 0.263,
+   "transfer_new": 0.165,
+   "passes": 0.872,
+   "carries": 0.762,
+   "catches": 0.1,
+   "tackles": 0.279
+  },
+  {
+   "team": "Colorado State",
+   "conf": "Mountain West",
+   "power": -14.1,
+   "rank": 122,
+   "recruited_back": 0.585,
+   "recruited_new": 0.048,
+   "transfer_back": 0.045,
+   "transfer_new": 0.323,
+   "passes": 0.005,
+   "carries": 0.312,
+   "catches": 0.523,
+   "tackles": 0.455
+  },
+  {
+   "team": "New Mexico State",
+   "conf": "Conference USA",
+   "power": -14.1,
+   "rank": 123,
+   "recruited_back": 0.299,
+   "recruited_new": 0.113,
+   "transfer_back": 0.061,
+   "transfer_new": 0.528,
+   "passes": 0.985,
+   "carries": 0.849,
+   "catches": 0.478,
+   "tackles": 0.406
+  },
+  {
+   "team": "Middle Tennessee",
+   "conf": "Conference USA",
+   "power": -14.4,
+   "rank": 124,
+   "recruited_back": 0.657,
+   "recruited_new": 0.083,
+   "transfer_back": 0.117,
+   "transfer_new": 0.142,
+   "passes": 0.004,
+   "carries": 0.118,
+   "catches": 0.52,
+   "tackles": 0.305
+  },
+  {
+   "team": "Tulsa",
+   "conf": "American Athletic",
+   "power": -14.4,
+   "rank": 125,
+   "recruited_back": 0.318,
+   "recruited_new": 0.07,
+   "transfer_back": 0.054,
+   "transfer_new": 0.558,
+   "passes": 0.776,
+   "carries": 0.958,
+   "catches": 0.784,
+   "tackles": 0.383
+  },
+  {
+   "team": "Georgia State",
+   "conf": "Sun Belt",
+   "power": -15.3,
+   "rank": 126,
+   "recruited_back": 0.197,
+   "recruited_new": 0.185,
+   "transfer_back": 0.167,
+   "transfer_new": 0.451,
+   "passes": 0.998,
+   "carries": 0.931,
+   "catches": 0.552,
+   "tackles": 0.409
+  },
+  {
+   "team": "Akron",
+   "conf": "Mid-American",
+   "power": -16.2,
+   "rank": 127,
+   "recruited_back": 0.353,
+   "recruited_new": 0.077,
+   "transfer_back": 0.315,
+   "transfer_new": 0.255,
+   "passes": 0.958,
+   "carries": 0.806,
+   "catches": 0.574,
+   "tackles": 0.36
+  },
+  {
+   "team": "UTEP",
+   "conf": "Conference USA",
+   "power": -16.2,
+   "rank": 128,
+   "recruited_back": 0.255,
+   "recruited_new": 0.137,
+   "transfer_back": 0.241,
+   "transfer_new": 0.367,
+   "passes": 0.978,
+   "carries": 0.543,
+   "catches": 0.379,
+   "tackles": 0.583
+  },
+  {
+   "team": "Oklahoma State",
+   "conf": "Big 12",
+   "power": -17.0,
+   "rank": 129,
+   "recruited_back": 0.487,
+   "recruited_new": 0.107,
+   "transfer_back": 0.104,
+   "transfer_new": 0.302,
+   "passes": 0.266,
+   "carries": 0.442,
+   "catches": 0.552,
+   "tackles": 0.392
+  },
+  {
+   "team": "UL Monroe",
+   "conf": "Sun Belt",
+   "power": -18.1,
+   "rank": 130,
+   "recruited_back": 0.307,
+   "recruited_new": 0.147,
+   "transfer_back": 0.262,
+   "transfer_new": 0.284,
+   "passes": 0.868,
+   "carries": 0.911,
+   "catches": 0.696,
+   "tackles": 0.267
+  },
+  {
+   "team": "Rice",
+   "conf": "American Athletic",
+   "power": -18.2,
+   "rank": 131,
+   "recruited_back": 0.631,
+   "recruited_new": 0.126,
+   "transfer_back": 0.029,
+   "transfer_new": 0.213,
+   "passes": 0.058,
+   "carries": 0.119,
+   "catches": 0.5,
+   "tackles": 0.258
+  },
+  {
+   "team": "Kent State",
+   "conf": "Mid-American",
+   "power": -19.4,
+   "rank": 132,
+   "recruited_back": 0.57,
+   "recruited_new": 0.125,
+   "transfer_back": 0.137,
+   "transfer_new": 0.169,
+   "passes": 0.068,
+   "carries": 0.262,
+   "catches": 0.35,
+   "tackles": 0.384
+  },
+  {
+   "team": "Charlotte",
+   "conf": "American Athletic",
+   "power": -19.6,
+   "rank": 133,
+   "recruited_back": 0.17,
+   "recruited_new": 0.049,
+   "transfer_back": 0.178,
+   "transfer_new": 0.603,
+   "passes": 1.0,
+   "carries": 0.595,
+   "catches": 0.631,
+   "tackles": 0.82
+  },
+  {
+   "team": "Ball State",
+   "conf": "Mid-American",
+   "power": -19.9,
+   "rank": 134,
+   "recruited_back": 0.571,
+   "recruited_new": 0.031,
+   "transfer_back": 0.032,
+   "transfer_new": 0.367,
+   "passes": 0.011,
+   "carries": 0.31,
+   "catches": 0.622,
+   "tackles": 0.483
+  },
+  {
+   "team": "Sam Houston",
+   "conf": "Conference USA",
+   "power": -21.1,
+   "rank": 135,
+   "recruited_back": 0.369,
+   "recruited_new": 0.152,
+   "transfer_back": 0.064,
+   "transfer_new": 0.415,
+   "passes": 0.16,
+   "carries": 0.503,
+   "catches": 0.535,
+   "tackles": 0.559
+  },
+  {
+   "team": "Massachusetts",
+   "conf": "Mid-American",
+   "power": -32.6,
+   "rank": 136,
+   "recruited_back": 0.33,
+   "recruited_new": 0.063,
+   "transfer_back": 0.116,
+   "transfer_new": 0.491,
+   "passes": 0.477,
+   "carries": 0.715,
+   "catches": 0.516,
+   "tackles": 0.645
+  }
+ ],
+ "means": {
+  "2018": {
+   "kept_overall": 0.612,
+   "added_overall": 0.02
+  },
+  "2019": {
+   "kept_overall": 0.602,
+   "added_overall": 0.037
+  },
+  "2020": {
+   "kept_overall": 0.639,
+   "added_overall": 0.042
+  },
+  "2021": {
+   "kept_overall": 0.747,
+   "added_overall": 0.093
+  },
+  "2022": {
+   "kept_overall": 0.579,
+   "added_overall": 0.135
+  },
+  "2023": {
+   "kept_overall": 0.551,
+   "added_overall": 0.195
+  },
+  "2024": {
+   "kept_overall": 0.504,
+   "added_overall": 0.258
+  },
+  "2025": {
+   "kept_overall": 0.408,
+   "added_overall": 0.312
+  },
+  "2026": {
+   "kept_overall": 0.402,
+   "added_overall": 0.351
+  }
+ }
+}

@@ -466,6 +466,13 @@ tp_res = json.loads(TP.V.OUT.read_text(encoding="utf-8"))
 write_json(OUT / "transfer_price.json", TP.document(tp_res, TP.predicted()))
 N.update(TP.numbers(tp_res) | TP.predict_numbers(TP.predicted()))
 
+# ---- Where teams' work comes from, and what goes with winning (TV-4; cfb/transfer_value/roster.py writes the results by hand) ----
+from cfb.transfer_value import roster_export as TR  # noqa: E402
+
+tr_res = json.loads(TR.R.OUT.read_text(encoding="utf-8"))
+write_json(OUT / "transfer_roster.json", TR.document(tr_res))
+N.update(TR.numbers(tr_res))
+
 # ---- "Did the committee pick the best 12?" (cfb/cfp/selection.py, run by hand; frozen at selection day) ----
 C = json.loads((ROOT / "cfb" / "cfp" / "output" / "results.json").read_text(encoding="utf-8"))
 cs, hist, cg = C["season"], C["history"], C["games"]

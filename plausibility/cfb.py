@@ -1111,8 +1111,50 @@ def transfer_price(suite: Suite) -> None:
     suite.check(PRICE, "Returns, ranks and prices agree, and no pay figure sits beside a player's name", not bad, bad[0] if bad else f"{d['n']:,} transfers, {len(d['players'])} named")
 
 
+ROSTER_FILE = "site/data/cfb/transfer_roster.json"
+ROSTER = "Transfer roster article"
+
+
+def transfer_roster_problems(d: dict, ids: list[str]) -> list[str]:
+    """What is wrong with the roster article's file (TV-4). Bounds: the average team's share of work from transfers grew
+    from 8% in 2018 to 45% in 2025; the service academies take none; one standard deviation of work kept or added has gone
+    with between 0 and 4 points of rating; the position shares of money are one report's and add to just under 100%."""
+    bad, rows, src = [], d["teams"], ("recruited_back", "recruited_new", "transfer_back", "transfer_new")
+    if len({r["team"] for r in rows}) != len(rows) or not 125 <= len(rows) <= 145 or not {r["team"] for r in rows} <= set(ids):
+        bad.append(f"{len(rows)} teams, not one row for each FBS team")
+    if [r["rank"] for r in rows] != list(range(1, len(rows) + 1)) or [r["power"] for r in rows] != sorted((r["power"] for r in rows), reverse=True):
+        bad.append("the ranks do not follow the ratings")
+    for r in rows:
+        if not (abs(sum(r[s] for s in src) - 1) < 0.003 and all(0 <= r[c] <= 1 for c in (*src, "passes", "carries", "catches", "tackles")) and abs(r["power"]) <= 60
+                and abs(r["transfer_back"] + r["transfer_new"] - ((r["passes"] + r["carries"] + r["catches"]) / 3 + r["tackles"]) / 2) < 0.003):
+            bad.append(f"{r['team']}: {r}")
+    if any(r["transfer_back"] + r["transfer_new"] > 0.05 for r in rows if r["team"] in ("Army", "Navy", "Air Force")):
+        bad.append("a service academy with transfers")
+    for where, x in [(f"{s}, {n}", y) for s, v in d["by_season"].items() for n, y in v.items()] + [(t["tier"], t) for t in d["tiers"]]:
+        for u in ("overall", "passes", "carries", "catches", "tackles"):
+            if abs(sum(x[u].values()) - 1) > 0.004 or not 0.02 <= x[u]["transfer_back"] + x[u]["transfer_new"] <= 0.75:
+                bad.append(f"{where}, {u}: {x[u]}")
+    for scope, parts in d["kept"].items():
+        if parts["fit"]["team_seasons"] + parts["check"]["team_seasons"] != parts["all"]["team_seasons"]:
+            bad.append(f"{scope}: the two sets of seasons do not add up to all of them")
+        bad += [f"{scope}, {p}, {k}: {x[k]}" for p, x in parts.items() for k in ("kept", "added") if not -2 <= x[k]["ci90"][0] <= x[k]["points"] <= x[k]["ci90"][1] <= 5]
+    bad += [f"{scope}, {g}: {x[g]}" for scope, x in d["rooms"].items() for g in d["money"] if not -0.1 <= x[g]["ci90"][0] <= x[g]["est"] <= x[g]["ci90"][1] <= 0.5]
+    if not (90 <= sum(d["money"].values()) <= 100 and all(2 <= v <= 25 for v in d["money"].values())):
+        bad.append(f"position shares of money: {d['money']}")
+    return bad
+
+
+def transfer_roster(suite: Suite) -> None:
+    if not suite.path(ROSTER_FILE).exists():
+        return
+    d = suite.load(ROSTER_FILE)
+    bad = transfer_roster_problems(d, [t["id"] for t in suite.load("site/data/cfb/teams.json")])
+    suite.check(ROSTER, "Each team's work adds up by source, ranks follow ratings, and the academies have no transfers", not bad, bad[0] if bad else f"{len(d['teams'])} teams")
+
+
 def run(suite: Suite) -> None:
     transfer_price(suite)
+    transfer_roster(suite)
     ratings(suite)
     draft(suite)
     transfer_classes(suite)

@@ -20,6 +20,9 @@ season's rating held equal. Intervals are 90%, resampling teams.
   3 forecast  Relations fitted on FIT, scored on CHECK: does knowing kept and added cut the miss?
   4 rooms     High-school ratings of the best few players in each position room, one room at a time and all together,
               beside the share of revenue-share money each position gets (Opendorse's 2025 report).
+Added after the first run, for the plan's question 19 (quarterbacks take the largest share of the money): the quarterback
+room's correlation in test 4 against the mean of the other seven rooms'. And a check of the labels: of the players the
+portal lists as joining an FBS team, the share found on its roster who are labelled transfer_new.
 No 2026 player result is read: 2026 rosters and team ratings only.
 """
 from __future__ import annotations
@@ -175,6 +178,28 @@ def lead(d: pd.DataFrame, a: str, b: str) -> dict:
     return _r(stat(d)[0], lo[0], hi[0], 2)
 
 
+def qb_less_rest(d: pd.DataFrame) -> dict:
+    """The quarterback room's correlation (last season's rating held equal) less the mean of the other rooms'."""
+    def stat(q: pd.DataFrame) -> list[float]:
+        p = q[["prev"]].to_numpy(float)
+        ry = T._resid(q["power"].to_numpy(float), p)
+        v = {g: float(np.corrcoef(T._resid(q[f"z_room_{g}"].to_numpy(float), p), ry)[0, 1]) for g in BEST}
+        return [v.pop("QB") - float(np.mean(list(v.values())))]
+    lo, hi = T.boot_teams(d, stat)
+    return _r(stat(d)[0], lo[0], hi[0])
+
+
+def label_check(src: pd.DataFrame, season: int, teams: set) -> dict:
+    """Portal arrivals matched to the roster by name and school (names only here; counts leave)."""
+    plain = lambda s: s.fillna("").str.lower().str.replace(r"[^a-z ]", "", regex=True).str.replace(r" (jr|sr|ii|iii|iv)$", "", regex=True).str.replace(" ", "")  # noqa: E731
+    r = pd.read_parquet(RAW / "cfb" / "players" / f"roster_{season}.parquet")
+    r = pd.DataFrame({"id": r["id"].astype(str), "team": r["team"], "name": plain(r["firstName"].fillna("") + " " + r["lastName"].fillna(""))}).drop_duplicates(["id", "team"])
+    p = pd.read_parquet(RAW / "cfb" / "players" / f"portal_{season}.parquet")
+    p = pd.DataFrame({"name": plain(p["firstName"].fillna("") + " " + p["lastName"].fillna("")), "team": p["destination"]}).dropna().drop_duplicates()
+    m = p[p["team"].isin(teams)].merge(r, on=["name", "team"]).merge(src[["id", "team", "source"]], on=["id", "team"])
+    return {"season": season, "found": int(len(m)), "labelled_new_transfer": round(float((m["source"] == "transfer_new").mean()), 3)}
+
+
 def forecast(d: pd.DataFrame) -> dict:
     fit, check = d[d["season"].isin(FIT)], d[d["season"].isin(CHECK)]
     models = {"last": ["prev"], "kept": ["prev", "z_kept_overall"], "added": ["prev", "z_added_overall"], "both": ["prev", "z_kept_overall", "z_added_overall"]}
@@ -215,11 +240,14 @@ def main() -> dict:
     recent, cur = w[w["season"].isin(SHARE_SEASONS)], max(WORK_SEASONS)
     now = src[cur][src[cur]["team"].isin(rt[rt["season"] == cur]["team"])]
     with open(SHARES, encoding="utf-8", newline="") as f:
-        money = list(csv.DictReader(f))
+        money = {r["label"]: float(r["percent"]) for r in csv.DictReader(f) if r["kind"] == "share of revenue-share pool"}
+    by_unit = w[(w["season"] == cur) & w["source"].str.startswith("transfer")].groupby("team")[[*UNITS]].sum()
+    late = ka[ka["season"].isin(CHECK)]
+    weeks = json.loads((T.SITE / f"team_week_{last}.json").read_text(encoding="utf-8"))["weeks"]
     one = lambda d, c: {k: v for k, v in given_last(d, [c]).items() if k != "team_seasons"}[c]["r"]  # noqa: E731
     scopes = {"fbs": lambda d: d, "power4": lambda d: d[d["power4"]]}
     res = {
-        "seasons": {"work": WORK_SEASONS, "share": SHARE_SEASONS, "fit": FIT, "check": CHECK}, "boot": T.BOOT, "seed": T.SEED,
+        "seasons": {"work": WORK_SEASONS, "share": SHARE_SEASONS, "fit": FIT, "check": CHECK, "current_through_week": int(weeks[-1])}, "boot": T.BOOT, "seed": T.SEED,
         "by_season": {str(s): {n: mean_shares(f(g)) for n, f in scopes.items()} for s, g in w.groupby("season")},
         "roster": {g: {"players": int(len(x)), **{s: round(float((x["source"] == s).mean()), 3) for s in SOURCES}} for g, x in now.groupby("group")},
         "tiers": [{"tier": n, **mean_shares(recent[recent["rank"].between(a, b)])} for n, a, b in TIERS],
@@ -229,8 +257,10 @@ def main() -> dict:
         "kept_rooms": {n: {"kept": given_last(f(ka), [f"kept_{r}" for r in ROOMS]), "added": given_last(f(ka), [f"added_{r}" for r in ROOMS])} for n, f in scopes.items()},
         "forecast": {n: forecast(f(ka)) for n, f in scopes.items()},
         "rooms": {n: given_last(f(rm), [f"room_{g}" for g in BEST]) for n, f in scopes.items()},
-        "money": money,
-        "teams": [{"team": r.team, "conf": r.conf, "power": round(r.power, 1), "rank": int(r.rank), **{s: round(float(getattr(r, s)), 3) for s in SOURCES}}
+        "qb_less_rest": {n: qb_less_rest(f(rm)) for n, f in scopes.items()},
+        "money": money, "best": BEST, "labels": label_check(src[cur], cur, set(now["team"])),
+        "sd_check": {c: round(float(late.groupby("season")[f"{c}_overall"].std().mean()), 3) for c in ("kept", "added")},
+        "teams": [{"team": r.team, "conf": r.conf, "power": round(r.power, 1), "rank": int(r.rank), **{s: round(float(getattr(r, s)), 3) for s in SOURCES}, **{u: round(float(by_unit.loc[r.team, u]), 3) for u in UNITS}}
                   for r in wide[wide["season"] == cur].merge(rt, on=["team", "season"]).sort_values("rank").itertuples()],
         "means": {str(s): {c: round(float(g[c].mean()), 3) for c in ("kept_overall", "added_overall")} for s, g in ka.groupby("season")},
     }
@@ -240,5 +270,5 @@ def main() -> dict:
 
 if __name__ == "__main__":
     r = main()
-    for k in ("by_season", "roster", "tiers", "share", "kept", "kept_rooms", "forecast", "rooms", "means"):
+    for k in ("by_season", "roster", "tiers", "share", "kept", "kept_rooms", "forecast", "rooms", "means", "qb_less_rest", "money", "labels", "sd_check"):
         print("==", k, json.dumps(r[k]))

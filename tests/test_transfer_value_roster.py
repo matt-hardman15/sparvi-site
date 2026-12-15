@@ -1,8 +1,14 @@
 """The roster study (TV-4) on a made-up league: where a player came from, the shares of work, and the fitted relations."""
+import copy
+import json
+
 import numpy as np
 import pandas as pd
 
+import plausibility.cfb as pc
 from cfb.transfer_value import roster as R
+from cfb.transfer_value import roster_export as E
+from sparvi.config import ROOT
 
 
 def _rosters(rows):
@@ -61,3 +67,29 @@ def test_rooms_fill_missing_players_with_the_floor():
 
 def test_no_2026_player_result_is_read():
     assert max(R.WORK_SEASONS) == 2025 and max(R.SHARE_SEASONS) == 2025 and max(R.CHECK) - 1 == 2025
+
+
+def test_the_published_file_matches_the_results_and_doctored_copies_fail():
+    res = json.loads(R.OUT.read_text(encoding="utf-8"))
+    d = json.loads((ROOT / pc.ROSTER_FILE).read_text(encoding="utf-8"))
+    ids = [t["id"] for t in json.loads((ROOT / "site/data/cfb/teams.json").read_text(encoding="utf-8"))]
+    assert d == json.loads(json.dumps(E.document(res))) and E.numbers(res)
+    assert pc.transfer_roster_problems(d, ids) == []
+    navy = next(i for i, t in enumerate(d["teams"]) if t["team"] == "Navy")
+    doctored = {
+        "a team twice": lambda x: x["teams"].append(copy.deepcopy(x["teams"][0])),
+        "a team that does not exist": lambda x: x["teams"][0].update(team="Nowhere State"),
+        "shares that do not add to one": lambda x: x["teams"][0].update(recruited_back=0.9),
+        "units that disagree with the total": lambda x: x["teams"][0].update(tackles=0.1),
+        "ranks out of order": lambda x: x["teams"][0].update(power=-5),
+        "an academy with transfers": lambda x: x["teams"][navy].update(transfer_back=0, transfer_new=0.3, recruited_back=0.6, recruited_new=0.1, passes=0.3, carries=0.3, catches=0.3, tackles=0.3),
+        "a season without transfers": lambda x: x["by_season"]["2025"]["fbs"]["overall"].update(transfer_new=0, transfer_back=0, recruited_back=0.9, recruited_new=0.1),
+        "work kept worth ten points": lambda x: x["kept"]["fbs"]["all"]["kept"].update(points=10, ci90=[9, 11]),
+        "seasons that do not add up": lambda x: x["kept"]["fbs"]["fit"].update(team_seasons=1),
+        "an estimate outside its interval": lambda x: x["rooms"]["fbs"]["QB"].update(est=0.4),
+        "money over 100%": lambda x: x["money"].update(TE=24.0),
+    }
+    for what, change in doctored.items():
+        x = copy.deepcopy(d)
+        change(x)
+        assert pc.transfer_roster_problems(x, ids), what
