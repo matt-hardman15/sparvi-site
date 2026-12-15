@@ -69,7 +69,7 @@ def test_the_published_file_matches_the_results_and_doctored_copies_fail():
     res = json.loads(V.OUT.read_text(encoding="utf-8"))
     d = json.loads((ROOT / pc.PRICE_FILE).read_text(encoding="utf-8"))
     ids = [t["id"] for t in json.loads((ROOT / "site/data/cfb/teams.json").read_text(encoding="utf-8"))]
-    assert d == json.loads(json.dumps(E.document(res))) and E.numbers(res)
+    assert d == json.loads(json.dumps(E.document(res, E.predicted()))) and E.numbers(res) and E.predict_numbers(E.predicted())
     assert pc.transfer_price_problems(d, ids) == []
     doctored = {
         "a pay figure beside a name": lambda x: x["players"][0].update(price=2_000_000),
@@ -80,6 +80,8 @@ def test_the_published_file_matches_the_results_and_doctored_copies_fail():
         "a role with no plays": lambda x: next(r for r in x["players"] if r["won_role"]).update(share=0),
         "an average of three players": lambda x: x["tiers"]["all"]["QB"]["top10"].update(n=3),
         "groups that do not add up": lambda x: x.update(n=x["n"] + 1),
+        "a split that is not a split": lambda x: x["halves"]["projected"]["QB"].update(n_high=150),
+        "a gap that is not the gap": lambda x: x["halves"]["last_role"]["WR"]["gap"].update(est=9),
         "a price in thousands": lambda x: x["positions"]["QB"]["price"]["ESPN 2025 typical"].update(low=1000, high=2000),
     }
     for what, change in doctored.items():

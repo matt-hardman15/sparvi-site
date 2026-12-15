@@ -1516,6 +1516,10 @@ def act_cfb_transfer_price(p):
     seg(p, "#c3", "QB")
     p.fill("#c3 input", "mendoza")
     assert rows(p, "#t3") == 1 and "mendoza" not in p.url
+    x = ticks("#split", "x")
+    assert p.locator("#split svg circle").count() == 8 and "projected" in p.text_content("#cap4")
+    seg(p, "#c4", "Last season's share")
+    assert p.locator("#split svg circle").count() == 8 and ticks("#split", "x") == x and "last season" in p.text_content("#cap4")
     assert "What it can" in p.text_content("#method")
 
 
