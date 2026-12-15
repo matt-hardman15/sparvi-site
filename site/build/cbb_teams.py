@@ -102,6 +102,12 @@ def titles(t: dict, label: str, n: int, ap_date: str | None = None) -> tuple[str
     return title, next((x for x in descs if 120 <= len(x) <= 155), descs[-1])
 
 
+def conf_link(conf: str, text: str | None = None) -> str:
+    """A link to the conference's page (cbb_conferences.py, which imports this module: hence the import here)."""
+    import cbb_conferences as cc
+    return cc.link(conf, text)
+
+
 PLAYERS_SHOWN = 15            # by minutes; a deeper bench is counted in the note
 MIN_ATTEMPTS = 10             # a shooting percentage on fewer tries is left out
 F = {k: i for i, k in enumerate(["id", "name", "pos", "g", "gs", "min", "pts", "reb", "ast", "stl", "blk", "tov", "fgm", "fga", "tpm", "tpa", "ftm", "fta"])}
@@ -168,7 +174,7 @@ def body(t: dict, games: list, slugs: dict, mates: list[dict], n: int, label: st
          players: list[list] | None = None, links: dict | None = None) -> str:
     played = [g for g in games if g[4] in ("final", "no score")]
     ahead = [g for g in games if g[4] in ("scheduled", "postponed")]
-    out = [f'<p class="kicker">{e(label)} · {e(t["conf"])}</p>',
+    out = [f'<p class="kicker">{e(label)} · {conf_link(t["conf"])}</p>',
            f'<p class="rank-line">{e(rank_line(t, n, ap_date))}</p>',
            f'<p class="page-summary">{e(" ".join(x for x in (summary(t, n, label, through), poll_sentence(t, ap_date)) if x))}</p>',
            '<p class="note"><a href="/cbb/tools/team-ratings.html">All team ratings</a> · <a href="/cbb/teams/">All teams</a> · '
@@ -193,7 +199,8 @@ def body(t: dict, games: list, slugs: dict, mates: list[dict], n: int, label: st
                 '<p class="note">The regular-season schedule as the source lists it today. Conference tournament and postseason '
                 "games appear once they are set.</p>"]
     if mates:
-        out.append(f'<h2>{e(t["conf"])}</h2><ul class="team-index">' + "".join(
+        out.append(f'<h2>{e(t["conf"])}</h2><p class="note">{conf_link(t["conf"], "Standings and ratings for the conference")}</p>'
+                   '<ul class="team-index">' + "".join(
             f'<li><a href="/{path(m["slug"])}/">{e(m["team"])}</a> <span class="muted">{m["w"]}–{m["l"]} · {ordinal(m["rank"])} in net rating</span></li>'
             for m in mates) + "</ul>")
     if ap_date:
@@ -233,7 +240,7 @@ def build(data: Path) -> list[dict]:
                       "og": {"title": t["team"], "kicker": f"College basketball · {label}", "sub": f"{t['conf']} · {t['w']}–{t['l']}",
                              "stats": [("Net rating", sgn(t["net"])), ("Rank", f"{t['rank']} of {n}")]}})
     blocks = "".join(
-        f"<h2>{e(conf)}</h2><ul class=\"team-index\">" + "".join(
+        f"<h2>{conf_link(conf)}</h2><ul class=\"team-index\">" + "".join(
             f'<li><a href="/{path(t["slug"])}/">{e(t["team"])}</a> <span class="muted">{t["w"]}–{t["l"]} · {ordinal(t["rank"])} in net rating</span></li>'
             for t in sorted(ts, key=lambda t: t["rank"])) + "</ul>"
         for conf, ts in sorted(by_conf.items()))
@@ -244,5 +251,6 @@ def build(data: Path) -> list[dict]:
                          "sub": f"All {n} Division I teams by conference, with ratings and results."},
                   "body": f'<p>All {n} Division I men\'s teams, by conference, in order of net rating through {e(long_day(through))}. '
                           'Each team has a page with its ratings and results; the '
-                          '<a href="/cbb/tools/team-ratings.html">ratings table</a> compares them all.</p>' + blocks})
+                          '<a href="/cbb/tools/team-ratings.html">ratings table</a> compares them all, and each conference has a page of '
+                          '<a href="/cbb/conferences/">standings and ratings</a>.</p>' + blocks})
     return pages

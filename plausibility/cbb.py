@@ -23,15 +23,23 @@ PLAYER_FIELDS = ["id", "name", "pos", "g", "gs", "min", "pts", "reb", "ast", "st
 # Bounds from the game: 40 minutes and overtimes (the most in one game through Dec 7 2026 was 50), and a season average no
 # player holds (the most points in one game through Dec 7 2026 was 46).
 PLAYER_MAX = {"min": 46, "pts": 42, "reb": 22, "ast": 16}
+PLAYER_MAX_FROM = 5           # games before the per-game bounds apply: one game can be a 46-point game
+GAME_MAX = {"min": 70, "pts": 80, "reb": 40, "ast": 30}       # what no player has done in one game
+# The source's own lines: in the six finished seasons on file, 5 of about 22,700 players with 100 minutes had points that
+# are not their makes added up (two in 2021-22, three in 2024-25). A few are the source's and are shown as given; many
+# would mean the columns are not what they were.
+POINTS_OFF_SHARE = 0.005
 
 
 def player_problems(doc: dict, rows: list[dict], games: dict) -> tuple[list[str], int]:
     """(what is wrong with the team pages' players file, players checked). One row a player and team, most minutes first;
-    a line a player could have: starts within games, makes within tries, threes within all shots, points that are his
-    makes added up (two a field goal, one more a three, one a free throw), per-game figures inside the game's limits;
+    a line a player could have: starts within games, makes within tries, threes within all shots, per-game figures inside
+    the game's limits (a season's from his fifth
+    game, one game's before); points that are the makes added up (two a field goal, one more a three, one a free throw)
+    for all but a few players (the source has a few such lines);
     a team's players score no more than the team has in its final games, and most of it; a team with five final games
     has at least five players."""
-    bad, n = [], 0
+    bad, n, off = [], 0, []
     if doc.get("fields") != PLAYER_FIELDS:
         return [f"fields are {doc.get('fields')}"], 0
     F = {k: i for i, k in enumerate(PLAYER_FIELDS)}
@@ -49,15 +57,19 @@ def player_problems(doc: dict, rows: list[dict], games: dict) -> tuple[list[str]
             v = dict(zip(PLAYER_FIELDS, p, strict=True)) if len(p) == len(PLAYER_FIELDS) else None
             if (v is None or not v["name"] or v["g"] < 1 or not 0 <= v["gs"] <= v["g"] or v["min"] < 1
                     or any(v[k] < 0 for k in PLAYER_FIELDS[5:]) or v["fgm"] > v["fga"] or v["tpm"] > v["tpa"] or v["ftm"] > v["fta"]
-                    or v["tpa"] > v["fga"] or v["tpm"] > v["fgm"] or v["pts"] != 2 * v["fgm"] + v["tpm"] + v["ftm"]
-                    or any(v[k] / v["g"] > top for k, top in PLAYER_MAX.items())):
+                    or v["tpa"] > v["fga"] or v["tpm"] > v["fgm"]
+                    or any(v[k] / v["g"] > (top if v["g"] >= PLAYER_MAX_FROM else GAME_MAX[k]) for k, top in PLAYER_MAX.items())):
                 bad.append(f"{team}: {p}")
+            elif v["pts"] != 2 * v["fgm"] + v["tpm"] + v["ftm"]:
+                off.append(f"{team}: {p}")
         final = [g for g in games.get(tid, []) if g[4] == "final"]
         scored, mine = sum(g[5] for g in final), sum(p[F["pts"]] for p in ps)
         # Most, not all: the source has no player lines for a few games (11 of 3,600 team-games through Dec 7 2026; the
         # team furthest short that day had 81% of its points on its players' lines after nine games).
         if mine > scored or (len(final) >= 5 and (len(ps) < 5 or mine < 0.7 * scored)):
             bad.append(f"{team}: {len(ps)} players with {mine} points against {scored} in {len(final)} final games")
+    if len(off) > max(3, POINTS_OFF_SHARE * n):
+        bad.append(f"{len(off)} of {n} players' points are not their makes added up, e.g. {off[0]}")
     return bad, n
 
 

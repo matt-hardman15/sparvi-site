@@ -437,6 +437,17 @@ def act_cbb_teams_index(p):
     assert p.locator("ul.team-index > li").count() >= 300 and p.locator("ul.team-index a[href*='/cbb/teams/']").count() >= 300
 
 
+def act_cbb_conference(p):
+    """CBB-CONF: a conference page is plain HTML: summary, one row a team linking its page, and every other conference."""
+    assert "ACC" in p.locator("h1").text_content() and "net rating" in p.text_content(".page-summary")
+    assert p.locator("#standings + .s-table-wrap tbody tr").count() >= 10 and p.locator("table.s-table a[href*='/cbb/teams/']").count() >= 10
+    assert p.locator("ul.team-index a[href*='/cbb/conferences/']").count() >= 25 and p.locator("script[src*='plot']").count() == 0
+
+
+def act_cbb_conferences_index(p):
+    assert p.locator("table.s-table tbody tr").count() >= 25 and p.locator("table.s-table a[href*='/cbb/conferences/']").count() >= 25
+
+
 def act_cbb_team(p):
     """CBB-PAGES-1b: a team page is plain HTML: summary, ratings, results, and links to opponents' pages."""
     assert "Duke" in p.locator("h1").text_content() and "net rating" in p.text_content(".page-summary")
@@ -1588,6 +1599,8 @@ PAGES = [
     ("cbb-slow-games-and-upsets", "/cbb/slow-games-and-upsets/", act_cbb_tempo),
     ("cbb-teams", "/cbb/teams/", act_cbb_teams_index),
     ("cbb-team", "/cbb/teams/duke/", act_cbb_team),
+    ("cbb-conferences", "/cbb/conferences/", act_cbb_conferences_index),
+    ("cbb-conference", "/cbb/conferences/acc/", act_cbb_conference),
     ("learn", "/learn/", act_learn_hub),
     ("learn-stuff-plus", "/learn/stuff-plus/", act_learn_stuff),
     ("learn-swing-decisions", "/learn/swing-decisions/", act_learn_swing),
