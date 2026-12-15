@@ -1021,6 +1021,49 @@ def draft(suite: Suite) -> None:
                 bad[0] if bad else f"{doc['picks']:,} picks, {doc['first']} to {doc['last']}")
 
 
+CLASSES_FILE = "site/data/cfb/transfer_classes.json"
+
+
+def transfer_class_problems(d: dict, ids: list[str]) -> list[str]:
+    """What is wrong with the transfer-class article's file (TV-1). Bounds: FBS teams averaged 8 to 23 transfers added a
+    season in 2022 to 2026 and one program at most took in about 70; a class one standard deviation stronger has gone with
+    between -3 and +6 points of rating; final ratings lie within 60 points of average."""
+    bad, rows = [], d["teams"]
+    if len({r["team"] for r in rows}) != len(rows) or not 125 <= len(rows) <= 145 or not {r["team"] for r in rows} <= set(ids):
+        bad.append(f"{len(rows)} teams, not one row for each FBS team")
+    for r in rows:
+        if not (0 <= r["in_n"] <= 90 and 0 <= r["out_n"] <= 90 and abs(r["power"]) <= 60 and abs(r["change"] - (r["power"] - r["prev"])) < 0.06
+                and all(-4 <= r[c] <= 7 and 1 <= r[f"{c}_rank"] <= len(rows) for c in ("in", "out", "hs_prior3"))):
+            bad.append(f"{r['team']}: {r}")
+    for c in ("in", "out", "hs_prior3"):
+        o = [r[c] for r in sorted(rows, key=lambda r: r[f"{c}_rank"])]
+        if o != sorted(o, reverse=True) or abs(sum(o) / max(len(o), 1)) > 0.02:
+            bad.append(f"{c}: ranks do not follow the class scores, or the scores are not centred on the average team")
+    for c in d["classes"]:
+        if not (4 <= c["in_n"] <= 45 and 0 < c["in_rated"] <= c["in_n"] and 4 <= c["out_n"] <= 45):
+            bad.append(f"class sizes in {c['season']}: {c}")
+    for scope, parts in d["relation"].items():
+        if parts["fit"]["team_seasons"] + parts["check"]["team_seasons"] != parts["all"]["team_seasons"]:
+            bad.append(f"{scope}: the two sets of seasons do not add up to all of them")
+        for part, x in parts.items():
+            for k in ("in", "out", "hs_prior3", "hs_new"):
+                if not (-5 <= x[k]["ci90"][0] <= x[k]["points"] <= x[k]["ci90"][1] <= 9):
+                    bad.append(f"{scope}, {part}, {k}: {x[k]}")
+    for r in d["programs"]["rows"]:
+        if not (r["team"] in ids and d["programs"]["min"] <= r["n"] <= 120 and 0 <= r["won"] <= r["n"] and 0 < r["expected"] < r["n"]):
+            bad.append(f"program {r}")
+    return bad
+
+
+def transfer_classes(suite: Suite) -> None:
+    if not suite.path(CLASSES_FILE).exists():
+        return
+    d = suite.load(CLASSES_FILE)
+    bad = transfer_class_problems(d, [t["id"] for t in suite.load("site/data/cfb/teams.json")])
+    suite.check("Transfer class article", "Class sizes, ranks and ratings agree, and no class is worth more points than a class could be", not bad,
+                bad[0] if bad else f"{len(d['teams'])} teams through week {d['seasons']['current_through_week']}")
+
+
 PRICE_FILE = "site/data/cfb/transfer_price.json"
 PRICE = "Transfer price article"
 
@@ -1067,6 +1110,7 @@ def run(suite: Suite) -> None:
     transfer_price(suite)
     ratings(suite)
     draft(suite)
+    transfer_classes(suite)
     matchup_tool(suite)
     game_logs(suite)
     pbp(suite)
