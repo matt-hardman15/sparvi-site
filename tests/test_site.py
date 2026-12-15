@@ -411,7 +411,7 @@ def act_cbb_home_court(p):
     wait(p)
     big12 = sum(t["conf"] == "Big 12" for t in d["teams"])
     assert query(p)["conf"] == "Big 12" and rows(p, "#t") == min(25, big12) and p.locator("#teams svg circle").count() == n and ticks("#teams", "x") == tx
-    assert p.locator("main a[href*='/cbb/tools/']").count() >= 3 and "can't tell you" in p.text_content("#method")
+    assert p.locator("main a[href*='/cbb/tools/']").count() >= 3 and "What it can" in p.text_content("#method")
 
 
 def act_cbb_tempo(p):
