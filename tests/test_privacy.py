@@ -7,6 +7,7 @@ connected for Google's review (a publisher id, switch off: REV-1); off, a page t
 other host."""
 import re
 import sys
+from urllib.parse import urljoin
 
 import pytest
 
@@ -188,7 +189,9 @@ def test_every_kind_of_page_links_the_privacy_page():
         if f is None:
             continue                                       # a render of some pages only
         html = f.read_text(encoding="utf-8")
-        assert 'href="/privacy/"' in html[html.index("<footer"):], f.relative_to(DOCS)
+        at = "https://sparvi.io/" + f.relative_to(DOCS).as_posix()       # Quarto writes the link relative to the page
+        links = {urljoin(at, h) for h in re.findall(r'href="([^"]+)"', html[html.index("<footer"):])}
+        assert "https://sparvi.io/privacy/" in links, f.relative_to(DOCS)
 
 
 # ---- the ad code waits for a person too (REV-2) ----
