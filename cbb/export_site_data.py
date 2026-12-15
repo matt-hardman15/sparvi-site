@@ -11,6 +11,8 @@ Writes:
     site/data/cbb/team_players.json  each team's players this season (CBB-ROSTER): games, starts, and season totals of
                                  minutes, points, rebounds, assists, steals, blocks, turnovers and shots made and tried
     site/data/cbb/player_urls.json   the address of each player's page (CBB-PLAYERS): only grows
+    site/data/cbb/player_bio.json    jersey, height, weight and hometown of each player with a page (CBB-BIO), from the
+                                     roster; read by the page generator and not published as a file
     site/data/cbb/three_point.json  the three-point luck article (CBB-3PT): each team's three-point rate so far, for and
                                  against, the rate expected from here, and the points per game not expected to continue;
                                  with the past seasons' results from cbb/three_point_luck/output/results.json
@@ -150,6 +152,40 @@ def page_players(teams: dict) -> dict[int, str]:
     """{player id: name} of the players in a team_players document who have a page: PAGE_MINUTES or more this season."""
     k_id, k_name, k_min = (PLAYER_FIELDS.index(k) for k in ("id", "name", "min"))
     return {int(p[k_id]): str(p[k_name]) for ps in teams.values() for p in ps if p[k_min] >= PAGE_MINUTES}
+
+
+BIO_FIELDS = ["jersey", "height", "weight", "hometown"]
+
+
+def _text(v) -> str | None:
+    return v.strip() if isinstance(v, str) and v.strip() and v.strip() != "NA" else None
+
+
+def player_bio(loader, season: int, as_of, teams: dict) -> dict[str, list]:
+    """{player id: BIO_FIELDS values} for the players with a page whose roster row is theirs: the same id on the same
+    team under the same name (a row left from another team, or another man's, is not used). Height in inches, weight in
+    pounds; hometown is 'City, ST' or 'City, Country'. A value the roster lacks is None; a player with none is left out.
+    The date of birth is never read."""
+    cols = ["player_id", "teamId", "player_name", "player_jersey", "player_height", "player_weight",
+            "player_hometown_city", "player_hometown_state", "player_hometown_country"]
+    r = loader.load(f"cbb_roster_{season}", as_of, columns=cols).drop_duplicates(["teamId", "player_id"])
+    rows = {(int(x.teamId), int(x.player_id)): x for x in r.itertuples()}
+    k_id, k_name, k_min = (PLAYER_FIELDS.index(k) for k in ("id", "name", "min"))
+    out = {}
+    for tid, ps in teams.items():
+        for p in ps:
+            x = rows.get((int(tid), int(p[k_id])))
+            if p[k_min] < PAGE_MINUTES or x is None or _text(x.player_name) != p[k_name]:
+                continue
+            city, place = _text(x.player_hometown_city), _text(x.player_hometown_state) or _text(x.player_hometown_country)
+            jersey = _text(x.player_jersey)
+            bio = [jersey if jersey and jersey.isdigit() and len(jersey) <= 2 else None,
+                   int(x.player_height) if pd.notna(x.player_height) and x.player_height > 0 else None,
+                   int(x.player_weight) if pd.notna(x.player_weight) and x.player_weight > 0 else None,
+                   (f"{city}, {place}" if place else city) if city else None]
+            if any(v is not None for v in bio):
+                out[str(int(p[k_id]))] = bio
+    return dict(sorted(out.items(), key=lambda kv: int(kv[0])))
 
 
 def margin_sd(loader, earlier: list[int], season: int) -> float:
@@ -437,6 +473,7 @@ def main() -> None:
     # The address of every player page (CBB-PLAYERS): only grows, so a page never loses its address and a changed
     # spelling keeps the old one as a redirect (site/build/cbb_players.py).
     write_json(OUT / "player_urls.json", update_registry(OUT / "player_urls.json", page_players(by_team)))
+    write_json(OUT / "player_bio.json", {"season": cfg.season, "fields": BIO_FIELDS, "players": player_bio(loader, cfg.season, as_of, by_team)})
 
     tp = three_point(loader, on, cfg.season, ratings)
     write_json(OUT / "three_point.json", tp)

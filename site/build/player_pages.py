@@ -532,8 +532,8 @@ def main() -> int:
             + "".join(f"  <url>\n    <loc>{BASE}{t['path']}/</loc>\n    <lastmod>{qdate}</lastmod>\n  </url>\n" for t in sorted(cbb_players, key=lambda t: t["path"]))
             + "</urlset>\n", encoding="utf-8", newline="\n")
         print(f"player_pages: {len(cbb_players)} college basketball player pages, {len(cbb_moved)} redirects")
-    for f in (OUT / "data" / "cbb" / "archive").glob("players_*.json"):
-        f.unlink()
+    for f in [*(OUT / "data" / "cbb" / "archive").glob("players_*.json"), OUT / "data" / "cbb" / "player_bio.json"]:
+        f.unlink(missing_ok=True)                 # in each player's page; the roster facts are not published as a table (CBB-BIO)
     # College basketball team pages (cbb_teams.py): same shell, their own sitemap.
     cbb = SITE / "data" / "cbb"
     if (cbb / "team_games.json").exists():

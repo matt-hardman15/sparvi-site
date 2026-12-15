@@ -112,6 +112,11 @@ def run(suite: Suite) -> None:
         if suite.path(f"{DATA}/player_urls.json").exists():
             ub = player_url_problems(suite.load(f"{DATA}/player_urls.json"), tp)
             suite.check(TEAMS, "Every player with 100 minutes has a page address of his own", not ub, ub[0] if ub else "")
+        if suite.path(f"{DATA}/player_bio.json").exists():        # CBB-BIO: written by the first export after it shipped
+            bio = suite.load(f"{DATA}/player_bio.json")
+            bb = bio_problems(bio, tp)
+            suite.check(TEAMS, "A player's height, weight, jersey and hometown are ones a player could have", not bb,
+                        bb[0] if bb else f"{len(bio['players']):,} players")
     ids = {r["id"] for r in rows}
     lost = [r["team"] for r in rows for g in games.get(str(r["id"]), []) if g[1] is not None and g[1] not in ids]
     suite.check(TEAMS, "Every linked opponent is a team with a page", not lost, f"e.g. {lost[0]}" if lost else "")
@@ -152,6 +157,35 @@ def player_url_problems(reg: dict, doc: dict) -> list[str]:
             if not path.endswith(f"-{pid}") or not all(c.isdigit() or "a" <= c <= "z" or c == "-" for c in path) or path in seen:
                 bad.append(f"player {pid}: address {path!r}" + (f" is also player {seen[path]}'s" if path in seen else ""))
             seen[path] = pid
+    return bad
+
+
+BIO_FIELDS = ["jersey", "height", "weight", "hometown"]
+# Inches and pounds. The roster of Dec 9 2026 ran 65 to 93 inches (a 7-foot-9 player is real) and 140 to 330 pounds.
+BIO_HEIGHT, BIO_WEIGHT, BIO_SHARE = (60, 94), (125, 360), 0.85
+
+
+def bio_problems(bio: dict, doc: dict) -> list[str]:
+    """What is wrong with the player pages' roster facts (CBB-BIO): only players with a page this season have a row;
+    a height and weight a player could have, a jersey of one or two digits, a hometown that is a place's name; and
+    most players with a page have a row (98.7% matched their roster row on Dec 9 2026)."""
+    if bio.get("fields") != BIO_FIELDS or bio.get("season") != doc.get("season"):
+        return [f"fields are {bio.get('fields')} for season {bio.get('season')}"]
+    k_id, k_min = PLAYER_FIELDS.index("id"), PLAYER_FIELDS.index("min")
+    paged = {str(p[k_id]) for ps in doc["teams"].values() for p in ps if p[k_min] >= PAGE_MINUTES}
+    bad = []
+    for pid, v in bio["players"].items():
+        ok = pid in paged and isinstance(v, list) and len(v) == len(BIO_FIELDS) and any(x is not None for x in v)
+        if ok:
+            jersey, height, weight, home = v
+            ok = ((jersey is None or (isinstance(jersey, str) and jersey.isdigit() and len(jersey) <= 2))
+                  and (height is None or (isinstance(height, int) and BIO_HEIGHT[0] <= height <= BIO_HEIGHT[1]))
+                  and (weight is None or (isinstance(weight, int) and BIO_WEIGHT[0] <= weight <= BIO_WEIGHT[1]))
+                  and (home is None or (isinstance(home, str) and 2 <= len(home) <= 60 and home == home.strip() and not any(c.isdigit() or c in "<>" for c in home))))
+        if not ok:
+            bad.append(f"player {pid}: {v}")
+    if paged and len(set(bio["players"]) & paged) < BIO_SHARE * len(paged):
+        bad.append(f"{len(set(bio['players']) & paged)} of {len(paged)} players with a page have roster facts")
     return bad
 
 
