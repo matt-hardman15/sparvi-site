@@ -235,3 +235,31 @@ def test_a_short_record_is_not_judged_on_its_size(root, tmp_path):
     _, results = run(root, tmp_path)
     assert results["The forecast's average miss is basketball-sized (6.5 to 13 points)"]["ok"] is None
 
+
+def test_the_players_check_passes_a_real_looking_file_and_fails_each_doctored_one():
+    """CBB-ROSTER: plausibility.cbb.player_problems on made-up players."""
+    F = suite_cbb.PLAYER_FIELDS
+
+    def player(**kw) -> list:
+        base = {"id": 1, "name": "Al Ace", "pos": "G", "g": 6, "gs": 6, "min": 190, "pts": 96, "reb": 20, "ast": 30, "stl": 6, "blk": 1, "tov": 12,
+                "fgm": 34, "fga": 70, "tpm": 10, "tpa": 30, "ftm": 18, "fta": 22}
+        return [{**base, **kw}[k] for k in F]
+    team = [player(), *(player(id=k, name=f"P{k}", min=150 - k, pts=60, fgm=22, fga=50, tpm=6, tpa=20, ftm=10, fta=12) for k in range(2, 6))]
+    rows = [{"id": 7, "team": "Alpha"}]
+    games = {"7": [["2026-11-10", None, "Beta", "H", "final", 70, 60]] * 6}                    # 420 points; the players have 336
+    doc = lambda ps: {"fields": F, "teams": {"7": ps}}                                          # noqa: E731
+    assert suite_cbb.player_problems(doc(team), rows, games) == ([], 5)
+    swap = lambda **kw: [player(**kw), *team[1:]]                                               # noqa: E731
+    doctored = {
+        "more starts than games": swap(gs=7), "more makes than tries": swap(fgm=71, pts=170), "more threes than shots": swap(tpa=71),
+        "points that are not his makes added up": swap(pts=97), "fifty minutes a game": swap(min=300), "fifty points a game": swap(pts=300, fgm=136, fga=140),
+        "no name": swap(name=""), "no game": swap(g=0, gs=0), "a negative count": swap(tov=-1), "one player twice": [team[0], team[0], *team[1:]],
+        "fewest minutes first": team[::-1], "four players after six games": team[:4], "a team not rated": None,
+        "players with more points than the team scored": [player(pts=206, fgm=89, fga=150), *team[1:]],
+        "players with a small part of the team's points": [player(pts=6, fgm=3, fga=20, tpm=0, tpa=0, ftm=0, fta=0),
+                                                           *(player(id=k, name=f"P{k}", min=150 - k, pts=6, fgm=3, fga=20, tpm=0, tpa=0, ftm=0, fta=0) for k in range(2, 6))],
+    }
+    for what, ps in doctored.items():
+        d = {"fields": F, "teams": {"8": team}} if ps is None else doc(ps)
+        assert suite_cbb.player_problems(d, rows, games)[0], what
+    assert suite_cbb.player_problems({"fields": F[:-1], "teams": {}}, rows, games)[0]            # another file's fields

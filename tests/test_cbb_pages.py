@@ -130,3 +130,64 @@ def test_pages_build_before_the_first_poll(tmp_path):
     (tmp_path / "ratings.json").write_text(json.dumps(r), encoding="utf-8")
     for p in ct.build(tmp_path)[:-1]:
         assert "AP" not in p["body"].split("<h2>")[0] and "AP" not in p["desc"] and 120 <= len(p["desc"]) <= 155 and len(p["title"]) <= ct.TITLE_BUDGET
+
+
+# ---- CBB-ROSTER: the players on a team page ----
+FIELDS = ["id", "name", "pos", "g", "gs", "min", "pts", "reb", "ast", "stl", "blk", "tov", "fgm", "fga", "tpm", "tpa", "ftm", "fta"]
+
+
+def _player(**kw) -> list:
+    base = {"id": 1, "name": "Al <Ace>", "pos": "G", "g": 10, "gs": 10, "min": 320, "pts": 172, "reb": 41, "ast": 55, "stl": 12, "blk": 2, "tov": 20,
+            "fgm": 60, "fga": 130, "tpm": 22, "tpa": 61, "ftm": 30, "fta": 36}
+    return [{**base, **kw}[k] for k in FIELDS]
+
+
+def test_the_players_table_gives_each_players_line_per_game_and_leaves_thin_percentages_out():
+    big = _player(id=2, name="Bo Big", pos=None, min=250, pts=90, reb=95, ast=10, fgm=40, fga=70, tpm=0, tpa=2, ftm=10, fta=9 + 1)
+    sub = _player(id=3, name="Cy Sub", g=2, gs=0, min=9, pts=14, reb=1, ast=9, fgm=6, fga=7, tpm=2, tpa=3, ftm=0, fta=0)
+    h = ct.players_html([_player(), big, sub], "2026-12-06")
+    assert h.startswith('<h2 id="players">Players</h2><p>Per game: Al &lt;Ace&gt; leads the team with 17.2 points and 5.5 assists; '
+                        "Bo Big leads the team with 9.5 rebounds.</p>")                      # Cy Sub's 7.0 points in two games lead nothing
+    assert ("<td class=l>Al &lt;Ace&gt;</td><td class=l>G</td><td>10</td><td>10</td><td>32.0</td><td>17.2</td><td>4.1</td><td>5.5</td>"
+            "<td>46.2%</td><td>36.1%</td><td>83.3%</td>") in h
+    row = h[h.index("Bo Big"):h.index("Cy Sub")]
+    assert "<td>—</td>" in row and "57.1%" in row and "100.0%" in row and row.count("—") == 2      # no position, and 2 threes tried is too few
+    assert "through December 6, 2026" in h and "left out under 10 attempts" in h and "more" not in h.split("most minutes first")[1][:20]
+    many = [_player(id=k, name=f"P{k:02d}", min=400 - k) for k in range(1, 19)]
+    assert ct.players_html(many, "2026-12-06").count("<tr>") == 1 + ct.PLAYERS_SHOWN and "(3 more have played)" in ct.players_html(many, "2026-12-06")
+    assert ct.players_html([], "2026-12-06") == "" and ct.players_html(None, "2026-12-06") == ""
+
+
+def test_a_team_page_has_its_players_between_the_ratings_and_the_results():
+    t = {"id": 7, "slug": "alpha", "team": "Alpha", "conf": "ACC", "w": 1, "l": 0, "games": 1, "net": 5.0, "off": 3.0, "def": 2.0, "tempo": 68.0,
+         "rank": 10, "off_rank": 12, "def_rank": 9, "ap": None}
+    games = [["2026-11-10", None, "Beta", "H", "final", 80, 70]]
+    b = ct.body(t, games, {}, [], 365, "2026–27", "2026-12-06", None, [_player()])
+    assert b.index("<h2>Ratings</h2>") < b.index('<h2 id="players">Players</h2>') < b.index("<h2>Results (1–0)</h2>")
+    assert "Players</h2>" not in ct.body(t, games, {}, [], 365, "2026–27", "2026-12-06", None, None)       # no file yet: the page as before
+
+
+def test_the_export_adds_up_each_players_games_before_the_day():
+    import pandas as pd
+
+    from cbb import export_site_data as X
+    cols = ["gameId", "teamId", "startDate", "player_athleteId", "player_name", "player_position", "player_starter", *X._PLAYER_SUMS.values()]
+
+    def line(game, day, team, pid, name, pos, start, minutes, pts, fgm, fga, tpm, tpa, ftm, fta):
+        v = dict.fromkeys(cols, 0.0)
+        v.update(gameId=game, teamId=team, startDate=f"{day}T23:00:00.000Z", player_athleteId=pid, player_name=name, player_position=pos,
+                 player_starter=start, player_minutes=minutes, player_points=pts, player_fieldGoals_made=fgm, player_fieldGoals_attempted=fga,
+                 player_threePointFieldGoals_made=tpm, player_threePointFieldGoals_attempted=tpa, player_freeThrows_made=ftm,
+                 player_freeThrows_attempted=fta)
+        return v
+    rows = [line(1, "2026-11-10", 7, 11, "Al Ace", "G", True, 30.0, 20, 7, 15, 2, 6, 4, 5), line(2, "2026-11-14", 7, 11, "Al Ace", "G", None, 34.4, 12, 5, 11, 1, 4, 1, 2),
+            line(1, "2026-11-10", 7, 12, "Bo Big", "", False, 12.0, 4, 2, 3, 0, 0, 0, 0), line(1, "2026-11-10", 7, 13, "Dee Dnp", "F", False, 0.0, 0, 0, 0, 0, 0, 0, 0),
+            line(3, "2026-12-07", 7, 11, "Al Ace", "G", True, 35.0, 30, 10, 20, 5, 9, 5, 5),          # the day itself: not counted yet
+            line(1, "2026-11-10", 99, 55, "Not D1", "G", True, 30.0, 9, 3, 9, 1, 2, 2, 2)]
+
+    class L:
+        def load(self, name, as_of, columns=None):
+            assert name == "cbb_player_games_2027"
+            return pd.DataFrame(rows + rows[:1])[columns]                                      # a repeated line is counted once
+    out = X.team_players(L(), 2027, pd.Timestamp("2026-12-09"), pd.DataFrame({"id": [7, 8]}), pd.Timestamp("2026-12-07"))
+    assert out == {7: [[11, "Al Ace", "G", 2, 1, 64, 32, 0, 0, 0, 0, 0, 12, 26, 3, 10, 5, 7], [12, "Bo Big", None, 1, 0, 12, 4, 0, 0, 0, 0, 0, 2, 3, 0, 0, 0, 0]], 8: []}
