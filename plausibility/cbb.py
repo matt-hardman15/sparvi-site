@@ -19,6 +19,48 @@ TEMPO = "Tempo article"
 RECORD = "Basketball forecast record"
 
 
+PLAYER_FIELDS = ["id", "name", "pos", "g", "gs", "min", "pts", "reb", "ast", "stl", "blk", "tov", "fgm", "fga", "tpm", "tpa", "ftm", "fta"]
+# Bounds from the game: 40 minutes and overtimes (the most in one game through Dec 7 2026 was 50), and a season average no
+# player holds (the most points in one game through Dec 7 2026 was 46).
+PLAYER_MAX = {"min": 46, "pts": 42, "reb": 22, "ast": 16}
+
+
+def player_problems(doc: dict, rows: list[dict], games: dict) -> tuple[list[str], int]:
+    """(what is wrong with the team pages' players file, players checked). One row a player and team, most minutes first;
+    a line a player could have: starts within games, makes within tries, threes within all shots, points that are his
+    makes added up (two a field goal, one more a three, one a free throw), per-game figures inside the game's limits;
+    a team's players score no more than the team has in its final games, and most of it; a team with five final games
+    has at least five players."""
+    bad, n = [], 0
+    if doc.get("fields") != PLAYER_FIELDS:
+        return [f"fields are {doc.get('fields')}"], 0
+    F = {k: i for i, k in enumerate(PLAYER_FIELDS)}
+    known = {str(r["id"]): r for r in rows}
+    for tid, ps in doc["teams"].items():
+        team = known.get(tid, {}).get("team", tid)
+        if tid not in known:
+            bad.append(f"{tid} is not a rated team")
+            continue
+        order = [(-p[F["min"]], p[F["name"]], p[F["id"]]) for p in ps]
+        if order != sorted(order) or len({p[F["id"]] for p in ps}) != len(ps):
+            bad.append(f"{team}: players are not one row each, most minutes first")
+        for p in ps:
+            n += 1
+            v = dict(zip(PLAYER_FIELDS, p, strict=True)) if len(p) == len(PLAYER_FIELDS) else None
+            if (v is None or not v["name"] or v["g"] < 1 or not 0 <= v["gs"] <= v["g"] or v["min"] < 1
+                    or any(v[k] < 0 for k in PLAYER_FIELDS[5:]) or v["fgm"] > v["fga"] or v["tpm"] > v["tpa"] or v["ftm"] > v["fta"]
+                    or v["tpa"] > v["fga"] or v["tpm"] > v["fgm"] or v["pts"] != 2 * v["fgm"] + v["tpm"] + v["ftm"]
+                    or any(v[k] / v["g"] > top for k, top in PLAYER_MAX.items())):
+                bad.append(f"{team}: {p}")
+        final = [g for g in games.get(tid, []) if g[4] == "final"]
+        scored, mine = sum(g[5] for g in final), sum(p[F["pts"]] for p in ps)
+        # Most, not all: the source has no player lines for a few games (11 of 3,600 team-games through Dec 7 2026; the
+        # team furthest short that day had 81% of its points on its players' lines after nine games).
+        if mine > scored or (len(final) >= 5 and (len(ps) < 5 or mine < 0.7 * scored)):
+            bad.append(f"{team}: {len(ps)} players with {mine} points against {scored} in {len(final)} final games")
+    return bad, n
+
+
 def run(suite: Suite) -> None:
     d, meta = suite.load(f"{DATA}/ratings.json"), suite.load(f"{DATA}/meta.json")
     rows = d["teams"]
@@ -50,6 +92,11 @@ def run(suite: Suite) -> None:
     odd = [r["team"] for r in rows for g in games.get(str(r["id"]), [])
            if g[4] == "final" and not (10 <= min(g[5], g[6]) and max(g[5], g[6]) <= 180)]      # seen through Nov 24 2026: 17 to 143
     suite.check(TEAMS, "Every final score is a basketball score (10 to 180 points a side)", not odd, f"e.g. {odd[0]}" if odd else "")
+    if suite.path(f"{DATA}/team_players.json").exists():          # CBB-ROSTER: written by the first export after it shipped
+        tp = suite.load(f"{DATA}/team_players.json")
+        pb, n_p = player_problems(tp, rows, games)
+        suite.check(TEAMS, "Every player's season line is one he could have, and a team's players score what the team scored",
+                    not pb and tp.get("through") == d["through"], pb[0] if pb else f"{n_p:,} players through {tp.get('through')}")
     ids = {r["id"] for r in rows}
     lost = [r["team"] for r in rows for g in games.get(str(r["id"]), []) if g[1] is not None and g[1] not in ids]
     suite.check(TEAMS, "Every linked opponent is a team with a page", not lost, f"e.g. {lost[0]}" if lost else "")
