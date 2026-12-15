@@ -15,6 +15,14 @@
   "rows": 681,
   "sha256": "2140a3bf7097deb5c6a1d47f1e7a3546aea2c8a2ae6a05d5881e48d01dbd5546"
  },
+ "opendorse_shares.csv": {
+  "pages": [
+   "https://biz.opendorse.com/wp-content/uploads/2026/01/College-Football-Wrapped-How-NIL-Changed-the-Game-in-2025.pdf"
+  ],
+  "retrieved": "2026-12-15",
+  "rows": 15,
+  "sha256": "c4a670c142fabfb767f786460117ad77e7460eca526b6c544c2aeb7257f38158"
+ },
  "survey_bands.csv": {
   "pages": [
    "https://www.espn.com/college-football/story/_/id/46050629/college-football-2025-position-cost-transfers",
@@ -24,14 +32,5 @@
   "retrieved": "2026-12-15",
   "rows": 59,
   "sha256": "571012f3031d081e390cb5778a7f92c8ae2304e96f9028a7e9e48f221b2b3449"
- },
- "team_budgets.csv": {
-  "pages": [
-   "https://bleacherreport.com/articles/25499892-ohio-state-texas-oregon-top-athletics-cfb-roster-spending-estimates-new-report",
-   "https://bleacherreport.com/articles/25543667-wild-cfb-stats-reveal-exactly-how-money-impacts-wins-and-latest-estimated-payrolls-cfp-teams"
-  ],
-  "retrieved": "2026-12-15",
-  "rows": 18,
-  "sha256": "9342faaec29e2128f8e46c54247d64b312760b5a336d787fc92361a53b49e45c"
  }
 }

@@ -101,5 +101,53 @@ def test_the_committed_tables_are_what_the_manifest_says_and_are_believable():
     bands = _rows("survey_bands.csv")
     assert {(r["source"], r["cycle"]) for r in bands} == {("ESPN", "2025"), ("ESPN", "2026"), ("CBS Sports", "2026")}
     assert all(10_000 <= int(r["low"]) <= 5_000_000 and (not r["high"] or int(r["high"]) >= int(r["low"])) and r["published"] for r in bands)
-    teams = _rows("team_budgets.csv")
-    assert len({r["team"] for r in teams}) == len(teams) >= 15 and all(5e6 <= int(r["low"]) <= int(r["high"]) <= 8e7 for r in teams)
+    assert "team_budgets.csv" not in manifest and not (C.OUT / "team_budgets.csv").exists()       # a publisher's whole table: private
+
+
+def test_the_saved_reports():
+    athletic = """                    SCHOOL  $10M  $20M  $30M  $40M  $50M            EST. BUDGET
+https://archive.example/page                                  5/13
+12/15/26, 11:15 AM          Does your college football roster cost $8M or $50M?
+                    Ohio State 6                                    $49-54M
+                    Texas A&M 9                                     $45-50M
+                    Mississippi St.                                 $25-30M
+                                                                    $20-24M
+                    California
+                    Boston College                                  $8-13M
+                    The numbers here refer to the amount of money a school had
+                    At least 50% (7 teams) $37-41M
+"""
+    assert [(r["team"], r["low"], r["high"]) for r in C.athletic_budgets(athletic, 2026)] == [
+        ("Ohio State", 49000000, 54000000), ("Texas A&M", 45000000, 50000000), ("Mississippi St.", 25000000, 30000000),
+        ("California", 20000000, 24000000), ("Boston College", 8000000, 13000000)]
+    assert C.athletic_budgets("nothing like the table", 2026) == []
+    od = """  + Percentage of Rev-Share Pool Allocated
+  QB
+  16.9%  Leavitt  Mestemaker
+  8.9%
+  15.4%
+More than $1M  1.5% +5X  Cam  Nick
+$999K to $500K 4.4% +7X  TE
+  4.5%
+$499K to $100K 25.2% +3X  OL
+  14.2%
+$99K to $50K  16.9% +2X  DL
+  13.7%
+$49K to $10K  30.5% +2X  LB
+  11.9%  Robert  Austin
+ Less than $10K 21.5% -3X  DB
+  13.0%
+*Rev-share allocation data from a tool  K/P  Ashton
+30, 2025. NIL compensation data is based on  1.5%
+30, 2025. Data is not representative of the latest offers.
+"""
+    rows = C.opendorse_shares(od, 2025)
+    assert [(r["label"], r["percent"]) for r in rows if r["kind"] == "share of revenue-share pool"] == list(zip(C.SHARE_POSITIONS, [16.9, 8.9, 15.4, 4.5, 14.2, 13.7, 11.9, 13.0, 1.5], strict=True))
+    assert [(r["label"], r["percent"]) for r in rows if r["kind"] == "share of players by income"][:2] == [("More than $1M", 1.5), ("$999K to $500K", 4.4)]
+    with pytest.raises(ValueError):                                       # a share missing: refuse, do not guess which
+        C.opendorse_shares(od.replace("  8.9%\n", ""), 2025)
+
+
+def test_the_committed_shares():
+    shares = {r["label"]: float(r["percent"]) for r in _rows("opendorse_shares.csv") if r["kind"] == "share of revenue-share pool"}
+    assert list(shares) == C.SHARE_POSITIONS and 99 <= sum(shares.values()) <= 101 and max(shares, key=shares.get) == "QB"
