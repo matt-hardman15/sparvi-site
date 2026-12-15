@@ -65,6 +65,9 @@ def test_every_link_goes_to_a_page_that_exists(built):
     import cbb_conferences as cc
     known = ({f"/cbb/teams/{t['slug']}/" for t in teams} | {"/cbb/teams/", "/cbb/tools/team-ratings.html", "/cbb/tools/team-ratings.html#method"}
              | {"/" + c["path"] + "/" for c in cc.build(DATA)})                    # CBB-CONF: each team links its conference's page
+    urls = DATA / "player_urls.json"                 # CBB-PLAYERS: a player with a page is linked from his team's table
+    if urls.exists():
+        known |= {f"/cbb/players/{v[-1]}/" for v in json.loads(urls.read_text(encoding="utf-8")).values()}
     for p in pages:
         for href in re.findall(r'href="(/[^"]*)"', p["body"]):
             assert href in known or re.fullmatch(r"/cbb/tools/matchup\.html\?a=[a-z0-9-]+", href), (p["path"], href)

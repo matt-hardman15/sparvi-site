@@ -17,6 +17,7 @@ from pathlib import Path
 import jsonld
 
 PREFIX = "cbb/teams/"
+PLAYER_PREFIX = "cbb/players/"       # the player pages (cbb_players.py, which imports this module)
 SITE_WORD = {"H": "Home", "A": "Away", "N": "Neutral"}
 TITLE_BUDGET = 60 - len(" – Sparvi")
 
@@ -120,17 +121,24 @@ def shot_pct(p: list, made: str, tried: str) -> str:
     return "—" if p[F[tried]] < MIN_ATTEMPTS else f"{100 * p[F[made]] / p[F[tried]]:.1f}%"
 
 
+LEADS = {"pts": "points", "reb": "rebounds", "ast": "assists"}
+
+
+def leading(players: list[list]) -> dict[str, list]:
+    """{stat: the player who leads the team in it per game}, among players in at least half of the games its busiest
+    player has played (so one big night off the bench leads nothing)."""
+    need = max(p[F["g"]] for p in players) / 2
+    pool = [p for p in players if p[F["g"]] >= need]
+    return {k: max(pool, key=lambda p: (p[F[k]] / p[F["g"]], -p[F["id"]])) for k in LEADS}
+
+
 def leaders(players: list[list]) -> str:
     """One sentence naming who leads the team in points, rebounds and assists a game, among players in at least half
     of the games its busiest player has played (so one big night off the bench leads nothing)."""
     if not players:
         return ""
-    need = max(p[F["g"]] for p in players) / 2
-    pool = [p for p in players if p[F["g"]] >= need]
-    said = []
-    for k, word in (("pts", "points"), ("reb", "rebounds"), ("ast", "assists")):
-        top = max(pool, key=lambda p: (p[F[k]] / p[F["g"]], -p[F["id"]]))
-        said.append((top[F["name"]], f"{per_game(top, k)} {word}"))
+    top = leading(players)
+    said = [(top[k][F["name"]], f"{per_game(top[k], k)} {word}") for k, word in LEADS.items()]
     by: dict[str, list[str]] = {}
     for name, what in said:
         by.setdefault(name, []).append(what)
@@ -138,13 +146,15 @@ def leaders(players: list[list]) -> str:
     return "Per game: " + "; ".join(f"{name} leads the team with {join(xs)}" for name, xs in by.items()) + "."
 
 
-def players_html(players: list[list] | None, through: str) -> str:
+def players_html(players: list[list] | None, through: str, links: dict | None = None) -> str:
     """The team's players this season (CBB-ROSTER): who leads it, then each player's games, starts and per-game line and
     shooting, most minutes first. Nothing when the file has no players for the team (before its first game)."""
     if not players:
         return ""
     shown = players[:PLAYERS_SHOWN]
-    rows = [[e(p[F["name"]]), e(p[F["pos"]] or "—"), str(p[F["g"]]), str(p[F["gs"]]), per_game(p, "min"), per_game(p, "pts"), per_game(p, "reb"),
+    links = links or {}
+    who = lambda p: f'<a href="/{PLAYER_PREFIX}{links[str(p[F["id"]])]}/">{e(p[F["name"]])}</a>' if str(p[F["id"]]) in links else e(p[F["name"]])   # noqa: E731
+    rows = [[who(p), e(p[F["pos"]] or "—"), str(p[F["g"]]), str(p[F["gs"]]), per_game(p, "min"), per_game(p, "pts"), per_game(p, "reb"),
              per_game(p, "ast"), shot_pct(p, "fgm", "fga"), shot_pct(p, "tpm", "tpa"), shot_pct(p, "ftm", "fta")] for p in shown]
     more = len(players) - len(shown)
     return (f'<h2 id="players">Players</h2><p>{e(leaders(players))}</p>'
@@ -161,7 +171,7 @@ def opp_link(g: list, slugs: dict) -> str:
 
 
 def body(t: dict, games: list, slugs: dict, mates: list[dict], n: int, label: str, through: str, ap_date: str | None = None,
-         players: list[list] | None = None) -> str:
+         players: list[list] | None = None, links: dict | None = None) -> str:
     played = [g for g in games if g[4] in ("final", "no score")]
     ahead = [g for g in games if g[4] in ("scheduled", "postponed")]
     out = [f'<p class="kicker">{e(label)} · {conf_link(t["conf"])}</p>',
@@ -176,7 +186,7 @@ def body(t: dict, games: list, slugs: dict, mates: list[dict], n: int, label: st
                    ["Offense", "Points scored above average per 100 possessions", sgn(t["off"]), f"{t['off_rank']} of {n}"],
                    ["Defense", "Points prevented above average per 100 possessions", sgn(t["def"]), f"{t['def_rank']} of {n}"],
                    ["Tempo", "Possessions per 40 minutes against an average opponent", f"{t['tempo']:.1f}", "—"]]),
-           players_html(players, through)]
+           players_html(players, through, links)]
     if played:
         rows = []
         for g in played:
@@ -212,6 +222,8 @@ def build(data: Path) -> list[dict]:
     teams = sorted(ratings["teams"], key=lambda t: t["team"])
     pf = data / "team_players.json"                 # CBB-ROSTER: absent until the first morning's export after it shipped
     players = json.loads(pf.read_text(encoding="utf-8"))["teams"] if pf.exists() else {}
+    uf = data / "player_urls.json"                  # CBB-PLAYERS: a player with a page of his own is linked to it
+    links = {k: v[-1] for k, v in json.loads(uf.read_text(encoding="utf-8")).items()} if uf.exists() else {}
     n, label, through, ap_date = len(teams), meta["season_label"], ratings["through"], ratings.get("ap_date")
     slugs = {t["id"]: t["slug"] for t in teams}
     by_conf: dict[str, list[dict]] = {}
@@ -223,7 +235,7 @@ def build(data: Path) -> list[dict]:
         mates = sorted((m for m in by_conf[t["conf"]] if m["id"] != t["id"]), key=lambda m: m["rank"])
         u = f"{jsonld.BASE}{path(t['slug'])}/"
         pages.append({"path": path(t["slug"]), "title": title, "h1": f"{t['team']} basketball", "desc": desc,
-                      "body": body(t, games.get(str(t["id"]), []), slugs, mates, n, label, through, ap_date, players.get(str(t["id"]))),
+                      "body": body(t, games.get(str(t["id"]), []), slugs, mates, n, label, through, ap_date, players.get(str(t["id"])), links),
                       "ld": jsonld.sports_team(u, t["team"], "Basketball", t["conf"]),
                       "og": {"title": t["team"], "kicker": f"College basketball · {label}", "sub": f"{t['conf']} · {t['w']}–{t['l']}",
                              "stats": [("Net rating", sgn(t["net"])), ("Rank", f"{t['rank']} of {n}")]}})

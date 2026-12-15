@@ -101,6 +101,11 @@ def cfb_players():
     return out
 
 
+def cbb_players():
+    cq = load("cbb_players")
+    return [("cbb player", "", None, t["title"], t["desc"]) for t in cq.build(DATA / "cbb")[0]]      # none until the registry is published
+
+
 def cbb_teams():
     ct = load("cbb_teams")
     if not (DATA / "cbb" / "team_games.json").exists():
@@ -113,7 +118,7 @@ def cbb_teams():
 @pytest.fixture(scope="module")
 def pages():
     bp, players, season = baseball_players()
-    return bp + baseball_teams(players, season) + nfl_teams() + cfb_teams() + cfb_players() + cbb_teams()
+    return bp + baseball_teams(players, season) + nfl_teams() + cfb_teams() + cfb_players() + cbb_teams() + cbb_players()
 
 
 def test_every_generator_is_built(pages):

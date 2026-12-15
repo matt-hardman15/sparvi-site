@@ -68,10 +68,10 @@ def sports_team(url: str, name: str, sport: str, member_of: str | None = None, p
     return out
 
 
-def profile_page(url: str, name: str, teams: list[str], modified: str | None = None) -> dict:
+def profile_page(url: str, name: str, teams: list[str], modified: str | None = None, sport: str = "Baseball") -> dict:
     person = {"@type": "Person", "name": name, "url": url}
     if teams:
-        person["affiliation"] = [{"@type": "SportsTeam", "name": t, "sport": "Baseball"} for t in teams]
+        person["affiliation"] = [{"@type": "SportsTeam", "name": t, "sport": sport} for t in teams]
     out = {"@type": "ProfilePage", "url": url, "mainEntity": person}
     if modified:
         out["dateModified"] = modified

@@ -453,6 +453,14 @@ def act_cbb_team(p):
     assert "Duke" in p.locator("h1").text_content() and "net rating" in p.text_content(".page-summary")
     assert p.locator("table.s-table").count() >= 2 and p.locator("table.s-table a[href*='/cbb/teams/']").count() >= 3
     assert p.locator("a[href*='/cbb/tools/team-ratings.html']").count() >= 1 and p.locator("script[src*='plot']").count() == 0
+    # CBB-PLAYERS: once the players' addresses are published, the table links each one's page: plain HTML with his seasons.
+    who = p.locator("#players + p + .s-table-wrap a[href*='/cbb/players/']")
+    if who.count():
+        name = who.first.text_content()
+        who.first.click(); p.wait_for_load_state("networkidle")
+        assert "/cbb/players/" in p.url and name in p.locator("h1").text_content() and name in p.text_content(".page-summary")
+        assert p.locator("#seasons + .s-table-wrap tbody tr").count() >= 1 and p.locator("#shooting + .s-table-wrap tbody tr").count() >= 1
+        assert p.locator("a[href*='/cbb/teams/duke/']").count() >= 2 and p.locator("script[src*='plot']").count() == 0
 
 
 def act_learn_hub(p):

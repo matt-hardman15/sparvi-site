@@ -109,6 +109,9 @@ def run(suite: Suite) -> None:
         pb, n_p = player_problems(tp, rows, games)
         suite.check(TEAMS, "Every player's season line is one he could have, and a team's players score what the team scored",
                     not pb and tp.get("through") == d["through"], pb[0] if pb else f"{n_p:,} players through {tp.get('through')}")
+        if suite.path(f"{DATA}/player_urls.json").exists():
+            ub = player_url_problems(suite.load(f"{DATA}/player_urls.json"), tp)
+            suite.check(TEAMS, "Every player with 100 minutes has a page address of his own", not ub, ub[0] if ub else "")
     ids = {r["id"] for r in rows}
     lost = [r["team"] for r in rows for g in games.get(str(r["id"]), []) if g[1] is not None and g[1] not in ids]
     suite.check(TEAMS, "Every linked opponent is a team with a page", not lost, f"e.g. {lost[0]}" if lost else "")
@@ -129,6 +132,27 @@ def run(suite: Suite) -> None:
     ap_poll(suite, d, rows)
     three_point(suite, {r["id"]: r for r in rows})
     tempo(suite)
+
+
+PAGE_MINUTES = 100            # cbb/export_site_data.py: the minutes at which a player gets a page
+
+
+def player_url_problems(reg: dict, doc: dict) -> list[str]:
+    """What is wrong with the player pages' addresses (CBB-PLAYERS): every player with a page's worth of minutes this
+    season has one; an address is the player's name and his id, and no two players share one."""
+    bad = []
+    k_id, k_name, k_min = (PLAYER_FIELDS.index(k) for k in ("id", "name", "min"))
+    for ps in doc["teams"].values():
+        bad += [f"{p[k_name]} has {p[k_min]} minutes and no address" for p in ps if p[k_min] >= PAGE_MINUTES and str(p[k_id]) not in reg]
+    seen: dict[str, str] = {}
+    for pid, paths in reg.items():
+        if not paths or len(set(paths)) != len(paths):
+            bad.append(f"player {pid}: addresses {paths}")
+        for path in paths:
+            if not path.endswith(f"-{pid}") or not all(c.isdigit() or "a" <= c <= "z" or c == "-" for c in path) or path in seen:
+                bad.append(f"player {pid}: address {path!r}" + (f" is also player {seen[path]}'s" if path in seen else ""))
+            seen[path] = pid
+    return bad
 
 
 def ap_poll(suite: Suite, d: dict, rows: list[dict]) -> None:
