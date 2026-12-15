@@ -285,7 +285,7 @@ def libs(shell: str, team: bool) -> str:
 
 
 def fill(shell: str, title: str, h1: str, desc: str, body_html: str, canonical: str, noindex: bool, head: str = "") -> str:
-    out = libs(shell, team=canonical.startswith((f"{BASE}baseball/teams/", f"{BASE}{ct.PREFIX}", f"{BASE}{cp.PREFIX}", f"{BASE}{cg.PREFIX}", f"{BASE}{cd.PATH}/")))
+    out = libs(shell, team=canonical.startswith((f"{BASE}baseball/teams/", f"{BASE}{ct.PREFIX}", f"{BASE}{cp.PREFIX}", f"{BASE}{cg.PREFIX}")))
     out = out.replace("ZZTITLEZZ", e(title)).replace("ZZHONEZZ", e(h1)).replace("ZZDESCRIPTIONZZ", e(desc))
     out = out.replace("ZZBODYZZ", body_html)
     head = f'<link rel="canonical" href="{canonical}">' + ('\n<meta name="robots" content="noindex">' if noindex else "") \
@@ -599,7 +599,7 @@ def main() -> int:
     for t in cd.build(draft_data):
         d = OUT / t["path"]
         d.mkdir(parents=True, exist_ok=True)
-        (d / "index.html").write_text(fill(shell, t["title"], t["h1"], t["desc"], t["body"], f"{BASE}{t['path']}/", noindex=False),
+        (d / "index.html").write_text(fill(libs(shell, team=True), t["title"], t["h1"], t["desc"], t["body"], f"{BASE}{t['path']}/", noindex=False),
                                       encoding="utf-8", newline="\n")
         og.append({"page": f"{t['path']}/index.html", **t["og"]})
         ddate = max(x for x in (git_date(["site/data/cfb/draft.json"]), git_date(["site/build/cfb_draft.py"]), "1970-01-01") if x)
