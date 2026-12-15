@@ -446,6 +446,17 @@ def act_cbb_conference(p):
     assert p.locator("ul.team-index a[href*='/cbb/conferences/']").count() >= 25 and p.locator("script[src*='plot']").count() == 0
 
 
+def act_cbb_leaders(p):
+    """CBB-LEADERS: a statistic's top 100 as plain HTML, each player with his team, and the way to the other lists."""
+    assert "scoring leaders" in p.locator("h1").text_content() and "leads Division I" in p.text_content(".page-summary")
+    assert p.locator("table.s-table tbody tr").count() >= 50 and p.locator("table.s-table a[href*='/cbb/teams/']").count() >= 50
+    assert p.locator("a[href*='/cbb/leaders/']").count() >= 10 and p.locator("script[src*='plot']").count() == 0
+
+
+def act_cbb_leaders_index(p):
+    assert p.locator("table.s-table tbody tr").count() >= 10 and p.locator("table.s-table a[href*='/cbb/leaders/']").count() >= 10
+
+
 def act_cbb_conferences_index(p):
     assert p.locator("table.s-table tbody tr").count() >= 25 and p.locator("table.s-table a[href*='/cbb/conferences/']").count() >= 25
 
@@ -1613,6 +1624,8 @@ PAGES = [
     ("cbb-teams", "/cbb/teams/", act_cbb_teams_index),
     ("cbb-team", "/cbb/teams/duke/", act_cbb_team),
     ("cbb-conferences", "/cbb/conferences/", act_cbb_conferences_index),
+    ("cbb-leaders-index", "/cbb/leaders/", act_cbb_leaders_index),
+    ("cbb-leaders", "/cbb/leaders/points/", act_cbb_leaders),
     ("cbb-conference", "/cbb/conferences/acc/", act_cbb_conference),
     ("learn", "/learn/", act_learn_hub),
     ("learn-stuff-plus", "/learn/stuff-plus/", act_learn_stuff),

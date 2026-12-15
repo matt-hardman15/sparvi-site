@@ -16,6 +16,7 @@ import json
 import re
 from pathlib import Path
 
+import cbb_leaders as cl
 import cbb_teams as ct
 from cbb_teams import TITLE_BUDGET, e, long_day, ordinal, sgn
 
@@ -115,7 +116,7 @@ def titles(c: dict, label: str, n_conf: int) -> tuple[str, str]:
     return title, next((x for x in descs if 120 <= len(x) <= 155), descs[-1])
 
 
-def body(c: dict, rec: dict, every: list[dict], n: int, label: str, through: str, ap_date: str | None) -> str:
+def body(c: dict, rec: dict, every: list[dict], n: int, label: str, through: str, ap_date: str | None, leaders: str = "") -> str:
     short, full = name(c["conf"]), NAMES.get(c["conf"], (None, None))[1]
     order = standings(c["teams"], rec)
     rows = [[str(i + 1), f'<a href="/{ct.path(t["slug"])}/">{e(t["team"])}</a>', f"{rec[t['id']][0]}–{rec[t['id']][1]}", f"{t['w']}–{t['l']}",
@@ -141,6 +142,7 @@ def body(c: dict, rec: dict, every: list[dict], n: int, label: str, through: str
            f'<p><a href="/{ct.path(best_off["slug"])}/">{e(best_off["team"])}</a> has the conference\'s best offense ({sgn(best_off["off"])}, '
            f'{ordinal(best_off["off_rank"])} in Division I) and <a href="/{ct.path(best_def["slug"])}/">{e(best_def["team"])}</a> its best defense '
            f'({sgn(best_def["def"])}, {ordinal(best_def["def_rank"])}).</p>',
+           *([leaders] if leaders else []),      # its top three in points, rebounds and assists (CBB-LEADERS)
            '<h2 id="among">Among conferences</h2>',
            f"<p>By its teams' average net rating the {e(short)} is {ordinal(c['rank'])} of {len(every)} conferences.</p>",
            '<ul class="team-index">' + "".join(
@@ -162,11 +164,12 @@ def build(data: Path) -> list[dict]:
     if len({slug(c["conf"]) for c in every}) != len(every) or not all(slug(c["conf"]) for c in every):
         raise ValueError("cbb conferences: two conferences would share a page address, or one has none")
     pages = []
+    players, _, urls = cl.load(data)
     for c in every:
         short = name(c["conf"])
         title, desc = titles(c, label, len(every))
         pages.append({"path": path(c["conf"]), "title": title, "h1": f"{short} basketball standings", "desc": desc,
-                      "body": body(c, rec, every, n, label, through, ap_date),
+                      "body": body(c, rec, every, n, label, through, ap_date, cl.conference_section(c["teams"], players, urls, short)),
                       "og": {"title": f"{short} basketball", "kicker": f"College basketball · {label}", "sub": f"{len(c['teams'])} teams · standings and ratings",
                              "stats": [("Average net", sgn(round(c["avg"], 1))), ("Rank", f"{c['rank']} of {len(every)}")]}})
     rows = [[str(c["rank"]), link(c["conf"]), str(len(c["teams"])), sgn(round(c["avg"], 1)),
