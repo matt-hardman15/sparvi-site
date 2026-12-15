@@ -452,6 +452,13 @@ if not cs["first_time"]["mean"] < cs["experienced"]["mean"]:
 if not CA["style_carryover"]["D1"]["r_with_his_old_team"] > CA["style_carryover"]["D1"]["r_with_program_last_year"]:
     raise StaleProse("CFB carousel: 'a moving coach's pass-heaviness follows him more than it stays with the program' no longer holds.")
 
+# ---- Transfer classes against recruiting (TV-1; cfb/transfer_value/teams.py writes the results by hand) ----
+from cfb.transfer_value import export as TV  # noqa: E402
+
+tv_res = json.loads(TV.T.OUT.read_text(encoding="utf-8"))
+write_json(OUT / "transfer_classes.json", TV.document(tv_res))
+N.update(TV.numbers(tv_res))
+
 # ---- "Did the committee pick the best 12?" (cfb/cfp/selection.py, run by hand; frozen at selection day) ----
 C = json.loads((ROOT / "cfb" / "cfp" / "output" / "results.json").read_text(encoding="utf-8"))
 cs, hist, cg = C["season"], C["history"], C["games"]

@@ -1,0 +1,167 @@
+---
+title: "Three years of recruiting still outweigh one portal class"
+pagetitle: "Transfer portal vs. recruiting: which wins more?"
+description: "A strong portal class goes with a better college football team, but the last three high school classes go with more. Every team's classes, side by side."
+date: 2026-12-15
+categories: [College football, Transfer portal]
+image: thumb.png
+card-key: cfb.tv_gap
+card-prefix: "+"
+card-suffix: " pts"
+card-label: "more rating with strong recruiting than with a strong portal class"
+---
+
+::: {.finding}
+Between two teams that finished last season level, the one whose last three high school classes were a standard deviation stronger finished {{< meta cfb.tv_hs >}} points of [power rating](/cfb/tools/team-ratings.html) higher (90% interval {{< meta cfb.tv_hs_ci >}}). The same step up in incoming transfers went with {{< meta cfb.tv_in >}} points ({{< meta cfb.tv_in_ci >}}), and the same step up in talent lost to the portal went with a rating {{< meta cfb.tv_out >}} points lower ({{< meta cfb.tv_out_ci >}}). That is {{< meta cfb.tv_n >}} team-seasons, {{< meta cfb.tv_first >}} to {{< meta cfb.tv_last >}}.
+:::
+
+::: {.so-what}
+- **Judge a portal class with its losses.** Talent lost has gone with about as big a drop as talent added has with a rise, so a top-ranked incoming class that replaces a big exodus may leave a team where it was.
+- **Don't expect a portal class to make up for thin recruiting.** Recruiting's edge held in the power conferences and in both sets of seasons checked.
+- **More transfers is not better by itself.** Teams that added {{< meta cfb.tv_big_from >}} or more finished {{< meta cfb.tv_big_points >}} points from where last season's rating put them ({{< meta cfb.tv_big_ci >}}), which is not clearly different from zero.
+:::
+
+## What each class goes with
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c1"></div>
+  <div id="rel" class="plot-host"></div>
+  <p class="caption" id="cap1"></p>
+</div>
+```
+
+All four are estimated together with last season's rating. A portal class is one offseason and the recruiting figure is three, so this compares what a roster is built from, not one year's work against another's. The newest high school class, mostly freshmen, shows nothing measurable yet: {{< meta cfb.tv_new >}} points ({{< meta cfb.tv_new_ci >}}).
+
+## Every team's classes this season
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c2"></div>
+  <div id="teams" class="plot-host"></div>
+  <p class="caption" id="cap2"></p>
+  <div id="t2"></div>
+</div>
+```
+
+## Is getting the most out of transfers a skill?
+
+Not so far. Of {{< meta cfb.tv_skill_n >}} offensive skill players who moved to an FBS team from {{< meta cfb.tv_skill_first >}} to {{< meta cfb.tv_skill_last >}}, {{< meta cfb.tv_skill_rate >}} won a role in their first season. Some programs did better than that with similar players, but doing so in the first two years said nothing about the next two: across {{< meta cfb.tv_carry_n >}} programs the correlation was {{< meta cfb.tv_carry_r >}} ({{< meta cfb.tv_carry_ci >}}). With a handful of players each, a real but small skill could be missed. A program at the top of this table has a good record, not a proven method.
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c3"></div>
+  <div id="t3"></div>
+  <p class="caption" id="cap3"></p>
+</div>
+<script>
+(async () => {
+  const S = Sparvi, f = S.fmt, U = S.urlState;
+  const [D, TEAMS] = await Promise.all([S.load("/data/cfb/transfer_classes.json"), S.load("/data/cfb/teams.json")]);
+  const info = Object.fromEntries(TEAMS.map(t => [t.id, t]));
+  const SCOPES = { fbs: "All FBS", power4: "Power conferences" };
+  const a = D.seasons, PARTS = { all: "All seasons", fit: `${a.fit[0]}–${a.fit.at(-1)}`, check: `${a.check[0]}–${a.check.at(-1)}` };
+  const KINDS = { hs_prior3: "Last three recruiting classes", in: "Transfers added", hs_new: "Newest recruiting class", out: "Players lost to the portal" };
+  const SHORT = { hs_prior3: "Last 3 recruit classes", in: "Transfers added", hs_new: "Newest recruits", out: "Lost to the portal" };
+  const PICK = { in: "Transfers added", out: "Players lost", hs_prior3: "Recruiting, last three classes" };
+  const DEF = { scope: "fbs", part: "all", cls: "in", conf: "all" };
+  const confs = [...new Set(D.teams.map(t => t.conf))].sort();
+  const get = (k, ok) => (ok(U.get(k)) ? U.get(k) : DEF[k]);
+  const st = { scope: get("scope", v => SCOPES[v]), part: get("part", v => PARTS[v]), cls: get("cls", v => PICK[v]), conf: get("conf", v => confs.includes(v)) };
+  const save = () => U.set({ ...st }, DEF);
+  const sgn = (v, d = 1) => (v > 0 ? "+" : v < 0 ? "−" : "") + f.num(Math.abs(v), d);
+  const link = id => S.cfbTeamLink(info[id], info[id] ? info[id].name : id);
+
+  // One scale for every scope and set of seasons.
+  const every = Object.values(D.relation).flatMap(s => Object.values(s)).flatMap(p => Object.keys(KINDS).flatMap(k => p[k].ci90));
+  const dom = [Math.floor(Math.min(...every)), Math.ceil(Math.max(...every))];
+  document.getElementById("c1").replaceChildren(
+    S.el("label", {}, "Teams", S.seg(Object.entries(SCOPES), st.scope, v => { st.scope = v; rel(); })),
+    S.el("label", {}, "Seasons", S.seg(Object.entries(PARTS), st.part, v => { st.part = v; rel(); })));
+  function rel() {
+    const p = D.relation[st.scope][st.part], rows = Object.keys(KINDS).map(k => ({ k, v: p[k].points, lo: p[k].ci90[0], hi: p[k].ci90[1] }));
+    S.plot(document.getElementById("rel"), w => Plot.plot({ ...S.plotDefaults(w), height: 230, marginLeft: w < 500 ? 145 : 200, marginBottom: 45,
+      x: { label: w < 500 ? "Points of rating →" : "Points of rating for a class one standard deviation stronger →", domain: dom, grid: true },
+      y: { label: null, domain: rows.map(d => d.k), tickFormat: k => (w < 500 ? SHORT : KINDS)[k], tickSize: 0 },
+      marks: [Plot.ruleX([0], { stroke: "#16181d" }), Plot.link(rows, { x1: "lo", x2: "hi", y1: "k", y2: "k", stroke: "#8a8b8f", strokeWidth: 2 }),
+        Plot.dot(rows, { x: "v", y: "k", r: 6, fill: "#0f5257" }),
+        Plot.tip(rows, Plot.pointer({ x: "v", y: "k", title: d => `${KINDS[d.k]}\n${sgn(d.v)} points (90% interval ${sgn(d.lo)} to ${sgn(d.hi)})` }))] }));
+    document.getElementById("cap1").textContent = `${SCOPES[st.scope]}, ${st.part === "all" ? `${a.fit[0]} to ${a.check.at(-1)}` : PARTS[st.part]}: ${f.int(p.team_seasons)} team-seasons. `
+      + `Each dot is the difference in final power rating that went with a class one standard deviation stronger, between teams with the same rating last season and the same other classes. Lines are 90% intervals; one that crosses zero shows no clear link.`;
+    save();
+  }
+
+  // This season. The axes are fixed over every class and conference.
+  const xs = D.teams.flatMap(t => Object.keys(PICK).map(k => t[k])), xd = [Math.floor(Math.min(...xs) * 2) / 2, Math.ceil(Math.max(...xs) * 2) / 2];
+  const ym = Math.ceil(Math.max(...D.teams.map(t => Math.abs(t.change))) / 5) * 5;
+  let q = "", table = null;
+  document.getElementById("c2").replaceChildren(
+    S.el("label", {}, "Class", S.seg(Object.entries(PICK), st.cls, v => { st.cls = v; teams(); })),
+    S.select("Conference", [["all", "All conferences"], ...confs.map(c => [c, c])], st.conf, v => { st.conf = v; teams(); }),
+    S.search("Search", "Find a team", v => { q = v; teams(); }));
+  function teams() {
+    const on = t => (st.conf === "all" || t.conf === st.conf) && (!q || t.team.toLowerCase().includes(q));
+    const shown = D.teams.filter(on), k = st.cls;
+    S.plot(document.getElementById("teams"), w => Plot.plot({ ...S.plotDefaults(w), height: Math.min(460, Math.max(330, w * 0.55)), grid: true, marginBottom: 45,
+      x: { label: w < 500 ? `${PICK[k]} (std. deviations) →` : `${PICK[k]}: standard deviations from the average team →`, domain: xd }, y: { label: "↑ Rating change from last season (points)", domain: [-ym, ym] },
+      marks: [Plot.ruleY([0], { stroke: "#8a8b8f" }), Plot.ruleX([0], { stroke: "#8a8b8f", strokeDasharray: "4,4" }),
+        Plot.dot(D.teams, { x: k, y: "change", r: 5, fill: "#0f5257", fillOpacity: t => (on(t) ? 0.75 : 0.1), clip: true }),
+        Plot.tip(shown, Plot.pointer({ x: k, y: "change", title: t => `${t.team}\nRating ${sgn(t.power)} (${sgn(t.change)} from last season)\nAdded ${t.in_n}, lost ${t.out_n}\nClass ranks: portal #${t.in_rank}, recruiting #${t.hs_prior3_rank}` }))] }));
+    document.getElementById("cap2").textContent = `Each dot is a team, ${a.current} season through week ${a.current_through_week}; ${shown.length} shown. Right: a stronger class (for players lost, more talent gone). Up: a better rating than last season. `
+      + `Look at how loosely the dots follow any slope: one class says little about one team's season.`;
+    const cols = [
+      { key: "team", label: "Team", align: "l", html: r => link(r.team), sortVal: r => r.team },
+      { key: "in_rank", label: "Portal class", fmt: v => "#" + v, title: "Rank of the transfers added, by the sum of the best 25 ratings" },
+      { key: "out_rank", label: "Portal losses", fmt: v => "#" + v, title: "Rank of the players lost, the most talent lost first" },
+      { key: "hs_prior3_rank", label: "Recruiting", fmt: v => "#" + v, title: "Rank of the last three high school classes before this season's" },
+      { key: "in_n", label: "Added", fmt: f.int }, { key: "out_n", label: "Lost", fmt: f.int },
+      { key: "power", label: "Rating", fmt: v => sgn(v) }, { key: "change", label: "Change", fmt: v => sgn(v), title: "From last season's final rating" }];
+    table ||= S.table(document.getElementById("t2"), cols, { sortKey: "in_rank", desc: false, pageSize: 25 });
+    table.update(shown);
+    save();
+  }
+
+  const P = D.programs;
+  P.rows.forEach(r => { r.diff = r.won - r.expected; });
+  const pt = S.table(document.getElementById("t3"), [
+    { key: "team", label: "Program", align: "l", html: r => link(r.team), sortVal: r => r.team },
+    { key: "n", label: "Transfers", fmt: f.int }, { key: "won", label: "Won a role", fmt: f.int },
+    { key: "expected", label: "Expected", fmt: v => f.num(v, 1), title: "From the rate for players at the same position and level with a similar rating" },
+    { key: "diff", label: "Difference", fmt: v => sgn(v) }], { sortKey: "diff", desc: true, pageSize: 15 });
+  const prog = v => pt.update(P.rows.filter(r => r.team.toLowerCase().includes(v)));
+  document.getElementById("c3").replaceChildren(S.search("Search", "Find a program", prog));
+  document.getElementById("cap3").textContent = `Quarterbacks, running backs, receivers and tight ends who transferred in, ${P.carry.first[0]} to ${P.carry.second[1]}; programs with at least ${P.min}. `
+    + `"Won a role" means a regular share of the offense in the first season (the method has the cutoffs). A record of what happened, not a forecast.`;
+  rel(); teams(); prog("");
+})();
+</script>
+```
+
+## Does it help a forecast?
+
+Relations fitted on {{< meta cfb.tv_first >}} to {{< meta cfb.tv_fit_last >}} were used to forecast each team's rating in {{< meta cfb.tv_check_first >}} and {{< meta cfb.tv_last >}}. Last season's rating alone missed by {{< meta cfb.tv_mae_last >}} points. Adding recruiting cut the miss by {{< meta cfb.tv_gain_hs >}} ({{< meta cfb.tv_gain_hs_ci >}}). Adding the portal classes instead cut it by {{< meta cfb.tv_gain_portal >}} ({{< meta cfb.tv_gain_portal_ci >}}), which is not clearly an improvement. Using everything, the miss was {{< meta cfb.tv_mae_all >}}. Among power-conference teams alone, neither improved the forecast clearly.
+
+## What about money?
+
+No one publishes what each program spent on transfers. [The Athletic](https://www.nytimes.com/athletic/interactive/college-football-nil-spending-budgets/) estimated whole roster budgets for this season. Across {{< meta cfb.tv_bud_n >}} teams, bigger budgets went with better ratings: a correlation of {{< meta cfb.tv_bud_r >}} ({{< meta cfb.tv_bud_r_ci >}}). But they matched last season's ratings even more closely, {{< meta cfb.tv_bud_last >}} ({{< meta cfb.tv_bud_last_ci >}}): good programs have more to spend. Between teams level last season, the correlation was {{< meta cfb.tv_bud_given >}} ({{< meta cfb.tv_bud_given_ci >}}), or {{< meta cfb.tv_bud_pts >}} points for each extra $10 million ({{< meta cfb.tv_bud_pts_ci >}}). One season of estimates can't show that spending more made a team better.
+
+For the players behind these classes, see the [transfer portal page](/cfb/players/) and [which transfers start](/cfb/which-transfers-start/).
+
+<details class="method" id="method">
+<summary>Method, data, and limits</summary>
+
+**Data.** Transfer portal entries, high school recruiting classes and player ratings from [CollegeFootballData.com](https://collegefootballdata.com); ratings of teams are Sparvi's. The {{< meta cfb.tv_last >}} season is through week {{< meta cfb.tv_week >}}, before the bowls. Roster budgets are The Athletic's estimates, with one team's from a later report.
+
+**Class strength.** The sum of a class's 25 best player ratings above 0.80, then standardized within the season. An unrated player adds nothing. The average FBS team added {{< meta cfb.tv_added_first >}} transfers in {{< meta cfb.tv_first >}}, {{< meta cfb.tv_rated_first >}} of them rated, and {{< meta cfb.tv_added_last >}} in {{< meta cfb.tv_last >}}, {{< meta cfb.tv_rated_last >}} of them rated.
+
+**The comparison.** One regression of a team's final rating on last season's rating and the four class strengths. The gap between prior recruiting and incoming transfers was {{< meta cfb.tv_gap >}} points ({{< meta cfb.tv_gap_ci >}}) over all seasons and {{< meta cfb.tv_gap_check >}} ({{< meta cfb.tv_gap_check_ci >}}) in {{< meta cfb.tv_check_first >}} and {{< meta cfb.tv_last >}}. In the power conferences ({{< meta cfb.tv_p4_n >}} team-seasons) recruiting went with {{< meta cfb.tv_p4_hs >}} points ({{< meta cfb.tv_p4_hs_ci >}}) and transfers with {{< meta cfb.tv_p4_in >}} ({{< meta cfb.tv_p4_in_ci >}}). Intervals come from {{< meta cfb.tv_boot >}} resamples of teams.
+
+**Programs.** A player won a role if he was his team's main quarterback (half the work or more), its top back or at 35% of the backs' work, among its top three receivers with at least 12%, or among its top two tight ends with at least 8%. Each player's chance of winning a role is the rate for his position, the level he moved to and his rating group. The carry-over figure uses programs with at least {{< meta cfb.tv_carry_min >}} such transfers in each half.
+
+**What it can't tell you.** These are associations, not effects. Good programs recruit well year after year, and last season's rating does not capture all of that, so some of recruiting's edge is the program's. The class score ignores position and fit. It can't see players who stayed, coaching changes or injuries. Linemen and defenders are in the class scores but not in the program table.
+
+Data provided by CollegeFootballData.com. Sparvi is not affiliated with the NCAA, any conference, or any school.
+
+**Model version.** {{< meta models.cfb_power_rating >}} ({{< meta models.cfb_power_rating_status >}}).
+
+</details>
