@@ -252,7 +252,9 @@ def test_the_players_check_passes_a_real_looking_file_and_fails_each_doctored_on
     swap = lambda **kw: [player(**kw), *team[1:]]                                               # noqa: E731
     doctored = {
         "more starts than games": swap(gs=7), "more makes than tries": swap(fgm=71, pts=170), "more threes than shots": swap(tpa=71),
-        "points that are not his makes added up": swap(pts=97), "fifty minutes a game": swap(min=300), "fifty points a game": swap(pts=300, fgm=136, fga=140),
+        "fifty minutes a game": swap(min=300), "fifty points a game": swap(pts=300, fgm=136, fga=140),
+        "ninety points in his one game": swap(g=1, gs=1, min=40, pts=90, fgm=40, fga=45, tpm=10, tpa=12, ftm=0, fta=0),
+        "points that are not the makes added up, for every player": [[*x[:6], x[6] + 1, *x[7:]] for x in team],
         "no name": swap(name=""), "no game": swap(g=0, gs=0), "a negative count": swap(tov=-1), "one player twice": [team[0], team[0], *team[1:]],
         "fewest minutes first": team[::-1], "four players after six games": team[:4], "a team not rated": None,
         "players with more points than the team scored": [player(pts=206, fgm=89, fga=150), *team[1:]],
@@ -263,3 +265,8 @@ def test_the_players_check_passes_a_real_looking_file_and_fails_each_doctored_on
         d = {"fields": F, "teams": {"8": team}} if ps is None else doc(ps)
         assert suite_cbb.player_problems(d, rows, games)[0], what
     assert suite_cbb.player_problems({"fields": F[:-1], "teams": {}}, rows, games)[0]            # another file's fields
+    # The source has a few lines whose points are not the makes added up: one such player is not a failure, and neither
+    # is a 44-point first game (per-game bounds are a season's, from the fifth game).
+    assert suite_cbb.player_problems(doc(swap(pts=97)), rows, games) == ([], 5)
+    debut = player(id=9, name="New Man", g=1, gs=1, min=38, pts=44, fgm=15, fga=22, tpm=6, tpa=9, ftm=8, fta=9)
+    assert suite_cbb.player_problems(doc([*team, debut]), rows, games) == ([], 6)
