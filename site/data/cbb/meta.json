@@ -1,9 +1,9 @@
 {
  "season": 2027,
  "season_label": "2026–27",
- "through": "2026-12-12",
+ "through": "2026-12-13",
  "teams": 365,
- "games": 1814,
+ "games": 1842,
  "league_efficiency": 107.3,
  "league_tempo": 68.5,
  "home_court_points": 3.1,
@@ -42,12 +42,12 @@
   "WCC"
  ],
  "matchup": {
-  "efficiency": 107.269,
-  "tempo": 68.51,
-  "home_court": 2.261,
+  "efficiency": 107.301,
+  "tempo": 68.496,
+  "home_court": 2.263,
   "margin_sd": 11.51
  },
- "ap_date": "2026-12-07",
+ "ap_date": "2026-12-14",
  "model": {
   "model": "cbb_team_rating",
   "version": "1.0.0",
