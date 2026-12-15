@@ -1,10 +1,16 @@
 {
  "sport": "cfb",
  "ok": true,
- "n_checks": 43,
+ "n_checks": 44,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
+  {
+   "tool": "Transfer price article",
+   "name": "Returns, ranks and prices agree, and no pay figure sits beside a player's name",
+   "ok": true,
+   "detail": "2,958 transfers, 397 named"
+  },
   {
    "tool": "Team ratings",
    "name": "blend weights are published and positive",

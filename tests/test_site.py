@@ -1468,6 +1468,35 @@ def act_cfb_former_team(p):
     assert opts[0] == "2017" and "2026" not in opts
 
 
+def act_cfb_transfer_price(p):
+    """TV-2: every position and ranking group on one scale a measure; a dot a ranked player; no price beside a name."""
+    import json
+    d = json.loads((ROOT / "site/data/cfb/transfer_price.json").read_text(encoding="utf-8"))
+    assert "points" in p.text_content(".finding") and "?meta" not in p.text_content("main")
+    ticks = lambda host, axis: p.eval_on_selector_all(f"{host} svg [aria-label='{axis}-axis tick label'] text", "e => e.map(t => t.textContent).join('|')")  # noqa: E731
+    dots = lambda who: sum("vor" in c for ts in d["tiers"][who].values() for c in ts.values())  # noqa: E731
+    assert p.locator("#tiers svg circle").count() == dots("all") == 16
+    x = ticks("#tiers", "x")
+    seg(p, "#c1", "Had a role last season")
+    assert query(p)["who"] == "had_role" and ticks("#tiers", "x") == x
+    seg(p, "#c1", "Won a role")
+    assert query(p)["m"] == "won_role" and p.locator("#tiers svg circle").count() == dots("had_role")
+    seg(p, "#c1", "Joined the Group of Five")
+    assert p.locator("#tiers svg circle").count() == dots("g5") < 16 and "fewer than" in p.text_content("#cap1")
+    x = ticks("#per", "x")
+    seg(p, "#c2", "ESPN, 2026")
+    assert query(p)["s"] == "e26" and ticks("#per", "x") == x and p.locator("#per svg circle").count() == 4
+    ranked = [r for r in d["players"] if r["rank"] and r["rank"] <= 50]
+    y = ticks("#class", "y")
+    seg(p, "#c3", "TE")
+    assert p.locator("#class svg circle").count() == sum(r["pos"] == "TE" for r in ranked) and ticks("#class", "y") == y
+    assert rows(p, "#t3") == min(20, sum(r["pos"] == "TE" for r in d["players"])) and "$" not in p.text_content("#t3")
+    seg(p, "#c3", "QB")
+    p.fill("#c3 input", "mendoza")
+    assert rows(p, "#t3") == 1 and "mendoza" not in p.url
+    assert "What it can" in p.text_content("#method")
+
+
 def act_cfb_loss_cost(p):
     assert "spots" in p.text_content(".finding")
     assert p.locator("#scatter svg circle").count() >= 100
@@ -1652,6 +1681,7 @@ PAGES = [
     ("cfb-portal-coming-window", "/cfb/tools/portal-board.html?win=2027", act_cfb_portal_coming),
     ("cfb-ranked-vs-good", "/cfb/ranked-vs-good/", act_cfb_article),
     ("cfb-what-a-loss-costs", "/cfb/what-a-loss-costs/", act_cfb_loss_cost),
+    ("cfb-transfer-portal-value", "/cfb/transfer-portal-value/", act_cfb_transfer_price),
     ("cfb-title-game-loss", "/cfb/title-game-loss/", act_cfb_title_loss),
     ("cfb-coaching-changes", "/cfb/coaching-changes/", act_cfb_carousel),
     ("cfb-which-transfers-start", "/cfb/which-transfers-start/", act_cfb_transfers),

@@ -1,0 +1,174 @@
+---
+title: "Quarterback is the portal's best buy, and half of them don't pay off"
+pagetitle: "Transfer portal value: which positions pay off?"
+description: "Top-ranked transfer quarterbacks return the most per dollar at survey prices, but half do no better than a backup. See every position and the 2025 class."
+date: 2026-12-15
+categories: [College football, Transfer portal]
+image: thumb.png
+card-key: cfb.tp_qb_per
+card-suffix: " pts"
+card-label: "returned per $1 million by a top-25 transfer quarterback"
+---
+
+::: {.finding}
+A quarterback ranked among the {{< meta cfb.tp_top >}} best transfers at his position returned {{< meta cfb.tp_qb >}} points above a backup in his first season with a power-conference program (90% interval {{< meta cfb.tp_qb_ci >}}). That is {{< meta cfb.tp_qb_per >}} points for each $1 million of what a survey said a starter costs, against {{< meta cfb.tp_rb_per >}} for running backs and {{< meta cfb.tp_wr_per >}} for receivers. But {{< meta cfb.tp_qb_zero >}} of those quarterbacks returned no more than a backup would have.
+:::
+
+::: {.so-what}
+- **Pay for the top of the quarterback list, not the middle.** In the power conferences, the first ten returned {{< meta cfb.tp_qb_a >}} points on average, numbers 11 to 25 returned {{< meta cfb.tp_qb_b >}}, and 26 to 50 returned {{< meta cfb.tp_qb_c >}}.
+- **Prefer the one who has already started.** A top-ten quarterback who held the job the season before returned {{< meta cfb.tp_qb_had >}} points ({{< meta cfb.tp_qb_had_ci >}}, {{< meta cfb.tp_qb_had_n >}} players); one who hadn't returned {{< meta cfb.tp_qb_not >}} ({{< meta cfb.tp_qb_not_ci >}}, {{< meta cfb.tp_qb_not_n >}} players).
+- **Don't pay a tight end for his catches.** The best-ranked returned {{< meta cfb.tp_te >}} points ({{< meta cfb.tp_te_ci >}}). His blocking isn't measured here.
+:::
+
+## What each ranking returned
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c1"></div>
+  <div id="tiers" class="plot-host"></div>
+  <p class="caption" id="cap1"></p>
+</div>
+```
+
+The return at quarterback is bigger because he touches the ball on every pass. It is also uneven: {{< meta cfb.tp_qb_tenth_n >}} of the {{< meta cfb.tp_qb_n >}} best-ranked quarterbacks produced {{< meta cfb.tp_qb_tenth >}} of the group's positive return.
+
+## What that is worth at survey prices
+
+No one publishes what each player was paid. ESPN and CBS Sports asked general managers and agents what a starter at each position costs. For the 2025 season, ESPN's range was {{< meta cfb.tp_qb_price >}} for a quarterback, {{< meta cfb.tp_rb_price >}} for a running back, {{< meta cfb.tp_wr_price >}} for a receiver and {{< meta cfb.tp_te_price >}} for a tight end. The chart divides the return by the middle of each range.
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c2"></div>
+  <div id="per" class="plot-host"></div>
+  <p class="caption" id="cap2"></p>
+</div>
+```
+
+Quarterbacks came out ahead of every other position at all three surveys' prices. CBS Sports also priced three levels of quarterback for 2026: {{< meta cfb.tp_cbs_high >}} or more at the top, {{< meta cfb.tp_cbs_average >}} for an average starter and {{< meta cfb.tp_cbs_low >}} at the low end. If those levels match the ranking groups above, which is an assumption, return fell faster than price going down the list, so the cheaper quarterback was not the better deal on average.
+
+## The {{< meta cfb.tp_named >}} class, by name
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c3"></div>
+  <div id="class" class="plot-host"></div>
+  <p class="caption" id="cap3"></p>
+  <div id="t3"></div>
+</div>
+<script>
+(async () => {
+  const S = Sparvi, f = S.fmt, U = S.urlState;
+  const [D, TEAMS, PATHS] = await Promise.all([S.load("/data/cfb/transfer_price.json"), S.load("/data/cfb/teams.json"), S.load("/data/cfb/player_urls.json")]);
+  const info = Object.fromEntries(TEAMS.map(t => [t.id, t]));
+  const POS = { QB: "Quarterbacks", RB: "Running backs", WR: "Receivers", TE: "Tight ends" }, G = Object.keys(POS);
+  const TIER = { top10: "1–10", "11to25": "11–25", "26to50": "26–50", rest: "Others" };
+  const WHO = { all: "All FBS", power: "Joined a power program", g5: "Joined the Group of Five", had_role: "Had a role last season", no_role: "No role last season" };
+  const MEAS = { vor: "Return", won_role: "Won a role" };
+  const SUR = { e25: ["ESPN 2025 typical", "ESPN, 2025"], c26: ["CBS Sports 2026 average", "CBS Sports, 2026"], e26: ["ESPN 2026 typical", "ESPN, 2026"] };
+  const DEF = { who: "all", m: "vor", s: "e25", pos: "QB", lvl: "all" };
+  const get = (k, ok) => (ok(U.get(k)) ? U.get(k) : DEF[k]);
+  const st = { who: get("who", v => WHO[v]), m: get("m", v => MEAS[v]), s: get("s", v => SUR[v]), pos: get("pos", v => POS[v]), lvl: get("lvl", v => ["Power", "G5"].includes(v)) };
+  const save = () => U.set({ ...st }, DEF);
+  const sgn = (v, d = 1) => (v > 0 ? "+" : v < 0 ? "−" : "") + f.num(Math.abs(v), d);
+  const money = v => (v >= 1e6 ? `$${v / 1e6}M` : `$${v / 1000}K`), pct = v => `${Math.round(100 * v)}%`;
+
+  // One scale a measure, over every group of players.
+  const cells = Object.values(D.tiers).flatMap(a => Object.values(a).flatMap(t => Object.values(t))).filter(c => c.vor);
+  const dom = { vor: [Math.floor(Math.min(...cells.map(c => c.vor.ci90[0])) / 5) * 5, Math.ceil(Math.max(...cells.map(c => c.vor.ci90[1])) / 5) * 5], won_role: [0, 1] };
+  document.getElementById("c1").replaceChildren(
+    S.el("label", {}, "Measure", S.seg(Object.entries(MEAS), st.m, v => { st.m = v; tiers(); })),
+    S.el("label", {}, "Players", S.seg(Object.entries(WHO), st.who, v => { st.who = v; tiers(); })));
+  function tiers() {
+    const m = st.m, rows = G.flatMap(g => Object.keys(TIER).map(t => { const c = D.tiers[st.who][g][t]; return c.vor ? { g, t, n: c.n, v: c[m].est, lo: c[m].ci90[0], hi: c[m].ci90[1] } : null; })).filter(Boolean);
+    const show = v => (m === "vor" ? `${sgn(v)} points` : pct(v));
+    S.plot(document.getElementById("tiers"), w => Plot.plot({ ...S.plotDefaults(w), height: 440, marginLeft: w < 500 ? 55 : 70, marginRight: w < 500 ? 34 : 100, marginBottom: 45,
+      x: { label: m === "vor" ? (w < 500 ? "Points above a backup →" : "Average points above a backup, first season →") : "Share who won a role →", domain: dom[m], grid: true, tickFormat: m === "vor" ? undefined : pct },
+      y: { label: null, domain: Object.keys(TIER), tickFormat: t => TIER[t], tickSize: 0 }, fy: { label: null, domain: G, tickFormat: g => (w < 500 ? g : POS[g]) },
+      marks: [Plot.ruleX([0], { stroke: "#16181d" }), Plot.link(rows, { fy: "g", x1: "lo", x2: "hi", y1: "t", y2: "t", stroke: "#8a8b8f", strokeWidth: 2 }),
+        Plot.dot(rows, { fy: "g", x: "v", y: "t", r: 5, fill: "#0f5257" }),
+        Plot.tip(rows, Plot.pointer({ fy: "g", x: "v", y: "t", title: d => `${POS[d.g]}, ranked ${TIER[d.t]}\n${show(d.v)} (90% interval ${show(d.lo)} to ${show(d.hi)})\n${f.int(d.n)} transfers` }))] }));
+    document.getElementById("cap1").textContent = `${WHO[st.who]}, classes ${D.classes.first} to ${D.classes.named}. Rows are a player's rank among the transfers at his position that year; "Others" are ranked lower or not rated. `
+      + (m === "vor" ? "Points are expected points above what a backup at the same position and level produces, over the season; a player who did not play counts as zero." : "A role is a regular share of the offense in the first season.") + (rows.length < 16 ? ` A group of fewer than ${D.min} players is left out.` : "") + " Lines are 90% intervals. Look at how fast each position falls away after the first ten.";
+    save();
+  }
+
+  const per = G.flatMap(g => Object.values(D.positions[g].price)).flatMap(p => p.ci90), pd = [Math.floor(Math.min(...per)), Math.ceil(Math.max(...per))];
+  document.getElementById("c2").replaceChildren(S.el("label", {}, "Survey", S.seg(Object.entries(SUR).map(([k, v]) => [k, v[1]]), st.s, v => { st.s = v; price(); })));
+  function price() {
+    const rows = G.map(g => { const p = D.positions[g].price[SUR[st.s][0]]; return { g, n: D.positions[g].n, v: p.per_million, lo: p.ci90[0], hi: p.ci90[1], range: `${money(p.low)} to ${money(p.high)}` }; });
+    S.plot(document.getElementById("per"), w => Plot.plot({ ...S.plotDefaults(w), height: 230, marginLeft: 110, marginBottom: 45,
+      x: { label: "Points above a backup per $1 million →", domain: pd, grid: true }, y: { label: null, domain: G, tickFormat: g => POS[g], tickSize: 0 },
+      marks: [Plot.ruleX([0], { stroke: "#16181d" }), Plot.link(rows, { x1: "lo", x2: "hi", y1: "g", y2: "g", stroke: "#8a8b8f", strokeWidth: 2 }), Plot.dot(rows, { x: "v", y: "g", r: 6, fill: "#0f5257" }),
+        Plot.tip(rows, Plot.pointer({ x: "v", y: "g", title: d => `${POS[d.g]}: ${sgn(d.v)} points per $1 million\n90% interval ${sgn(d.lo)} to ${sgn(d.hi)}\nSurvey range ${d.range}\n${d.n} transfers` }))] }));
+    document.getElementById("cap2").textContent = `The ${D.top} best-ranked transfers a year at each position who joined a power-conference program, ${D.classes.first} to ${D.classes.named}, at the ${SUR[st.s][1].replace(",", "")} survey's prices: ${rows.map(r => `${r.g} ${r.range}`).join(", ")}. `
+      + `Lines are 90% intervals for the return only. The surveys' ranges are wide and come from people with a side in the deals.`;
+    save();
+  }
+
+  const ranked = D.players.filter(r => r.rank && r.rank <= 50), ys = ranked.map(r => r.vor), yd = [Math.floor(Math.min(...ys) / 10) * 10, Math.ceil(Math.max(...ys) / 10) * 10];
+  let q = "", table = null;
+  document.getElementById("c3").replaceChildren(
+    S.el("label", {}, "Position", S.seg(G.map(g => [g, g]), st.pos, v => { st.pos = v; names(); })),
+    S.select("Level", [["all", "All FBS"], ["Power", "Power conferences"], ["G5", "Group of Five"]], st.lvl, v => { st.lvl = v; names(); }),
+    S.search("Search", "Find a player or team", v => { q = v; names(); }));
+  function names() {
+    const shown = D.players.filter(r => r.pos === st.pos && (st.lvl === "all" || r.level === st.lvl) && (!q || `${r.player} ${r.team} ${r.from}`.toLowerCase().includes(q)));
+    const dots = shown.filter(r => r.rank && r.rank <= 50), exp = [...new Map(D.players.filter(r => r.pos === st.pos && r.tier !== "rest").map(r => [r.tier, r.expected]))];
+    const span = { top10: [1, 10], "11to25": [11, 25], "26to50": [26, 50] }, lines = exp.map(([t, v]) => ({ x1: span[t][0] - 0.5, x2: span[t][1] + 0.5, v }));
+    S.plot(document.getElementById("class"), w => Plot.plot({ ...S.plotDefaults(w), height: Math.min(440, Math.max(320, w * 0.55)), grid: true, marginBottom: 45,
+      x: { label: "Rank at his position among transfers →", domain: [0, 51] }, y: { label: "↑ Points above a backup", domain: yd },
+      marks: [Plot.ruleY([0], { stroke: "#8a8b8f" }), Plot.link(lines, { x1: "x1", x2: "x2", y1: "v", y2: "v", stroke: "#16181d", strokeWidth: 2 }),
+        Plot.dot(dots, { x: "rank", y: "vor", r: 5, fill: r => (r.diff > 0 ? "#eb6834" : "#2a78d6"), fillOpacity: 0.75, clip: true }),
+        Plot.tip(dots, Plot.pointer({ x: "rank", y: "vor", title: r => `${r.player}, ${r.from} to ${r.team}\n${sgn(r.vor)} points; average for his ranking ${sgn(r.expected)}\n${r.won_role ? "Won a role" : "Did not win a role"}` }))] }));
+    document.getElementById("cap3").textContent = `${POS[st.pos]} ranked in the top 50, ${D.classes.named} season; ${dots.length} shown. Black lines are the average return for that ranking in the ${D.classes.first} to ${D.classes.past_last} classes. Orange dots beat it, blue dots did not. `
+      + `The table adds lower-ranked players who won a role. A low return can mean an injury or a season as a planned backup, which this data can't see.`;
+    table ||= S.table(document.getElementById("t3"), [
+      { key: "player", label: "Player", align: "l", html: r => S.cfbPlayerLink((PATHS[r.pid] || [])[0], r.player), sortVal: r => r.player },
+      { key: "team", label: "Team", align: "l", html: r => S.cfbTeamLink(info[r.team], info[r.team] ? info[r.team].name : r.team), sortVal: r => r.team },
+      { key: "from", label: "From", align: "l", html: r => (info[r.from] ? S.cfbTeamLink(info[r.from], info[r.from].name) : r.from), sortVal: r => r.from },
+      { key: "rank", label: "Rank", fmt: v => (v ? "#" + v : "–"), title: "Among the transfers at his position, by portal rating; ties share a rank" },
+      { key: "share", label: "Share", fmt: pct, title: "Of his team's dropbacks (QB), carries (RB) or targets (WR, TE)" },
+      { key: "vor", label: "Return", fmt: v => sgn(v), title: "Points above a backup over the season" },
+      { key: "diff", label: "vs. avg", fmt: v => sgn(v), title: "Return less the average for his position and ranking in earlier classes" }], { sortKey: "diff", desc: true, pageSize: 20 });
+    table.update(shown);
+    save();
+  }
+  tiers(); price(); names();
+})();
+</script>
+```
+
+{{< meta cfb.tp_best >}} had the best return against his ranking: {{< meta cfb.tp_best_vor >}} points for {{< meta cfb.tp_best_team >}}, where top-ten quarterbacks had averaged {{< meta cfb.tp_best_exp >}}. The best from outside the top 50 was {{< meta cfb.tp_cheap >}} at {{< meta cfb.tp_cheap_team >}}, with {{< meta cfb.tp_cheap_vor >}}. Individual bargains like that exist every year; as a group, lower-ranked quarterbacks did not return clearly more than a backup.
+
+## Ranking or last season: which to trust
+
+Use last season to judge who will play, and the ranking to judge how much he will return. Relations fitted on {{< meta cfb.tp_first >}} to {{< meta cfb.tp_past_last >}} were checked on {{< meta cfb.tp_s_check >}} rated transfers in {{< meta cfb.tp_named >}}. For winning a role, last season's play had a correlation of {{< meta cfb.tp_r_last >}} and the ranking {{< meta cfb.tp_r_rank >}}; together, {{< meta cfb.tp_r_both >}}. For the return, the ranking had {{< meta cfb.tp_v_rank >}} and last season {{< meta cfb.tp_v_last >}}. Neither gap is clear of chance, and all of them are modest: most of what a transfer does is not known in advance. [Which transfers start](/cfb/which-transfers-start/) covers roles and moves between levels.
+
+## Second seasons and second transfers
+
+- **The second year returned more.** {{< meta cfb.tp_y2_stay >}} of transfers were at the same school a season later; many of the rest had run out of eligibility. Those who stayed went from {{< meta cfb.tp_y1 >}} points to {{< meta cfb.tp_y2 >}}, a gain of {{< meta cfb.tp_y2_gain >}} ({{< meta cfb.tp_y2_ci >}}). Programs keep the players they want, so some of that is selection.
+- **A first year on the bench usually stays that way.** Of those who did not win a role and stayed, {{< meta cfb.tp_y2_late >}} won one the next season.
+- **Transferring again was not a warning sign.** {{< meta cfb.tp_again_n >}} players who had moved in the two years before returned {{< meta cfb.tp_again >}} points more than first-time transfers with the same position, ranking group, level and past role ({{< meta cfb.tp_again_ci >}}): no clear difference.
+
+Players available now are on the [transfer portal page](/cfb/players/). For whole classes, see [each team's portal page](/cfb/portal/).
+
+<details class="method" id="method">
+<summary>Method, data, and limits</summary>
+
+**Data.** Play-by-play, rosters, portal entries and ratings from [CollegeFootballData.com](https://collegefootballdata.com): {{< meta cfb.tp_n >}} quarterbacks, running backs, receivers and tight ends who joined an FBS program from {{< meta cfb.tp_first >}} to {{< meta cfb.tp_named >}}. {{< meta cfb.tp_rated >}} had a portal rating. The current season is not included yet.
+
+**Return.** A player's expected points added per play, adjusted for the opponents he faced and pulled toward average when he had few plays, minus what backups at his position and level produced, times his plays. A player who never played returned zero.
+
+**Ranking.** By portal rating within position and year. Ties share a rank, so a group can hold more players than its name says.
+
+**Prices.** [ESPN's 2025 survey](https://www.espn.com/college-football/story/_/id/46050629/college-football-2025-position-cost-transfers), [CBS Sports' survey for 2026](https://www.cbssports.com/college-football/news/what-the-transfer-portal-costs-now-position-by-position-price-ranges-amid-a-market-surge) and [ESPN's 2026 survey](https://www.espn.com/college-football/story/_/id/49568548/college-football-2026-position-cost-transfer-portal). They are ranges for a position, from anonymous general managers and agents. No one's actual pay is known, and no figure here is an estimate of any named player's. One year's prices are applied to all five classes, because no such survey exists for the earlier ones.
+
+**The comparisons.** Intervals come from {{< meta cfb.tp_boot >}} resamples of players. Quarterbacks' lead per $1 million over each other position had a 90% interval above zero at all three surveys' prices; against running backs it was close to zero at the 2026 prices.
+
+**What it can't tell you.** A completed pass credits the quarterback and the receiver, so comparing positions favors the one involved in the most plays. Blocking isn't measured, which shortchanges tight ends most. Linemen and defenders aren't covered: there are no statistics here for linemen, and the defenders' measure is still experimental. Injuries, depth-chart plans and what a player added in the locker room are invisible.
+
+Data provided by CollegeFootballData.com. Sparvi is not affiliated with the NCAA, any conference, or any school.
+
+**Model version.** {{< meta models.cfb_player_profile >}} ({{< meta models.cfb_player_profile_status >}}).
+
+</details>
