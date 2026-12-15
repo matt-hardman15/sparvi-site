@@ -86,6 +86,7 @@ on:
           - share-back-freeze
           - share-back-test
           - share-back-test-recover
+          - transfer-predict
       seasons:
         description: "features: target seasons to rebuild with later data removed (years, space-separated)"
         type: string
@@ -688,3 +689,17 @@ jobs:
       - name: Record of that test (aggregate file only)
         if: inputs.task == 'share-back-test' || inputs.task == 'share-back-test-recover'
         run: uv run python scripts/dev_results.py emit "cfb/research/output/vault_2026_share_back_$WHICH.json"
+
+      # TV-3 (PLAN-transfer-value): who lives up to his ranking. Finished windows only (2021 to 2025): the player table and
+      # the fit procedure's walk-forward predictions are row-level and stay on the runner; the last step reads the two and
+      # writes aggregates. It stops if the procedure's score on record is not reproduced.
+      - name: The transfer value study's prediction test
+        if: inputs.task == 'transfer-predict'
+        run: |
+          uv run python -m cfb.transfer_value.value_rows
+          uv run python -m cfb.transfer_value.fit_pred
+          uv run python -m cfb.transfer_value.predict > /dev/null
+
+      - name: Record of the prediction test (aggregate file only)
+        if: inputs.task == 'transfer-predict'
+        run: uv run python scripts/dev_results.py emit cfb/transfer_value/output/predict.json

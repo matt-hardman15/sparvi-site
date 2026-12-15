@@ -1095,6 +1095,11 @@ def transfer_price_problems(d: dict, ids: list[str]) -> list[str]:
         for s, p in x["price"].items():
             if not (100_000 <= p["low"] < p["high"] <= 5_000_000 and abs(p["per_million"] - x["vor"]["est"] / ((p["low"] + p["high"]) / 2e6)) < 0.11 and p["ci90"][0] <= p["per_million"] <= p["ci90"][1]):
                 bad.append(f"{g}, {s}: {p}")
+    for k in ("projected", "last_role"):
+        for g, x in d["halves"][k].items():                    # halves of the same ranked players, so near the same size
+            if not (x["n_low"] >= 20 and 0 <= x["n_high"] - x["n_low"] <= 25 and abs(x["gap"]["est"] - (x["high"] - x["low"])) < 0.011 and x["gap"]["ci90"][0] <= x["gap"]["est"] <= x["gap"]["ci90"][1]
+                    and all(abs(x[c]) <= (70 if g == "QB" else 15) for c in ("high", "low"))):
+                bad.append(f"split by {k}, {g}: {x}")
     return bad
 
 

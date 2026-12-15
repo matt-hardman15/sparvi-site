@@ -463,8 +463,8 @@ N.update(TV.numbers(tv_res))
 from cfb.transfer_value import value_export as TP  # noqa: E402
 
 tp_res = json.loads(TP.V.OUT.read_text(encoding="utf-8"))
-write_json(OUT / "transfer_price.json", TP.document(tp_res))
-N.update(TP.numbers(tp_res))
+write_json(OUT / "transfer_price.json", TP.document(tp_res, TP.predicted()))
+N.update(TP.numbers(tp_res) | TP.predict_numbers(TP.predicted()))
 
 # ---- "Did the committee pick the best 12?" (cfb/cfp/selection.py, run by hand; frozen at selection day) ----
 C = json.loads((ROOT / "cfb" / "cfp" / "output" / "results.json").read_text(encoding="utf-8"))

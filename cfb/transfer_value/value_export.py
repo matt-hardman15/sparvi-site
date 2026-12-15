@@ -1,7 +1,10 @@
-"""What the portal-price article shows (TV-2): site/data/cfb/transfer_price.json and its prose numbers, both from
-cfb/transfer_value/output/value.json (written by hand with value.py). Called by cfb/export_site_data.py."""
+"""What the portal-price article shows (TV-2, TV-3): site/data/cfb/transfer_price.json and its prose numbers, from
+cfb/transfer_value/output/value.json (value.py, by hand) and predict.json (predict.py, on a runner). Called by cfb/export_site_data.py."""
 from __future__ import annotations
 
+import json
+
+from cfb.transfer_value import predict as P
 from cfb.transfer_value import value as V
 from sparvi.io import StaleProse
 
@@ -9,10 +12,37 @@ MIN_CELL = 10                   # a ranking group with fewer players is counted,
 NAMES = {"QB": "qb", "RB": "rb", "WR": "wr", "TE": "te"}
 
 
-def document(res: dict) -> dict:
+def predicted() -> dict:
+    return json.loads(P.OUT.read_text(encoding="utf-8"))
+
+
+def document(res: dict, pred: dict) -> dict:
     keep = lambda x: {k: x[k] for k in ("n", "vor", "won_role")} if x["n"] >= MIN_CELL else {"n": x["n"]}  # noqa: E731
     return {"classes": res["classes"], "n": res["n"], "top": V.TOP, "min": MIN_CELL, "tiers": {p: {g: {t: keep(x) for t, x in q.items()} for g, q in a.items()} for p, a in res["tiers"].items()},
-            "positions": {g: {"n": x["n"], "vor": x["vor"], "price": x["price"]} for g, x in res["positions"].items()}, "players": res["players"], "class_n": res["class"]["class"]}
+            "positions": {g: {"n": x["n"], "vor": x["vor"], "price": x["price"]} for g, x in res["positions"].items()}, "players": res["players"], "class_n": res["class"]["class"],
+            "halves": {"seasons": pred["seasons"], **{k: {g: {c: x[c] for c in ("n_high", "n_low", "high", "low", "gap")} for g, x in pred["halves"][k].items() if g != "all"} for k in ("projected", "last_role")}}}
+
+
+def predict_numbers(p: dict) -> dict:
+    """TV-3: the fit model's projected share and last season's share as guides to who plays and what he returns."""
+    n1, n2 = lambda v: f"{v:.1f}".replace("-", "−"), lambda v: f"{v:.2f}".replace("-", "−")  # noqa: E731
+    ci = lambda x, fmt=n2: f"{fmt(x[0])} to {fmt(x[1])}"  # noqa: E731
+    sh, rt, by, hv, v = p["alone"]["share"], p["alone"]["return"], p["beyond_ranking"]["return"], p["halves"], p["vault"]
+    gap, q, r = p["projected_minus_role"], hv["projected"]["QB"], hv["last_role"]["QB"]
+    others = [hv[k][g]["gap"]["ci90"] for k in ("projected", "last_role") for g in ("RB", "WR", "TE")]
+    if not (gap["share"]["ci90"][0] > 0 and sh["last_role"]["est"] > sh["ranking"]["est"]):
+        raise StaleProse("Portal price: 'the projection was the best guide to who plays, then last season, then the ranking' no longer holds.")
+    if not (by["projected"]["ci90"][0] > 0 and by["projected"]["est"] < 0.15 and max(x["est"] for x in rt.values()) < 0.15 and gap["return"]["ci90"][0] < 0 < gap["return"]["ci90"][1]):
+        raise StaleProse("Portal price: 'the return is barely predictable, and the projection is not clearly better than last season's role' no longer holds.")
+    if not (q["gap"]["ci90"][0] > 5 and r["gap"]["ci90"][0] > 5 and all(lo < 0 < hi for lo, hi in others)):
+        raise StaleProse("Portal price: 'the split separated quarterbacks and no other position clearly' no longer holds.")
+    if not v["projected"] > v["share_before"] > v["transfer_rating"]:
+        raise StaleProse("Portal price: 'the 2026 test put the projection first too' no longer holds.")
+    return {"tq_n": f"{p['n']:,}", "tq_of": f"{p['of']:,}", "tq_first": str(p["seasons"][0]), "tq_last": str(p["seasons"][-1]),
+            "tq_s_fit": n2(sh["projected"]["est"]), "tq_s_role": n2(sh["last_role"]["est"]), "tq_s_rank": n2(sh["ranking"]["est"]), "tq_s_gap": n2(gap["share"]["est"]), "tq_s_gap_ci": ci(gap["share"]["ci90"]),
+            "tq_r_fit": n2(rt["projected"]["est"]), "tq_r_role": n2(rt["last_role"]["est"]), "tq_r_rank": n2(rt["ranking"]["est"]), "tq_r_by": n2(by["projected"]["est"]), "tq_r_by_ci": ci(by["projected"]["ci90"]),
+            "tq_r_gap_ci": ci(gap["return"]["ci90"], lambda v: f"{v:.3f}".replace("-", "−")), "tq_q_hi": n1(q["high"]), "tq_q_lo": n1(q["low"]), "tq_q_n": str(q["n_high"] + q["n_low"]), "tq_q_ci": ci(q["gap"]["ci90"], n1),
+            "tq_q_rhi": n1(r["high"]), "tq_q_rlo": n1(r["low"]), "tq_v_season": str(v["season"]), "tq_v_n": str(v["n"]), "tq_v_fit": n2(v["projected"]), "tq_v_role": n2(v["share_before"]), "tq_v_rank": n2(v["transfer_rating"])}
 
 
 def numbers(res: dict) -> dict:

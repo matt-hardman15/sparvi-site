@@ -144,6 +144,43 @@ Quarterbacks came out ahead of every other position at all three surveys' prices
 
 Use last season to judge who will play, and the ranking to judge how much he will return. Relations fitted on {{< meta cfb.tp_first >}} to {{< meta cfb.tp_past_last >}} were checked on {{< meta cfb.tp_s_check >}} rated transfers in {{< meta cfb.tp_named >}}. For winning a role, last season's play had a correlation of {{< meta cfb.tp_r_last >}} and the ranking {{< meta cfb.tp_r_rank >}}; together, {{< meta cfb.tp_r_both >}}. For the return, the ranking had {{< meta cfb.tp_v_rank >}} and last season {{< meta cfb.tp_v_last >}}. Neither gap is clear of chance, and all of them are modest: most of what a transfer does is not known in advance. [Which transfers start](/cfb/which-transfers-start/) covers roles and moves between levels.
 
+## Can a model pick out who will live up to it?
+
+Only in part. Sparvi's [portal board](/cfb/tools/portal-board.html) projects the share of a program's work a transfer will get there. Scored on {{< meta cfb.tq_n >}} transfers from {{< meta cfb.tq_first >}} to {{< meta cfb.tq_last >}}, each class predicted from earlier ones only, it was the best guide to **who plays**: a rank correlation of {{< meta cfb.tq_s_fit >}} with his actual share, against {{< meta cfb.tq_s_role >}} for last season's share and {{< meta cfb.tq_s_rank >}} for the ranking.
+
+**How much he returns** is another matter. No signal did better than {{< meta cfb.tq_r_fit >}}. Between players ranked alike, the projection's correlation with the return was {{< meta cfb.tq_r_by >}} ({{< meta cfb.tq_r_by_ci >}}): above zero, but small, and not clearly better than last season's role. Most returns sit close to zero, so little separates one player from the next.
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c4"></div>
+  <div id="split" class="plot-host"></div>
+  <p class="caption" id="cap4"></p>
+</div>
+<script>
+(async () => {
+  const S = Sparvi, f = S.fmt, D = (await S.load("/data/cfb/transfer_price.json")).halves;
+  const POS = { QB: "Quarterbacks", RB: "Running backs", WR: "Receivers", TE: "Tight ends" }, G = Object.keys(POS), BY = { projected: "Projected share", last_role: "Last season's share" };
+  const sgn = v => (v > 0 ? "+" : v < 0 ? "−" : "") + f.num(Math.abs(v), 1);
+  const all = Object.keys(BY).flatMap(k => G.flatMap(g => [D[k][g].high, D[k][g].low])), dom = [Math.floor(Math.min(0, ...all) / 5) * 5, Math.ceil(Math.max(...all) / 5) * 5];
+  let by = "projected";
+  function draw() {
+    const rows = G.map(g => ({ g, ...D[by][g] })), dots = rows.flatMap(r => [{ ...r, v: r.high, n: r.n_high, half: "Higher half" }, { ...r, v: r.low, n: r.n_low, half: "Lower half" }]);
+    S.plot(document.getElementById("split"), w => Plot.plot({ ...S.plotDefaults(w), height: 250, marginLeft: 110, marginBottom: 45,
+      x: { label: "Average points above a backup →", domain: dom, grid: true }, y: { label: null, domain: G, tickFormat: g => POS[g], tickSize: 0 },
+      color: { legend: true, domain: ["Higher half", "Lower half"], range: ["#0f5257", "#8a8b8f"] },
+      marks: [Plot.ruleX([0], { stroke: "#16181d" }), Plot.link(rows, { x1: "low", x2: "high", y1: "g", y2: "g", stroke: "#c9cacd", strokeWidth: 3 }), Plot.dot(dots, { x: "v", y: "g", r: 6, fill: "half" }),
+        Plot.tip(dots, Plot.pointer({ x: "v", y: "g", title: d => `${POS[d.g]}, ${d.half.toLowerCase()}: ${sgn(d.v)} points\n${d.n} transfers\nGap ${sgn(d.gap.est)} (90% interval ${sgn(d.gap.ci90[0])} to ${sgn(d.gap.ci90[1])})` }))] }));
+    document.getElementById("cap4").textContent = `Transfers ranked in the top 50 at their position, ${D.seasons[0]} to ${D.seasons.at(-1)}. Players in the same year and ranking group are split in half by `
+      + (by === "projected" ? "the share of the work projected for them at the new school" : "their share of the work at the old school last season") + ". A wide gap means the split told good returns from poor ones.";
+  }
+  document.getElementById("c4").replaceChildren(S.el("label", {}, "Split by", S.seg(Object.entries(BY), by, v => { by = v; draw(); })));
+  draw();
+})();
+</script>
+```
+
+At one position the split told them apart. Of {{< meta cfb.tq_q_n >}} ranked quarterbacks, the half with the higher projection returned {{< meta cfb.tq_q_hi >}} points on average and the other half {{< meta cfb.tq_q_lo >}} (gap {{< meta cfb.tq_q_ci >}}). Splitting them by last season's share alone did nearly as well: {{< meta cfb.tq_q_rhi >}} and {{< meta cfb.tq_q_rlo >}}. At the other three positions neither split showed a clear gap. For a quarterback, the first question to ask is whether he held the job last season.
+
 ## Second seasons and second transfers
 
 - **The second year returned more.** {{< meta cfb.tp_y2_stay >}} of transfers were at the same school a season later; many of the rest had run out of eligibility. Those who stayed went from {{< meta cfb.tp_y1 >}} points to {{< meta cfb.tp_y2 >}}, a gain of {{< meta cfb.tp_y2_gain >}} ({{< meta cfb.tp_y2_ci >}}). Programs keep the players they want, so some of that is selection.
@@ -165,10 +202,12 @@ Players available now are on the [transfer portal page](/cfb/players/). For whol
 
 **The comparisons.** Intervals come from {{< meta cfb.tp_boot >}} resamples of players. Quarterbacks' lead per $1 million over each other position had a 90% interval above zero at all three surveys' prices; against running backs it was close to zero at the 2026 prices.
 
+**The prediction test.** The projection is the portal fit model's procedure, run for {{< meta cfb.tq_first >}} to {{< meta cfb.tq_last >}} on earlier classes only; {{< meta cfb.tq_n >}} of {{< meta cfb.tq_of >}} transfers had one. Correlations are between ranks within a position and year. They are lower for the return than the correlations in the section above, which give weight to the few very large returns. The projection's lead over last season's share was {{< meta cfb.tq_s_gap >}} for who plays ({{< meta cfb.tq_s_gap_ci >}}) and not clear for the return ({{< meta cfb.tq_r_gap_ci >}}). These classes had been seen when the procedure was designed. Its one test on a season it had not seen, {{< meta cfb.tq_v_season >}} ({{< meta cfb.tq_v_n >}} transfers, who plays only, through the regular season, all positions together), also put it first: {{< meta cfb.tq_v_fit >}}, against {{< meta cfb.tq_v_role >}} for last season's share and {{< meta cfb.tq_v_rank >}} for the rating.
+
 **What it can't tell you.** A completed pass credits the quarterback and the receiver, so comparing positions favors the one involved in the most plays. Blocking isn't measured, which shortchanges tight ends most. Linemen and defenders aren't covered: there are no statistics here for linemen, and the defenders' measure is still experimental. Injuries, depth-chart plans and what a player added in the locker room are invisible.
 
 Data provided by CollegeFootballData.com. Sparvi is not affiliated with the NCAA, any conference, or any school.
 
-**Model version.** {{< meta models.cfb_player_profile >}} ({{< meta models.cfb_player_profile_status >}}).
+**Model versions.** Return: {{< meta models.cfb_player_profile >}} ({{< meta models.cfb_player_profile_status >}}). Projected share: {{< meta models.cfb_system_fit >}} ({{< meta models.cfb_system_fit_status >}}).
 
 </details>
