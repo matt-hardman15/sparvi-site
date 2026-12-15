@@ -33,6 +33,48 @@ def load(data: Path) -> tuple[dict, dict, list[dict]]:
             [json.loads(f.read_text(encoding="utf-8")) for f in sorted((data / "archive").glob("players_*.json"))])
 
 
+def load_bio(data: Path, season: int | None) -> dict:
+    """{player id: {jersey, height, weight, hometown}} from this season's roster (CBB-BIO), or {} for another season's file."""
+    f = data / "player_bio.json"
+    doc = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    return {k: dict(zip(doc["fields"], v, strict=True)) for k, v in doc["players"].items()} if doc and doc.get("season") == season else {}
+
+
+def bio_line(bio: dict | None) -> str:
+    """'Height 6-11 · Weight 250 lb · Hometown Manassas, VA · No. 21', with only what the roster gives; '' with nothing."""
+    if not bio:
+        return ""
+    parts = [f"Height {bio['height'] // 12}-{bio['height'] % 12}" if bio.get("height") else "", f"Weight {bio['weight']} lb" if bio.get("weight") else "",
+             f"Hometown {e(bio['hometown'])}" if bio.get("hometown") else "", f"No. {e(bio['jersey'])}" if bio.get("jersey") else ""]
+    return " · ".join(x for x in parts if x)
+
+
+def _ratio(a: float, b: float, fmt: str, scale: float = 1.0) -> str:
+    return fmt.format(scale * a / b) if b else ""
+
+
+def usage(p: list, mates: list[list]) -> str:
+    """The share of his team's possessions a player used while on the floor, from season totals: a shot, a trip to the
+    line (0.44 of a free throw attempt) or a turnover uses one. `mates` is every player of his team, himself included."""
+    def used(x: list) -> float:
+        return x[F["fga"]] + 0.44 * x[F["fta"]] + x[F["tov"]]
+    team_min, team_used = sum(x[F["min"]] for x in mates), sum(used(x) for x in mates)
+    return f"{100 * used(p) * (team_min / 5) / (p[F['min']] * team_used):.1f}%" if p[F["min"]] and team_used else ""
+
+
+def advanced(p: list, mates: list[list] | None) -> list[str]:
+    """eFG%, TS%, usage (this season only: `mates`), three-point rate, free throw rate, assists per turnover, and points,
+    rebounds and assists per 40 minutes. A shooting figure is left out ('—') under the page's minimum attempts."""
+    fga, enough = p[F["fga"]], p[F["fga"]] >= ct.MIN_ATTEMPTS
+    cells = [_ratio(p[F["fgm"]] + 0.5 * p[F["tpm"]], fga, "{:.1f}%", 100) if enough else "",
+            _ratio(p[F["pts"]], 2 * (fga + 0.44 * p[F["fta"]]), "{:.1f}%", 100) if enough else "",
+            usage(p, mates) if mates else "",
+            _ratio(p[F["tpa"]], fga, "{:.1f}%", 100) if enough else "", _ratio(p[F["fta"]], fga, "{:.1f}%", 100) if enough else "",
+            _ratio(p[F["ast"]], p[F["tov"]], "{:.2f}"),
+            *(_ratio(p[F[k]], p[F["min"]], "{:.1f}", 40) for k in ("pts", "reb", "ast"))]
+    return [c or "—" for c in cells]
+
+
 def label(season: int) -> str:
     return f"{season - 1}–{str(season)[2:]}"
 
@@ -82,7 +124,8 @@ def titles(name: str, mine: list[dict]) -> tuple[list[str], str]:
     return opts, desc
 
 
-def body(name: str, mine: list[dict], lead: list[str], team: dict | None, mates: list[tuple[str, str]], slugs: dict, through: str | None) -> str:
+def body(name: str, mine: list[dict], lead: list[str], team: dict | None, mates: list[tuple[str, str]], slugs: dict, through: str | None,
+         bio: dict | None = None, roster: list[list] | None = None) -> str:
     last = mine[-1]
 
     def school(x: dict) -> str:
@@ -91,8 +134,11 @@ def body(name: str, mine: list[dict], lead: list[str], team: dict | None, mates:
            for x in mine]
     shots = [[e(x["label"]), school(x), *(c for made, tried in (("fgm", "fga"), ("tpm", "tpa"), ("ftm", "fta"))
                                          for c in (f"{x['row'][F[made]]}–{x['row'][F[tried]]}", shot_pct(x["row"], made, tried)))] for x in mine]
+    adv = [[e(x["label"]), school(x), *advanced(x["row"], roster if x["current"] else None)] for x in mine]
+    facts = bio_line(bio) if last["current"] else ""
     out = [f'<p class="kicker">{e(last["label"])} · {school(last)} · {e(position(last["row"]).capitalize())}</p>',
            f'<p class="page-summary">{e(summary(name, mine, lead))}</p>',
+           *([f'<p class="player-facts">{facts}</p>'] if facts else []),
            f'<p class="note">{school(last)} · <a href="/cbb/tools/team-ratings.html">All team ratings</a> · <a href="/cbb/teams/">All teams</a>'
            + (f' · <a href="/cbb/tools/matchup.html?a={slugs[last["team"]]}">Match {e(last["team_name"])} up</a>' if last["team"] in slugs else "") + "</p>",
            '<h2 id="seasons">Season by season</h2>',
@@ -101,7 +147,14 @@ def body(name: str, mine: list[dict], lead: list[str], team: dict | None, mates:
            + (f" This season runs through the games of {e(long_day(through))} and is updated each morning." if last["current"] and through else "") + "</p>",
            '<h2 id="shooting">Shooting</h2>',
            ct._table(["Season", "Team", "FG", "FG%", "3P", "3P%", "FT", "FT%"], shots),
-           f'<p class="note">Made–attempted over the season. A percentage is left out under {ct.MIN_ATTEMPTS} attempts.</p>']
+           f'<p class="note">Made–attempted over the season. A percentage is left out under {ct.MIN_ATTEMPTS} attempts.</p>',
+           '<h2 id="advanced">Advanced</h2>',
+           ct._table(["Season", "Team", "eFG%", "TS%", "Usage", "3PA rate", "FT rate", "A/TO", "Pts/40", "Reb/40", "Ast/40"], adv),
+           '<p class="note">eFG% counts a made three as one and a half makes. TS% is points per shooting chance, free throws included: '
+           "points / (2 × (field goal attempts + 0.44 × free throw attempts)). Usage is the share of his team's possessions he used while on the floor "
+           "(a shot, a trip to the line or a turnover), worked out from season totals; it is given for this season only, because earlier seasons' files "
+           "do not hold every teammate. 3PA rate and FT rate are three-point and free throw attempts for every 100 field goal attempts. "
+           f"Shooting figures are left out under {ct.MIN_ATTEMPTS} attempts.</p>"]
     if team and last["current"]:
         out += [f'<h2 id="team">{e(last["team_name"])} this season</h2>',
                 f'<p>{school(last)} is {team["w"]}–{team["l"]} and {ordinal(team["rank"])} of {team["n"]} Division I teams in net rating '
@@ -133,6 +186,7 @@ def build(data: Path) -> tuple[list[dict], dict[str, str]]:
             index.setdefault(p[F["id"]], []).append({"season": current["season"], "label": label(current["season"]), "team": tid,
                                                      "team_name": team_names.get(tid, str(tid)), "row": p, "current": True})
     leads = {tid: ct.leading(ps) for tid, ps in by_team.items() if ps}
+    bios = load_bio(data, current.get("season"))
     pages, moved, taken = [], {}, set()
     for key in sorted(reg, key=int):
         pid, paths = int(key), reg[key]
@@ -149,7 +203,7 @@ def build(data: Path) -> tuple[list[dict], dict[str, str]]:
         taken.add(title)
         u = f"{jsonld.BASE}{PREFIX}{paths[-1]}/"
         pages.append({"path": PREFIX + paths[-1], "title": title, "h1": name, "desc": desc,
-                      "body": body(name, mine, lead, team, mates, slugs, current.get("through")),
+                      "body": body(name, mine, lead, team, mates, slugs, current.get("through"), bios.get(key), by_team.get(last["team"])),
                       "ld": jsonld.profile_page(u, name, list(dict.fromkeys(x["team_name"] for x in mine)), sport="Basketball"),
                       "og": dict(OG)})
         for old in paths[:-1]:

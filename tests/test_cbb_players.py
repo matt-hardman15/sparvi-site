@@ -118,3 +118,84 @@ def test_the_committed_archive_holds_whole_seasons_of_lines_a_player_could_have(
                     and p[k["ftm"]] <= p[k["fta"]] and p[k["tpm"]] <= p[k["fgm"]] and p[k["min"]] / p[k["g"]] <= 46 and p[k["pts"]] / p[k["g"]] <= 42), (f.name, p)
         off = sum(p[k["pts"]] != 2 * p[k["fgm"]] + p[k["tpm"]] + p[k["ftm"]] for p in rows)
         assert off <= 0.01 * len(rows), (f.name, off)                               # the source's totals: a few lines do not add up, and are shown as given
+
+
+def test_roster_facts_and_advanced_figures(tmp_path):
+    """CBB-BIO: the facts line prints only what the roster gives; the advanced figures are the standard ones, and usage
+    is a share of the team's possessions that five equal players would each have at 20%."""
+    assert cq.bio_line({"jersey": "21", "height": 83, "weight": 250, "hometown": "Manassas, VA"}) == "Height 6-11 · Weight 250 lb · Hometown Manassas, VA · No. 21"
+    assert cq.bio_line({"jersey": None, "height": 72, "weight": None, "hometown": None}) == "Height 6-0" and cq.bio_line(None) == "" and cq.bio_line({}) == ""
+    F = ct.F
+
+    def row(pid, **kw):
+        r = [0] * len(F)
+        r[F["id"]], r[F["name"]] = pid, f"P{pid}"
+        for k, v in kw.items():
+            r[F[k]] = v
+        return r
+    five = [row(i, g=10, min=400, pts=130, reb=50, ast=30, tov=10, fgm=40, fga=100, tpm=20, tpa=50, ftm=30, fta=40) for i in range(5)]
+    assert cq.usage(five[0], five) == "20.0%" and cq.usage(row(9), five) == ""
+    a = cq.advanced(five[0], five)
+    assert a == ["50.0%", f"{100 * 130 / (2 * 117.6):.1f}%", "20.0%", "50.0%", "40.0%", "3.00", "13.0", "5.0", "3.0"]
+    assert cq.advanced(five[0], None)[2] == "—" and cq.advanced(row(1, g=1, min=5, fga=3, fgm=3, pts=6), None)[:2] == ["—", "—"]
+    (tmp_path / "player_bio.json").write_text('{"season": 2027, "fields": ["jersey", "height", "weight", "hometown"], "players": {"7": ["3", 75, null, "Ames, IA"]}}', encoding="utf-8")
+    assert cq.load_bio(tmp_path, 2027) == {"7": {"jersey": "3", "height": 75, "weight": None, "hometown": "Ames, IA"}}
+    assert cq.load_bio(tmp_path, 2028) == {} and cq.load_bio(tmp_path / "none", 2027) == {}      # last season's roster is never printed
+
+
+def test_the_export_takes_roster_facts_only_from_a_players_own_row():
+    import pandas as pd
+
+    fields = X.PLAYER_FIELDS
+    def line(pid, name, minutes):
+        r = [0] * len(fields)
+        r[fields.index("id")], r[fields.index("name")], r[fields.index("min")] = pid, name, minutes
+        return r
+    roster = pd.DataFrame([
+        {"player_id": 1, "teamId": 10, "player_name": "Al Ace", "player_jersey": "21", "player_height": 83.0, "player_weight": 250.0,
+         "player_hometown_city": "Manassas", "player_hometown_state": "VA", "player_hometown_country": None},
+        {"player_id": 2, "teamId": 10, "player_name": "Bo Bell", "player_jersey": "NA", "player_height": None, "player_weight": 0.0,
+         "player_hometown_city": "Poitiers", "player_hometown_state": None, "player_hometown_country": "France"},
+        {"player_id": 3, "teamId": 99, "player_name": "Cy Cole", "player_jersey": "4", "player_height": 75.0, "player_weight": 190.0,      # another team's row
+         "player_hometown_city": "Ames", "player_hometown_state": "IA", "player_hometown_country": None},
+        {"player_id": 4, "teamId": 10, "player_name": "Someone Else", "player_jersey": "5", "player_height": 75.0, "player_weight": 190.0,  # another man's row
+         "player_hometown_city": "Ames", "player_hometown_state": "IA", "player_hometown_country": None},
+        {"player_id": 5, "teamId": 10, "player_name": "Ed Earl", "player_jersey": "7", "player_height": 75.0, "player_weight": 190.0,       # too few minutes
+         "player_hometown_city": "Ames", "player_hometown_state": "IA", "player_hometown_country": None},
+        {"player_id": 6, "teamId": 10, "player_name": "Fy Fox", "player_jersey": None, "player_height": None, "player_weight": None,        # nothing to print
+         "player_hometown_city": None, "player_hometown_state": "IA", "player_hometown_country": None}])
+
+    class Loader:
+        def load(self, name, as_of, columns=None):
+            assert name == "cbb_roster_2027" and "player_dateOfBirth" not in columns
+            return roster[columns]
+    teams = {10: [line(2, "Bo Bell", 300), line(1, "Al Ace", 250), line(3, "Cy Cole", 200), line(4, "Di Dunn", 150), line(5, "Ed Earl", 99), line(6, "Fy Fox", 120)]}
+    assert X.player_bio(Loader(), 2027, None, teams) == {"1": ["21", 83, 250, "Manassas, VA"], "2": [None, None, None, "Poitiers, France"]}
+
+
+def test_the_standing_test_fails_on_a_doctored_facts_file():
+    fields = X.PLAYER_FIELDS
+    def line(pid, minutes):
+        r = [0] * len(fields)
+        r[fields.index("id")], r[fields.index("name")], r[fields.index("min")] = pid, f"P{pid}", minutes
+        return r
+    doc = {"season": 2027, "teams": {"10": [line(i, 300) for i in range(1, 11)] + [line(50, 20)]}}
+    good = {"season": 2027, "fields": suite_cbb.BIO_FIELDS, "players": {str(i): [str(i), 70 + i, 180 + i, "Ames, IA"] for i in range(1, 10)}}
+    assert suite_cbb.bio_problems(good, doc) == [] and suite_cbb.BIO_FIELDS == X.BIO_FIELDS
+    doctored = {
+        "another season's roster": lambda d: d.update(season=2026),
+        "other fields": lambda d: d.update(fields=["jersey", "height", "weight", "hometown", "born"]),
+        "a player without a page": lambda d: d["players"].update({"50": ["1", 75, 190, "Ames, IA"]}),
+        "a 9-foot player": lambda d: d["players"]["1"].__setitem__(1, 108),
+        "a height in feet": lambda d: d["players"]["1"].__setitem__(1, 6.5),
+        "a 90-pound player": lambda d: d["players"]["1"].__setitem__(2, 90),
+        "a three-digit jersey": lambda d: d["players"]["1"].__setitem__(0, "100"),
+        "a hometown with a number in it": lambda d: d["players"]["1"].__setitem__(3, "Ames, IA 50010"),
+        "a row of nothing": lambda d: d["players"].update({"1": [None, None, None, None]}),
+        "a date of birth": lambda d: d["players"]["1"].append("2005-01-01"),
+        "most players missing": lambda d: [d["players"].pop(str(i)) for i in range(1, 4)],
+    }
+    for what, change in doctored.items():
+        d = json.loads(json.dumps(good))
+        change(d)
+        assert suite_cbb.bio_problems(d, doc), what
