@@ -1,7 +1,7 @@
 # The email sign-up form (REV-6). On since Dec 12 2026. With an empty `action`, site/build/signup.py writes nothing.
 # `action` is the address the provider's form posts to and `email_field` the name of its email input, both copied from
 # the provider's plain HTML embed. With an action set, the form goes on team pages and tool pages (never baseball), and
-# the build fails unless the About page's privacy section names the provider.
+# the build fails unless the privacy page names the provider.
 # Kept flat on purpose: read with the standard library (site/build/ads.py `parse`). No number sign inside a value.
 provider: Kit
 action: "https://app.kit.com/forms/10324033/subscriptions"

@@ -40,9 +40,8 @@ def page(h1, body="", date=None, head="", kg=True):
 ARTICLE = ('<div class="finding"><p>Finding.</p></div>\n<div class="so-what"><ul><li>Do this.</li></ul></div>\n'
            + sec(1, EXPLORER) + sec(2) + sec(3) + sec(4, '<details class="method" id="method"><summary>Method</summary>'
                                                          + sec(9) + "</details>"))
-ABOUT = page("About Sparvi", "<p>Sparvi is a free, independent sports analytics site. It doesn’t run ads or sell anything.</p>\n"
-             '<section id="privacy" class="level2"><h2>Privacy</h2>\n<p>Sparvi counts visits with Umami. They never record what you type. '
-             "There are no ads, no ad networks, and no other analytics.</p>\n</section>\n", kg=False)
+ABOUT = page("About Sparvi", "<p>Sparvi is a free, independent sports analytics site. It doesn’t run ads or sell anything.</p>\n", kg=False)
+PRIVACY = page("Privacy", '<section id="ads" class="level2"><h2>Ads</h2>\n<p>There are no ads on Sparvi, and it uses no ad network.</p>\n</section>\n', kg=False)
 NOINDEX = '<meta name="robots" content="noindex">'
 LONG = "<p>" + "Words of text. " * 150 + "</p>\n"         # about 1,800 characters: over PAGE_MIN_CHARS, under PAGE_MID_CHARS
 
@@ -58,6 +57,7 @@ GA = ('<script>gtag("consent", "default", { ad_storage: "denied", ad_user_data: 
 PAGES = {
     "index.html": page("Home", sec(1) + sec(2) + sec(3), kg=False),
     "about.html": ABOUT,
+    "privacy/index.html": PRIVACY,
     "glossary.html": page("Glossary", sec(1) + sec(2) + sec(3), kg=False),
     "status.html": page("Data status", kg=False),
     "status/index.html": page("Data status", kg=False),
@@ -103,7 +103,7 @@ WITH_ADS = {"cfb/what-a-loss-costs/index.html": ["article_in_content", "above_ke
             "cfb/tools/portal-board.html": ["tool_below"], "cfb/tools/portal-compare.html": ["tool_below"],
             "cfb/teams/texas/index.html": ["page_mid", "page_end"], "cfb/players/c-d-3/index.html": ["page_end"],
             "learn/long/index.html": ["page_mid", "page_end"], "cbb/index.html": ["page_end"]}
-NEVER = {"about.html", "status.html", "status/index.html", "me/index.html", "staffs/index.html", "cfb/hidden/index.html", "learn/stuff/index.html"} \
+NEVER = {"about.html", "privacy/index.html", "status.html", "status/index.html", "me/index.html", "staffs/index.html", "cfb/hidden/index.html", "learn/stuff/index.html"} \
     | {r for r in PAGES if r.startswith("baseball/")}
 
 
@@ -192,7 +192,7 @@ def test_allowed_follows_exclude_sports():
     assert A.allowed(farm, PAGES[farm], tools=TOOLS) == {"article_in_content", "above_keep_going", "sidebar"}, "a tool that is an article"
     assert A.allowed("cfb/tools/matchup.html", PAGES["cfb/tools/matchup.html"], tools=TOOLS, exclude_sports=["cfb"]) == set()
     # never, whatever the list says: About, /me/, /status/, a noindex page
-    for rel in ("about.html", "me/index.html", "status.html", "status/index.html", "staffs/index.html", "cfb/hidden/index.html"):
+    for rel in ("about.html", "privacy/index.html", "me/index.html", "status.html", "status/index.html", "staffs/index.html", "cfb/hidden/index.html"):
         assert A.allowed(rel, PAGES[rel], tools=TOOLS + [rel]) == set(), rel
 
 
@@ -246,7 +246,7 @@ def test_on_puts_slots_only_on_allowed_pages(docs):
             assert len(slots(h)) == len(WITH_ADS[rel]) and h.count("<script>\n/* Ads") == 1, rel
         else:
             assert not re.search("ad-slot|adsbygoogle|googlesyndication|ad-rail", h), f"{rel} must never carry ads"
-        if rel not in WITH_ADS and rel != "about.html":
+        if rel not in WITH_ADS and rel not in A.COPY_ON:
             assert h == PAGES[rel], rel
 
 
@@ -325,34 +325,35 @@ def test_loader(docs):
     assert "<ins" not in h, "the build writes no ad element: the loader makes one for a slot it requests"
 
 
-def test_about_copy(docs):
+def test_about_and_privacy_copy(docs):
     A.run(docs, ON, TOOLS)
-    h = read(docs, "about.html")
+    h = read(docs, "about.html") + read(docs, "privacy/index.html")
     text = re.sub(r"<!--.*?-->", "", h)
     assert ("<p>Sparvi is a free, independent sports analytics site. It is free to read and is paid for by a small number of ads. "
             "An ad never sits inside a tool or beside its controls, and baseball pages carry none.</p>") in text
     assert "gambling" not in text, "D5: the page makes no promise about ad categories"
-    assert "doesn’t run ads" not in h and "There are no ads" not in h and "no ad networks" not in h
-    assert "They never record what you type. There are no other analytics.</p>\n<p>The ads are served by Google AdSense. Google and" in text
+    assert "doesn’t run ads" not in h and "There are no ads" not in h and "no ad network" not in h
+    assert "<p>The ads are served by Google AdSense. Google and" in text
+    assert '<a href="https://policies.google.com/technologies/partner-sites">' in text
     # what AdSense requires a privacy policy to say: third-party cookies, ads based on earlier visits, how to opt out
     assert "use cookies to show ads based on your earlier visits to this site and to other sites" in text
     assert '<a href="https://adssettings.google.com">' in text and '<a href="https://www.aboutads.info/choices/">' in text
     assert "Switzerland are shown ads that are not personalized" in text and "consent message" not in text
-    assert "ad-slot" not in h and "<script>\n/* Ads" not in h, "About carries no ad"
+    assert "ad-slot" not in h and "<script>\n/* Ads" not in h, "neither page carries an ad"
 
 
-@pytest.mark.parametrize("old", [c[0] for c in A.COPY])
-def test_build_fails_when_an_about_sentence_is_missing(docs, old):
-    (docs / "about.html").write_bytes(ABOUT.replace(old, "Reworded.</p>" if old.endswith("</p>") else "Reworded.").encode("utf-8"))
-    with pytest.raises(SystemExit, match="about.html"):
+@pytest.mark.parametrize(("rel", "old"), [(r, c[0]) for r, c in zip(A.COPY_ON, A.COPY, strict=True)])
+def test_build_fails_when_a_sentence_it_must_replace_is_missing(docs, rel, old):
+    (docs / rel).write_bytes(PAGES[rel].replace(old, "Reworded.</p>" if old.endswith("</p>") else "Reworded.").encode("utf-8"))
+    with pytest.raises(SystemExit, match=rel):
         A.run(docs, ON, TOOLS)
     A.run(docs, OFF, TOOLS)          # off, a reworded page is not this step's business
 
 
-def test_the_about_page_source_still_has_the_sentences():
-    src = (ROOT / "site" / "about.qmd").read_text(encoding="utf-8")
-    assert "It doesn't run ads or sell anything." in src and "There are no ads, no ad networks, and no other analytics." in src, \
-        "about.qmd was reworded: update ads.COPY, or turning ads on fails the build"
+def test_the_page_sources_still_have_the_sentences():
+    about, privacy = ((ROOT / "site" / f).read_text(encoding="utf-8") for f in ("about.qmd", "privacy/index.qmd"))
+    assert "It doesn't run ads or sell anything." in about and "\nThere are no ads on Sparvi, and it uses no ad network.\n" in privacy, \
+        "a page was reworded: update ads.COPY, or turning ads on fails the build"
 
 
 def test_ads_txt(docs):
@@ -420,19 +421,19 @@ def test_connected_writes_the_code_and_ads_txt_and_no_slot(docs):
     assert any(r.startswith("baseball/") for r in PAGES) and any(r.startswith("me/") for r in PAGES)
 
 
-def test_connected_about_says_the_script_is_there(docs):
+def test_connected_privacy_page_says_the_script_is_there(docs):
     A.run(docs, CONNECTED, TOOLS)
-    text = re.sub(r"<!--.*?-->", "", read(docs, "about.html"))
+    text = re.sub(r"<!--.*?-->", "", read(docs, "about.html") + read(docs, "privacy/index.html"))
     assert "It doesn’t run ads or sell anything." in text, "still true: no ad is shown"
-    assert "no ad networks" not in text
-    assert ("There are no ads and no other analytics.</p>\n<p>Google AdSense is reviewing the site before any ad is shown. During the "
+    assert "no ad network" not in text
+    assert ("<p>There are no ads on Sparvi yet. Google AdSense is reviewing the site before any ad is shown. During the "
             "review Google’s ad script loads on most pages (never on a baseball page) and shows nothing.") in text
     assert "Global Privacy Control" not in text
 
 
-def test_connected_fails_when_the_about_sentence_is_missing(docs):
-    (docs / "about.html").write_bytes(ABOUT.replace(A.COPY[1][0], "Reworded.</p>").encode("utf-8"))
-    with pytest.raises(SystemExit, match="about.html"):
+def test_connected_fails_when_the_privacy_sentence_is_missing(docs):
+    (docs / "privacy/index.html").write_bytes(PRIVACY.replace(A.COPY[1][0], "Reworded.</p>").encode("utf-8"))
+    with pytest.raises(SystemExit, match="privacy/index.html"):
         A.run(docs, CONNECTED, TOOLS)
 
 

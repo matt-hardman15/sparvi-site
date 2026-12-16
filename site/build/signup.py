@@ -13,8 +13,7 @@ or by the data a page reads), never on a noindex page, About, `/me/` or `/status
 
 The form is a form and nothing else: no script, no iframe, no request to the provider until a reader presses the
 button, when the browser posts the address they typed to the provider and shows the provider's confirmation page.
-The About page must say who receives the address: with the switch on, the build fails unless About's privacy section
-names the provider.
+The privacy page must say who receives the address: with the switch on, the build fails unless it names the provider.
 
 Run twice, it writes the same bytes; switched off again, it restores the bytes it found.
 """
@@ -38,7 +37,6 @@ BEGIN, END = "<!-- signup -->", "<!-- /signup -->"
 BLOCK = re.compile(re.escape(BEGIN) + ".*?" + re.escape(END) + r"\n?", re.S)
 KEEP_GOING = "<!-- keep-going -->"
 TEAM = re.compile(r"^(?:nfl|cfb|cbb)/teams/[a-z0-9-]+/index\.html$")
-ABOUT = "about.html"
 
 
 def load_config(path: Path = CONFIG) -> dict:
@@ -80,7 +78,7 @@ def form(cfg: dict) -> str:
             f'<input type="email" id="signup-email" name="{e(cfg["email_field"])}" required autocomplete="email" placeholder="you@example.com">'
             f'<button type="submit">{e(cfg["button"])}</button></div>'
             f'<p class="signup-note">Sent with {e(cfg["provider"])}. One email a week, and every one has a link to stop them. '
-            f'<a href="/about.html#privacy">What happens to your address</a>.</p></form></aside>')
+            f'<a href="/privacy/#email">What happens to your address</a>.</p></form></aside>')
 
 
 def place(page: str, cfg: dict) -> str:
@@ -106,12 +104,9 @@ def run(out: Path, cfg: dict, tools: list[str]) -> list[str]:
             page = place(page, cfg)
             if BEGIN in page:
                 done.append(rel)
-        if on and rel == ABOUT:
-            i = page.find('id="privacy"')
-            privacy = page[i:page.find("</section>", i)] if i >= 0 else ""
-            if str(cfg["provider"]) not in privacy:
-                raise SystemExit(f"signup: the form is on, but About's privacy section does not name {cfg['provider']}. "
-                                 "Say there who receives a reader's email address (site/about.qmd).")
+        if on and rel == ads.PRIVACY and str(cfg["provider"]) not in page[page.find("<main"):page.rfind("</main>")]:
+            raise SystemExit(f"signup: the form is on, but the privacy page does not name {cfg['provider']}. "
+                             "Say there who receives a reader's email address (site/privacy/index.qmd).")
         if page != had:
             with open(f, "w", encoding="utf-8", newline="") as fh:
                 fh.write(page)

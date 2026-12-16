@@ -1771,6 +1771,7 @@ PAGES = [
     ("learn-opponent-adjusted-epa", "/learn/opponent-adjusted-epa/", act_learn_adjusted),
     ("glossary", "/glossary.html", None),
     ("about", "/about.html", None),
+    ("privacy", "/privacy/", None),
     ("staffs", "/staffs/", None),
     ("me", "/me/", act_me),
     ("status", "/status.html", act_status),

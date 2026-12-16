@@ -1,8 +1,8 @@
 ---
 no-chart-libs: true
 title: "About Sparvi"
-description: "Who runs Sparvi, where the data comes from, how the numbers are built and checked, and what the site does and doesn't collect about its visitors."
-pagetitle: "About Sparvi: data, methods, and privacy"
+description: "Who runs Sparvi, where the data comes from, how the numbers are built and checked, and how to get in touch with corrections and questions."
+pagetitle: "About Sparvi: data, methods, and contact"
 ---
 
 Sparvi is a free, independent sports analytics site. It doesn't run ads or sell anything.
@@ -21,11 +21,7 @@ Every number on the site comes from public data. Sparvi publishes aggregated sta
 
 ## Privacy
 
-Sparvi counts visits with [Umami](https://umami.is) and [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/). Neither sets cookies, fingerprints your browser, or follows you to other sites, and Umami is skipped entirely if your browser sends Do Not Track. Together they record, only as totals: which pages are read, the site that sent you (a search engine, X, a link), your rough country and device type, how fast pages load, which tool controls get used and the option picked, and clicks on links that leave the site. They never record what you type into a search box, and there are no session recordings. One exception to "only as totals": if you arrived from a link Sparvi emailed you, the link carries a short tag for your program or publication, your browser keeps that tag (in local storage, not a cookie), and Umami labels your later visits with it so Sparvi can tell whether the email was useful. Clearing your browser's site data removes it.
-
-Sparvi also uses [Google Analytics](https://support.google.com/analytics/answer/11593727), for visit counts only. It sets cookies in your browser (their names start with `_ga`) that tell a returning visitor from a new one, and it records the pages read, the site that sent you, your rough location and device type, and clicks on links that leave the site. Visitors in the European Economic Area, the United Kingdom and Switzerland get no cookies from it. Its advertising features (Google Signals, remarketing, ad personalization) are switched off, and it is sent a page's address without the choices made in a tool. Google's [opt-out add-on](https://tools.google.com/dlpage/gaoptout) blocks it in any browser. There are no ads, no ad networks, and no other analytics.
-
-Team and tool pages have a form for the weekly ratings email. Nothing is sent until you press its button; then your browser sends the address you typed to [Kit](https://kit.com), the service that sends the email, and Kit emails you a link to confirm it. The address is used for that email and nothing else, and it is never sold or shared. Every email has a link that stops them, and Kit records whether an email was opened and which of its links were clicked.
+Sparvi counts visits and sends a weekly email to people who ask for it. The [privacy page](/privacy/) says what is recorded, which services are used, what they store in your browser, and how to turn them off.
 
 ## Who runs it
 

@@ -2,7 +2,7 @@
 directly above its "Keep going" block) and before perf.py and seo.py. Standard library only.
 
 The switch is site/_ads.yml. With `enabled: false`, or with no `client`, this step writes nothing: no slot, no script,
-no ads.txt, and the About page keeps its copy. It also takes out anything an earlier run with the switch on left in the
+no ads.txt, and the About and privacy pages keep their copy. It also takes out anything an earlier run with the switch on left in the
 output, so off always means the bytes the other steps wrote.
 
 With the switch on, only the slots below exist. Nothing here turns on Auto ads, anchors, vignettes or any format that
@@ -45,7 +45,7 @@ shows no ad: no slot anywhere. This step then writes `ads.txt`, and in the head 
 sports and `/me/` the account's meta tag (what Google's check reads) and a short script that loads the AdSense
 library on sparvi.io only, after the page has loaded and there has been a sign of a person (`sparviPerson`, the test
 the visit count uses: site/_partials/metadata.html), and never in a browser switched off at `/me/`. Auto ads stay off in the account, so the library has nothing to show. The
-About page's privacy section says the script is there.
+privacy page says the script is there.
 
 Run twice, it writes the same bytes; turned off again, it restores the bytes it found.
 """
@@ -71,7 +71,7 @@ BEGIN, END = "<!-- ads -->", "<!-- /ads -->"
 BLOCK = re.compile(re.escape(BEGIN) + ".*?" + re.escape(END) + r"\n?", re.S)
 KEEP_GOING = "<!-- keep-going -->"                   # keep_going.BEGIN
 SLOTS = ("article_in_content", "sidebar", "tool_below", "page_in_content")
-NEVER = ("about.html", "404.html", "me/", "me.html", "status/", "status.html", "staffs/")      # with the excluded sports and noindex pages
+NEVER = ("about.html", "privacy/", "404.html", "me/", "me.html", "status/", "status.html", "staffs/")      # with the excluded sports and noindex pages
 # A page that is not an article or a tool gets a unit only if it is long enough that the unit does not outweigh it. The
 # build cannot measure height, so the rule is on the characters of text in <main>; the bounds were set from heights
 # measured in a browser at 390px (REV-4) and tests/test_ads_rendered.py checks the result on rendered pages: units are
@@ -89,27 +89,29 @@ VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "met
 NO_AD_CLASSES = {"finding", "so-what", "explorer", "controls", "mentioned-in", "keep-going", "static-first"}
 NO_AD_TAGS = {"details", "table", "figure", "nav", "svg", "form"}
 
-# The About page's sentences that are true only without ads: (as rendered today, with ads on). The build fails if one
-# is missing while ads are on, so a reworded page cannot go on saying the site has none.
-ABOUT = "about.html"
+# The sentences that are true only without ads: (as rendered today, with ads on), the first on the About page and the
+# second on the privacy page (COPY_ON). The build fails if one is missing while ads are on, so a reworded page cannot go
+# on saying the site has none.
+ABOUT, PRIVACY = "about.html", "privacy/index.html"
+COPY_ON = (ABOUT, PRIVACY)
 COPY = [
     ("It doesn’t run ads or sell anything.",
      "It is free to read and is paid for by a small number of ads. An ad never sits inside a tool or beside its controls, and "
      "baseball pages carry none."),
-    ("There are no ads, no ad networks, and no other analytics.</p>",
-     "There are no other analytics.</p>\n"
-     "<p>The ads are served by Google AdSense. Google and the advertising companies it works with use cookies to show ads based on "
-     "your earlier visits to this site and to other sites. You can turn personalized ads off in "
+    ("There are no ads on Sparvi, and it uses no ad network.</p>",
+     "The ads are served by Google AdSense. Google and the advertising companies it works with use cookies to show ads based on "
+     "your earlier visits to this site and to other sites; Google explains "
+     '<a href="https://policies.google.com/technologies/partner-sites">how it uses information from sites that use its services</a>. You can turn personalized ads off in '
      '<a href="https://adssettings.google.com">Google’s ad settings</a>, and for many advertising companies at once at '
      '<a href="https://www.aboutads.info/choices/">aboutads.info</a>. Visitors in the European Economic Area, the United Kingdom and '
      "Switzerland are shown ads that are not personalized. No ad is requested for an automated browser, and there are no ads on "
      "baseball pages.</p>"),
 ]
-# Connected for review, no ads yet: only the sentence that says there is no ad network changes.
+# Connected for review, no ads yet: only the privacy page's sentence changes.
 CONNECT_COPY = {
-    1: "There are no ads and no other analytics.</p>\n"
-       "<p>Google AdSense is reviewing the site before any ad is shown. During the review Google’s ad script loads on most pages "
-       "(never on a baseball page) and shows nothing.</p>",
+    1: "There are no ads on Sparvi yet. Google AdSense is reviewing the site before any ad is shown. During the review Google’s ad "
+       "script loads on most pages (never on a baseball page) and shows nothing. Google explains "
+       '<a href="https://policies.google.com/technologies/partner-sites">how it uses information from sites that use its services</a>.</p>',
 }
 NO_CODE = ("me/", "me.html")                         # with the excluded sports' pages, where the connection code never goes
 COPY_BLOCK = re.compile(r"<!-- ads-copy (\d+) -->.*?<!-- /ads-copy -->", re.S)
@@ -237,7 +239,7 @@ def allowed(rel_path: str, html: str, *, tools: list[str] | None = None, exclude
     (`cfb/tools/matchup.html`). The rules, in order (REV-4: every page type that can hold a unit):
 
       1. Never a page of a sport in `exclude_sports` (_ads.yml), by its folder or by the data it reads (`excluded`).
-      2. Never About, `/me/`, `/status/` (and `status.html`), the not-found page or `/staffs/` (Sparvi's own service).
+      2. Never About, the privacy page, `/me/`, `/status/` (and `status.html`), the not-found page or `/staffs/` (Sparvi's own service).
       3. Never a noindex page.
       4. An article (`<sport>/<slug>/index.html` with a dcterms.date; `teams`, `players`, `tools` and `portal` are not
          slugs) may carry article_in_content, above_keep_going and sidebar.
@@ -440,15 +442,18 @@ def place(page: str, slots: set[str], cfg: dict) -> tuple[str, list[str]]:
     return done, [name for _, name, _ in inserts if name]
 
 
-def about(page: str, connected: bool = False) -> str:
-    """The About page's copy with ads on, or while connected for review. Raises if a sentence it must replace is not there."""
+def reword(page: str, rel: str, connected: bool = False) -> str:
+    """The About or privacy page's copy with ads on, or while connected for review. Raises if a sentence it must replace
+    is not there."""
     for i, (old, new) in enumerate(COPY):
+        if COPY_ON[i] != rel:
+            continue
         if connected:
             if i not in CONNECT_COPY:
                 continue
             new = CONNECT_COPY[i]
         if page.count(old) != 1:
-            raise SystemExit(f"ads: about.html: expected exactly one {old!r} to replace while ads are on or connected; found {page.count(old)}. "
+            raise SystemExit(f"ads: {rel}: expected exactly one {old!r} to replace while ads are on or connected; found {page.count(old)}. "
                              "The page was reworded: update COPY in site/build/ads.py so it cannot say the site has no ads.")
         page = page.replace(old, f"<!-- ads-copy {i} -->{new}<!-- /ads-copy -->")
     return page
@@ -478,15 +483,15 @@ def run(out: Path, cfg: dict, tools: list[str]) -> dict[str, list[str]]:
                 page, placed = place(page, slots, cfg)
                 if placed:
                     done[rel] = placed
-            if rel == ABOUT:
-                page = about(page)
+            if rel in COPY_ON:
+                page = reword(page, rel)
         elif connected:
             if carries_code(rel, cfg["exclude_sports"], page):
                 page = connect(page, cfg["client"])
                 if page is not had and BEGIN in page:
                     done[rel] = []
-            if rel == ABOUT:
-                page = about(page, connected=True)
+            if rel in COPY_ON:
+                page = reword(page, rel, connected=True)
         if page != had:
             with open(f, "w", encoding="utf-8", newline="") as fh:
                 fh.write(page)

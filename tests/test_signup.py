@@ -22,13 +22,13 @@ def page(body="", kg=True, head=""):
             "<footer>Sparvi</footer>\n</body></html>")
 
 
-def about(privacy="Sparvi counts visits with Umami. The sign-up form sends your address to Kit."):
-    return page(f'<section id="privacy" class="level2"><h2>Privacy</h2><p>{privacy}</p></section>', kg=False)
+def privacy(text="Sparvi counts visits with Umami. The sign-up form sends your address to Kit."):
+    return page(f'<section id="email" class="level2"><h2>The weekly email</h2><p>{text}</p></section>', kg=False)
 
 
 PAGES = {
     "index.html": page(TEXT, kg=False),
-    "about.html": about(),
+    "privacy/index.html": privacy(),
     "me/index.html": page(TEXT, head=NOINDEX),
     "cfb/teams/texas/index.html": page("<h2>Part 1</h2>" + TEXT),
     "cfb/teams/index.html": page(TEXT),
@@ -76,7 +76,7 @@ def test_the_committed_switch_is_off_or_points_at_the_provider():
     assert cfg["action"] == "" or re.fullmatch(r"https://app\.kit\.com/forms/\d+/subscriptions", cfg["action"]), cfg["action"]
     if S.is_on(cfg):
         S.check(cfg)
-        assert "Kit" in (ROOT / "site" / "about.qmd").read_text(encoding="utf-8"), "About must say who receives the address"
+        assert "Kit" in (ROOT / "site" / "privacy" / "index.qmd").read_text(encoding="utf-8"), "the privacy page must say who receives the address"
 
 
 def test_off_changes_nothing(docs):
@@ -96,7 +96,7 @@ def test_on_puts_one_plain_form_on_team_and_tool_pages_only(docs):
         assert '<form action="https://app.kit.com/forms/1234567/subscriptions" method="post">' in block
         assert '<input type="email" id="signup-email" name="email_address" required' in block and '<button type="submit">Sign up</button>' in block
         assert not re.search(r"<script|<iframe|<img|<h[1-6]\b|src=", block), "a form and nothing else: no script, frame, image or heading"
-        assert 'href="/about.html#privacy"' in block and "Sent with Kit." in block
+        assert 'href="/privacy/#email"' in block and "Sent with Kit." in block
         main_end = h.index("</main>")
         assert h.index("<!-- signup -->") < main_end
         if "<!-- keep-going -->" in h:
@@ -117,7 +117,7 @@ def test_reruns_write_the_same_bytes_and_off_restores(docs):
 
 def test_with_ads_the_unit_sits_below_the_form_and_a_rebuild_is_stable(docs):
     """The build's order: the form, then the ad step. A second build finds both blocks and must write the same bytes."""
-    (docs / "about.html").unlink()                          # this fixture's About has no ad sentences for the ad step to replace
+    (docs / "privacy/index.html").unlink()                  # this fixture's page has no ad sentence for the ad step to replace
     S.run(docs, ON, TOOLS)
     A.run(docs, ADS_ON, TOOLS)
     first = snapshot(docs)
@@ -130,8 +130,8 @@ def test_with_ads_the_unit_sits_below_the_form_and_a_rebuild_is_stable(docs):
     assert snapshot(docs) == first
 
 
-def test_on_needs_about_to_name_the_provider(docs):
-    (docs / "about.html").write_bytes(about("Sparvi counts visits with Umami.").encode("utf-8"))
+def test_on_needs_the_privacy_page_to_name_the_provider(docs):
+    (docs / "privacy/index.html").write_bytes(privacy("Sparvi counts visits with Umami.").encode("utf-8"))
     with pytest.raises(SystemExit, match="does not name Kit"):
         S.run(docs, ON, TOOLS)
     assert S.run(docs, OFF, TOOLS) == []
