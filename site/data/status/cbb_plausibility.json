@@ -33,7 +33,7 @@
    "tool": "Basketball team ratings",
    "name": "Net ratings spread like team strength does (4 to 25 points per 100 possessions)",
    "ok": true,
-   "detail": "sd 15.3 (allowed 4 to 25)"
+   "detail": "sd 15.4 (allowed 4 to 25)"
   },
   {
    "tool": "Basketball team ratings",
@@ -75,7 +75,7 @@
    "tool": "Basketball team pages",
    "name": "Every player's season line is one he could have, and a team's players score what the team scored",
    "ok": true,
-   "detail": "5,272 players through 2026-12-14"
+   "detail": "5,280 players through 2026-12-15"
   },
   {
    "tool": "Basketball team pages",
@@ -87,7 +87,7 @@
    "tool": "Basketball team pages",
    "name": "A player's height, weight, jersey and hometown are ones a player could have",
    "ok": true,
-   "detail": "3,251 players"
+   "detail": "3,272 players"
   },
   {
    "tool": "Basketball team pages",
@@ -99,13 +99,13 @@
    "tool": "Basketball matchup tool",
    "name": "The league terms are basketball-sized (efficiency 90 to 120, tempo 60 to 76, margin spread 7 to 16)",
    "ok": true,
-   "detail": "{'efficiency': 107.316, 'tempo': 68.5, 'home_court': 2.238, 'margin_sd': 11.51}"
+   "detail": "{'efficiency': 107.325, 'tempo': 68.498, 'home_court': 2.272, 'margin_sd': 11.51}"
   },
   {
    "tool": "Basketball matchup tool",
    "name": "The top team is expected to beat a middle team on a neutral court, by a basketball score",
    "ok": true,
-   "detail": "Illinois 112, Cal State Northridge 71"
+   "detail": "Illinois 105, Bowling Green 68"
   },
   {
    "tool": "Basketball team ratings",
@@ -129,7 +129,7 @@
    "tool": "Basketball team ratings",
    "name": "The AP poll's date is not after the ratings' date by more than two days",
    "ok": true,
-   "detail": "2026-12-14 against 2026-12-14"
+   "detail": "2026-12-14 against 2026-12-15"
   },
   {
    "tool": "Basketball team ratings",
@@ -147,7 +147,7 @@
    "tool": "Three-point luck article",
    "name": "The three-point file is as recent as the ratings (within three days)",
    "ok": true,
-   "detail": "2026-12-14 against 2026-12-14"
+   "detail": "2026-12-15 against 2026-12-15"
   },
   {
    "tool": "Three-point luck article",
@@ -159,13 +159,13 @@
    "tool": "Three-point luck article",
    "name": "The league makes about a third of its threes (29% to 38%)",
    "ok": true,
-   "detail": "rate 0.331 (allowed 0.29 to 0.38)"
+   "detail": "rate 0.332 (allowed 0.29 to 0.38)"
   },
   {
    "tool": "Three-point luck article",
    "name": "Teams' own rates average to the league rate",
    "ok": true,
-   "detail": "0.331 against 0.331"
+   "detail": "0.332 against 0.332"
   },
   {
    "tool": "Three-point luck article",
@@ -195,7 +195,7 @@
    "tool": "Three-point luck article",
    "name": "Across teams the points a game average near zero",
    "ok": true,
-   "detail": "mean -0.06 (allowed -0.75 to 0.75)"
+   "detail": "mean -0.05 (allowed -0.75 to 0.75)"
   },
   {
    "tool": "Three-point luck article",
@@ -225,7 +225,7 @@
    "tool": "Basketball forecast record",
    "name": "Every graded game is counted once in each breakdown",
    "ok": true,
-   "detail": "441 games on 14 days, 32 pending"
+   "detail": "441 games on 14 days, 76 pending"
   },
   {
    "tool": "Basketball forecast record",
@@ -279,7 +279,7 @@
    "tool": "Basketball forecast record",
    "name": "The record is graded up to within a week of the ratings",
    "ok": true,
-   "detail": "2026-12-15 against 2026-12-14"
+   "detail": "2026-12-15 against 2026-12-15"
   },
   {
    "tool": "Tempo article",
