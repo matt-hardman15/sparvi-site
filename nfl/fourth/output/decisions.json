@@ -23,7 +23,7 @@
         "kick": 415,
         "toss-up": 2400
       },
-      "inputs": "7dfe62c8421947259d18dd967a1ce6560832cb0c105f3ad3f6fbc9a9dc9f6474"
+      "inputs": "8e781cd4cfd9628af785b3fa28dac7ae1cd541d09fc5daa3e590d178cd584bbf"
     },
     "2021": {
       "train_seasons": [
@@ -49,7 +49,7 @@
         "kick": 459,
         "toss-up": 2612
       },
-      "inputs": "db7990ca5a1630dd98600ed8b7ede341d36bd22ebdfbbd083caa3935617bae29"
+      "inputs": "d16fecb4406d749b7e1f5e76469e54a81132c0562b903d46baf9fa614a82e7d4"
     },
     "2022": {
       "train_seasons": [
@@ -76,7 +76,7 @@
         "kick": 595,
         "toss-up": 2466
       },
-      "inputs": "3bbb7e41f23b92db7202e864120cb08098c23b22c58bda59089994d63e52f196"
+      "inputs": "0c9b681551e7379ec2d8036b022cc10d87491c841314b58c266eecbd79427ea7"
     },
     "2023": {
       "train_seasons": [
@@ -104,7 +104,7 @@
         "kick": 721,
         "toss-up": 2552
       },
-      "inputs": "a641ad32f7114d864e4e2b610f741c4676d883e729452f61183a73d69060783b"
+      "inputs": "eec7fc579295e80f3de84af7273004434e9e81940b223e0d25017ef4f6fa5041"
     },
     "2024": {
       "train_seasons": [
@@ -133,7 +133,7 @@
         "kick": 793,
         "toss-up": 2277
       },
-      "inputs": "b373cea622bd98885b336214cabd787925a8a5886f3b4bca32787cf680a15e9c"
+      "inputs": "53e0878b55581fd311ec34bd522f9178b92f861fb015e74a7c90b1d3d73991d0"
     },
     "2025": {
       "train_seasons": [
@@ -163,7 +163,7 @@
         "kick": 740,
         "toss-up": 2221
       },
-      "inputs": "5988d7fdca8f6cd5ff33f2ae67caa246572fd5fc4d6de886a263734e0b78458a"
+      "inputs": "9e2130b5d9b3fc915f073fe8c6eaac95fa2b88e2952d55b2140facd9ad65ac1d"
     },
     "2026": {
       "train_seasons": [
@@ -178,7 +178,7 @@
         2024,
         2025
       ],
-      "decisions": 2598,
+      "decisions": 2783,
       "bootstrap": 50,
       "p_block": 0.005017984812824726,
       "fg_snap": 18.0,
@@ -190,11 +190,11 @@
       },
       "kick_start": 69.058986814712,
       "calls": {
-        "go": 532,
-        "kick": 573,
-        "toss-up": 1493
+        "go": 569,
+        "kick": 608,
+        "toss-up": 1606
       },
-      "inputs": "c681c6291a605e22be97cdb26b7045e3644825631d49eaafe425b852bf02e1b6"
+      "inputs": "a10531f99b2a08fd7d8af7ffdab571226e761fab92e44f5fc9d0d8652f7fc654"
     }
   }
 }

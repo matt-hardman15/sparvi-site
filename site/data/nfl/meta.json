@@ -222,10 +222,11 @@
    10,
    11,
    12,
-   13
+   13,
+   14
   ]
  },
- "last_week": 13,
+ "last_week": 14,
  "trailing_weeks": 4,
  "defs": {
   "explosive_pass_yds": 20,
@@ -265,17 +266,17 @@
   "schedule_skill": 0.1222,
   "correction": {
    "season": 2026,
-   "week": 13,
-   "off_max": 0.0139,
-   "off_sd": 0.0061,
-   "def_max": 0.0267,
-   "def_sd": 0.012,
-   "off_raw_sd": 0.0787,
-   "def_raw_sd": 0.0629
+   "week": 14,
+   "off_max": 0.0115,
+   "off_sd": 0.0055,
+   "def_max": 0.0199,
+   "def_sd": 0.0107,
+   "off_raw_sd": 0.0768,
+   "def_raw_sd": 0.063
   },
   "simulation_recovered": {
    "full_season": 0.727,
-   "through_week": 0.656
+   "through_week": 0.667
   }
  }
 }
