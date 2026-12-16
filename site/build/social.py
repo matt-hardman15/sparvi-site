@@ -13,6 +13,8 @@ Who gets a card of their own:
   assets/og-default.png.
 No logos and no player photos. Cards are build output (docs/), never committed; Pillow output is
 byte-identical on reruns. Also writes assets/logo.png (512x512), the Organization logo in the JSON-LD.
+The cards are drawn on every core (DEPLOY-TIME, Dec 16 2026): one at a time they took 400 of a deploy's 770 render
+seconds, and the count grows with the portal window.
 """
 from __future__ import annotations
 
@@ -22,6 +24,7 @@ import json
 import os
 import re
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -189,23 +192,21 @@ def quarto_pages() -> list[tuple[Path, str, str, str, Path | None]]:
     return out
 
 
+def draw(args: tuple) -> bytes:
+    """One card, in a worker process."""
+    return card(*args)
+
+
 def main() -> int:
     if os.environ.get("QUARTO_PROJECT_RENDER_ALL") not in (None, "1"):
         return 0
     (OUT / "assets").mkdir(exist_ok=True)
     (OUT / "assets" / "logo.png").write_bytes(logo())
-    big, n = [], 0
-
-    def write(img_path: Path, data: bytes):
-        nonlocal n
-        img_path.write_bytes(data)
-        n += 1
-        if len(data) > MAX_BYTES:
-            big.append(f"{img_path.relative_to(OUT).as_posix()} {len(data) // 1000} KB")
+    cards: list[tuple[Path, tuple]] = []          # (image, card()'s arguments), drawn together below
 
     for page, title, kicker, desc, thumb in quarto_pages():
         p = image_path(page)
-        write(p, card(title, kicker, desc, thumb=thumb))
+        cards.append((p, (title, kicker, desc, None, thumb)))
         page.write_text(set_image(page.read_text(encoding="utf-8"), url_of(p)), encoding="utf-8", newline="\n")
 
     mf = OUT / MANIFEST
@@ -217,16 +218,22 @@ def main() -> int:
                 key = e["shared"]
                 if key not in shared:
                     p = OUT / "assets" / f"og-{key}.png"
-                    write(p, card(e["title"], e.get("kicker", ""), e.get("sub", "")))
+                    cards.append((p, (e["title"], e.get("kicker", ""), e.get("sub", ""))))
                     shared[key] = url_of(p)
                 url = shared[key]
             else:
                 p = image_path(page)
-                write(p, card(e["title"], e.get("kicker", ""), e.get("sub", ""), [tuple(s) for s in e.get("stats", [])]))
+                cards.append((p, (e["title"], e.get("kicker", ""), e.get("sub", ""), [tuple(s) for s in e.get("stats", [])])))
                 url = url_of(p)
             page.write_text(set_image(page.read_text(encoding="utf-8"), url), encoding="utf-8", newline="\n")
-        mf.unlink()
-    print(f"social: {n} preview images (1200x630) + logo")
+    big = []
+    with ProcessPoolExecutor() as pool:
+        for (img_path, _), data in zip(cards, pool.map(draw, [a for _, a in cards], chunksize=16), strict=True):
+            img_path.write_bytes(data)
+            if len(data) > MAX_BYTES:
+                big.append(f"{img_path.relative_to(OUT).as_posix()} {len(data) // 1000} KB")
+    mf.unlink(missing_ok=True)
+    print(f"social: {len(cards)} preview images (1200x630) + logo")
     if big:
         print(f"social: {len(big)} images over {MAX_BYTES // 1000} KB: {big[:5]}", file=sys.stderr)
         return 1
