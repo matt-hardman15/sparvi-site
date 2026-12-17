@@ -1,0 +1,12 @@
+# The portal timer, a Cloudflare Worker on the free plan (three of its five timers). See worker.js.
+name = "portal-timer"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+# UTC, the same lines as .github/workflows/portal.yml.
+[triggers]
+crons = ["17 12-22/2 * 1,4,11,12 *", "17 0-4/2 * 1,4,11,12 *", "17 0-4/2 1 2,5 *"]
+
+[observability]
+enabled = true

@@ -1,7 +1,11 @@
 """Every third-party GitHub Action is pinned to a full commit SHA (OPS-1): a moved tag can't change
 what runs with write access to the repo. Dependabot (github-actions) keeps the pins current."""
+import json
 import os
 import re
+import shutil
+import subprocess
+import tomllib
 
 import pytest
 import yaml
@@ -249,3 +253,48 @@ def test_the_committing_job_finds_the_reports_of_one_model_and_of_several(tmp_pa
     subprocess.run([bash, "-ec", loop.group(0)], cwd=repo, check=True, env={**os.environ, "RUNNER_TEMP": tmp_path.as_posix()})
     assert all((repo / "models" / "x" / m / "backtest" / "1.0.0.json").exists() for m in models)
     assert sorted((repo / "backtest" / "runs" / "runs.jsonl").read_text(encoding="utf-8").split()) == sorted(["earlier", *models])
+
+
+TIMER = ROOT / "scripts/portal_timer"
+
+
+def test_the_portal_timer_keeps_the_workflows_own_times():
+    """PORTAL-TIMER: the outside timer and the fallback schedule say the same thing, and the timer has no address."""
+    wf = yaml.safe_load((ROOT / ".github/workflows/portal.yml").read_text(encoding="utf-8"))
+    timer = tomllib.loads((TIMER / "wrangler.toml").read_text(encoding="utf-8"))
+    assert timer["triggers"]["crons"] == [s["cron"] for s in wf[True]["schedule"]]       # `on` parses as True
+    assert "workflow_dispatch" in wf[True] and timer["workers_dev"] is False
+    assert len(timer["triggers"]["crons"]) <= 5                                           # the free plan's limit
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+@pytest.mark.parametrize("replies, calls, error", [
+    ([204], 1, ""),
+    ([200], 1, ""),
+    ([502, 204], 2, ""),
+    (["down", 204], 2, ""),
+    ([401], 1, "GitHub answered 401"),
+    ([503, 503, 503], 3, "GitHub answered 503"),
+])
+def test_the_portal_timer_starts_one_run_and_reports_a_failure(tmp_path, replies, calls, error):
+    (tmp_path / "worker.mjs").write_text((TIMER / "worker.js").read_text(encoding="utf-8"), encoding="utf-8")
+    (tmp_path / "run.mjs").write_text("""
+import worker from "./worker.mjs";
+const replies = JSON.parse(process.argv[2]), seen = [];
+globalThis.fetch = async (url, init) => {
+  seen.push({ url, ...init });
+  const status = replies.shift();
+  if (status === "down") throw new Error("down");
+  return new Response(null, { status });
+};
+let error = "";
+try { await worker.scheduled({}, { GITHUB_TOKEN: "abc", RETRY_WAIT_MS: "1" }); } catch (e) { error = e.message; }
+console.log(JSON.stringify({ seen, error, handlers: Object.keys(worker) }));
+""", encoding="utf-8")
+    run = subprocess.run(["node", "run.mjs", json.dumps(replies)], cwd=tmp_path, capture_output=True, text=True, check=True)
+    out = json.loads(run.stdout)
+    assert len(out["seen"]) == calls and out["handlers"] == ["scheduled"]
+    first = out["seen"][0]
+    assert first["method"] == "POST" and json.loads(first["body"]) == {"ref": "main"}
+    assert first["url"].endswith("/actions/workflows/portal.yml/dispatches") and first["headers"]["Authorization"] == "Bearer abc"
+    assert error in out["error"] and bool(error) == bool(out["error"]) and "abc" not in out["error"]
