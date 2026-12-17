@@ -103,8 +103,8 @@ def build(data: Path) -> list[dict]:
     lead = day_line(newest, ev[newest])
     out = [f'<p class="kicker">College football · Transfer portal, {e(cp.window_label(cp.load(data)[1][t]["opens"]))}</p>',
            f'<p class="page-summary">{e(lead)} In the {DAYS} days to {e(cp.long_day(as_of))}, {entered:,} players entered the portal. '
-           f"{cp.count(committed, 'player')} in the window {'has' if committed == 1 else 'have'} committed somewhere; the source gives no date "
-           "for a commitment, so commitments are not placed on a day here.</p>",
+           f"{cp.count(committed, 'player')} in the window {'has' if committed == 1 else 'have'} committed somewhere. The source gives no date "
+           "for a commitment, so none is placed on a day here.</p>",
            '<p class="note"><a href="/cfb/players/">All portal players</a> · <a href="/cfb/portal/">Every program\'s portal page</a> · '
            '<a href="/cfb/tools/portal-board.html">Offense board</a> · <a href="/cfb/tools/portal-defense.html">Defense board</a></p>']
     for d in days:
@@ -113,9 +113,9 @@ def build(data: Path) -> list[dict]:
         if ev[d]:
             out.append(cp._table(["Player", "Position", "School", ""], [
                 [f'<a href="/{cp.PREFIX}{p["path"]}/">{e(p["name"])}</a>', e(p["pos"]), team_link(p["from"]), e(WHAT[w])] for w, p in ev[d]], left=4))
-    out.append('<p class="note">Dates are the source\'s: the day a player\'s portal entry is dated, or the day the transfer wire reported '
-               "that he said he will transfer; a player who leaves the lists is on the day he withdrew where that is known, and otherwise on "
-               'the last day he was listed. Data provided by <a href="https://collegefootballdata.com">CollegeFootballData.com</a>.</p>')
+    out.append('<p class="note">Dates are the source\'s: the day of a player\'s portal entry, or the day the transfer wire reported he will transfer. '
+               "A player who leaves the lists is shown on the day he withdrew, or on the last day he was listed if that isn't known. "
+               'Data provided by <a href="https://collegefootballdata.com">CollegeFootballData.com</a>.</p>')
     title = "College football transfer portal: latest entries"
     descs = [f"Who entered the college football transfer portal each day: {entered:,} players in the {DAYS} days to {cp.long_day(as_of)}, "
              "each linked to his page, newest first.",
