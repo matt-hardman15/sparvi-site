@@ -153,31 +153,31 @@
    "tool": "Portal board",
    "name": "entrant counts match the boards, and shares and percentiles are in range",
    "ok": true,
-   "detail": "2027: 533 entrants, 2026: 1,352 entrants"
+   "detail": "2027: 545 entrants, 2026: 1,352 entrants"
   },
   {
    "tool": "Portal board",
    "name": "announced players have a date, no filing and no destination, and the counts agree",
    "ok": true,
-   "detail": "2027: 71 announced, 2026: 0 announced"
+   "detail": "2027: 61 announced, 2026: 0 announced"
   },
   {
    "tool": "Portal board",
    "name": "every similar player's level is Power, G5 or FCS, none is left out, and none is below the entrant's own level",
    "ok": true,
-   "detail": "2,163 similar players with a level"
+   "detail": "2,178 similar players with a level"
   },
   {
    "tool": "Portal board",
    "name": "seasons left is the eligibility clock minus seasons in college, only in windows under the rule",
    "ok": true,
-   "detail": "532 players with an estimate, 1 confirmed by hand"
+   "detail": "544 players with an estimate, 1 confirmed by hand"
   },
   {
    "tool": "Portal board",
    "name": "the value index is on a stated scale, inside its range, and its total over seasons left adds up",
    "ok": true,
-   "detail": "292 players with an index"
+   "detail": "299 players with an index"
   },
   {
    "tool": "Portal board",
@@ -195,37 +195,37 @@
    "tool": "Portal board",
    "name": "yards rebuilt from the fit model's share carry that share, and the board says how their range has held",
    "ok": true,
-   "detail": "12,394 players on both of a program's lists"
+   "detail": "12,443 players on both of a program's lists"
   },
   {
    "tool": "Portal board",
    "name": "defenders are a listing: one row a player by group and name, with season counts a season can hold and no rank",
    "ok": true,
-   "detail": "754 defenders"
+   "detail": "761 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a defender's page fields and a program's defensive openings hold together: rooms, paths, shares one player can hold, season lines that add up",
    "ok": true,
-   "detail": "754 defenders"
+   "detail": "761 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a defender's profile holds together: who has one, rates that are his counts over the plays, percentiles only where graded, and the model's standing stated",
    "ok": true,
-   "detail": "627 defenders"
+   "detail": "634 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a program's need lists for defenders follow the stated rule: who is on a room's list, in what order, and against which level",
    "ok": true,
-   "detail": "520 defenders ordered"
+   "detail": "527 defenders ordered"
   },
   {
    "tool": "Portal board",
    "name": "a program's returning room holds together: nobody who is on the board, shares and ranges inside 0 to 1 and in order, recruits by name only, and the model's standing stated",
    "ok": true,
-   "detail": "3,265 players shown"
+   "detail": "3,261 players shown"
   },
   {
    "tool": "Portal board",
@@ -237,7 +237,7 @@
    "tool": "Portal board",
    "name": "offensive linemen are listed by name with roster lines a lineman could have, and nothing that reads as a statistic or a grade",
    "ok": true,
-   "detail": "191 offensive linemen"
+   "detail": "202 offensive linemen"
   },
   {
    "tool": "Portal board",
@@ -249,7 +249,7 @@
    "tool": "Portal board",
    "name": "player records match the board and the page registry",
    "ok": true,
-   "detail": "1,885 players in 2 window(s)"
+   "detail": "1,897 players in 2 window(s)"
   },
   {
    "tool": "Portal board",
@@ -267,7 +267,7 @@
    "tool": "Portal board",
    "name": "a projected percentile sits inside its range, on a board that says how the range has held",
    "ok": true,
-   "detail": "2,741 projected components"
+   "detail": "2,794 projected components"
   },
   {
    "tool": "Portal board",
@@ -279,7 +279,7 @@
    "tool": "Portal board",
    "name": "Nobody is listed as transferring on the strength of his name alone, unless someone has checked him",
    "ok": true,
-   "detail": "2027: 13 of 1,500 players linked by name alone, each reviewed; 1 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Zyan Tremont (DL at Louisiana-Monroe; the roster player is DL at UL Monroe, id 5382870)"
+   "detail": "2027: 13 of 1,530 players linked by name alone, each reviewed; 1 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Zyan Tremont (DL at Louisiana-Monroe; the roster player is DL at UL Monroe, id 5382870)"
   }
  ]
 }
