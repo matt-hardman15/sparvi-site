@@ -9,8 +9,8 @@
  "n_checks": 1067,
  "n_failed": 0,
  "rows": {
-  "announced_2027": 778,
-  "declared_2027": 125,
+  "announced_2027": 797,
+  "declared_2027": 126,
   "games_2014": 868,
   "games_2015": 870,
   "games_2016": 873,
@@ -5044,7 +5044,7 @@
   {
    "name": "announced_2027: row count",
    "ok": true,
-   "detail": "778 rows (last accepted 734)"
+   "detail": "797 rows (last accepted 778)"
   },
   {
    "name": "announced_2027: one row per source + source_id",
@@ -5089,7 +5089,7 @@
   {
    "name": "declared_2027: row count",
    "ok": true,
-   "detail": "125 rows (last accepted 122)"
+   "detail": "126 rows (last accepted 125)"
   },
   {
    "name": "declared_2027: one row per source + source_id",
