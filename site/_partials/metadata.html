@@ -101,13 +101,10 @@ $endif$
 <!-- Umami analytics (cookieless; see the privacy page). Loads only on sparvi.io, so local
      builds and CI never call it, and honors Do Not Track. Besides page views it records, as totals:
      which tool control was used and the option picked (never what's typed into a search box), and
-     clicks on links that leave the site. A visit that arrives from a link Sparvi emailed (campaign medium
-     "outreach" with a utm_content tag, e.g. the portal-pilot links, one tag per program) keeps that tag in this
-     browser's localStorage ("sparvi.ref") and labels its later visits with it via umami.identify, so a program's
-     return visits show up in Umami under "outreach-<tag>". Nothing else is stored.
+     clicks on links that leave the site. The privacy page says what is stored and for whom; a change here changes it.
      A page view counts only once there is a sign of a person (GSC-5, Dec 2026): a scroll, pointer move, touch or key
      press, or three seconds with the page in view; never for a browser driven by automation (sparviPerson, above).
-     Umami's automatic page view is off (data-auto-track) and the view is sent here, once, with the outreach label.
+     Umami's automatic page view is off (data-auto-track) and the view is sent here, once.
      Same data as before, fewer bot rows. Pandoc template: write a dollar sign as two. -->
 <script>
   (function () {
@@ -159,8 +156,7 @@ $endif$
 
 <!-- Google Analytics (GROWTH-1; see the privacy page, which must change with this block). Loads only
      on sparvi.io, and not at all for a browser switched off at /me/. It no longer stops for Do Not Track or Global
-     Privacy Control (REV-3, decision D4 of Dec 12 2026: no law requires it of this site, and an ad network
-     counts only the visits Google Analytics sees). Analytics only: the three advertising consents are denied everywhere, and Google Signals and ad
+     Privacy Control (REV-3). Analytics only: the three advertising consents are denied everywhere, and Google Signals and ad
      personalization are off. Visitors in the EEA, the United Kingdom and Switzerland get no cookies (analytics
      storage denied there, so Google receives cookieless page counts only). The address it reports is the page's
      path plus any campaign tags, never the rest of the query string. No dollar signs in this block (Pandoc). -->
