@@ -1180,8 +1180,8 @@ def act_cfb_players_index(p):
 def act_cfb_player(p):
     """CFB-PLAYER-PAGES: a player page is plain HTML: summary, seasons, percentile bars, landing spots; no chart library."""
     assert "Drew Mestemaker" in p.locator("h1").text_content() and "quarterback from North Texas" in p.text_content(".page-summary")
-    take = p.text_content("p.takeaway")                                                    # GROWTH-2: one sentence from his own numbers
-    assert take.startswith("Takeaway. ") and "percentile after adjusting for opponents" in take and take.count(". ") == 1
+    take = p.text_content("p.takeaway")                                                    # GROWTH-2: from his own numbers, in short sentences
+    assert take.startswith("Takeaway. ") and "percentile after adjusting for opponents" in take and all(len(x.split()) <= 30 for x in take.split(". "))
     assert p.locator("table.s-table").count() >= 3 and p.locator("table.s-table a[href*='/cfb/teams/']").count() >= 3
     assert p.locator(".pbars.static .track").count() >= 8 and p.locator("script[src*='plot']").count() == 0
     assert "experimental" in p.text_content("main") and "CollegeFootballData.com" in p.text_content("main")

@@ -137,20 +137,20 @@ def test_the_summary_takeaway_title_and_description_are_made_from_his_own_number
     k, p = {**_kicker(), "window": 2027}, {**_punter(), "window": 2027}
     assert CP.sp_summary(k) == ("Kit Boot is a kicker from Alpha State (Group of Five), 6'0\", 185 pounds. He entered the transfer portal on December 2, 2026. "
                                 "In 2026 he made 15 of 19 field goals (78.9%) with a long of 54 and 33 of 34 extra points for Alpha State.")
-    assert CP.sp_takeaway(k, head) == ("He made 78.9% of his field goals in 2026 at the Group of Five level, above the 75.6% that FBS teams made, on 19 attempts "
-                                       "(one kick is 5.3 points of that rate), and he has 2 seasons left by an estimate.")
+    assert CP.sp_takeaway(k, head) == ("He made 78.9% of his field goals in 2026 at the Group of Five level, above the 75.6% that FBS teams made. "
+                                       "That was 19 attempts, so one kick is 5.3 points of his rate. He has 2 seasons left by an estimate.")
     assert CP.sp_summary(p).endswith("has committed to Alpha State. In 2026 he punted 9 times for 405 yards (45.0 a punt), 3 of them inside the 20 for Gamma.")
-    assert CP.sp_takeaway(p, head) == ("He averaged 45.0 yards a punt in 2026 at the FCS level, above the 43.0 that FBS teams averaged, on 9 punts, "
-                                       "and he has committed to Alpha State.")
+    assert CP.sp_takeaway(p, head) == ("He averaged 45.0 yards a punt in 2026 at the FCS level, above the 43.0 that FBS teams averaged, on 9 punts. "
+                                       "He has committed to Alpha State.")
     # The comparison is of the rates as printed: two that print alike are the same, and one under is below.
     same = {**k, "seasons": [{**k["seasons"][-1], "fgm": 756, "fga": 1000}]}
     assert "75.6% of his field goals in 2026 at the Group of Five level, the same as the 75.6% that FBS teams made" in CP.sp_takeaway(same, head)
     # A handful of kicks is a count, never a rate: in the takeaway, the summary and the description.
     few = {**k, "lvl": "Power", "seasons": [{"season": 2026, "team": "Alpha State", "lvl": "Power", "g": 12, "fgm": 0, "fga": 1, "xpm": 0, "xpa": 0, "pts": 0}]}
-    assert CP.sp_takeaway(few, head) == "He made 0 of 1 field goal in 2026, too few for a rate to say anything, and he has 2 seasons left by an estimate."
+    assert CP.sp_takeaway(few, head) == "He made 0 of 1 field goal in 2026, too few for a rate to say anything. He has 2 seasons left by an estimate."
     assert "In 2026 he made 0 of 1 field goal for Alpha State." in CP.sp_summary(few) and ": 0 of 1 field goal in 2026. " in CP.sp_titles(few, False, True)[1]
     two = {**p, "seasons": [{**p["seasons"][-1], "pn": 2, "pyd": 93}]}
-    assert CP.sp_takeaway(two, head).startswith("He punted 2 times in 2026 at the FCS level, too few for an average to say anything, and ")
+    assert CP.sp_takeaway(two, head).startswith("He punted 2 times in 2026 at the FCS level, too few for an average to say anything. ")
     assert "he punted 2 times for 93 yards, 3 of them" in CP.sp_summary(two) and ": 2 punts in 2026. " in CP.sp_titles(two, False, True)[1]
     assert ", below the 75.6% " in CP.sp_takeaway({**k, "seasons": [{**k["seasons"][-1], "fgm": 10}]}, head)
     only_xp = {**k, "left": None, "seasons": [{"season": 2026, "team": "Alpha State", "lvl": "G5", "g": 12, "fgm": 0, "fga": 0, "xpm": 2, "xpa": 2, "pts": 2}]}

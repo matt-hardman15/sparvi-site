@@ -99,7 +99,7 @@ def test_every_number_in_a_summary_is_in_the_pages_tables(tmp_path):
 
 def test_the_title_description_and_takeaway_are_made_from_his_own_numbers(tmp_path):
     """GROWTH-2: a player in the newest window is titled in the search's words; his description leads with last season's
-    line; and the takeaway is one sentence whose every number is in the page's tables, different for different records."""
+    line; and the takeaway's every number is in the page's tables, different for different records."""
     low = _player(id="103", name="Ray Low", epa_pct=20.0, str=[], best=[["Gamma", None]], dest="Beta Tech", **{"from": "Beta Tech"})
     low["seasons"] = [{**low["seasons"][-1], "epa_pct": 20.0, "team": "Beta Tech", "lvl": "Power"}]
     thin = _player(id="104", name="Ty Thin", seasons=[], profile=[], best=[], str=[], floor=False)
@@ -110,17 +110,17 @@ def test_the_title_description_and_takeaway_are_made_from_his_own_numbers(tmp_pa
                          "in efficiency. Stats and best fits.") and 120 <= len(q["desc"]) <= 155
     take = {k: re.search(r'<p class="takeaway"><strong>Takeaway.</strong> (.*?)</p>', p["body"], re.S).group(1) for k, p in (("q", q), ("lo", lo), ("th", th))}
     assert take["q"] == ("In 2025 his efficiency per play was better than most quarterbacks with enough plays (81st percentile after adjusting "
-                         "for opponents), on 91.2% of Alpha State&#x27;s dropbacks at the Group of Five level, his strongest area was success rate, "
-                         "and the fit model ranked Beta Tech as his top landing spot, projecting 2,410 yards there.")
+                         "for opponents). That was on 91.2% of Alpha State&#x27;s dropbacks at the Group of Five level. His strongest area was success rate. "
+                         "The fit model ranked Beta Tech as his top landing spot, projecting 2,410 yards there.")
     assert take["lo"] == ("In 2025 his efficiency per play was below most quarterbacks with enough plays (20th percentile after adjusting for "
-                          "opponents), on 91.2% of Beta Tech&#x27;s dropbacks, and he has committed to Beta Tech, which was not among the programs "
+                          "opponents). That was on 91.2% of Beta Tech&#x27;s dropbacks. He has committed to Beta Tech, which was not among the programs "
                           "the fit model ranked highest for him.")
     assert take["th"] == "He has no plays on record to rank him against other quarterbacks."
     for key, page in (("q", q), ("lo", lo)):
         text = re.sub(r"<[^>]+>", " ", "".join(re.findall(r"<table.*?</table>", page["body"], re.S)))
         said = _numbers(re.sub(r"&[a-z#0-9]+;", " ", take[key]))
         assert not {n for n in said if n not in _numbers(text) and n.rstrip(".") not in _numbers(text)}, (key, said)
-        assert take[key].count(". ") == 0 and "—" not in take[key]              # one sentence, no dash
+        assert all(len(x.split()) <= 30 for x in take[key].split(". ")) and "—" not in take[key]      # short sentences, no dash
     assert CP.lower_first("EPA per dropback") == "EPA per dropback" and CP.lower_first("Sack rate") == "sack rate"
     # A committed player whose program the fit model had ranked: said so.
     assert "one of the programs the fit model ranked highest for him" in CP.takeaway({**_player(), "dest": "Beta Tech"})
@@ -142,8 +142,8 @@ def test_projected_yards_carry_the_typical_miss_and_no_range(tmp_path):
     board["proj"] = {"test": {"season": 2026, "positions": {"QB": {"mae": 664.3, "mean": 920.0}, "RB": {"mae": 227.4, "mean": 287.1}}}}
     f.write_text(json.dumps(board), encoding="utf-8")
     body = {p["path"]: p for p in CP.build(data)}[f"cfb/players/{CP.path_for(_player())}"]["body"]
-    assert ("on its one test on a season it was not built on (the 2026 regular season&#x27;s transfers), it missed a player&#x27;s yards by an "
-            "average of 664 for quarterbacks, who averaged 920." in body.replace("'", "&#x27;"))
+    assert ("In its one test on a season it was not built on (the 2026 regular season), it missed quarterbacks&#x27; yards by an "
+            "average of 664. They averaged 920." in body.replace("'", "&#x27;"))
     spots = body[body.index("Best landing spots"):]
     assert "2,410" in spots and not re.search(r"\d[\d,]*\s*(–|to)\s*\d[\d,]*\s*yards", spots)       # the number, never a range of yards
     assert CP.typical_miss({**_player(), "pos": "TE"}, {"proj": board["proj"]}) == ""               # no test for his position: nothing
@@ -210,7 +210,8 @@ def test_the_forecast_section_appears_only_with_a_described_forecast_and_quotes_
     html = "".join(CP.forecast_section(p, {"profile": hp}, "quarterbacks", p["seasons"][-1]))
     assert f"Projected for {p['seasons'][-1]['season'] + 1}" in html and "<strong>61st</strong>" in html and "30th to 88th" in html
     assert "12,345 player-components" in html and "77% of the time" in html and "80% range" in html and "2022 to 2025" in html
-    assert "CFB player profile v9.9.9 (experimental: one season)" in html and "a lean, not a grade" in html
+    assert "CFB player profile v9.9.9 (experimental: one season)" in html and "Most of what a player does next season is not in it" in html
+    assert "one test" not in html[:html.index("<details")]                                                   # said of a validated model only
     assert html.count("<tr>") == 2                                                                           # the header and his one forecast
 
 
@@ -233,14 +234,20 @@ def test_a_validated_model_says_what_its_test_covers_and_fixed_text_follows_the_
           "range_seasons": [2022, 2023, 2024, 2025], "range_held": 0.77}
     html = "".join(CP.forecast_section(p, {"profile": hp}, "quarterbacks", p["seasons"][-1]))
     assert f"{label} (validated: {CP.e(said)}). " in html and "None" not in html
+    # WORDS-1: the plain sentence stands in view and the record is in the fold. The sentence is true only while the card says
+    # this: if a check below fails, rewrite the sentence in forecast_section.
+    top, rest = html.split("<details", 1)
+    assert "The method beat last season's numbers in its one test, on a season it had not seen." in top and CP.e(said) in rest and CP.e(said) not in top
+    flat = " ".join(said.split())
+    assert "one clean test" in flat and "last season alone" in flat and "each edge's 90% interval above zero" in flat and "most of what a player does next season is not in it" in flat
     old = "".join(CP.forecast_section(p, {"profile": {**hp, "model": "CFB player profile v0.0.1"}}, "quarterbacks", p["seasons"][-1]))
-    assert "CFB player profile v0.0.1 (validated). " in old
+    assert "CFB player profile v0.0.1 (validated). " in old and "one test" not in old
     head = {"as_of": "2026-12-04", "opens": "2027-01", "model": "m", "model_state": "validated", "proj_model": "p", "proj_state": "validated",
             "tier_rules": {"2": "x"}}
     q = {**p, "best": [["Beta Tech", 900]]}
     link, name = (lambda t: t or ""), (lambda x: x["name"])
-    assert '<p class="note">The programs where' in CP.body(q, head, link, name)
-    assert '<p class="note">Experimental. The programs where' in CP.body(q, {**head, "model_state": "experimental", "proj_state": "experimental"}, link, name)
+    assert '<p class="note">Programs with an opening' in CP.body(q, head, link, name)
+    assert '<p class="note">Experimental. Programs with an opening' in CP.body(q, {**head, "model_state": "experimental", "proj_state": "experimental"}, link, name)
 
 
 def test_a_built_page_reads_the_forecast_and_the_fit_lists_kind_from_the_board_file(tmp_path):
@@ -252,7 +259,7 @@ def test_a_built_page_reads_the_forecast_and_the_fit_lists_kind_from_the_board_f
     first.update(proj=61, proj_lo=30, proj_hi=88)
     data = _site(tmp_path, [p])
     old = next(x for x in CP.build(data) if x["h1"] == p["name"])["body"]
-    assert "Projected for" not in old and ("Best landing spots" not in old or "better than a typical entrant" in old)
+    assert "Projected for" not in old and ("Best landing spots" not in old or "than a typical entrant" in old)
     f = data / "portal" / "board_2027.json"
     board = json.loads(f.read_text(encoding="utf-8"))
     board["profile"] = {"model": "CFB player profile v9.9.9", "state": "experimental", "reason": "one season", "range_level": 0.8, "range_rows": 12345,
@@ -261,7 +268,7 @@ def test_a_built_page_reads_the_forecast_and_the_fit_lists_kind_from_the_board_f
     f.write_text(json.dumps(board), encoding="utf-8")
     new = next(x for x in CP.build(data) if x["h1"] == p["name"])["body"]
     assert "Projected for" in new and "<strong>61st</strong>" in new and "12,345 player-components" in new
-    assert "Best landing spots" not in new or ("larger share of the work at his position than his own average" in new and "typical entrant" not in new)
+    assert "Best landing spots" not in new or ("share of the work for him beats his own average" in new and "typical entrant" not in new)
 
 
 def _defender(**kw) -> dict:
@@ -285,14 +292,14 @@ def test_a_defenders_title_description_and_takeaway_are_his_own(tmp_path):
         {"k": "hur", "n": 300, "ct": 4.0, "raw": 1.33, "adj": 1.33}]})
     assert CP.def_takeaway({**graded, "window": 2027}) == (
         "An experimental profile of his 2026 season rates him above most linebackers for tackles (91st percentile) and tackles for loss "
-        "(70th percentile), he was credited with 11.8% of Alpha State's tackles, and he has 2 seasons left by an estimate.")
+        "(70th percentile). He was credited with 11.8% of Alpha State's tackles. He has 2 seasons left by an estimate.")
     flat = {**graded, "window": 2027, "dest": "Beta Tech", "prof": {**graded["prof"], "c": [{**c, "pct": 40} if "pct" in c else c for c in graded["prof"]["c"]]}}
     assert CP.def_takeaway(flat) == (
-        "An experimental profile of his 2026 season rates no part of his game above most linebackers; his highest mark is the 40th percentile "
-        "for tackles, he was credited with 11.8% of Alpha State's tackles, and he has committed to Beta Tech.")
+        "An experimental profile of his 2026 season rates no part of his game above most linebackers. His highest mark is the 40th percentile "
+        "for tackles. He was credited with 11.8% of Alpha State's tackles. He has committed to Beta Tech.")
     assert CP.def_takeaway({**_defender(), "window": 2027, "left": 1, "left_by": "hand"}) == (
-        "His page is a record of what he was credited with in 2026, with no profile to rank it, he was credited with 11.8% of Alpha State's "
-        "tackles, and he has 1 season left.")
+        "His page is a record of what he was credited with in 2026, with no profile to rank it. He was credited with 11.8% of Alpha State's "
+        "tackles. He has 1 season left.")
     assert CP.def_takeaway({**_defender(seasons=[], tkl=None, tsh=None, left=None), "window": 2027}) == "He has no defensive statistics on record for 2026 to rank him by."
     # An entry's edge rusher whom the profile ranks among linebackers (his school's roster) says so in both sentences.
     edge = {**graded, "window": 2027, "pos": "EDGE", "grp": "EDGE"}
