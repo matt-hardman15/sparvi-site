@@ -27,8 +27,6 @@ ROOM = {"DL": "Front (line and edge)", "LB": "Linebackers", "DB": "Defensive bac
 FIT_SHOWN = 5             # entrants named at a position; the board's view of the program has the whole list
 DESC_MIN, DESC_MAX = 120, 155
 PASSED = "has a passing backtest on record"
-USUAL = ("players in their fourth season or later, at the rate such players have left before (mostly eligibility running out), weighted by "
-         "each player's share. Underclassmen count only if they enter the portal; early NFL entries aren't predicted")
 e = cp.e
 
 
@@ -108,8 +106,7 @@ def room_html(team: str, pos: str, rooms: dict | None) -> str:
     back = bool(rooms.get("given_back"))
     n = len(room["players"]) + room["more"]
     out = [f"<p><strong>Returning room</strong>: {cp.count(n, 'player')} from last season's roster "
-           + (f"taken to be back (eligibility left by Sparvi's estimate, and not in the portal); each projected share is his share if he is back."
-              if back else f"who {'has' if n == 1 else 'have'} not entered the portal.")]
+.rstrip() + ("." if back else f" who {'has' if n == 1 else 'have'} not entered the portal.")]
     if room["players"]:
         rows = [[e(r[1]) + (" *" if back and len(r) > 6 and r[6] == 1 else ""), pct(r[2], 0), f'{pct(r[3], 0)} <span class="muted">({pct(r[4], 0)}–{pct(r[5], 0)})</span>']
                 for r in room["players"]]
@@ -118,9 +115,7 @@ def room_html(team: str, pos: str, rooms: dict | None) -> str:
         if room["more"]:
             notes.append(f"The first {len(room['players'])} by projected share; {room['more']} more follow.")
         if back and room.get("out"):
-            notes.append(f"{cp.count(room['out'], 'player')} the estimate counts as out of eligibility {'is' if room['out'] == 1 else 'are'} not listed.")
-        if back and any(len(r) > 6 and r[6] == 1 for r in room["players"]):
-            notes.append(f"* Sparvi's estimate gives him {rooms['flag_at']} season left or could not make one: confirm his eligibility with the school.")
+            notes.append(f"{cp.count(room['out'], 'player')} out of eligibility by the estimate {'is' if room['out'] == 1 else 'are'} not listed.")
         if back and room.get("scaled") is not None:
             notes.append(f"The projections added to more than {pct(rooms['scale_above'], 0)} of the work and are scaled down to {pct(rooms['scale_above'], 0)}.")
         if notes:
@@ -132,7 +127,7 @@ def room_html(team: str, pos: str, rooms: dict | None) -> str:
         out.append(f"<p>Declared for the NFL draft, so not counted as back: {who}.</p>")
     if rooms.get("recruit_class") is not None and room["signees"]:
         out.append(f"<p>Committed {'recruit' if len(room['signees']) == 1 else 'recruits'} ({rooms['recruit_class']} class): "
-                   f"{e(', '.join(room['signees']))}. A recruit has no projected share: the model reads college seasons.</p>")
+                   f"{e(', '.join(room['signees']))}.</p>")
     return "".join(out)
 
 
@@ -150,8 +145,7 @@ def fit_html(P: dict, pos: str, board: dict, by_id: dict, team_link) -> str:
         if len(rows) == FIT_SHOWN:
             break
     total = len((P.get("fit") or {}).get(pos) or [])
-    more = (f'<a href="{e(board_href(P["team"], pos))}">{"All " + str(total) if total > len(rows) else "These"} at {pos} on the offense board</a>, '
-            "where the list can also be ordered by projected yards, filtered and compared.")
+    more = (f'<a href="{e(board_href(P["team"], pos))}">{"All " + str(total) if total > len(rows) else "These"} at {pos} on the offense board</a>.')
     if not rows:
         return f'<p><strong>Entrants who fit</strong>: none listed at {pos} yet. {more}</p>'
     head = ["Fit", "Player", "From", f"Projected share here ({pct(board['fit']['range_level'], 0)} range)" if board.get("fit") else "Projected share here",
@@ -205,15 +199,34 @@ def line_html(team: str, linemen: dict | None, team_link) -> str:
     return "".join(out)
 
 
+def room_notes(team: str, rooms: dict | None) -> list[str]:
+    """What the returning rooms list and what a projected share in them is, said once for the four positions."""
+    if not rooms:
+        return []
+    mine = (rooms["programs"].get(team) or {}).values()
+    if rooms.get("given_back"):
+        out = ["A returning room lists last season's players who have eligibility left by Sparvi's estimate and are not in the portal.",
+               "Each projected share is his share if he is back. It allows for injury and losing the job, so a player who keeps his role will usually have more."]
+        if any(len(r) > 6 and r[6] == 1 for room in mine for r in room["players"]):
+            out.append(f"An asterisk marks a player the estimate gives {rooms['flag_at']} season left, or has no answer for: confirm his eligibility with the school.")
+    else:
+        out = ["A returning room lists last season's players who are not in the portal. Each projected share allows for leaving, injury and losing the job."]
+    if rooms.get("recruit_class") is not None:
+        out.append("Recruits have no share because the model reads college seasons.")
+    return out + ["Returning players and entrants are projected by two different models, so their shares don't add up.",
+                  *(["The returning shares are experimental."] if rooms["state"] == "experimental" else [])]
+
+
 def body(P: dict, slug: str, head: dict, board: dict, by_id: dict, rooms: dict | None, defense: dict | None, moved: dict | None, team_link,
          linemen: dict | None = None) -> str:
     team, window = P["team"], cp.window_label(head["opens"])
     leaving, arriving = (moved or {}).get("leaving", 0), (moved or {}).get("arriving", 0)
     style = P.get("style") or {}
-    lead = (f"<p>{e(team)} ({e(P['conf'])}) in the transfer portal, {e(window)}, as of {e(cp.long_day(head['as_of']))}: "
-            + (f"{cp.count(leaving, 'player')} listed as leaving and {arriving} committed to it" if leaving or arriving
-               else "nobody is listed as leaving and nobody has committed to it so far")
-            + (f". Last season's offense: {e(style['run_pass'])}, with a {e(style['spread'])}." if style.get("run_pass") and style.get("spread") else ".")
+    lead = (f"<p>{e(team)} ({e(P['conf'])}) has "
+            + (f"{cp.count(leaving, 'player') if leaving else 'no player'} listed as leaving and {f'{arriving:,}' if arriving else 'none'} committed to it"
+               if leaving or arriving else "nobody listed as leaving and nobody committed to it so far")
+            + f". This is the {e(window.replace(' window', ''))} transfer portal window, as of {e(cp.long_day(head['as_of']))}."
+            + (f" Last season's offense was {e(style['run_pass'])}, with a {e(style['spread'])}." if style.get("run_pass") and style.get("spread") else "")
             + "</p>")
     nav = (f'<p class="note"><a href="/cfb/teams/{slug}/">{e(team)} team page</a> (ratings and results) · '
            f'<a href="{e(board_href(team))}">Offense board for {e(team)}</a> · '
@@ -227,13 +240,13 @@ def body(P: dict, slug: str, head: dict, board: dict, by_id: dict, rooms: dict |
         out.append(f"<p>No {e(team)} player is listed as leaving, and none has committed to it, so far.</p>")
 
     out.append('<h2 id="offense">Offense: openings, returning room and fits</h2>')
-    notes = [f"What is expected to open at a position counts portal entries filed so far, plus {USUAL}.",
-             f"The fit list is from {state_of(board['model'], board['model_state'], board.get('model_reason'))}."]
+    notes = ["An opening counts portal entries so far, plus players in their fourth season or later at the rate such players usually leave.",
+             "Each counts by his share of last season's work. Underclassmen count only if they enter the portal, and early NFL entries aren't predicted."]
+    tested = [f"The fit list is from {state_of(board['model'], board['model_state'], board.get('model_reason'))}."]
     if rooms:
-        notes.append(f"A returning player's projected share is from {state_of(rooms['model'], rooms['state'], rooms.get('reason'))}. It averages over "
-                     "leaving, injury and losing the job, so a player who stays and keeps his role will usually have more; the order in a room is what its test supports. "
-                     "Two models stand behind this section (one for the program's own players, one for an entrant), so the shares are not made to add up.")
-    out.append(f'<p class="muted">{" ".join(notes)}</p>')
+        tested.append(f"A returning player's projected share is from {state_of(rooms['model'], rooms['state'], rooms.get('reason'))}.")
+    out += [f'<p class="muted">{" ".join(x)}</p>' for x in (notes, room_notes(team, rooms)) if x]
+    out.append(cp.fold("How these models were tested", " ".join(tested)))
     for pos, name in POS_HEAD.items():
         out.append(f'<h3 id="{pos.lower()}">{name}</h3>')
         out.append(f"<p>{e(open_text(pos, (P.get('open') or {}).get(pos), (P.get('open_portal') or {}).get(pos)))}</p>")
@@ -249,18 +262,18 @@ def body(P: dict, slug: str, head: dict, board: dict, by_id: dict, rooms: dict |
             out.append('<ul class="team-index">' + "".join(
                 f"<li><strong>{e(ROOM.get(r, r))}</strong>: {e(defense_text(D['open'].get(r)))}.</li>" for r in order) + "</ul>")
             out.append(declared_line([f"{v[0]} ({ROOM.get(v[1], v[1]).lower()})" for v in D.get("declared", [])], ""))
-            out.append('<p class="caption">The share of last season\'s tackles, and of disruption (tackles for loss, passes defended and interceptions), '
-                       "credited to players expected to leave: portal entries so far, players who have declared for the NFL draft, and players in their later seasons at the rate such players have left before. "
+            out.append('<p class="caption">Each figure is a share of last season\'s tackles, or disruption, credited to players expected to leave. '
+                       "That counts portal entries so far, players who have declared for the NFL draft, and players in their later seasons at the rate they usually "
+                       "leave. Disruption is tackles for loss, passes defended and interceptions together. "
                        + (f'<a href="{e(defense_href(team))}">The portal defenders listed against these openings</a>, room by room'
                           if defense.get("need") else f'<a href="{e(defense_href(team))}">{e(team)} on the defenders\' list</a>')
-                       + ". A match of production with what is leaving, not scheme fit: the record has no fronts, coverages or alignments.</p>")
+                       + ". They are matched by production only, because the record has no fronts, coverages or alignments.</p>")
         else:
             out.append(f'<p>No defensive openings are on file for {e(team)}. <a href="{cp.DEF_LIST}">The defenders\' list</a> has every portal defender.</p>')
 
     out.append('<h2 id="read">How to read this page</h2>')
-    out.append("<p>This page is a program's part of the transfer portal tools in one place. The "
-               '<a href="/cfb/tools/portal-board.html#method">offense board\'s notes</a> say how each number is made and how each model was tested. '
-               "Nothing here knows about health, makeup, academics or money, and nothing here is on film. No recruiting ratings are shown. "
+    out.append('<p>The <a href="/cfb/tools/portal-board.html#method">offense board\'s notes</a> say how each number is made and how each model was tested. '
+               "Nothing here covers health, makeup, academics or money. No recruiting ratings are shown. "
                'Data provided by <a href="https://collegefootballdata.com">CollegeFootballData.com</a>.</p>')
     return "".join(x for x in out if x)
 
