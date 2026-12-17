@@ -39,7 +39,7 @@
    "tool": "Basketball team ratings",
    "name": "No team is implausibly far from average",
    "ok": true,
-   "detail": "largest net 49.3"
+   "detail": "largest net 49.4"
   },
   {
    "tool": "Basketball team ratings",
@@ -75,7 +75,7 @@
    "tool": "Basketball team pages",
    "name": "Every player's season line is one he could have, and a team's players score what the team scored",
    "ok": true,
-   "detail": "5,280 players through 2026-12-15"
+   "detail": "5,288 players through 2026-12-16"
   },
   {
    "tool": "Basketball team pages",
@@ -87,7 +87,7 @@
    "tool": "Basketball team pages",
    "name": "A player's height, weight, jersey and hometown are ones a player could have",
    "ok": true,
-   "detail": "3,272 players"
+   "detail": "3,295 players"
   },
   {
    "tool": "Basketball team pages",
@@ -99,13 +99,13 @@
    "tool": "Basketball matchup tool",
    "name": "The league terms are basketball-sized (efficiency 90 to 120, tempo 60 to 76, margin spread 7 to 16)",
    "ok": true,
-   "detail": "{'efficiency': 107.325, 'tempo': 68.498, 'home_court': 2.272, 'margin_sd': 11.51}"
+   "detail": "{'efficiency': 107.32, 'tempo': 68.49, 'home_court': 2.24, 'margin_sd': 11.51}"
   },
   {
    "tool": "Basketball matchup tool",
    "name": "The top team is expected to beat a middle team on a neutral court, by a basketball score",
    "ok": true,
-   "detail": "Illinois 105, Bowling Green 68"
+   "detail": "Illinois 106, San José State 69"
   },
   {
    "tool": "Basketball team ratings",
@@ -129,7 +129,7 @@
    "tool": "Basketball team ratings",
    "name": "The AP poll's date is not after the ratings' date by more than two days",
    "ok": true,
-   "detail": "2026-12-14 against 2026-12-15"
+   "detail": "2026-12-14 against 2026-12-16"
   },
   {
    "tool": "Basketball team ratings",
@@ -147,7 +147,7 @@
    "tool": "Three-point luck article",
    "name": "The three-point file is as recent as the ratings (within three days)",
    "ok": true,
-   "detail": "2026-12-15 against 2026-12-15"
+   "detail": "2026-12-16 against 2026-12-16"
   },
   {
    "tool": "Three-point luck article",
@@ -195,13 +195,13 @@
    "tool": "Three-point luck article",
    "name": "Across teams the points a game average near zero",
    "ok": true,
-   "detail": "mean -0.05 (allowed -0.75 to 0.75)"
+   "detail": "mean -0.04 (allowed -0.75 to 0.75)"
   },
   {
    "tool": "Three-point luck article",
    "name": "Teams are listed from most helped to most hurt",
    "ok": true,
-   "detail": "9.96 to -8.26"
+   "detail": "9.96 to -7.38"
   },
   {
    "tool": "Three-point luck article",
@@ -225,7 +225,7 @@
    "tool": "Basketball forecast record",
    "name": "Every graded game is counted once in each breakdown",
    "ok": true,
-   "detail": "441 games on 14 days, 76 pending"
+   "detail": "480 games on 15 days, 51 pending"
   },
   {
    "tool": "Basketball forecast record",
@@ -237,7 +237,7 @@
    "tool": "Basketball forecast record",
    "name": "The running record ends at the overall record, on the last graded day",
    "ok": true,
-   "detail": "2026-11-26 to 2026-12-15"
+   "detail": "2026-11-26 to 2026-12-16"
   },
   {
    "tool": "Basketball forecast record",
@@ -261,25 +261,25 @@
    "tool": "Basketball forecast record",
    "name": "The forecast's average miss is basketball-sized (6.5 to 13 points)",
    "ok": true,
-   "detail": "miss 9.16 (allowed 6.5 to 13)"
+   "detail": "miss 8.95 (allowed 6.5 to 13)"
   },
   {
    "tool": "Basketball forecast record",
    "name": "The 80% range holds between 65% and 92% of results",
    "ok": true,
-   "detail": "share 0.771 (allowed 0.65 to 0.92)"
+   "detail": "share 0.785 (allowed 0.65 to 0.92)"
   },
   {
    "tool": "Basketball forecast record",
    "name": "The closing line's average is over graded games only, and is a line's (7 to 12 points)",
    "ok": true,
-   "detail": "441 games, 8.849"
+   "detail": "480 games, 8.594"
   },
   {
    "tool": "Basketball forecast record",
    "name": "The record is graded up to within a week of the ratings",
    "ok": true,
-   "detail": "2026-12-15 against 2026-12-15"
+   "detail": "2026-12-16 against 2026-12-16"
   },
   {
    "tool": "Tempo article",
