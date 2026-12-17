@@ -15,6 +15,7 @@ project:
     - build/signup.py         # the email sign-up form, switched off in _signup.yml: writes nothing while off (REV-6)
     - build/ads.py            # ad slots, switched off in _ads.yml: writes nothing while off (TRAFFIC-6)
     - build/perf.py           # Quarto's own scripts load with defer (PERF-1)
+    - build/public_source.py  # no working notes or owner's name in anything published; a find fails the build (ANON-3)
     - build/assets_version.py # the site's own scripts and stylesheet get an address that changes with their content
     - build/clean_links.py    # internal links to x/index.html become x/, the canonical address (GROWTH-1)
     - build/seo.py            # canonical URLs, sitemaps, JSON-LD, metadata checks

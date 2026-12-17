@@ -4,6 +4,7 @@ there is one. Comments count: a page's source is public, and until Dec 17 2026 e
 in one. A player who shares a name is data, not the owner, so the first name is searched for only where no surname
 follows it ("Matt's decision", "Matt, Dec 9", "Matt Dec 7"), and only in files a browser is sent."""
 import re
+import sys
 
 import pytest
 
@@ -13,8 +14,10 @@ SITE = ROOT / "site"
 DOCS = ROOT / "docs"
 FORBIDDEN = re.compile(r"github\.com/matt-hardman15|matt-hardman15\.github\.io|Matt Hardman|Matthew Hardman|"
                        r"linkedin\.com/in/matthew-hardman", re.I)
-MONTHS = "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec"
-FIRST_NAME = re.compile(rf"\bMatt\b(?!\s+(?!(?:{MONTHS})[a-z]*\.? \d)[A-Z])")
+sys.path.insert(0, str(SITE / "build"))
+import public_source  # noqa: E402
+
+FIRST_NAME = public_source.FORBIDDEN["the owner's first name"]
 SOURCES = ("*.qmd", "*.md", "*.html", "*.yml", "*.py", "*.js", "*.css", "*.txt")
 
 
