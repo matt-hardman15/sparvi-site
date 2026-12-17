@@ -21,7 +21,7 @@ Sparvi publishes analysis meant to change a decision, not just describe a game. 
 
 ```{=html}
 <div class="sport-strip"><span class="live">Baseball</span><span class="live">Football</span></div>
-<!-- TODO(newsletter): add one line, "Get new findings by email", linking to the signup page once Matt sets one up. No form on the site. -->
+<!-- TODO(newsletter): add one line, "Get new findings by email", linking to the signup page once there is one. No form on the site. -->
 ```
 :::
 

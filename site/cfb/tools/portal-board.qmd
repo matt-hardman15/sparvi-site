@@ -62,7 +62,7 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
   const c = document.getElementById("c"), c2 = document.getElementById("c2"), prog = document.getElementById("prog");
   // A model's state comes with a reason only while it is experimental. A validated one says what its test was: the
   // projection's record is in the board's file; the method notes have the rest.
-  // The fold then says what "validated" means here (Matt, Dec 9 2026: validated stands).
+  // The fold then says what "validated" means here (Dec 9 2026: validated stands).
   const PASSED = "It passed its registered test in Sparvi's backtest harness, which reruns or restates that test every week. "
     + "If it stops passing, or the report goes out of date, it is labeled experimental again. "
     + "The method notes below say how it was tested and what the test showed.";
@@ -136,9 +136,9 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
     { key: "from", label: "From", align: "l", sortVal: r => r.from, html: r => team(r.from) },
     { key: "st", label: "Status", align: "l", sortVal: r => r.ann ?? r.entered ?? "", fmt: (v, r) => statusText(r),
       title: "Announced: he has said he will transfer and no portal record has him yet. In the portal: a portal record has him, with the date it was filed" },
-    // The list's default order (BOARD-VOR, Matt Dec 7 2026): level first, then value over replacement. That number
+    // The list's default order (BOARD-VOR, Dec 7 2026): level first, then value over replacement. That number
     // measures a player against backups at his own level, so on its own it put FCS players at the top of every list.
-    // Inside a level, players who reached the backup minimum come first (BOARD-SORT-MIN, Matt Dec 8 2026): a player with
+    // Inside a level, players who reached the backup minimum come first (BOARD-SORT-MIN, Dec 8 2026): a player with
     // a handful of plays has a value near zero, which put him above every regular who was below replacement.
     { key: "lvl", label: "Level", align: "l", fmt: v => LVL[v] ?? v, sortVal: r => (LVL_RANK[r.lvl] ?? -1) * 1e7 + (r.floor ? 1e6 : 0) + (r.vor ?? 0),
       title: "The level he played at last season. The list starts in this order: Power conferences, Group of Five, FCS; inside each, players who reached the backup minimum first, by value over replacement" },
@@ -410,7 +410,7 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
   const projLive = !!newest.board.proj;
   document.querySelectorAll(".proj-new").forEach(el => { el.hidden = !projLive; });
   document.querySelectorAll(".proj-old").forEach(el => { el.hidden = projLive; });
-  // How far off a projection has been, in place of a range beside each number (Matt, Dec 7 2026): the average miss
+  // How far off a projection has been, in place of a range beside each number (Dec 7 2026): the average miss
   // on its one test, by position, from the board's own file. A file written before the miss was stored says which way
   // the projections leaned instead.
   const bp = board.proj || newest.board.proj;
