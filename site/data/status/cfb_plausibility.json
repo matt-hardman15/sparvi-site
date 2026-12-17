@@ -153,13 +153,13 @@
    "tool": "Portal board",
    "name": "entrant counts match the boards, and shares and percentiles are in range",
    "ok": true,
-   "detail": "2027: 532 entrants, 2026: 1,352 entrants"
+   "detail": "2027: 533 entrants, 2026: 1,352 entrants"
   },
   {
    "tool": "Portal board",
    "name": "announced players have a date, no filing and no destination, and the counts agree",
    "ok": true,
-   "detail": "2027: 70 announced, 2026: 0 announced"
+   "detail": "2027: 71 announced, 2026: 0 announced"
   },
   {
    "tool": "Portal board",
@@ -171,7 +171,7 @@
    "tool": "Portal board",
    "name": "seasons left is the eligibility clock minus seasons in college, only in windows under the rule",
    "ok": true,
-   "detail": "531 players with an estimate, 1 confirmed by hand"
+   "detail": "532 players with an estimate, 1 confirmed by hand"
   },
   {
    "tool": "Portal board",
@@ -225,7 +225,7 @@
    "tool": "Portal board",
    "name": "a program's returning room holds together: nobody who is on the board, shares and ranges inside 0 to 1 and in order, recruits by name only, and the model's standing stated",
    "ok": true,
-   "detail": "3,266 players shown"
+   "detail": "3,265 players shown"
   },
   {
    "tool": "Portal board",
@@ -249,7 +249,7 @@
    "tool": "Portal board",
    "name": "player records match the board and the page registry",
    "ok": true,
-   "detail": "1,884 players in 2 window(s)"
+   "detail": "1,885 players in 2 window(s)"
   },
   {
    "tool": "Portal board",
@@ -279,7 +279,7 @@
    "tool": "Portal board",
    "name": "Nobody is listed as transferring on the strength of his name alone, unless someone has checked him",
    "ok": true,
-   "detail": "2027: 13 of 1,499 players linked by name alone, each reviewed; 1 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Zyan Tremont (DL at Louisiana-Monroe; the roster player is DL at UL Monroe, id 5382870)"
+   "detail": "2027: 13 of 1,500 players linked by name alone, each reviewed; 1 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Zyan Tremont (DL at Louisiana-Monroe; the roster player is DL at UL Monroe, id 5382870)"
   }
  ]
 }
