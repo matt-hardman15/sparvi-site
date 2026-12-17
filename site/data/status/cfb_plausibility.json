@@ -201,13 +201,13 @@
    "tool": "Portal board",
    "name": "defenders are a listing: one row a player by group and name, with season counts a season can hold and no rank",
    "ok": true,
-   "detail": "777 defenders"
+   "detail": "778 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a defender's page fields and a program's defensive openings hold together: rooms, paths, shares one player can hold, season lines that add up",
    "ok": true,
-   "detail": "777 defenders"
+   "detail": "778 defenders"
   },
   {
    "tool": "Portal board",
@@ -279,7 +279,7 @@
    "tool": "Portal board",
    "name": "Nobody is listed as transferring on the strength of his name alone, unless someone has checked him",
    "ok": true,
-   "detail": "2027: 13 of 1,556 players linked by name alone, each reviewed; 2 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Zyan Tremont (DL at Louisiana-Monroe; the roster player is DL at UL Monroe, id 5382870); 2027: Jordan Bride (WR at Grambling State; the roster player is WR at Grambling, id 5230175)"
+   "detail": "2027: 13 of 1,557 players linked by name alone, each reviewed; 2 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Zyan Tremont (DL at Louisiana-Monroe; the roster player is DL at UL Monroe, id 5382870); 2027: Jordan Bride (WR at Grambling State; the roster player is WR at Grambling, id 5230175)"
   }
  ]
 }
