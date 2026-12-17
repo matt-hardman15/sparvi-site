@@ -201,19 +201,19 @@
    "tool": "Portal board",
    "name": "defenders are a listing: one row a player by group and name, with season counts a season can hold and no rank",
    "ok": true,
-   "detail": "766 defenders"
+   "detail": "768 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a defender's page fields and a program's defensive openings hold together: rooms, paths, shares one player can hold, season lines that add up",
    "ok": true,
-   "detail": "766 defenders"
+   "detail": "768 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a defender's profile holds together: who has one, rates that are his counts over the plays, percentiles only where graded, and the model's standing stated",
    "ok": true,
-   "detail": "637 defenders"
+   "detail": "639 defenders"
   },
   {
    "tool": "Portal board",
@@ -279,7 +279,7 @@
    "tool": "Portal board",
    "name": "Nobody is listed as transferring on the strength of his name alone, unless someone has checked him",
    "ok": true,
-   "detail": "2027: 13 of 1,538 players linked by name alone, each reviewed; 1 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Zyan Tremont (DL at Louisiana-Monroe; the roster player is DL at UL Monroe, id 5382870)"
+   "detail": "2027: 13 of 1,540 players linked by name alone, each reviewed; 1 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Zyan Tremont (DL at Louisiana-Monroe; the roster player is DL at UL Monroe, id 5382870)"
   }
  ]
 }
