@@ -203,6 +203,11 @@ def listing(parts: list[str]) -> str:
     return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + ", and " + parts[-1]
 
 
+def sentences(parts: list[str]) -> str:
+    """Each part as its own short sentence (WORDS-1: a takeaway used to be one sentence of up to 54 words)."""
+    return " ".join(f"{x[0].upper()}{x[1:]}." for x in parts)
+
+
 def stat_line(p: dict, s: dict | None) -> str | None:
     """Last season's production in a phrase, for the page's description."""
     if not s:
@@ -218,7 +223,7 @@ def stat_line(p: dict, s: dict | None) -> str | None:
 
 
 def takeaway(p: dict) -> str:
-    """One sentence by template from his own record (GROWTH-2), so two pages do not read alike: how his efficiency
+    """By template from his own record (GROWTH-2), so two pages do not read alike: how his efficiency
     ranked and on what share of the work, his strongest part, and where the fit model pointed. Every number in it is in
     the page's tables; the bands are the percentile bars' (under 35, over 65), with 90 and up named apart."""
     _, many = POS[p["pos"]]
@@ -227,10 +232,12 @@ def takeaway(p: dict) -> str:
     if s and s.get("epa_pct") is not None:
         pct = int(s["epa_pct"])
         rank = "was among the best of" if pct >= 90 else "was better than most" if pct > 65 else "was below most" if pct < 35 else "was near the middle of"
-        on = f", on {100 * s['share']:.1f}% of {s['team']}'s {WORK[p['pos']]}" if s.get("share") is not None and s.get("team") else ""
         lvl = f" at the {LEVEL[s['lvl']]} level" if s.get("lvl") in ("G5", "FCS") else ""
+        share = s.get("share") is not None and s.get("team")
         parts.append(f"In {s['season']} his efficiency per play {rank} {many} with enough plays "
-                     f"({ordinal(pct)} percentile after adjusting for opponents){on}{lvl}")
+                     f"({ordinal(pct)} percentile after adjusting for opponents)" + ("" if share else lvl))
+        if share:
+            parts.append(f"that was on {100 * s['share']:.1f}% of {s['team']}'s {WORK[p['pos']]}{lvl}")
     elif s:
         parts.append(f"He had too few plays in {s['season']} to be ranked against other {many}")
     else:
@@ -244,7 +251,7 @@ def takeaway(p: dict) -> str:
     elif best:
         t, y = best[0]
         parts.append(f"the fit model ranked {t} as his top landing spot" + (f", projecting {y:,} yards there" if y is not None else ""))
-    return listing(parts) + "."
+    return sentences(parts)
 
 
 def titles(p: dict, dup: bool, current: bool = False) -> tuple[str, str]:
@@ -330,16 +337,26 @@ def forecast_section(p: dict, head: dict, many: str, last: dict | None) -> list[
     yrs = hp["range_seasons"]
     # An experimental model's file carries its reason; a validated one's has none, and the card says what was tested.
     why = hp.get("reason") or (covers("cfb_player_profile", hp["model"]) if hp["state"] == "validated" else None)
+    validated = hp["state"] == "validated"
+    # The plain reading of a validated model's `covers`; the whole text is in the fold below it. A test holds the two together.
+    plain = " The method beat last season's numbers in its one test, on a season it had not seen." if validated and why else ""
     return [f"<h2>Projected for {last['season'] + 1}</h2>",
-            f'<p class="note">Where a model expects each part of his game to rank next season among {many} with enough plays, beside where it '
-            f"ranked in {last['season']}. Higher is always better. Read it as a lean, not a grade: one season says only so much about the next, "
-            "which is why the ranges are wide, and it assumes he plays enough next season to be ranked.</p>",
+            f'<p class="note">Where a model expects each part of his game to rank among {many} next season, beside his {last["season"]} rank. '
+            f"Higher is better.{plain} Most of what a player does next season is not in it, which is why the ranges are wide. "
+            "It assumes he plays enough to be ranked.</p>",
             _table(["Part of his game", f"{last['season']} percentile", "Projected percentile", f"{round(hp['range_level'] * 100)}% range"], rows, left=1),
-            f'<p class="note">{e(hp["model"])} ({e(hp["state"])}' + (f': {e(why)}' if why else "") + "). "
-            f"The range comes from how far the same procedure missed on the {yrs[0]} to {yrs[-1]} seasons, each predicted without being seen "
-            f"({hp['range_rows']:,} player-components); a season's results fell inside a range made from the other seasons "
-            f"{round(hp['range_held'] * 100)}% of the time. A projected percentile is his forecast placed on the spread of qualified players, "
-            "so it is approximate at the extremes.</p>"]
+            fold("How this forecast was tested",
+                 f'{e(hp["model"])} ({e(hp["state"])}' + (f': {e(why)}' if why else "") + "). "
+                 f"The range comes from how far the same procedure missed on the {yrs[0]} to {yrs[-1]} seasons, each predicted without being seen "
+                 f"({hp['range_rows']:,} player-components). A season's results fell inside a range made from the other seasons "
+                 f"{round(hp['range_held'] * 100)}% of the time. A projected percentile is his forecast placed on the spread of qualified players, "
+                 "so it is approximate at the extremes.")]
+
+
+def fold(title: str, text: str) -> str:
+    """A model's test record, closed until a reader opens it: what it covers must stay on the page (VALIDATED-COVERS),
+    and few readers want it before the numbers."""
+    return f'<details class="muted why-state"><summary>{e(title)}</summary><p>{text}</p></details>'
 
 
 COMPARE = "/cfb/tools/portal-compare.html"
@@ -352,8 +369,8 @@ def typical_miss(p: dict, head: dict) -> str:
     x = (k.get("positions") or {}).get(p["pos"]) or {}
     if x.get("mae") is None or x.get("mean") is None:
         return ""
-    return (f" Treat a projection as a rough guide: on its one test on a season it was not built on (the {k['season']} regular season's "
-            f"transfers), it missed a player's yards by an average of {x['mae']:,.0f} for {POS[p['pos']][1]}, who averaged {x['mean']:,.0f}.")
+    return (f" Treat a projection as a rough guide. In its one test on a season it was not built on (the {k['season']} regular season), it missed "
+            f"{POS[p['pos']][1]}' yards by an average of {x['mae']:,.0f}. They averaged {x['mean']:,.0f}.")
 
 
 def data_block(p: dict, head: dict, sim_path) -> str:
@@ -392,29 +409,29 @@ def body(p: dict, head: dict, team_link, player_link, path: str | None = None) -
     if p.get("val") is not None:
         facts.append(["Value index", f'{p["val"]:,} <span class="muted">({p["val_lo"]:,}–{p["val_hi"]:,})</span>'])
     out += ["<h2>At a glance</h2>", _table(["", ""], facts),
-            '<p class="note">Market tiers are rough price levels from public information only; Sparvi doesn&#x27;t know what anyone is paid. '
+            '<p class="note">A market tier is a rough price level from public information. Sparvi doesn&#x27;t know what anyone is paid. '
             f'Tier {p["tier"]}: {e(head["tier_rules"].get(str(p["tier"]), ""))}.'
-            + (" The value index is experimental: the production a program with an opening should expect from him next season, from "
-               "his last two seasons adjusted for level of competition, on a scale where 100 is an average FBS starter "
-               "at his position, with an 80% range. It measures production only and is not a price." if p.get("val") is not None else "")
+            + (" The value index is experimental. It estimates what he would produce next season at a program with an opening, from his last two "
+               "seasons adjusted for level of competition. 100 is an average FBS starter at his position, and the range is 80%. It counts "
+               "production only and is not a price." if p.get("val") is not None else "")
             + "</p>"]
     if p["seasons"]:
         out += ["<h2>Season by season</h2>", season_table(p, team_link),
-                f'<p class="note">Box-score lines are the source\'s season totals. Share is his share of his team\'s {WORK[p["pos"]]} over its whole season. Adjusted EPA per play '
-                f"is corrected for the defenses he faced; the percentile ranks him among {many} with enough plays, and higher is always better. "
-                "Value over replacement (VOR) is his regressed adjusted EPA per play minus the regressed average of backups at his level, times his "
-                f"plays. As of {e(long_day(head['as_of']))}.</p>"]
+                f'<p class="note">Share is his part of his team\'s {WORK[p["pos"]]} over its whole season. Adjusted EPA per play corrects for the '
+                f"defenses he faced. The percentile ranks him among {many} with enough plays, and higher is better. "
+                "Value over replacement (VOR) is the gap between his adjusted EPA per play and the average backup's at his level, times his plays. "
+                f"Both are pulled toward average first. Totals are the source's, as of {e(long_day(head['as_of']))}.</p>"]
     bars = profile_bars(p)
     if bars and s:
         out += [f"<h2>{s['season']} profile</h2>",
-                f'<p class="note">Percentile among {many} for each part of his game he had enough plays for (orange better, blue worse), '
+                f'<p class="note">His percentile among {many} for each part of his game with enough plays (orange better, blue worse), '
                 "then the value. Rates and yards are adjusted for opponents where that applies.</p>", bars]
     out += forecast_section(p, head, many, s)
     if p.get("str"):
-        out += ["<h2>Strengths</h2>", "<p>His highest-percentile components: " + e(", ".join(p["str"])) + ".</p>"]
+        out += ["<h2>Strengths</h2>", "<p>His highest percentiles: " + e(", ".join(p["str"])) + ".</p>"]
     if p.get("sim"):
         out += ["<h2>Similar players</h2>",
-                "<p>The nearest player-seasons at his position by playing style, from his own level or above: " +
+                "<p>The closest seasons to his by playing style, at his position and from his own level or above: " +
                 "; ".join(f"{player_link(x)} ({e(x['team'])} {x['season']}{similar_level(x)})" for x in p["sim"]) + ".</p>"]
     if p.get("best"):
         projected = any(y is not None for _, y in p["best"])
@@ -424,15 +441,16 @@ def body(p: dict, head: dict, team_link, player_link, path: str | None = None) -
             out.append(f"<p>He has committed to {team_link(p['dest'])}. These are the programs the fit model ranked highest for him.</p>")
         out += [_table(["Program", "Projected yards there next season"] if projected else ["Program"], rows, left=1),
                 '<p class="note">' + ("Experimental. " if head["model_state"] == head["proj_state"] == "experimental" else "")
-                + ("The programs where the fit model projects him for a larger share of the work at his position than his own average "
-                   "across programs, largest gap first, " if (head.get("fit") or {}).get("kind") == "share" else
-                   "The programs where he fits the system better than a typical entrant at his position does, best fit first, ")
-                + "among programs with an opening that sign transfers; never the program he is leaving. Projected yards are shown "
-                f"for players who reached last season's backup minimum. Fit: {e(head['model'])} ({e(head['model_state'])}). "
-                f"Projection: {e(head['proj_model'])} ({e(head['proj_state'])}).{typical_miss(p, head) if projected else ''}</p>"]
-    out.append('<p class="note">What this can\'t tell you: nothing here knows about health, makeup, academics or money, and the numbers '
-               "describe what he did in the offense he played in, against the opponents he faced. Statistics are per player and season; "
-               'no recruiting ratings are shown. Data provided by <a href="https://collegefootballdata.com">CollegeFootballData.com</a>.</p>')
+                + ("Programs with an opening that sign transfers, ordered by how far the model's projected share of the work for him beats his own "
+                   "average across programs. " if (head.get("fit") or {}).get("kind") == "share" else
+                   "Programs with an opening that sign transfers, ordered by how much better he fits the system than a typical entrant at his "
+                   "position does. ")
+                + "The program he is leaving is left out. Projected yards are shown for players who reached last season's backup minimum."
+                f"{typical_miss(p, head) if projected else ''} Fit: {e(head['model'])} ({e(head['model_state'])}). "
+                f"Projection: {e(head['proj_model'])} ({e(head['proj_state'])}).</p>"]
+    out.append('<p class="note">Nothing here covers his health, makeup, academics or money. The numbers describe what he did in the offense he '
+               "played in, against the opponents he faced. "
+               'No recruiting ratings are shown. Data provided by <a href="https://collegefootballdata.com">CollegeFootballData.com</a>.</p>')
     return "\n".join(out)
 
 
@@ -558,17 +576,16 @@ def def_profile(p: dict, head: dict, player_path) -> list[str]:
     out = [f"<h2>{hp['season']} profile</h2>"]
     stand = f'{e(hp["model"])} ({e(hp["state"])}' + (f': {e(hp["reason"])}' if hp.get("reason") else "") + ")."
     if not pr:
-        return out + [f"<p>He has no profile for {hp['season']}: no line in a game with plays on record, or no position the profile can place "
-                      "(a lineman listed only as a lineman, with no weight).</p>"]
+        return out + [f"<p>He has no profile for {hp['season']}. Either he has no line in a game with plays on record, or the profile can't place "
+                      "his position (a lineman listed only as a lineman, with no weight).</p>"]
     one, many = PROF_POS[pr["pos"]]
     if not pr["reg"]:
         return out + [f"<p>He has a line in {pr['g']} {'game' if pr['g'] == 1 else 'games'} with plays on record, and his team's defense faced "
                       f"{pr['plays']:,} plays in them: under the {hp['min_plays']} plays and {hp['min_games']} games a percentile needs.</p>"]
     graded = def_graded(p)
-    out.append(f'<p class="note"><strong>Experimental.</strong> For each part of his game the box score can grade at his position: his percentile among '
-               f'{hp["regulars"][pr["pos"]]:,} {many} with at least {hp["min_plays"]} plays faced and a line in {hp["min_games"]} games (orange better, blue '
-               "worse), then his rate per 100 of the plays that can produce it, adjusted for the offenses he faced and pulled toward the "
-               "position's average where the sample is thin.</p>")
+    out.append(f'<p class="note"><strong>Experimental.</strong> Each bar is his percentile among {hp["regulars"][pr["pos"]]:,} {many} with at least '
+               f'{hp["min_plays"]} plays faced and a line in {hp["min_games"]} games (orange better, blue worse). Beside it is his rate per 100 of the '
+               "plays that can produce it. The rate is adjusted for the offenses he faced, and pulled toward the average where the sample is thin.</p>")
     out.append('<div class="pbars static">' + "".join(
         f'<div class="lab">{e(DEF_COMP[c["k"]][0])}</div>'
         f'<div class="track"><div class="fill" style="width:{c["pct"]}%;background:{band(c["pct"])}"></div></div>'
@@ -585,33 +602,32 @@ def def_profile(p: dict, head: dict, player_path) -> list[str]:
     out += [_table(["Part of his game", "Count", "Out of", "Per 100", "Adjusted", "Pulled to average", "Percentile", *(["Within his level"] if own else [])],
                    rows, left=1),
             f'<p class="note">Counts are from his {pr["g"]} games with plays on record, through {e(long_day(hp["games_through"]))}, so they can be under the '
-            f"season totals above. Out of is what his team's defense faced in those games, not the snaps he played. Adjusted is the rate per 100 "
-            "against an average offense; pulled to average is that rate moved toward his position's average by how little one season of it "
-            "says, and it is what the percentile ranks. Disruption is tackles for loss, "
-            "passes defended and interceptions together. Hurries (kept by each home team's statisticians) and interceptions (too rare to repeat "
-            "from one season) are counts at every position, and a part the box score says little about at his position is not graded. "
+            "season totals above. Out of is what his team's defense faced in those games, because the record has no snap counts. Adjusted is the rate per 100 "
+            "against an average offense. Pulled to average moves that rate toward the average at his position, because one season says only so much, and "
+            "the percentile ranks the result. Disruption is tackles for loss, passes defended and interceptions together.</p>",
+            '<p class="note">A part the box score says little about at his position is not graded. Hurries and interceptions are counts at every '
+            "position: each home team's statisticians keep hurries their own way, and interceptions are too rare to repeat from one season. "
             f"He is compared as {'an' if one[0] in 'aeiou' else 'a'} {one}"
-            + (", from his school's roster: a lineman listed only as a lineman is an edge player under "
-               f"{hp['front_cut']} pounds and interior at {hp['front_cut']} or more." if pr["pos"] in ("EDGE", "IDL") else
-               ": his school's roster lists him only as a defensive back, so the comparison is with every defensive back." if pr["pos"] == "DB" else
+            + (f", from his school's roster. A lineman listed only as a lineman is an edge player under {hp['front_cut']} pounds and interior at "
+               f"{hp['front_cut']} or more." if pr["pos"] in ("EDGE", "IDL") else
+               " because his school's roster lists him only as that, so the comparison is with every defensive back." if pr["pos"] == "DB" else
                ", the position his school's roster gives him.")
-            + (" Players at every level are ranked together, and the adjustment links levels only through the games played between them: read a "
-               "percentile from outside the Power conferences as how he did against his own schedule." if p["lvl"] != "Power" else "")
-            + (" The profile's test was run on players from FBS programs: before this season the record held too few games from below FBS, "
-               "so it has not been checked for players from his level." if p["lvl"] == "FCS" else "")
+            + (" Players at every level are ranked together, and only the games played between levels link them. Read his percentile as how he did "
+               "against his own schedule." if p["lvl"] != "Power" else "")
+            + (" The profile's test used players from FBS programs, so it has not been checked for players from his level." if p["lvl"] == "FCS" else "")
             + (f" Within his level is the same ranking among the {pool:,} {many} with enough plays who played at his level "
-               f"({e(LEVEL.get(pr['lvl'], pr['lvl']))}): the comparison that does not lean on how the levels are linked." if own else "") + "</p>"]
+               f"({e(LEVEL.get(pr['lvl'], pr['lvl']))})." if own else "") + "</p>"]
     if pr.get("dab") is not None:
         n = hp["starters"][pr["pos"]]
         y0, y1 = hp["value_seasons"]
         vals = [["Disruption plays above a backup", above(pr["dab"])]] + ([["Tackles above a backup", above(pr["tab"])]] if pr.get("tab") is not None else [])
         out += ["<h2>Above a backup</h2>", _table(["", ""], vals),
-                f'<p class="note">His disruption rate (adjusted and pulled toward average, as above) less that of backups at his position and level, times '
-                f"the {pr['plays']:,} plays his team's defense faced in his games"
-                + (". Tackles are beside it because a linebacker's job shows up there more than in disruption" if pr.get("tab") is not None else "")
-                + f". A backup is a player with enough plays who is outside his team's top {n} {many} by tackles; the backups' rate is from the {y0} to {y1} "
-                "seasons" + (", which for players below FBS is almost all this last season: the earlier ones hold too few of their games" if p["lvl"] == "FCS" else "")
-                + ". A rotation player shares his team's plays with the starters, so this undersells anyone who played part of the snaps.</p>"]
+                f'<p class="note">His disruption rate above, less that of backups at his position and level, times the {pr["plays"]:,} plays his '
+                "team's defense faced in his games."
+                + (" Tackles are beside it because a linebacker's job shows up there more than in disruption." if pr.get("tab") is not None else "")
+                + f" A backup is a player with enough plays who is outside his team's top {n} {many} by tackles. The backups' rate is from the {y0} to {y1} "
+                "seasons" + (", which for players below FBS is almost all this last season" if p["lvl"] == "FCS" else "")
+                + ". A rotation player shares plays with the starters, so this undersells anyone who played part of the snaps.</p>"]
     if pr.get("sim"):
         y0, y1 = hp["similar_seasons"]
 
@@ -619,9 +635,9 @@ def def_profile(p: dict, head: dict, player_path) -> list[str]:
             path = player_path(x["id"])
             return f'<a href="/{PREFIX}{path}/">{e(x["name"])}</a>' if path else e(x["name"])
         out += ["<h2>Similar seasons</h2>",
-                f"<p>The nearest seasons by {many} with enough plays, {y0} to {y1}, on the graded rates, height and weight, from his own level or above: "
+                f"<p>The closest seasons to his by {many}, {y0} to {y1}, on the graded rates, height and weight, from his own level or above: "
                 + "; ".join(f"{link(x)} ({e(x['team'])} {x['season']}{similar_level(x)})" for x in pr["sim"]) + ".</p>"]
-    out.append(f'<p class="note">{stand} <a href="{DEF_LIST}#the-profile">How the profile is made and tested</a>.</p>')
+    out.append(fold("How the profile was tested", f'{stand} <a href="{DEF_LIST}#the-profile">How the profile is made</a>.'))
     return out
 
 
@@ -657,7 +673,7 @@ def def_summary(p: dict) -> str:
 
 
 def def_takeaway(p: dict) -> str:
-    """One sentence by template from his own record (GROWTH-2): what the experimental profile rates highest (or that
+    """By template from his own record (GROWTH-2): what the experimental profile rates highest (or that
     there is none and why), his share of his team's tackles, and where he stands. Every number is in the page's tables."""
     season = p["window"] - 1
     g, pr, s = def_graded(p), p.get("prof"), def_last(p)
@@ -670,8 +686,8 @@ def def_takeaway(p: dict) -> str:
                          + " and ".join(f"{DEF_COMP[c['k']][0].lower()} ({ordinal(c['pct'])} percentile)" for c in strong))
         else:
             b = def_best(p)
-            parts.append(f"An experimental profile of his {season} season rates no part of his game above most {many}; his highest mark is "
-                         f"the {ordinal(b['pct'])} percentile for {DEF_COMP[b['k']][0].lower()}")
+            parts.append(f"An experimental profile of his {season} season rates no part of his game above most {many}")
+            parts.append(f"his highest mark is the {ordinal(b['pct'])} percentile for {DEF_COMP[b['k']][0].lower()}")
     elif pr:
         parts.append(f"He played too little in {season} for the experimental profile to rank him")
     elif s and p.get("tkl") is not None:
@@ -684,7 +700,7 @@ def def_takeaway(p: dict) -> str:
         parts.append(f"he has committed to {p['dest']}")
     elif p.get("left") is not None:
         parts.append(f"he has {count(int(p['left']), 'season')} left" + ("" if p.get("left_by") else " by an estimate"))
-    return listing(parts) + "."
+    return sentences(parts)
 
 
 def def_titles(p: dict, dup: bool, current: bool = False) -> tuple[str, str]:
@@ -741,19 +757,19 @@ def def_body(p: dict, head: dict, team_link, player_path=lambda pid: None) -> st
     out += ["<h2>At a glance</h2>", _table(["", ""], facts)]
     notes = []
     if p.get("left") is not None and not p.get("left_by"):
-        notes.append("Seasons left is an estimate from his seasons in college under Division I's eligibility clock: confirm it with his school.")
+        notes.append("Seasons left is an estimate from Division I's eligibility clock, so confirm it with his school.")
     if p.get("tsh") is not None or p.get("hsh") is not None:
-        notes.append("A share is his part of everything credited to his team's defenders last season: tackles, and disruption "
-                     "(tackles for loss, passes defended and interceptions). It is a count from the box score, not playing time.")
+        notes.append("A share is his part of what the box score credited to his team's defenders last season, which is not a measure of playing "
+                     "time. Disruption is tackles for loss, passes defended and interceptions together.")
     if notes:
         out.append(f'<p class="note">{" ".join(notes)}</p>')
     if p["seasons"]:
         rows = [[str(x["season"]), team_link(x["team"]), e(LEVEL.get(x["lvl"], x["lvl"])), "—" if x.get("g") is None else str(x["g"]),
                  *[dnum(x.get(k)) for k, _ in DEF_COLS]] for x in p["seasons"]]
         out += ["<h2>Season by season</h2>", _table(["Season", "Team", "Level", "Team games", *[h for _, h in DEF_COLS]], rows, left=3),
-                '<p class="note">Season totals as the source has them. Tackles are total tackles, an assist counting as half; tackles for loss (TFL) '
-                "include sacks; PD is passes defended. Team games is how many games his team played, not how many he played: the record "
-                "doesn't say, and it is blank for a team outside FBS, whose full schedule isn't on record here. "
+                '<p class="note">Season totals as the source has them. An assist counts as half a tackle, tackles for loss (TFL) include sacks, and PD is '
+                "passes defended. Team games is how many games his team played, because the record doesn't say how many he did. It is blank for a "
+                "team outside FBS, whose full schedule isn't on record here. "
                 f"As of {e(long_day(head['as_of']))}.</p>"]
     else:
         out.append("<p>He has no defensive statistics on record in the seasons shown.</p>")
@@ -761,14 +777,13 @@ def def_body(p: dict, head: dict, team_link, player_path=lambda pid: None) -> st
     profiled = bool(def_graded(p))
     out.append('<p class="note"><strong>What this page is.</strong> '
                + ("A record of what he was credited with, and an experimental profile of it that has not passed its test. "
-                  "There are no snap counts for defenders, so nothing here says how much he played: a low rate can mean a lesser player or "
-                  "fewer snaps. The season totals are not adjusted for anything; the profile's rates are adjusted for the offenses he faced, "
-                  "not for scheme." if profiled else
-                  "A record of what he was credited with, not a grade. "
-                  "There are no snap counts for defenders, so nothing here says how much he played, and no number is adjusted for "
-                  "opponents or scheme.") + (" A defensive back's counts need the most care: quarterbacks throw away from a good "
-                                             "corner, so few passes defended can mean he was avoided." if p["grp"] == "DB" else "")
-               + " Nothing here knows about health, makeup, academics or money. "
+                  "There are no snap counts for defenders, so a low rate can mean a lesser player or fewer snaps. The season totals are not adjusted. "
+                  "The profile's rates are adjusted for the offenses he faced but not for scheme." if profiled else
+                  "A record of what he was credited with, not a grade. There are no snap counts for defenders, so nothing here says how much he "
+                  "played. No number is adjusted for opponents or scheme.")
+               + (" Take a defensive back's counts with care: quarterbacks throw away from a good corner, so few passes defended can mean he was "
+                  "avoided." if p["grp"] == "DB" else "")
+               + " Nothing here covers health, makeup, academics or money. "
                'Data provided by <a href="https://collegefootballdata.com">CollegeFootballData.com</a>.</p>')
     return "\n".join(out)
 
@@ -852,7 +867,7 @@ def sp_summary(p: dict) -> str:
 
 
 def sp_takeaway(p: dict, head: dict) -> str:
-    """One sentence by template from his own record: last season's rate beside the same rate over every FBS team, on
+    """By template from his own record: last season's rate beside the same rate over every FBS team, on
     how many kicks, and where he stands. The comparison is of the rates as printed, so two that print alike are called
     the same; under SP_RATE_MIN kicks there is no rate, only the count. Every number is in the page's tables or its note."""
     season, n, s = p["window"] - 1, head["numbers"], sp_last(p)
@@ -867,7 +882,8 @@ def sp_takeaway(p: dict, head: dict) -> str:
             parts.append(f"He made {s['fgm']} of {count(s['fga'], 'field goal')} in {season}{lvl}, too few for a rate to say anything")
         else:
             parts.append(f"He made {mine} of his field goals in {season}{lvl}, {beside(mine, theirs, s['fgm'] * n['fga'] > n['fgm'] * s['fga'])} the "
-                         f"{theirs} that FBS teams made, on {count(s['fga'], 'attempt')} (one kick is {100 / s['fga']:.1f} points of that rate)")
+                         f"{theirs} that FBS teams made")
+            parts.append(f"that was {count(s['fga'], 'attempt')}, so one kick is {100 / s['fga']:.1f} points of his rate")
     elif s and s.get("pn"):
         mine, theirs = per(s["pyd"], s["pn"]), per(n["pyd"], n["pn"])
         if s["pn"] < SP_RATE_MIN:
@@ -883,7 +899,7 @@ def sp_takeaway(p: dict, head: dict) -> str:
         parts.append(f"he has committed to {p['dest']}")
     elif p.get("left") is not None:
         parts.append(f"he has {count(int(p['left']), 'season')} left" + ("" if p.get("left_by") else " by an estimate"))
-    return listing(parts) + "."
+    return sentences(parts)
 
 
 def sp_titles(p: dict, dup: bool, current: bool = False) -> tuple[str, str]:
@@ -933,7 +949,7 @@ def sp_body(p: dict, head: dict, team_link) -> str:
     facts.append(["Destination", team_link(p["dest"]) if p.get("dest") else "Not committed"])
     out += ["<h2>At a glance</h2>", _table(["", ""], facts)]
     if p.get("left") is not None and not p.get("left_by"):
-        out.append('<p class="note">Seasons left is an estimate from his seasons in college under Division I\'s eligibility clock: confirm it with his school.</p>')
+        out.append('<p class="note">Seasons left is an estimate from Division I\'s eligibility clock, so confirm it with his school.</p>')
 
     def lead(x: dict) -> list[str]:
         return [str(x["season"]), team_link(x["team"]), e(LEVEL.get(x["lvl"], x["lvl"])), "—" if x.get("g") is None else str(x["g"])]
@@ -947,28 +963,26 @@ def sp_body(p: dict, head: dict, team_link) -> str:
                 _table(["Season", "Team", "Level", "Team games", "Field goals", "Made", "Longest", "Extra points", "Points"], rows, left=3),
                 f'<p class="note">In {n["season"]} FBS teams made {n["fgm"]:,} of {n["fga"]:,} field goals ({rate(n["fgm"], n["fga"])}) and '
                 f'{n["xpm"]:,} of {n["xpa"]:,} extra points ({rate(n["xpm"], n["xpa"])}), over {count(n["kickers"], "player")} who attempted a field goal. '
-                "The record has no distance for any kick but the longest made, so no rate here is adjusted for how far he was asked to kick: "
-                "a kicker sent out from 50 and one who only tries from 30 are not doing the same job. A season is a small number of kicks, and "
-                "a rate from it moves several points with one of them.</p>"]
+                "The record has no distance for any kick but the longest made, so no rate here is adjusted for how far he was asked to kick. A season is "
+                "a small number of kicks, and one of them moves a rate by several points.</p>"]
     if punts:
         rows = [[*lead(x), num(x["pn"]), num(x.get("pyd")), per(x["pyd"], x["pn"]), num(x.get("pl")), num(x.get("in20")), num(x.get("tb"))] for x in punts]
         out += ["<h2>Punting by season</h2>",
                 _table(["Season", "Team", "Level", "Team games", "Punts", "Yards", "Yards a punt", "Longest", "Inside the 20", "Touchbacks"], rows, left=3),
                 f'<p class="note">In {n["season"]} FBS teams averaged {per(n["pyd"], n["pn"])} yards a punt over {n["pn"]:,} punts by '
-                f'{count(n["punters"], "player")}. Yards a punt is gross: the record has no returns allowed, so no net average, and no hang time. '
-                "A punter with a short field in front of him gives up yards to pin an offense deep, which lowers his average and shows up "
-                "inside the 20.</p>"]
+                f'{count(n["punters"], "player")}. Yards a punt is gross, because the record has no returns allowed and no hang time. '
+                "A punter near midfield gives up yards to pin an offense deep, which lowers his average and shows up inside the 20.</p>"]
     if not kicks and not punts:
         out.append("<p>He has no kicking or punting statistics on record in the seasons shown.</p>")
     else:
-        out.append('<p class="note">Season totals as the source has them. Team games is how many games his team played, not how many he played: the '
-                   "record doesn't say, and it is blank for a team outside FBS"
-                   ", whose full schedule isn't on record here"
-                   + (". The source does not say how many of an FCS team's games its line holds, so read one as what is on record, which "
-                      "may not be his whole season" if fcs else "") + f". As of {e(long_day(head['as_of']))}.</p>")
-    out.append('<p class="note"><strong>What this page is.</strong> A record of what he was credited with, not a grade: nothing here is ranked, '
-               f"projected or adjusted for opponents, distance, weather or the snap and hold. The FBS figures are every team's {many} together "
-               f"in {season}, for scale. There are no kickoff statistics in the record. Nothing here knows about health, makeup, academics or money. "
+        out.append('<p class="note">Season totals as the source has them. Team games is how many games his team played, because the record doesn\'t say '
+                   "how many he did. It is blank for a team outside FBS, whose full schedule isn't on record here."
+                   + (" The source does not say how many of an FCS team's games its line holds, so it may not be his whole season." if fcs else "")
+                   + f" As of {e(long_day(head['as_of']))}.</p>")
+    out.append('<p class="note"><strong>What this page is.</strong> A record of what he was credited with, not a grade. Nothing here is ranked, '
+               "projected or adjusted for opponents, distance, weather or the snap and hold. "
+               f"The FBS figures are every team's {many} together in {season}, for scale. The record has no kickoff statistics. "
+               "Nothing here covers health, makeup, academics or money. "
                'Data provided by <a href="https://collegefootballdata.com">CollegeFootballData.com</a>.</p>')
     return "\n".join(out)
 
@@ -1105,7 +1119,7 @@ def ol_body(p: dict, head: dict, team_link) -> str:
     facts.append(["Destination", team_link(p["dest"]) if p.get("dest") else "Not committed"])
     out += ["<h2>At a glance</h2>", _table(["", ""], facts)]
     if p.get("left") is not None and not p.get("left_by"):
-        out.append('<p class="note">Seasons left is an estimate from his seasons in college under Division I\'s eligibility clock: confirm it with his school.</p>')
+        out.append('<p class="note">Seasons left is an estimate from Division I\'s eligibility clock, so confirm it with his school.</p>')
     if p["seasons"]:
         rows = [[str(x["season"]), team_link(x["team"]), e(LEVEL.get(x["lvl"], x["lvl"])), e(height(x.get("ht")) or "—"),
                  f"{x['wt']} lb" if x.get("wt") else "—"] for x in p["seasons"]]
@@ -1115,9 +1129,9 @@ def ol_body(p: dict, head: dict, team_link) -> str:
     else:
         out.append("<p>He is on no roster in the record for the seasons shown.</p>")
     out.append('<p class="note"><strong>What this page is.</strong> Who he is and where he has been, not a grade. The record has no statistics for '
-               "offensive linemen: no snaps, starts, pressures allowed or run-blocking figures, and not which spot on the line he played. So "
-               "nothing here is ranked, projected or compared, and a tackle and a guard are told apart only by his portal entry. Nothing here "
-               "knows about health, makeup, academics or money. "
+               "offensive linemen: no snaps, starts, pressures allowed or run blocking, and not which spot on the line he played. So nothing here is "
+               "ranked, projected or compared. Only his portal entry tells a tackle from a guard. "
+               "Nothing here covers health, makeup, academics or money. "
                'Data provided by <a href="https://collegefootballdata.com">CollegeFootballData.com</a>.</p>')
     return "\n".join(out)
 

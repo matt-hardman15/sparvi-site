@@ -124,7 +124,7 @@ def test_a_lineman_gets_a_page_of_his_rosters_with_no_grade_and_a_row_with_no_co
     assert a["h1"] == "Otto Wall" and not a["noindex"] and b["noindex"]                      # one roster line and no size: not indexed
     body = a["body"]
     assert "<h2>Rosters by season</h2>" in body and "Listed weight" in body and "290 lb" in body and "305 lb" in body
-    assert "no snaps, starts, pressures allowed or run-blocking figures" in body and "nothing here is ranked, projected or compared" in body
+    assert "no snaps, starts, pressures allowed or run blocking" in body and "nothing here is ranked, projected or compared" in body
     assert "percentile" not in body and "Compare" not in body and 'href="/cfb/players/?side=o"' in body
     assert body.count('href="/cfb/') >= 4 and "Seasons left (estimate)" in body and "Seasons left (from a public report)" in b["body"]
     assert a["og"]["stats"] == [("Height", "6'5\""), ("Weight", "305 lb")] and b["og"]["stats"] == []
