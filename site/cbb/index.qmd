@@ -19,6 +19,7 @@ Ratings for every Division I men's team in {{< meta cbb.season_label >}}, refit 
 
 ```{=html}
 <div class="cards">
+<a class="card-link" href="/cbb/today/"><span class="kicker">Every morning</span><h3>Today's games</h3><p>Every game today with its forecast, recorded before tip-off: the favorite, the margin, an 80% range and each team's chance.</p></a>
 <a class="card-link" href="/cbb/tools/team-ratings.html"><span class="kicker">Tool</span><h3>Team ratings</h3><p>Net, offensive and defensive rating and tempo for all {{< meta cbb.n_teams >}} Division I teams, by conference, updated daily.</p></a>
 <a class="card-link" href="/cbb/tools/matchup.html"><span class="kicker">Tool</span><h3>Matchup tool</h3><p>Pick two teams and a home, away or neutral court: the score, margin and win chance the ratings expect.</p></a>
 <a class="card-link" href="/cbb/tools/forecast-record.html"><span class="kicker">Tool</span><h3>Forecast record</h3><p>Every forecast recorded before tip-off, graded against the final score and against simpler forecasts.</p></a>

@@ -483,6 +483,17 @@ def act_cbb_leaders_index(p):
     assert p.locator("table.s-table tbody tr").count() >= 10 and p.locator("table.s-table a[href*='/cbb/leaders/']").count() >= 10
 
 
+def act_cbb_today(p):
+    # HAB-6: one row a game of the file's day, in plain HTML; a game's Matchup link opens the tool on that game.
+    d = json.loads((DOCS / "data/cbb/today.json").read_text(encoding="utf-8"))
+    assert p.locator("#games + .s-table-wrap tbody tr").count() == len(d["games"])
+    assert p.locator("#results + p + .s-table-wrap tbody tr").count() == len(d["last"])
+    if d["games"]:
+        p.locator("#games + .s-table-wrap a", has_text="Matchup").first.click()
+        p.wait_for_load_state("domcontentloaded")
+        assert "matchup" in p.url and "site=" in p.url
+
+
 def act_cbb_conferences_index(p):
     assert p.locator("table.s-table tbody tr").count() >= 25 and p.locator("table.s-table a[href*='/cbb/conferences/']").count() >= 25
 
@@ -1771,6 +1782,7 @@ PAGES = [
     ("cbb", "/cbb/", act_cbb_hub),
     ("cbb-team-ratings", "/cbb/tools/team-ratings.html", act_cbb_ratings),
     ("cbb-matchup", "/cbb/tools/matchup.html", act_cbb_matchup),
+    ("cbb-today", "/cbb/today/", act_cbb_today),
     ("cbb-forecast-record", "/cbb/tools/forecast-record.html", act_cbb_record),
     ("cbb-three-point-luck", "/cbb/three-point-luck/", act_cbb_three_point),
     ("cbb-slow-games-and-upsets", "/cbb/slow-games-and-upsets/", act_cbb_tempo),

@@ -39,6 +39,7 @@ import cfb_players as cp  # noqa: E402
 import cfb_latest as cl  # noqa: E402
 import cfb_draft as cd  # noqa: E402
 import cfb_playoff as cpo  # noqa: E402, I001
+import cbb_today as ctd  # noqa: E402, I001
 import cfb_losses as clo  # noqa: E402, I001
 import cfb_programs as cg  # noqa: E402
 import jsonld  # noqa: E402
@@ -555,6 +556,17 @@ def main() -> int:
             + "".join(f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{d}</lastmod>\n  </url>\n" for u, d in cbb_entries)
             + "</urlset>\n", encoding="utf-8", newline="\n")
         print(f"player_pages: {len(cbb_entries)} college basketball team, conference and leaders pages")
+    # Today's college basketball games (cbb_today.py, HAB-6): one page, rewritten with each morning's data commit.
+    for t in ctd.build(SITE / "data" / "cbb"):
+        d = OUT / t["path"]
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(fill(shell, t["title"], t["h1"], t["desc"], t["body"], f"{BASE}{t['path']}/", noindex=False),
+                                      encoding="utf-8", newline="\n")
+        og.append({"page": f"{t['path']}/index.html", **t["og"]})
+        tdate = max(x for x in (git_date(["site/data/cbb/today.json"]), git_date(["site/build/cbb_today.py"]), "1970-01-01") if x)
+        (OUT / "sitemap-cbb-today.xml").write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            f"  <url>\n    <loc>{BASE}{t['path']}/</loc>\n    <lastmod>{tdate}</lastmod>\n  </url>\n</urlset>\n", encoding="utf-8", newline="\n")
     # College football player pages (cfb_players.py): same shell, their own sitemap. A page under the backup minimum
     # is noindex and not in the sitemap; the records the pages were made from are not published a second time.
     cfb = SITE / "data" / "cfb"
