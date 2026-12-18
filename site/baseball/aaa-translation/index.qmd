@@ -18,9 +18,9 @@ Across {{< meta baseball.tr_h_n_pooled >}} moves from Triple-A to the majors by 
 ::: {.so-what}
 [So what]{.label}
 
-- **Judge a Triple-A hitter by his swing, not his slash line.** Chase, whiff, and EV90 in Triple-A are close to what he'll show in the majors, after a predictable shift: chase rate up {{< meta baseball.tr_h_adj_chase_pct_abs >}} points, whiff rate up {{< meta baseball.tr_h_adj_whiff_pct_abs >}}, EV90 down {{< meta baseball.tr_h_adj_ev90_abs >}} mph. His Triple-A wOBA tells you almost nothing.
-- **Expect fewer walks and more strikeouts.** The typical hitter's walk rate fell {{< meta baseball.tr_h_adj_bb_pct_abs >}} points and his strikeout rate rose {{< meta baseball.tr_h_adj_k_pct_abs >}}. Pitchers' strikeout rates fell {{< meta baseball.tr_p_adj_k_pct_abs >}} points.
-- **For pitchers, start with Stuff+.** It was the most portable pitching number. Triple-A run value, the closest thing here to ERA, said nothing about MLB run value.
+- A Triple-A hitter's swing travels better than his slash line. Chase, whiff, and EV90 in Triple-A are close to what he'll show in the majors. Each moves by a predictable amount: chase rate up {{< meta baseball.tr_h_adj_chase_pct_abs >}} points, whiff rate up {{< meta baseball.tr_h_adj_whiff_pct_abs >}}, EV90 down {{< meta baseball.tr_h_adj_ev90_abs >}} mph. His Triple-A wOBA tells you almost nothing.
+- Expect fewer walks and more strikeouts. The typical hitter's walk rate fell {{< meta baseball.tr_h_adj_bb_pct_abs >}} points and his strikeout rate rose {{< meta baseball.tr_h_adj_k_pct_abs >}}. Pitchers' strikeout rates fell {{< meta baseball.tr_p_adj_k_pct_abs >}} points.
+- For pitchers, start with Stuff+. It was the most portable pitching number. Triple-A run value, the closest thing here to ERA, said nothing about MLB run value.
 :::
 
 ## What carries and what doesn't
