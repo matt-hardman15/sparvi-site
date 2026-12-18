@@ -101,15 +101,15 @@ Model version: {{< meta models.cfb_power_rating >}} ({{< meta models.cfb_power_r
 <details class="method" id="method">
 <summary>Method and caveats</summary>
 
-**The ratings.** The [power rating](/learn/cfb-power-rating/) is how many points better than an average FBS team a team should be on a neutral field. It combines opponent-adjusted efficiency this season with CFBD's Elo rating, which carries information from past seasons; the [ratings tool](/cfb/tools/team-ratings.html) shows both parts for every team and week.
+**The ratings.** The [power rating](/learn/cfb-power-rating/) is how many points better than an average FBS team a team should be on a neutral field. It combines opponent-adjusted efficiency this season with CFBD's Elo rating, which carries information from past seasons. The [ratings tool](/cfb/tools/team-ratings.html) shows both parts for every team and week.
 
 **The margin.** Because the rating is already in points, the expected margin is the difference between two teams' ratings, plus {{< meta cfb.pm_home >}} points for the home team. At a neutral site, such as most bowl games, there is no home term.
 
 **The range and the win chance.** In the rating's backtest, next-week margins spread around the forecast with a root mean squared error of {{< meta cfb.mu_sd >}} points. The 80% range and the win chance come from a normal distribution with that spread.
 
-**How it has tested.** Across {{< meta cfb.bt_n_games >}} games of {{< meta cfb.bt_first_season >}}–{{< meta cfb.bt_last_season >}}, each forecast from ratings through the week before, the power rating missed the margin by {{< meta cfb.bt_mae_power >}} points on average and picked {{< meta cfb.bt_win_power >}} of winners; home field alone missed by {{< meta cfb.bt_mae_home_only >}}. This model has not yet been through the site's registered backtest, which is why it carries the label above.
+**How it has tested.** Across {{< meta cfb.bt_n_games >}} games of {{< meta cfb.bt_first_season >}}–{{< meta cfb.bt_last_season >}}, each forecast from ratings through the week before, the power rating missed the margin by {{< meta cfb.bt_mae_power >}} points on average. It picked {{< meta cfb.bt_win_power >}} of winners. Home field alone missed by {{< meta cfb.bt_mae_home_only >}}. This model has not yet been through the site's registered backtest, which is why it carries the label above.
 
-**What it can't tell you.** Who is playing quarterback, injuries, opt-outs before a bowl, transfers, coaching changes, travel, or weather. Only FBS teams are rated, and a team with too few games this season has no rating yet. There is no expected score, because the rating forecasts the margin and not points. It is not betting advice and uses no betting lines.
+**What it can't tell you.** Who is playing quarterback, injuries, opt-outs before a bowl, transfers, coaching changes, travel, or weather. Only FBS teams are rated, and a team with too few games this season has no rating yet. There is no expected score, because the rating forecasts only the margin. It is not betting advice and uses no betting lines.
 
 Data provided by [CollegeFootballData.com](https://collegefootballdata.com). Every team has [its own page](/cfb/teams/).
 

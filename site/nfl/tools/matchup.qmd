@@ -93,15 +93,15 @@ Model version: {{< meta models.nfl_team_efficiency >}} ({{< meta models.nfl_team
 <details class="method" id="method">
 <summary>Method and caveats</summary>
 
-**The ratings.** Each team's offense and defense in [EPA per play](/learn/epa/), estimated together from this season's plays so that each is measured against the opponents it faced, and shrunk toward average (the fewer games, the more). The net rating is offense less defense. These are the ratings the model's forecast uses; the [team efficiency tool](/nfl/tools/team-efficiency.html) shows schedule-corrected numbers that are not shrunk this way, for describing how teams have played.
+**The ratings.** Each team's offense and defense in [EPA per play](/learn/epa/), estimated together from this season's plays so each is measured against the opponents it faced. Each is shrunk toward average, more so with fewer games. The net rating is offense less defense. These are the ratings the model's forecast uses. The [team efficiency tool](/nfl/tools/team-efficiency.html) shows schedule-corrected numbers without this shrinking, for describing how teams have played.
 
-**The margin.** Across {{< meta nfl.mu_games >}} games of {{< meta nfl.mu_seasons >}}, each predicted from ratings through the week before, the home team's margin was fitted as home field plus a slope on the gap in net ratings. Home field came out at {{< meta nfl.mu_home_points >}} points and each 0.01 of net rating at {{< meta nfl.mu_points_per_hundredth >}} points. Today the best-rated team, the {{< meta nfl.mu_best >}}, would be favored over the lowest-rated, the {{< meta nfl.mu_worst >}}, by {{< meta nfl.mu_best_vs_worst >}} points at a neutral site.
+**The margin.** The home team's margin was fitted as home field plus a slope on the gap in net ratings. The fit used {{< meta nfl.mu_games >}} games of {{< meta nfl.mu_seasons >}}, each predicted from ratings through the week before. Home field came out at {{< meta nfl.mu_home_points >}} points and each 0.01 of net rating at {{< meta nfl.mu_points_per_hundredth >}} points. Today the best-rated team, the {{< meta nfl.mu_best >}}, would be favored over the lowest-rated, the {{< meta nfl.mu_worst >}}, by {{< meta nfl.mu_best_vs_worst >}} points at a neutral site.
 
 **The range and the win chance.** Actual margins spread around that expectation with a standard deviation of {{< meta nfl.mu_sd >}} points. The 80% range and the win chance come from a normal distribution with that spread.
 
 **How it has tested.** Predicting each season from a fit on the others, the forecast missed the margin by {{< meta nfl.mu_mae >}} points on average, against {{< meta nfl.mu_mae_home >}} for home field alone. That is a modest edge: most of an NFL result is not in the ratings. This model has not yet been through the site's registered backtest, which is why it carries the label above.
 
-**What it can't tell you.** Who is playing quarterback, injuries, rest, weather, or matchups. The ratings count every game this season the same and know nothing before it. There is no expected score, because the rating forecasts the margin and not points. It is not betting advice and uses no betting lines.
+**What it can't tell you.** Who is playing quarterback, injuries, rest, weather, or matchups. The ratings count every game this season the same and know nothing before it. There is no expected score, because the rating forecasts only the margin. It is not betting advice and uses no betting lines.
 
 Data: [nflverse](https://github.com/nflverse) play-by-play (CC-BY 4.0). Every team has [its own page](/nfl/teams/).
 
