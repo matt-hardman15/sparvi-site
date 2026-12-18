@@ -8,7 +8,7 @@ page-layout: full
 ::: {.no-print}
 [Transfer portal: every player on one list](/cfb/players/)
 
-Put two or three defenders from the [portal defenders list](/cfb/tools/portal-defense.html) next to each other: who each is, what the record says he did last season, where he ranked at his position in each part of his game, and what he made above a backup. Pick a **program** to add where each stands on its need lists. The address of the page keeps the players you chose, so a comparison can be sent as a link or printed. The percentiles are experimental and describe last season; nothing here is a forecast.
+Put two or three defenders from the [portal defenders list](/cfb/tools/portal-defense.html) next to each other. The page shows who each is, what the record says he did last season, where he ranked at his position, and what he made above a backup. Pick a **program** to add where each stands on its need lists. The address of the page keeps the players you chose, so a comparison can be sent as a link or printed. The percentiles are experimental and describe last season; nothing here is a forecast.
 :::
 
 ```{=html}
@@ -228,13 +228,13 @@ Put two or three defenders from the [portal defenders list](/cfb/tools/portal-de
 ::: {.no-print}
 ## How to read it
 
-Each column is one defender, and each row is the same thing for all of them. **At a glance** is who he is and where he stands in the portal. **The season as the record has it** is his counts: they are not adjusted for the offenses he faced or for how much he played, and the record has no snap counts for defenders.
+Each column is one defender, and each row is the same thing for all of them. **At a glance** is who he is and where he stands in the portal. **The season as the record has it** is his counts. They are not adjusted for the offenses he faced or for how much he played; the record has no snap counts for defenders.
 
-**Profile** gives, for each part of his game the box score can grade at his position, his percentile among players at that position with enough plays, and beside it the same rank among those who played at his level. A rate is his count over the plays his team's defense faced in his games, adjusted for the offenses he faced and pulled toward average where the sample is thin. **It is experimental,** and it was never checked for players from below FBS: the [defenders list](/cfb/tools/portal-defense.html#the-profile) states the test, its result and what it did not cover. Read a percentile as a description of last season, not a forecast of the next one somewhere else. A player under the minimums has counts and no percentile.
+**Profile** gives his percentile for each part of his game the box score can grade, among players at his position with enough plays. Beside it is the same rank among those who played at his level. A rate is his count over the plays his team's defense faced in his games, adjusted for the offenses he faced and pulled toward average where the sample is thin. **It is experimental,** and it was never checked for players from below FBS: the [defenders list](/cfb/tools/portal-defense.html#the-profile) states the test, its result and what it did not cover. Read a percentile as a description of last season. It doesn't forecast the next one somewhere else. A player under the minimums has counts and no percentile.
 
-**Above a backup** is what he made over a backup at his own position and level on the plays his team faced: disruption plays for everyone, tackles as well for a linebacker. A rotation player shares his team's plays with the starters, so it undersells anyone who played part of the snaps.
+**Above a backup** is what he made over a backup at his own position and level, on the plays his team faced. It counts disruption plays, and tackles as well for a linebacker. A rotation player shares his team's plays with the starters, so it undersells anyone who played part of the snaps.
 
-Pick a **program** and a block is added for it: the room each player would be in there, how much of that room's tackles the program is losing, whether he played at its level or a level below, and his place on its need list. The lists follow a stated rule that the [defenders list](/cfb/tools/portal-defense.html#how-to-read-it) writes out. It is a match of need and production. It is not scheme fit: the record has no fronts, coverages or alignments. Inside a level group the order is the same for every program.
+Pick a **program** and a block is added for it. It shows the room each player would join there, how much of that room's tackles the program is losing, whether he played at its level, and his place on its need list. The lists follow a stated rule that the [defenders list](/cfb/tools/portal-defense.html#how-to-read-it) writes out. It is a match of need and production. The record has no fronts, coverages or alignments, so it can't judge scheme fit. Inside a level group the order is the same for every program.
 
 Nothing here knows about health, makeup, academics or money, and nothing here is on film. For quarterbacks, running backs, receivers and tight ends, use [Compare portal players](/cfb/tools/portal-compare.html) and the [transfer portal board](/cfb/tools/portal-board.html).
 
