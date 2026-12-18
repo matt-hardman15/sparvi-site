@@ -494,6 +494,18 @@ def act_cbb_leaders_index(p):
     assert p.locator("table.s-table tbody tr").count() >= 10 and p.locator("table.s-table a[href*='/cbb/leaders/']").count() >= 10
 
 
+def act_cbb_tournament(p):
+    # REV-8 Part A: the ratings' field, the bubble before it, each team linked to its page; a team in it says so on its page.
+    assert p.locator("#field + .s-table-wrap tbody tr").count() == 76
+    assert p.locator("#bubble + .s-table-wrap tbody tr").count() == 12
+    first = p.locator("#field + .s-table-wrap tbody tr a").first
+    href = first.get_attribute("href")
+    first.click(); p.wait_for_load_state("domcontentloaded")
+    hub = p.locator("a[href*='cbb/tournament']")
+    assert p.url.rstrip("/").endswith(href.rstrip("/")), p.url
+    assert hub.count() >= 1, p.locator("#quarto-content a").evaluate_all("els => els.slice(0, 12).map(e => e.getAttribute('href'))")
+
+
 def act_cbb_conferences_index(p):
     assert p.locator("table.s-table tbody tr").count() >= 25 and p.locator("table.s-table a[href*='/cbb/conferences/']").count() >= 25
 
@@ -1802,6 +1814,7 @@ PAGES = [
     ("cbb-teams", "/cbb/teams/", act_cbb_teams_index),
     ("cbb-team", "/cbb/teams/duke/", act_cbb_team),
     ("cbb-conferences", "/cbb/conferences/", act_cbb_conferences_index),
+    ("cbb-tournament", "/cbb/tournament/", act_cbb_tournament),
     ("cbb-leaders-index", "/cbb/leaders/", act_cbb_leaders_index),
     ("cbb-leaders", "/cbb/leaders/points/", act_cbb_leaders),
     ("cbb-conference", "/cbb/conferences/acc/", act_cbb_conference),

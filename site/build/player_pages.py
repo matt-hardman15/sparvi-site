@@ -35,6 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import baseball_teams as bt  # noqa: E402
 import cbb_conferences as cc  # noqa: E402
 import cbb_teams as ct  # noqa: E402
+import cbb_tournament as ctn  # noqa: E402
 import cfb_players as cp  # noqa: E402
 import cfb_latest as cl  # noqa: E402
 import cfb_draft as cd  # noqa: E402
@@ -541,8 +542,10 @@ def main() -> int:
     cbb = SITE / "data" / "cbb"
     if (cbb / "team_games.json").exists():
         cbb_entries = []
-        bdate = max(x for x in (git_date(["site/data/cbb"]), git_date(["site/build/cbb_teams.py", "site/build/cbb_conferences.py", "site/build/cbb_leaders.py"]), "1970-01-01") if x)
-        for t in [*ct.build(cbb), *cc.build(cbb), *cx.build(cbb)]:      # team pages, the conference pages (CBB-CONF), the leaders (CBB-LEADERS)
+        bdate = max(x for x in (git_date(["site/data/cbb"]), git_date(["site/build/cbb_teams.py", "site/build/cbb_conferences.py", "site/build/cbb_leaders.py",
+                                                                      "site/build/cbb_tournament.py"]), "1970-01-01") if x)
+        # team pages, the conference pages (CBB-CONF), the leaders (CBB-LEADERS), the tournament hub (REV-8)
+        for t in [*ct.build(cbb), *cc.build(cbb), *cx.build(cbb), *ctn.build(cbb)]:
             u = f"{BASE}{t['path']}/"
             d = OUT / t["path"]
             d.mkdir(parents=True, exist_ok=True)

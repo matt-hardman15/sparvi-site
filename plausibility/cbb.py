@@ -20,6 +20,7 @@ TEMPO = "Tempo article"
 HOME = "Home court article"
 TODAY = "Today's basketball games"
 RECORD = "Basketball forecast record"
+TOURNEY = "NCAA tournament hub"
 
 
 PLAYER_FIELDS = ["id", "name", "pos", "g", "gs", "min", "pts", "reb", "ast", "stl", "blk", "tov", "fgm", "fga", "tpm", "tpa", "ftm", "fta"]
@@ -145,6 +146,30 @@ def run(suite: Suite) -> None:
         lines(suite, d)
     tempo(suite)
     home_court(suite, rows)
+    if suite.path(f"{DATA}/tournament_history.json").exists():      # REV-8: written once from past seasons
+        tournament(suite)
+
+
+def tournament(suite: Suite) -> None:
+    """The hub's past record (REV-8, cbb/tournament/history.py). Each tournament's 64-team bracket has 32 first-round
+    winners, 16 Sweet 16 teams, 4 Final Four teams and one champion, so the bands' counts must close. Bounds: in the
+    2022-2025 tournaments the higher-rated team won 71% of bracket games and the better seed 72%. Below 55% would put the
+    ratings near a coin flip; above 85% would be far beyond what their game forecasts claim (the favorite of a close
+    tournament game is not an 85% favorite): either means a broken rank or a swapped result."""
+    h = suite.load(f"{DATA}/tournament_history.json")
+    n, b = len(h["seasons"]), h["bands"]
+    closes = (h["bracket_teams"] == sum(x["teams"] for x in b) == 64 * n and sum(x["won_one"] for x in b) == 32 * n
+              and sum(x["sweet16"] for x in b) == 16 * n and sum(x["final4"] for x in b) == 4 * n and sum(x["titles"] for x in b) == n)
+    suite.check(TOURNEY, "Each past bracket's rounds add up (64, 32, 16, 4 and 1 a tournament)", closes, f"{n} tournaments")
+    nested = [x["lo"] for x in b if not x["teams"] >= x["won_one"] >= x["sweet16"] >= x["final4"] >= x["titles"] >= 0]
+    tiled = all(b[i]["hi"] + 1 == b[i + 1]["lo"] for i in range(len(b) - 1)) and b[0]["lo"] == 1
+    suite.check(TOURNEY, "Rank bands start at 1 without gaps, and no band goes further than it started", not nested and tiled,
+                f"e.g. band from {nested[0]}" if nested else f"{len(b)} bands")
+    suite.check(TOURNEY, "The best-rated band wins more tournament games than the lowest", b[0]["mean_wins"] > b[-1]["mean_wins"],
+                f"{b[0]['mean_wins']} against {b[-1]['mean_wins']}")
+    r, s = h["higher_rated_won"] / h["rated_games"], h["better_seed_won"] / h["seeded_games"]
+    suite.check(TOURNEY, "The higher-rated team and the better seed each win 55% to 85% of bracket games",
+                0.55 <= r <= 0.85 and 0.55 <= s <= 0.85 and h["rated_games"] == 63 * n, f"{r:.3f} and {s:.3f}")
 
 
 PAGE_MINUTES = 100            # cbb/export_site_data.py: the minutes at which a player gets a page

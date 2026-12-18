@@ -24,6 +24,7 @@ Ratings for every Division I men's team in {{< meta cbb.season_label >}}, refit 
 <a class="card-link" href="/cbb/tools/matchup.html"><span class="kicker">Tool</span><h3>Matchup tool</h3><p>Pick two teams and a home, away or neutral court: the score, margin and win chance the ratings expect.</p></a>
 <a class="card-link" href="/cbb/tools/forecast-record.html"><span class="kicker">Tool</span><h3>Forecast record</h3><p>Every forecast recorded before tip-off, graded against the final score and against simpler forecasts.</p></a>
 <a class="card-link" href="/cbb/leaders/"><span class="kicker">Players</span><h3>Stat leaders</h3><p>The top 100 Division I players in points, rebounds, assists, shooting percentages and efficiency, updated each morning.</p></a>
+<a class="card-link" href="/cbb/tournament/"><span class="kicker">March Madness</span><h3>The NCAA tournament field, by the ratings</h3><p>The teams the ratings would pick today: each conference's best-rated team, the at-large teams and the bubble, updated daily.</p></a>
 <a class="card-link" href="/cbb/conferences/"><span class="kicker">Conferences</span><h3>Conference standings</h3><p>Every Division I conference: its standings, each team's ratings, and where the conference ranks among the rest.</p></a>
 <a class="card-link" href="/cbb/teams/"><span class="kicker">Teams</span><h3>Team pages</h3><p>A page for every Division I team: its ratings and ranks, every result, and the games still on its schedule.</p></a>
 </div>
