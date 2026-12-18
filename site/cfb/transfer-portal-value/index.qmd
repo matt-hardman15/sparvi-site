@@ -15,9 +15,9 @@ A quarterback ranked among the {{< meta cfb.tp_top >}} best transfers at his pos
 :::
 
 ::: {.so-what}
-- **Pay for the top of the quarterback list, not the middle.** In the power conferences, the first ten returned {{< meta cfb.tp_qb_a >}} points on average, numbers 11 to 25 returned {{< meta cfb.tp_qb_b >}}, and 26 to 50 returned {{< meta cfb.tp_qb_c >}}.
-- **Prefer the one who has already started.** A top-ten quarterback who held the job the season before returned {{< meta cfb.tp_qb_had >}} points ({{< meta cfb.tp_qb_had_ci >}}, {{< meta cfb.tp_qb_had_n >}} players); one who hadn't returned {{< meta cfb.tp_qb_not >}} ({{< meta cfb.tp_qb_not_ci >}}, {{< meta cfb.tp_qb_not_n >}} players).
-- **Don't pay a tight end for his catches.** The best-ranked returned {{< meta cfb.tp_te >}} points ({{< meta cfb.tp_te_ci >}}). His blocking isn't measured here.
+- The money belongs at the top of the quarterback list. In the power conferences, the first ten returned {{< meta cfb.tp_qb_a >}} points on average, numbers 11 to 25 returned {{< meta cfb.tp_qb_b >}}, and 26 to 50 returned {{< meta cfb.tp_qb_c >}}.
+- Prefer the one who has already started. A top-ten quarterback who held the job the season before returned {{< meta cfb.tp_qb_had >}} points ({{< meta cfb.tp_qb_had_ci >}}, {{< meta cfb.tp_qb_had_n >}} players); one who hadn't returned {{< meta cfb.tp_qb_not >}} ({{< meta cfb.tp_qb_not_ci >}}, {{< meta cfb.tp_qb_not_n >}} players).
+- Highly ranked tight ends returned almost nothing as receivers: {{< meta cfb.tp_te >}} points ({{< meta cfb.tp_te_ci >}}). One worth paying for has to earn it as a blocker, which isn't measured here.
 :::
 
 ## What each ranking returned
@@ -146,9 +146,9 @@ Use last season to judge who will play, and the ranking to judge how much he wil
 
 ## Can a model pick out who will live up to it?
 
-Only in part. Sparvi's [portal board](/cfb/tools/portal-board.html) projects the share of a program's work a transfer will get there. Scored on {{< meta cfb.tq_n >}} transfers from {{< meta cfb.tq_first >}} to {{< meta cfb.tq_last >}}, each class predicted from earlier ones only, it was the best guide to **who plays**: a rank correlation of {{< meta cfb.tq_s_fit >}} with his actual share, against {{< meta cfb.tq_s_role >}} for last season's share and {{< meta cfb.tq_s_rank >}} for the ranking.
+Only in part. Sparvi's [portal board](/cfb/tools/portal-board.html) projects the share of a program's work a transfer will get there. Scored on {{< meta cfb.tq_n >}} transfers from {{< meta cfb.tq_first >}} to {{< meta cfb.tq_last >}}, each class predicted from earlier ones only, it was the best guide to **who plays**. Its rank correlation with his actual share was {{< meta cfb.tq_s_fit >}}, against {{< meta cfb.tq_s_role >}} for last season's share and {{< meta cfb.tq_s_rank >}} for the ranking.
 
-**How much he returns** is another matter. No signal did better than {{< meta cfb.tq_r_fit >}}. Between players ranked alike, the projection's correlation with the return was {{< meta cfb.tq_r_by >}} ({{< meta cfb.tq_r_by_ci >}}): above zero, but small, and not clearly better than last season's role. Most returns sit close to zero, so little separates one player from the next.
+Nothing predicted **how much he returns** well. The best signal, the projection, had a correlation of {{< meta cfb.tq_r_fit >}}. Between players ranked alike it was {{< meta cfb.tq_r_by >}} ({{< meta cfb.tq_r_by_ci >}}): above zero but small, and not clearly better than last season's role. Most returns sit close to zero, so little separates one player from the next.
 
 ```{=html}
 <div class="explorer">
@@ -185,7 +185,7 @@ At one position the split told them apart. Of {{< meta cfb.tq_q_n >}} ranked qua
 
 - **The second year returned more.** {{< meta cfb.tp_y2_stay >}} of transfers were at the same school a season later; many of the rest had run out of eligibility. Those who stayed went from {{< meta cfb.tp_y1 >}} points to {{< meta cfb.tp_y2 >}}, a gain of {{< meta cfb.tp_y2_gain >}} ({{< meta cfb.tp_y2_ci >}}). Programs keep the players they want, so some of that is selection.
 - **A first year on the bench usually stays that way.** Of those who did not win a role and stayed, {{< meta cfb.tp_y2_late >}} won one the next season.
-- **Transferring again was not a warning sign.** {{< meta cfb.tp_again_n >}} players who had moved in the two years before returned {{< meta cfb.tp_again >}} points more than first-time transfers with the same position, ranking group, level and past role ({{< meta cfb.tp_again_ci >}}): no clear difference.
+- **Transferring again was not a warning sign.** {{< meta cfb.tp_again_n >}} players who had moved in the two years before were compared with first-time transfers of the same position, ranking group, level and past role. They returned {{< meta cfb.tp_again >}} points more ({{< meta cfb.tp_again_ci >}}), no clear difference.
 
 Players available now are on the [transfer portal page](/cfb/players/). For whole classes, see [each team's portal page](/cfb/portal/).
 

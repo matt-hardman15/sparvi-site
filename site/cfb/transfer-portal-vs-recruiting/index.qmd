@@ -16,9 +16,9 @@ Between two teams that finished last season level, the one whose last three high
 :::
 
 ::: {.so-what}
-- **Judge a portal class with its losses.** Talent lost has gone with about as big a drop as talent added has with a rise, so a top-ranked incoming class that replaces a big exodus may leave a team where it was.
-- **Don't expect a portal class to make up for thin recruiting.** Recruiting's edge held in the power conferences and in both sets of seasons checked.
-- **More transfers is not better by itself.** Teams that added {{< meta cfb.tv_big_from >}} or more finished {{< meta cfb.tv_big_points >}} points from where last season's rating put them ({{< meta cfb.tv_big_ci >}}), which is not clearly different from zero.
+- Count what left along with what arrived. Losing talent has gone with about as big a drop as adding it has with a rise. A top-ranked class that replaces a big exodus may leave a team where it was.
+- A strong portal class hasn't made up for thin recruiting. Recruiting's edge held in the power conferences and in both sets of seasons checked.
+- Volume alone hasn't helped. Teams that added {{< meta cfb.tv_big_from >}} or more finished {{< meta cfb.tv_big_points >}} points from where last season's rating put them ({{< meta cfb.tv_big_ci >}}), not clearly different from zero.
 :::
 
 ## What each class goes with
@@ -46,7 +46,7 @@ All four are estimated together with last season's rating. A portal class is one
 
 ## Is getting the most out of transfers a skill?
 
-Not so far. Of {{< meta cfb.tv_skill_n >}} offensive skill players who moved to an FBS team from {{< meta cfb.tv_skill_first >}} to {{< meta cfb.tv_skill_last >}}, {{< meta cfb.tv_skill_rate >}} won a role in their first season. Some programs did better than that with similar players, but doing so in the first two years said nothing about the next two: across {{< meta cfb.tv_carry_n >}} programs the correlation was {{< meta cfb.tv_carry_r >}} ({{< meta cfb.tv_carry_ci >}}). With a handful of players each, a real but small skill could be missed. A program at the top of this table has a good record, not a proven method.
+Not so far. Of {{< meta cfb.tv_skill_n >}} offensive skill players who moved to an FBS team from {{< meta cfb.tv_skill_first >}} to {{< meta cfb.tv_skill_last >}}, {{< meta cfb.tv_skill_rate >}} won a role in their first season. Some programs did better than that with similar players. But doing so in the first two years said nothing about the next two: across {{< meta cfb.tv_carry_n >}} programs the correlation was {{< meta cfb.tv_carry_r >}} ({{< meta cfb.tv_carry_ci >}}). With a handful of players each, a real but small skill could be missed. A program at the top of this table has a good record so far. Nothing here shows it will repeat.
 
 ```{=html}
 <div class="explorer">
