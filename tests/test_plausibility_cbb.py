@@ -309,3 +309,20 @@ def test_home_court_numbers_that_cannot_be_true_fail(root, tmp_path):
                  "Teams are listed by best estimate, largest first"):
         assert name in f, name
     assert not ok
+
+
+def test_tournament_history_that_cannot_be_true_fails(root, tmp_path):
+    def doctor(d):
+        d["bands"][0]["sweet16"] = d["bands"][0]["teams"] + 1          # more teams reached the Sweet 16 than were in the band
+        d["bands"][1]["lo"] += 1                                       # a gap between bands
+        d["bands"][0]["mean_wins"], d["bands"][-1]["mean_wins"] = 0.1, 2.0
+        d["higher_rated_won"] = d["rated_games"] - 2                   # the higher-rated team almost never losing
+    edit(root, "tournament_history", doctor)
+    ok, results = run(root, tmp_path)
+    f = failed(results)
+    for name in ("Each past bracket's rounds add up (64, 32, 16, 4 and 1 a tournament)",
+                 "Rank bands start at 1 without gaps, and no band goes further than it started",
+                 "The best-rated band wins more tournament games than the lowest",
+                 "The higher-rated team and the better seed each win 55% to 85% of bracket games"):
+        assert name in f, name
+    assert not ok

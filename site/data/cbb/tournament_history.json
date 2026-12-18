@@ -1,0 +1,86 @@
+{
+ "seasons": [
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "bracket_teams": 256,
+ "bracket_games": 252,
+ "bands": [
+  {
+   "lo": 1,
+   "hi": 4,
+   "teams": 16,
+   "won_one": 16,
+   "sweet16": 15,
+   "final4": 6,
+   "titles": 2,
+   "mean_wins": 3.12
+  },
+  {
+   "lo": 5,
+   "hi": 8,
+   "teams": 16,
+   "won_one": 13,
+   "sweet16": 11,
+   "final4": 4,
+   "titles": 2,
+   "mean_wins": 2.62
+  },
+  {
+   "lo": 9,
+   "hi": 16,
+   "teams": 32,
+   "won_one": 27,
+   "sweet16": 15,
+   "final4": 1,
+   "titles": 0,
+   "mean_wins": 1.5
+  },
+  {
+   "lo": 17,
+   "hi": 32,
+   "teams": 59,
+   "won_one": 32,
+   "sweet16": 11,
+   "final4": 2,
+   "titles": 0,
+   "mean_wins": 0.86
+  },
+  {
+   "lo": 33,
+   "hi": 50,
+   "teams": 39,
+   "won_one": 17,
+   "sweet16": 6,
+   "final4": 2,
+   "titles": 0,
+   "mean_wins": 0.72
+  },
+  {
+   "lo": 51,
+   "hi": 100,
+   "teams": 44,
+   "won_one": 19,
+   "sweet16": 4,
+   "final4": 1,
+   "titles": 0,
+   "mean_wins": 0.59
+  },
+  {
+   "lo": 101,
+   "hi": 400,
+   "teams": 50,
+   "won_one": 4,
+   "sweet16": 2,
+   "final4": 0,
+   "titles": 0,
+   "mean_wins": 0.14
+  }
+ ],
+ "higher_rated_won": 179,
+ "rated_games": 252,
+ "better_seed_won": 178,
+ "seeded_games": 248
+}
