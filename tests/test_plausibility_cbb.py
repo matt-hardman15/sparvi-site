@@ -43,7 +43,8 @@ def failed(results):
 def test_committed_ratings_pass(tmp_path):
     ok, results = run(ROOT, tmp_path)
     assert ok, failed(results)
-    assert len(results) >= 10 and all(r["ok"] is True for r in results.values())
+    # The races are not run until the daily export has written races.json (CBB-CONF-RACE); every other test runs.
+    assert len(results) >= 10 and all(r["ok"] is True or (n in suite_cbb.RACE_NAMES and r["ok"] is None) for n, r in results.items())
 
 
 def test_ratings_that_do_not_add_up_or_rank_fail(root, tmp_path):
@@ -326,3 +327,47 @@ def test_tournament_history_that_cannot_be_true_fails(root, tmp_path):
                  "The higher-rated team and the better seed each win 55% to 85% of bracket games"):
         assert name in f, name
     assert not ok
+
+
+def races_file(root, on=None):
+    """A races.json written the way the export writes it, from the copied ratings: each conference's first team takes
+    the title outright, with games left."""
+    r = json.loads((root / "site" / "data" / "cbb" / "ratings.json").read_text(encoding="utf-8"))
+    confs = {}
+    for t in r["teams"]:
+        confs.setdefault(t["conf"], []).append(str(t["id"]))
+    doc = {"season": r["season"], "on": on or r["through"], "sims": 5000,
+           "model": {"model": "cbb_conf_race", "version": "1.0.0", "label": "x", "state": "experimental"},
+           "conferences": {c: {"left": 10, "played": 2, "chance": {k: (1.0 if i == 0 else 0.0) for i, k in enumerate(ids)}}
+                           for c, ids in confs.items()}}
+    (root / "site" / "data" / "cbb" / "races.json").write_text(json.dumps(doc), encoding="utf-8")
+
+
+def test_races_pass_when_sound_and_fail_when_doctored(root, tmp_path):
+    races_file(root)
+    ok, results = run(root, tmp_path)
+    assert all(results[n]["ok"] is True for n in suite_cbb.RACE_NAMES), [n for n in suite_cbb.RACE_NAMES if results[n]["ok"] is not True]
+
+    def doctor(d):
+        d["on"] = "2026-01-02"                                     # another morning
+        d["model"]["state"] = ""                                   # no state
+        first, second = list(d["conferences"])[:2]
+        a = d["conferences"][first]
+        k = next(iter(a["chance"]))
+        a["chance"][k] = 1.4                                       # a chance above one, and the conference adds past one
+        b = d["conferences"][second]
+        b["chance"][next(iter(a["chance"]))] = 0.0                 # a team of another conference
+        b["left"] = 0
+        ks = list(b["chance"])
+        b["chance"][ks[0]], b["chance"][ks[1]] = 0.7, 0.3          # a finished race split unequally
+    edit(root, "races", doctor)
+    ok, results = run(root, tmp_path)
+    f = failed(results)
+    for name in suite_cbb.RACE_NAMES:
+        assert name in f, name
+    assert not ok
+
+
+def test_races_not_run_without_the_file(root, tmp_path):
+    ok, results = run(root, tmp_path)
+    assert all(results[n]["ok"] is None for n in suite_cbb.RACE_NAMES)

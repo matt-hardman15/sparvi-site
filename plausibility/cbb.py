@@ -20,6 +20,7 @@ TEMPO = "Tempo article"
 HOME = "Home court article"
 RECORD = "Basketball forecast record"
 TOURNEY = "NCAA tournament hub"
+RACES = "Conference title races"
 
 
 PLAYER_FIELDS = ["id", "name", "pos", "g", "gs", "min", "pts", "reb", "ast", "stl", "blk", "tov", "fgm", "fga", "tpm", "tpa", "ftm", "fta"]
@@ -145,6 +146,41 @@ def run(suite: Suite) -> None:
     home_court(suite, rows)
     if suite.path(f"{DATA}/tournament_history.json").exists():      # REV-8: written once from past seasons
         tournament(suite)
+    races(suite, d)
+
+
+RACE_NAMES = ("Each conference's title chances are shares between 0 and 1 that add to one",
+              "Each race's teams are rated members of that conference",
+              "The races are from the same morning as the ratings",
+              "A race with no games left gives the title to the teams with the best record, shared equally",
+              "The title model's version and state are published")
+
+
+def races(suite: Suite, ratings: dict) -> None:
+    """The conference title races (CBB-CONF-RACE, cbb/export_site_data.py conference_races). Written by the daily export
+    from the morning it shipped; until then not run. Chances are rounded to four places, so a conference's add to one
+    within 0.005 (at most 20 teams). A finished race has no simulation left in it: its chances are the final shares."""
+    if not suite.path(f"{DATA}/races.json").exists():      # committed data, not a build product: never left out as build-only
+        for n in RACE_NAMES:
+            suite.not_run(RACES, n, f"not run here: needs {DATA}/races.json (the daily export writes it)")
+        return
+    r = suite.load(f"{DATA}/races.json")
+    conf_of = {str(t["id"]): t["conf"] for t in ratings["teams"]}
+    sums = [c for c, x in r["conferences"].items()
+            if not (abs(sum(x["chance"].values()) - 1) <= 0.005 and all(0 <= v <= 1 for v in x["chance"].values()) and x["left"] >= 0)]
+    suite.check(RACES, RACE_NAMES[0], not sums and len(r["conferences"]) >= 25,
+                f"e.g. {sums[0]}" if sums else f"{len(r['conferences'])} conferences")
+    stray = [f"{k} in {c}" for c, x in r["conferences"].items() for k in x["chance"] if conf_of.get(k) != c]
+    suite.check(RACES, RACE_NAMES[1], not stray, f"e.g. {stray[0]}" if stray else "")
+    import datetime
+    gap = (datetime.date.fromisoformat(r["on"]) - datetime.date.fromisoformat(ratings["through"])).days
+    suite.check(RACES, RACE_NAMES[2], 0 <= gap <= 4, f"{r['on']} against {ratings['through']}")
+    done = [c for c, x in r["conferences"].items() if x["left"] == 0
+            and len({v for v in x["chance"].values() if v > 0}) > 1]
+    suite.check(RACES, RACE_NAMES[3], not done, f"e.g. {done[0]}" if done else "")
+    m = r.get("model", {})
+    suite.check(RACES, RACE_NAMES[4], m.get("model") == "cbb_conf_race" and m.get("state") in ("validated", "experimental")
+                and bool(m.get("version")), str(m))
 
 
 def tournament(suite: Suite) -> None:
