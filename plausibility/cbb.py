@@ -15,6 +15,7 @@ RATINGS = "Basketball team ratings"
 TEAMS = "Basketball team pages"
 MATCHUP = "Basketball matchup tool"
 THREES = "Three-point luck article"
+LINES = "Basketball matchup tool lines"
 TEMPO = "Tempo article"
 HOME = "Home court article"
 RECORD = "Basketball forecast record"
@@ -137,6 +138,8 @@ def run(suite: Suite) -> None:
                 and bool(meta.get("model", {}).get("version")), str(meta.get("model", {}).get("state")))
     ap_poll(suite, d, rows)
     three_point(suite, {r["id"]: r for r in rows})
+    if suite.path(f"{DATA}/lines.json").exists():                  # REV-8 M3: written by every export since it shipped
+        lines(suite, d)
     tempo(suite)
     home_court(suite, rows)
 
@@ -208,6 +211,25 @@ def ap_poll(suite: Suite, d: dict, rows: list[dict]) -> None:
     # On Dec 6 2026 every one of the AP's 25 was in the rating's top 60. Fewer than 15 in the top 75 would mean the
     # ranks were joined to the wrong teams.
     suite.check(RATINGS, "Most AP-ranked teams are in the rating's top 75", inside >= 15, f"{inside} of {len(ranked)}")
+
+
+def lines(suite: Suite, ratings: dict) -> None:
+    """The sportsbook lines the matchup tool shows (REV-8 M3). In the two books' lines of 2021-2027 (12,509 rows, measured
+    Dec 18 2026) the largest spread was 49.5 points and totals ran 120 to 192; the bounds leave room on both. A line must
+    be for a scheduled game of the next three days, between two rated teams, once each."""
+    li = suite.load(f"{DATA}/lines.json")
+    ids = {r["id"] for r in ratings["teams"]}
+    import datetime
+    start = datetime.date.fromisoformat(li["as_of"])
+    bad = [g["id"] for g in li["games"] if not (abs(g["spread"]) <= 60 and (g["total"] is None or 90 <= g["total"] <= 220)
+                                                 and 0 <= (datetime.date.fromisoformat(g["day"]) - start).days <= 2
+                                                 and g["home_id"] in ids and g["away_id"] in ids and g["home_id"] != g["away_id"]
+                                                 and g["book"] in ("Draft Kings", "Bovada"))]
+    once = len({g["id"] for g in li["games"]}) == len(li["games"])
+    suite.check(LINES, "Each line is basketball-sized, for a coming game between two rated teams, once", not bad and once,
+                f"e.g. game {bad[0]}" if bad else f"{len(li['games'])} games")
+    gap = (start - datetime.date.fromisoformat(ratings["through"])).days
+    suite.check(LINES, "The lines are from the same morning as the ratings", 0 <= gap <= 4, f"{li['as_of']} against {ratings['through']}")
 
 
 def tempo(suite: Suite) -> None:
