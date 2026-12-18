@@ -19,9 +19,9 @@ Across {{< meta baseball.shape_n >}} MLB pitch types, **{{< meta baseball.shape_
 ::: {.so-what}
 [So what]{.label}
 
-- **A shape change that shows up in July is probably real and probably durable.** Gaining two inches of ride midseason isn't a mirage the offseason erases.
-- **Don't over-read a second-half fastball velocity drop.** Most pitchers get most of it back by spring. It's worth a conversation with the training staff, not necessarily a change in plans.
-- **Velocity drops on breaking balls and offspeed pitches hold more than fastball drops** ({{< meta baseball.shape_nonfb_loss >}}% vs. {{< meta baseball.shape_fb_loss >}}%). Some of those are likely deliberate, like a slider thrown slower for more depth, so check intent before calling it a problem.
+- A shape change that shows up in July is probably real and probably durable. Gaining two inches of ride midseason isn't a mirage the offseason erases.
+- A second-half fastball velocity drop usually doesn't last. Most pitchers get most of it back by spring. It's worth a conversation with the training staff, not necessarily a change in plans.
+- Velocity drops on breaking balls and offspeed pitches hold more than fastball drops ({{< meta baseball.shape_nonfb_loss >}}% vs. {{< meta baseball.shape_fb_loss >}}%). Some of those are likely deliberate, like a slider thrown slower for more depth, so check intent before calling it a problem.
 :::
 
 ```{=html}
