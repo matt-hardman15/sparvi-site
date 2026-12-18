@@ -13,20 +13,20 @@ card-label: "Location+ from one season to the next"
 
 ::: {.finding}
 [The finding]{.label}
-**Location+**, a grade for what each pitch's location was worth given the pitch that was thrown, is a steady trait: it held from one half of a season to the other at r = {{< meta baseball.loc_split_loc >}} and from {{< meta baseball.season_prev >}} to {{< meta baseball.season >}} at r = {{< meta baseball.loc_self_loc >}}. {{< meta baseball.loc_finding_forecast >}} ({{< meta baseball.loc_yoy_n >}} MLB pitchers).
+**Location+**, a grade for what each pitch's location was worth given the pitch that was thrown, is a steady trait. It held from one half of a season to the other at r = {{< meta baseball.loc_split_loc >}} and from {{< meta baseball.season_prev >}} to {{< meta baseball.season >}} at r = {{< meta baseball.loc_self_loc >}}. {{< meta baseball.loc_finding_forecast >}} ({{< meta baseball.loc_yoy_n >}} MLB pitchers).
 :::
 
 ::: {.so-what}
 [So what]{.label}
 
 - {{< meta baseball.loc_sowhat_forecast >}}
-- **Read Location+ beside Stuff+, not in place of it.** Within {{< meta baseball.season >}}, among the {{< meta baseball.loc_q_mlb_n >}} MLB pitchers with {{< meta baseball.stuff_min_pitches >}}+ pitches, it tracked results at r = {{< meta baseball.loc_r_loc_rv >}}, against {{< meta baseball.loc_r_stuff_rv >}} for Stuff+ and {{< meta baseball.loc_r_pitching_rv >}} for both together. The two grades are nearly unrelated (r = {{< meta baseball.loc_r_stuff_loc >}}), so each says something the other doesn't.
-- **Don't project a Triple-A pitcher on his command grade.** {{< meta baseball.loc_aaa_sentence >}}. Triple-A Stuff+ carried more (r = {{< meta baseball.loc_aaa_stuff >}}), though that sample is small too.
+- Read Location+ beside Stuff+. Within {{< meta baseball.season >}}, among the {{< meta baseball.loc_q_mlb_n >}} MLB pitchers with {{< meta baseball.stuff_min_pitches >}}+ pitches, it tracked results at r = {{< meta baseball.loc_r_loc_rv >}}, against {{< meta baseball.loc_r_stuff_rv >}} for Stuff+ and {{< meta baseball.loc_r_pitching_rv >}} for both together. The two grades are nearly unrelated (r = {{< meta baseball.loc_r_stuff_loc >}}), so each says something the other doesn't.
+- A Triple-A command grade didn't carry up a level. {{< meta baseball.loc_aaa_sentence >}}. Triple-A Stuff+ carried more (r = {{< meta baseball.loc_aaa_stuff >}}), though that sample is small too.
 :::
 
 ## Three grades, four tests
 
-[Stuff+](/baseball/stuff-plus/) grades a pitch on what the ball does: velocity, movement, spin, and release. It ignores where the pitch goes. Pitching+ adds where the pitch crossed the plate, the count, and whether pitcher and batter are on the same side. Location+ is the part of Pitching+ that the location accounts for: the model's value for the pitch where it was thrown, minus the value of the same pitch in the same count when the model isn't told where it went. A fastball at the knees and a slider at the knees are each judged as that pitch in that spot. All three are trained on the same target (run value, with batted-ball luck removed) and put on the same scale, where 100 is an average qualified MLB pitcher from {{< meta baseball.scale_ref_season >}} and 10 points is one standard deviation. Actual results (run value per 100 pitches) are the baseline to beat.
+[Stuff+](/baseball/stuff-plus/) grades a pitch on what the ball does: velocity, movement, spin, and release. It ignores where the pitch goes. Pitching+ adds where the pitch crossed the plate, the count, and whether pitcher and batter are on the same side. Location+ is the part of Pitching+ that the location accounts for. It is the model's value for the pitch where it was thrown, minus the value of the same pitch in the same count when the model isn't told where it went. A fastball at the knees and a slider at the knees are each judged as that pitch in that spot. All three are trained on the same target (run value, with batted-ball luck removed) and put on the same scale, where 100 is an average qualified MLB pitcher from {{< meta baseball.scale_ref_season >}} and 10 points is one standard deviation. Actual results (run value per 100 pitches) are the baseline to beat.
 
 Pick a test. Each one asks a different question of the same pitchers.
 

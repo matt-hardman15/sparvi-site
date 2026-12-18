@@ -13,15 +13,15 @@ card-label: "two weeks of chase rate vs. the next two weeks"
 
 ::: {.finding}
 [The finding]{.label}
-Across two seasons of Triple-A data, a hitter's **chase rate and whiff rate over two weeks carry real information about the next two weeks** (r = {{< meta baseball.tw_hit_chase >}} and {{< meta baseball.tw_hit_whiff >}}). **Two weeks of xwOBA barely does** (r = {{< meta baseball.tw_hit_xwoba >}}), and two weeks of wOBA even less ({{< meta baseball.tw_hit_woba >}}). For pitchers, **fastball velocity is almost perfectly stable** from one fortnight to the next ({{< meta baseball.tw_pit_velo >}}), while strikeout and walk rates are weak ({{< meta baseball.tw_pit_k >}} and {{< meta baseball.tw_pit_bb >}}) and whiff rate only a little better ({{< meta baseball.tw_pit_whiff >}}), and contact allowed is close to noise.
+Across two seasons of Triple-A data, a hitter's **chase rate and whiff rate over two weeks carry real information about the next two weeks** (r = {{< meta baseball.tw_hit_chase >}} and {{< meta baseball.tw_hit_whiff >}}). **Two weeks of xwOBA barely does** (r = {{< meta baseball.tw_hit_xwoba >}}), and two weeks of wOBA even less ({{< meta baseball.tw_hit_woba >}}). For pitchers, **fastball velocity is almost perfectly stable** from one fortnight to the next ({{< meta baseball.tw_pit_velo >}}). Strikeout and walk rates are weak ({{< meta baseball.tw_pit_k >}} and {{< meta baseball.tw_pit_bb >}}) and whiff rate only a little better ({{< meta baseball.tw_pit_whiff >}}), and contact allowed is close to noise.
 :::
 
 ::: {.so-what}
 [So what]{.label}
 
-- **Short-window reports should lead with process, not outcomes.** For a hitter, a two-week change in chase or whiff rate is worth bringing to a coach. A two-week jump in xwOBA usually isn't, by itself.
-- **For pitchers, velocity is the two-week number to watch.** A sustained velocity change is real almost immediately. A two-week walk-rate spike is a reason to check the video and location data, not a conclusion.
-- **Pair every short-window number with its sample size.** That's why every Δ14 in the [Triple-A explorer](/baseball/tools/triple-a.html) sits next to the season line and only gets flagged above a minimum number of PA or batters faced.
+- Short-window reports should lead with process. For a hitter, a two-week change in chase or whiff rate is worth bringing to a coach. A two-week jump in xwOBA usually isn't, by itself.
+- For pitchers, velocity is the two-week number to watch. A sustained velocity change is real almost immediately. A two-week walk-rate spike is a reason to check the video and location data.
+- Pair every short-window number with its sample size. That's why every Δ14 in the [Triple-A explorer](/baseball/tools/triple-a.html) sits next to the season line and only gets flagged above a minimum number of PA or batters faced.
 :::
 
 ```{=html}
