@@ -35,6 +35,80 @@
    ]
   }
  },
+ "calibration": [
+  {
+   "lo": 0.0,
+   "hi": 0.05,
+   "rows": 9760,
+   "conferences": 127,
+   "predicted": 0.0041,
+   "won": 0.0069
+  },
+  {
+   "lo": 0.05,
+   "hi": 0.2,
+   "rows": 1350,
+   "conferences": 125,
+   "predicted": 0.1087,
+   "won": 0.1189
+  },
+  {
+   "lo": 0.2,
+   "hi": 0.35,
+   "rows": 526,
+   "conferences": 112,
+   "predicted": 0.2639,
+   "won": 0.2733
+  },
+  {
+   "lo": 0.35,
+   "hi": 0.5,
+   "rows": 355,
+   "conferences": 96,
+   "predicted": 0.4187,
+   "won": 0.3953
+  },
+  {
+   "lo": 0.5,
+   "hi": 0.65,
+   "rows": 252,
+   "conferences": 98,
+   "predicted": 0.5783,
+   "won": 0.5132
+  },
+  {
+   "lo": 0.65,
+   "hi": 0.8,
+   "rows": 224,
+   "conferences": 98,
+   "predicted": 0.7225,
+   "won": 0.6782
+  },
+  {
+   "lo": 0.8,
+   "hi": 0.9,
+   "rows": 155,
+   "conferences": 88,
+   "predicted": 0.8512,
+   "won": 0.7823
+  },
+  {
+   "lo": 0.9,
+   "hi": 0.95,
+   "rows": 67,
+   "conferences": 42,
+   "predicted": 0.9248,
+   "won": 0.908
+  },
+  {
+   "lo": 0.95,
+   "hi": 1.0,
+   "rows": 155,
+   "conferences": 59,
+   "predicted": 0.9833,
+   "won": 0.986
+  }
+ ],
  "by_season": {
   "2022": {
    "rows": 3104,

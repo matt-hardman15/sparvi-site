@@ -481,6 +481,14 @@ def act_cbb_conference(p):
     assert "ACC" in p.locator("h1").text_content() and "net rating" in p.text_content(".page-summary")
     assert p.locator("#standings + .s-table-wrap tbody tr").count() >= 10 and p.locator("table.s-table a[href*='/cbb/teams/']").count() >= 10
     assert p.locator("ul.team-index a[href*='/cbb/conferences/']").count() >= 25 and p.locator("script[src*='plot']").count() == 0
+    # CBB-CONF-RACE: the title race once the daily export has written races.json; one row a team of the race, none before.
+    races = DATA / "cbb" / "races.json"
+    race = p.locator("#race + p + .s-table-wrap tbody tr")
+    if races.exists():
+        acc = json.loads(races.read_text(encoding="utf-8"))["conferences"]["ACC"]
+        assert race.count() == len(acc["chance"]) and "regular-season title" in p.text_content("#race + p")
+    else:
+        assert p.locator("#race").count() == 0
 
 
 def act_cbb_leaders(p):

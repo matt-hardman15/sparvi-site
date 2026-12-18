@@ -24,6 +24,8 @@ Writes:
                                  underdog's win rate by pace within gap bands, the spread of results by pace, the rule's curves)
     site/data/cbb/tournament_history.json  the tournament hub's past record (REV-8): main-bracket teams by rating rank on the
                                  tournament's first morning, 2022 to 2025, from cbb/tournament/output/history.json
+    site/data/cbb/races.json     each conference's regular-season title race (CBB-CONF-RACE, card cbb_conf_race): every
+                                 team's chance to finish first from simulating the conference games left
     site/data/cbb/graded.json    the live record (CBB-PAGES-2, cbb/graded.py): the ledger's resolved forecasts against their
                                  baselines, overall, by month and by game type; the favorite's chance against how often
                                  it won; the record day by day; the closing line as two averages over the same games;
@@ -46,6 +48,7 @@ from __future__ import annotations
 import json
 import sys
 
+import numpy as np
 import pandas as pd
 
 from backtest.asof import Loader
@@ -55,16 +58,19 @@ from cbb.ratings import daily as D
 from cbb.ratings import model as M
 from cbb.ratings import scoring as S
 from cbb.three_point_luck import analysis as TP
+from cbb.tournament import race as R
 from sparvi import ledger, registry
 from sparvi.config import RAW, ROOT, cbb
 from sparvi.io import SchemaError, StaleProse, write_json, write_numbers
 from sparvi.urls import slug, update_registry
 
 MODEL = "cbb_team_rating"
+RACE_MODEL = "cbb_conf_race"
 OUT = ROOT / "site" / "data" / "cbb"
 DEV = ROOT / "cbb" / "ratings" / "output" / "development.json"
 TP_RESULTS = ROOT / "cbb" / "three_point_luck" / "output" / "results.json"
 TEMPO_RESULTS = ROOT / "cbb" / "tempo" / "output" / "results.json"
+RACE_DEV = ROOT / "cbb" / "tournament" / "output" / "race_development.json"   # python -m cbb.tournament.race_develop (2022-2025)
 TOURNAMENT_HISTORY = ROOT / "cbb" / "tournament" / "output" / "history.json"   # python -m cbb.tournament.history (2022-2025 only)
 HOME_RESULTS = ROOT / "cbb" / "home_court" / "output" / "results.json"
 MIN_TEAMS = 300
@@ -358,6 +364,41 @@ def tournament_history() -> dict:
     res = json.loads(TOURNAMENT_HISTORY.read_text(encoding="utf-8"))
     keep = ("seasons", "bracket_teams", "bracket_games", "bands", "higher_rated_won", "rated_games", "better_seed_won", "seeded_games")
     return {k: res[k] for k in keep}
+
+
+RACE_STATUS = ("final", "scheduled")       # postponed and cancelled games are not played as scheduled
+
+
+def conference_races(loader, season: int, on: pd.Timestamp, as_of, earlier: list[int], sd: float) -> dict:
+    """races.json: each conference's title race on the morning of game day `on`, the way the card's test made its chances
+    (cbb/tournament/race.py): the ratings of this morning (the published ones, daily.morning), the published spread, and
+    5,000 simulations of the conference games left on top of the standings. A game not final by `on` is a game left;
+    only the schedule of games left is read. Chances are shares of the title (tied teams share it)."""
+    g = loader.load(f"cbb_games_{season}", as_of, columns=R.COLS).drop_duplicates("id")
+    g = g[g["conferenceGame"].fillna(False).astype(bool) & g["gameType"].eq("STD") & g["status"].isin(RACE_STATUS)
+          & g["homeConference"].eq(g["awayConference"])].copy()
+    g["day"] = M.game_day(g["startDate"])
+    g["home_won"] = (g["homePoints"] > g["awayPoints"]).astype(int)
+    done = g["status"].eq("final") & (g["day"] < on)
+    g.loc[~done, "day"] = g.loc[~done, "day"].clip(lower=on)          # an unplayed game is left, whatever its listed day
+    g = g.sort_values(["day", "id"]).reset_index(drop=True)
+    prev, prev_teams = D.final_ratings(M.load_games(loader, earlier, pd.Timestamp(f"{season - 1}-10-31")))
+    played = M.load_games(loader, [season], as_of)
+    played = played[played["date"] < on]
+    teams = pd.unique(pd.concat([pd.Series(M.teams_of(played)), g["homeTeamId"], g["awayTeamId"]])).astype("int64")
+    teams.sort()
+    r = M.fit_ratings(played, on, teams, M.season_prior(prev, prev_teams, teams, M.PUBLISHED.carry, {}), M.PUBLISHED)
+    rng = np.random.default_rng(R.SEED)
+    out = {}
+    for conf, x in sorted(g.groupby("homeConference"), key=lambda kv: kv[0]):
+        left = x[x["day"] >= on]
+        d = pd.DataFrame({"game_id": left["id"].to_numpy(), "home": left["homeTeamId"].to_numpy(), "away": left["awayTeamId"].to_numpy(),
+                          "neutral": left["neutralSite"].fillna(False).to_numpy(bool)})
+        p = M.win_probability(M.forecast(r, teams, d)["pred_margin"].to_numpy(), sd) if len(left) else np.empty(0)
+        t, chance, _ = R.race(x, on, p, rng)
+        out[conf] = {"left": int(len(left)), "played": int(len(x) - len(left)),
+                     "chance": {str(int(k)): round(float(c), 4) for k, c in sorted(zip(t, chance, strict=True), key=lambda kv: (-kv[1], kv[0]))}}
+    return {"season": season, "on": str(on.date()), "sims": R.SIMS, "conferences": out}
 
 
 def tempo() -> dict:
@@ -671,6 +712,10 @@ def main() -> None:
     write_json(OUT / "home_court.json", hc)
     write_json(OUT / "lines.json", upcoming_lines(loader, cfg.season, on, as_of))
     write_json(OUT / "graded.json", graded(loader, cfg.season, as_of), indent=1)
+    races = conference_races(loader, cfg.season, on, as_of, cfg.history_seasons, meta["matchup"]["margin_sd"])
+    races["model"] = {**registry.stamp(RACE_MODEL), "state": require_passing(RACE_MODEL)["state"]}
+    races["calibration"] = json.loads(RACE_DEV.read_text(encoding="utf-8"))["calibration"]   # stated on the pages (2022-2025)
+    write_json(OUT / "races.json", races, indent=1)
 
     dev = json.loads(DEV.read_text(encoding="utf-8"))
     p = dev["development"]["pooled"]

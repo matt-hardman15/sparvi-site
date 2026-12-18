@@ -1,9 +1,9 @@
 {
  "sport": "cbb",
  "ok": true,
- "n_checks": 71,
+ "n_checks": 76,
  "n_failed": 0,
- "n_not_run": 0,
+ "n_not_run": 5,
  "checks": [
   {
    "tool": "Basketball team ratings",
@@ -430,6 +430,36 @@
    "name": "The higher-rated team and the better seed each win 55% to 85% of bracket games",
    "ok": true,
    "detail": "0.710 and 0.718"
+  },
+  {
+   "tool": "Conference title races",
+   "name": "Each conference's title chances are shares between 0 and 1 that add to one",
+   "ok": null,
+   "detail": "not run here: needs site/data/cbb/races.json (the daily export writes it)"
+  },
+  {
+   "tool": "Conference title races",
+   "name": "Each race's teams are rated members of that conference",
+   "ok": null,
+   "detail": "not run here: needs site/data/cbb/races.json (the daily export writes it)"
+  },
+  {
+   "tool": "Conference title races",
+   "name": "The races are from the same morning as the ratings",
+   "ok": null,
+   "detail": "not run here: needs site/data/cbb/races.json (the daily export writes it)"
+  },
+  {
+   "tool": "Conference title races",
+   "name": "A race with no games left gives the title to the teams with the best record, shared equally",
+   "ok": null,
+   "detail": "not run here: needs site/data/cbb/races.json (the daily export writes it)"
+  },
+  {
+   "tool": "Conference title races",
+   "name": "The title model's version and state are published",
+   "ok": null,
+   "detail": "not run here: needs site/data/cbb/races.json (the daily export writes it)"
   }
  ]
 }

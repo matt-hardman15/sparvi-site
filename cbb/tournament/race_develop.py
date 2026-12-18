@@ -6,7 +6,7 @@ test was registered and the way the backtest scores it (cbb/tournament/race.py).
 Seasons 2022 to 2025 through the development loader (refuses 2026 and later); 2021 only seeds 2022's prior. The spread
 for season s is the ratings' margin misses on the development seasons before s (2022: its own games before January 1).
 
-Measures: the Brier score per team row (the harness's, gated), with the paired difference against each baseline and a
+Also the chances' calibration (how often teams given each range won). Measures: the Brier score per team row (the harness's, gated), with the paired difference against each baseline and a
 90% interval from resampling conference-seasons (2,000 draws, seed 7); and the Brier score summed over a conference's
 teams, per race (one conference on one Monday), which reads more naturally.
 """
@@ -39,6 +39,17 @@ def build(loader) -> pd.DataFrame:
     return pd.concat(out, ignore_index=True)
 
 
+CAL_BINS = [0, 0.05, 0.2, 0.35, 0.5, 0.65, 0.8, 0.9, 0.95, 1.0]
+
+
+def calibration(d: pd.DataFrame) -> list[dict]:
+    """How often teams given each range of chances won the title (their mean final share), as the pages state it."""
+    b = pd.cut(d["point"], CAL_BINS, include_lowest=True)
+    return [{"lo": float(k.left) if i else 0.0, "hi": float(k.right), "rows": int(len(x)), "conferences": int(x["block"].nunique()),
+             "predicted": round(float(x["point"].mean()), 4), "won": round(float(x["y"].mean()), 4)}
+            for i, (k, x) in enumerate(d.groupby(b, observed=True))]
+
+
 def summarize(d: pd.DataFrame) -> dict:
     def part(x):
         per_race = x.assign(**{c: (x[c] - x["y"]) ** 2 for c in ["point", *BASELINES]}).groupby(["block", "on"])[["point", *BASELINES]].sum()
@@ -49,6 +60,7 @@ def summarize(d: pd.DataFrame) -> dict:
     paired = {b: metrics.paired_bootstrap(d, "brier", "point", b, "y", "block") for b in BASELINES}
     return {"seasons": SEASONS, "sims": R.SIMS, "conference_seasons": int(d["block"].nunique()), **part(d),
             "model_minus": {b: {"est": round(p["est"], 5), "ci90": [round(v, 5) for v in p["ci90"]]} for b, p in paired.items()},
+            "calibration": calibration(d),
             "by_season": {str(k): part(x) for k, x in d.groupby("season")},
             "by_month": {k: part(x) for k, x in d.groupby("month", sort=False)}}
 

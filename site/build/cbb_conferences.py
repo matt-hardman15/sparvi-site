@@ -17,6 +17,7 @@ import re
 from pathlib import Path
 
 import cbb_leaders as cl
+import cbb_races as cr
 import cbb_teams as ct
 from cbb_teams import TITLE_BUDGET, e, long_day, ordinal, sgn
 
@@ -116,7 +117,8 @@ def titles(c: dict, label: str, n_conf: int) -> tuple[str, str]:
     return title, next((x for x in descs if 120 <= len(x) <= 155), descs[-1])
 
 
-def body(c: dict, rec: dict, every: list[dict], n: int, label: str, through: str, ap_date: str | None, leaders: str = "") -> str:
+def body(c: dict, rec: dict, every: list[dict], n: int, label: str, through: str, ap_date: str | None, leaders: str = "",
+         race: str = "") -> str:
     short, full = name(c["conf"]), NAMES.get(c["conf"], (None, None))[1]
     order = standings(c["teams"], rec)
     rows = [[str(i + 1), f'<a href="/{ct.path(t["slug"])}/">{e(t["team"])}</a>', f"{rec[t['id']][0]}–{rec[t['id']][1]}", f"{t['w']}–{t['l']}",
@@ -138,6 +140,7 @@ def body(c: dict, rec: dict, every: list[dict], n: int, label: str, through: str
            f"Rank is the team's place among all {n} Division I teams by net rating. Net, offense and defense are points per 100 possessions "
            "better than an average team; tempo is possessions per 40 minutes."
            + (f" AP is the Associated Press Top 25 of {e(long_day(ap_date))}, shown for comparison." if ap_date else "") + "</p>",
+           *([race] if race else []),            # the regular-season title race (CBB-CONF-RACE)
            '<h2 id="best">Best offense and defense</h2>',
            f'<p><a href="/{ct.path(best_off["slug"])}/">{e(best_off["team"])}</a> has the conference\'s best offense ({sgn(best_off["off"])}, '
            f'{ordinal(best_off["off_rank"])} in Division I) and <a href="/{ct.path(best_def["slug"])}/">{e(best_def["team"])}</a> its best defense '
@@ -165,11 +168,13 @@ def build(data: Path) -> list[dict]:
         raise ValueError("cbb conferences: two conferences would share a page address, or one has none")
     pages = []
     players, _, urls = cl.load(data)
+    races = cr.load(data)
     for c in every:
         short = name(c["conf"])
         title, desc = titles(c, label, len(every))
         pages.append({"path": path(c["conf"]), "title": title, "h1": f"{short} basketball standings", "desc": desc,
-                      "body": body(c, rec, every, n, label, through, ap_date, cl.conference_section(c["teams"], players, urls, short)),
+                      "body": body(c, rec, every, n, label, through, ap_date, cl.conference_section(c["teams"], players, urls, short),
+                                   cr.conference_section(c["conf"], c["teams"], rec, races, short, data, ct._table)),
                       "og": {"title": f"{short} basketball", "kicker": f"College basketball · {label}", "sub": f"{len(c['teams'])} teams · standings and ratings",
                              "stats": [("Average net", sgn(round(c["avg"], 1))), ("Rank", f"{c['rank']} of {len(every)}")]}})
     rows = [[str(c["rank"]), link(c["conf"]), str(len(c["teams"])), sgn(round(c["avg"], 1)),
