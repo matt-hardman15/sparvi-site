@@ -12,13 +12,13 @@ card-label: "a game: what home court is worth in Division I"
 ---
 
 ::: {.finding}
-Home court was worth {{< meta cbb.home_edge >}} points a game in Division I from {{< meta cbb.home_fit_first >}} to {{< meta cbb.home_fit_last >}} (90% interval {{< meta cbb.home_edge_ci >}}, {{< meta cbb.home_games >}} games) and {{< meta cbb.home_edge_check >}} in {{< meta cbb.home_check >}}. Buildings differ much less than their reputations: about {{< meta cbb.home_real_share >}} of the spread in teams' measured edges is real, and a team's edge over those seasons had a correlation of only {{< meta cbb.home_r_check >}} with its edge the season after. Forecasts that gave each home team its own edge were no better than forecasts that gave every home team the same one.
+Home court was worth {{< meta cbb.home_edge >}} points a game in Division I from {{< meta cbb.home_fit_first >}} to {{< meta cbb.home_fit_last >}} (90% interval {{< meta cbb.home_edge_ci >}}, {{< meta cbb.home_games >}} games) and {{< meta cbb.home_edge_check >}} in {{< meta cbb.home_check >}}. Buildings differ much less than their reputations: about {{< meta cbb.home_real_share >}} of the spread in teams' measured edges is real. A team's edge over those seasons had a correlation of only {{< meta cbb.home_r_check >}} with its edge the season after. Forecasts that gave each home team its own edge were no better than forecasts that gave every home team the same one.
 :::
 
 ::: {.so-what}
-- **Use about three points for any home team.** Moving a game from one team's floor to the other's is a swing of {{< meta cbb.home_swing >}} points. Between two even teams, the home side wins about {{< meta cbb.home_even_win >}} of the time.
-- **Don't add points for a famous building.** The largest measured edge, {{< meta cbb.home_top_team >}}'s {{< meta cbb.home_top_raw >}} points, is best estimated at {{< meta cbb.home_top_edge >}}. Taking each team's measured edge at face value made the next season's forecasts worse by {{< meta cbb.home_fc_raw >}} points a game.
-- **The level of the league matters more than the building.** In conference games the edge ran from {{< meta cbb.home_conf_top_edge >}} points in the {{< meta cbb.home_conf_top >}} to {{< meta cbb.home_conf_low_edge >}} in the {{< meta cbb.home_conf_low >}} League, and from {{< meta cbb.home_crowd_small_edge >}} in the smallest crowds to {{< meta cbb.home_crowd_big_edge >}} in the largest.
+- Use about three points for any home team. Moving a game from one team's floor to the other's is a swing of {{< meta cbb.home_swing >}} points. Between two even teams, the home side wins about {{< meta cbb.home_even_win >}} of the time.
+- A famous building isn't worth extra points. The largest measured edge, {{< meta cbb.home_top_team >}}'s {{< meta cbb.home_top_raw >}} points, is best estimated at {{< meta cbb.home_top_edge >}}. Taking each team's measured edge at face value made the next season's forecasts worse by {{< meta cbb.home_fc_raw >}} points a game.
+- The level of the league matters more than the building. In conference games the edge ran from {{< meta cbb.home_conf_top_edge >}} points in the {{< meta cbb.home_conf_top >}} to {{< meta cbb.home_conf_low_edge >}} in the {{< meta cbb.home_conf_low >}} League, and from {{< meta cbb.home_crowd_small_edge >}} in the smallest crowds to {{< meta cbb.home_crowd_big_edge >}} in the largest.
 :::
 
 ## What home court is worth
