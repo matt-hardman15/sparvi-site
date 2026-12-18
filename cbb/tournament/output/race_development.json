@@ -1,0 +1,82 @@
+{
+ "seasons": [
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "sims": 5000,
+ "conference_seasons": 127,
+ "races": 1128,
+ "model": 0.3916,
+ "coin": 0.472,
+ "leader": 0.5951,
+ "p_champion": 0.5453,
+ "model_minus_coin": {
+  "mean": -0.0805,
+  "ci90": [
+   -0.1165,
+   -0.0438
+  ]
+ },
+ "model_minus_leader": {
+  "mean": -0.2035,
+  "ci90": [
+   -0.2524,
+   -0.1588
+  ]
+ },
+ "by_season": {
+  "2022": {
+   "races": 277,
+   "model": 0.4398,
+   "coin": 0.4946,
+   "leader": 0.6522,
+   "p_champion": 0.5196
+  },
+  "2023": {
+   "races": 276,
+   "model": 0.3589,
+   "coin": 0.4403,
+   "leader": 0.5634,
+   "p_champion": 0.5336
+  },
+  "2024": {
+   "races": 308,
+   "model": 0.3989,
+   "coin": 0.5057,
+   "leader": 0.5708,
+   "p_champion": 0.5656
+  },
+  "2025": {
+   "races": 267,
+   "model": 0.3667,
+   "coin": 0.4426,
+   "leader": 0.5966,
+   "p_champion": 0.5608
+  }
+ },
+ "by_month": {
+  "Jan": {
+   "races": 604,
+   "model": 0.5126,
+   "coin": 0.6407,
+   "leader": 0.8069,
+   "p_champion": 0.4402
+  },
+  "Feb": {
+   "races": 485,
+   "model": 0.2594,
+   "coin": 0.2871,
+   "leader": 0.3648,
+   "p_champion": 0.6564
+  },
+  "Mar": {
+   "races": 39,
+   "model": 0.1618,
+   "coin": 0.1587,
+   "leader": 0.1795,
+   "p_champion": 0.7918
+  }
+ }
+}
