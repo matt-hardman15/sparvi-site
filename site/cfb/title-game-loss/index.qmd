@@ -1,7 +1,7 @@
 ---
 title: "A title game loss costs less than a regular-season loss"
-pagetitle: "What a conference title game loss costs in the CFP"
-description: "Teams that lose a conference championship game fall less than half as far in the CFP committee's final ranking as teams that lose in the regular season."
+pagetitle: "Does a conference title game loss hurt in the CFP?"
+description: "What if you lose the conference championship? Title game losers fall less than half as far in the CFP committee's final ranking as regular-season losers."
 date: 2026-12-02
 categories: [College football, CFP]
 image: thumb.png

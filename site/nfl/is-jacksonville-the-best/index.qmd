@@ -1,7 +1,7 @@
 ---
 title: "Is Jacksonville the best team in football?"
-pagetitle: "Is Jacksonville the best team in the NFL?"
-description: "The Jaguars lead the NFL in opponent-adjusted efficiency through week 10, but barely. How sure that is, and what history says about the week-10 leader."
+pagetitle: "Is Jacksonville good? The Jaguars' NFL ranking"
+description: "Are the Jaguars good this year? They led the NFL in opponent-adjusted efficiency through week 10, but barely. How sure that is, and what history says."
 date: 2026-11-13T22:00:00Z
 categories: [NFL, efficiency]
 image: thumb.png

@@ -1,6 +1,6 @@
 ---
 title: "Chase rate, zone contact, and swing decisions explained"
-pagetitle: "Chase rate and swing decisions, explained"
+pagetitle: "What is chase rate? Swing decisions explained"
 description: "Chase rate, zone swing, zone contact, and whiff rate: what each measures, why they settle faster than results, and how they carry from Triple-A to MLB."
 date: 2026-11-23
 categories: [Baseball, explainer, hitting]

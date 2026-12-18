@@ -1,7 +1,7 @@
 ---
 title: "Good offense vs. good defense: which one shows up?"
-pagetitle: "NFL matchups: offense tells you more than defense"
-description: "When a strong offense meets a strong defense, the offense's season numbers have predicted the game about twice as well as the defense's. This week's games."
+pagetitle: "NFL offense vs. defense: which matters more?"
+description: "When a strong offense meets a strong defense, which shows up? The offense's season numbers have predicted the game about twice as well as the defense's."
 date: 2026-11-14
 categories: [NFL, efficiency]
 image: thumb.png

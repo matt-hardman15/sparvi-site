@@ -1,7 +1,7 @@
 ---
 title: "Fourth downs: when going for it wins, and what kicking costs"
-pagetitle: "NFL fourth-down decisions: go, kick, or toss-up"
-description: "Every NFL fourth-down decision since 2020, valued by win probability: where going for it clearly beats kicking, how often teams go, and what it costs them."
+pagetitle: "When should NFL teams go for it on fourth down?"
+description: "How often NFL teams go for it on fourth down, and when going for it beats kicking: every decision since 2020, valued by win probability."
 date: 2026-11-18
 categories: [NFL, decisions]
 image: thumb.png

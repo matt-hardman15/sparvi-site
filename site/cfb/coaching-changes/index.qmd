@@ -1,7 +1,7 @@
 ---
 title: "A new head coach usually means a step back in year 1"
-pagetitle: "What a coaching change does to a team in year 1"
-description: "Teams with a new head coach finished below what their last two seasons predicted, most of all when the old coach left for another job."
+pagetitle: "College football coaching changes: year 1"
+description: "What a coaching change does to a college football team in year 1: teams with a new head coach finished below what their last two seasons predicted."
 date: 2026-11-16
 categories: [College football, Coaching]
 image: thumb.png

@@ -1,7 +1,7 @@
 ---
 title: "What is EPA? Expected points added in football"
-pagetitle: "What is EPA (expected points added)?"
-description: "EPA measures how much a play changed the points an offense should expect. How expected points work, what EPA per play tells you, and where it misleads."
+pagetitle: "What is EPA in football? Expected points added"
+description: "EPA measures how much a play changed the points an offense should expect. How EPA is calculated, what EPA per play tells you, and where it misleads."
 date: 2026-11-23
 categories: [NFL, College Football, explainer]
 ---
