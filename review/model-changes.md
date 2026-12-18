@@ -2,6 +2,26 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-18 · College basketball tournament game forecast 1.0.0 (new model; REV-8, registered before its test)
+**Why.** The NCAA tournament pages (PLAN-march-madness) publish a chance for every tournament game, and the bracket and
+the conference title races (CBB-CONF-RACE) simulate from the same game chance. A new published number needs a card and a
+registered test before its first run.
+
+**What it is.** The published team rating alone (cbb_team_rating, PUBLISHED settings): the neutral-court margin the
+ratings expect that morning, made a chance with the published spread (`cbb/tournament/game.py`). The daily forecast's
+second stage is left out: on the 2023-2025 tournaments it changed the log loss by +0.001 (90% interval -0.008 to
++0.010), and the ratings alone forecast any pair, which a bracket's later rounds need.
+
+**The test** (`models/cbb/tournament/card.yml`, gate decided by Matt on Dec 18): the 2026 tournament, log loss against a
+seed baseline (one logistic slope on seed difference, fit on 2022-2025); the worse end of the 90% interval of the
+difference must be below +0.02 (no worse than the seeds, a new `no_worse_than` gate in `backtest/runner.py`). The plan's
+first proposal, beating the seeds with an interval excluding zero, was not cleared on the four development tournaments
+together, and one tournament's interval is about twice as wide.
+
+**Metrics** (development, 2022-2025 through the development loader, 268 games; `cbb/tournament/output/development.json`):
+log loss 0.566 against 0.579 for the seed baseline (difference -0.013, 90% interval -0.036 to +0.010); winner picked in
+70.9% of games against 71.6% for the better seed. 2026 had not been read when the block was written.
+
 ## 2026-12-14 · CFB player share 2.0.0 → 2.0.1 (patch: a player who declared for the draft is not in a returning room; PORTAL-DECLARED)
 **Why.** A returning room lists the players taken to be back: eligibility left by Sparvi's estimate and not in the portal
 (Matt, Dec 9). A draft declaration makes that wrong and no portal entry records it, so a declared starter sat in his
