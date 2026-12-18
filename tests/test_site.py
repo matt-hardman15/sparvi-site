@@ -794,6 +794,7 @@ def nfl_week_slider(p, caption):
 
 
 def act_nfl_efficiency(p):
+    assert p.locator("h1 + p.updated time").count() == 1      # HAB-1, on a rendered tool page
     assert rows(p, "#t") == 32
     assert p.locator("#scatter svg text", has_text="KC").count() >= 1
     cap = p.text_content("#scap")
@@ -1428,6 +1429,7 @@ def act_cfb_index(p):
 
 def act_cfb_playoff(p):
     """CFP-CHANCES: plain HTML: one row a playoff team, each linking its team page, then the games and the method notes."""
+    assert p.locator("h1 + p.updated time").count() == 1      # HAB-1, on a generated page
     assert "College Football Playoff" in p.locator("h1").text_content() and "best chance" in p.text_content(".page-summary")
     assert p.locator("#chances + .s-table-wrap tbody tr").count() == 12
     assert p.locator("#chances + .s-table-wrap a[href*='cfb/teams/']").count() == 12 and p.locator("details.method").count() == 1
