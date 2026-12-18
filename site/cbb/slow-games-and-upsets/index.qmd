@@ -16,9 +16,9 @@ At the same gap in efficiency, an underdog won {{< meta cbb.tempo_diff >}} perce
 :::
 
 ::: {.so-what}
-- **Slowing down helps an underdog, but only a little.** By the rule fitted here, an underdog by {{< meta cbb.tempo_ex_gap >}} points per 100 possessions wins {{< meta cbb.tempo_ex_p >}} of {{< meta cbb.tempo_ex_poss >}}-possession games and {{< meta cbb.tempo_ex_p_short >}} of {{< meta cbb.tempo_ex_short >}}-possession games.
-- **Efficiency is the bigger lever.** Those {{< meta cbb.tempo_ex_cut >}} possessions are worth what {{< meta cbb.tempo_ex_same_pts >}} points per 100 possessions of efficiency is worth. A plan that shortens the game but costs more than that in shot quality or turnovers leaves an underdog worse off.
-- **Read a forecast's range with the pace in mind.** Results land a little closer to the forecast in slow games: the typical miss was {{< meta cbb.tempo_sd_slow >}} points in the slowest fifth of games and {{< meta cbb.tempo_sd_fast >}} in the fastest. A forecast that widens its range with pace was slightly better on games it was not fitted on.
+- Slowing down helps an underdog, but only a little. By the rule fitted here, an underdog by {{< meta cbb.tempo_ex_gap >}} points per 100 possessions wins {{< meta cbb.tempo_ex_p >}} of {{< meta cbb.tempo_ex_poss >}}-possession games and {{< meta cbb.tempo_ex_p_short >}} of {{< meta cbb.tempo_ex_short >}}-possession games.
+- Efficiency is the bigger lever. Those {{< meta cbb.tempo_ex_cut >}} possessions are worth what {{< meta cbb.tempo_ex_same_pts >}} points per 100 possessions of efficiency is worth. A plan that shortens the game but costs more than that in shot quality or turnovers leaves an underdog worse off.
+- Read a forecast's range with the pace in mind. Results land a little closer to the forecast in slow games: the typical miss was {{< meta cbb.tempo_sd_slow >}} points in the slowest fifth of games and {{< meta cbb.tempo_sd_fast >}} in the fastest. A forecast that widens its range with pace was slightly better on games it was not fitted on.
 :::
 
 ## What a shorter game is worth
@@ -35,7 +35,7 @@ A game's expected margin grows in step with its possessions: a team that is bett
 
 The effect is small because the range of possessions is narrow. Nine games in ten are expected to have between {{< meta cbb.tempo_pace_p05 >}} and {{< meta cbb.tempo_pace_p95 >}}. Under the rule fitted here, an underdog by {{< meta cbb.tempo_ex_gap >}} points per 100 possessions goes from {{< meta cbb.tempo_ex_p >}} to {{< meta cbb.tempo_ex_p_short >}} when a {{< meta cbb.tempo_ex_poss >}}-possession game becomes a {{< meta cbb.tempo_ex_short >}}-possession game. For that underdog, about {{< meta cbb.tempo_ex_poss_per_point >}} fewer possessions are worth one point per 100 of efficiency.
 
-What happened was a little larger than the rule. Within the same gap bands, underdogs won {{< meta cbb.tempo_diff >}} points more often in the slowest third of games than in the fastest; the rule, applied to the same games, accounts for {{< meta cbb.tempo_rule_diff >}} of those points. The remaining {{< meta cbb.tempo_beyond >}} (90% interval {{< meta cbb.tempo_beyond_ci >}}) is not clearly more than chance. It could also come from something about teams that play slowly, rather than from the pace itself: the pace here is what two teams' season tempos predicted, not a choice either team made that night.
+What happened was a little larger than the rule. Within the same gap bands, underdogs won {{< meta cbb.tempo_diff >}} points more often in the slowest third of games than in the fastest. The rule, applied to the same games, accounts for {{< meta cbb.tempo_rule_diff >}} of those points. The remaining {{< meta cbb.tempo_beyond >}} (90% interval {{< meta cbb.tempo_beyond_ci >}}) is not clearly more than chance. It could also come from something about teams that play slowly, rather than from the pace itself. The pace here is what two teams' season tempos predicted, not a choice either team made that night.
 
 ## How far results land from the forecast
 
@@ -127,9 +127,9 @@ In {{< meta cbb.tempo_check >}}, the typical miss was {{< meta cbb.tempo_sd_slow
 
 ## What it means for the daily forecasts
 
-A win probability that widens its range with pace was tested against the fixed range on games neither was fitted on: each season from {{< meta cbb.tempo_fit_first >}} to {{< meta cbb.tempo_fit_last >}} with both fitted on the others in that span, and {{< meta cbb.tempo_check >}} with both fitted on all of them. The pace-aware version was better in both, by a small amount: the log loss fell by {{< meta cbb.tempo_ll_gain >}} (90% interval {{< meta cbb.tempo_ll_gain_ci >}}) and by {{< meta cbb.tempo_ll_gain_check >}} in {{< meta cbb.tempo_check >}} ({{< meta cbb.tempo_ll_gain_check_ci >}}). It moves a game's win probability by less than {{< meta cbb.tempo_p95_change >}} percentage points in 95 games of 100 and by {{< meta cbb.tempo_max_change >}} at most.
+A win probability that widens its range with pace was tested against the fixed range on games neither was fitted on. That was each season from {{< meta cbb.tempo_fit_first >}} to {{< meta cbb.tempo_fit_last >}} with both fitted on the others in that span, and {{< meta cbb.tempo_check >}} with both fitted on all of them. The pace-aware version was better in both, by a small amount: the log loss fell by {{< meta cbb.tempo_ll_gain >}} (90% interval {{< meta cbb.tempo_ll_gain_ci >}}) and by {{< meta cbb.tempo_ll_gain_check >}} in {{< meta cbb.tempo_check >}} ({{< meta cbb.tempo_ll_gain_check_ci >}}). It moves a game's win probability by less than {{< meta cbb.tempo_p95_change >}} percentage points in 95 games of 100 and by {{< meta cbb.tempo_max_change >}} at most.
 
-The forecasts Sparvi records each morning, graded in public on the [forecast record](/cbb/tools/forecast-record.html), keep the fixed range for now. A change to how they are made is a new model version and goes through the registered backtest first. The [matchup tool](/cbb/tools/matchup.html) uses the same fixed range.
+The forecasts Sparvi records each morning, graded in public on the [forecast record](/cbb/tools/forecast-record.html), keep the fixed range for now. Changing how they are made would be a new model version, tested before it is used. The [matchup tool](/cbb/tools/matchup.html) uses the same fixed range.
 
 The [three-point article](/cbb/three-point-luck/) covers another way early results mislead a forecast.
 
