@@ -172,6 +172,21 @@ def opp_link(g: list, slugs: dict) -> str:
     return f'<a href="/{path(slugs[opp])}/">{e(name)}</a>' if opp in slugs else e(name)
 
 
+WHERE = {"H": ("at home", "a"), "A": ("away", "b"), "N": ("on a neutral court", "n")}
+
+
+def next_game(t: dict, ahead: list, slugs: dict) -> str:
+    """HAB-3: the team's next scheduled game against a Division I team, linking the opponent and the matchup tool set
+    to that game (the forecast is the tool's own, so the page and the tool never disagree). Empty when there is none."""
+    g = next((g for g in ahead if g[4] == "scheduled" and g[1] in slugs), None)
+    if g is None:
+        return ""
+    where, site = WHERE.get(g[3], WHERE["N"])
+    tool = f"/cbb/tools/matchup.html?a={t['slug']}&amp;b={slugs[g[1]]}&amp;site={site}"
+    return (f'<p class="next-step"><strong>Next game:</strong> {e(day(g[0]))} against {opp_link(g, slugs)}, {where}. '
+            f'<a href="{tool}">The forecast for this game</a></p>')
+
+
 def body(t: dict, games: list, slugs: dict, mates: list[dict], n: int, label: str, through: str, ap_date: str | None = None,
          players: list[list] | None = None, links: dict | None = None, tournament_line: str = "") -> str:
     played = [g for g in games if g[4] in ("final", "no score")]
@@ -179,6 +194,7 @@ def body(t: dict, games: list, slugs: dict, mates: list[dict], n: int, label: st
     out = [f'<p class="kicker">{e(label)} · {conf_link(t["conf"])}</p>',
            f'<p class="rank-line">{e(rank_line(t, n, ap_date))}</p>',
            f'<p class="page-summary">{e(" ".join(x for x in (summary(t, n, label, through), poll_sentence(t, ap_date)) if x))}</p>',
+           next_game(t, ahead, slugs),
            '<p class="note"><a href="/cbb/tools/team-ratings.html">All team ratings</a> · <a href="/cbb/teams/">All teams</a> · '
            '<a href="/cbb/tools/matchup.html?a=' + t["slug"] + '">Match this team up</a> · '
            '<a href="/cbb/tools/team-ratings.html#method">How the ratings work</a></p>',
