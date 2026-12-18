@@ -16,9 +16,9 @@ Through week {{< meta nfl.jax_week >}} of {{< meta nfl.jax_season >}}, **Jackson
 :::
 
 ::: {.so-what}
-- **Treat Jacksonville and San Francisco as co-favorites, not a clear #1.** {{< meta nfl.jax_games >}} games isn't enough to separate teams this close.
-- **Expect the Jaguars to stay near the top.** The week-{{< meta nfl.jax_week >}} efficiency leader finished the regular season in the top three in {{< meta nfl.jax_hist_top3 >}} of the last {{< meta nfl.jax_hist_n >}} seasons and made the playoffs every time.
-- **Don't read it as a Super Bowl pick.** None of those {{< meta nfl.jax_hist_n >}} leaders won the title; {{< meta nfl.jax_hist_sb >}} reached the game.
+- Jacksonville and San Francisco are co-favorites. {{< meta nfl.jax_games >}} games isn't enough to separate teams this close.
+- Expect the Jaguars to stay near the top. The week-{{< meta nfl.jax_week >}} efficiency leader finished the regular season in the top three in {{< meta nfl.jax_hist_top3 >}} of the last {{< meta nfl.jax_hist_n >}} seasons and made the playoffs every time.
+- Leading at week {{< meta nfl.jax_week >}} hasn't meant a title. None of those {{< meta nfl.jax_hist_n >}} leaders won it, and {{< meta nfl.jax_hist_sb >}} reached the Super Bowl.
 :::
 
 ## The race at the top, week by week
@@ -101,7 +101,7 @@ Not very. Jacksonville has played {{< meta nfl.jax_games >}} games and San Franc
 </script>
 ```
 
-Across {{< meta nfl.jax_hist_first_season >}}–{{< meta nfl.jax_hist_last_season >}}, the leader after week {{< meta nfl.jax_week >}} finished the regular season first {{< meta nfl.jax_hist_first >}} times and in the top three {{< meta nfl.jax_hist_top3 >}} times; every one made the playoffs, {{< meta nfl.jax_hist_sb >}} reached the Super Bowl, and none won it. One of them was the 2017 Jaguars, who finished first. Efficiency this far into a season is a good guide to the rest of it, about as good as the standings: across {{< meta nfl.jax_pred_n >}} team-seasons, net EPA/play through week {{< meta nfl.jax_week >}} correlated with rest-of-season point differential at r = {{< meta nfl.jax_r_net >}}, and win percentage at {{< meta nfl.jax_r_win >}}. The playoffs are another matter: single-elimination football is short and noisy.
+Across {{< meta nfl.jax_hist_first_season >}}–{{< meta nfl.jax_hist_last_season >}}, the leader after week {{< meta nfl.jax_week >}} finished the regular season first {{< meta nfl.jax_hist_first >}} times and in the top three {{< meta nfl.jax_hist_top3 >}} times. Every one made the playoffs, {{< meta nfl.jax_hist_sb >}} reached the Super Bowl, and none won it. One of them was the 2017 Jaguars, who finished first. Efficiency this far into a season is a good guide to the rest of it, about as good as the standings. Across {{< meta nfl.jax_pred_n >}} team-seasons, net EPA/play through week {{< meta nfl.jax_week >}} correlated with rest-of-season point differential at r = {{< meta nfl.jax_r_net >}}, and win percentage at {{< meta nfl.jax_r_win >}}. The playoffs are another matter: single-elimination football is short and noisy.
 
 <details class="method">
 <summary>Method, data, and limits</summary>

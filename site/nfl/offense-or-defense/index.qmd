@@ -16,9 +16,9 @@ Across {{< meta nfl.od_n >}} offense-vs-defense matchups ({{< meta nfl.od_first_
 :::
 
 ::: {.so-what}
-- **When a top offense meets a top defense, lean on the offense's track record.** Strong offenses facing strong defenses still averaged {{< meta nfl.od_ss >}} EPA per play, better than weak offenses facing weak defenses ({{< meta nfl.od_ww >}}).
-- **Discount hot defensive numbers.** A defense's season-to-date rate is a noisier guide to its next game, so a matchup "against the league's best defense" moves the expectation less than it sounds.
-- **Run numbers say the least on both sides.** Pass offense and pass defense carry most of what the season so far tells you.
+- When a top offense meets a top defense, the offense's record is the better guide. Strong offenses facing strong defenses still averaged {{< meta nfl.od_ss >}} EPA per play, better than weak offenses facing weak defenses ({{< meta nfl.od_ww >}}).
+- Discount hot defensive numbers. A defense's season-to-date rate is a noisier guide to its next game. A matchup "against the league's best defense" moves the expectation less than it sounds.
+- Run numbers say the least on both sides. Pass offense and pass defense carry most of what the season so far tells you.
 :::
 
 ## This week's matchups
@@ -106,11 +106,11 @@ Across {{< meta nfl.od_n >}} offense-vs-defense matchups ({{< meta nfl.od_first_
 
 Both sides of a matchup come with a season-to-date number: the offense's EPA per play, and the defense's EPA per play allowed, each adjusted for the opponents faced so far ([how](/nfl/tools/team-efficiency.html)). Put both against what the offense actually did in the next game, and the offense's number lines up about twice as well: a correlation of {{< meta nfl.od_r_off >}} against {{< meta nfl.od_r_def >}} for the defense's. Passing shows the same split ({{< meta nfl.od_pass_r_off >}} against {{< meta nfl.od_pass_r_def >}}, a ratio of {{< meta nfl.od_pass_ratio >}}, interval {{< meta nfl.od_pass_ratio_ci >}}); running is weak on both sides ({{< meta nfl.od_run_r_off >}} and {{< meta nfl.od_run_r_def >}}).
 
-Neither number is a strong guide to a single game; football games are noisy. But the difference matters when the two point in opposite directions, as they do whenever a good offense meets a good defense. A likely reason, not tested here: a defense's results depend more on things it doesn't control from week to week, like the quarterbacks it happens to face and whether the passes it defends are caught or dropped.
+Neither number is a strong guide to a single game; football games are noisy. But the difference matters when the two point in opposite directions, as they do whenever a good offense meets a good defense. A likely reason, which this doesn't test: a defense's results depend more on things it doesn't control from week to week, like the quarterbacks it happens to face and whether the passes it defends are caught or dropped.
 
 ## No special "strength on strength" effect
 
-It's tempting to think great-on-great matchups follow their own rules: that an elite defense "neutralizes" an elite offense. In the data they don't. Adding an offense × defense interaction to a model of both sides changed almost nothing (90% interval for its size: {{< meta nfl.od_int_ci >}} EPA per play per standard deviation of each). The grid above shows it plainly: a strong offense facing a strong defense averaged {{< meta nfl.od_ss >}}, close to what the two sides would predict separately, and well above a weak offense against a weak defense ({{< meta nfl.od_ww >}}).
+Great-on-great matchups follow no rules of their own in the data. An elite defense doesn't "neutralize" an elite offense beyond what each side's numbers predict. Adding an offense × defense interaction to a model of both sides changed almost nothing (90% interval for its size: {{< meta nfl.od_int_ci >}} EPA per play per standard deviation of each). The grid above shows it: a strong offense facing a strong defense averaged {{< meta nfl.od_ss >}}, close to what the two sides would predict separately, and well above a weak offense against a weak defense ({{< meta nfl.od_ww >}}).
 
 <details class="method" id="method">
 <summary>Method, data, and limits</summary>
