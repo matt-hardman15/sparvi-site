@@ -73,7 +73,7 @@ for t in teams:
     d.mkdir(parents=True, exist_ok=True)
     rivals = " · ".join(f'<a href="{href(r)}">{html.escape(r["name"])}</a>' for r in teams
                         if r["division"] == t["division"] and r["id"] != t["id"])
-    (d / "index.qmd").write_text(PAGE.format(rivals=rivals, pagetitle=json.dumps(page_title(t["name"], CFG.season), ensure_ascii=False),
+    (d / "index.qmd").write_text(PAGE.format(rivals=rivals, pagetitle=json.dumps(page_title(t["name"], CFG.season, L, t["id"]), ensure_ascii=False),
                                              description=json.dumps(page_description(L, t["id"], CFG.season, CFG.first_season),
                                                                     ensure_ascii=False),
                                              summary=html.escape(summary(L, t["id"], CFG.season)),

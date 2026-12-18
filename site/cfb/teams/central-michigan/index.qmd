@@ -1,14 +1,14 @@
 ---
 title: "Central Michigan Chippewas"
 pagetitle: "Central Michigan football 2026: 6–6, 113th of 138"
-description: "Central Michigan (Mid-American) through week 16 of 2026: 6–6, power rating −9.7, 113th of 138 FBS teams. Offense, defense, polls and every game by week."
+description: "Central Michigan (Mid-American) through week 16 of 2026: 6–6, power rating −9.7, 113th of 138 FBS teams. Offense 111th, defense 105th. Week by week."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="Central Michigan"></div>
-<p class="page-summary">Through week 16 of 2026, Central Michigan is 6–6. Its power rating, −9.7 points against an average FBS team, ranks 113th of 138; it is unranked in the AP poll.</p>
+<p class="page-summary">Through week 16 of 2026, Central Michigan is 6–6. Its power rating, −9.7 points against an average FBS team, ranks 113th of 138; it is unranked in the AP poll. Adjusted for opponents, its offense ranks 111th of 138 and its defense 105th.</p>
 <p class="note team-sub" style="border-left:4px solid #6a0032;padding-left:.6rem">Mid-American: <a href="/cfb/teams/akron/">Akron</a> · <a href="/cfb/teams/ball-state/">Ball State</a> · <a href="/cfb/teams/bowling-green/">Bowling Green</a> · <a href="/cfb/teams/buffalo/">Buffalo</a> · <a href="/cfb/teams/eastern-michigan/">Eastern Michigan</a> · <a href="/cfb/teams/kent-state/">Kent State</a> · <a href="/cfb/teams/massachusetts/">Massachusetts</a> · <a href="/cfb/teams/miami-oh/">Miami (OH)</a> · <a href="/cfb/teams/ohio/">Ohio</a> · <a href="/cfb/teams/sacramento-state/">Sacramento State</a> · <a href="/cfb/teams/toledo/">Toledo</a> · <a href="/cfb/teams/western-michigan/">Western Michigan</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Central Michigan">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

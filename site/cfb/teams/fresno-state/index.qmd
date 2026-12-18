@@ -1,14 +1,14 @@
 ---
 title: "Fresno State Bulldogs"
 pagetitle: "Fresno State football 2026: 7–6, 52nd of 138"
-description: "Fresno State (Pac-12) through week 16 of 2026: 7–6, power rating +3.2, 52nd of 138 FBS teams. Offense, defense, polls and every game by week."
+description: "Fresno State (Pac-12) through week 16 of 2026: 7–6, power rating +3.2, 52nd of 138 FBS teams. Offense 69th, defense 61st. Week by week, with every game."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="Fresno State"></div>
-<p class="page-summary">Through week 16 of 2026, Fresno State is 7–6. Its power rating, +3.2 points against an average FBS team, ranks 52nd of 138; it is unranked in the AP poll.</p>
+<p class="page-summary">Through week 16 of 2026, Fresno State is 7–6. Its power rating, +3.2 points against an average FBS team, ranks 52nd of 138; it is unranked in the AP poll. Adjusted for opponents, its offense ranks 69th of 138 and its defense 61st.</p>
 <p class="note team-sub" style="border-left:4px solid #c41230;padding-left:.6rem">Pac-12: <a href="/cfb/teams/boise-state/">Boise State</a> · <a href="/cfb/teams/colorado-state/">Colorado State</a> · <a href="/cfb/teams/oregon-state/">Oregon State</a> · <a href="/cfb/teams/san-diego-state/">San Diego State</a> · <a href="/cfb/teams/texas-state/">Texas State</a> · <a href="/cfb/teams/utah-state/">Utah State</a> · <a href="/cfb/teams/washington-state/">Washington State</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Fresno State">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

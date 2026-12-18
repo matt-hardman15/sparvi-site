@@ -1,14 +1,14 @@
 ---
 title: "Wake Forest Demon Deacons"
 pagetitle: "Wake Forest football 2026: 12–1, 3rd of 138"
-description: "Wake Forest (ACC) through week 16 of 2026: 12–1, power rating +22.1, 3rd of 138 FBS teams. Offense, defense, polls and every game by week."
+description: "Wake Forest (ACC) through week 16 of 2026: 12–1, power rating +22.1, 3rd of 138 FBS teams. Offense 4th, defense 11th. Week by week, with every game."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="Wake Forest"></div>
-<p class="page-summary">Through week 16 of 2026, Wake Forest is 12–1. Its power rating, +22.1 points against an average FBS team, ranks 3rd of 138; the AP poll has it 4th. That is the highest power rating in the ACC.</p>
+<p class="page-summary">Through week 16 of 2026, Wake Forest is 12–1. Its power rating, +22.1 points against an average FBS team, ranks 3rd of 138; the AP poll has it 4th. That is the highest power rating in the ACC. Adjusted for opponents, its offense ranks 4th of 138 and its defense 11th.</p>
 <p class="note team-sub" style="border-left:4px solid #ceb888;padding-left:.6rem">ACC: <a href="/cfb/teams/boston-college/">Boston College</a> · <a href="/cfb/teams/california/">California</a> · <a href="/cfb/teams/clemson/">Clemson</a> · <a href="/cfb/teams/duke/">Duke</a> · <a href="/cfb/teams/florida-state/">Florida State</a> · <a href="/cfb/teams/georgia-tech/">Georgia Tech</a> · <a href="/cfb/teams/louisville/">Louisville</a> · <a href="/cfb/teams/miami/">Miami</a> · <a href="/cfb/teams/nc-state/">NC State</a> · <a href="/cfb/teams/north-carolina/">North Carolina</a> · <a href="/cfb/teams/pittsburgh/">Pittsburgh</a> · <a href="/cfb/teams/smu/">SMU</a> · <a href="/cfb/teams/stanford/">Stanford</a> · <a href="/cfb/teams/syracuse/">Syracuse</a> · <a href="/cfb/teams/virginia/">Virginia</a> · <a href="/cfb/teams/virginia-tech/">Virginia Tech</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Wake Forest">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

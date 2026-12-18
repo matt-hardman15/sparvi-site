@@ -1,6 +1,6 @@
 ---
 title: "Tennessee Titans"
-pagetitle: "Tennessee Titans 2026: efficiency and EPA by week"
+pagetitle: "Tennessee Titans 2026: offense 23rd, defense 30th"
 description: "Tennessee Titans through week 14 of 2026: 2–11, 23rd of 32 on offense and 30th on defense in opponent-adjusted EPA per play. Week by week, with splits."
 image: preview.png
 page-layout: full

@@ -1,6 +1,6 @@
 ---
 title: "Green Bay Packers"
-pagetitle: "Green Bay Packers 2026: efficiency and EPA by week"
+pagetitle: "Green Bay Packers 2026: offense 9th, defense 12th"
 description: "Green Bay Packers through week 14 of 2026: 7–6, 9th of 32 on offense and 12th on defense in opponent-adjusted EPA per play. Week by week, with splits."
 image: preview.png
 page-layout: full

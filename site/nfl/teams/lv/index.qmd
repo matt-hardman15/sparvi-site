@@ -1,6 +1,6 @@
 ---
 title: "Las Vegas Raiders"
-pagetitle: "Las Vegas Raiders 2026: efficiency and EPA by week"
+pagetitle: "Las Vegas Raiders 2026: offense 18th, defense 31st"
 description: "Las Vegas Raiders through week 14 of 2026: 5–8, 18th of 32 on offense and 31st on defense in opponent-adjusted EPA per play. Week by week, with splits."
 image: preview.png
 page-layout: full

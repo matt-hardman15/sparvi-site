@@ -1,14 +1,14 @@
 ---
 title: "Sacramento State Hornets"
 pagetitle: "Sacramento State football 2026: 2–10, 135th of 138"
-description: "Sacramento State (Mid-American) through week 16 of 2026: 2–10, power rating −20.2, 135th of 138 FBS teams. Offense, defense, polls and every game by week."
+description: "Sacramento State (Mid-American) through week 16 of 2026: 2–10, power rating −20.2, 135th of 138 FBS teams. Offense 138th, defense 109th. Week by week."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="Sacramento State"></div>
-<p class="page-summary">Through week 16 of 2026, Sacramento State is 2–10. Its power rating, −20.2 points against an average FBS team, ranks 135th of 138; it is unranked in the AP poll. The passing offense ranks 136th of 138 (-0.100).</p>
+<p class="page-summary">Through week 16 of 2026, Sacramento State is 2–10. Its power rating, −20.2 points against an average FBS team, ranks 135th of 138; it is unranked in the AP poll. The passing offense ranks 136th of 138 (-0.100). Adjusted for opponents, its offense ranks 138th of 138 and its defense 109th.</p>
 <p class="note team-sub" style="border-left:4px solid #00573c;padding-left:.6rem">Mid-American: <a href="/cfb/teams/akron/">Akron</a> · <a href="/cfb/teams/ball-state/">Ball State</a> · <a href="/cfb/teams/bowling-green/">Bowling Green</a> · <a href="/cfb/teams/buffalo/">Buffalo</a> · <a href="/cfb/teams/central-michigan/">Central Michigan</a> · <a href="/cfb/teams/eastern-michigan/">Eastern Michigan</a> · <a href="/cfb/teams/kent-state/">Kent State</a> · <a href="/cfb/teams/massachusetts/">Massachusetts</a> · <a href="/cfb/teams/miami-oh/">Miami (OH)</a> · <a href="/cfb/teams/ohio/">Ohio</a> · <a href="/cfb/teams/toledo/">Toledo</a> · <a href="/cfb/teams/western-michigan/">Western Michigan</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Sacramento State">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

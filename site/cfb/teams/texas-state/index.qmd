@@ -1,14 +1,14 @@
 ---
 title: "Texas State Bobcats"
 pagetitle: "Texas State football 2026: 7–5, 37th of 138"
-description: "Texas State (Pac-12) through week 16 of 2026: 7–5, power rating +7.3, 37th of 138 FBS teams. Offense, defense, polls and every game by week."
+description: "Texas State (Pac-12) through week 16 of 2026: 7–5, power rating +7.3, 37th of 138 FBS teams. Offense 9th, defense 91st. Week by week, with every game."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="Texas State"></div>
-<p class="page-summary">Through week 16 of 2026, Texas State is 7–5. Its power rating, +7.3 points against an average FBS team, ranks 37th of 138; it is unranked in the AP poll.</p>
+<p class="page-summary">Through week 16 of 2026, Texas State is 7–5. Its power rating, +7.3 points against an average FBS team, ranks 37th of 138; it is unranked in the AP poll. Adjusted for opponents, its offense ranks 9th of 138 and its defense 91st.</p>
 <p class="note team-sub" style="border-left:4px solid #501214;padding-left:.6rem">Pac-12: <a href="/cfb/teams/boise-state/">Boise State</a> · <a href="/cfb/teams/colorado-state/">Colorado State</a> · <a href="/cfb/teams/fresno-state/">Fresno State</a> · <a href="/cfb/teams/oregon-state/">Oregon State</a> · <a href="/cfb/teams/san-diego-state/">San Diego State</a> · <a href="/cfb/teams/utah-state/">Utah State</a> · <a href="/cfb/teams/washington-state/">Washington State</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Texas State">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

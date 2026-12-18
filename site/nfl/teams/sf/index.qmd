@@ -1,6 +1,6 @@
 ---
 title: "San Francisco 49ers"
-pagetitle: "San Francisco 49ers 2026 efficiency, EPA by week"
+pagetitle: "San Francisco 49ers 2026: offense 1st, defense 9th"
 description: "San Francisco 49ers through week 14 of 2026: 12–1, 1st of 32 on offense and 9th on defense in opponent-adjusted EPA per play. Week by week, with splits."
 image: preview.png
 page-layout: full

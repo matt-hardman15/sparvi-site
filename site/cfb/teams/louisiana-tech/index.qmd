@@ -1,14 +1,14 @@
 ---
 title: "Louisiana Tech Bulldogs"
 pagetitle: "Louisiana Tech football 2026: 9–4, 53rd of 138"
-description: "Louisiana Tech (Sun Belt) through week 16 of 2026: 9–4, power rating +2.9, 53rd of 138 FBS teams. Offense, defense, polls and every game by week."
+description: "Louisiana Tech (Sun Belt) through week 16 of 2026: 9–4, power rating +2.9, 53rd of 138 FBS teams. Offense 50th, defense 27th. Week by week."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="Louisiana Tech"></div>
-<p class="page-summary">Through week 16 of 2026, Louisiana Tech is 9–4. Its power rating, +2.9 points against an average FBS team, ranks 53rd of 138; it is unranked in the AP poll.</p>
+<p class="page-summary">Through week 16 of 2026, Louisiana Tech is 9–4. Its power rating, +2.9 points against an average FBS team, ranks 53rd of 138; it is unranked in the AP poll. Adjusted for opponents, its offense ranks 50th of 138 and its defense 27th.</p>
 <p class="note team-sub" style="border-left:4px solid #003087;padding-left:.6rem">Sun Belt: <a href="/cfb/teams/app-state/">App State</a> · <a href="/cfb/teams/arkansas-state/">Arkansas State</a> · <a href="/cfb/teams/coastal-carolina/">Coastal Carolina</a> · <a href="/cfb/teams/georgia-southern/">Georgia Southern</a> · <a href="/cfb/teams/georgia-state/">Georgia State</a> · <a href="/cfb/teams/james-madison/">James Madison</a> · <a href="/cfb/teams/louisiana/">Louisiana</a> · <a href="/cfb/teams/marshall/">Marshall</a> · <a href="/cfb/teams/old-dominion/">Old Dominion</a> · <a href="/cfb/teams/south-alabama/">South Alabama</a> · <a href="/cfb/teams/southern-miss/">Southern Miss</a> · <a href="/cfb/teams/troy/">Troy</a> · <a href="/cfb/teams/ul-monroe/">UL Monroe</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Louisiana Tech">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

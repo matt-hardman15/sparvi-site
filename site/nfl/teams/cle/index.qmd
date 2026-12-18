@@ -1,6 +1,6 @@
 ---
 title: "Cleveland Browns"
-pagetitle: "Cleveland Browns 2026: efficiency and EPA by week"
+pagetitle: "Cleveland Browns 2026: offense 19th, defense 11th"
 description: "Cleveland Browns through week 14 of 2026: 8–5, 19th of 32 on offense and 11th on defense in opponent-adjusted EPA per play. Week by week, with splits."
 image: preview.png
 page-layout: full

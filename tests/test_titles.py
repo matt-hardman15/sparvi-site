@@ -55,7 +55,7 @@ def nfl_teams():
     season, first = nfl().season, nfl().first_season
     teams = read("nfl", "teams.json")
     L = nfls.League(read("nfl", f"team_week_{season}.json"), read("nfl", f"team_games_{season}.json"), teams)
-    return [("nfl team", t["name"], season, nfls.page_title(t["name"], season), nfls.page_description(L, t["id"], season, first))
+    return [("nfl team", t["name"], season, nfls.page_title(t["name"], season, L, t["id"]), nfls.page_description(L, t["id"], season, first))
             for t in teams]
 
 

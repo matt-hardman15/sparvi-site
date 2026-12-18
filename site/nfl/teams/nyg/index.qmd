@@ -1,6 +1,6 @@
 ---
 title: "New York Giants"
-pagetitle: "New York Giants 2026: efficiency and EPA by week"
+pagetitle: "New York Giants 2026: offense 14th, defense 15th"
 description: "New York Giants through week 14 of 2026: 7–5–1, 14th of 32 on offense and 15th on defense in opponent-adjusted EPA per play. Week by week, with splits."
 image: preview.png
 page-layout: full

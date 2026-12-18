@@ -1,14 +1,14 @@
 ---
 title: "Mississippi State Bulldogs"
 pagetitle: "Mississippi State football 2026: 5–7, 75th of 138"
-description: "Mississippi State (SEC) through week 16 of 2026: 5–7, power rating −1.7, 75th of 138 FBS teams. Offense, defense, polls and every game by week."
+description: "Mississippi State (SEC) through week 16 of 2026: 5–7, power rating −1.7, 75th of 138 FBS teams. Offense 66th, defense 60th. Week by week, with every game."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="Mississippi State"></div>
-<p class="page-summary">Through week 16 of 2026, Mississippi State is 5–7. Its power rating, −1.7 points against an average FBS team, ranks 75th of 138; it is unranked in the AP poll. That is the lowest power rating in the SEC.</p>
+<p class="page-summary">Through week 16 of 2026, Mississippi State is 5–7. Its power rating, −1.7 points against an average FBS team, ranks 75th of 138; it is unranked in the AP poll. That is the lowest power rating in the SEC. Adjusted for opponents, its offense ranks 66th of 138 and its defense 60th.</p>
 <p class="note team-sub" style="border-left:4px solid #5d1725;padding-left:.6rem">SEC: <a href="/cfb/teams/alabama/">Alabama</a> · <a href="/cfb/teams/arkansas/">Arkansas</a> · <a href="/cfb/teams/auburn/">Auburn</a> · <a href="/cfb/teams/florida/">Florida</a> · <a href="/cfb/teams/georgia/">Georgia</a> · <a href="/cfb/teams/kentucky/">Kentucky</a> · <a href="/cfb/teams/lsu/">LSU</a> · <a href="/cfb/teams/missouri/">Missouri</a> · <a href="/cfb/teams/oklahoma/">Oklahoma</a> · <a href="/cfb/teams/ole-miss/">Ole Miss</a> · <a href="/cfb/teams/south-carolina/">South Carolina</a> · <a href="/cfb/teams/tennessee/">Tennessee</a> · <a href="/cfb/teams/texas/">Texas</a> · <a href="/cfb/teams/texas-a-m/">Texas A&amp;M</a> · <a href="/cfb/teams/vanderbilt/">Vanderbilt</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Mississippi State">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

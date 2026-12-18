@@ -1,6 +1,6 @@
 ---
 title: "Cincinnati Bengals"
-pagetitle: "Cincinnati Bengals 2026: efficiency and EPA by week"
+pagetitle: "Cincinnati Bengals 2026: offense 2nd, defense 18th"
 description: "Cincinnati Bengals through week 14 of 2026: 9–4, 2nd of 32 on offense and 18th on defense in opponent-adjusted EPA per play. Week by week, with splits."
 image: preview.png
 page-layout: full

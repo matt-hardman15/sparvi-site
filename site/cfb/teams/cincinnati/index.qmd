@@ -1,14 +1,14 @@
 ---
 title: "Cincinnati Bearcats"
 pagetitle: "Cincinnati football 2026: 6–6, 87th in power rating"
-description: "Cincinnati (Big 12) through week 16 of 2026: 6–6, power rating −3.9, 87th of 138 FBS teams. Offense, defense, polls and every game by week."
+description: "Cincinnati (Big 12) through week 16 of 2026: 6–6, power rating −3.9, 87th of 138 FBS teams. Offense 37th, defense 118th. Week by week, with every game."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="Cincinnati"></div>
-<p class="page-summary">Through week 16 of 2026, Cincinnati is 6–6. Its power rating, −3.9 points against an average FBS team, ranks 87th of 138; it is unranked in the AP poll.</p>
+<p class="page-summary">Through week 16 of 2026, Cincinnati is 6–6. Its power rating, −3.9 points against an average FBS team, ranks 87th of 138; it is unranked in the AP poll. Adjusted for opponents, its offense ranks 37th of 138 and its defense 118th.</p>
 <p class="note team-sub" style="border-left:4px solid #000000;padding-left:.6rem">Big 12: <a href="/cfb/teams/arizona/">Arizona</a> · <a href="/cfb/teams/arizona-state/">Arizona State</a> · <a href="/cfb/teams/byu/">BYU</a> · <a href="/cfb/teams/baylor/">Baylor</a> · <a href="/cfb/teams/colorado/">Colorado</a> · <a href="/cfb/teams/houston/">Houston</a> · <a href="/cfb/teams/iowa-state/">Iowa State</a> · <a href="/cfb/teams/kansas/">Kansas</a> · <a href="/cfb/teams/kansas-state/">Kansas State</a> · <a href="/cfb/teams/oklahoma-state/">Oklahoma State</a> · <a href="/cfb/teams/tcu/">TCU</a> · <a href="/cfb/teams/texas-tech/">Texas Tech</a> · <a href="/cfb/teams/ucf/">UCF</a> · <a href="/cfb/teams/utah/">Utah</a> · <a href="/cfb/teams/west-virginia/">West Virginia</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Cincinnati">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

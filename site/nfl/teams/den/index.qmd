@@ -1,6 +1,6 @@
 ---
 title: "Denver Broncos"
-pagetitle: "Denver Broncos 2026: efficiency and EPA by week"
+pagetitle: "Denver Broncos 2026: offense 15th, defense 6th"
 description: "Denver Broncos through week 14 of 2026: 10–3, 15th of 32 on offense and 6th on defense in opponent-adjusted EPA per play. Week by week, with splits."
 image: preview.png
 page-layout: full

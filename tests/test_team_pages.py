@@ -65,7 +65,7 @@ def test_nfl_titles_and_descriptions_are_the_generators(nfl_league):
     L, teams = nfl_league
     for t in teams:
         fm = front_matter((ROOT / "site" / "nfl" / "teams" / t["slug"] / "index.qmd").read_text(encoding="utf-8"))
-        assert fm == {"pagetitle": page_title(t["name"], SEASON), "description": page_description(L, t["id"], SEASON, nfl().first_season)}
+        assert fm == {"pagetitle": page_title(t["name"], SEASON, L, t["id"]), "description": page_description(L, t["id"], SEASON, nfl().first_season)}
         assert fm["pagetitle"].startswith(f"{t['name']} {SEASON}") and len(fm["pagetitle"]) <= 51 and 120 <= len(fm["description"]) <= 155
         page = text_of(static_block(L, t["id"], SEASON, href))
         tokens = set(NUM.findall(page)) | {str(SEASON), str(nfl().first_season)}

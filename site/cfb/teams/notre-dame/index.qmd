@@ -1,14 +1,14 @@
 ---
 title: "Notre Dame Fighting Irish"
 pagetitle: "Notre Dame football 2026: 11–1, 2nd in power rating"
-description: "Notre Dame (FBS Independents) through week 16 of 2026: 11–1, power rating +26.3, 2nd of 138 FBS teams. Offense, defense, polls and every game by week."
+description: "Notre Dame (FBS Independents) through week 16 of 2026: 11–1, power rating +26.3, 2nd of 138 FBS teams. Offense 2nd, defense 4th. Week by week."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="Notre Dame"></div>
-<p class="page-summary">Through week 16 of 2026, Notre Dame is 11–1. Its power rating, +26.3 points against an average FBS team, ranks 2nd of 138; the AP poll has it 3rd. That is the highest power rating in the FBS Independents.</p>
+<p class="page-summary">Through week 16 of 2026, Notre Dame is 11–1. Its power rating, +26.3 points against an average FBS team, ranks 2nd of 138; the AP poll has it 3rd. That is the highest power rating in the FBS Independents. Adjusted for opponents, its offense ranks 2nd of 138 and its defense 4th.</p>
 <p class="note team-sub" style="border-left:4px solid #0c2340;padding-left:.6rem">FBS Independents: <a href="/cfb/teams/uconn/">UConn</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Notre Dame">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

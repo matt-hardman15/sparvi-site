@@ -1,14 +1,14 @@
 ---
 title: "Jacksonville State Gamecocks"
 pagetitle: "Jacksonville State football 2026: 10–3, 66th of 138"
-description: "Jacksonville State (Conference USA) through week 16 of 2026: 10–3, power rating +0.2, 66th of 138 FBS teams. Week by week, with every game."
+description: "Jacksonville State (Conference USA) through week 16 of 2026: 10–3, power rating +0.2, 66th of 138 FBS teams. Offense 84th, defense 66th. Week by week."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="Jacksonville State"></div>
-<p class="page-summary">Through week 16 of 2026, Jacksonville State is 10–3. Its power rating, +0.2 points against an average FBS team, ranks 66th of 138; it is unranked in the AP poll.</p>
+<p class="page-summary">Through week 16 of 2026, Jacksonville State is 10–3. Its power rating, +0.2 points against an average FBS team, ranks 66th of 138; it is unranked in the AP poll. Adjusted for opponents, its offense ranks 84th of 138 and its defense 66th.</p>
 <p class="note team-sub" style="border-left:4px solid #cc0000;padding-left:.6rem">Conference USA: <a href="/cfb/teams/delaware/">Delaware</a> · <a href="/cfb/teams/florida-international/">Florida International</a> · <a href="/cfb/teams/kennesaw-state/">Kennesaw State</a> · <a href="/cfb/teams/liberty/">Liberty</a> · <a href="/cfb/teams/middle-tennessee/">Middle Tennessee</a> · <a href="/cfb/teams/missouri-state/">Missouri State</a> · <a href="/cfb/teams/new-mexico-state/">New Mexico State</a> · <a href="/cfb/teams/sam-houston/">Sam Houston</a> · <a href="/cfb/teams/western-kentucky/">Western Kentucky</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Jacksonville State">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

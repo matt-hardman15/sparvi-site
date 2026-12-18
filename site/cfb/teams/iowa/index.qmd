@@ -1,14 +1,14 @@
 ---
 title: "Iowa Hawkeyes"
 pagetitle: "Iowa football 2026: 10–2, 12th in power rating"
-description: "Iowa (Big Ten) through week 16 of 2026: 10–2, power rating +17.7, 12th of 138 FBS teams. Offense, defense, polls and every game by week."
+description: "Iowa (Big Ten) through week 16 of 2026: 10–2, power rating +17.7, 12th of 138 FBS teams. Offense 54th, defense 9th. Week by week, with every game."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="Iowa"></div>
-<p class="page-summary">Through week 16 of 2026, Iowa is 10–2. Its power rating, +17.7 points against an average FBS team, ranks 12th of 138; the AP poll has it 11th. The running defense ranks 1st of 138 (-0.285 allowed).</p>
+<p class="page-summary">Through week 16 of 2026, Iowa is 10–2. Its power rating, +17.7 points against an average FBS team, ranks 12th of 138; the AP poll has it 11th. The running defense ranks 1st of 138 (-0.285 allowed). Adjusted for opponents, its offense ranks 54th of 138 and its defense 9th.</p>
 <p class="note team-sub" style="border-left:4px solid #000000;padding-left:.6rem">Big Ten: <a href="/cfb/teams/illinois/">Illinois</a> · <a href="/cfb/teams/indiana/">Indiana</a> · <a href="/cfb/teams/maryland/">Maryland</a> · <a href="/cfb/teams/michigan/">Michigan</a> · <a href="/cfb/teams/michigan-state/">Michigan State</a> · <a href="/cfb/teams/minnesota/">Minnesota</a> · <a href="/cfb/teams/nebraska/">Nebraska</a> · <a href="/cfb/teams/northwestern/">Northwestern</a> · <a href="/cfb/teams/ohio-state/">Ohio State</a> · <a href="/cfb/teams/oregon/">Oregon</a> · <a href="/cfb/teams/penn-state/">Penn State</a> · <a href="/cfb/teams/purdue/">Purdue</a> · <a href="/cfb/teams/rutgers/">Rutgers</a> · <a href="/cfb/teams/ucla/">UCLA</a> · <a href="/cfb/teams/usc/">USC</a> · <a href="/cfb/teams/washington/">Washington</a> · <a href="/cfb/teams/wisconsin/">Wisconsin</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Iowa">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

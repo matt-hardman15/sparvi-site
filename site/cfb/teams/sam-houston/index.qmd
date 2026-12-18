@@ -1,14 +1,14 @@
 ---
 title: "Sam Houston Bearkats"
 pagetitle: "Sam Houston football 2026: 1–11, 133rd of 138"
-description: "Sam Houston (Conference USA) through week 16 of 2026: 1–11, power rating −18.9, 133rd of 138 FBS teams. Offense, defense, polls and every game by week."
+description: "Sam Houston (Conference USA) through week 16 of 2026: 1–11, power rating −18.9, 133rd of 138 FBS teams. Offense 135th, defense 85th. Week by week."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="Sam Houston"></div>
-<p class="page-summary">Through week 16 of 2026, Sam Houston is 1–11. Its power rating, −18.9 points against an average FBS team, ranks 133rd of 138; it is unranked in the AP poll. That is the lowest power rating in the Conference USA.</p>
+<p class="page-summary">Through week 16 of 2026, Sam Houston is 1–11. Its power rating, −18.9 points against an average FBS team, ranks 133rd of 138; it is unranked in the AP poll. That is the lowest power rating in the Conference USA. Adjusted for opponents, its offense ranks 135th of 138 and its defense 85th.</p>
 <p class="note team-sub" style="border-left:4px solid #f56423;padding-left:.6rem">Conference USA: <a href="/cfb/teams/delaware/">Delaware</a> · <a href="/cfb/teams/florida-international/">Florida International</a> · <a href="/cfb/teams/jacksonville-state/">Jacksonville State</a> · <a href="/cfb/teams/kennesaw-state/">Kennesaw State</a> · <a href="/cfb/teams/liberty/">Liberty</a> · <a href="/cfb/teams/middle-tennessee/">Middle Tennessee</a> · <a href="/cfb/teams/missouri-state/">Missouri State</a> · <a href="/cfb/teams/new-mexico-state/">New Mexico State</a> · <a href="/cfb/teams/western-kentucky/">Western Kentucky</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Sam Houston">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

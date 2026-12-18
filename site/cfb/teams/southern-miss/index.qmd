@@ -1,14 +1,14 @@
 ---
 title: "Southern Miss Golden Eagles"
 pagetitle: "Southern Miss football 2026: 4–8, 122nd of 138"
-description: "Southern Miss (Sun Belt) through week 16 of 2026: 4–8, power rating −13.2, 122nd of 138 FBS teams. Offense, defense, polls and every game by week."
+description: "Southern Miss (Sun Belt) through week 16 of 2026: 4–8, power rating −13.2, 122nd of 138 FBS teams. Offense 125th, defense 115th. Week by week."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="Southern Miss"></div>
-<p class="page-summary">Through week 16 of 2026, Southern Miss is 4–8. Its power rating, −13.2 points against an average FBS team, ranks 122nd of 138; it is unranked in the AP poll.</p>
+<p class="page-summary">Through week 16 of 2026, Southern Miss is 4–8. Its power rating, −13.2 points against an average FBS team, ranks 122nd of 138; it is unranked in the AP poll. Adjusted for opponents, its offense ranks 125th of 138 and its defense 115th.</p>
 <p class="note team-sub" style="border-left:4px solid #ffc72c;padding-left:.6rem">Sun Belt: <a href="/cfb/teams/app-state/">App State</a> · <a href="/cfb/teams/arkansas-state/">Arkansas State</a> · <a href="/cfb/teams/coastal-carolina/">Coastal Carolina</a> · <a href="/cfb/teams/georgia-southern/">Georgia Southern</a> · <a href="/cfb/teams/georgia-state/">Georgia State</a> · <a href="/cfb/teams/james-madison/">James Madison</a> · <a href="/cfb/teams/louisiana/">Louisiana</a> · <a href="/cfb/teams/louisiana-tech/">Louisiana Tech</a> · <a href="/cfb/teams/marshall/">Marshall</a> · <a href="/cfb/teams/old-dominion/">Old Dominion</a> · <a href="/cfb/teams/south-alabama/">South Alabama</a> · <a href="/cfb/teams/troy/">Troy</a> · <a href="/cfb/teams/ul-monroe/">UL Monroe</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Southern Miss">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

@@ -1,14 +1,14 @@
 ---
 title: "Clemson Tigers"
 pagetitle: "Clemson football 2026: 8–4, 56th in power rating"
-description: "Clemson (ACC) through week 16 of 2026: 8–4, power rating +2.0, 56th of 138 FBS teams. Offense, defense, AP and CFP ranks and every game by week, 2014–2026."
+description: "Clemson (ACC) through week 16 of 2026: 8–4, power rating +2.0, 56th of 138 FBS teams. Offense 112th, defense 24th. Week by week, with every game."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="Clemson"></div>
-<p class="page-summary">Through week 16 of 2026, Clemson is 8–4. Its power rating, +2.0 points against an average FBS team, ranks 56th of 138; it is unranked in the AP poll.</p>
+<p class="page-summary">Through week 16 of 2026, Clemson is 8–4. Its power rating, +2.0 points against an average FBS team, ranks 56th of 138; it is unranked in the AP poll. Adjusted for opponents, its offense ranks 112th of 138 and its defense 24th.</p>
 <p class="note team-sub" style="border-left:4px solid #f56600;padding-left:.6rem">ACC: <a href="/cfb/teams/boston-college/">Boston College</a> · <a href="/cfb/teams/california/">California</a> · <a href="/cfb/teams/duke/">Duke</a> · <a href="/cfb/teams/florida-state/">Florida State</a> · <a href="/cfb/teams/georgia-tech/">Georgia Tech</a> · <a href="/cfb/teams/louisville/">Louisville</a> · <a href="/cfb/teams/miami/">Miami</a> · <a href="/cfb/teams/nc-state/">NC State</a> · <a href="/cfb/teams/north-carolina/">North Carolina</a> · <a href="/cfb/teams/pittsburgh/">Pittsburgh</a> · <a href="/cfb/teams/smu/">SMU</a> · <a href="/cfb/teams/stanford/">Stanford</a> · <a href="/cfb/teams/syracuse/">Syracuse</a> · <a href="/cfb/teams/virginia/">Virginia</a> · <a href="/cfb/teams/virginia-tech/">Virginia Tech</a> · <a href="/cfb/teams/wake-forest/">Wake Forest</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Clemson">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

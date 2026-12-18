@@ -15,10 +15,16 @@ TITLE_MAX = 60 - len(" – Sparvi")     # site/build/seo.py checks the full <tit
 DESC = (120, 155)
 
 
-def page_title(name: str, season: int) -> str:
-    """The page's <title>, without the site's suffix: the team, the season, then what the page shows. The first
+def page_title(name: str, season: int, L: League | None = None, team: str | None = None) -> str:
+    """The page's <title>, without the site's suffix: the team, the season, then what the page shows: its offense and
+    defense ranks when it has played (TEAM-RANK-TITLES, Dec 2026: the searches are "<team> offense ranking"). The first
     option that fits; every option keeps the team and the season."""
-    options = [f"{name} {season}: efficiency and EPA by week", f"{name} {season} efficiency, EPA by week",
+    ro = rd = None
+    if L is not None and team is not None and L.val(team, "off_epa_adj") is not None and L.val(team, "def_epa_adj") is not None:
+        ro, _ = L.field_rank(team, "off_epa_adj")
+        rd, _ = L.field_rank(team, "def_epa_adj", True)
+    ranked = [] if ro is None or rd is None else [f"{name} {season}: offense {ordinal(ro)}, defense {ordinal(rd)}"]
+    options = [*ranked, f"{name} {season}: efficiency and EPA by week", f"{name} {season} efficiency, EPA by week",
                f"{name} {season}: EPA by week", f"{name} {season}"]
     return next(o for o in options if len(o) <= TITLE_MAX)
 

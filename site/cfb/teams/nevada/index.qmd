@@ -1,14 +1,14 @@
 ---
 title: "Nevada Wolf Pack"
 pagetitle: "Nevada football 2026: 5–7, 102nd in power rating"
-description: "Nevada (Mountain West) through week 16 of 2026: 5–7, power rating −6.8, 102nd of 138 FBS teams. Offense, defense, polls and every game by week."
+description: "Nevada (Mountain West) through week 16 of 2026: 5–7, power rating −6.8, 102nd of 138 FBS teams. Offense 116th, defense 81st. Week by week, with every game."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="Nevada"></div>
-<p class="page-summary">Through week 16 of 2026, Nevada is 5–7. Its power rating, −6.8 points against an average FBS team, ranks 102nd of 138; it is unranked in the AP poll.</p>
+<p class="page-summary">Through week 16 of 2026, Nevada is 5–7. Its power rating, −6.8 points against an average FBS team, ranks 102nd of 138; it is unranked in the AP poll. Adjusted for opponents, its offense ranks 116th of 138 and its defense 81st.</p>
 <p class="note team-sub" style="border-left:4px solid #041e42;padding-left:.6rem">Mountain West: <a href="/cfb/teams/air-force/">Air Force</a> · <a href="/cfb/teams/hawai-i/">Hawai&#x27;i</a> · <a href="/cfb/teams/new-mexico/">New Mexico</a> · <a href="/cfb/teams/north-dakota-state/">North Dakota State</a> · <a href="/cfb/teams/northern-illinois/">Northern Illinois</a> · <a href="/cfb/teams/san-jose-state/">San José State</a> · <a href="/cfb/teams/unlv/">UNLV</a> · <a href="/cfb/teams/utep/">UTEP</a> · <a href="/cfb/teams/wyoming/">Wyoming</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Nevada">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

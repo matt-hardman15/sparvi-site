@@ -1,14 +1,14 @@
 ---
 title: "Navy Midshipmen"
 pagetitle: "Navy football 2026: 5–7, 71st in power rating"
-description: "Navy (American Athletic) through week 16 of 2026: 5–7, power rating −1.1, 71st of 138 FBS teams. Offense, defense, polls and every game by week."
+description: "Navy (American Athletic) through week 16 of 2026: 5–7, power rating −1.1, 71st of 138 FBS teams. Offense 35th, defense 116th. Week by week."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="Navy"></div>
-<p class="page-summary">Through week 16 of 2026, Navy is 5–7. Its power rating, −1.1 points against an average FBS team, ranks 71st of 138; it is unranked in the AP poll.</p>
+<p class="page-summary">Through week 16 of 2026, Navy is 5–7. Its power rating, −1.1 points against an average FBS team, ranks 71st of 138; it is unranked in the AP poll. Adjusted for opponents, its offense ranks 35th of 138 and its defense 116th.</p>
 <p class="note team-sub" style="border-left:4px solid #00225b;padding-left:.6rem">American Athletic: <a href="/cfb/teams/army/">Army</a> · <a href="/cfb/teams/charlotte/">Charlotte</a> · <a href="/cfb/teams/east-carolina/">East Carolina</a> · <a href="/cfb/teams/florida-atlantic/">Florida Atlantic</a> · <a href="/cfb/teams/memphis/">Memphis</a> · <a href="/cfb/teams/north-texas/">North Texas</a> · <a href="/cfb/teams/rice/">Rice</a> · <a href="/cfb/teams/south-florida/">South Florida</a> · <a href="/cfb/teams/temple/">Temple</a> · <a href="/cfb/teams/tulane/">Tulane</a> · <a href="/cfb/teams/tulsa/">Tulsa</a> · <a href="/cfb/teams/uab/">UAB</a> · <a href="/cfb/teams/utsa/">UTSA</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Navy">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">
