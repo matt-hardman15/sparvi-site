@@ -35,6 +35,11 @@ TEAM_MIN_MATCH, TEAM_MIN_ROWS = 0.8, 100           # per FBS team-season and rol
 RATING_RANGE = (0.5, 1.0)      # a recruiting rating: the composite runs from about 0.70 to 1.0
 MAX_ODD_RATINGS = 5            # a class with more ratings outside that range than this is a change of scale, not a typo
 MIN_PORTAL_ENTRIES = 1000      # a finished portal year (2021-25 had ~2,500-4,500)
+# PORTAL-STALE-GATE (Dec 18 2026): the daily portal job pulls portal entries only, never game results (cfb.yml does, on
+# Sundays and Mondays). A bowl played the evening after Tuesday's pull stopped seven portal runs in a row once it was three
+# days old. In that job (`--portal`) these checks are still run and written to /status/, but they do not stop the run:
+# only a pull of the games can make them pass.
+NOT_GATING_IN_PORTAL = (": results are current",)
 
 
 def player_checks(c: Checks, d, cfg) -> None:
@@ -116,7 +121,9 @@ def player_checks(c: Checks, d, cfg) -> None:
                       f"{odd} outside {RATING_RANGE[0]} to {RATING_RANGE[1]}")
 
 
-def run(today: date | None = None) -> bool:
+def run(today: date | None = None, portal: bool = False) -> bool:
+    """True when the checks pass. With `portal`, a failed check the portal job cannot fix (NOT_GATING_IN_PORTAL) is
+    still recorded as failed, and does not make the result False."""
     today = today or date.today()
     cfg = cfb()
     d = RAW / "cfb"
@@ -171,8 +178,13 @@ def run(today: date | None = None) -> bool:
     st = json.loads((common.STATUS / "cfb.json").read_text(encoding="utf-8"))
     st["score_gaps"] = big_gaps
     write_json(common.STATUS / "cfb.json", st, indent=1)
+    if portal and not ok:
+        left = [r for r in c.results if not r["ok"] and not r["name"].endswith(NOT_GATING_IN_PORTAL)]
+        if not left:
+            print("Only checks the portal job does not pull for failed: recorded on /status/, the run goes on.")
+        return not left
     return ok
 
 
 if __name__ == "__main__":
-    sys.exit(0 if run() else 1)
+    sys.exit(0 if run(portal="--portal" in sys.argv[1:]) else 1)

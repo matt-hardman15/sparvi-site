@@ -90,6 +90,34 @@ def test_ingest_checks_pass_on_the_fixture(raw, monkeypatch):
     assert len(TEAMS) < 120
 
 
+def test_stale_results_stop_the_weekly_job_and_not_the_portal_job(raw, monkeypatch, tmp_path):
+    """PORTAL-STALE-GATE: a game three days old with no result fails the check either way and shows on /status/; only
+    the weekly job, which pulls the games, stops on it. Any other failure still stops the portal job."""
+    import json
+    import shutil as sh
+    sh.copytree(raw / "cfb", tmp_path / "cfb")
+    monkeypatch.setattr(cchecks, "RAW", tmp_path)
+    monkeypatch.setattr(common, "STATUS", tmp_path / "status")
+    # The fixture's tiny league fails the row-count and FBS team-count checks; those describe real data (see above).
+    monkeypatch.setattr(cchecks, "cfb", lambda: type(cfb())(season=SEASON, first_season=SEASON - 1, call_reserve=100, approve_over=300))
+    real_add = common.Checks.add
+    monkeypatch.setattr(common.Checks, "add", lambda self, name, ok, detail="": real_add(
+        self, name, ok or name.endswith(("row count", "FBS team count")), detail))
+    f = tmp_path / "cfb" / f"games_{SEASON}.parquet"
+    g = duckdb.sql(f"select * from read_parquet('{f.as_posix()}')").df()
+    g.loc[g.index[-1], "completed"] = False
+    g.to_parquet(f, index=False)
+    last = date.fromisoformat(str(g["startDate"].iloc[-1])[:10])
+    today = last + __import__("datetime").timedelta(days=cchecks.STALE_DAYS + 1)
+    assert cchecks.run(today=today, portal=True) is True
+    st = json.loads((tmp_path / "status" / "cfb.json").read_text(encoding="utf-8"))
+    assert [c["name"] for c in st["checks"] if not c["ok"]] == [f"games_{SEASON}: results are current"] and not st["ok"]
+    assert cchecks.run(today=today) is False
+    g.loc[g.index[-2], "homePoints"] = None             # a completed game with no score: the portal job stops too
+    g.to_parquet(f, index=False)
+    assert cchecks.run(today=today, portal=True) is False
+
+
 def test_snapshot_tables_cover_every_cfb_file():
     from ingest.snapshot import cfb_tables
     names = {t.name for t in cfb_tables()}
