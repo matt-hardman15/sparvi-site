@@ -1427,6 +1427,16 @@ def act_cfb_index(p):
     assert p.locator(".team-div h4", has_text="SEC").count() == 1
 
 
+def act_writers(p):
+    # HAB-4: each file the page offers downloads as a CSV with a header and rows; every model is cited with its version.
+    links = p.locator("a[href$='.csv']").evaluate_all("els => els.map(e => e.href)")
+    assert len(links) == 3
+    for href in links:
+        r = p.request.get(href)
+        assert r.ok and r.text().count("\n") > 30 and r.text().split(",", 1)[0] in ("rank", "team"), href
+    assert p.locator("table td", has_text=" v1.").count() + p.locator("table td", has_text=" v2.").count() >= 3
+
+
 def act_cfb_playoff(p):
     """CFP-CHANCES: plain HTML: one row a playoff team, each linking its team page, then the games and the method notes."""
     assert p.locator("h1 + p.updated time").count() == 1      # HAB-1, on a generated page
@@ -1796,6 +1806,7 @@ PAGES = [
     ("about", "/about.html", None),
     ("privacy", "/privacy/", None),
     ("staffs", "/staffs/", None),
+    ("writers", "/writers/", act_writers),
     ("me", "/me/", act_me),
     ("status", "/status.html", act_status),
 ]
