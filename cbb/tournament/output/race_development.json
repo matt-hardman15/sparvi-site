@@ -7,76 +7,134 @@
  ],
  "sims": 5000,
  "conference_seasons": 127,
+ "rows": 12844,
  "races": 1128,
- "model": 0.3916,
- "coin": 0.472,
- "leader": 0.5951,
- "p_champion": 0.5453,
- "model_minus_coin": {
-  "mean": -0.0805,
-  "ci90": [
-   -0.1165,
-   -0.0438
-  ]
+ "brier_per_team": {
+  "model": 0.03432,
+  "coin": 0.04144,
+  "leader": 0.05226
  },
- "model_minus_leader": {
-  "mean": -0.2035,
-  "ci90": [
-   -0.2524,
-   -0.1588
-  ]
+ "brier_per_race": {
+  "model": 0.3908,
+  "coin": 0.4719,
+  "leader": 0.5951
+ },
+ "model_minus": {
+  "coin": {
+   "est": -0.00712,
+   "ci90": [
+    -0.01027,
+    -0.00391
+   ]
+  },
+  "leader": {
+   "est": -0.01794,
+   "ci90": [
+    -0.02233,
+    -0.01398
+   ]
+  }
  },
  "by_season": {
   "2022": {
+   "rows": 3104,
    "races": 277,
-   "model": 0.4398,
-   "coin": 0.4946,
-   "leader": 0.6522,
-   "p_champion": 0.5196
+   "brier_per_team": {
+    "model": 0.03911,
+    "coin": 0.04414,
+    "leader": 0.0582
+   },
+   "brier_per_race": {
+    "model": 0.4383,
+    "coin": 0.4946,
+    "leader": 0.6522
+   }
   },
   "2023": {
+   "rows": 3116,
    "races": 276,
-   "model": 0.3589,
-   "coin": 0.4403,
-   "leader": 0.5634,
-   "p_champion": 0.5336
+   "brier_per_team": {
+    "model": 0.03184,
+    "coin": 0.03889,
+    "leader": 0.0499
+   },
+   "brier_per_race": {
+    "model": 0.3595,
+    "coin": 0.4391,
+    "leader": 0.5634
+   }
   },
   "2024": {
+   "rows": 3480,
    "races": 308,
-   "model": 0.3989,
-   "coin": 0.5057,
-   "leader": 0.5708,
-   "p_champion": 0.5656
+   "brier_per_team": {
+    "model": 0.0352,
+    "coin": 0.04482,
+    "leader": 0.05052
+   },
+   "brier_per_race": {
+    "model": 0.3977,
+    "coin": 0.5064,
+    "leader": 0.5708
+   }
   },
   "2025": {
+   "rows": 3144,
    "races": 267,
-   "model": 0.3667,
-   "coin": 0.4426,
-   "leader": 0.5966,
-   "p_champion": 0.5608
+   "brier_per_team": {
+    "model": 0.03108,
+    "coin": 0.03757,
+    "leader": 0.05067
+   },
+   "brier_per_race": {
+    "model": 0.366,
+    "coin": 0.4424,
+    "leader": 0.5966
+   }
   }
  },
  "by_month": {
   "Jan": {
+   "rows": 6856,
    "races": 604,
-   "model": 0.5126,
-   "coin": 0.6407,
-   "leader": 0.8069,
-   "p_champion": 0.4402
+   "brier_per_team": {
+    "model": 0.0451,
+    "coin": 0.05643,
+    "leader": 0.07109
+   },
+   "brier_per_race": {
+    "model": 0.5119,
+    "coin": 0.6405,
+    "leader": 0.8069
+   }
   },
   "Feb": {
+   "rows": 5525,
    "races": 485,
-   "model": 0.2594,
-   "coin": 0.2871,
-   "leader": 0.3648,
-   "p_champion": 0.6564
+   "brier_per_team": {
+    "model": 0.02268,
+    "coin": 0.02519,
+    "leader": 0.03202
+   },
+   "brier_per_race": {
+    "model": 0.2584,
+    "coin": 0.287,
+    "leader": 0.3648
+   }
   },
   "Mar": {
+   "rows": 463,
    "races": 39,
-   "model": 0.1618,
-   "coin": 0.1587,
-   "leader": 0.1795,
-   "p_champion": 0.7918
+   "brier_per_team": {
+    "model": 0.01365,
+    "coin": 0.01341,
+    "leader": 0.01512
+   },
+   "brier_per_race": {
+    "model": 0.1621,
+    "coin": 0.1592,
+    "leader": 0.1795
+   }
   }
  }
 }
