@@ -1,6 +1,6 @@
 ---
 title: "How Rule 5 Draft eligibility works"
-pagetitle: "Rule 5 Draft eligibility, explained"
+pagetitle: "What is the Rule 5 Draft? Eligibility explained"
 description: "Who can be taken in the Rule 5 Draft: the four- and five-season windows, the 40-man roster, what a pick costs, and a calculator for any signing year."
 date: 2026-11-23
 categories: [Baseball, explainer, roster rules]

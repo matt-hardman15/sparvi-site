@@ -1,7 +1,7 @@
 ---
 title: "Opponent-adjusted EPA: why schedule strength matters"
-pagetitle: "What is opponent-adjusted EPA in football?"
-description: "Opponent-adjusted EPA is a team's expected points added per play with the strength of its opponents taken out. How it works, and when it matters."
+pagetitle: "Adjusted EPA per play: what it is, how it works"
+description: "Adjusted EPA per play is a team's expected points added per play with its opponents' strength taken out. How it is calculated, and when it matters."
 date: 2026-11-22
 categories: [College Football, NFL, explainer]
 ---

@@ -1,7 +1,7 @@
 ---
 title: "The committee punishes the loss, not the margin"
-pagetitle: "What a loss costs in the CFP committee ranking"
-description: "A top-12 team that loses by a field goal drops about as far in the CFP committee's ranking as one that loses by 20. The power rating sees a big difference."
+pagetitle: "How far does a loss drop a team in the CFP ranking?"
+description: "How far a loss drops a team in the CFP committee's ranking: a top-12 team that loses by a field goal falls about as far as one that loses by 20."
 date: 2026-11-14
 categories: [College football, CFP]
 image: thumb.png
