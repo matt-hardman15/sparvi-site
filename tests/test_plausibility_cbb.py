@@ -150,6 +150,22 @@ def test_three_point_figures_shifted_for_every_team_fail(root, tmp_path):
     assert results["Each team's net-rating rank is the ratings page's"]["ok"] is None      # files from different mornings: not compared
 
 
+def test_todays_games_that_cannot_be_true_fail(root, tmp_path):
+    def doctor(d):
+        d["day"] = "2026-01-02"                                         # a file from another morning
+        d["games"][0]["lo80"] = d["games"][0]["margin"] + 1            # a range that misses its own forecast
+        d["games"][1]["p_home"] = 1 - d["games"][1]["p_home"] if d["games"][1]["margin"] != 0 else 0.9
+        d["last"][0]["actual"] = 140
+    edit(root, "today", doctor)
+    ok, results = run(root, tmp_path)
+    f = failed(results)
+    for name in ("Today's games are from the same morning as the ratings",
+                 "Each game's range holds its forecast, and the chance favors the same team",
+                 "Every resolved game has a basketball score"):
+        assert name in f, name
+    assert not ok
+
+
 def test_tempo_numbers_that_cannot_be_true_fail(root, tmp_path):
     def doctor(d):
         d["fit"]["spread"][2]["sd"] = 22.0                       # not a basketball miss, and outside its interval

@@ -583,6 +583,43 @@ def backtest_reference() -> dict:
             **{f"mae_{b}": round(ev["baselines"][b]["value"], 3) for b in G.BASELINES}}
 
 
+def today_games(season: int, on: pd.Timestamp, slugs: dict[int, str]) -> dict:
+    """today.json (HAB-6, /cbb/today/): the ledger's own forecasts for game day `on`, as frozen before tip-off (never
+    recomputed), and the results of the last earlier game day whose games are all resolved, beside their forecasts.
+    Tip-off in US Eastern time."""
+    forecasts, resolutions = ledger.read("cbb", season)
+    res = {r["forecast_id"]: r for r in resolutions}
+    done = {k: r for k, r in res.items() if r.get("status") == "scored"}
+    games = [f for f in forecasts if f.get("target") == "home_margin" and f["detail"].get("kind") == "game"]
+    day = on.strftime("%Y-%m-%d")
+
+    def row(f: dict) -> dict:
+        d = f["detail"]
+        tip = pd.Timestamp(d["tipoff"]).tz_convert("America/New_York")
+        return {"id": int(f["entity_id"]), "tip": tip.strftime("%Y-%m-%dT%H:%M"), "home_id": int(d["home_id"]), "away_id": int(d["away_id"]),
+                "home": d["home"], "away": d["away"], "home_slug": slugs.get(int(d["home_id"])), "away_slug": slugs.get(int(d["away_id"])),
+                "neutral": bool(d["neutral"]), "type": d["game_type"], "margin": f["point"], "lo80": f["lo80"], "hi80": f["hi80"],
+                "p_home": d["p_home"], "total": d["total"]}
+
+    today = sorted((row(f) for f in games if f["detail"]["game_day"] == day), key=lambda r: (r["tip"], r["id"]))
+    by_day: dict[str, list[dict]] = {}
+    for f in games:
+        by_day.setdefault(f["detail"]["game_day"], []).append(f)
+    # the last game day whose every forecast is resolved (resolutions come two days on), with at least one scored game
+    past_days = sorted(d for d, fs in by_day.items() if d < day and all(f["forecast_id"] in res for f in fs)
+                       and any(f["forecast_id"] in done for f in fs))
+    last = []
+    if past_days:
+        for f in games:
+            if f["detail"]["game_day"] == past_days[-1] and f["forecast_id"] in done:
+                r = done[f["forecast_id"]]
+                last.append({**row(f), "actual": r["actual"], "score": r.get("sample")})
+        last.sort(key=lambda r: (r["tip"], r["id"]))
+    stamp = registry.stamp(MODEL)
+    return {"day": day, "games": today, "last_day": past_days[-1] if past_days else None, "last": last,
+            "model": stamp["label"], "version": stamp["version"]}
+
+
 def graded(loader, season: int, as_of) -> dict:
     """The live record from the forecast ledger. The lines are read for two averages only (cbb/graded.py `market`)."""
     forecasts, resolutions = ledger.read("cbb", season)
@@ -615,6 +652,7 @@ def main() -> None:
     loader, as_of = Loader(), on + pd.Timedelta(days=2)
     tl = team_list(loader, cfg.season, as_of)
     write_json(OUT / "teams.json", [{"id": int(r.id), "slug": r.slug, "team": r.school, "conf": r.conference} for r in tl.itertuples()])
+    write_json(OUT / "today.json", today_games(cfg.season, on, {int(r.id): r.slug for r in tl.itertuples()}), indent=1)
     write_json(OUT / "team_games.json", {"season": cfg.season, "through": meta["through"],
                                          "fields": ["date", "opp", "opp_name", "site", "status", "pf", "pa", "conf"],
                                          "teams": team_games(loader, cfg.season, as_of, tl, on)})
