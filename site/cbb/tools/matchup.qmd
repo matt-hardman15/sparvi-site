@@ -100,11 +100,11 @@ Model version: {{< meta models.cbb_team_rating >}} ({{< meta models.cbb_team_rat
 <details class="method" id="method">
 <summary>Method and caveats</summary>
 
-**The arithmetic.** Expected possessions are the two teams' tempos together, less one league average ({{< meta cbb.league_tempo >}}). Each team's expected points per 100 possessions are the league average ({{< meta cbb.league_efficiency >}}) plus its offensive rating minus the other team's defensive rating, with home court added for the home team and taken from the visitor. Points are possessions times that efficiency; the margin and total follow.
+**The arithmetic.** Expected possessions are the two teams' tempos together, less one league average ({{< meta cbb.league_tempo >}}). Each team's expected points per 100 possessions are the league average ({{< meta cbb.league_efficiency >}}) plus its offensive rating minus the other team's defensive rating. Home court is added for the home team and taken from the visitor. Points are possessions times that efficiency; the margin and total follow.
 
 **The range and the win chance.** Across the earlier seasons the ratings were tested on, actual margins spread around the expected margin with a standard deviation of {{< meta cbb.margin_sd >}} points. The 80% range and the win chance come from a normal distribution with that spread.
 
-**What it is and isn't.** This is the ratings' expectation, the same one the [ratings page](/cbb/tools/team-ratings.html#method) describes and tests. On {{< meta cbb.dev_seasons >}} the ratings alone missed the margin by {{< meta cbb.dev_mae_ratings >}} points on average. Sparvi's recorded forecast for a real game also adjusts for three-point luck, who was available, roster continuity, and recent form, which need a game day and are not in this tool, so the two can differ.
+**What it is and isn't.** This is the ratings' expectation, the same one the [ratings page](/cbb/tools/team-ratings.html#method) describes and tests. On {{< meta cbb.dev_seasons >}} the ratings alone missed the margin by {{< meta cbb.dev_mae_ratings >}} points on average. Sparvi's recorded forecast for a real game also adjusts for three-point luck, who was available, roster continuity, and recent form. Those need a game day and are not in this tool, so the two can differ.
 
 **What it can't tell you.** Who is hurt or suspended, how the teams match up in style, travel, or anything else that isn't in scores and possessions. Early in a season the ratings are mostly last season's. It is not betting advice and uses no betting lines.
 

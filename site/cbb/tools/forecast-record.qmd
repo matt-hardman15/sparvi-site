@@ -5,9 +5,9 @@ description: "Every college basketball forecast Sparvi recorded before tip-off, 
 page-layout: full
 ---
 
-Every morning the [team ratings](/cbb/tools/team-ratings.html) forecast that day's Division I games, and each forecast is written to a public ledger before tip-off: the margin with an 80% range, the home team's chance to win, and the total. This page grades those forecasts once the games are final. Nothing here was forecast after the fact, and no finished game is left out.
+Every morning the [team ratings](/cbb/tools/team-ratings.html) forecast that day's Division I games: the margin with an 80% range, the home team's chance to win, and the total. Each forecast is written to a public ledger before tip-off. This page grades those forecasts once the games are final. Nothing here was forecast after the fact, and no finished game is left out.
 
-A forecast is only worth reading if it beats something simpler, so each one is graded beside three simpler forecasts made the same morning: the **ratings alone** (without the adjustments the full forecast adds, such as [three-point luck](/cbb/three-point-luck/)), **last season's ratings** never updated, and **home court** alone. The measure is the average miss: how many points the forecast margin was from the real one. Lower is better.
+A forecast is only worth reading if it beats something simpler. So each one is graded beside three simpler forecasts made the same morning: the **ratings alone** (without the full forecast's adjustments, such as [three-point luck](/cbb/three-point-luck/)), **last season's ratings** never updated, and **home court** alone. The measure is the average miss: how many points the forecast margin was from the real one. Lower is better.
 
 ```{=html}
 <div class="explorer">
@@ -138,7 +138,7 @@ A forecast is only worth reading if it beats something simpler, so each one is g
 
 ## How to read it
 
-**Average miss.** For each game, the forecast margin minus the real margin, ignoring the sign, averaged over games. College basketball is noisy: this model missed a typical game by about {{< meta cbb.dev_mae >}} points in testing, so differences between forecasts are small next to that and take many games to show.
+**Average miss.** For each game, the forecast margin minus the real margin, ignoring the sign, averaged over games. College basketball is noisy. This model missed a typical game by about {{< meta cbb.dev_mae >}} points in testing, so differences between forecasts are small next to that and take many games to show.
 
 **The simpler forecasts.** They are made each morning with the forecast and recorded in the same ledger line, so the comparison is on the same games with the same information. If the forecast can't beat the ratings alone, its adjustments aren't earning their place. If it can't beat last season's ratings, this season's games aren't being read well. Home court alone is the floor.
 
@@ -155,9 +155,9 @@ Model version: {{< meta models.cbb_team_rating >}} ({{< meta models.cbb_team_rat
 
 **Data.** The forecast ledger: one line per game, written by a scheduled job before tip-off and never edited, and one line per result once the game is final. Both files are public in the site's repository, so every number here can be recomputed. Games are those between two teams in a Division I conference. A game with no forecast (the job did not run that morning, or the game was added late) is not graded, and nothing is forecast after it has been played.
 
-**What is graded.** The forecast margin against the final margin (average miss, and the average signed miss to check for a lean toward home or away); the 80% range (how often it held the result); the home team's win chance (how often the favorite won, against the chance it was given); and the forecast total.
+**What is graded.** Four things. The forecast margin against the final margin: the average miss, and the average signed miss to check for a lean toward home or away. The 80% range: how often it held the result. The home team's win chance: how often the favorite won, against the chance it was given. And the forecast total.
 
-**Comparisons.** The difference between the forecast's miss and a simpler forecast's is given with a 90% range from resampling game days. Days are resampled, not games, because one day's forecasts share that morning's ratings and are not independent. With few game days these ranges are themselves uncertain.
+**Comparisons.** The difference between the forecast's miss and a simpler forecast's is given with a 90% range from resampling game days. Whole game days are resampled, because one day's forecasts share that morning's ratings and are not independent. With few game days these ranges are themselves uncertain.
 
 **Slices.** By calendar month of the game, and by whether the two teams share a conference. A slice with few games is marked in the chart's caption, and its numbers should not be compared with the others yet.
 
