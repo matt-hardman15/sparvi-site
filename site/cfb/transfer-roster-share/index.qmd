@@ -14,9 +14,9 @@ Players who had been on another team did {{< meta cfb.tr_all_last >}} of the wor
 :::
 
 ::: {.so-what}
-- **Don't aim for a set share of transfers.** The two top-rated teams of {{< meta cfb.tr_last >}} were built in opposite ways: {{< meta cfb.tr_one >}} got {{< meta cfb.tr_one_pct >}} of its work from transfers, {{< meta cfb.tr_two >}} {{< meta cfb.tr_two_pct >}}.
-- **Count what you keep as well as what you add.** Both go with a better season. Keeping led over all seasons, but in {{< meta cfb.tr_k_next >}} and {{< meta cfb.tr_k_last >}} the two were level.
-- **Don't judge a quarterback room by its high school ratings.** They say less about how a team will do than any other position's, and quarterbacks take the largest share of the money.
+- No share of transfers is the right one. The two top-rated teams of {{< meta cfb.tr_last >}} were built in opposite ways: {{< meta cfb.tr_one >}} got {{< meta cfb.tr_one_pct >}} of its work from transfers, {{< meta cfb.tr_two >}} {{< meta cfb.tr_two_pct >}}.
+- Count what a team keeps as well as what it adds. Both go with a better season. Keeping led over all seasons, but in {{< meta cfb.tr_k_next >}} and {{< meta cfb.tr_k_last >}} the two were level.
+- A quarterback room's high school ratings say less about how a team will do than any other position's, and quarterbacks take the largest share of the money.
 :::
 
 ## Where the work comes from
