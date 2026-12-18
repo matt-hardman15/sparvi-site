@@ -16,9 +16,9 @@ Since {{< meta cfb.pl_first_season >}}, the power rating picked the winner in {{
 :::
 
 ::: {.so-what}
-- **Treat a ranking far above the power rating with suspicion.** Through week {{< meta cfb.gap_week >}} of {{< meta cfb.season >}}, the numbers rate these ranked teams well below their poll spot: {{< meta cfb.gap_over >}}.
-- **And the reverse:** {{< meta cfb.gap_under >}} play better than their ranking says.
-- **Neither is a lock.** The power rating misses about one game in four, and the betting market predicts margins better than any rating here ([method](/cfb/tools/team-ratings.html)).
+- Be wary of a ranking far above the power rating. Through week {{< meta cfb.gap_week >}} of {{< meta cfb.season >}}, the numbers rate these ranked teams well below their poll spot: {{< meta cfb.gap_over >}}.
+- In the other direction, {{< meta cfb.gap_under >}} play better than their ranking says.
+- Both miss. The power rating misses about one game in four, and the betting market predicts margins better than any rating here ([method](/cfb/tools/team-ratings.html)).
 :::
 
 ## The poll and the numbers, week by week
@@ -80,7 +80,7 @@ Since {{< meta cfb.pl_first_season >}}, the power rating picked the winner in {{
 
 The [team ratings tool](/cfb/tools/team-ratings.html) has the details. In short: every play's expected points added (EPA), adjusted for the strength of each opponent a team actually faced, combined with CFBD's Elo rating, which remembers past seasons. The result is in points: how much better than an average FBS team a team should be on a neutral field. Neither half is new on its own; together they predicted margins better than either ({{< meta cfb.bt_mae_power >}} points of average miss, against {{< meta cfb.bt_mae_elo >}} for Elo).
 
-Polls are a different kind of thing. Voters rank résumés: who a team beat and whether it has lost. A team that wins close games against weak opponents can climb the poll while playing like a middling team, and a strong team with two early losses can sit low for weeks. The power rating doesn't care about record, only how well a team has played, adjusted for whom it played.
+Polls are a different kind of thing. Voters rank résumés: who a team beat and whether it has lost. A team that wins close games against weak opponents can climb the poll while playing like a middling team. A strong team with two early losses can sit low for weeks. The power rating doesn't care about record, only how well a team has played, adjusted for whom it played.
 
 ## How often each is right
 

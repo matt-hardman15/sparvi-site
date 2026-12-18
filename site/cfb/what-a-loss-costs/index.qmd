@@ -16,9 +16,9 @@ After a loss by 7 points or fewer, a top-12 team fell {{< meta cfb.lc_close_drop
 :::
 
 ::: {.so-what}
-- **Expect a ranked team that loses a close game this week to drop about {{< meta cfb.lc_close_drop >}} spots on Tuesday**, even if it played well. By the numbers, a close loss to a good team says little about how good a team is.
-- **A lopsided loss costs about the same in both.** The committee and the power rating agree that losing by three touchdowns is bad news.
-- **Losing to an unranked team hurts more** in the committee's eyes ({{< meta cfb.lc_opp_unranked_drop >}} spots, against {{< meta cfb.lc_opp_ranked_drop >}} for a loss to a ranked team).
+- A ranked team that loses a close game drops about {{< meta cfb.lc_close_drop >}} spots in the next ranking, even if it played well. By the numbers, a close loss to a good team says little about how good a team is.
+- A lopsided loss costs about the same in both. The committee and the power rating agree that losing by three touchdowns is bad news.
+- Losing to an unranked team hurts more in the committee's eyes ({{< meta cfb.lc_opp_unranked_drop >}} spots, against {{< meta cfb.lc_opp_ranked_drop >}} for a loss to a ranked team).
 :::
 
 ## This week's games with ranked teams
@@ -107,13 +107,13 @@ After a loss by 7 points or fewer, a top-12 team fell {{< meta cfb.lc_close_drop
 
 The committee ranks résumés as much as teams: whom a team beat, whom it lost to, and how many losses it has. The [power rating](/cfb/tools/team-ratings.html) is built from how well a team played, every snap adjusted for the strength of the opponent, plus CFBD's Elo rating. A loss counts in it only as far as the team played badly.
 
-Those two views mostly agree about a blowout. Teams ranked in the top {{< meta cfb.lc_top >}} that lost by {{< meta cfb.lc_m5_lo >}} or more fell {{< meta cfb.lc_m5_drop >}} spots in the committee's next ranking and {{< meta cfb.lc_m5_power >}} in the power rating ({{< meta cfb.lc_m5_n >}} games). They part ways on close losses. A loss by 1 to 3 points still cost {{< meta cfb.lc_m1_drop >}} spots with the committee but only {{< meta cfb.lc_m1_power >}} in the power rating ({{< meta cfb.lc_m1_n >}} games), because a team that loses by a field goal to a good opponent has usually played about as well as its rating already said.
+Those two views mostly agree about a blowout. Teams ranked in the top {{< meta cfb.lc_top >}} that lost by {{< meta cfb.lc_m5_lo >}} or more fell {{< meta cfb.lc_m5_drop >}} spots in the committee's next ranking and {{< meta cfb.lc_m5_power >}} in the power rating ({{< meta cfb.lc_m5_n >}} games). They part ways on close losses. A loss by 1 to 3 points still cost {{< meta cfb.lc_m1_drop >}} spots with the committee but only {{< meta cfb.lc_m1_power >}} in the power rating ({{< meta cfb.lc_m1_n >}} games). A team that loses by a field goal to a good opponent has usually played about as well as its rating already said.
 
-Measured per point of margin, ten extra points of defeat cost about {{< meta cfb.lc_per10_committee >}} spots with the committee (90% interval for the per-point figure: {{< meta cfb.lc_slope_committee_ci >}}) and about {{< meta cfb.lc_per10_power >}} in the power rating ({{< meta cfb.lc_slope_power_ci >}}). So the committee is not blind to the score; it just weighs the result far more than the margin.
+Measured per point of margin, ten extra points of defeat cost about {{< meta cfb.lc_per10_committee >}} spots with the committee (90% interval for the per-point figure: {{< meta cfb.lc_slope_committee_ci >}}) and about {{< meta cfb.lc_per10_power >}} in the power rating ({{< meta cfb.lc_slope_power_ci >}}). So the committee does count the score. It weighs the result far more than the margin.
 
-## What it means this week
+## What it means during the season
 
-A ranked team that loses a tight game this weekend will probably fall several spots on Tuesday whatever the numbers say. If it played well, the power rating will barely move it, and that gap is one of the places the [poll and the numbers disagree](/cfb/ranked-vs-good/). A win, by contrast, moved a top-12 team up only {{< meta cfb.lc_win_rise >}} spots on average ({{< meta cfb.lc_win_n >}} games): most of a ranking's movement comes from other teams losing. Championship week is looked at on its own in [What a conference title game loss costs](/cfb/title-game-loss/), and the final field is set against the power rating in [Did the committee pick the best 12?](/cfb/did-the-committee-pick-the-best-12/).
+A ranked team that loses a tight game will probably fall several spots in the next ranking, whatever the numbers say. If it played well, the power rating will barely move it, and that gap is one of the places the [poll and the numbers disagree](/cfb/ranked-vs-good/). A win, by contrast, moved a top-12 team up only {{< meta cfb.lc_win_rise >}} spots on average ({{< meta cfb.lc_win_n >}} games): most of a ranking's movement comes from other teams losing. Championship week is looked at on its own in [What a conference title game loss costs](/cfb/title-game-loss/). The final field is set against the power rating in [Did the committee pick the best 12?](/cfb/did-the-committee-pick-the-best-12/).
 
 <details class="method" id="method">
 <summary>Method, data, and limits</summary>
