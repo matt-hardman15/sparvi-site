@@ -20,6 +20,8 @@ Writes:
                                  with each team's name and page beside its estimate
     site/data/cbb/tempo.json     the tempo article (CBB-TEMPO): past seasons' results from cbb/tempo/output/results.json (the
                                  underdog's win rate by pace within gap bands, the spread of results by pace, the rule's curves)
+    site/data/cbb/tournament_history.json  the tournament hub's past record (REV-8): main-bracket teams by rating rank on the
+                                 tournament's first morning, 2022 to 2025, from cbb/tournament/output/history.json
     site/data/cbb/graded.json    the live record (CBB-PAGES-2, cbb/graded.py): the ledger's resolved forecasts against their
                                  baselines, overall, by month and by game type; the favorite's chance against how often
                                  it won; the record day by day; the closing line as two averages over the same games;
@@ -61,6 +63,7 @@ OUT = ROOT / "site" / "data" / "cbb"
 DEV = ROOT / "cbb" / "ratings" / "output" / "development.json"
 TP_RESULTS = ROOT / "cbb" / "three_point_luck" / "output" / "results.json"
 TEMPO_RESULTS = ROOT / "cbb" / "tempo" / "output" / "results.json"
+TOURNAMENT_HISTORY = ROOT / "cbb" / "tournament" / "output" / "history.json"   # python -m cbb.tournament.history (2022-2025 only)
 HOME_RESULTS = ROOT / "cbb" / "home_court" / "output" / "results.json"
 MIN_TEAMS = 300
 TP_MIN_GAMES = 4          # counted games before a team is listed in the three-point article
@@ -346,6 +349,15 @@ def three_point_numbers(tp: dict) -> dict:
     return N
 
 
+def tournament_history() -> dict:
+    """tournament_history.json: how main-bracket teams did by their rating rank on the tournament's first morning, and how
+    often the higher-rated team and the better seed won, from the analysis's committed aggregates (2022 to 2025; the
+    2026 tournament is the coming tournament model's registered test and is not read)."""
+    res = json.loads(TOURNAMENT_HISTORY.read_text(encoding="utf-8"))
+    keep = ("seasons", "bracket_teams", "bracket_games", "bands", "higher_rated_won", "rated_games", "better_seed_won", "seeded_games")
+    return {k: res[k] for k in keep}
+
+
 def tempo() -> dict:
     """tempo.json: what the tempo article's two explorers draw, from the analysis's committed results (past seasons only)."""
     res = json.loads(TEMPO_RESULTS.read_text(encoding="utf-8"))
@@ -590,6 +602,7 @@ def main() -> None:
     tp = three_point(loader, on, cfg.season, ratings)
     write_json(OUT / "three_point.json", tp)
     write_json(OUT / "tempo.json", tempo())
+    write_json(OUT / "tournament_history.json", tournament_history(), indent=1)
     hc = home_court([{"id": int(r.id), "slug": r.slug, "team": r.school, "conf": r.conference} for r in tl.itertuples()])
     write_json(OUT / "home_court.json", hc)
     write_json(OUT / "graded.json", graded(loader, cfg.season, as_of), indent=1)

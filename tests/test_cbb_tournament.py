@@ -73,3 +73,18 @@ def test_each_team_page_states_its_place_by_the_same_rule(f):
 
 def test_no_files_no_page(tmp_path):
     assert ctn.field(tmp_path) is None and ctn.build(tmp_path) == [] and ctn.team_line(None, 1) == ""
+
+
+def test_the_past_record_is_whole_and_leaves_the_test_season_alone():
+    """REV-8: the history covers every main-bracket team of 2022 to 2025 once and never reads 2026, the coming tournament
+    model's registered test (cbb/tournament/history.py reads through the development loader)."""
+    h = json.loads((DATA / "tournament_history.json").read_text(encoding="utf-8"))
+    n = len(h["seasons"])
+    assert max(h["seasons"]) < 2026 and h["bracket_teams"] == 64 * n and h["bracket_games"] == 63 * n == h["rated_games"]
+    b = h["bands"]
+    assert sum(x["teams"] for x in b) == 64 * n and sum(x["won_one"] for x in b) == 32 * n
+    assert sum(x["sweet16"] for x in b) == 16 * n and sum(x["final4"] for x in b) == 4 * n and sum(x["titles"] for x in b) == n
+    src = (ROOT / "cbb" / "tournament" / "history.py").read_text(encoding="utf-8")
+    assert "DevLoader()" in src and "Loader()" not in src.replace("DevLoader()", "")
+    (p,) = ctn.build(DATA)
+    assert 'id="history"' in p["body"] and f"won {h['higher_rated_won']} of {h['rated_games']} games" in p["body"]
