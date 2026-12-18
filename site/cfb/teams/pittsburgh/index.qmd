@@ -1,14 +1,14 @@
 ---
 title: "Pittsburgh Panthers"
 pagetitle: "Pittsburgh football 2026: 6–6, 77th in power rating"
-description: "Pittsburgh (ACC) through week 16 of 2026: 6–6, power rating −1.9, 77th of 138 FBS teams. Offense, defense, polls and every game by week."
+description: "Pittsburgh (ACC) through week 16 of 2026: 6–6, power rating −1.9, 77th of 138 FBS teams. Offense 119th, defense 20th. Week by week, with every game."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="Pittsburgh"></div>
-<p class="page-summary">Through week 16 of 2026, Pittsburgh is 6–6. Its power rating, −1.9 points against an average FBS team, ranks 77th of 138; it is unranked in the AP poll. The running defense ranks 2nd of 138 (-0.283 allowed).</p>
+<p class="page-summary">Through week 16 of 2026, Pittsburgh is 6–6. Its power rating, −1.9 points against an average FBS team, ranks 77th of 138; it is unranked in the AP poll. The running defense ranks 2nd of 138 (-0.283 allowed). Adjusted for opponents, its offense ranks 119th of 138 and its defense 20th.</p>
 <p class="note team-sub" style="border-left:4px solid #003594;padding-left:.6rem">ACC: <a href="/cfb/teams/boston-college/">Boston College</a> · <a href="/cfb/teams/california/">California</a> · <a href="/cfb/teams/clemson/">Clemson</a> · <a href="/cfb/teams/duke/">Duke</a> · <a href="/cfb/teams/florida-state/">Florida State</a> · <a href="/cfb/teams/georgia-tech/">Georgia Tech</a> · <a href="/cfb/teams/louisville/">Louisville</a> · <a href="/cfb/teams/miami/">Miami</a> · <a href="/cfb/teams/nc-state/">NC State</a> · <a href="/cfb/teams/north-carolina/">North Carolina</a> · <a href="/cfb/teams/smu/">SMU</a> · <a href="/cfb/teams/stanford/">Stanford</a> · <a href="/cfb/teams/syracuse/">Syracuse</a> · <a href="/cfb/teams/virginia/">Virginia</a> · <a href="/cfb/teams/virginia-tech/">Virginia Tech</a> · <a href="/cfb/teams/wake-forest/">Wake Forest</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Pittsburgh">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

@@ -1,14 +1,14 @@
 ---
 title: "Idaho Vandals"
 pagetitle: "Idaho football 2017: 4–8, 108th in power rating"
-description: "Idaho (Sun Belt) in 2017, its last FBS season: 4–8, final power rating −11.7, 108th of 130 FBS teams. Offense, defense, polls and every game by week."
+description: "Idaho (Sun Belt) in 2017, its last FBS season: 4–8, final power rating −11.7, 108th of 130 FBS teams. Offense 121st, defense 72nd. Week by week."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="Idaho"></div>
-<p class="page-summary">In 2017, its last FBS season, Idaho went 4–8. Its final power rating, −11.7 points against an average FBS team, ranked 108th of 130; it was unranked in the AP poll.</p>
+<p class="page-summary">In 2017, its last FBS season, Idaho went 4–8. Its final power rating, −11.7 points against an average FBS team, ranked 108th of 130; it was unranked in the AP poll. Adjusted for opponents, its offense ranked 121st of 130 and its defense 72nd.</p>
 <p class="note team-sub" style="border-left:4px solid #000000;padding-left:.6rem"><a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Idaho">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

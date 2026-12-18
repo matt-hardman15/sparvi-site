@@ -1,14 +1,14 @@
 ---
 title: "Tulane Green Wave"
 pagetitle: "Tulane football 2026: 6–6, 105th in power rating"
-description: "Tulane (American Athletic) through week 16 of 2026: 6–6, power rating −7.7, 105th of 138 FBS teams. Offense, defense, polls and every game by week."
+description: "Tulane (American Athletic) through week 16 of 2026: 6–6, power rating −7.7, 105th of 138 FBS teams. Offense 93rd, defense 81st. Week by week."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="Tulane"></div>
-<p class="page-summary">Through week 16 of 2026, Tulane is 6–6. Its power rating, −7.7 points against an average FBS team, ranks 105th of 138; it is unranked in the AP poll.</p>
+<p class="page-summary">Through week 16 of 2026, Tulane is 6–6. Its power rating, −7.7 points against an average FBS team, ranks 105th of 138; it is unranked in the AP poll. Adjusted for opponents, its offense ranks 93rd of 138 and its defense 81st.</p>
 <p class="note team-sub" style="border-left:4px solid #006747;padding-left:.6rem">American Athletic: <a href="/cfb/teams/army/">Army</a> · <a href="/cfb/teams/charlotte/">Charlotte</a> · <a href="/cfb/teams/east-carolina/">East Carolina</a> · <a href="/cfb/teams/florida-atlantic/">Florida Atlantic</a> · <a href="/cfb/teams/memphis/">Memphis</a> · <a href="/cfb/teams/navy/">Navy</a> · <a href="/cfb/teams/north-texas/">North Texas</a> · <a href="/cfb/teams/rice/">Rice</a> · <a href="/cfb/teams/south-florida/">South Florida</a> · <a href="/cfb/teams/temple/">Temple</a> · <a href="/cfb/teams/tulsa/">Tulsa</a> · <a href="/cfb/teams/uab/">UAB</a> · <a href="/cfb/teams/utsa/">UTSA</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Tulane">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

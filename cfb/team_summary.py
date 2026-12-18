@@ -81,6 +81,11 @@ def summary(L: League, t: dict, season: int, current_season: int, last_listed: i
             s += f" That is the {'highest' if tid == conf[0] else 'lowest'} power rating in the {t['conf']}."
         elif fact := split_fact(L, tid):
             s += " " + fact
+        ro, n_o = L.field_rank(tid, "off_epa_adj")
+        rd, _ = L.field_rank(tid, "def_epa_adj", True)
+        if ro is not None and rd is not None:
+            s += (f" Adjusted for opponents, its offense {'ranks' if current else 'ranked'} {ordinal(ro)} of {n_o} "
+                  f"and its defense {ordinal(rd)}.")
     return s, {"record": record, "power": power, "rank": rank, "rank_str": power_rank(L, tid, short=True), "n": n, "week": L.week, "current": current}
 
 
@@ -101,7 +106,13 @@ def page_description(L: League, t: dict, season: int, first: int, current_season
     when = (f"through week {L.week} of {season}" if current
             else f"in {season}" + ("" if season == last_listed else ", its last FBS season"))
     rating = f"{'power rating' if current else 'final power rating'} {power_str(power)}, {power_rank(L, tid)} of {power_n(L)} FBS teams"
+    ro, _ = L.field_rank(tid, "off_epa_adj")
+    rd, _ = L.field_rank(tid, "def_epa_adj", True)
+    # The searches "<team> offense ranking" and "<team> defense ranking" (TEAM-RANK-TITLES, Dec 2026): the two ranks the
+    # tiles show come right after the power rank when they fit; the forms without them stay as the fallback.
+    sides = [] if ro is None or rd is None else [f" Offense {ordinal(ro)}, defense {ordinal(rd)}."]
     now = [f"{name} ({conf}) {when}: {L.record(tid)}, {rating}.", f"{name} {when}: {L.record(tid)}, {rating}."]
+    now = [a + s for a in now for s in sides] + now
     tails = [f" Offense, defense, AP and CFP ranks and every game by week, {span}.", " Offense, defense, polls and every game by week.",
              " Week by week, with every game.", " Week by week.", ""]
     return fit([a + b for a in now for b in tails] + plain, *DESC, f"description for {name}")

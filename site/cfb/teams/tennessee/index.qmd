@@ -1,14 +1,14 @@
 ---
 title: "Tennessee Volunteers"
 pagetitle: "Tennessee football 2026: 10–2, 11th in power rating"
-description: "Tennessee (SEC) through week 16 of 2026: 10–2, power rating +17.9, 11th of 138 FBS teams. Offense, defense, polls and every game by week."
+description: "Tennessee (SEC) through week 16 of 2026: 10–2, power rating +17.9, 11th of 138 FBS teams. Offense 56th, defense 1st. Week by week, with every game."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="Tennessee"></div>
-<p class="page-summary">Through week 16 of 2026, Tennessee is 10–2. Its power rating, +17.9 points against an average FBS team, ranks 11th of 138; the AP poll has it 7th. The passing defense ranks 1st of 138 (-0.254 allowed).</p>
+<p class="page-summary">Through week 16 of 2026, Tennessee is 10–2. Its power rating, +17.9 points against an average FBS team, ranks 11th of 138; the AP poll has it 7th. The passing defense ranks 1st of 138 (-0.254 allowed). Adjusted for opponents, its offense ranks 56th of 138 and its defense 1st.</p>
 <p class="note team-sub" style="border-left:4px solid #ff8200;padding-left:.6rem">SEC: <a href="/cfb/teams/alabama/">Alabama</a> · <a href="/cfb/teams/arkansas/">Arkansas</a> · <a href="/cfb/teams/auburn/">Auburn</a> · <a href="/cfb/teams/florida/">Florida</a> · <a href="/cfb/teams/georgia/">Georgia</a> · <a href="/cfb/teams/kentucky/">Kentucky</a> · <a href="/cfb/teams/lsu/">LSU</a> · <a href="/cfb/teams/mississippi-state/">Mississippi State</a> · <a href="/cfb/teams/missouri/">Missouri</a> · <a href="/cfb/teams/oklahoma/">Oklahoma</a> · <a href="/cfb/teams/ole-miss/">Ole Miss</a> · <a href="/cfb/teams/south-carolina/">South Carolina</a> · <a href="/cfb/teams/texas/">Texas</a> · <a href="/cfb/teams/texas-a-m/">Texas A&amp;M</a> · <a href="/cfb/teams/vanderbilt/">Vanderbilt</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Tennessee">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

@@ -1,14 +1,14 @@
 ---
 title: "Western Kentucky Hilltoppers"
 pagetitle: "Western Kentucky football 2026: 4–8, 118th of 138"
-description: "Western Kentucky (Conference USA) through week 16 of 2026: 4–8, power rating −11.1, 118th of 138 FBS teams. Offense, defense, polls and every game by week."
+description: "Western Kentucky (Conference USA) through week 16 of 2026: 4–8, power rating −11.1, 118th of 138 FBS teams. Offense 113th, defense 107th. Week by week."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="Western Kentucky"></div>
-<p class="page-summary">Through week 16 of 2026, Western Kentucky is 4–8. Its power rating, −11.1 points against an average FBS team, ranks 118th of 138; it is unranked in the AP poll.</p>
+<p class="page-summary">Through week 16 of 2026, Western Kentucky is 4–8. Its power rating, −11.1 points against an average FBS team, ranks 118th of 138; it is unranked in the AP poll. Adjusted for opponents, its offense ranks 113th of 138 and its defense 107th.</p>
 <p class="note team-sub" style="border-left:4px solid #c60c30;padding-left:.6rem">Conference USA: <a href="/cfb/teams/delaware/">Delaware</a> · <a href="/cfb/teams/florida-international/">Florida International</a> · <a href="/cfb/teams/jacksonville-state/">Jacksonville State</a> · <a href="/cfb/teams/kennesaw-state/">Kennesaw State</a> · <a href="/cfb/teams/liberty/">Liberty</a> · <a href="/cfb/teams/middle-tennessee/">Middle Tennessee</a> · <a href="/cfb/teams/missouri-state/">Missouri State</a> · <a href="/cfb/teams/new-mexico-state/">New Mexico State</a> · <a href="/cfb/teams/sam-houston/">Sam Houston</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Western Kentucky">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

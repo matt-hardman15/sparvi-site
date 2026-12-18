@@ -96,7 +96,9 @@ def titles(t: dict, label: str, n: int, ap_date: str | None = None) -> tuple[str
     title = next(x for x in opts if len(x) <= TITLE_BUDGET)
     lead = f"{name} is {t['w']}–{t['l']} in {label}: {ordinal(t['rank'])} of {n} in Sparvi's net rating ({sgn(t['net'])})"
     poll = "" if ap_date is None else f", No. {t['ap']} in the AP poll" if t.get("ap") else ", not in the AP Top 25"
-    descs = [lead + poll + tail for tail in (". Offense, defense and tempo, every result and the games still to play.",
+    sides = f". Offense {ordinal(t['off_rank'])}, defense {ordinal(t['def_rank'])}" if t["w"] + t["l"] else ""
+    descs = [lead + poll + sides + tail for tail in (". Every result and the games still to play.", ". Results and schedule.", ".")] if sides else []
+    descs += [lead + poll + tail for tail in (". Offense, defense and tempo, every result and the games still to play.",
                                              ". Ratings, every result and the schedule still to play.", ". Ratings, results and schedule.", ".")]
     descs.append(f"{name} men's basketball {label}: ratings with Division I ranks, tempo, every result so far, and the games still on the schedule.")
     return title, next((x for x in descs if 120 <= len(x) <= 155), descs[-1])

@@ -1,14 +1,14 @@
 ---
 title: "App State Mountaineers"
 pagetitle: "App State football 2026: 7–5, 111th in power rating"
-description: "App State (Sun Belt) through week 16 of 2026: 7–5, power rating −9.3, 111th of 138 FBS teams. Offense, defense, polls and every game by week."
+description: "App State (Sun Belt) through week 16 of 2026: 7–5, power rating −9.3, 111th of 138 FBS teams. Offense 98th, defense 83rd. Week by week, with every game."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="App State"></div>
-<p class="page-summary">Through week 16 of 2026, App State is 7–5. Its power rating, −9.3 points against an average FBS team, ranks 111th of 138; it is unranked in the AP poll.</p>
+<p class="page-summary">Through week 16 of 2026, App State is 7–5. Its power rating, −9.3 points against an average FBS team, ranks 111th of 138; it is unranked in the AP poll. Adjusted for opponents, its offense ranks 98th of 138 and its defense 83rd.</p>
 <p class="note team-sub" style="border-left:4px solid #000000;padding-left:.6rem">Sun Belt: <a href="/cfb/teams/arkansas-state/">Arkansas State</a> · <a href="/cfb/teams/coastal-carolina/">Coastal Carolina</a> · <a href="/cfb/teams/georgia-southern/">Georgia Southern</a> · <a href="/cfb/teams/georgia-state/">Georgia State</a> · <a href="/cfb/teams/james-madison/">James Madison</a> · <a href="/cfb/teams/louisiana/">Louisiana</a> · <a href="/cfb/teams/louisiana-tech/">Louisiana Tech</a> · <a href="/cfb/teams/marshall/">Marshall</a> · <a href="/cfb/teams/old-dominion/">Old Dominion</a> · <a href="/cfb/teams/south-alabama/">South Alabama</a> · <a href="/cfb/teams/southern-miss/">Southern Miss</a> · <a href="/cfb/teams/troy/">Troy</a> · <a href="/cfb/teams/ul-monroe/">UL Monroe</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=App State">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

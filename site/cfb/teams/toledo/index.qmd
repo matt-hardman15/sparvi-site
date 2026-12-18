@@ -1,14 +1,14 @@
 ---
 title: "Toledo Rockets"
 pagetitle: "Toledo football 2026: 11–2, 58th in power rating"
-description: "Toledo (Mid-American) through week 16 of 2026: 11–2, power rating +1.7, 58th of 138 FBS teams. Offense, defense, polls and every game by week."
+description: "Toledo (Mid-American) through week 16 of 2026: 11–2, power rating +1.7, 58th of 138 FBS teams. Offense 85th, defense 48th. Week by week, with every game."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="Toledo"></div>
-<p class="page-summary">Through week 16 of 2026, Toledo is 11–2. Its power rating, +1.7 points against an average FBS team, ranks 58th of 138; it is unranked in the AP poll. That is the highest power rating in the Mid-American.</p>
+<p class="page-summary">Through week 16 of 2026, Toledo is 11–2. Its power rating, +1.7 points against an average FBS team, ranks 58th of 138; it is unranked in the AP poll. That is the highest power rating in the Mid-American. Adjusted for opponents, its offense ranks 85th of 138 and its defense 48th.</p>
 <p class="note team-sub" style="border-left:4px solid #0b2240;padding-left:.6rem">Mid-American: <a href="/cfb/teams/akron/">Akron</a> · <a href="/cfb/teams/ball-state/">Ball State</a> · <a href="/cfb/teams/bowling-green/">Bowling Green</a> · <a href="/cfb/teams/buffalo/">Buffalo</a> · <a href="/cfb/teams/central-michigan/">Central Michigan</a> · <a href="/cfb/teams/eastern-michigan/">Eastern Michigan</a> · <a href="/cfb/teams/kent-state/">Kent State</a> · <a href="/cfb/teams/massachusetts/">Massachusetts</a> · <a href="/cfb/teams/miami-oh/">Miami (OH)</a> · <a href="/cfb/teams/ohio/">Ohio</a> · <a href="/cfb/teams/sacramento-state/">Sacramento State</a> · <a href="/cfb/teams/western-michigan/">Western Michigan</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Toledo">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

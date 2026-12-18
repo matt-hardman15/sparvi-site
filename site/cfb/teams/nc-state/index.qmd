@@ -1,14 +1,14 @@
 ---
 title: "NC State Wolfpack"
 pagetitle: "NC State football 2026: 5–7, 80th in power rating"
-description: "NC State (ACC) through week 16 of 2026: 5–7, power rating −3.2, 80th of 138 FBS teams. Offense, defense, polls and every game by week."
+description: "NC State (ACC) through week 16 of 2026: 5–7, power rating −3.2, 80th of 138 FBS teams. Offense 47th, defense 96th. Week by week, with every game."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="NC State"></div>
-<p class="page-summary">Through week 16 of 2026, NC State is 5–7. Its power rating, −3.2 points against an average FBS team, ranks 80th of 138; it is unranked in the AP poll.</p>
+<p class="page-summary">Through week 16 of 2026, NC State is 5–7. Its power rating, −3.2 points against an average FBS team, ranks 80th of 138; it is unranked in the AP poll. Adjusted for opponents, its offense ranks 47th of 138 and its defense 96th.</p>
 <p class="note team-sub" style="border-left:4px solid #cc0000;padding-left:.6rem">ACC: <a href="/cfb/teams/boston-college/">Boston College</a> · <a href="/cfb/teams/california/">California</a> · <a href="/cfb/teams/clemson/">Clemson</a> · <a href="/cfb/teams/duke/">Duke</a> · <a href="/cfb/teams/florida-state/">Florida State</a> · <a href="/cfb/teams/georgia-tech/">Georgia Tech</a> · <a href="/cfb/teams/louisville/">Louisville</a> · <a href="/cfb/teams/miami/">Miami</a> · <a href="/cfb/teams/north-carolina/">North Carolina</a> · <a href="/cfb/teams/pittsburgh/">Pittsburgh</a> · <a href="/cfb/teams/smu/">SMU</a> · <a href="/cfb/teams/stanford/">Stanford</a> · <a href="/cfb/teams/syracuse/">Syracuse</a> · <a href="/cfb/teams/virginia/">Virginia</a> · <a href="/cfb/teams/virginia-tech/">Virginia Tech</a> · <a href="/cfb/teams/wake-forest/">Wake Forest</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=NC State">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

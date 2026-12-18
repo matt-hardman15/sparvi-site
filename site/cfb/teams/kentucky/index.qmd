@@ -1,14 +1,14 @@
 ---
 title: "Kentucky Wildcats"
 pagetitle: "Kentucky football 2026: 8–4, 50th in power rating"
-description: "Kentucky (SEC) through week 16 of 2026: 8–4, power rating +4.0, 50th of 138 FBS teams. Offense, defense, polls and every game by week."
+description: "Kentucky (SEC) through week 16 of 2026: 8–4, power rating +4.0, 50th of 138 FBS teams. Offense 34th, defense 54th. Week by week, with every game."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="Kentucky"></div>
-<p class="page-summary">Through week 16 of 2026, Kentucky is 8–4. Its power rating, +4.0 points against an average FBS team, ranks 50th of 138; it is unranked in the AP poll.</p>
+<p class="page-summary">Through week 16 of 2026, Kentucky is 8–4. Its power rating, +4.0 points against an average FBS team, ranks 50th of 138; it is unranked in the AP poll. Adjusted for opponents, its offense ranks 34th of 138 and its defense 54th.</p>
 <p class="note team-sub" style="border-left:4px solid #0033a0;padding-left:.6rem">SEC: <a href="/cfb/teams/alabama/">Alabama</a> · <a href="/cfb/teams/arkansas/">Arkansas</a> · <a href="/cfb/teams/auburn/">Auburn</a> · <a href="/cfb/teams/florida/">Florida</a> · <a href="/cfb/teams/georgia/">Georgia</a> · <a href="/cfb/teams/lsu/">LSU</a> · <a href="/cfb/teams/mississippi-state/">Mississippi State</a> · <a href="/cfb/teams/missouri/">Missouri</a> · <a href="/cfb/teams/oklahoma/">Oklahoma</a> · <a href="/cfb/teams/ole-miss/">Ole Miss</a> · <a href="/cfb/teams/south-carolina/">South Carolina</a> · <a href="/cfb/teams/tennessee/">Tennessee</a> · <a href="/cfb/teams/texas/">Texas</a> · <a href="/cfb/teams/texas-a-m/">Texas A&amp;M</a> · <a href="/cfb/teams/vanderbilt/">Vanderbilt</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Kentucky">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

@@ -1,14 +1,14 @@
 ---
 title: "UConn Huskies"
 pagetitle: "UConn football 2026: 7–5, 64th in power rating"
-description: "UConn (FBS Independents) through week 16 of 2026: 7–5, power rating +0.9, 64th of 138 FBS teams. Offense, defense, polls and every game by week."
+description: "UConn (FBS Independents) through week 16 of 2026: 7–5, power rating +0.9, 64th of 138 FBS teams. Offense 38th, defense 100th. Week by week."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="UConn"></div>
-<p class="page-summary">Through week 16 of 2026, UConn is 7–5. Its power rating, +0.9 points against an average FBS team, ranks 64th of 138; it is unranked in the AP poll. That is the lowest power rating in the FBS Independents.</p>
+<p class="page-summary">Through week 16 of 2026, UConn is 7–5. Its power rating, +0.9 points against an average FBS team, ranks 64th of 138; it is unranked in the AP poll. That is the lowest power rating in the FBS Independents. Adjusted for opponents, its offense ranks 38th of 138 and its defense 100th.</p>
 <p class="note team-sub" style="border-left:4px solid #000e2f;padding-left:.6rem">FBS Independents: <a href="/cfb/teams/notre-dame/">Notre Dame</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=UConn">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

@@ -1,14 +1,14 @@
 ---
 title: "East Carolina Pirates"
 pagetitle: "East Carolina football 2026: 7–5, 92nd of 138"
-description: "East Carolina (American Athletic) through week 16 of 2026: 7–5, power rating −5.5, 92nd of 138 FBS teams. Offense, defense, polls and every game by week."
+description: "East Carolina (American Athletic) through week 16 of 2026: 7–5, power rating −5.5, 92nd of 138 FBS teams. Offense 122nd, defense 49th. Week by week."
 image: preview.png
 page-layout: full
 ---
 
 ```{=html}
 <div id="team-root" data-team="East Carolina"></div>
-<p class="page-summary">Through week 16 of 2026, East Carolina is 7–5. Its power rating, −5.5 points against an average FBS team, ranks 92nd of 138; it is unranked in the AP poll.</p>
+<p class="page-summary">Through week 16 of 2026, East Carolina is 7–5. Its power rating, −5.5 points against an average FBS team, ranks 92nd of 138; it is unranked in the AP poll. Adjusted for opponents, its offense ranks 122nd of 138 and its defense 49th.</p>
 <p class="note team-sub" style="border-left:4px solid #592a8a;padding-left:.6rem">American Athletic: <a href="/cfb/teams/army/">Army</a> · <a href="/cfb/teams/charlotte/">Charlotte</a> · <a href="/cfb/teams/florida-atlantic/">Florida Atlantic</a> · <a href="/cfb/teams/memphis/">Memphis</a> · <a href="/cfb/teams/navy/">Navy</a> · <a href="/cfb/teams/north-texas/">North Texas</a> · <a href="/cfb/teams/rice/">Rice</a> · <a href="/cfb/teams/south-florida/">South Florida</a> · <a href="/cfb/teams/temple/">Temple</a> · <a href="/cfb/teams/tulane/">Tulane</a> · <a href="/cfb/teams/tulsa/">Tulsa</a> · <a href="/cfb/teams/uab/">UAB</a> · <a href="/cfb/teams/utsa/">UTSA</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=East Carolina">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">
