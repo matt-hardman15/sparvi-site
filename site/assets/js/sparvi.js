@@ -225,15 +225,45 @@
     if (/^[=+\-@]/.test(t) && !/^[+\-]?[\d.,]+%?$/.test(t)) t = "'" + t;
     return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
   };
-  S.table = (host, columns, { sortKey, desc = true, pageSize = 25, csv = null, print = false } = {}) => {
+  // On a phone (HAB-2) every table freezes its columns up to the name (the first left-aligned one, at most two) while the
+  // rest scroll. A table given `mobile` (a list of keys) also shows only those columns plus the sorted one there, with
+  // the others in a "Columns" chooser. Wider screens are unchanged; the CSV always has every column.
+  const NARROW = window.matchMedia("(max-width: 640px)");
+  S.table = (host, columns, { sortKey, desc = true, pageSize = 25, csv = null, print = false, mobile = null } = {}) => {
     let rows = [], page = 0, all = false;
     const state = { sortKey, desc };
     const wrap = S.el("div", { class: "s-table-wrap" });
     const table = S.el("table", { class: "s-table" });
     const pager = S.el("div", { class: "pager" });
-    wrap.append(table); host.replaceChildren(wrap, pager);
+    const bar = S.el("div", { class: "t-colbar" });
+    const picked = mobile ? new Set(mobile) : null;
+    wrap.append(table); host.replaceChildren(bar, wrap, pager);
+    NARROW.addEventListener("change", () => render());
+
+    function chooser(shown) {
+      if (!picked || !NARROW.matches || shown.length >= columns.length) { bar.replaceChildren(); return; }
+      const open = bar.querySelector("details")?.open;
+      const boxes = columns.map((c) => S.el("label", {},
+        S.el("input", { type: "checkbox", ...(shown.includes(c) ? { checked: "" } : {}), ...(c.key === state.sortKey ? { disabled: "" } : {}),
+          onchange: (ev) => { if (ev.target.checked) picked.add(c.key); else picked.delete(c.key); render(); } }), " " + c.label));
+      const d = S.el("details", { class: "t-cols" }, S.el("summary", {}, `Columns (${shown.length} of ${columns.length})`), S.el("div", {}, boxes));
+      if (open) d.open = true;
+      bar.replaceChildren(d);
+    }
+    function freeze(shown) {
+      if (!NARROW.matches) return;
+      const name = shown.findIndex((c) => c.align === "l");
+      const n = name >= 0 && name < 2 ? name + 1 : 0;
+      let left = 0;
+      for (let i = 0; i < n; i++) {
+        const cells = table.querySelectorAll(`tr > :nth-child(${i + 1})`);
+        cells.forEach((x) => { x.classList.add("frz"); x.style.left = left + "px"; });
+        left += cells[0] ? cells[0].getBoundingClientRect().width : 0;
+      }
+    }
 
     function render() {
+      const cols = picked && NARROW.matches ? columns.filter((c) => picked.has(c.key) || c.key === state.sortKey) : columns;
       const col = columns.find((c) => c.key === state.sortKey);
       const get = (r) => (col && col.sortVal ? col.sortVal(r) : r[state.sortKey]);
       const sorted = rows.slice().sort((a, b) => {
@@ -244,12 +274,12 @@
       const pages = Math.max(1, Math.ceil(sorted.length / pageSize));
       page = Math.min(page, pages - 1);
       const slice = all ? sorted : sorted.slice(page * pageSize, (page + 1) * pageSize);
-      const thead = S.el("thead", {}, S.el("tr", {}, columns.map((c) => S.el("th", {
+      const thead = S.el("thead", {}, S.el("tr", {}, cols.map((c) => S.el("th", {
         class: [c.align === "l" ? "l" : "", c.tool ? "no-print" : "", c.key === state.sortKey ? "sorted" + (state.desc ? "" : " asc") : ""].join(" "),
         title: c.title || "",
         onclick: () => { if (state.sortKey === c.key) state.desc = !state.desc; else { state.sortKey = c.key; state.desc = c.align !== "l"; } render(); },
       }, c.label))));
-      const tbody = S.el("tbody", {}, slice.map((r) => S.el("tr", {}, columns.map((c) => {
+      const tbody = S.el("tbody", {}, slice.map((r) => S.el("tr", {}, cols.map((c) => {
         const v = r[c.key];
         const td = S.el("td", { class: (c.align === "l" ? "l " : "") + (c.heat ? "heat" : "") + (c.tool ? " no-print" : "") });
         if (c.html) td.innerHTML = c.html(r); else td.textContent = c.fmt ? c.fmt(v, r) : (v ?? "—");
@@ -261,6 +291,8 @@
         return td;
       }))));
       table.replaceChildren(thead, tbody);
+      chooser(cols);
+      freeze(cols);
       const tools = [
         csv ? S.el("button", { type: "button", class: "t-csv", ...(sorted.length ? {} : { disabled: "" }), onclick: () => download(sorted) }, "Download CSV") : null,
         print ? S.el("button", { type: "button", class: "t-print", ...(sorted.length ? {} : { disabled: "" }), onclick: () => window.print() }, "Print") : null,

@@ -1,7 +1,7 @@
 {
  "sport": "cbb",
  "ok": true,
- "n_checks": 65,
+ "n_checks": 67,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -298,6 +298,18 @@
    "name": "The record is graded up to within a week of the ratings",
    "ok": true,
    "detail": "2026-12-17 against 2026-12-17"
+  },
+  {
+   "tool": "Basketball matchup tool lines",
+   "name": "Each line is basketball-sized, for a coming game between two rated teams, once",
+   "ok": true,
+   "detail": "0 games"
+  },
+  {
+   "tool": "Basketball matchup tool lines",
+   "name": "The lines are from the same morning as the ratings",
+   "ok": true,
+   "detail": "2026-12-18 against 2026-12-17"
   },
   {
    "tool": "Tempo article",

@@ -70,7 +70,7 @@ def test_every_link_goes_to_a_page_that_exists(built):
         known |= {f"/cbb/players/{v[-1]}/" for v in json.loads(urls.read_text(encoding="utf-8")).values()}
     for p in pages:
         for href in re.findall(r'href="(/[^"]*)"', p["body"]):
-            assert href in known or re.fullmatch(r"/cbb/tools/matchup\.html\?a=[a-z0-9-]+", href), (p["path"], href)
+            assert href in known or re.fullmatch(r"/cbb/tools/matchup\.html\?a=[a-z0-9-]+(&amp;b=[a-z0-9-]+&amp;site=[abn])?", href), (p["path"], href)
         assert "<script" not in p["body"]
 
 
@@ -196,3 +196,14 @@ def test_the_export_adds_up_each_players_games_before_the_day():
             return pd.DataFrame(rows + rows[:1])[columns]                                      # a repeated line is counted once
     out = X.team_players(L(), 2027, pd.Timestamp("2026-12-09"), pd.DataFrame({"id": [7, 8]}), pd.Timestamp("2026-12-07"))
     assert out == {7: [[11, "Al Ace", "G", 2, 1, 64, 32, 0, 0, 0, 0, 0, 12, 26, 3, 10, 5, 7], [12, "Bo Big", None, 1, 0, 12, 4, 0, 0, 0, 0, 0, 2, 3, 0, 0, 0, 0]], 8: []}
+
+
+def test_the_next_game_links_its_opponent_and_the_matchup_set_to_that_game():
+    """HAB-3: the first scheduled game against a Division I team; none when the next opponents are outside it."""
+    t = {"id": 1, "slug": "a", "team": "A", "conf": "X"}
+    ahead = [["2026-12-20", None, "Small College", "H", "scheduled", None, None], ["2026-12-22", 2, "B", "A", "postponed", None, None],
+             ["2026-12-28", 2, "B", "A", "scheduled", None, None]]
+    line = ct.next_game(t, ahead, {1: "a", 2: "b"})
+    assert line.startswith('<p class="next-step"><strong>Next game:</strong> Dec 28 against <a href="/cbb/teams/b/">B</a>, away.')
+    assert 'href="/cbb/tools/matchup.html?a=a&amp;b=b&amp;site=b"' in line
+    assert ct.next_game(t, ahead[:2], {1: "a", 2: "b"}) == ""

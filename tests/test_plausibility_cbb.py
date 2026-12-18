@@ -120,6 +120,21 @@ def test_three_point_numbers_that_cannot_be_true_fail(root, tmp_path):
     assert not ok
 
 
+def test_lines_that_cannot_be_true_fail(root, tmp_path):
+    ids = [t["id"] for t in json.loads((DATA / "ratings.json").read_text(encoding="utf-8"))["teams"]]
+    def doctor(d):
+        d["as_of"] = "2026-01-02"                                     # a file from another morning
+        d["games"] = [{"id": 1, "day": "2026-01-02", "home_id": ids[0], "away_id": ids[1], "neutral": False, "book": "Draft Kings",
+                       "spread": -95.0, "total": 140.0}]               # not a basketball spread
+    edit(root, "lines", doctor)
+    ok, results = run(root, tmp_path)
+    f = failed(results)
+    for name in ("Each line is basketball-sized, for a coming game between two rated teams, once",
+                 "The lines are from the same morning as the ratings"):
+        assert name in f, name
+    assert not ok
+
+
 def test_three_point_figures_shifted_for_every_team_fail(root, tmp_path):
     def shift(d):
         d["teams"].append(dict(d["teams"][0]))                   # a team twice

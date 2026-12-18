@@ -805,6 +805,7 @@ def nfl_week_slider(p, caption):
 
 
 def act_nfl_efficiency(p):
+    assert p.locator("h1 + p.updated time").count() == 1      # HAB-1, on a rendered tool page
     assert rows(p, "#t") == 32
     assert p.locator("#scatter svg text", has_text="KC").count() >= 1
     cap = p.text_content("#scap")
@@ -1437,8 +1438,19 @@ def act_cfb_index(p):
     assert p.locator(".team-div h4", has_text="SEC").count() == 1
 
 
+def act_writers(p):
+    # HAB-4: each file the page offers downloads as a CSV with a header and rows; every model is cited with its version.
+    links = p.locator("a[href$='.csv']").evaluate_all("els => els.map(e => e.href)")
+    assert len(links) == 3
+    for href in links:
+        r = p.request.get(href)
+        assert r.ok and r.text().count("\n") > 30 and r.text().split(",", 1)[0] in ("rank", "team"), href
+    assert p.locator("table td", has_text=" v1.").count() + p.locator("table td", has_text=" v2.").count() >= 3
+
+
 def act_cfb_playoff(p):
     """CFP-CHANCES: plain HTML: one row a playoff team, each linking its team page, then the games and the method notes."""
+    assert p.locator("h1 + p.updated time").count() == 1      # HAB-1, on a generated page
     assert "College Football Playoff" in p.locator("h1").text_content() and "best chance" in p.text_content(".page-summary")
     assert p.locator("#chances + .s-table-wrap tbody tr").count() == 12
     assert p.locator("#chances + .s-table-wrap a[href*='cfb/teams/']").count() == 12 and p.locator("details.method").count() == 1
@@ -1462,7 +1474,7 @@ def act_cfb_draft(p):
 
 
 def act_cfb_team(p):
-    assert len(p.locator("#quarto-content p").first.text_content()) > 40, "the summary paragraph renders without JS"
+    assert len(p.locator("#quarto-content p:not(.updated)").first.text_content()) > 40, "the summary paragraph renders without JS"
     # The portal slot (CFB-PLAYER-PAGES): once on the page; filled only when the open window has this team's players.
     assert p.locator("#team-portal").count() == 1
     # CFP-CHANCES: a playoff team's section is in its slot, linking the playoff page.
@@ -1806,6 +1818,7 @@ PAGES = [
     ("about", "/about.html", None),
     ("privacy", "/privacy/", None),
     ("staffs", "/staffs/", None),
+    ("writers", "/writers/", act_writers),
     ("me", "/me/", act_me),
     ("status", "/status.html", act_status),
 ]
@@ -1935,6 +1948,30 @@ def test_slider_axes_are_stable(browser, base_url, name, path):
 
 
 # ---- static player pages (PLAN-seo S2) ----------------------------------------------------------
+def test_matchup_shows_a_games_line_as_published(browser, base_url):
+    """REV-8 M3: a scheduled game between the two teams shows its sportsbook line under the ratings' expectation, as a
+    fact with its book and date; nothing is compared with it. Two teams without a game show none."""
+    r = json.loads((DOCS / "data/cbb/ratings.json").read_text(encoding="utf-8"))["teams"]
+    a, b, c = sorted(r, key=lambda t: t["rank"])[:3]
+    line = {"as_of": "2026-12-18", "games": [{"id": 1, "day": "2026-12-19", "home_id": b["id"], "away_id": a["id"], "neutral": False,
+                                                "book": "Draft Kings", "spread": 3.5, "total": 151.5}]}
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    p = ctx.new_page()
+    p.route("**/data/cbb/lines.json", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(line)))
+    try:
+        p.goto(base_url + f"/cbb/tools/matchup.html?a={a['slug']}&b={b['slug']}&site=n")
+        p.wait_for_selector("#market", timeout=15000)
+        t = p.text_content("#market")
+        assert f"{a['team']} at {b['team']}" in t and f"{a['team']} −3.5" in t and "total 151.5" in t and "Draft Kings" in t
+        assert "do not use it" in t and "Set the court" in t
+        assert not any(w in t.lower() for w in ("edge", "value", "pick", "bet "))
+        p.goto(base_url + f"/cbb/tools/matchup.html?a={a['slug']}&b={c['slug']}&site=n")
+        p.wait_for_selector("#score", timeout=15000)
+        assert p.locator("#market").count() == 0
+    finally:
+        ctx.close()
+
+
 def test_old_player_url_redirects_with_view_state(browser, base_url):
     ctx = browser.new_context()
     p = ctx.new_page()
@@ -2236,6 +2273,29 @@ def test_portal_board_describes_rebuilt_yards_from_its_own_file(browser, base_ur
         assert f"quarterbacks {abs(b['bias']):,.0f} yards {'high' if b['bias'] > 0 else 'low'} on an average of {b['mean']:,.0f}" in old
         assert "2 players over the backup minimum have no projected yards" in p.locator("#prog").inner_text()
         assert p.locator("[data-n=last_season]").first.text_content() == str(win - 1) and p.locator("[data-n=proj_last_train]").first.text_content() == "2025"
+    finally:
+        ctx.close()
+
+
+def test_ratings_table_on_a_phone(browser, base_url):
+    """HAB-2: on a phone the basketball ratings open with five columns, the name frozen and the others in a chooser; a
+    wider screen keeps every column."""
+    ctx = browser.new_context(viewport={"width": 390, "height": 844})
+    p, errs = ctx.new_page(), []
+    p.on("pageerror", lambda e: errs.append(str(e)))
+    try:
+        p.goto(base_url + "/cbb/tools/team-ratings.html")
+        p.wait_for_selector("#t table.s-table tbody tr", timeout=15000)
+        wait(p, 400)
+        assert not errs, errs
+        assert p.locator("#t thead th").count() == 5 and "Columns (5 of" in p.locator("#t .t-cols summary").text_content()
+        assert p.locator("#t thead th.frz").count() == 2 and p.locator("#t tbody tr").first.locator("td.frz").count() == 2
+        assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        p.locator("#t .t-cols summary").click()
+        p.locator("#t .t-cols label", has_text="Tempo").locator("input").check()
+        assert p.locator("#t thead th").count() == 6 and p.locator("#t thead th", has_text="Tempo").count() == 1
+        p.set_viewport_size({"width": 1280, "height": 900}); wait(p, 400)
+        assert p.locator("#t thead th").count() >= 10 and p.locator("#t .t-cols").count() == 0
     finally:
         ctx.close()
 
