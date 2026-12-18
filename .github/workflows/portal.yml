@@ -80,7 +80,7 @@ jobs:
           key: cfb-raw-${{ github.run_id }}
 
       - name: Data checks
-        run: uv run python -m ingest.cfb.checks
+        run: uv run python -m ingest.cfb.checks --portal
 
       - name: Snapshot raw data
         env:
