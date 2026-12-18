@@ -14,6 +14,9 @@
 6. Checks that fail the build: every page in every sitemap has a title <= 60 characters, a description of
    120-155 characters, both unique across the site, a canonical URL, exactly one <h1>, an og:image,
    no <img> without alt, and JSON-LD that parses and includes a BreadcrumbList (home page excepted).
+7. A visible "Updated <date>" line under the <h1> of every sitemap page but the home page (HAB-1), from the same date
+   as the page's lastmod, so what a reader sees, the sitemap and the structured data agree. An article shows it only
+   once it has changed after the day it was published.
 
 Standard library only (social.py is the one post-render step that needs the project's virtualenv).
 """
@@ -111,6 +114,27 @@ def tag(h: str, pattern: str) -> str | None:
 
 
 NOINDEX = '<meta name="robots" content="noindex">'
+UPDATED = re.compile(r'<p class="updated">.*?</p>\n?', re.S)
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November",
+          "December"]
+
+
+def long_date(iso: str) -> str:
+    y, m, d = (int(x) for x in iso[:10].split("-"))
+    return f"{MONTHS[m - 1]} {d}, {y}"
+
+
+def set_updated(h: str, modified: str, rel: str) -> str:
+    """The page with one "Updated" line right after its <h1> (rerun-safe). None on the home page, and none on an
+    article not changed since the day it was published."""
+    h = UPDATED.sub("", h)
+    if rel == "index.html" or "</h1>" not in h:
+        return h
+    published = tag(h, r'<meta name="dcterms.date" content="(.*?)"')
+    if published and modified[:10] <= published[:10]:
+        return h
+    line = f'<p class="updated">Updated <time datetime="{modified[:10]}">{long_date(modified)}</time></p>'
+    return h.replace("</h1>", "</h1>\n" + line, 1)
 LD_MARK = '<script type="application/ld+json" data-ld="seo">'
 SPORTS = {"baseball": "Baseball", "nfl": "American football", "cfb": "American football"}
 
@@ -256,6 +280,7 @@ def main() -> int:
             continue
         mod = lastmod(rel)
         h = set_structured(h, structured(h, url, rel, mod, numbers, teams, h1s))
+        h = set_updated(h, mod, rel)
         f.write_text(h, encoding="utf-8", newline="\n")
         problems += check_page(h, url, titles, descs)
         entries.append((url, mod))
@@ -264,11 +289,15 @@ def main() -> int:
     extra = sorted(x for x in OUT.glob("sitemap-*.xml") if x.name != "sitemap-index.xml")
     n_extra = 0
     for x in extra:
-        for loc in re.findall(r"<loc>(.*?)</loc>", x.read_text(encoding="utf-8")):
+        sm_text = x.read_text(encoding="utf-8")
+        mods = dict(re.findall(r"<loc>(.*?)</loc>\s*<lastmod>(.*?)</lastmod>", sm_text))
+        for loc in re.findall(r"<loc>(.*?)</loc>", sm_text):
             f = html_path(loc)
             h = f.read_text(encoding="utf-8")
             bc = crumbs(loc, h, h1s)                    # the generators add their own entity JSON-LD
             h = set_structured(h, [bc] if bc else [])
+            if loc in mods:
+                h = set_updated(h, mods[loc], f.relative_to(OUT).as_posix())
             f.write_text(h, encoding="utf-8", newline="\n")
             problems += check_page(h, loc, titles, descs)
             n_extra += 1
