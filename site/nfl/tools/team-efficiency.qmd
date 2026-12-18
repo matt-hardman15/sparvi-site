@@ -106,7 +106,7 @@ How well each team moves the ball, and stops it, per play. **[EPA per play](/lea
     rows.forEach(r => { for (const [p, fn] of Object.entries(P)) r[p] = fn(r[src[p]]); });
 
     const key = cols().map(x => x.key).join();
-    if (!table || key !== tableKey) { table = S.table(document.getElementById("t"), cols(), { sortKey: "net", pageSize: 32 }); tableKey = key; }
+    if (!table || key !== tableKey) { table = S.table(document.getElementById("t"), cols(), { sortKey: "net", pageSize: 32, mobile: ["id", "net", epaKey("off"), epaKey("def")] }); tableKey = key; }
     table.update(rows);
 
     // Highlighted team's path through the season (same variant), up to the slider's week.

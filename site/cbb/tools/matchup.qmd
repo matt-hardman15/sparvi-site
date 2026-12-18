@@ -20,6 +20,9 @@ Pick two teams and where they play. The page works out what this morning's [team
 (async () => {
   const S = Sparvi, f = S.fmt, U = S.urlState;
   const [D, meta] = await Promise.all([S.load("/data/cbb/ratings.json"), S.load("/data/cbb/meta.json")]);
+  // A sportsbook's line for a scheduled game between the two teams (REV-8 M3): shown as published, beside the ratings'
+  // expectation, never compared with it. The tool works without the file.
+  const LINES = await S.load("/data/cbb/lines.json").catch(() => ({ games: [] }));
   const L = meta.matchup, Z80 = 1.2815515655446004;
   const teams = D.teams.slice().sort((a, b) => a.team.localeCompare(b.team));
   const bySlug = new Map(teams.map(t => [t.slug, t]));
@@ -49,6 +52,20 @@ Pick two teams and where they play. The page works out what this morning's [team
       S.select("Team B", opts, st.b, v => { st.b = v; controls(); draw(); }),
       S.el("label", {}, "Where", S.seg([["a", `At ${A.team}`], ["n", "Neutral court"], ["b", `At ${B.team}`]], st.site, v => { st.site = v; draw(); })));
   }
+  const day = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
+  function market(A, B) {
+    const g = LINES.games.find(g => (g.home_id === A.id && g.away_id === B.id) || (g.home_id === B.id && g.away_id === A.id));
+    if (!g) return [];
+    const H = g.home_id === A.id ? A : B, V = g.home_id === A.id ? B : A;
+    const fav = g.spread <= 0 ? H : V, pts = Math.abs(g.spread);
+    const site = g.neutral ? "n" : g.home_id === A.id ? "a" : "b";
+    const at = g.neutral ? `${V.team} vs. ${H.team}, neutral court` : `${V.team} at ${H.team}`;
+    const set = site === st.site ? "" : " Set the court above to match it.";
+    return [S.el("p", { class: "note market", id: "market" },
+      `Their game on ${day(g.day)} (${at}) has a sportsbook line: ` + (pts === 0 ? "even" : `${fav.team} −${f.num(pts, 1)}`)
+      + (g.total == null ? "" : `, total ${f.num(g.total, 1)}`) + `. ${g.book}, in this morning's data (${day(LINES.as_of)}); lines move until tip-off. `
+      + `Shown for reference: the ratings above do not use it.${set}`)];
+  }
   let table = null;
   function draw() {
     const A = bySlug.get(st.a), B = bySlug.get(st.b), same = A.id === B.id;
@@ -64,7 +81,8 @@ Pick two teams and where they play. The page works out what this morning's [team
         S.el("p", { class: "matchup-score", id: "score" }, `${A.team} ${f.num(x.pa, 0)}, ${B.team} ${f.num(x.pb, 0)}`),
         S.el("p", { class: "page-summary", id: "line" },
           `${fav.team} by ${f.num(m, 1)} ${where}. Total ${f.num(x.total, 1)} points over about ${f.num(x.poss, 0)} possessions. `
-          + `${A.team} wins ${f.num(100 * x.p, 0)}% of the time, ${B.team} ${f.num(100 * (1 - x.p), 0)}%.`));
+          + `${A.team} wins ${f.num(100 * x.p, 0)}% of the time, ${B.team} ${f.num(100 * (1 - x.p), 0)}%.`),
+        ...market(A, B));
       const rows = [{ team: A.team, p: x.p }, { team: B.team, p: 1 - x.p }];
       S.plot(document.getElementById("bars"), w => Plot.plot({ ...S.plotDefaults(w), height: 120, marginLeft: 150, marginBottom: 40,
         x: { label: "Chance to win →", domain: [0, 1], tickFormat: v => f.num(100 * v, 0) + "%", grid: true },
@@ -106,7 +124,9 @@ Model version: {{< meta models.cbb_team_rating >}} ({{< meta models.cbb_team_rat
 
 **What it is and isn't.** This is the ratings' expectation, the same one the [ratings page](/cbb/tools/team-ratings.html#method) describes and tests. On {{< meta cbb.dev_seasons >}} the ratings alone missed the margin by {{< meta cbb.dev_mae_ratings >}} points on average. Sparvi's recorded forecast for a real game also adjusts for three-point luck, who was available, roster continuity, and recent form. Those need a game day and are not in this tool, so the two can differ.
 
-**What it can't tell you.** Who is hurt or suspended, how the teams match up in style, travel, or anything else that isn't in scores and possessions. Early in a season the ratings are mostly last season's. It is not betting advice and uses no betting lines.
+**What it can't tell you.** Who is hurt or suspended, how the teams match up in style, travel, or anything else that isn't in scores and possessions. Early in a season the ratings are mostly last season's. It is not betting advice.
+
+**Sportsbook lines.** When the two teams have a game scheduled in the next three days and a sportsbook has posted a line for it, the line is shown under the expectation as published (one book, from this morning's data), for reference. The ratings never use lines, and nothing on this page is computed from them.
 
 Data provided by [CollegeBasketballData.com](https://collegebasketballdata.com). Every team has [its own page](/cbb/teams/). More in [college basketball](/cbb/).
 
