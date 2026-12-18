@@ -1433,6 +1433,16 @@ def act_cfb_playoff(p):
     assert p.locator("#chances + .s-table-wrap a[href*='cfb/teams/']").count() == 12 and p.locator("details.method").count() == 1
 
 
+def act_cfb_losses(p):
+    """PORTAL-WINDOW-ARTICLE: the finding is written after render; the explorer draws bars and a table linking program pages."""
+    assert "FBS programs have lost" in p.text_content(".finding") and "?meta" not in p.text_content("main")
+    p.wait_for_selector("#bars svg")
+    assert p.locator("#t1 tbody tr").count() >= 10 and p.locator("#t1 a[href*='cfb/portal/']").count() >= 10
+    p.locator("#c1 button", has_text="Wide receivers").click()
+    assert "wide receiver targets" in p.text_content("#cap1")
+    assert p.locator("#pl-levels li").count() == 2
+
+
 def act_cfb_draft(p):
     """CFB-DRAFT: plain HTML: the leaders by position, then one row a program linking its team page."""
     assert "NFL draft" in p.locator("h1").text_content() and "most players picked" in p.text_content(".page-summary")
@@ -1736,6 +1746,7 @@ PAGES = [
     ("cfb-team", "/cfb/teams/georgia/", act_cfb_team),
     ("cfb-draft", "/cfb/draft/", act_cfb_draft),
     ("cfb-playoff", "/cfb/playoff/", act_cfb_playoff),
+    ("cfb-portal-losses", "/cfb/transfer-portal-losses/", act_cfb_losses),
     ("cfb-teams-index", "/cfb/teams/", act_cfb_teams_index),
     ("cfb-team-former", "/cfb/teams/idaho/", act_cfb_former_team),
     ("cfb-team-ratings", "/cfb/tools/team-ratings.html", act_cfb_ratings),

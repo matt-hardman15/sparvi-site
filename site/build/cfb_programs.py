@@ -231,7 +231,8 @@ def body(P: dict, slug: str, head: dict, board: dict, by_id: dict, rooms: dict |
     nav = (f'<p class="note"><a href="/cfb/teams/{slug}/">{e(team)} team page</a> (ratings and results) · '
            f'<a href="{e(board_href(team))}">Offense board for {e(team)}</a> · '
            + (f'<a href="{e(defense_href(team))}">Defenders\' list for {e(team)}</a> · ' if defense else "")
-           + f'<a href="/{PREFIX}">Every program</a> · <a href="/{cp.PREFIX}">Every portal player</a></p>')
+           + f'<a href="/{PREFIX}">Every program</a> · <a href="/cfb/transfer-portal-losses/">What every program has lost so far</a> · '
+           f'<a href="/{cp.PREFIX}">Every portal player</a></p>')
     out = [lead, nav, '<h2 id="moves">Leaving and committed</h2>']
     if moved and (moved.get("leaving_html") or moved.get("arriving_html")):
         out.append((moved.get("leaving_html") or "") + (moved.get("arriving_html") or ""))
@@ -331,6 +332,7 @@ def build(data: Path) -> list[dict]:
                            "who is leaving it, who has committed to it, what opens at each position on offense and defense, its returning room and "
                            f'the entrants who fit. <a href="/{cp.PREFIX}">Every portal player</a> · '
                            '<a href="/cfb/tools/portal-board.html">Offense board</a> · '
+                           '<a href="/cfb/transfer-portal-losses/">What every program has lost so far</a> · '
                            f'<a href="{cp.DEF_LIST}">Defense board</a></p>'
                            '<div class="s-table-wrap"><table class="s-table static lefts" id="programs"><thead><tr>'
                            '<th>Program</th><th>Conference</th><th>Leaving</th><th>Committed</th></tr></thead>'
