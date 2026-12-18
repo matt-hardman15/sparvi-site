@@ -345,6 +345,17 @@ def act_cbb_ratings(p):
     assert "experimental" in p.text_content(".note") or "validated" in p.text_content(".note")
 
 
+def act_cbb_today(p):
+    # HAB-6: one row a game of the file's day, in plain HTML; a game's Matchup link opens the tool on that game.
+    d = json.loads((DOCS / "data/cbb/today.json").read_text(encoding="utf-8"))
+    assert p.locator("#games + .s-table-wrap tbody tr").count() == len(d["games"])
+    assert p.locator("#results + p + .s-table-wrap tbody tr").count() == len(d["last"])
+    if d["games"]:
+        p.locator("#games + .s-table-wrap a", has_text="Matchup").first.click()
+        p.wait_for_load_state("domcontentloaded")
+        assert "matchup" in p.url and "site=" in p.url
+
+
 def act_cbb_record(p):
     """CBB-PAGES-2: the live record's numbers are the data file's; choosing a slice changes the bars and not their scale;
     no game, score or line is on the page."""
@@ -481,17 +492,6 @@ def act_cbb_leaders(p):
 
 def act_cbb_leaders_index(p):
     assert p.locator("table.s-table tbody tr").count() >= 10 and p.locator("table.s-table a[href*='/cbb/leaders/']").count() >= 10
-
-
-def act_cbb_today(p):
-    # HAB-6: one row a game of the file's day, in plain HTML; a game's Matchup link opens the tool on that game.
-    d = json.loads((DOCS / "data/cbb/today.json").read_text(encoding="utf-8"))
-    assert p.locator("#games + .s-table-wrap tbody tr").count() == len(d["games"])
-    assert p.locator("#results + p + .s-table-wrap tbody tr").count() == len(d["last"])
-    if d["games"]:
-        p.locator("#games + .s-table-wrap a", has_text="Matchup").first.click()
-        p.wait_for_load_state("domcontentloaded")
-        assert "matchup" in p.url and "site=" in p.url
 
 
 def act_cbb_conferences_index(p):

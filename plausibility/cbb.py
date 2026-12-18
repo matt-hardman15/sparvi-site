@@ -17,8 +17,8 @@ MATCHUP = "Basketball matchup tool"
 THREES = "Three-point luck article"
 TEMPO = "Tempo article"
 HOME = "Home court article"
-RECORD = "Basketball forecast record"
 TODAY = "Today's basketball games"
+RECORD = "Basketball forecast record"
 
 
 PLAYER_FIELDS = ["id", "name", "pos", "g", "gs", "min", "pts", "reb", "ast", "stl", "blk", "tov", "fgm", "fga", "tpm", "tpa", "ftm", "fta"]
@@ -137,32 +137,11 @@ def run(suite: Suite) -> None:
     suite.check(RATINGS, "The model's version and state are published", meta.get("model", {}).get("state") in ("validated", "experimental")
                 and bool(meta.get("model", {}).get("version")), str(meta.get("model", {}).get("state")))
     ap_poll(suite, d, rows)
+    if suite.path(f"{DATA}/today.json").exists():                  # HAB-6: written by every export since it shipped
+        today(suite, d)
     three_point(suite, {r["id"]: r for r in rows})
     tempo(suite)
     home_court(suite, rows)
-    if suite.path(f"{DATA}/today.json").exists():                  # HAB-6: written by every export since it shipped
-        today(suite, d)
-
-
-def today(suite: Suite, ratings: dict) -> None:
-    """/cbb/today/ (HAB-6): the ledger's morning forecasts. Each 80% range must hold its own forecast, a chance must be a
-    chance, and the file must be from the ratings' morning: its day is the day after the ratings' last games, or a few
-    days on over a break (the export writes both in one run)."""
-    t = suite.load(f"{DATA}/today.json")
-    gap = (pd_date(t["day"]) - pd_date(ratings["through"])).days
-    suite.check(TODAY, "Today's games are from the same morning as the ratings", 0 <= gap <= 4, f"{t['day']} against {ratings['through']}")
-    bad = [g["id"] for g in t["games"] + t["last"] if not (g["lo80"] <= g["margin"] <= g["hi80"] and 0 <= g["p_home"] <= 1
-                                                             and (g["p_home"] > 0.5) == (g["margin"] > 0) and 90 <= g["total"] <= 200)]
-    suite.check(TODAY, "Each game's range holds its forecast, and the chance favors the same team", not bad,
-                f"e.g. game {bad[0]}" if bad else f"{len(t['games'])} today, {len(t['last'])} resolved")
-    off = [g["id"] for g in t["last"] if abs(g["actual"]) > 80 or not g["score"]]
-    suite.check(TODAY, "Every resolved game has a basketball score", not off and (t["last_day"] or "") < t["day"],
-                f"e.g. game {off[0]}" if off else str(t["last_day"]))
-
-
-def pd_date(s: str):
-    import datetime
-    return datetime.date.fromisoformat(s[:10])
 
 
 PAGE_MINUTES = 100            # cbb/export_site_data.py: the minutes at which a player gets a page
@@ -407,3 +386,24 @@ def record(suite: Suite, ratings_through: str) -> None:
     # more than a week apart during a season means games have stopped being graded.
     apart = (date.fromisoformat(ratings_through) - date.fromisoformat(d["through"])).days
     suite.check(RECORD, "The record is graded up to within a week of the ratings", -1 <= apart <= 7, f"{d['through']} against {ratings_through}")
+
+
+def today(suite: Suite, ratings: dict) -> None:
+    """/cbb/today/ (HAB-6): the ledger's morning forecasts. Each 80% range must hold its own forecast, a chance must be a
+    chance, and the file must be from the ratings' morning: its day is the day after the ratings' last games, or a few
+    days on over a break (the export writes both in one run)."""
+    t = suite.load(f"{DATA}/today.json")
+    gap = (pd_date(t["day"]) - pd_date(ratings["through"])).days
+    suite.check(TODAY, "Today's games are from the same morning as the ratings", 0 <= gap <= 4, f"{t['day']} against {ratings['through']}")
+    bad = [g["id"] for g in t["games"] + t["last"] if not (g["lo80"] <= g["margin"] <= g["hi80"] and 0 <= g["p_home"] <= 1
+                                                             and (g["p_home"] > 0.5) == (g["margin"] > 0) and 90 <= g["total"] <= 200)]
+    suite.check(TODAY, "Each game's range holds its forecast, and the chance favors the same team", not bad,
+                f"e.g. game {bad[0]}" if bad else f"{len(t['games'])} today, {len(t['last'])} resolved")
+    off = [g["id"] for g in t["last"] if abs(g["actual"]) > 80 or not g["score"]]
+    suite.check(TODAY, "Every resolved game has a basketball score", not off and (t["last_day"] or "") < t["day"],
+                f"e.g. game {off[0]}" if off else str(t["last_day"]))
+
+
+def pd_date(s: str):
+    import datetime
+    return datetime.date.fromisoformat(s[:10])

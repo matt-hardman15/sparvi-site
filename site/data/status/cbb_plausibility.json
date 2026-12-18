@@ -138,6 +138,24 @@
    "detail": "25 of 25"
   },
   {
+   "tool": "Today's basketball games",
+   "name": "Today's games are from the same morning as the ratings",
+   "ok": true,
+   "detail": "2026-12-18 against 2026-12-17"
+  },
+  {
+   "tool": "Today's basketball games",
+   "name": "Each game's range holds its forecast, and the chance favors the same team",
+   "ok": true,
+   "detail": "32 today, 44 resolved"
+  },
+  {
+   "tool": "Today's basketball games",
+   "name": "Every resolved game has a basketball score",
+   "ok": true,
+   "detail": "2026-12-16"
+  },
+  {
    "tool": "Three-point luck article",
    "name": "One row per rated team",
    "ok": true,
@@ -376,24 +394,6 @@
    "name": "Teams are listed by best estimate, largest first",
    "ok": true,
    "detail": ""
-  },
-  {
-   "tool": "Today's basketball games",
-   "name": "Today's games are from the same morning as the ratings",
-   "ok": true,
-   "detail": "2026-12-18 against 2026-12-17"
-  },
-  {
-   "tool": "Today's basketball games",
-   "name": "Each game's range holds its forecast, and the chance favors the same team",
-   "ok": true,
-   "detail": "32 today, 44 resolved"
-  },
-  {
-   "tool": "Today's basketball games",
-   "name": "Every resolved game has a basketball score",
-   "ok": true,
-   "detail": "2026-12-16"
   }
  ]
 }
