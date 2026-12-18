@@ -1,10 +1,10 @@
 {
-  "run_id": "8e4323d03b6e",
+  "run_id": "cff823abfc1a",
   "model": "location_plus",
   "version": "4.0.0",
   "kind": "full",
-  "ran_at": "2026-12-17T20:24:36Z",
-  "code_sha": "0f10549d0532330efd0c86a3aa4d372d8bb800b4",
+  "ran_at": "2026-12-18T23:18:53Z",
+  "code_sha": "c114fcd64602b8aa30906210fa7b0f6b67026caf",
   "lockfile": "3b749cc42d1da793",
   "preregistered_at": "2026-11-19",
   "spec": {

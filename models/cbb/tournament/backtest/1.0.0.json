@@ -1,0 +1,211 @@
+{
+  "run_id": "0620ed6c0917",
+  "model": "cbb_tournament",
+  "version": "1.0.0",
+  "kind": "full",
+  "ran_at": "2026-12-18T22:33:36Z",
+  "code_sha": "c114fcd64602b8aa30906210fa7b0f6b67026caf",
+  "lockfile": "3b749cc42d1da793",
+  "preregistered_at": "2026-12-18",
+  "spec": {
+    "preregistered_at": "2026-12-18",
+    "module": "models/cbb/tournament/backtest.py",
+    "target": "Whether the home-listed team won, for every NCAA tournament game of the test season (First Four included)",
+    "decision_dates": "Each game's own day. The fold's decision date is May 1, after the tournament, because forecasts are made through it; each uses that season's games strictly before its day (model.walk). The spread and the seed baseline's slope are read as of October 31 before the season.",
+    "splits": {
+      "type": "walk_forward",
+      "first_test": 2026,
+      "last_test": 2026,
+      "train_window": null,
+      "first_train": 2021,
+      "predictor_lag": 0,
+      "train_until": "-1:10-31",
+      "decision": "05-01",
+      "resolve": "05-01",
+      "fast_folds": 1
+    },
+    "seasons": "2021 only seeds 2022's prior. 2022 to 2025 are development seasons (cbb/tournament/develop.py, through the development loader); the past-record table on /cbb/tournament/ reads the same seasons and no other. 2026 is the test: no tournament outcome of 2026 has been read against these forecasts. 2027 is being played.",
+    "rows": "Every NCAA tournament game of the test season with a final score.",
+    "group_by": "none: a game forecast; the rows are games",
+    "block": "entity_id",
+    "baselines": [
+      "seed"
+    ],
+    "baseline_definitions": {
+      "seed": "the home-listed team's chance by seed difference, 1 / (1 + exp(-a * (away seed - home seed))), with a fit by maximum likelihood on the tournaments of the training seasons (2022 to 2025 for the 2026 fold)"
+    },
+    "primary_metric": "log_loss",
+    "bootstrap": 2000,
+    "seed": 7,
+    "pass_gate": {
+      "no_worse_than": "seed",
+      "margin": 0.02
+    },
+    "gate_decided": "Matt, 2026-12-18: no worse than the seeds. The worse end of the 90% interval of the log-loss difference (forecast minus seed baseline, resampled by game) must be below +0.02. The plan's first proposal (beat the seeds with an interval excluding zero) was not cleared on the four development tournaments together (difference -0.013, 90% interval -0.036 to +0.010; cbb/tournament/output/development.json), and one tournament gives an interval about twice as wide: that gate would test the sample size, not the forecasts. On the development seasons this gate's statistic, the worse end, is +0.010: inside the margin. The pages say the forecasts score about as well as the seeds, not better.",
+    "secondary": "Reported, not gating (the module's `secondary`): accuracy of the forecasts and of the seeds, and the forecasts' calibration by decile.",
+    "too_good": 0.35,
+    "too_good_note": "The development seasons' log loss ran 0.445 (2025) to 0.635 (2023), 0.566 pooled; below 0.35 on one tournament would mean a leak, not a better forecast.",
+    "not_applicable": {
+      "label_permutation": "A rating model: its forecasts for the test season come from that season's own results through the walk-forward, not from labels learned on the training seasons, so shuffling the training seasons' outcomes leaves it predictive. The check that it reads no later game is the scramble test of the rating it uses (tests/test_cbb_model.py)."
+    },
+    "known_hindsight": "Seasons before 2026-11-24 come from the source as it stands now, not as it stood then (revision_safe: false). Final scores and seeds are rarely revised.",
+    "reproduction": "Deterministic (closed-form ridge, one-parameter fit). Official runs happen in CI.",
+    "vault": {
+      "seasons": [],
+      "note": "2026 is the registered test and 2027 is being played; the 2027 tournament is scored live from the ledger (forecasts locked before the Opening Round, CBB-2).",
+      "accesses": 0
+    }
+  },
+  "folds": [
+    2026
+  ],
+  "evaluation": {
+    "metric": "log_loss",
+    "n": 67,
+    "point": 0.4667196324444054,
+    "baselines": {
+      "seed": {
+        "value": 0.5131040697556725,
+        "paired": {
+          "est": -0.04638443731126707,
+          "ci90": [
+            -0.08234250903868613,
+            -0.005085417908322178
+          ],
+          "n": 67,
+          "blocks": 67,
+          "bootstrap": 2000,
+          "seed": 7
+        }
+      }
+    },
+    "by_fold": {
+      "2026": 0.4667196324444054
+    },
+    "secondary": {
+      "games": 67,
+      "accuracy": {
+        "ratings": 0.7313432835820896,
+        "seed": 0.746268656716418
+      },
+      "calibration": {
+        "ece": 0.08483769889151885,
+        "table": [
+          {
+            "n": 7,
+            "predicted": 0.4299,
+            "observed": 0.2857
+          },
+          {
+            "n": 7,
+            "predicted": 0.5138,
+            "observed": 0.5714
+          },
+          {
+            "n": 6,
+            "predicted": 0.6006,
+            "observed": 0.5
+          },
+          {
+            "n": 7,
+            "predicted": 0.6534,
+            "observed": 0.4286
+          },
+          {
+            "n": 7,
+            "predicted": 0.739,
+            "observed": 0.7143
+          },
+          {
+            "n": 6,
+            "predicted": 0.7778,
+            "observed": 0.6667
+          },
+          {
+            "n": 7,
+            "predicted": 0.8281,
+            "observed": 0.8571
+          },
+          {
+            "n": 6,
+            "predicted": 0.8959,
+            "observed": 1.0
+          },
+          {
+            "n": 7,
+            "predicted": 0.9463,
+            "observed": 1.0
+          },
+          {
+            "n": 7,
+            "predicted": 0.9927,
+            "observed": 1.0
+          }
+        ]
+      }
+    }
+  },
+  "gate": {
+    "checks": {
+      "no_worse_than": true
+    },
+    "passed": true,
+    "gap": 0.04638443731126707,
+    "per_baseline": {
+      "seed": {
+        "gap": 0.04638443731126707,
+        "ci90_low": 0.005085417908322178
+      }
+    },
+    "margin": 0.02
+  },
+  "leakage": {
+    "timestamp": {
+      "passed": true,
+      "folds": [
+        {
+          "fold": 2026,
+          "fit_max_available_at": "2025-10-31 00:00:00",
+          "train_until": "2025-10-31 00:00:00",
+          "predict_max_available_at": "2026-05-01 00:00:00",
+          "decision_date": "2026-05-01 00:00:00",
+          "passes": true
+        }
+      ]
+    },
+    "future_poisoning": {
+      "passed": true,
+      "cutoff": "2026-05-01 00:00:00",
+      "n": 67
+    },
+    "label_permutation": {
+      "passed": true,
+      "not_applicable": "A rating model: its forecasts for the test season come from that season's own results through the walk-forward, not from labels learned on the training seasons, so shuffling the training seasons' outcomes leaves it predictive. The check that it reads no later game is the scramble test of the rating it uses (tests/test_cbb_model.py)."
+    },
+    "too_good": {
+      "passed": true,
+      "log_loss": 0.4667196324444054,
+      "bound": 0.35,
+      "direction": "must stay above"
+    },
+    "entity_overlap": {
+      "passed": true,
+      "not_applicable": "group_by: none: a game forecast; the rows are games"
+    },
+    "universe": {
+      "passed": true,
+      "predicted": 67,
+      "scored": 67,
+      "no_outcome": 0,
+      "note": "entities without an outcome (retired, injured, too few pitches) can't be scored; they're counted here so survivorship is visible"
+    }
+  },
+  "passed": true,
+  "primary": {
+    "metric": "log_loss",
+    "point": 0.4667196324444054,
+    "seed": 0.5131040697556725
+  },
+  "revision_safe": false,
+  "approximate_tables": []
+}

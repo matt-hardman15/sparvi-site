@@ -1,10 +1,10 @@
 {
-  "run_id": "783bc7622d54",
+  "run_id": "157e1fcc5a07",
   "model": "cfb_player_share",
   "version": "2.0.1",
   "kind": "stored",
-  "ran_at": "2026-12-17T19:38:27Z",
-  "code_sha": "0f10549d0532330efd0c86a3aa4d372d8bb800b4",
+  "ran_at": "2026-12-18T22:33:19Z",
+  "code_sha": "c114fcd64602b8aa30906210fa7b0f6b67026caf",
   "lockfile": "3b749cc42d1da793",
   "preregistered_at": "2026-12-09",
   "spec": {
