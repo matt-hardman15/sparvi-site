@@ -16,9 +16,9 @@ A top-12 team that lost its conference championship game fell {{< meta cfb.tl_dr
 :::
 
 ::: {.so-what}
-- **A team well inside the field is very likely still in it after a loss on Saturday.** No top-12 team has fallen more than {{< meta cfb.tl_max_drop >}} spots after losing a title game, and the average is {{< meta cfb.tl_drop >}}.
-- **The teams at risk are the ones at the edge that are not playing.** In each 12-team season so far, a team that did not play that weekend lost its at-large place ({{< meta cfb.tl_idle >}}).
-- **This is a short record.** The 12-team field dates only to {{< meta cfb.tl_twelve_from >}}. Under the four-team field a small fall was often enough: {{< meta cfb.tl_four_out >}} of the {{< meta cfb.tl_four_in >}} top-four teams that lost a title game fell out.
+- A team well inside the field has almost always stayed in it after a title-game loss. No top-12 team has fallen more than {{< meta cfb.tl_max_drop >}} spots after losing a title game, and the average is {{< meta cfb.tl_drop >}}.
+- The teams at risk are those at the edge that don't play on championship weekend. In each 12-team season so far, a team that did not play that weekend lost its at-large place ({{< meta cfb.tl_idle >}}).
+- This is a short record. The 12-team field dates only to {{< meta cfb.tl_twelve_from >}}. Under the four-team field a small fall was often enough: {{< meta cfb.tl_four_out >}} of the {{< meta cfb.tl_four_in >}} top-four teams that lost a title game fell out.
 :::
 
 ## This season's title games
@@ -143,9 +143,9 @@ The margin still counts for something. A title game lost by 7 points or fewer co
 
 Under the four-team field, losing a title game from inside the top four usually ended a season: {{< meta cfb.tl_four_out >}} of {{< meta cfb.tl_four_in >}} such teams fell out. The falls were not large. Most were one or two spots, and at the edge of a four-team field that was enough.
 
-The 12-team field changed the arithmetic, not the committee's habit. Of the {{< meta cfb.tl_twelve_in >}} title-game losers that were in the field before their games, {{< meta cfb.tl_twelve_stayed >}} stayed in. The exception was {{< meta cfb.tl_twelve_exit >}}: ranked {{< meta cfb.tl_twelve_exit_rank >}}, it was in the field only as its conference's presumed champion, and the loss took the automatic bid with it. A team in that position on Saturday is playing for its place. A team ranked well inside the field is mostly playing for its seed.
+The 12-team field changed the arithmetic, not the committee's habit. Of the {{< meta cfb.tl_twelve_in >}} title-game losers that were in the field before their games, {{< meta cfb.tl_twelve_stayed >}} stayed in. The exception was {{< meta cfb.tl_twelve_exit >}}: ranked {{< meta cfb.tl_twelve_exit_rank >}}, it was in the field only as its conference's presumed champion, and the loss took the automatic bid with it. A team in that position on championship weekend is playing for its place. A team ranked well inside the field is mostly playing for its seed.
 
-The at-large places that did change hands came from teams that were idle ({{< meta cfb.tl_idle >}}). One went to a conference champion from lower in the ranking, which took an automatic bid; the other went to a team that also sat out and that the committee moved ahead. That is what a team just inside the cut line has to worry about this weekend: not its own result, because it has none, but an upset in someone else's title game or a late change of mind.
+The at-large places that did change hands came from teams that were idle ({{< meta cfb.tl_idle >}}). One went to a conference champion from lower in the ranking, which took an automatic bid. The other went to a team that also sat out, which the committee moved ahead. A team just inside the cut line that doesn't play has no result of its own. Its risk is an upset in someone else's title game, or the committee changing its mind.
 
 Teams ranked 13th to 25th follow the same pattern. Title-game losers there fell {{< meta cfb.tl_low_drop >}} spots and dropped out of the ranking {{< meta cfb.tl_low_fell_out >}} of the time ({{< meta cfb.tl_low_n >}} teams); after a regular-season loss, teams in that band dropped out {{< meta cfb.tl_reg_low_fell_out >}} of the time.
 
