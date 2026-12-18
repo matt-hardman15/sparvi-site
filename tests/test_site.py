@@ -1426,6 +1426,13 @@ def act_cfb_index(p):
     assert p.locator(".team-div h4", has_text="SEC").count() == 1
 
 
+def act_cfb_playoff(p):
+    """CFP-CHANCES: plain HTML: one row a playoff team, each linking its team page, then the games and the method notes."""
+    assert "College Football Playoff" in p.locator("h1").text_content() and "best chance" in p.text_content(".page-summary")
+    assert p.locator("#chances + .s-table-wrap tbody tr").count() == 12
+    assert p.locator("#chances + .s-table-wrap a[href*='cfb/teams/']").count() == 12 and p.locator("details.method").count() == 1
+
+
 def act_cfb_draft(p):
     """CFB-DRAFT: plain HTML: the leaders by position, then one row a program linking its team page."""
     assert "NFL draft" in p.locator("h1").text_content() and "most players picked" in p.text_content(".page-summary")
@@ -1437,6 +1444,8 @@ def act_cfb_team(p):
     assert len(p.locator("#quarto-content p").first.text_content()) > 40, "the summary paragraph renders without JS"
     # The portal slot (CFB-PLAYER-PAGES): once on the page; filled only when the open window has this team's players.
     assert p.locator("#team-portal").count() == 1
+    # CFP-CHANCES: a playoff team's section is in its slot, linking the playoff page.
+    assert p.locator("#team-playoff a[href*='cfb/playoff']").count() == 1
     # CFB-DRAFT: the draft section is in its slot, with the program's counts and a link to every program's.
     assert "NFL draft picks" in p.text_content("#team-draft h3") and p.locator("#team-draft table.s-table").count() >= 2
     assert p.locator("#team-draft a[href*='cfb/draft/']").count() == 1
@@ -1726,6 +1735,7 @@ PAGES = [
     ("cfb", "/cfb/", act_cfb_index),
     ("cfb-team", "/cfb/teams/georgia/", act_cfb_team),
     ("cfb-draft", "/cfb/draft/", act_cfb_draft),
+    ("cfb-playoff", "/cfb/playoff/", act_cfb_playoff),
     ("cfb-teams-index", "/cfb/teams/", act_cfb_teams_index),
     ("cfb-team-former", "/cfb/teams/idaho/", act_cfb_former_team),
     ("cfb-team-ratings", "/cfb/tools/team-ratings.html", act_cfb_ratings),

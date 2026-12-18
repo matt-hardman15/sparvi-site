@@ -1,7 +1,7 @@
 {
  "sport": "cfb",
  "ok": true,
- "n_checks": 46,
+ "n_checks": 47,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -88,6 +88,12 @@
    "name": "Every program's draft counts add up, and the drafts are the size of a draft",
    "ok": true,
    "detail": "3,078 picks, 2015 to 2026"
+  },
+  {
+   "tool": "College Football Playoff chances",
+   "name": "The playoff chances are a bracket's: each round's add up to its places, and none rises after a round",
+   "ok": true,
+   "detail": "2026, 12 teams still in"
   },
   {
    "tool": "Transfer class article",
