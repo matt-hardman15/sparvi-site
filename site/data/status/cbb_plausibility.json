@@ -1,7 +1,7 @@
 {
  "sport": "cbb",
  "ok": true,
- "n_checks": 62,
+ "n_checks": 66,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -376,6 +376,30 @@
    "name": "Teams are listed by best estimate, largest first",
    "ok": true,
    "detail": ""
+  },
+  {
+   "tool": "NCAA tournament hub",
+   "name": "Each past bracket's rounds add up (64, 32, 16, 4 and 1 a tournament)",
+   "ok": true,
+   "detail": "4 tournaments"
+  },
+  {
+   "tool": "NCAA tournament hub",
+   "name": "Rank bands start at 1 without gaps, and no band goes further than it started",
+   "ok": true,
+   "detail": "7 bands"
+  },
+  {
+   "tool": "NCAA tournament hub",
+   "name": "The best-rated band wins more tournament games than the lowest",
+   "ok": true,
+   "detail": "3.12 against 0.14"
+  },
+  {
+   "tool": "NCAA tournament hub",
+   "name": "The higher-rated team and the better seed each win 55% to 85% of bracket games",
+   "ok": true,
+   "detail": "0.710 and 0.718"
   }
  ]
 }
