@@ -64,7 +64,7 @@ The ratings are refit every morning from this season's games, starting from wher
       { key: "tempo", label: "Tempo", fmt: v => f.num(v, 1), title: "Possessions per 40 minutes against an average opponent" },
       { key: "games", label: "Games", fmt: f.int, title: "Games the ratings count: both teams in a Division I conference, with possessions recorded" },
     ];
-    table ||= S.table(document.getElementById("t"), cols, { sortKey: "rank", desc: false, pageSize: 25 });
+    table ||= S.table(document.getElementById("t"), cols, { sortKey: "rank", desc: false, pageSize: 25, mobile: ["rank", "team", "net", "off", "def"] });
     table.update(st.q ? shown.filter(d => d.team.toLowerCase().includes(st.q)) : shown);
     document.getElementById("tcap").textContent = `Ratings are in points per 100 possessions against an average Division I team on a neutral court; colors rank each column across all ${n} teams (orange better, blue worse). Home court is worth ${f.num(meta.home_court_points, 1)} points of margin in a typical game. Click a column to sort.`;
     U.set({ conf: st.conf }, DEF);

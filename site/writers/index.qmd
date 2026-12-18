@@ -1,0 +1,50 @@
+---
+# For writers (HAB-4, PLAN-growth-2027): how to cite Sparvi's numbers, the current ratings as files (site/build/writers.py),
+# chart images and the contact address. No name on it (ANON-1). Every model is cited with its version and status.
+no-chart-libs: true
+title: "For writers"
+pagetitle: "For writers: how to cite Sparvi's ratings"
+description: "Sparvi's team ratings, chances and charts are free to use with credit. How to cite each number, today's ratings as files, and who to write to."
+---
+
+::: {.finding}
+Every number and chart on Sparvi is free to quote and to republish, with a credit and a link. This page says how to cite each rating, offers today's ratings as files, and gives the address for questions and corrections.
+:::
+
+## How to credit
+
+Name Sparvi and link the page the number came from, for example: *Source: Sparvi (sparvi.io)*. In print or on air, "Sparvi's college basketball rating" is enough. Each rating changes as games are played, so give the date with the number; every page shows the day it was last updated under its title.
+
+## The numbers and how to cite them
+
+| Number | Where it is | Cite it as | Status |
+|---|---|---|---|
+| College basketball team rating: net, offense, defense and tempo for every Division I team, refit each morning | [Team ratings](/cbb/tools/team-ratings.html), each [team page](/cbb/teams/) | Sparvi's college basketball rating | {{< meta models.cbb_team_rating >}}, {{< meta models.cbb_team_rating_status >}} |
+| College football power rating, every FBS team | [Team ratings](/cfb/tools/team-ratings.html), each [team page](/cfb/teams/) | Sparvi's college football power rating | {{< meta models.cfb_power_rating >}}, {{< meta models.cfb_power_rating_status >}} |
+| College Football Playoff chances | [Playoff chances](/cfb/playoff/) | Sparvi's playoff chances, from its power rating | Built on the power rating above |
+| NFL opponent-adjusted efficiency | [Team efficiency](/nfl/tools/team-efficiency.html), each [team page](/nfl/teams/) | Sparvi's opponent-adjusted EPA per play | {{< meta models.nfl_team_efficiency >}}, {{< meta models.nfl_team_efficiency_status >}} |
+| The transfer portal: who is in it, what each program has lost, the entrants who fit it | [The portal](/cfb/players/), each [program's page](/cfb/portal/) | Sparvi's transfer portal board | Fit and projections are labeled on the board itself |
+
+A rating marked experimental has not yet passed the test the site registers for every model, and the page that shows it says why. When a number comes with a range, please quote the range too: a single game's forecast is uncertain, and the range says how much.
+
+## Today's ratings as files
+
+Each file is rebuilt every time the site is, from the same numbers the pages show, and each row says the date or week its numbers run through.
+
+- [College basketball team ratings (CSV)](/writers/sparvi-cbb-team-ratings.csv)
+- [College football power ratings (CSV)](/writers/sparvi-cfb-power-ratings.csv)
+- [NFL team efficiency (CSV)](/writers/sparvi-nfl-team-efficiency.csv)
+
+The files hold Sparvi's own ratings, not the play-by-play or box scores they are built from: that data belongs to its sources (below), whose terms do not allow passing it on in bulk.
+
+## Charts
+
+Every NFL and college football team page has a chart image with the credit already in it: add `preview.png` to the page's address, for example [/cfb/teams/georgia/preview.png](/cfb/teams/georgia/preview.png). Please keep the credit visible on any chart you republish.
+
+## Questions and corrections
+
+Write to [contact@sparvi.io](mailto:contact@sparvi.io) for a number not on the site, a question about a method, or a mistake. Mistakes are corrected on the page. Sparvi is also on [X](https://x.com/SparviAnalytics).
+
+## Sources
+
+College football data is provided by CollegeFootballData.com and college basketball data by CollegeBasketballData.com. NFL data is from nflverse (CC-BY 4.0). Sparvi is free and independent, and is not affiliated with the NFL, the NCAA, or any club or school. How each rating is built is in the method notes at the foot of its page; [About](/about.html) covers the site.
