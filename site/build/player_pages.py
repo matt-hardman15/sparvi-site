@@ -39,6 +39,7 @@ import cfb_players as cp  # noqa: E402
 import cfb_latest as cl  # noqa: E402
 import cfb_draft as cd  # noqa: E402
 import cfb_playoff as cpo  # noqa: E402, I001
+import cfb_losses as clo  # noqa: E402, I001
 import cfb_programs as cg  # noqa: E402
 import jsonld  # noqa: E402
 import summarize as sm  # noqa: E402
@@ -666,6 +667,16 @@ def main() -> int:
         raise SystemExit(f"player_pages: {len(seeded)} playoff teams have a section but {put} team pages had the slot for it")
     if seeded:
         print(f"player_pages: {put} college football team pages have their playoff section")
+    # What each program has lost to the portal so far (cfb_losses.py, PORTAL-WINDOW-ARTICLE): the article's finding and level
+    # paragraph, and the file its explorer reads, from the committed portal files (so every portal commit's deploy refreshes it).
+    art = OUT / clo.PATH / "index.html"
+    if art.exists():
+        ldoc = clo.document(SITE / "data" / "cfb")
+        art.write_text(clo.fill(art.read_text(encoding="utf-8"), ldoc), encoding="utf-8", newline="\n")
+        out_json = OUT / clo.DATA_PATH
+        out_json.parent.mkdir(parents=True, exist_ok=True)
+        out_json.write_text(json.dumps(ldoc or {"programs": [], "levels": {}}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="\n")
+        print(f"player_pages: the portal losses article covers {len((ldoc or {}).get('programs', []))} programs")
     (OUT / "_og-manifest.json").write_text(json.dumps(og, ensure_ascii=False), encoding="utf-8", newline="\n")
     return 0
 

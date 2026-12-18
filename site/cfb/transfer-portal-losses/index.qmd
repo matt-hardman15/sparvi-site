@@ -1,0 +1,91 @@
+---
+title: "What each FBS team has lost to the transfer portal so far"
+pagetitle: "Transfer portal losses by team, so far"
+description: "Which FBS programs have lost the most of last season's offense to the transfer portal: quarterbacks, backs and receivers, updated every day."
+date: 2026-12-18
+categories: [College football, Transfer portal]
+image: thumb.png
+---
+
+::: {.finding}
+```{=html}
+<div id="pl-finding"></div>
+```
+:::
+
+::: {.so-what}
+- A program that has lost its quarterback has the most to fill. Its [portal page](/cfb/portal/) lists the entrants whose last offense was most like its own.
+- These are losses so far. Players in their last seasons and early NFL entries leave too, and each program's portal page counts them as well.
+- Look at a whole room, not one name: a receiver group that lost several regulars can have lost more than one that lost its best player and kept the rest.
+:::
+
+## Every program's losses
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c1"></div>
+  <div id="bars" class="plot-host"></div>
+  <p class="caption" id="cap1"></p>
+  <div id="t1"></div>
+</div>
+<script>
+(async () => {
+  const S = Sparvi, f = S.fmt, U = S.urlState;
+  const D = await S.load("/data/cfb/portal/losses.json");
+  const POS = { QB: "Quarterbacks", RB: "Running backs", WR: "Wide receivers", TE: "Tight ends" };
+  const WORK = { QB: "dropbacks", RB: "carries", WR: "wide receiver targets", TE: "tight end targets" };
+  const LEVELS = { all: "All FBS", Power: "Power conferences", G5: "Group of Five" };
+  const DEF = { pos: "QB", lvl: "all" };
+  const st = { pos: POS[U.get("pos")] ? U.get("pos") : DEF.pos, lvl: LEVELS[U.get("lvl")] ? U.get("lvl") : DEF.lvl };
+  const pc = v => f.num(100 * v, 0) + "%", TOP = 25;
+  const link = r => S.el("a", { href: S.cfbProgramHref(r) }, r.team).outerHTML;
+  let table = null;
+  document.getElementById("c1").replaceChildren(
+    S.el("label", {}, "Position", S.seg(Object.entries(POS), st.pos, v => { st.pos = v; draw(); })),
+    S.el("label", {}, "Programs", S.seg(Object.entries(LEVELS), st.lvl, v => { st.lvl = v; draw(); })));
+  function draw() {
+    const k = st.pos, shown = D.programs.filter(r => st.lvl === "all" || r.level === st.lvl);
+    const hit = shown.filter(r => r[k] > 0).sort((a, b) => b[k] - a[k] || a.team.localeCompare(b.team)), top = hit.slice(0, TOP);
+    S.plot(document.getElementById("bars"), w => Plot.plot({ ...S.plotDefaults(w), height: Math.max(160, 22 * top.length + 50), marginLeft: w < 500 ? 110 : 150,
+      x: { label: `Share of last season's ${WORK[k]} now in the portal →`, domain: [0, 1], tickFormat: pc, grid: true },
+      y: { label: null, domain: top.map(r => r.team), tickSize: 0 },
+      marks: [Plot.barX(top, { x: k, y: "team", fill: "#0f5257" }), Plot.ruleX([0]),
+        Plot.tip(top, Plot.pointer({ x: k, y: "team", title: r => `${r.team} (${r.conf})\n${pc(r[k])} of last season's ${WORK[k]}` }))] }));
+    document.getElementById("cap1").textContent = `${LEVELS[st.lvl]}: ${hit.length} of ${shown.length} programs have lost some of last season's ${WORK[k]} to the portal`
+      + (hit.length > TOP ? `; the ${TOP} that have lost the most are shown.` : ".")
+      + ` A bar at 100% means every player who had those ${WORK[k]} has entered. The table has every program, all four positions.`;
+    const cols = [{ key: "team", label: "Program", align: "l", html: link }, { key: "conf", label: "Conference", align: "l" },
+      ...Object.keys(POS).map(p => ({ key: p, label: POS[p], fmt: pc, title: `Share of last season's ${WORK[p]} now in the portal` }))];
+    table ||= S.table(document.getElementById("t1"), cols, { sortKey: k, desc: true, pageSize: 25 });
+    table.update(shown);
+    U.set({ ...st }, DEF);
+  }
+  draw();
+})();
+</script>
+```
+
+## Power conferences and the Group of Five
+
+```{=html}
+<div id="pl-levels"></div>
+```
+
+A program's share is its loss at one position, so a team that lost the quarterback who threw nearly every pass shows nearly its whole quarterback share, whatever else it kept. The table above gives each program's four shares side by side.
+
+These numbers move every day until the window closes. Each refresh of the portal data rewrites this page, so the counts above are as of the date in the finding.
+
+<details class="method" id="method">
+<summary>Method, data, and limits</summary>
+
+**Data.** Transfer portal entries and last season's play-by-play from [CollegeFootballData.com](https://collegefootballdata.com), as used by the [portal board](/cfb/tools/portal-board.html). The page is rebuilt from the board's files each time they change.
+
+**Share of last season's work.** For each program, the share of last season's quarterback dropbacks, running back carries, wide receiver targets and tight end targets that belonged to players with a filed portal entry for the coming window. A player who has only said he will transfer is not counted until his entry is filed.
+
+**Levels.** Power conferences are the ACC, Big Ten, Big 12 and SEC, with Notre Dame; every other FBS program is counted with the Group of Five. A program has lost its quarterback when players in the portal had at least half of its dropbacks.
+
+**What it can't tell you.** Where the players are going: commitments are on each [program's portal page](/cfb/portal/). How good the players were: a share counts playing time, not quality. Defense, offensive line and special teams are not in these four shares; the program pages cover them. Graduating players and early NFL entries are not counted here.
+
+Data provided by CollegeFootballData.com. Sparvi is not affiliated with the NCAA, any conference, or any school.
+
+</details>
