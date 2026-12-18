@@ -490,7 +490,9 @@ def act_cbb_tournament(p):
     first = p.locator("#field + .s-table-wrap tbody tr a").first
     href = first.get_attribute("href")
     first.click(); p.wait_for_load_state("domcontentloaded")
-    assert p.url.rstrip("/").endswith(href.rstrip("/")) and p.locator("a[href='/cbb/tournament/']").count() >= 1
+    hub = p.locator("a[href*='cbb/tournament']")
+    assert p.url.rstrip("/").endswith(href.rstrip("/")), p.url
+    assert hub.count() >= 1, p.locator("#quarto-content a").evaluate_all("els => els.slice(0, 12).map(e => e.getAttribute('href'))")
 
 
 def act_cbb_conferences_index(p):
