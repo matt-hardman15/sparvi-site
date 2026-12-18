@@ -12,13 +12,13 @@ card-label: "how often teams go when going is clearly the better call"
 ---
 
 ::: {.finding}
-From {{< meta nfl.fd_first_season >}} through {{< meta nfl.fd_last_complete >}}, NFL teams made {{< meta nfl.fd_n >}} fourth-down decisions outside the last two minutes of a half. In {{< meta nfl.fd_toss_share >}} of them going for it and kicking were too close to call. In the {{< meta nfl.fd_clear_go_n >}} where going was clearly better, teams went {{< meta nfl.fd_go_rate >}} of the time, and {{< meta nfl.fd_passive_share >}} of the win probability given up on clear calls came from kicking, not from going when they shouldn't have.
+From {{< meta nfl.fd_first_season >}} through {{< meta nfl.fd_last_complete >}}, NFL teams made {{< meta nfl.fd_n >}} fourth-down decisions outside the last two minutes of a half. In {{< meta nfl.fd_toss_share >}} of them going for it and kicking were too close to call. In the {{< meta nfl.fd_clear_go_n >}} where going was clearly better, teams went {{< meta nfl.fd_go_rate >}} of the time. Kicking accounted for {{< meta nfl.fd_passive_share >}} of the win probability given up on clear calls.
 :::
 
 ::: {.so-what}
-- **The cost of fourth downs is almost all on one side.** Teams rarely go when kicking is clearly better ({{< meta nfl.fd_aggr_rate >}} of those calls). The losses come from punts and field goals on plays where going was the better bet.
-- **Most fourth downs aren't worth an argument.** A decision counts here only when the whole 90% interval favors one choice. That leaves {{< meta nfl.fd_toss_share >}} as toss-ups, where neither call can be called a mistake.
-- **A season of clear calls is worth about {{< meta nfl.fd_cost_team >}} wins to a typical team**, the sum of the win probability it gave up; the most cautious team-seasons gave up {{< meta nfl.fd_cost_max >}}.
+- The cost of fourth downs is almost all on one side. Teams rarely go when kicking is clearly better ({{< meta nfl.fd_aggr_rate >}} of those calls). The losses come from punts and field goals on plays where going was the better bet.
+- Most fourth downs aren't worth an argument. A decision counts here only when the whole 90% interval favors one choice. That leaves {{< meta nfl.fd_toss_share >}} as toss-ups, where neither call can be called a mistake.
+- A season of clear calls is worth about {{< meta nfl.fd_cost_team >}} wins to a typical team, the sum of the win probability it gave up. The most cautious team-seasons gave up {{< meta nfl.fd_cost_max >}}.
 :::
 
 ## When should a team go?
@@ -175,7 +175,7 @@ Four models feed the calculation: win probability from any game situation, the c
 
 ## Why the end of a half is left out
 
-A fourth down with a minute left is a different problem: the clock, the timeouts and the kneel-down decide what each choice is worth. The win probability model here is accurate over a game as a whole but not in those moments. It rates a team with the ball and a one-score lead in the final 40 seconds at {{< meta nfl.fd_sure_pred >}} when such teams won {{< meta nfl.fd_sure_won >}} of the time. An error of a few points is larger than the difference between going and kicking, so decisions in the last {{< meta nfl.fd_late_minutes >}} minutes of either half and in overtime, {{< meta nfl.fd_late_share >}} of all fourth downs, are not judged at all.
+A fourth down with a minute left is a different problem: the clock, the timeouts and the kneel-down decide what each choice is worth. The win probability model here is accurate over a game as a whole but not in those moments. It rates a team with the ball and a one-score lead in the final 40 seconds at {{< meta nfl.fd_sure_pred >}} when such teams won {{< meta nfl.fd_sure_won >}} of the time. An error of a few points is larger than the difference between going and kicking. So decisions in the last {{< meta nfl.fd_late_minutes >}} minutes of either half and in overtime, {{< meta nfl.fd_late_share >}} of all fourth downs, are not judged at all.
 
 ## Why most calls are toss-ups
 
@@ -185,7 +185,7 @@ By that standard {{< meta nfl.fd_toss_share >}} of judged fourth downs since {{<
 
 ## Are teams getting bolder?
 
-In {{< meta nfl.fd_first_season >}} the league went for it on {{< meta nfl.fd_go_rate_first >}} of clear go calls; in {{< meta nfl.fd_last_complete >}} it was {{< meta nfl.fd_go_rate_last >}}. {{< meta nfl.fd_trend_sentence >}} The seasons aren't judged by the same model (each uses every earlier season), so small moves from year to year can come from the model as well as from the coaches.
+In {{< meta nfl.fd_first_season >}} the league went for it on {{< meta nfl.fd_go_rate_first >}} of clear go calls; in {{< meta nfl.fd_last_complete >}} it was {{< meta nfl.fd_go_rate_last >}}. {{< meta nfl.fd_trend_sentence >}} The seasons aren't judged by the same model (each uses every earlier season). Small moves from year to year can come from the model as well as from the coaches.
 
 <details class="method" id="method">
 <summary>Method, data, and limits</summary>
