@@ -1923,6 +1923,30 @@ def test_slider_axes_are_stable(browser, base_url, name, path):
 
 
 # ---- static player pages (PLAN-seo S2) ----------------------------------------------------------
+def test_matchup_shows_a_games_line_as_published(browser, base_url):
+    """REV-8 M3: a scheduled game between the two teams shows its sportsbook line under the ratings' expectation, as a
+    fact with its book and date; nothing is compared with it. Two teams without a game show none."""
+    r = json.loads((DOCS / "data/cbb/ratings.json").read_text(encoding="utf-8"))["teams"]
+    a, b, c = sorted(r, key=lambda t: t["rank"])[:3]
+    line = {"as_of": "2026-12-18", "games": [{"id": 1, "day": "2026-12-19", "home_id": b["id"], "away_id": a["id"], "neutral": False,
+                                                "book": "Draft Kings", "spread": 3.5, "total": 151.5}]}
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    p = ctx.new_page()
+    p.route("**/data/cbb/lines.json", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(line)))
+    try:
+        p.goto(base_url + f"/cbb/tools/matchup.html?a={a['slug']}&b={b['slug']}&site=n")
+        p.wait_for_selector("#market", timeout=15000)
+        t = p.text_content("#market")
+        assert f"{a['team']} at {b['team']}" in t and f"{a['team']} −3.5" in t and "total 151.5" in t and "Draft Kings" in t
+        assert "do not use it" in t and "Set the court" in t
+        assert not any(w in t.lower() for w in ("edge", "value", "pick", "bet "))
+        p.goto(base_url + f"/cbb/tools/matchup.html?a={a['slug']}&b={c['slug']}&site=n")
+        p.wait_for_selector("#score", timeout=15000)
+        assert p.locator("#market").count() == 0
+    finally:
+        ctx.close()
+
+
 def test_old_player_url_redirects_with_view_state(browser, base_url):
     ctx = browser.new_context()
     p = ctx.new_page()

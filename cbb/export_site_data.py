@@ -20,6 +20,8 @@ Writes:
                                  with each team's name and page beside its estimate
     site/data/cbb/tempo.json     the tempo article (CBB-TEMPO): past seasons' results from cbb/tempo/output/results.json (the
                                  underdog's win rate by pace within gap bands, the spread of results by pace, the rule's curves)
+    site/data/cbb/lines.json     one sportsbook's line for each scheduled game of the next three game days, shown by the
+                                 matchup tool beside its expectation (REV-8 M3); never a model input
     site/data/cbb/graded.json    the live record (CBB-PAGES-2, cbb/graded.py): the ledger's resolved forecasts against their
                                  baselines, overall, by month and by game type; the favorite's chance against how often
                                  it won; the record day by day; the closing line as two averages over the same games;
@@ -545,6 +547,30 @@ def backtest_reference() -> dict:
             **{f"mae_{b}": round(ev["baselines"][b]["value"], 3) for b in G.BASELINES}}
 
 
+LINE_BOOKS = ["Draft Kings", "Bovada"]      # the book shown when both have a line: the first in this list that has one
+LINE_DAYS = 3                               # game days ahead with a line shown (today and the next two)
+
+
+def upcoming_lines(loader, season: int, on: pd.Timestamp, as_of) -> dict:
+    """lines.json (REV-8 M3; CLAUDE.md's one exception to market data as an aggregate benchmark): one sportsbook's line for
+    each scheduled game of game days `on` to `on` + 2 that has one, for the matchup tool to show beside its own
+    expectation as a published fact with its book and date. The spread is the home team's (negative: home favored).
+    Never an input to any model; no difference, value or pick is computed from it."""
+    g = loader.load(f"cbb_games_{season}", as_of, columns=["id", "startDate", "status", "neutralSite", "homeTeamId", "awayTeamId"])
+    g = g.drop_duplicates("id")
+    g["day"] = M.game_day(g["startDate"])
+    g = g[g["status"].eq("scheduled") & (g["day"] >= on) & (g["day"] < on + pd.Timedelta(days=LINE_DAYS))]
+    li = loader.load(f"cbb_lines_{season}", as_of, columns=["gameId", "provider", "spread", "overUnder"])
+    li = li[li["gameId"].isin(set(g["id"])) & li["spread"].notna() & li["provider"].isin(LINE_BOOKS)].copy()
+    li["order"] = li["provider"].map({b: i for i, b in enumerate(LINE_BOOKS)})
+    li = li.sort_values(["gameId", "order"]).drop_duplicates("gameId")
+    x = g.rename(columns={"id": "gameId"}).merge(li, on="gameId").sort_values(["day", "gameId"])
+    games = [{"id": int(r.gameId), "day": r.day.strftime("%Y-%m-%d"), "home_id": int(r.homeTeamId), "away_id": int(r.awayTeamId),
+              "neutral": bool(r.neutralSite), "book": r.provider, "spread": float(r.spread),
+              "total": None if pd.isna(r.overUnder) else float(r.overUnder)} for r in x.itertuples()]
+    return {"as_of": on.strftime("%Y-%m-%d"), "games": games}
+
+
 def graded(loader, season: int, as_of) -> dict:
     """The live record from the forecast ledger. The lines are read for two averages only (cbb/graded.py `market`)."""
     forecasts, resolutions = ledger.read("cbb", season)
@@ -593,6 +619,7 @@ def main() -> None:
     hc = home_court([{"id": int(r.id), "slug": r.slug, "team": r.school, "conf": r.conference} for r in tl.itertuples()])
     write_json(OUT / "home_court.json", hc)
     write_json(OUT / "graded.json", graded(loader, cfg.season, as_of), indent=1)
+    write_json(OUT / "lines.json", upcoming_lines(loader, cfg.season, on, as_of))
 
     dev = json.loads(DEV.read_text(encoding="utf-8"))
     p = dev["development"]["pooled"]
