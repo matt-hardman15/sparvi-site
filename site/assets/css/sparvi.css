@@ -198,6 +198,8 @@ figure h2, .plot-host h2 { font-family: var(--sans); font-size: .95rem; font-wei
 
 /* Player pages (PLAN-seo S2): summary under the name, and the A-Z index. */
 .player-summary, .page-summary { font-size: 1.05rem; line-height: 1.55; margin: .6rem 0 .4rem; }
+/* A landing page's next step (HAB-3): one line, set apart from the summary. */
+.next-step { border-left: 3px solid #0f5257; padding: .35rem .7rem; margin: .5rem 0 .6rem; background: #f3f6f6; }
 .rank-line { font-weight: 600; font-size: 1.05rem; margin: .2rem 0 .1rem; }
 /* A portal player's one-sentence reading of his own numbers (GROWTH-2), under the summary. */
 .takeaway { border-left: 3px solid var(--accent); padding-left: .7rem; margin: .5rem 0 .7rem; line-height: 1.5; }
