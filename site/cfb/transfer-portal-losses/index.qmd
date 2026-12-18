@@ -38,7 +38,7 @@ image: thumb.png
   const DEF = { pos: "QB", lvl: "all" };
   const st = { pos: POS[U.get("pos")] ? U.get("pos") : DEF.pos, lvl: LEVELS[U.get("lvl")] ? U.get("lvl") : DEF.lvl };
   const pc = v => f.num(100 * v, 0) + "%", TOP = 25;
-  const link = r => `<a href="/cfb/portal/${r.slug}/">${r.team}</a>`;
+  const link = r => S.el("a", { href: S.cfbProgramHref(r) }, r.team).outerHTML;
   let table = null;
   document.getElementById("c1").replaceChildren(
     S.el("label", {}, "Position", S.seg(Object.entries(POS), st.pos, v => { st.pos = v; draw(); })),
