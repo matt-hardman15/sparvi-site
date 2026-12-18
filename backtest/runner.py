@@ -107,6 +107,18 @@ def gate(ev: dict, g: dict) -> dict:
     column doesn't: its partial correlation with the outcome given that column must be above zero, and with
     ci_excludes_zero so must the low end of its 90% interval. It can't be combined with beats_baseline."""
     sign = 1 if metrics.higher_is_better(ev["metric"]) else -1
+    if g.get("no_worse_than"):
+        # Non-inferiority (Matt, Dec 18 2026, REV-8's tournament forecasts): the worse end of the 90% interval of the
+        # paired difference must stay within `margin` of the baseline, in the metric's units. For a test too small to
+        # show an edge (one tournament), it asks whether the forecasts are at least about as good, not whether better.
+        if g.get("beats_baseline") or g.get("partial_given"):
+            raise ValueError("a gate has one of beats_baseline, partial_given or no_worse_than")
+        base = ev["baselines"][g["no_worse_than"]]
+        gap = sign * base["paired"]["est"]
+        lo = min(sign * base["paired"]["ci90"][0], sign * base["paired"]["ci90"][1])
+        ok = lo >= -float(g["margin"])
+        return {"checks": {"no_worse_than": ok}, "passed": ok, "gap": gap,
+                "per_baseline": {g["no_worse_than"]: {"gap": gap, "ci90_low": lo}}, "margin": float(g["margin"])}
     if g.get("partial_given"):
         if g.get("beats_baseline"):
             raise ValueError("a gate has partial_given or beats_baseline, not both")

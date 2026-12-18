@@ -1,0 +1,48 @@
+{
+  "model": "cbb_tournament",
+  "version": "1.0.0",
+  "status": "champion",
+  "registered": "2026-12-18",
+  "note": "REV-8: NCAA tournament game forecasts from the team rating alone; test registered Dec 18 2026 (no worse than the seeds), before 2026 was read",
+  "code_hash": "472d6e99a95324c5fae16aadff10e9f5d99353f6e5c5d41bc435fbc168579ad7",
+  "code_files": {
+    "cbb/tournament/game.py": "40709d1d4f8750dfe7cd8fa5069b7f2512f443ba6650fc2c57bdac225238de8d",
+    "models/cbb/tournament/backtest.py": "20853437259cef32ec3d25b84ff97203ad9f5acc36a211f22b58254b5c348a21",
+    "cbb/ratings/model.py": "752ec5fefda6c9bb8b066bef3f20e731a02a43f6524198432365b552723f0e79",
+    "cbb/ratings/scoring.py": "4b0996636e8ecab4c298a3aa68d0e14ef71c66c35cbbfd491ebd1f89c5987a07"
+  },
+  "training_data": {
+    "data/raw/cbb/games_2021.parquet": "d942ffbca83b96bdd42ed42df3fbe9f128605c2f0a5bced49ca5da8644ffaa16",
+    "data/raw/cbb/games_2022.parquet": "c47e6e192277246105a132a35231f6cb9799ffb772f36a636457b5660e630422",
+    "data/raw/cbb/games_2023.parquet": "729b8477ee40ac3d4427b224603d4eb8f5002f74d0ff694f4f92acdd733dcefb",
+    "data/raw/cbb/games_2024.parquet": "23673ef9c0bca17d2d8ee2fcd7a369ea5234be649dad0184b272684367dba432",
+    "data/raw/cbb/games_2025.parquet": "4e2c3fb2e06d8436d8e6fc58aa758a1fc659eb34447a86b4ad94a3487fb46523",
+    "data/raw/cbb/team_games_2021.parquet": "fc6e6513ab15f3358e5edd999ece8932d91fb1c9a64d5005f1651c29c055843b",
+    "data/raw/cbb/team_games_2022.parquet": "df2e0228262b05cfe4281af344638ea5e0354c1d7f7217529cca3f0a2baa09f1",
+    "data/raw/cbb/team_games_2023.parquet": "cc35ec9596f93483203145674e9e36212447dee760944a56b98f038ea55575c6",
+    "data/raw/cbb/team_games_2024.parquet": "599008f858eebb3e6a8679ccc920c43c65058c452909e68372c121d1d32e542f",
+    "data/raw/cbb/team_games_2025.parquet": "d8db98060604e028207ece3a155a3e5d802b89f0c635eb4116435a1bdbf7802d"
+  },
+  "artifacts": {},
+  "eval": {
+    "set": "Development tournaments 2022 to 2025 (268 games, First Four included), each game forecast from that season's games before its day; the seed baseline fit on the other development seasons. Read through the development loader, which refuses 2026 and later (cbb/tournament/develop.py). The test is the registered backtest on 2026.",
+    "set_keys": {
+      "seasons": [
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "games": 268
+    },
+    "primary": "log_loss",
+    "higher_is_better": false
+  },
+  "metrics": {
+    "log_loss": 0.566,
+    "log_loss_seed": 0.5791,
+    "log_loss_minus_seed": -0.0131,
+    "accuracy": 0.709,
+    "accuracy_seed": 0.7164
+  }
+}

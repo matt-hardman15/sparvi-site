@@ -127,6 +127,17 @@ def test_gate_is_strict_about_the_interval():
     assert runner.gate(ev_mae, {"beats_baseline": "elo", "ci_excludes_zero": True})["passed"]
 
 
+def test_no_worse_than_gate_reads_the_worse_end_of_the_interval():
+    """REV-8: log loss lower is better, so a difference (model minus baseline) of +0.015 at its worst is within 0.02."""
+    ev = {"metric": "log_loss", "point": 0.566, "baselines": {"seed": {"value": 0.579, "paired": {"est": -0.013, "ci90": [-0.036, 0.015]}}}}
+    g = runner.gate(ev, {"no_worse_than": "seed", "margin": 0.02})
+    assert g["passed"] and abs(g["per_baseline"]["seed"]["ci90_low"] + 0.015) < 1e-12 and abs(g["gap"] - 0.013) < 1e-12
+    ev["baselines"]["seed"]["paired"]["ci90"] = [-0.01, 0.025]
+    assert not runner.gate(ev, {"no_worse_than": "seed", "margin": 0.02})["passed"]
+    with pytest.raises(ValueError):
+        runner.gate(ev, {"no_worse_than": "seed", "margin": 0.02, "beats_baseline": "seed"})
+
+
 def test_gate_against_several_baselines_needs_every_one():
     ev = {"metric": "recall", "point": 0.30, "baselines": {
         "a": {"value": 0.20, "paired": {"est": 0.10, "ci90": [0.04, 0.16]}},
