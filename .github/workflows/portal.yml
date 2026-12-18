@@ -31,8 +31,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
+      # main as it is when the job starts, not when the run was created (Dec 18 2026): a run queued behind the weekly cfb
+      # refresh (same concurrency group) otherwise builds on the status files that refresh has since replaced, and its
+      # rebase stops on them.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
+          ref: main
           ssh-key: ${{ secrets.SPARVI_DEPLOY_KEY }}
 
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
