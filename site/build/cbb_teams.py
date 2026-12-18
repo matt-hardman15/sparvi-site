@@ -173,7 +173,7 @@ def opp_link(g: list, slugs: dict) -> str:
 
 
 def body(t: dict, games: list, slugs: dict, mates: list[dict], n: int, label: str, through: str, ap_date: str | None = None,
-         players: list[list] | None = None, links: dict | None = None) -> str:
+         players: list[list] | None = None, links: dict | None = None, tournament_line: str = "") -> str:
     played = [g for g in games if g[4] in ("final", "no score")]
     ahead = [g for g in games if g[4] in ("scheduled", "postponed")]
     out = [f'<p class="kicker">{e(label)} · {conf_link(t["conf"])}</p>',
@@ -188,6 +188,7 @@ def body(t: dict, games: list, slugs: dict, mates: list[dict], n: int, label: st
                    ["Offense", "Points scored above average per 100 possessions", sgn(t["off"]), f"{t['off_rank']} of {n}"],
                    ["Defense", "Points prevented above average per 100 possessions", sgn(t["def"]), f"{t['def_rank']} of {n}"],
                    ["Tempo", "Possessions per 40 minutes against an average opponent", f"{t['tempo']:.1f}", "—"]]),
+           tournament_line,
            players_html(players, through, links)]
     if played:
         rows = []
@@ -228,6 +229,8 @@ def build(data: Path) -> list[dict]:
     links = {k: v[-1] for k, v in json.loads(uf.read_text(encoding="utf-8")).items()} if uf.exists() else {}
     n, label, through, ap_date = len(teams), meta["season_label"], ratings["through"], ratings.get("ap_date")
     slugs = {t["id"]: t["slug"] for t in teams}
+    from cbb_tournament import field, team_line          # REV-8: the ratings' tournament field (imports nothing from here)
+    tfield = field(data)
     by_conf: dict[str, list[dict]] = {}
     for t in teams:
         by_conf.setdefault(t["conf"], []).append(t)
@@ -237,7 +240,8 @@ def build(data: Path) -> list[dict]:
         mates = sorted((m for m in by_conf[t["conf"]] if m["id"] != t["id"]), key=lambda m: m["rank"])
         u = f"{jsonld.BASE}{path(t['slug'])}/"
         pages.append({"path": path(t["slug"]), "title": title, "h1": f"{t['team']} basketball", "desc": desc,
-                      "body": body(t, games.get(str(t["id"]), []), slugs, mates, n, label, through, ap_date, players.get(str(t["id"])), links),
+                      "body": body(t, games.get(str(t["id"]), []), slugs, mates, n, label, through, ap_date, players.get(str(t["id"])), links,
+                                   team_line(tfield, t["id"])),
                       "ld": jsonld.sports_team(u, t["team"], "Basketball", t["conf"]),
                       "og": {"title": t["team"], "kicker": f"College basketball · {label}", "sub": f"{t['conf']} · {t['w']}–{t['l']}",
                              "stats": [("Net rating", sgn(t["net"])), ("Rank", f"{t['rank']} of {n}")]}})

@@ -1426,6 +1426,16 @@ def act_cfb_index(p):
     assert p.locator(".team-div h4", has_text="SEC").count() == 1
 
 
+def act_cbb_tournament(p):
+    # REV-8 Part A: the ratings' field, the bubble before it, each team linked to its page; a team in it says so on its page.
+    assert p.locator("#field + .s-table-wrap tbody tr").count() == 76
+    assert p.locator("#bubble + .s-table-wrap tbody tr").count() == 12
+    first = p.locator("#field + .s-table-wrap tbody tr a").first
+    href = first.get_attribute("href")
+    first.click(); p.wait_for_load_state("domcontentloaded")
+    assert p.url.rstrip("/").endswith(href.rstrip("/")) and p.locator("a[href='/cbb/tournament/']").count() >= 1
+
+
 def act_cfb_playoff(p):
     """CFP-CHANCES: plain HTML: one row a playoff team, each linking its team page, then the games and the method notes."""
     assert "College Football Playoff" in p.locator("h1").text_content() and "best chance" in p.text_content(".page-summary")
@@ -1778,6 +1788,7 @@ PAGES = [
     ("cbb-teams", "/cbb/teams/", act_cbb_teams_index),
     ("cbb-team", "/cbb/teams/duke/", act_cbb_team),
     ("cbb-conferences", "/cbb/conferences/", act_cbb_conferences_index),
+    ("cbb-tournament", "/cbb/tournament/", act_cbb_tournament),
     ("cbb-leaders-index", "/cbb/leaders/", act_cbb_leaders_index),
     ("cbb-leaders", "/cbb/leaders/points/", act_cbb_leaders),
     ("cbb-conference", "/cbb/conferences/acc/", act_cbb_conference),
