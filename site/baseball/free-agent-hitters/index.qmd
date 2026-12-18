@@ -22,7 +22,7 @@ When a hitter's results trailed the quality of his contact, most of the gap came
 - **Results trailed the contact:** {{< meta baseball.fah_trailed_names >}}. By past seasons, hitters like these hit closer to their xwOBA the next year than their results suggest.
 - **Results ran ahead of the contact:** {{< meta baseball.fah_ahead_names >}}. Expect most of the extra to go.
 - **The best contact still unsigned** by xwOBA: {{< meta baseball.fah_best_unsigned >}}.
-- **What this leaves out:** defense, baserunning, health, age, platoon splits, and contract terms. xwOBA reads exit velocity and launch angle, not where the ball went, so a hitter who pulls fly balls or beats out grounders can outrun it year after year.
+- **What this leaves out:** defense, baserunning, health, age, platoon splits, and contract terms. xwOBA reads exit velocity and launch angle. It doesn't see where the ball went, so a hitter who pulls fly balls or beats out grounders can outrun it year after year.
 :::
 
 ## Every free-agent hitter
@@ -116,7 +116,7 @@ A season of results is noisy in the same way a pitcher's is. Over {{< meta baseb
 
 Put both numbers in one model of next season's wOBA and last season's xwOBA carries a weight of {{< meta baseball.fah_h_coef_xwoba >}} (90% interval {{< meta baseball.fah_h_coef_xwoba_ci >}}), against {{< meta baseball.fah_h_coef_woba >}} ({{< meta baseball.fah_h_coef_woba_ci >}}) for last season's wOBA. Once you know how hard and at what angle a hitter hit the ball, last season's results tell you nothing more about next season.
 
-That doesn't make xwOBA a forecast on its own. The weight of {{< meta baseball.fah_h_coef_xwoba >}} means next season sits about halfway between xwOBA and the league average, and the gap does not close fully for hitters who trailed: some hitters beat or trail their xwOBA every year, for reasons it does not see. The gap is a reason to look harder, not a verdict.
+That doesn't make xwOBA a forecast on its own. The weight of {{< meta baseball.fah_h_coef_xwoba >}} means next season sits about halfway between xwOBA and the league average, and the gap does not close fully for hitters who trailed. Some hitters beat or trail their xwOBA every year, for reasons it does not see. The gap is a reason to look harder.
 
 <details class="method" id="method">
 <summary>Method and caveats</summary>
