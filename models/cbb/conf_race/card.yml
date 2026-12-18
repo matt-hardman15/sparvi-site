@@ -1,0 +1,114 @@
+# Model card (PLAN-scout A2). Change `code` files only with a new version: python -m sparvi.registry --help
+name: cbb_conf_race
+title: College basketball conference title chances
+sport: cbb
+status: champion
+version: 1.0.0
+owner: Matt
+spec: Each team's chance to finish first in its conference's regular season (a share when teams tie), from simulating
+  the conference games left with the published team rating's game chances (CBB-CONF-RACE).
+target: A team's final share of its conference's regular-season title
+method: For each conference game left, the margin the ratings expect that morning (model.fit_ratings on the season's
+  games before the day, home court where it applies) made a chance with the published spread; 5,000 simulations
+  of the games left on top of the standings (cbb/tournament/race.py). Teams level on the best conference winning
+  percentage share the title. Conference tournaments are not part of the race. Deterministic (fixed simulation seed).
+code:
+- cbb/tournament/race.py
+- models/cbb/conf_race/backtest.py
+- cbb/ratings/model.py
+- cbb/ratings/scoring.py
+training_data:
+- data/raw/cbb/games_202[1-5].parquet
+- data/raw/cbb/team_games_202[1-5].parquet
+artifacts: []
+validation:
+  file: cbb/tournament/output/race_development.json
+  metrics:
+    brier: brier_per_team.model
+    brier_per_team_coin: brier_per_team.coin
+    brier_per_team_leader: brier_per_team.leader
+    brier_per_race: brier_per_race.model
+    brier_per_race_coin: brier_per_race.coin
+    model_minus_coin: model_minus.coin.est
+eval:
+  set: Development seasons 2022 to 2025 (127 conference-seasons, 1,128 conference-Mondays, 12,844 team rows), chances
+    made each Monday from January 1 to March 10 from that season's games before it. Read through the development
+    loader, which refuses 2026 and later (cbb/tournament/race_develop.py). The test is the registered backtest on
+    2026.
+  set_keys:
+    seasons: seasons
+    rows: rows
+  primary: brier
+  higher_is_better: false
+live_window:
+  unit: conference-seasons
+  min: 30
+published_in: []
+limits: 'Games postponed and never played are not in the schedule the simulation reads (the source lists finished
+  games). Injuries and suspensions are not in the ratings. A conference''s own tiebreakers are not applied: tied
+  teams share the title, which is how the outcome is scored too. Betting lines are never an input.'
+backtest:
+  preregistered_at: '2026-12-18'
+  module: models/cbb/conf_race/backtest.py
+  target: Each team's final share of its conference's regular-season title, for each Monday from January 1 to March
+    10 of the test season on which its conference had games left
+  decision_dates: Each Monday. The fold's decision date is May 1, after the regular season, because chances are
+    made through it; each uses that season's games strictly before its Monday and only the schedule of the games
+    after. The spread is read as of October 31 before the season.
+  splits:
+    type: walk_forward
+    first_test: 2026
+    last_test: 2026
+    train_window: null
+    first_train: 2021
+    predictor_lag: 0
+    train_until: -1:10-31
+    decision: 05-01
+    resolve: 05-01
+    fast_folds: 1
+  seasons: '2021 only seeds 2022''s prior. 2022 to 2025 are development seasons (cbb/tournament/race_develop.py,
+    through the development loader). 2026 is the test: no 2026 conference race has been scored. 2027 is being played.'
+  rows: One per team, conference and Monday with conference games left.
+  group_by: 'none: rows are team-Mondays; the interval resamples conference-seasons'
+  block: block
+  baselines:
+  - coin
+  - leader
+  baseline_definitions:
+    coin: the same simulation with every game left a coin flip (the standings and the schedule alone)
+    leader: the title shared among the teams level on the best conference winning percentage that Monday
+  primary_metric: brier
+  bootstrap: 2000
+  seed: 7
+  pass_gate:
+    beats_baseline: coin
+    ci_excludes_zero: true
+  gate_decided: 'Matt, 2026-12-18 (left to the recommendation): beat the coin-flip baseline, with the 90% interval
+    of the Brier difference (per team row, resampled by conference-season) excluding zero. Coin is the stronger
+    baseline: it knows the standings and the schedule. On the four development seasons together the statistic is
+    -0.0071 (90% interval -0.0103 to -0.0039); one season at a time it clears in 2023, 2024 and 2025 and not in
+    2022 (-0.0050, -0.0124 to +0.0025), so a single test season passes about three times in four. Kept strict: the
+    pooled evidence is strong, and a miss publishes the chances as experimental with the reason, not hidden.'
+  secondary: 'Reported, not gating (the module''s `secondary`): the Brier score summed per race, by month, and the
+    chance given to the eventual champion.'
+  too_good: 0.015
+  too_good_note: The development seasons ran 0.031 (2025) to 0.039 (2022) per team row; below 0.015 on one season
+    would mean a leak.
+  not_applicable:
+    label_permutation: 'A simulation from a rating model: its chances for the test season come from that season''s
+      own results before each Monday, not from labels learned on the training seasons. The check that it reads no
+      later game is the rating''s scramble test (tests/test_cbb_model.py) and race.py reading only the schedule
+      of games left.'
+  known_hindsight: 'Seasons before 2026-11-24 come from the source as it stands now (revision_safe: false). The
+    schedule of games left is the games that were played, so a game cancelled after the Monday is missing from that
+    Monday''s simulation.'
+  reproduction: Deterministic (closed-form ridge, seeded simulation). Official runs happen in CI.
+  vault:
+    seasons: []
+    note: 2026 is the registered test and 2027 is being played.
+    accesses: 0
+experimental: this version has no passing backtest on record. Shown until the backtest workflow has run its registered
+  test (the 2026 conference races) on main, or if that run does not show the chances beating coin flips on the games
+  left (the 90% interval of the Brier difference excluding zero)
+challengers: []
+history: []

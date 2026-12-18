@@ -2,6 +2,20 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-18 · College basketball conference title chances 1.0.0 (new model; CBB-CONF-RACE, registered before its test)
+**What it is.** Each team's chance to finish first in its conference's regular season: the conference games left are
+simulated 5,000 times with the published team rating's game chances on top of the standings (`cbb/tournament/race.py`).
+Tied teams share the title. Conference tournaments are not part of the race.
+
+**The test** (`models/cbb/conf_race/card.yml`, Matt left the choice to the recommendation on Dec 18): the 2026 season,
+chances each Monday from January 1 to March 10, Brier score per team against coin flips on the games left (the
+standings and schedule alone); the 90% interval of the difference, resampled by conference-season, must exclude zero.
+
+**Metrics** (development, 2022-2025 through the development loader, 12,844 team rows in 1,128 conference-Mondays;
+`cbb/tournament/output/race_development.json`): Brier per team 0.0343 against 0.0414 for coin flips (difference
+-0.0071, 90% interval -0.0103 to -0.0039) and 0.0523 for the current leader. One season at a time the gate clears in
+2023, 2024 and 2025, not in 2022 (-0.0050, -0.0124 to +0.0025). 2026 had not been read when the block was written.
+
 ## 2026-12-18 · College basketball tournament game forecast 1.0.0 (new model; REV-8, registered before its test)
 **Why.** The NCAA tournament pages (PLAN-march-madness) publish a chance for every tournament game, and the bracket and
 the conference title races (CBB-CONF-RACE) simulate from the same game chance. A new published number needs a card and a

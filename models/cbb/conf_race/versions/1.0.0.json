@@ -1,0 +1,49 @@
+{
+  "model": "cbb_conf_race",
+  "version": "1.0.0",
+  "status": "champion",
+  "registered": "2026-12-18",
+  "note": "CBB-CONF-RACE: conference title chances by simulation; test registered Dec 18 2026 (beat coin flips, strict), before 2026 was read",
+  "code_hash": "cb5e5f0a17b8c0b20497d631a60050742b03200da19dd5be9c2d9e1d21180358",
+  "code_files": {
+    "cbb/tournament/race.py": "aaf7635433c663f796927ab45c97e472c9b45a3c0eb2fcd520ff3751c8236182",
+    "models/cbb/conf_race/backtest.py": "f4af143d64959a2f10367ba780b61a11aa401a33cd73fd8884106154a817989d",
+    "cbb/ratings/model.py": "752ec5fefda6c9bb8b066bef3f20e731a02a43f6524198432365b552723f0e79",
+    "cbb/ratings/scoring.py": "4b0996636e8ecab4c298a3aa68d0e14ef71c66c35cbbfd491ebd1f89c5987a07"
+  },
+  "training_data": {
+    "data/raw/cbb/games_2021.parquet": "d942ffbca83b96bdd42ed42df3fbe9f128605c2f0a5bced49ca5da8644ffaa16",
+    "data/raw/cbb/games_2022.parquet": "c47e6e192277246105a132a35231f6cb9799ffb772f36a636457b5660e630422",
+    "data/raw/cbb/games_2023.parquet": "729b8477ee40ac3d4427b224603d4eb8f5002f74d0ff694f4f92acdd733dcefb",
+    "data/raw/cbb/games_2024.parquet": "23673ef9c0bca17d2d8ee2fcd7a369ea5234be649dad0184b272684367dba432",
+    "data/raw/cbb/games_2025.parquet": "4e2c3fb2e06d8436d8e6fc58aa758a1fc659eb34447a86b4ad94a3487fb46523",
+    "data/raw/cbb/team_games_2021.parquet": "fc6e6513ab15f3358e5edd999ece8932d91fb1c9a64d5005f1651c29c055843b",
+    "data/raw/cbb/team_games_2022.parquet": "df2e0228262b05cfe4281af344638ea5e0354c1d7f7217529cca3f0a2baa09f1",
+    "data/raw/cbb/team_games_2023.parquet": "cc35ec9596f93483203145674e9e36212447dee760944a56b98f038ea55575c6",
+    "data/raw/cbb/team_games_2024.parquet": "599008f858eebb3e6a8679ccc920c43c65058c452909e68372c121d1d32e542f",
+    "data/raw/cbb/team_games_2025.parquet": "d8db98060604e028207ece3a155a3e5d802b89f0c635eb4116435a1bdbf7802d"
+  },
+  "artifacts": {},
+  "eval": {
+    "set": "Development seasons 2022 to 2025 (127 conference-seasons, 1,128 conference-Mondays, 12,844 team rows), chances made each Monday from January 1 to March 10 from that season's games before it. Read through the development loader, which refuses 2026 and later (cbb/tournament/race_develop.py). The test is the registered backtest on 2026.",
+    "set_keys": {
+      "seasons": [
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "rows": 12844
+    },
+    "primary": "brier",
+    "higher_is_better": false
+  },
+  "metrics": {
+    "brier": 0.03432,
+    "brier_per_team_coin": 0.04144,
+    "brier_per_team_leader": 0.05226,
+    "brier_per_race": 0.3908,
+    "brier_per_race_coin": 0.4719,
+    "model_minus_coin": -0.00712
+  }
+}
