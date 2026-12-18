@@ -38,6 +38,7 @@ import cbb_teams as ct  # noqa: E402
 import cfb_players as cp  # noqa: E402
 import cfb_latest as cl  # noqa: E402
 import cfb_draft as cd  # noqa: E402
+import cfb_playoff as cpo  # noqa: E402, I001
 import cfb_programs as cg  # noqa: E402
 import jsonld  # noqa: E402
 import summarize as sm  # noqa: E402
@@ -643,6 +644,28 @@ def main() -> int:
         raise SystemExit(f"player_pages: {len(drafted)} programs have a draft section but {put} team pages had the slot for it")
     if drafted:
         print(f"player_pages: {put} college football team pages have their draft section")
+    # College Football Playoff chances (cfb_playoff.py, CFP-CHANCES): one page, and a section on each playoff team's page.
+    for t in cpo.build(draft_data):
+        d = OUT / t["path"]
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(fill(libs(shell, team=True), t["title"], t["h1"], t["desc"], t["body"], f"{BASE}{t['path']}/", noindex=False),
+                                      encoding="utf-8", newline="\n")
+        og.append({"page": f"{t['path']}/index.html", **t["og"]})
+        pdate = max(x for x in (git_date(["site/data/cfb/cfp_bracket.json"]), git_date(["site/build/cfb_playoff.py"]), "1970-01-01") if x)
+        (OUT / "sitemap-cfb-playoff.xml").write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            f"  <url>\n    <loc>{BASE}{t['path']}/</loc>\n    <lastmod>{pdate}</lastmod>\n  </url>\n</urlset>\n", encoding="utf-8", newline="\n")
+    seeded = cpo.sections(draft_data)
+    put = 0
+    for f in sorted((OUT / "cfb" / "teams").glob("*/index.html")) if seeded else []:
+        page = f.read_text(encoding="utf-8")
+        if cpo.SLOT in page and f.parent.name in seeded:
+            f.write_text(page.replace(cpo.SLOT, seeded[f.parent.name], 1), encoding="utf-8", newline="\n")
+            put += 1
+    if put != len(seeded):
+        raise SystemExit(f"player_pages: {len(seeded)} playoff teams have a section but {put} team pages had the slot for it")
+    if seeded:
+        print(f"player_pages: {put} college football team pages have their playoff section")
     (OUT / "_og-manifest.json").write_text(json.dumps(og, ensure_ascii=False), encoding="utf-8", newline="\n")
     return 0
 

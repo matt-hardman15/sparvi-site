@@ -1021,6 +1021,55 @@ def draft(suite: Suite) -> None:
                 bad[0] if bad else f"{doc['picks']:,} picks, {doc['first']} to {doc['last']}")
 
 
+PLAYOFF = "College Football Playoff chances"
+PLAYOFF_FILE = "site/data/cfb/cfp_bracket.json"
+
+
+def playoff_problems(doc: dict, team_ids: list[str]) -> list[str]:
+    """What is wrong with the playoff chances (CFP-CHANCES). Twelve teams seeded 1 to 12, each with a team page; every chance
+    between 0 and 1 and none larger than the round before; each round's chances add up to its places (8, 4, 2, 1); a seed
+    with a bye reaches the quarterfinals for certain; a team that lost has no chance after; a game not yet played is a
+    forecast a favorite wins half the time or more, with its margin inside its 80% range, a range 40 to 60 points wide
+    (the spread of a college game); a played game has a winner; a champion only when the title game is played."""
+    bad = []
+    teams = doc.get("teams", [])
+    if sorted(t["seed"] for t in teams) != list(range(1, 13)) or len({t["team"] for t in teams}) != 12:
+        return ["the field is not twelve teams seeded 1 to 12"]
+    for t in teams:
+        r = t["reach"]
+        if t["team"] not in team_ids:
+            bad.append(f"{t['team']}: no team page")
+        if len(r) != 4 or not all(0 <= x <= 1 for x in r) or any(r[i + 1] > r[i] + 1e-9 for i in range(3)):
+            bad.append(f"{t['team']}: chances {r}")
+        if t["seed"] <= 4 and r[0] != 1:
+            bad.append(f"{t['team']}: a bye that does not reach the quarterfinals")
+        if t["out"] and any(r[i] > 0 for i in range(["First round", "Quarterfinal", "Semifinal", "Title game"].index(t["out"]), 4)):
+            bad.append(f"{t['team']}: a chance after losing in the {t['out'].lower()}")
+    for i, places in enumerate((8, 4, 2, 1)):
+        if abs(sum(t["reach"][i] for t in teams) - places) > 0.002:
+            bad.append(f"{doc['rounds'][i]}: the chances add up to {sum(t['reach'][i] for t in teams):.3f}, not {places}")
+    for g in doc.get("games", []):
+        if g["played"]:
+            if g["a_points"] == g["b_points"]:
+                bad.append(f"{g['a']}-{g['b']}: a played game without a winner")
+        elif not (0 <= g["p_a"] <= 1 and g["lo80"] <= g["margin"] <= g["hi80"] and 40 <= g["hi80"] - g["lo80"] <= 60
+                  and (g["margin"] >= 0) == (g["p_a"] >= 0.5)):
+            bad.append(f"{g['a']}-{g['b']}: forecast {g['margin']} ({g['lo80']} to {g['hi80']}), {g['p_a']}")
+    final = [g for g in doc.get("games", []) if g["round"] == 3 and g["played"]]
+    if bool(doc.get("champion")) != bool(final):
+        bad.append("a champion without a played title game, or a played title game without one")
+    return bad
+
+
+def playoff(suite: Suite) -> None:
+    if not suite.path(PLAYOFF_FILE).exists():
+        return
+    doc = suite.load(PLAYOFF_FILE)
+    bad = playoff_problems(doc, [t["id"] for t in suite.load(PLAYOFF_FILE.replace("cfp_bracket.json", "teams.json"))])
+    suite.check(PLAYOFF, "The playoff chances are a bracket's: each round's add up to its places, and none rises after a round",
+                not bad, bad[0] if bad else f"{doc['season']}, {sum(1 for t in doc['teams'] if not t['out'])} teams still in")
+
+
 CLASSES_FILE = "site/data/cfb/transfer_classes.json"
 
 
@@ -1157,6 +1206,7 @@ def run(suite: Suite) -> None:
     transfer_roster(suite)
     ratings(suite)
     draft(suite)
+    playoff(suite)
     transfer_classes(suite)
     matchup_tool(suite)
     game_logs(suite)

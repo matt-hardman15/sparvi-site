@@ -539,6 +539,15 @@ if not (cg["power_right"] > cg["committee_right"] and lo > 0.5):
                      "with an interval above 50% when they disagreed' no longer holds.")
 if not max(h["champion_power_rank"] for h in hist) <= 5:
     raise StaleProse("CFP article: 'every champion was in the power rating's top 5 at selection' no longer holds.")
+# ---- CFP-CHANCES: each playoff team's chance to reach each round (cfb/cfp/bracket.py), once the field is set ----
+from cfb.cfp import bracket as BR  # noqa: E402
+from sparvi.registry import site_numbers  # noqa: E402
+
+_reg = site_numbers()
+cfp_doc = BR.from_export(cs, power, cur_games, meta["power_model"], CFG.season, _reg["cfb_power_rating"],
+                         _reg["cfb_power_rating_status"], cg)
+if cfp_doc:
+    write_json(OUT / "cfp_bracket.json", cfp_doc)
 # ---- CFB-TRANSFERS: which transfers win the job (cfb/transfers/analysis.py; article site/cfb/which-transfers-start/) -------
 TR = json.loads((ROOT / "cfb" / "transfers" / "output" / "results.json").read_text(encoding="utf-8"))
 write_json(OUT / "transfers.json", {k: TR[k] for k in ("seasons", "fcs_from", "min_cell", "cells", "share_curve")})
