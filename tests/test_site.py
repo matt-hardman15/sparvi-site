@@ -2241,6 +2241,29 @@ def test_portal_board_describes_rebuilt_yards_from_its_own_file(browser, base_ur
         ctx.close()
 
 
+def test_ratings_table_on_a_phone(browser, base_url):
+    """HAB-2: on a phone the basketball ratings open with five columns, the name frozen and the others in a chooser; a
+    wider screen keeps every column."""
+    ctx = browser.new_context(viewport={"width": 390, "height": 844})
+    p, errs = ctx.new_page(), []
+    p.on("pageerror", lambda e: errs.append(str(e)))
+    try:
+        p.goto(base_url + "/cbb/tools/team-ratings.html")
+        p.wait_for_selector("#t table.s-table tbody tr", timeout=15000)
+        wait(p, 400)
+        assert not errs, errs
+        assert p.locator("#t thead th").count() == 5 and "Columns (5 of" in p.locator("#t .t-cols summary").text_content()
+        assert p.locator("#t thead th.frz").count() == 2 and p.locator("#t tbody tr").first.locator("td.frz").count() == 2
+        assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        p.locator("#t .t-cols summary").click()
+        p.locator("#t .t-cols label", has_text="Tempo").locator("input").check()
+        assert p.locator("#t thead th").count() == 6 and p.locator("#t thead th", has_text="Tempo").count() == 1
+        p.set_viewport_size({"width": 1280, "height": 900}); wait(p, 400)
+        assert p.locator("#t thead th").count() >= 10 and p.locator("#t .t-cols").count() == 0
+    finally:
+        ctx.close()
+
+
 def test_portal_board_link_to_a_program_opens_on_its_list(browser, base_url):
     """A link that names a program (the outreach emails, a team page) is read on a phone: it opens on that program's
     note with the list under it, the model's test record folded, and nothing wider than the screen. An entrant whose

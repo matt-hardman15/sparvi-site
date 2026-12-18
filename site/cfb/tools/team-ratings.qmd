@@ -136,7 +136,7 @@ Every FBS team, week by week. The **power rating** is how many points better tha
     rows.forEach(r => { for (const [p, fn] of Object.entries(P)) r[p] = r[src[p]] == null ? null : fn(r[src[p]]); });
 
     const key = cols().map(x => x.key).join();
-    if (!table || key !== tableKey) { table = S.table(document.getElementById("t"), cols(), { sortKey: st.win === "std" ? "rank" : "net", desc: st.win !== "std", pageSize: 25 }); tableKey = key; }
+    if (!table || key !== tableKey) { table = S.table(document.getElementById("t"), cols(), { sortKey: st.win === "std" ? "rank" : "net", desc: st.win !== "std", pageSize: 25, mobile: ["rank", "name", "power", "ap", "net"] }); tableKey = key; }
     table.update(rows);
 
     const [xd, yd] = domains(file, off, def);
