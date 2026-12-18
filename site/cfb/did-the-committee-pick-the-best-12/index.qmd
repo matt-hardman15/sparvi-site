@@ -16,9 +16,9 @@ Of the committee's {{< meta cfb.cfp_spots >}} at-large picks for the {{< meta cf
 :::
 
 ::: {.so-what}
-- **Read the seeds as a résumé ranking, not a strength ranking.** In the playoff games of {{< meta cfb.cfp_g_first >}}–{{< meta cfb.cfp_g_last >}}, the higher-rated team won {{< meta cfb.cfp_g_power >}} of {{< meta cfb.cfp_g_n >}}; the team the committee ranked higher won {{< meta cfb.cfp_g_committee >}}.
-- **When the seed and the rating disagree about a game, lean on the rating.** It was right in {{< meta cfb.cfp_g_dis_power >}} of those {{< meta cfb.cfp_g_dis >}} games (90% interval {{< meta cfb.cfp_g_dis_ci >}}). That's a small sample, so treat it as a lean, not a lock.
-- **Don't expect the left-out teams to be long shots.** Every champion since {{< meta cfb.cfp_hist_first >}} was in the power rating's top {{< meta cfb.cfp_champ_power_worst >}} at selection, whatever its seed.
+- The seeds rank résumés. In the playoff games of {{< meta cfb.cfp_g_first >}}–{{< meta cfb.cfp_g_last >}}, the higher-rated team won {{< meta cfb.cfp_g_power >}} of {{< meta cfb.cfp_g_n >}}; the team the committee ranked higher won {{< meta cfb.cfp_g_committee >}}.
+- When the seed and the rating disagreed about a game, the rating was right in {{< meta cfb.cfp_g_dis_power >}} of {{< meta cfb.cfp_g_dis >}} (90% interval {{< meta cfb.cfp_g_dis_ci >}}). That's a small sample.
+- A low seed isn't a long shot by itself. Every champion since {{< meta cfb.cfp_hist_first >}} was in the power rating's top {{< meta cfb.cfp_champ_power_worst >}} at selection, whatever its seed.
 :::
 
 ## The field and the numbers

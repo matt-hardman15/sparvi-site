@@ -12,13 +12,13 @@ card-label: "per game vs. expected, in a new coach's first season"
 ---
 
 ::: {.finding}
-In a new head coach's first season, FBS teams finished {{< meta cfb.ca_all >}} points per game worse than their last two seasons predicted (90% interval {{< meta cfb.ca_all_ci >}}; {{< meta cfb.ca_n >}} coaching changes, {{< meta cfb.ca_first_season >}}–{{< meta cfb.ca_last_season >}}). The drop was biggest when the old coach had left for another head-coaching job ({{< meta cfb.ca_left >}} points), and after a bottom-third season the new coach's team landed about where expected ({{< meta cfb.ca_bad >}} points, interval {{< meta cfb.ca_bad_ci >}}).
+In a new head coach's first season, FBS teams finished {{< meta cfb.ca_all >}} points per game worse than their last two seasons predicted (90% interval {{< meta cfb.ca_all_ci >}}; {{< meta cfb.ca_n >}} coaching changes, {{< meta cfb.ca_first_season >}}–{{< meta cfb.ca_last_season >}}). The drop was biggest when the old coach had left for another head-coaching job ({{< meta cfb.ca_left >}} points). After a bottom-third season, the new coach's team landed about where expected ({{< meta cfb.ca_bad >}} points, interval {{< meta cfb.ca_bad_ci >}}).
 :::
 
 ::: {.so-what}
-- **If your coach just left for a better job, expect year 1 to be rough:** about {{< meta cfb.ca_left >}} points per game below the team's recent form, against {{< meta cfb.ca_stay >}} when a school made the change itself.
-- **Firing a coach after a bad season isn't a quick fix, but it isn't a setback either:** the new coach's first team usually plays about as well as the last two seasons said it would.
-- **A coach's offense comes with him.** How pass-heavy his new team is tracks his old team (correlation {{< meta cfb.ca_style_r >}}) more than the program's own last season ({{< meta cfb.ca_style_r_prog >}}), so plan the roster around his system, not the old one.
+- When a coach leaves for another head job, year 1 is usually the hard one: about {{< meta cfb.ca_left >}} points per game below recent form, against {{< meta cfb.ca_stay >}} for other changes.
+- After a bad season, a new coach's first team usually plays about as well as the last two seasons said it would.
+- A coach's offense comes with him. How pass-heavy his new team is tracks his old team (correlation {{< meta cfb.ca_style_r >}}) more than the program's own last season ({{< meta cfb.ca_style_r_prog >}}). Plan the roster around his system.
 :::
 
 ## Every coaching change since {{< meta cfb.ca_first_season >}}
@@ -93,9 +93,9 @@ In a new head coach's first season, FBS teams finished {{< meta cfb.ca_all >}} p
 
 ## Why the reason for the change matters
 
-When a school fires a coach after a bad season, the team's recent results already include whatever went wrong, and the next season tends to look like them: teams coming off a bottom-third season landed {{< meta cfb.ca_bad >}} points per game against expectation ({{< meta cfb.ca_bad_n >}} changes, interval {{< meta cfb.ca_bad_ci >}}), and {{< meta cfb.ca_bad_beat >}} beat it. A coach who leaves for another head-coaching job usually leaves a good team behind, and often takes assistants and players with him; those teams fell {{< meta cfb.ca_left >}} points short ({{< meta cfb.ca_left_n >}} changes, interval {{< meta cfb.ca_left_ci >}}). Changes that weren't a departure for another FBS head job fell {{< meta cfb.ca_stay >}} short ({{< meta cfb.ca_stay_n >}}, interval {{< meta cfb.ca_stay_ci >}}).
+When a school fires a coach after a bad season, the team's recent results already include whatever went wrong. The next season tends to look like them: teams coming off a bottom-third season landed {{< meta cfb.ca_bad >}} points per game against expectation ({{< meta cfb.ca_bad_n >}} changes, interval {{< meta cfb.ca_bad_ci >}}), and {{< meta cfb.ca_bad_beat >}} beat it. A coach who leaves for another head-coaching job usually leaves a good team behind, and often takes assistants and players with him. Those teams fell {{< meta cfb.ca_left >}} points short ({{< meta cfb.ca_left_n >}} changes, interval {{< meta cfb.ca_left_ci >}}). Changes that weren't a departure for another FBS head job fell {{< meta cfb.ca_stay >}} short ({{< meta cfb.ca_stay_n >}}, interval {{< meta cfb.ca_stay_ci >}}).
 
-The drop is larger in the Group of Five ({{< meta cfb.ca_g5 >}} points, interval {{< meta cfb.ca_g5_ci >}}) than in the Power conferences ({{< meta cfb.ca_power >}}, {{< meta cfb.ca_power_ci >}}), and larger for first-time head coaches ({{< meta cfb.ca_first >}}, {{< meta cfb.ca_first_ci >}}) than for coaches who had run an FBS program before ({{< meta cfb.ca_exp >}}, {{< meta cfb.ca_exp_ci >}}). For scale, teams that kept their coach missed their own expectation by {{< meta cfb.ca_sd >}} points per game in a typical season, so a coaching change shifts the odds without deciding anything.
+The drop is larger in the Group of Five ({{< meta cfb.ca_g5 >}} points, interval {{< meta cfb.ca_g5_ci >}}) than in the Power conferences ({{< meta cfb.ca_power >}}, {{< meta cfb.ca_power_ci >}}). It is also larger for first-time head coaches ({{< meta cfb.ca_first >}}, {{< meta cfb.ca_first_ci >}}) than for coaches who had run an FBS program before ({{< meta cfb.ca_exp >}}, {{< meta cfb.ca_exp_ci >}}). These drops are small beside the {{< meta cfb.ca_sd >}} points per game a team that kept its coach typically misses its own expectation by in a season.
 
 ## This season's first-year coaches
 
