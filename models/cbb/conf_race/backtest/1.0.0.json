@@ -1,0 +1,196 @@
+{
+  "run_id": "3bf56a812fee",
+  "model": "cbb_conf_race",
+  "version": "1.0.0",
+  "kind": "full",
+  "ran_at": "2026-12-18T23:26:08Z",
+  "code_sha": "be2cb5097e7c6a168ae356a25dd8ed96a8403697",
+  "lockfile": "3b749cc42d1da793",
+  "preregistered_at": "2026-12-18",
+  "spec": {
+    "preregistered_at": "2026-12-18",
+    "module": "models/cbb/conf_race/backtest.py",
+    "target": "Each team's final share of its conference's regular-season title, for each Monday from January 1 to March 10 of the test season on which its conference had games left",
+    "decision_dates": "Each Monday. The fold's decision date is May 1, after the regular season, because chances are made through it; each uses that season's games strictly before its Monday and only the schedule of the games after. The spread is read as of October 31 before the season.",
+    "splits": {
+      "type": "walk_forward",
+      "first_test": 2026,
+      "last_test": 2026,
+      "train_window": null,
+      "first_train": 2021,
+      "predictor_lag": 0,
+      "train_until": "-1:10-31",
+      "decision": "05-01",
+      "resolve": "05-01",
+      "fast_folds": 1
+    },
+    "seasons": "2021 only seeds 2022's prior. 2022 to 2025 are development seasons (cbb/tournament/race_develop.py, through the development loader). 2026 is the test: no 2026 conference race has been scored. 2027 is being played.",
+    "rows": "One per team, conference and Monday with conference games left.",
+    "group_by": "none: rows are team-Mondays; the interval resamples conference-seasons",
+    "block": "block",
+    "baselines": [
+      "coin",
+      "leader"
+    ],
+    "baseline_definitions": {
+      "coin": "the same simulation with every game left a coin flip (the standings and the schedule alone)",
+      "leader": "the title shared among the teams level on the best conference winning percentage that Monday"
+    },
+    "primary_metric": "brier",
+    "bootstrap": 2000,
+    "seed": 7,
+    "pass_gate": {
+      "beats_baseline": "coin",
+      "ci_excludes_zero": true
+    },
+    "gate_decided": "Matt, 2026-12-18 (left to the recommendation): beat the coin-flip baseline, with the 90% interval of the Brier difference (per team row, resampled by conference-season) excluding zero. Coin is the stronger baseline: it knows the standings and the schedule. On the four development seasons together the statistic is -0.0071 (90% interval -0.0103 to -0.0039); one season at a time it clears in 2023, 2024 and 2025 and not in 2022 (-0.0050, -0.0124 to +0.0025), so a single test season passes about three times in four. Kept strict: the pooled evidence is strong, and a miss publishes the chances as experimental with the reason, not hidden.",
+    "secondary": "Reported, not gating (the module's `secondary`): the Brier score summed per race, by month, and the chance given to the eventual champion.",
+    "too_good": 0.015,
+    "too_good_note": "The development seasons ran 0.031 (2025) to 0.039 (2022) per team row; below 0.015 on one season would mean a leak.",
+    "not_applicable": {
+      "label_permutation": "A simulation from a rating model: its chances for the test season come from that season's own results before each Monday, not from labels learned on the training seasons. The check that it reads no later game is the rating's scramble test (tests/test_cbb_model.py) and race.py reading only the schedule of games left."
+    },
+    "known_hindsight": "Seasons before 2026-11-24 come from the source as it stands now (revision_safe: false). The schedule of games left is the games that were played, so a game cancelled after the Monday is missing from that Monday's simulation.",
+    "reproduction": "Deterministic (closed-form ridge, seeded simulation). Official runs happen in CI.",
+    "vault": {
+      "seasons": [],
+      "note": "2026 is the registered test and 2027 is being played.",
+      "accesses": 0
+    }
+  },
+  "folds": [
+    2026
+  ],
+  "evaluation": {
+    "metric": "brier",
+    "n": 3153,
+    "point": 0.029597160492390934,
+    "baselines": {
+      "coin": {
+        "value": 0.037553635914439644,
+        "paired": {
+          "est": -0.00795647542204871,
+          "ci90": [
+            -0.013525404239697593,
+            -0.0027474563118264584
+          ],
+          "n": 3153,
+          "blocks": 31,
+          "bootstrap": 2000,
+          "seed": 7
+        }
+      },
+      "leader": {
+        "value": 0.04525584099799133,
+        "paired": {
+          "est": -0.015658680505600393,
+          "ci90": [
+            -0.02539529986505158,
+            -0.0065835145686754205
+          ],
+          "n": 3153,
+          "blocks": 31,
+          "bootstrap": 2000,
+          "seed": 7
+        }
+      }
+    },
+    "by_fold": {
+      "2026": 0.029597160492390934
+    },
+    "secondary": {
+      "races": 267,
+      "brier_per_race": {
+        "point": 0.3495125357022795,
+        "coin": 0.4434704645626524,
+        "leader": 0.5344257178526841
+      },
+      "by_month": {
+        "Jan": {
+          "races": 124,
+          "point": 0.5127428181975734,
+          "coin": 0.6294258815768439,
+          "leader": 0.7286962365591398
+        },
+        "Feb": {
+          "races": 124,
+          "point": 0.2229326547258833,
+          "coin": 0.30583805658091034,
+          "leader": 0.39784946236559143
+        },
+        "Mar": {
+          "races": 19,
+          "point": 0.11032044157894735,
+          "coin": 0.12809924771929823,
+          "leader": 0.15789473684210525
+        }
+      },
+      "chance_given_champion": 0.5900921883360085
+    }
+  },
+  "gate": {
+    "checks": {
+      "beats_baseline": true,
+      "min_skill": true,
+      "ci_excludes_zero": true
+    },
+    "passed": true,
+    "gap": 0.00795647542204871,
+    "per_baseline": {
+      "coin": {
+        "gap": 0.00795647542204871,
+        "ci90_low": 0.0027474563118264584
+      }
+    }
+  },
+  "leakage": {
+    "timestamp": {
+      "passed": true,
+      "folds": [
+        {
+          "fold": 2026,
+          "fit_max_available_at": "2025-10-31 00:00:00",
+          "train_until": "2025-10-31 00:00:00",
+          "predict_max_available_at": "2026-05-01 00:00:00",
+          "decision_date": "2026-05-01 00:00:00",
+          "passes": true
+        }
+      ]
+    },
+    "future_poisoning": {
+      "passed": true,
+      "cutoff": "2026-05-01 00:00:00",
+      "n": 3153
+    },
+    "label_permutation": {
+      "passed": true,
+      "not_applicable": "A simulation from a rating model: its chances for the test season come from that season's own results before each Monday, not from labels learned on the training seasons. The check that it reads no later game is the rating's scramble test (tests/test_cbb_model.py) and race.py reading only the schedule of games left."
+    },
+    "too_good": {
+      "passed": true,
+      "brier": 0.029597160492390934,
+      "bound": 0.015,
+      "direction": "must stay above"
+    },
+    "entity_overlap": {
+      "passed": true,
+      "not_applicable": "group_by: none: rows are team-Mondays; the interval resamples conference-seasons"
+    },
+    "universe": {
+      "passed": true,
+      "predicted": 3153,
+      "scored": 3153,
+      "no_outcome": 0,
+      "note": "entities without an outcome (retired, injured, too few pitches) can't be scored; they're counted here so survivorship is visible"
+    }
+  },
+  "passed": true,
+  "primary": {
+    "metric": "brier",
+    "point": 0.029597160492390934,
+    "coin": 0.037553635914439644,
+    "leader": 0.04525584099799133
+  },
+  "revision_safe": false,
+  "approximate_tables": []
+}
