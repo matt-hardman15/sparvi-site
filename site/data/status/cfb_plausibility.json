@@ -159,31 +159,31 @@
    "tool": "Portal board",
    "name": "entrant counts match the boards, and shares and percentiles are in range",
    "ok": true,
-   "detail": "2027: 600 entrants, 2026: 1,352 entrants"
+   "detail": "2027: 602 entrants, 2026: 1,352 entrants"
   },
   {
    "tool": "Portal board",
    "name": "announced players have a date, no filing and no destination, and the counts agree",
    "ok": true,
-   "detail": "2027: 59 announced, 2026: 0 announced"
+   "detail": "2027: 61 announced, 2026: 0 announced"
   },
   {
    "tool": "Portal board",
    "name": "every similar player's level is Power, G5 or FCS, none is left out, and none is below the entrant's own level",
    "ok": true,
-   "detail": "2,247 similar players with a level"
+   "detail": "2,250 similar players with a level"
   },
   {
    "tool": "Portal board",
    "name": "seasons left is the eligibility clock minus seasons in college, only in windows under the rule",
    "ok": true,
-   "detail": "599 players with an estimate, 1 confirmed by hand"
+   "detail": "601 players with an estimate, 1 confirmed by hand"
   },
   {
    "tool": "Portal board",
    "name": "the value index is on a stated scale, inside its range, and its total over seasons left adds up",
    "ok": true,
-   "detail": "325 players with an index"
+   "detail": "326 players with an index"
   },
   {
    "tool": "Portal board",
@@ -201,7 +201,7 @@
    "tool": "Portal board",
    "name": "yards rebuilt from the fit model's share carry that share, and the board says how their range has held",
    "ok": true,
-   "detail": "12,322 players on both of a program's lists"
+   "detail": "12,310 players on both of a program's lists"
   },
   {
    "tool": "Portal board",
@@ -231,7 +231,7 @@
    "tool": "Portal board",
    "name": "a program's returning room holds together: nobody who is on the board, shares and ranges inside 0 to 1 and in order, recruits by name only, and the model's standing stated",
    "ok": true,
-   "detail": "3,235 players shown"
+   "detail": "3,234 players shown"
   },
   {
    "tool": "Portal board",
@@ -255,7 +255,7 @@
    "tool": "Portal board",
    "name": "player records match the board and the page registry",
    "ok": true,
-   "detail": "1,952 players in 2 window(s)"
+   "detail": "1,954 players in 2 window(s)"
   },
   {
    "tool": "Portal board",
@@ -273,7 +273,7 @@
    "tool": "Portal board",
    "name": "a projected percentile sits inside its range, on a board that says how the range has held",
    "ok": true,
-   "detail": "3,013 projected components"
+   "detail": "3,021 projected components"
   },
   {
    "tool": "Portal board",
@@ -285,7 +285,7 @@
    "tool": "Portal board",
    "name": "Nobody is listed as transferring on the strength of his name alone, unless someone has checked him",
    "ok": true,
-   "detail": "2027: 15 of 1,704 players linked by name alone, each reviewed; 2 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Tucker McDonald (QB at Connecticut; the roster player is QB at UConn, id 5077806); 2027: Iyioluwa Adekoya (EDGE at Murray State; the roster player is DL at McNeese, id 5154946)"
+   "detail": "2027: 15 of 1,706 players linked by name alone, each reviewed; 2 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Tucker McDonald (QB at Connecticut; the roster player is QB at UConn, id 5077806); 2027: Iyioluwa Adekoya (EDGE at Murray State; the roster player is DL at McNeese, id 5154946)"
   }
  ]
 }
