@@ -1,14 +1,14 @@
-"""The day's chart images for posting on X and Bluesky (HAB-8, PLAN-growth-2027): each a finding written into a 1200x675
+"""The day's chart images for posting on X (HAB-8, PLAN-growth-2027): each a finding written into a 1200x675
 image with the credit inside, the post's text, alt text and the tagged link for the reply.
 
     python site/build/post_kit.py              # writes posts/<day>/<name>/ (gitignored, never part of the site)
 
 writes, for each candidate that today's data supports:
 
-    image.png   1200x675 (X and Bluesky both show 16:9 whole): the finding as the title, the chart, the credit
-    post.txt    the post, at most 280 characters (X's limit; Bluesky's is 300), with no link: the link goes in a reply
-    alt.txt     the image's description, for both sites' alt text
-    reply.txt   the page's address tagged for each site (scripts/utm.py), for the reply under the post
+    image.png   1200x675 (X shows 16:9 whole): the finding as the title, the chart, the credit
+    post.txt    the post, at most 280 characters (X's limit), with no link: the link goes in a reply
+    alt.txt     the image's description, for X's alt text
+    reply.txt   the page's address tagged for X (scripts/utm.py), for the reply under the post
 
 Candidates (basketball, while its season runs): the tournament bubble (bubble), the closest conference title race
 (race), and today's closest game between two top-100 teams (game). Every name and number is read from the committed
@@ -43,7 +43,7 @@ SIZE = (1200, 675)
 TEAL, FIELD, BETTER = "#0f5257", "#c9c7bf", "#eb6834"
 POST_MAX = 280
 CLOSE = 0.15                 # a game is close when the favorite's chance is under 65%
-REPLY_SITES = ("x", "bluesky")
+REPLY_SITES = ("x",)
 
 
 def pct(p: float) -> str:

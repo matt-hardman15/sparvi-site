@@ -35,7 +35,7 @@ def size(png):
     return struct.unpack(">II", png.read_bytes()[16:24])
 
 
-def test_each_candidate_writes_a_post_sized_for_x_and_bluesky(tmp_path):
+def test_each_candidate_writes_a_post_sized_for_x(tmp_path):
     made = pk.build(data_with_everything(tmp_path), tmp_path / "posts")
     assert sorted(d.name for d in made) == ["bubble", "game", "race"]
     for d in made:
@@ -43,7 +43,7 @@ def test_each_candidate_writes_a_post_sized_for_x_and_bluesky(tmp_path):
         assert 0 < len(post) <= 280 and "http" not in post and "odds" not in post.lower()
         assert size(d / "image.png") == (1200, 675) and (d / "alt.txt").read_text(encoding="utf-8").strip()
         reply = (d / "reply.txt").read_text(encoding="utf-8")
-        assert "utm_source=x" in reply and "utm_source=bluesky" in reply
+        assert reply.startswith("x: https://sparvi.io/") and "utm_source=x" in reply
     race = (tmp_path / "posts" / made[0].parent.name / "race" / "post.txt").read_text(encoding="utf-8")
     assert "41%" in race and "38%" in race and "140 conference games left" in race
 

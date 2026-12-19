@@ -3,7 +3,7 @@
     python scripts/utm.py /cbb/three-point-luck/ three-point-luck
     https://sparvi.io/cbb/three-point-luck/?utm_source=x&utm_medium=social&utm_campaign=three-point-luck
 
-A third argument names another place the link is going (GROWTH-3, the team share kit): `bluesky` (HAB-8), `reddit`, or `outreach` for a
+A third argument names another place the link is going (GROWTH-3, the team share kit): `reddit`, or `outreach` for a
 link sent to a writer by email. X is the default. Never put these parameters on a link inside the site: an internal link with a campaign on it
 would be counted as a visit from X. A path may carry its own query and fragment (a tool's view state); both are kept.
 """
@@ -14,7 +14,7 @@ import sys
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 BASE = "https://sparvi.io"
-SOURCES = {"x": "social", "bluesky": "social", "reddit": "social", "outreach": "email"}       # where a link is posted -> its medium
+SOURCES = {"x": "social", "reddit": "social", "outreach": "email"}       # where a link is posted -> its medium
 SOURCE, MEDIUM = "x", SOURCES["x"]
 CAMPAIGN = re.compile(r"[a-z0-9][a-z0-9-]{0,59}")
 
@@ -37,7 +37,7 @@ def tagged(path: str, campaign: str, source: str = SOURCE) -> str:
 
 if __name__ == "__main__":
     if len(sys.argv) not in (3, 4):
-        sys.exit("usage: python scripts/utm.py <path> <campaign> [x|bluesky|reddit|outreach]")
+        sys.exit("usage: python scripts/utm.py <path> <campaign> [x|reddit|outreach]")
     try:
         print(tagged(*sys.argv[1:]))
     except ValueError as e:
