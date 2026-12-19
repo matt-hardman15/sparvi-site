@@ -9,7 +9,7 @@ Sparvi counts visits, and it sends a weekly email to people who ask for it. You 
 
 ## Counting visits {#analytics}
 
-**Umami and Cloudflare.** Sparvi counts visits with [Umami](https://umami.is) and [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/). Neither sets cookies, fingerprints your browser, or follows you to other sites. Together they record, only as totals: which pages are read, the site that sent you (a search engine, X, a link), your rough country and device type, how fast pages load, which tool controls get used and the option picked, and clicks on links that leave the site. They never record what you type into a search box, and there are no session recordings.
+**Umami and Cloudflare.** Sparvi counts visits with [Umami](https://umami.is) and [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/). Neither sets cookies, fingerprints your browser, or follows you to other sites. Together they record, only as totals: which pages are read, the site that sent you (a search engine, X, a link), your rough country and device type, how fast pages load, which tool controls get used and the option picked, clicks on links that leave the site, and the page an email sign-up was sent from (never the address). They never record what you type into a search box, and there are no session recordings.
 
 One exception to "only as totals": if you arrived from a link Sparvi emailed you, the link carries a short tag for your program or publication, your browser keeps that tag (in local storage, not a cookie), and Umami labels your later visits with it so Sparvi can tell whether the email was useful. Clearing your browser's site data removes it.
 

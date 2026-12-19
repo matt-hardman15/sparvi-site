@@ -144,6 +144,10 @@ $endif$
       var a = e.target.closest && e.target.closest("a[href]");
       if (a && a.host && a.host !== location.host) track("outbound", { host: a.host, url: (a.host + a.pathname).slice(0, 200) });
     }, true);
+    // LIST-REACH: which page a sign-up came from. The page only, never the address typed.
+    document.addEventListener("submit", function (e) {
+      if (e.target.closest && e.target.closest(".signup")) track("signup", { page: location.pathname.slice(0, 200) });
+    }, true);
     document.addEventListener("change", function (e) {
       var el = e.target;
       if (el.tagName === "SELECT") track("control", { control: labelOf(el), value: (el.options[el.selectedIndex] || {}).text || "" });
