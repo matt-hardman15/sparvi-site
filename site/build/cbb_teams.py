@@ -57,7 +57,7 @@ def _table(head: list[str], rows: list[list[str]]) -> str:
 def summary(t: dict, n: int, label: str, through: str) -> str:
     """By rule: record, net rating and rank, then the stronger side of the ball by rank."""
     side = ("offense", t["off"], t["off_rank"]) if t["off_rank"] <= t["def_rank"] else ("defense", t["def"], t["def_rank"])
-    return (f"{t['team']} ({t['conf']}) is {t['w']}–{t['l']} in {label} through {long_day(through)}. Its net rating is {sgn(t['net'])} "
+    return (f"{t['team']} ({t['conf']}) is {t['w']}–{t['l']} in {label} through {long_day(through)}. Its Sparvi Rating is {sgn(t['net'])} "
             f"points per 100 possessions against an average Division I team, {ordinal(t['rank'])} of {n}. "
             f"Its {side[0]} ranks higher: {sgn(side[1])}, {ordinal(side[2])}.")
 
@@ -77,10 +77,10 @@ def poll_sentence(t: dict, ap_date: str | None) -> str:
         return ""
     ap, rank = t.get("ap"), t["rank"]
     if not ap:
-        return (f"It is not in the AP Top 25 of {long_day(ap_date)}" + (f"; Sparvi's net rating has it {ordinal(rank)}." if rank <= 25 else "."))
+        return (f"It is not in the AP Top 25 of {long_day(ap_date)}" + (f"; the Sparvi Rating has it {ordinal(rank)}." if rank <= 25 else "."))
     k = abs(ap - rank)
     gap = "the same place" if k == 0 else f"{k} place{'s' if k > 1 else ''} {'higher' if rank < ap else 'lower'}"
-    return f"The AP poll of {long_day(ap_date)} ranks it {ordinal(ap)}; Sparvi's net rating has it {ordinal(rank)}, {gap}."
+    return f"The AP poll of {long_day(ap_date)} ranks it {ordinal(ap)}; the Sparvi Rating has it {ordinal(rank)}, {gap}."
 
 
 def titles(t: dict, label: str, n: int, ap_date: str | None = None) -> tuple[str, str]:
@@ -94,7 +94,7 @@ def titles(t: dict, label: str, n: int, ap_date: str | None = None) -> tuple[str
               f"{name} basketball ranking, {label}: {ordinal(t['rank'])}", f"{name} basketball {label}: {rk}, {t['w']}–{t['l']}", f"{name} basketball {label}: {rk}"] if t["w"] + t["l"] else []
     opts = [*played, f"{name} basketball ranking and ratings, {label}", f"{name} basketball ranking, {label}", f"{name} basketball {label}", name]
     title = next(x for x in opts if len(x) <= TITLE_BUDGET)
-    lead = f"{name} is {t['w']}–{t['l']} in {label}: {ordinal(t['rank'])} of {n} in Sparvi's net rating ({sgn(t['net'])})"
+    lead = f"{name} is {t['w']}–{t['l']} in {label}: {ordinal(t['rank'])} of {n} in the Sparvi Rating ({sgn(t['net'])})"
     poll = "" if ap_date is None else f", No. {t['ap']} in the AP poll" if t.get("ap") else ", not in the AP Top 25"
     sides = f". Offense {ordinal(t['off_rank'])}, defense {ordinal(t['def_rank'])}" if t["w"] + t["l"] else ""
     descs = [lead + poll + sides + tail for tail in (". Every result and the games still to play.", ". Results and schedule.", ".")] if sides else []
@@ -200,7 +200,7 @@ def body(t: dict, games: list, slugs: dict, mates: list[dict], n: int, label: st
            '<a href="/cbb/tools/team-ratings.html#method">How the ratings work</a></p>',
            "<h2>Ratings</h2>",
            _table(["Measure", "", "Rating", "Rank"],
-                  [["Net", "Points per 100 possessions better than an average team", sgn(t["net"]), f"{t['rank']} of {n}"],
+                  [["Sparvi Rating", "Offense plus defense: points per 100 possessions better than an average team", sgn(t["net"]), f"{t['rank']} of {n}"],
                    ["Offense", "Points scored above average per 100 possessions", sgn(t["off"]), f"{t['off_rank']} of {n}"],
                    ["Defense", "Points prevented above average per 100 possessions", sgn(t["def"]), f"{t['def_rank']} of {n}"],
                    ["Tempo", "Possessions per 40 minutes against an average opponent", f"{t['tempo']:.1f}", "—"]]),
@@ -221,12 +221,12 @@ def body(t: dict, games: list, slugs: dict, mates: list[dict], n: int, label: st
     if mates:
         out.append(f'<h2>{e(t["conf"])}</h2><p class="note">{conf_link(t["conf"], "Standings and ratings for the conference")}</p>'
                    '<ul class="team-index">' + "".join(
-            f'<li><a href="/{path(m["slug"])}/">{e(m["team"])}</a> <span class="muted">{m["w"]}–{m["l"]} · {ordinal(m["rank"])} in net rating</span></li>'
+            f'<li><a href="/{path(m["slug"])}/">{e(m["team"])}</a> <span class="muted">{m["w"]}–{m["l"]} · {ordinal(m["rank"])} in the Sparvi Rating</span></li>'
             for m in mates) + "</ul>")
     if ap_date:
         out.append(f'<p class="note">The AP rank is the Associated Press Top 25 of {e(long_day(ap_date))}, a weekly vote of writers and '
                    "broadcasters; it is shown for comparison and is not part of the rating. Sparvi's rank is this team's place among all "
-                   f"{n} Division I teams by net rating.</p>")
+                   f"{n} Division I teams by Sparvi Rating.</p>")
     out.append(f'<p class="note">Ratings and records run through the games of {e(long_day(through))} and are refit each morning. '
                f"The ratings count games between two Division I teams with possessions recorded ({t['games']} of this team's games so far); "
                "the record counts every game with a score. Opponents outside Division I have no page. "
@@ -264,10 +264,10 @@ def build(data: Path) -> list[dict]:
                                    team_line(tfield, t["id"]), cr.team_line(races, t, cc.name(t["conf"]), f"/{cc.path(t['conf'])}/")),
                       "ld": jsonld.sports_team(u, t["team"], "Basketball", t["conf"]),
                       "og": {"title": t["team"], "kicker": f"College basketball · {label}", "sub": f"{t['conf']} · {t['w']}–{t['l']}",
-                             "stats": [("Net rating", sgn(t["net"])), ("Rank", f"{t['rank']} of {n}")]}})
+                             "stats": [("Sparvi Rating", sgn(t["net"])), ("Rank", f"{t['rank']} of {n}")]}})
     blocks = "".join(
         f"<h2>{conf_link(conf)}</h2><ul class=\"team-index\">" + "".join(
-            f'<li><a href="/{path(t["slug"])}/">{e(t["team"])}</a> <span class="muted">{t["w"]}–{t["l"]} · {ordinal(t["rank"])} in net rating</span></li>'
+            f'<li><a href="/{path(t["slug"])}/">{e(t["team"])}</a> <span class="muted">{t["w"]}–{t["l"]} · {ordinal(t["rank"])} in the Sparvi Rating</span></li>'
             for t in sorted(ts, key=lambda t: t["rank"])) + "</ul>"
         for conf, ts in sorted(by_conf.items()))
     pages.append({"path": PREFIX.rstrip("/"), "title": f"College basketball teams {label}", "h1": "College basketball teams",
@@ -275,7 +275,7 @@ def build(data: Path) -> list[dict]:
                           "and a page of ratings and results for each.",
                   "og": {"title": "College basketball teams", "kicker": f"College basketball · {label}",
                          "sub": f"All {n} Division I teams by conference, with ratings and results."},
-                  "body": f'<p>All {n} Division I men\'s teams, by conference, in order of net rating through {e(long_day(through))}. '
+                  "body": f'<p>All {n} Division I men\'s teams, by conference, in order of Sparvi Rating through {e(long_day(through))}. '
                           'Each team has a page with its ratings and results; the '
                           '<a href="/cbb/tools/team-ratings.html">ratings table</a> compares them all, and each conference has a page of '
                           '<a href="/cbb/conferences/">standings and ratings</a>.</p>' + blocks})

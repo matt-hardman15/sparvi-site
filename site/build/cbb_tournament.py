@@ -163,7 +163,7 @@ def build(data: Path) -> list[dict]:
     summary = (f"If the {season} NCAA tournament field were picked by Sparvi's ratings today, {link(best)} would be the first team in. "
                f"The last {WORD[BUBBLE_IN]} at-large teams in would be {and_list([link(r) for r in last_in])}; the first {WORD[BUBBLE_IN]} out, "
                f"{and_list([link(r) for r in first_out[:BUBBLE_IN]])}. Ratings through {e(long_day(through))}, refit each morning.")
-    head = ["Rank", "Team", "Conference", "Record", f"Vs. top {TOP}", "Net", "In as"]
+    head = ["Rank", "Team", "Conference", "Record", f"Vs. top {TOP}", "Sparvi Rating", "In as"]
     rows = [_row(r, "Best in conference" if r["how"] == "leader" else "At-large") for r in f["field"]]
     bubble = ([_row(r, f"Last {WORD[BUBBLE_IN]} in") for r in last_in] + [_row(r, f"{ordinal(r['k'])} out") for r in first_out])
     body = (f'<p class="kicker">College basketball · {e(label)}</p>'
@@ -173,11 +173,11 @@ def build(data: Path) -> list[dict]:
             '<h2 id="bubble">The bubble</h2>'
             + _table(head, bubble)
             + f'<p class="caption">The last {WORD[BUBBLE_IN]} at-large teams in the ratings\' field and the first {WORD[BUBBLE_OUT]} out, in order of '
-            "net rating. A conference's best-rated team is in whatever its rank, so a team can be out while a lower-rated team is in.</p>"
+            "Sparvi Rating. A conference's best-rated team is in whatever its rank, so a team can be out while a lower-rated team is in.</p>"
             f'<h2 id="field">The field: {n} teams</h2>'
             + _table(head, rows)
             + f'<p class="caption">{f["n_conf"]} teams are their conference\'s best-rated team; the other {f["n_at"]} are the best-rated of '
-            f"the rest. Rank is the team's place among all {f['n_teams']} Division I teams by net rating, the points per 100 possessions it "
+            f"the rest. Rank is the team's place among all {f['n_teams']} Division I teams by Sparvi Rating, the points per 100 possessions it "
             f"is better than an average team. Vs. top {TOP} is its record against teams ranked in the top {TOP} today.</p>"
             + history(data)
             + '<h2 id="how">How the field is chosen</h2>'

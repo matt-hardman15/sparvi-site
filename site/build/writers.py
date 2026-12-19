@@ -5,7 +5,7 @@ Derived numbers only: Sparvi's own ratings and ranks, never the source's raw dat
 CollegeBasketballData.com allow no bulk redistribution; nflverse is credited). No baseball (its data license is
 noncommercial and the writers' page does not offer it). Each row carries the date its numbers run through.
 
-    docs/writers/sparvi-cbb-team-ratings.csv   rank, team, conference, record, net, offense, defense, tempo
+    docs/writers/sparvi-cbb-team-ratings.csv   rank, team, conference, record, Sparvi Rating, offense, defense, tempo
     docs/writers/sparvi-cfb-power-ratings.csv  rank, team, conference, power, adjusted offense and defense EPA/play
     docs/writers/sparvi-nfl-team-efficiency.csv team, net, adjusted offense and defense EPA/play
 
@@ -45,7 +45,7 @@ def cbb(data: Path) -> str | None:
     d = _load(f)
     rows = [[t["rank"], t["team"], t["conf"], f"{t['w']}-{t['l']}", t["net"], t["off"], t["def"], t["tempo"], d["through"]]
             for t in sorted(d["teams"], key=lambda t: (t["rank"], t["team"]))]
-    return _csv(["rank", "team", "conference", "record", "net_rating", "offense_rating", "defense_rating", "tempo", "through"], rows)
+    return _csv(["rank", "team", "conference", "record", "sparvi_rating", "offense_rating", "defense_rating", "tempo", "through"], rows)
 
 
 def _latest(data: Path, sport: str) -> tuple[dict, int] | None:

@@ -28,7 +28,7 @@ def ratings() -> Static:
     n, top = len(teams), teams[0]
     best_off = min(teams, key=lambda t: t["off_rank"])
     best_def = min(teams, key=lambda t: t["def_rank"])
-    summary = (f"{_team(top)} has the best net rating of the {n} Division I men's teams in {esc(meta['season_label'])}: "
+    summary = (f"{_team(top)} has the best Sparvi Rating of the {n} Division I men's teams in {esc(meta['season_label'])}: "
                f"{signed_minus(top['net'])} points per 100 possessions against an average team. "
                f"{_team(best_off)} has the best offense ({signed_minus(best_off['off'])}) and {_team(best_def)} the best defense "
                f"({signed_minus(best_def['def'])}). The ratings count {meta['games']:,} games; home court is worth "
@@ -37,14 +37,14 @@ def ratings() -> Static:
         ranked = [t for t in teams if t.get("ap") is not None]
         both = sum(1 for t in ranked if t["rank"] <= 25)
         one = next((t for t in ranked if t["ap"] == 1), None)
-        summary += (f" Of the {len(ranked)} teams in the AP Top 25 of {long_date(d['ap_date'])}, {both} are in the top 25 by net rating"
+        summary += (f" Of the {len(ranked)} teams in the AP Top 25 of {long_date(d['ap_date'])}, {both} are in the top 25 by Sparvi Rating"
                     + (f"; the AP's No. 1, {_team(one)}, is {_ordinal(one['rank'])}." if one else "."))
-    cols = [("Rank", ""), ("Team", "l"), ("Conference", "l"), ("Record", ""), ("AP", ""), ("Net", ""), ("Offense", ""), ("Defense", ""), ("Tempo", ""), ("Games", "")]
+    cols = [("Rank", ""), ("Team", "l"), ("Conference", "l"), ("Record", ""), ("AP", ""), ("Sparvi Rating", ""), ("Offense", ""), ("Defense", ""), ("Tempo", ""), ("Games", "")]
     rows = [[str(t["rank"]), _team(t), esc(t["conf"]), _record(t), "" if t.get("ap") is None else str(t["ap"]),
              signed_minus(t["net"]), signed_minus(t["off"]), signed_minus(t["def"]),
              num(t["tempo"]), str(t["games"])] for t in teams[:ROWS]]
     return Static(summary, d["through"], cols, rows, asof_label="Through the games of",
-                  caption=f"The top {len(rows)} of {n} teams by net rating. The full table, by conference, loads with the page.")
+                  caption=f"The top {len(rows)} of {n} teams by Sparvi Rating. The full table, by conference, loads with the page.")
 
 
 def expected(a: dict, b: dict, site: str, league: dict) -> dict:
@@ -70,7 +70,7 @@ def matchup() -> Static:
                f"{esc(fav['team'])} by {num(abs(x['margin']))}, with a total of {num(x['total'])} points over about {num(x['poss'], 0)} possessions. "
                f"{esc(a['team'])} wins {num(100 * x['p_a'], 0)}% of the time and {esc(b['team'])} {num(100 * (1 - x['p_a']), 0)}%. "
                f"Pick any two of the {len(d['teams'])} Division I teams and a site to see the same for them.")
-    cols = [("Team", "l"), ("Conference", "l"), ("Record", ""), ("Net", ""), ("Offense", ""), ("Defense", ""), ("Tempo", ""), ("Rank", "")]
+    cols = [("Team", "l"), ("Conference", "l"), ("Record", ""), ("Sparvi Rating", ""), ("Offense", ""), ("Defense", ""), ("Tempo", ""), ("Rank", "")]
     rows = [[_team(t), esc(t["conf"]), _record(t), signed_minus(t["net"]), signed_minus(t["off"]), signed_minus(t["def"]), num(t["tempo"]),
              f"{t['rank']} of {len(d['teams'])}"] for t in sorted((a, b), key=lambda t: t["rank"])]
     return Static(summary, meta["through"], cols, rows, asof_label="From the ratings through")

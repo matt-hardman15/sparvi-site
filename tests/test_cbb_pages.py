@@ -115,10 +115,10 @@ def test_ap_rank_is_shown_beside_sparvis_and_labeled(built):
 
 def test_poll_sentence_by_rule():
     d = "2026-11-30"
-    assert ct.poll_sentence({"ap": 4, "rank": 1}, d) == "The AP poll of November 30, 2026 ranks it 4th; Sparvi's net rating has it 1st, 3 places higher."
+    assert ct.poll_sentence({"ap": 4, "rank": 1}, d) == "The AP poll of November 30, 2026 ranks it 4th; the Sparvi Rating has it 1st, 3 places higher."
     assert ct.poll_sentence({"ap": 2, "rank": 3}, d).endswith("has it 3rd, 1 place lower.")
     assert ct.poll_sentence({"ap": 5, "rank": 5}, d).endswith("has it 5th, the same place.")
-    assert ct.poll_sentence({"ap": None, "rank": 11}, d) == "It is not in the AP Top 25 of November 30, 2026; Sparvi's net rating has it 11th."
+    assert ct.poll_sentence({"ap": None, "rank": 11}, d) == "It is not in the AP Top 25 of November 30, 2026; the Sparvi Rating has it 11th."
     assert ct.poll_sentence({"ap": None, "rank": 80}, d) == "It is not in the AP Top 25 of November 30, 2026."
     assert ct.poll_sentence({"ap": 3, "rank": 2}, None) == "" and ct.rank_line({"ap": 3, "rank": 2}, 365, None) == "Sparvi rating #2 of 365"
     assert ct.rank_line({"ap": 19, "rank": 12}, 365, d) == "AP #19 (Nov 30) · Sparvi rating #12 of 365"
