@@ -1,6 +1,6 @@
 name: weekly-email
 
-# The weekly ratings email (REV-6). Writes the email from the committed site data and saves it in Kit as a DRAFT.
+# The weekly email (REV-6, BULLETIN). Writes the email from the committed site data and saves it in Kit as a DRAFT.
 # It never sends: the draft is read and sent by hand in Kit. Nothing is written when no rating page has a week an
 # earlier email did not cover. Commits nothing.
 # By hand: `check` asks Kit only who the key belongs to (plan, whether sending is set up); `print` shows the email in
@@ -8,13 +8,13 @@ name: weekly-email
 
 on:
   schedule:
-    - cron: "0 15 * 1-2,9-12 3"   # Wednesdays Sep-Feb, the day after the NFL refresh (college football refreshes Sun/Mon)
+    - cron: "0 15 * 1-4,9-12 3"   # Wednesdays Sep-Apr: football through its finals, basketball through the tournament
   workflow_dispatch:
     inputs:
       mode:
-        description: "check = test the key; print = show the email in the log; draft = save it in Kit as a draft"
+        description: "check = test the key; print = show the email in the log; draft = save it in Kit as a draft; redraft = write it over the newest unsent weekly draft"
         type: choice
-        options: [check, print, draft]
+        options: [check, print, draft, redraft]
         default: check
 
 permissions:
@@ -33,6 +33,11 @@ jobs:
       MODE: ${{ github.event_name == 'schedule' && 'draft' || inputs.mode }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          # The basketball movers compare with the ratings published a week earlier, read from git: the history,
+          # with file contents fetched only for the few commits read.
+          fetch-depth: 0
+          filter: blob:none
 
       # The runner's own Python 3.12: the script uses the standard library only.
       - name: Test the key (plan and sending set-up; no address is printed)
@@ -46,3 +51,7 @@ jobs:
       - name: Save this week's email in Kit as a draft
         if: env.MODE == 'draft' && github.ref == 'refs/heads/main'
         run: python3 scripts/weekly_email.py --draft
+
+      - name: Write this week's email over the newest unsent weekly draft (never a sent or scheduled one)
+        if: env.MODE == 'redraft' && github.ref == 'refs/heads/main'
+        run: python3 scripts/weekly_email.py --redraft

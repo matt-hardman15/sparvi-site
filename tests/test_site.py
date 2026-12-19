@@ -329,7 +329,7 @@ def act_me(p):
 
 
 def act_cbb_hub(p):
-    assert p.locator(".card-link").count() >= 1 and "net rating" in p.text_content("main")
+    assert p.locator(".card-link").count() >= 1 and "Sparvi Rating" in p.text_content("main")
 
 
 def act_cbb_ratings(p):
@@ -478,7 +478,7 @@ def act_cbb_teams_index(p):
 
 def act_cbb_conference(p):
     """CBB-CONF: a conference page is plain HTML: summary, one row a team linking its page, and every other conference."""
-    assert "ACC" in p.locator("h1").text_content() and "net rating" in p.text_content(".page-summary")
+    assert "ACC" in p.locator("h1").text_content() and "Sparvi Rating" in p.text_content(".page-summary")
     assert p.locator("#standings + .s-table-wrap tbody tr").count() >= 10 and p.locator("table.s-table a[href*='/cbb/teams/']").count() >= 10
     assert p.locator("ul.team-index a[href*='/cbb/conferences/']").count() >= 25 and p.locator("script[src*='plot']").count() == 0
     # CBB-CONF-RACE: the title race once the daily export has written races.json; one row a team of the race, none before.
@@ -520,7 +520,7 @@ def act_cbb_conferences_index(p):
 
 def act_cbb_team(p):
     """CBB-PAGES-1b: a team page is plain HTML: summary, ratings, results, and links to opponents' pages."""
-    assert "Duke" in p.locator("h1").text_content() and "net rating" in p.text_content(".page-summary")
+    assert "Duke" in p.locator("h1").text_content() and "Sparvi Rating" in p.text_content(".page-summary")
     assert p.locator("table.s-table").count() >= 2 and p.locator("table.s-table a[href*='/cbb/teams/']").count() >= 3
     assert p.locator("a[href*='/cbb/tools/team-ratings.html']").count() >= 1 and p.locator("script[src*='plot']").count() == 0
     # CBB-PLAYERS: once the players' addresses are published, the table links each one's page: plain HTML with his seasons.
@@ -1458,6 +1458,12 @@ def act_cfb_index(p):
     assert p.locator(".team-div h4", has_text="SEC").count() == 1
 
 
+def act_newsletter(p):
+    # BULLETIN-PAGE: the email's own page carries the one sign-up form, and the footer links it from every page.
+    assert p.locator("form[action*='app.kit.com'] input[type=email]").count() == 1
+    assert p.locator("footer a[href$='/newsletter/']").count() >= 1
+
+
 def act_writers(p):
     # HAB-4: each file the page offers downloads as a CSV with a header and rows; every model is cited with its version.
     links = p.locator("a[href$='.csv']").evaluate_all("els => els.map(e => e.href)")
@@ -1840,6 +1846,7 @@ PAGES = [
     ("privacy", "/privacy/", None),
     ("staffs", "/staffs/", None),
     ("writers", "/writers/", act_writers),
+    ("newsletter", "/newsletter/", act_newsletter),
     ("me", "/me/", act_me),
     ("status", "/status.html", act_status),
 ]

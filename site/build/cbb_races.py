@@ -79,7 +79,7 @@ def conference_section(conf: str, members: list[dict], rec: dict, races: dict | 
         f"<p>{e(sentence(race, names, short))}</p>",
         table(["Team", "Conf", "Chance to win the title"], rows),
         f'<p class="note">Chances as of the morning of {e(long_day(races["on"]))}, from {races["sims"]:,} simulations of the {e(short)} '
-        "conference games left, each game's chance from Sparvi's team ratings with home court. A team finishes first with the best "
+        "conference games left, each game's chance from the Sparvi Rating with home court. A team finishes first with the best "
         "conference winning percentage; teams level share the title, and the conference's own tiebreakers are not applied. "
         "Conference tournaments are not part of the race. The ratings are treated as exact, so an early-season favorite's chance "
         f"is less certain than it reads.{e(cal_s)}{exp} "

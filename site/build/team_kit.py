@@ -173,7 +173,7 @@ def cbb_chart(t: dict, ratings: dict, label: str, out: Path) -> None:
     ax.axhline(0, color=ps.MUTED, lw=0.8, ls="--", zorder=2)
     ax.axvline(0, color=ps.MUTED, lw=0.8, ls="--", zorder=2)
     ax.scatter([t["off"]], [t["def"]], s=70, color=TEAL, edgecolor="white", lw=1, zorder=5)
-    ax.annotate(f"{t['team']}\nnet {ct.sgn(t['net'])}, {ct.ordinal(t['rank'])} of {n}", (t["off"], t["def"]), textcoords="offset points",
+    ax.annotate(f"{t['team']}\nSparvi Rating {ct.sgn(t['net'])}, {ct.ordinal(t['rank'])} of {n}", (t["off"], t["def"]), textcoords="offset points",
                 xytext=(10, 0), ha="left", va="center", fontsize=9.5, fontweight="bold", color=TEAL,
                 path_effects=[pe.withStroke(linewidth=3, foreground="white")])
     ax.set_xlabel("Offense: points scored above average per 100 possessions")

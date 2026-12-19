@@ -157,7 +157,7 @@ def body(name: str, mine: list[dict], lead: list[str], team: dict | None, mates:
            f"Shooting figures are left out under {ct.MIN_ATTEMPTS} attempts.</p>"]
     if team and last["current"]:
         out += [f'<h2 id="team">{e(last["team_name"])} this season</h2>',
-                f'<p>{school(last)} is {team["w"]}–{team["l"]} and {ordinal(team["rank"])} of {team["n"]} Division I teams in net rating '
+                f'<p>{school(last)} is {team["w"]}–{team["l"]} and {ordinal(team["rank"])} of {team["n"]} Division I teams in the Sparvi Rating '
                 f'({ct.sgn(team["net"])} points per 100 possessions against an average team).</p>']
         if mates:
             out.append('<h3>Teammates</h3><ul class="team-index">' + "".join(f'<li><a href="/{PREFIX}{path}/">{e(n)}</a></li>' for n, path in mates) + "</ul>")
