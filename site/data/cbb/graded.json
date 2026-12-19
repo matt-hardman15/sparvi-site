@@ -1,11 +1,11 @@
 {
  "season": 2027,
  "first": "2026-11-26",
- "through": "2026-12-17",
- "games": 518,
- "days": 16,
- "forecasts": 563,
- "pending": 45,
+ "through": "2026-12-18",
+ "games": 539,
+ "days": 17,
+ "forecasts": 646,
+ "pending": 107,
  "voided": 0,
  "versions": [
   "1.0.0"
@@ -17,34 +17,34 @@
    "key": "all",
    "group": "all",
    "label": "All games",
-   "games": 518,
-   "days": 16,
+   "games": 539,
+   "days": 17,
    "thin": false,
-   "mae": 9.001,
-   "mae_ratings": 9.099,
-   "mae_prior": 9.905,
-   "mae_home": 13.161,
+   "mae": 9.209,
+   "mae_ratings": 9.305,
+   "mae_prior": 10.163,
+   "mae_home": 13.402,
    "edge_ratings": {
-    "est": 0.099,
-    "lo": -0.006,
-    "hi": 0.26
+    "est": 0.096,
+    "lo": -0.004,
+    "hi": 0.249
    },
    "edge_prior": {
-    "est": 0.904,
-    "lo": 0.687,
-    "hi": 1.147
+    "est": 0.953,
+    "lo": 0.751,
+    "hi": 1.214
    },
    "edge_home": {
-    "est": 4.16,
-    "lo": 2.836,
-    "hi": 6.028
+    "est": 4.193,
+    "lo": 2.915,
+    "hi": 5.966
    },
-   "bias": -0.702,
-   "inside80": 0.784,
-   "fav_won": 0.753,
-   "p_fav": 0.767,
-   "log_loss": 0.46,
-   "total_mae": 13.544
+   "bias": -0.849,
+   "inside80": 0.774,
+   "fav_won": 0.751,
+   "p_fav": 0.768,
+   "log_loss": 0.457,
+   "total_mae": 13.601
   },
   {
    "key": "2026-11",
@@ -83,136 +83,136 @@
    "key": "2026-12",
    "group": "month",
    "label": "December 2026",
-   "games": 434,
-   "days": 13,
+   "games": 455,
+   "days": 14,
    "thin": false,
-   "mae": 8.843,
-   "mae_ratings": 8.974,
-   "mae_prior": 9.742,
-   "mae_home": 13.282,
+   "mae": 9.097,
+   "mae_ratings": 9.223,
+   "mae_prior": 10.055,
+   "mae_home": 13.563,
    "edge_ratings": {
-    "est": 0.131,
-    "lo": 0.009,
-    "hi": 0.333
+    "est": 0.126,
+    "lo": 0.011,
+    "hi": 0.31
    },
    "edge_prior": {
-    "est": 0.9,
-    "lo": 0.694,
-    "hi": 1.162
+    "est": 0.958,
+    "lo": 0.742,
+    "hi": 1.282
    },
    "edge_home": {
-    "est": 4.44,
-    "lo": 2.89,
-    "hi": 6.803
+    "est": 4.466,
+    "lo": 2.973,
+    "hi": 6.563
    },
-   "bias": -1.247,
-   "inside80": 0.795,
-   "fav_won": 0.765,
-   "p_fav": 0.772,
-   "log_loss": 0.447,
-   "total_mae": 13.528
+   "bias": -1.395,
+   "inside80": 0.782,
+   "fav_won": 0.763,
+   "p_fav": 0.773,
+   "log_loss": 0.444,
+   "total_mae": 13.597
   },
   {
    "key": "non-conference",
    "group": "type",
    "label": "Non-conference games",
-   "games": 439,
-   "days": 15,
+   "games": 459,
+   "days": 17,
    "thin": false,
-   "mae": 8.998,
-   "mae_ratings": 9.135,
-   "mae_prior": 10.029,
-   "mae_home": 13.529,
+   "mae": 9.231,
+   "mae_ratings": 9.359,
+   "mae_prior": 10.293,
+   "mae_home": 13.785,
    "edge_ratings": {
-    "est": 0.137,
-    "lo": 0.026,
-    "hi": 0.296
+    "est": 0.128,
+    "lo": 0.017,
+    "hi": 0.269
    },
    "edge_prior": {
-    "est": 1.032,
-    "lo": 0.7,
-    "hi": 1.348
+    "est": 1.063,
+    "lo": 0.733,
+    "hi": 1.391
    },
    "edge_home": {
-    "est": 4.531,
-    "lo": 3.207,
-    "hi": 6.256
+    "est": 4.554,
+    "lo": 3.263,
+    "hi": 6.343
    },
-   "bias": -0.728,
-   "inside80": 0.793,
-   "fav_won": 0.761,
-   "p_fav": 0.781,
-   "log_loss": 0.439,
-   "total_mae": 13.617
+   "bias": -0.868,
+   "inside80": 0.78,
+   "fav_won": 0.758,
+   "p_fav": 0.782,
+   "log_loss": 0.436,
+   "total_mae": 13.707
   },
   {
    "key": "conference",
    "group": "type",
    "label": "Conference games",
-   "games": 79,
+   "games": 80,
    "days": 12,
    "thin": false,
-   "mae": 9.016,
-   "mae_ratings": 8.902,
-   "mae_prior": 9.212,
-   "mae_home": 11.116,
+   "mae": 9.087,
+   "mae_ratings": 8.998,
+   "mae_prior": 9.413,
+   "mae_home": 11.209,
    "edge_ratings": {
-    "est": -0.114,
-    "lo": -0.372,
-    "hi": 0.419
+    "est": -0.089,
+    "lo": -0.352,
+    "hi": 0.451
    },
    "edge_prior": {
-    "est": 0.197,
-    "lo": -0.459,
-    "hi": 1.575
+    "est": 0.326,
+    "lo": -0.394,
+    "hi": 1.896
    },
    "edge_home": {
-    "est": 2.1,
-    "lo": 0.953,
-    "hi": 4.829
+    "est": 2.122,
+    "lo": 0.981,
+    "hi": 4.809
    },
-   "bias": -0.559,
-   "inside80": 0.734,
-   "fav_won": 0.709,
-   "p_fav": 0.69,
-   "log_loss": 0.579,
-   "total_mae": 13.137
+   "bias": -0.736,
+   "inside80": 0.738,
+   "fav_won": 0.713,
+   "p_fav": 0.692,
+   "log_loss": 0.575,
+   "total_mae": 12.994
   }
  ],
  "calibration": [
   {
    "lo": 0.5,
    "hi": 0.6,
-   "games": 97,
+   "games": 100,
    "predicted": 0.547,
-   "won": 0.495
+   "won": 0.48
   },
   {
    "lo": 0.6,
    "hi": 0.7,
-   "games": 104,
-   "predicted": 0.651,
-   "won": 0.673
+   "games": 109,
+   "predicted": 0.65,
+   "won": 0.661
   },
   {
    "lo": 0.7,
    "hi": 0.8,
-   "games": 93,
+   "games": 96,
    "predicted": 0.749,
-   "won": 0.72
+   "won": 0.729
   },
   {
    "lo": 0.8,
    "hi": 0.9,
-   "games": 85,
-   "predicted": 0.85,
-   "won": 0.8
+   "games": 86,
+   "predicted": 0.849,
+   "won": 0.802
   },
   {
    "lo": 0.9,
    "hi": 1.0,
-   "games": 139,
-   "predicted": 0.969,
+   "games": 148,
+   "predicted": 0.97,
    "won": 0.986
   }
  ],
@@ -399,34 +399,46 @@
   },
   {
    "date": "2026-12-17",
-   "games": 1,
-   "mae": 19.74,
+   "games": 14,
+   "mae": 14.866,
    "to_date": {
-    "games": 518,
-    "mae": 9.001,
-    "mae_ratings": 9.099,
-    "mae_prior": 9.905,
-    "mae_home": 13.161
+    "games": 531,
+    "mae": 9.135,
+    "mae_ratings": 9.226,
+    "mae_prior": 10.042,
+    "mae_home": 13.338
+   }
+  },
+  {
+   "date": "2026-12-18",
+   "games": 8,
+   "mae": 14.137,
+   "to_date": {
+    "games": 539,
+    "mae": 9.209,
+    "mae_ratings": 9.305,
+    "mae_prior": 10.163,
+    "mae_home": 13.402
    }
   }
  ],
  "market": {
-  "games": 518,
-  "days": 16,
+  "games": 539,
+  "days": 17,
   "share": 1.0,
-  "mae_line": 8.659,
-  "mae": 9.001,
+  "mae_line": 8.874,
+  "mae": 9.209,
   "forecast_minus_line": {
-   "est": 0.341,
-   "lo": 0.163,
-   "hi": 0.479
+   "est": 0.335,
+   "lo": 0.165,
+   "hi": 0.467
   }
  },
  "season_label": "2026–27",
  "model": {
   "model": "cbb_team_rating",
   "version": "1.0.0",
-  "label": "College basketball team rating v1.0.0"
+  "label": "Sparvi Rating (college basketball team rating) v1.0.0"
  },
  "backtest": {
   "version": "1.0.0",

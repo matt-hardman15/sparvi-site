@@ -1,9 +1,9 @@
 {
  "season": 2027,
  "season_label": "2026–27",
- "through": "2026-12-17",
+ "through": "2026-12-18",
  "teams": 365,
- "games": 1946,
+ "games": 1978,
  "league_efficiency": 107.4,
  "league_tempo": 68.5,
  "home_court_points": 3.1,
@@ -42,16 +42,16 @@
   "WCC"
  ],
  "matchup": {
-  "efficiency": 107.36,
-  "tempo": 68.477,
-  "home_court": 2.26,
+  "efficiency": 107.392,
+  "tempo": 68.485,
+  "home_court": 2.257,
   "margin_sd": 11.51
  },
  "ap_date": "2026-12-14",
  "model": {
   "model": "cbb_team_rating",
   "version": "1.0.0",
-  "label": "College basketball team rating v1.0.0",
+  "label": "Sparvi Rating (college basketball team rating) v1.0.0",
   "state": "validated"
  }
 }
