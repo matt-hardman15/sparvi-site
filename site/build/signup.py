@@ -6,7 +6,8 @@ left, so off always means the bytes the other steps wrote.
 
 With an `action` (the address the email provider's form posts to), one plain HTML form goes on:
   - every team page (`<sport>/teams/<slug>/`), and
-  - every tool page (a page in the Tools menu or under `<sport>/tools/`),
+  - every tool page (a page in the Tools menu or under `<sport>/tools/`), and
+  - the email's own page, /newsletter/ (BULLETIN-PAGE),
 directly above the page's "Keep going" block, or at the end of <main> on a page without one. ads.py runs next and puts
 a page's last ad unit below the form. Never on a page of an excluded sport (the list ads.py uses: baseball, by folder
 or by the data a page reads), never on a noindex page, About, `/me/` or `/status/`.
@@ -37,6 +38,7 @@ BEGIN, END = "<!-- signup -->", "<!-- /signup -->"
 BLOCK = re.compile(re.escape(BEGIN) + ".*?" + re.escape(END) + r"\n?", re.S)
 KEEP_GOING = "<!-- keep-going -->"
 TEAM = re.compile(r"^(?:nfl|cfb|cbb)/teams/[a-z0-9-]+/index\.html$")
+NEWSLETTER = "newsletter/index.html"
 
 
 def load_config(path: Path = CONFIG) -> dict:
@@ -67,7 +69,7 @@ def allowed(rel_path: str, page: str, *, tools: list[str], exclude_sports=()) ->
     if re.search(r'<meta\s+name="robots"\s+content="[^"]*noindex', page):
         return False
     parts = rel_path.split("/")
-    return bool(TEAM.match(rel_path)) or rel_path in tools or (parts[0] in ads.SPORTS and len(parts) == 3 and parts[1] == "tools")
+    return bool(TEAM.match(rel_path)) or rel_path == NEWSLETTER or rel_path in tools or (parts[0] in ads.SPORTS and len(parts) == 3 and parts[1] == "tools")
 
 
 def form(cfg: dict) -> str:
@@ -116,7 +118,7 @@ def run(out: Path, cfg: dict, tools: list[str]) -> list[str]:
 def main() -> int:
     cfg = load_config()
     done = run(OUT, cfg, ads.menu())
-    print(f"signup: ON: the form on {len(done)} team and tool pages" if is_on(cfg) else "signup: off (site/_signup.yml): no form")
+    print(f"signup: ON: the form on {len(done)} team, tool and newsletter pages" if is_on(cfg) else "signup: off (site/_signup.yml): no form")
     return 0
 
 

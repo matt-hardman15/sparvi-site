@@ -23,7 +23,7 @@ There are no ads on Sparvi, and it uses no ad network.
 
 ## The weekly email {#email}
 
-Team and tool pages have a form for the weekly ratings email. Nothing is sent until you press its button; then your browser sends the address you typed to [Kit](https://kit.com), the service that sends the email, and Kit emails you a link to confirm it. The address is used for that email and nothing else, and it is never sold or shared. Every email has a link that stops them, and Kit records whether an email was opened and which of its links were clicked.
+Team pages, tool pages and [the email's own page](/newsletter/) have a form for the weekly email. Nothing is sent until you press its button; then your browser sends the address you typed to [Kit](https://kit.com), the service that sends the email, and Kit emails you a link to confirm it. The address is used for that email and nothing else, and it is never sold or shared. Every email has a link that stops them, and Kit records whether an email was opened and which of its links were clicked.
 
 ## Hosting
 
