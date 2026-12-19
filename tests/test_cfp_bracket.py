@@ -108,10 +108,17 @@ def test_from_export_seeds_by_the_committee_and_waits_for_the_field():
                           {"seasonType": "regular", "homeTeam": "T01", "awayTeam": "T02", "neutralSite": False, "completed": True,
                            "homePoints": 10.0, "awayPoints": 20.0, "startDate": "2026-11-20T01:00:00.000Z"}])
     d = B.from_export(sel, power, games, MODEL, 2026, "v", "s", None)
-    assert [t["team"] for t in d["teams"]] == FIELD and d["week"] == 16 and d["through"] == "2026-12-20"
+    assert [t["team"] for t in d["teams"]] == FIELD and d["week"] == 16
+    assert d["through"] == "2026-12-19", "01:00 UTC on the 20th kicked off on the evening of the 19th, US time"
     assert reach(d)["T09"][0] == 1 and d["teams"][0]["power"] == POWER["T01"]
     assert B.from_export({**sel, "final": False}, power, games, MODEL, 2026, "v", "s", None) is None
     assert B.from_export(sel, power, games, MODEL, 2027, "v", "s", None) is None
+
+
+def test_a_games_day_is_its_us_day_not_its_utc_date():
+    assert B.game_day("2026-12-19T01:00:00.000Z") == "2026-12-18", "Friday 7 pm Central"
+    assert B.game_day("2026-12-20T00:30:00.000Z") == "2026-12-19", "Saturday 6:30 pm Central"
+    assert B.game_day("2026-12-19T17:00:00.000Z") == "2026-12-19" and B.game_day("2026-12-19T17:00:00+00:00") == "2026-12-19"
 
 
 def test_the_page_and_sections_say_what_the_file_says(tmp_path):

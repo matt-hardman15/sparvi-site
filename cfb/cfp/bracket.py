@@ -18,7 +18,18 @@ is summed), not simulated, so a rerun on the same data gives the same file.
 """
 from __future__ import annotations
 
+from datetime import datetime, timedelta
+
 from cfb.adjusted_ratings.matchup import expected
+
+UTC_TO_GAME_DAY = timedelta(hours=6)   # the US game day, as basketball's (cbb/ratings/model.py): kickoff in UTC less six hours
+
+
+def game_day(start) -> str:
+    """The US (Central) day of a kickoff given in UTC: a Friday 7 pm Central game is 01:00 UTC on Saturday, and its day
+    is Friday."""
+    t = datetime.fromisoformat(str(start).replace("Z", "+00:00"))
+    return (t - UTC_TO_GAME_DAY).date().isoformat()
 
 ROUNDS = ["Quarterfinals", "Semifinals", "Title game", "Champion"]     # what a team's `reach` list gives, in order
 GAME_ROUNDS = ["First round", "Quarterfinal", "Semifinal", "Title game"]
@@ -144,7 +155,7 @@ def from_export(sel: dict, power, games, model: dict, season: int, version: str,
     po = games[(games["seasonType"] == "postseason") & games["homeTeam"].isin(field) & games["awayTeam"].isin(field)]
     listed = [{"home": g.homeTeam, "away": g.awayTeam, "neutral": bool(g.neutralSite), "completed": bool(g.completed),
                "home_points": None if not g.completed else int(g.homePoints), "away_points": None if not g.completed else int(g.awayPoints),
-               "date": str(g.startDate)[:10]} for g in po.sort_values("startDate").itertuples()]
+               "date": game_day(g.startDate)} for g in po.sort_values("startDate").itertuples()]
     done = [g["date"] for g in listed if g["completed"]]
     return document(field, {t: float(now[t]) for t in field}, listed, model, season=season, week=week, version=version,
                     status=status, through=max(done) if done else None, record=record)
