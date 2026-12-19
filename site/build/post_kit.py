@@ -116,7 +116,7 @@ def bubble(data: Path) -> dict | None:
     post = (f"If the at-large teams were picked by the Sparvi Rating alone, the last four in today would be "
             f"{_names([r['team'] for r in last])}. First four out: {_names([r['team'] for r in out])}. "
             f"{last[-1]['team']} is in by {gap:.1f} points per 100 possessions.")
-    alt = (f"Bar chart of the Sparvi Rating for the last four at-large teams in the ratings' tournament field "
+    alt = (f"Dot chart of the Sparvi Rating for the last four at-large teams in the ratings' tournament field "
            f"({', '.join(f'{r['team']} {sgn(r['net'])}' for r in last)}) and the first four out "
            f"({', '.join(f'{r['team']} {sgn(r['net'])}' for r in out)}), through {through}.")
 
