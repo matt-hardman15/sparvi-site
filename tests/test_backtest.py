@@ -138,6 +138,22 @@ def test_no_worse_than_gate_reads_the_worse_end_of_the_interval():
         runner.gate(ev, {"no_worse_than": "seed", "margin": 0.02, "beats_baseline": "seed"})
 
 
+def test_no_worse_than_gate_can_also_ask_for_better_calibrated_favorites():
+    ev = {"metric": "brier", "point": 0.034, "baselines": {"champion": {"value": 0.0344, "paired": {"est": -0.0004, "ci90": [-0.001, 0.0002]}}},
+          "favorite_calibration": {"point": 0.029, "champion": 0.037}}
+    g = {"no_worse_than": "champion", "margin": 0.0005, "favorites_better_calibrated": True}
+    assert runner.gate(ev, g)["passed"]
+    ev["favorite_calibration"]["point"] = 0.04
+    r = runner.gate(ev, g)
+    assert not r["passed"] and r["checks"] == {"no_worse_than": True, "favorites_better_calibrated": False}
+
+
+def test_favorite_calibration_reads_only_the_favorites():
+    p = [0.1, 0.2, 0.85, 0.85, 0.97, 0.97]
+    y = [1, 1, 1, 0, 1, 1]                      # the underdogs' misses don't count
+    assert abs(metrics.favorite_calibration(p, y) - (2 * 0.35 + 2 * 0.03) / 4) < 1e-12
+
+
 def test_gate_against_several_baselines_needs_every_one():
     ev = {"metric": "recall", "point": 0.30, "baselines": {
         "a": {"value": 0.20, "paired": {"est": 0.10, "ci90": [0.04, 0.16]}},

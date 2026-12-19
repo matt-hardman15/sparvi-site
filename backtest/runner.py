@@ -90,6 +90,8 @@ def evaluate(df: pd.DataFrame, spec: dict, segments: bool = True) -> dict:
     if given:
         out["partial_r"] = metrics.partial_bootstrap(df.reset_index(drop=True), "point", given.pop(), "y", block,
                                                      n=spec.get("bootstrap", 2000), seed=spec.get("seed", 7))
+    if (spec.get("pass_gate") or {}).get("favorites_better_calibrated"):
+        out["favorite_calibration"] = {c: metrics.favorite_calibration(df[c], df["y"]) for c in ["point", *spec["baselines"]]}
     noise = (spec.get("pass_gate") or {}).get("calibration_noise")
     if noise:   # F4's calibration gate: the ECE must sit below what perfect calibration shows on these rows by chance
         out["ece_noise"] = metrics.ece_noise(df["point"], q=noise.get("quantile", 0.9), draws=noise.get("draws", 2000),
@@ -116,9 +118,14 @@ def gate(ev: dict, g: dict) -> dict:
         base = ev["baselines"][g["no_worse_than"]]
         gap = sign * base["paired"]["est"]
         lo = min(sign * base["paired"]["ci90"][0], sign * base["paired"]["ci90"][1])
-        ok = lo >= -float(g["margin"])
-        return {"checks": {"no_worse_than": ok}, "passed": ok, "gap": gap,
-                "per_baseline": {g["no_worse_than"]: {"gap": gap, "ci90_low": lo}}, "margin": float(g["margin"])}
+        checks = {"no_worse_than": lo >= -float(g["margin"])}
+        out = {"per_baseline": {g["no_worse_than"]: {"gap": gap, "ci90_low": lo}}, "margin": float(g["margin"])}
+        if g.get("favorites_better_calibrated"):
+            # CBB-RACE-UNC (Matt, Dec 18 2026): and the favorites' calibration error is lower than the baseline's.
+            fc = ev["favorite_calibration"]
+            checks["favorites_better_calibrated"] = fc["point"] < fc[g["no_worse_than"]]
+            out["favorite_calibration"] = fc
+        return {"checks": checks, "passed": all(checks.values()), "gap": gap, **out}
     if g.get("partial_given"):
         if g.get("beats_baseline"):
             raise ValueError("a gate has partial_given or beats_baseline, not both")

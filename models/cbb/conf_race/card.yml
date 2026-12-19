@@ -49,7 +49,17 @@ limits: 'Games postponed and never played are not in the schedule the simulation
   teams share the title, which is how the outcome is scored too. Betting lines are never an input.'
 backtest:
   preregistered_at: '2026-12-18'
-  module: models/cbb/conf_race/backtest.py
+  candidate: 1.1.0
+  candidate_spec: 'The ratings'' uncertainty carried into the simulation (CBB-RACE-UNC): each simulation gives every
+    team one offset to its rating, kept for all its games left, normal with standard deviation 5 / sqrt(1 + g / 15)
+    points of neutral-court margin, g the team''s counted games before the day (cbb/tournament/race_unc.py). Chosen on
+    2022-2025 only, leave one season out (cbb/tournament/output/race_unc_development.json): the same setting in three
+    of four folds. race.py is unchanged until this test passes; the report is written as 1.1.0 and does not validate
+    the published version.'
+  module: models/cbb/conf_race/candidate.py
+  code:
+  - cbb/tournament/race_unc.py
+  - models/cbb/conf_race/candidate.py
   target: Each team's final share of its conference's regular-season title, for each Monday from January 1 to March
     10 of the test season on which its conference had games left
   decision_dates: Each Monday. The fold's decision date is May 1, after the regular season, because chances are
@@ -72,23 +82,38 @@ backtest:
   group_by: 'none: rows are team-Mondays; the interval resamples conference-seasons'
   block: block
   baselines:
+  - champion
   - coin
   - leader
   baseline_definitions:
+    champion: 1.0.0's chance for the same row (models/cbb/conf_race/backtest.py, the published simulation)
     coin: the same simulation with every game left a coin flip (the standings and the schedule alone)
     leader: the title shared among the teams level on the best conference winning percentage that Monday
   primary_metric: brier
   bootstrap: 2000
   seed: 7
   pass_gate:
-    beats_baseline: coin
-    ci_excludes_zero: true
+    no_worse_than: champion
+    margin: 0.0005
+    favorites_better_calibrated: true
   gate_decided: 'Matt, 2026-12-18 (left to the recommendation): beat the coin-flip baseline, with the 90% interval
     of the Brier difference (per team row, resampled by conference-season) excluding zero. Coin is the stronger
     baseline: it knows the standings and the schedule. On the four development seasons together the statistic is
     -0.0071 (90% interval -0.0103 to -0.0039); one season at a time it clears in 2023, 2024 and 2025 and not in
     2022 (-0.0050, -0.0124 to +0.0025), so a single test season passes about three times in four. Kept strict: the
     pooled evidence is strong, and a miss publishes the chances as experimental with the reason, not hidden.'
+  candidate_gate_decided: 'Matt, 2026-12-18: the candidate replaces 1.0.0 if it is no worse on the Brier score (the
+    worse end of the 90% interval of candidate minus 1.0.0 below +0.0005) and its favorites are better calibrated
+    (backtest/metrics.py favorite_calibration: over rows given more than 80%, in bins to 90%, 95% and 100%, the
+    row-weighted |mean given - share won|, lower than 1.0.0''s). The reason for the change is calibration, so the test
+    asks for it; the Brier gain is small and its development interval includes zero. On the development seasons, leave
+    one season out: Brier difference -0.00037 (90% interval -0.00099 to +0.00021: inside the margin); favorites''
+    calibration error about 0.029 against 0.037 for 1.0.0 (teams given 80-90% won 89% of the time, 1.0.0''s 78%).'
+  amended: '2026-12-18 (Matt), after 1.0.0''s official run passed (Brier 0.0296 vs 0.0376 for coin flips): the block
+    now tests candidate 1.1.0. Before: module models/cbb/conf_race/backtest.py, baselines coin and leader, gate
+    beats_baseline coin with ci_excludes_zero (1.0.0''s report, backtest/1.0.0.json, stands). Now: module
+    models/cbb/conf_race/candidate.py, champion added as the first baseline, the gate above. Splits, rows, metric,
+    bootstrap and leakage settings unchanged.'
   secondary: 'Reported, not gating (the module''s `secondary`): the Brier score summed per race, by month, and the
     chance given to the eventual champion.'
   too_good: 0.015

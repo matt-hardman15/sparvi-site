@@ -59,6 +59,22 @@ def ece(p, y, bins: int = 10) -> float:
     return float(sum(r["n"] * abs(r["predicted"] - r["observed"]) for r in t) / n)
 
 
+FAVORITE_EDGES = (0.8, 0.9, 0.95, 1.0)
+
+
+def favorite_calibration(p, y, edges=FAVORITE_EDGES) -> float:
+    """How far a model's favorites are from how often they came true: rows the model gives more than edges[0], in the
+    bins (edges[i], edges[i+1]], the row-weighted mean |mean predicted - mean observed| (lower is better). CBB-RACE-UNC
+    (Matt, Dec 18 2026): a candidate whose reason is calibration is judged on it."""
+    d = pd.DataFrame({"p": np.asarray(p, float), "y": np.asarray(y, float)})
+    d = d[d["p"] > edges[0]]
+    if d.empty:
+        return float("nan")
+    b = pd.cut(d["p"], list(edges), include_lowest=False)
+    g = d.groupby(b, observed=True).agg(n=("y", "size"), predicted=("p", "mean"), observed=("y", "mean"))
+    return float((g["n"] * (g["predicted"] - g["observed"]).abs()).sum() / g["n"].sum())
+
+
 def ece_noise(p, q: float = 0.9, draws: int = 2000, seed: int = 7, bins: int = 10) -> dict:
     """The ECE that perfectly calibrated predictions would show on these same rows: outcomes drawn as Bernoulli(p),
     `draws` times. Returns the q-quantile (the calibration gate's bar) and the median."""
