@@ -1,10 +1,10 @@
 {
-  "run_id": "d51b15dc21ca",
+  "run_id": "16b7f42d25ed",
   "model": "cfb_system_fit",
   "version": "2.0.14",
   "kind": "stored",
-  "ran_at": "2026-12-18T22:33:12Z",
-  "code_sha": "c114fcd64602b8aa30906210fa7b0f6b67026caf",
+  "ran_at": "2026-12-19T13:17:01Z",
+  "code_sha": "2476334ec92d4bb73a4a814eda8beff6c2eccc4f",
   "lockfile": "3b749cc42d1da793",
   "preregistered_at": "2026-11-15",
   "spec": {
