@@ -19,7 +19,7 @@ Name Sparvi and link the page the number came from, for example: *Source: Sparvi
 
 | Number | Where it is | Cite it as | Status |
 |---|---|---|---|
-| College basketball team rating: net, offense, defense and tempo for every Division I team, refit each morning | [Team ratings](/cbb/tools/team-ratings.html), each [team page](/cbb/teams/) | Sparvi's college basketball rating | {{< meta models.cbb_team_rating >}}, {{< meta models.cbb_team_rating_status >}} |
+| The Sparvi Rating, college basketball's team rating (offense plus defense), with offense, defense and tempo for every Division I team, refit each morning | [Team ratings](/cbb/tools/team-ratings.html), each [team page](/cbb/teams/) | the Sparvi Rating (college basketball) | {{< meta models.cbb_team_rating >}}, {{< meta models.cbb_team_rating_status >}} |
 | College football power rating, every FBS team | [Team ratings](/cfb/tools/team-ratings.html), each [team page](/cfb/teams/) | Sparvi's college football power rating | {{< meta models.cfb_power_rating >}}, {{< meta models.cfb_power_rating_status >}} |
 | College Football Playoff chances | [Playoff chances](/cfb/playoff/) | Sparvi's playoff chances, from its power rating | Built on the power rating above |
 | NFL opponent-adjusted efficiency | [Team efficiency](/nfl/tools/team-efficiency.html), each [team page](/nfl/teams/) | Sparvi's opponent-adjusted EPA per play | {{< meta models.nfl_team_efficiency >}}, {{< meta models.nfl_team_efficiency_status >}} |

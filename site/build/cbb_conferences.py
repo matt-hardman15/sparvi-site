@@ -89,7 +89,7 @@ def _names(xs: list[str]) -> str:
 def lead_sentence(order: list[dict], rec: dict, short: str) -> str:
     """Who leads conference play, or that it has not started."""
     if not any(sum(rec[t["id"]]) for t in order):
-        return f"No {short} team has played a conference game yet, so the table below is in order of net rating."
+        return f"No {short} team has played a conference game yet, so the table below is in order of Sparvi Rating."
     first = rec[order[0]["id"]]
     tied = [t for t in order if rec[t["id"]] == first]
     who = _names([t["team"] for t in tied]) if len(tied) <= 3 else f"{len(tied)} teams"
@@ -99,7 +99,7 @@ def lead_sentence(order: list[dict], rec: dict, short: str) -> str:
 def summary(c: dict, n: int, n_conf: int, label: str) -> str:
     short, top, k = name(c["conf"]), c["top"], len(c["teams"])
     inside = sum(1 for t in c["teams"] if t["rank"] <= 100)
-    return (f"{top['team']} has the best net rating in the {short} in {label}: {sgn(top['net'])} points per 100 possessions against an "
+    return (f"{top['team']} has the best Sparvi Rating in the {short} in {label}: {sgn(top['net'])} points per 100 possessions against an "
             f"average team, {ordinal(top['rank'])} of {n} in Division I. The conference's {k} teams average {sgn(round(c['avg'], 1))}, "
             f"{ordinal(c['rank'])} of {n_conf} conferences, and {inside} of them {'is' if inside == 1 else 'are'} in the top 100.")
 
@@ -110,8 +110,8 @@ def titles(c: dict, label: str, n_conf: int) -> tuple[str, str]:
     title = next(x for x in opts if len(x) <= TITLE_BUDGET)
     lead = f"{short} men's basketball standings for {label}"
     descs = [lead + tail for tail in (
-        f": conference and overall records with net, offense and defense ratings. {top['team']} rates best ({sgn(top['net'])}).",
-        f": conference and overall records and Sparvi's ratings. {top['team']} rates best ({sgn(top['net'])}).",
+        f": conference and overall records with the Sparvi Rating, offense and defense. {top['team']} rates best ({sgn(top['net'])}).",
+        f": conference and overall records and the Sparvi Rating. {top['team']} rates best ({sgn(top['net'])}).",
         f": records and ratings for all {len(c['teams'])} teams. {top['team']} rates best ({sgn(top['net'])}).",
         f": records and ratings for all {len(c['teams'])} teams, and where the conference ranks among the {n_conf} in Division I.")]
     return title, next((x for x in descs if 120 <= len(x) <= 155), descs[-1])
@@ -124,7 +124,7 @@ def body(c: dict, rec: dict, every: list[dict], n: int, label: str, through: str
     rows = [[str(i + 1), f'<a href="/{ct.path(t["slug"])}/">{e(t["team"])}</a>', f"{rec[t['id']][0]}–{rec[t['id']][1]}", f"{t['w']}–{t['l']}",
              sgn(t["net"]), f"{t['rank']}", sgn(t["off"]), sgn(t["def"]), f"{t['tempo']:.1f}", "" if t.get("ap") is None else str(t["ap"])]
             for i, t in enumerate(order)]
-    head = ["", "Team", "Conf", "Overall", "Net", "Rank", "Offense", "Defense", "Tempo", "AP"]
+    head = ["", "Team", "Conf", "Overall", "Sparvi Rating", "Rank", "Offense", "Defense", "Tempo", "AP"]
     if ap_date is None:
         head, rows = head[:-1], [r[:-1] for r in rows]
     best_off, best_def = min(c["teams"], key=lambda t: t["off_rank"]), min(c["teams"], key=lambda t: t["def_rank"])
@@ -137,7 +137,8 @@ def body(c: dict, rec: dict, every: list[dict], n: int, label: str, through: str
            f'<p class="note">Through the games of {e(long_day(through))}. In order of conference record (wins minus losses, then wins), then net '
            f"rating. Conf is a team's record in {e(short)} conference games (a game between two members that does not count in the standings is "
            "left out); the conference's own tiebreakers are not applied. "
-           f"Rank is the team's place among all {n} Division I teams by net rating. Net, offense and defense are points per 100 possessions "
+           f"Rank is the team's place among all {n} Division I teams by Sparvi Rating. The Sparvi Rating (offense plus defense), offense and "
+           "defense are points per 100 possessions "
            "better than an average team; tempo is possessions per 40 minutes."
            + (f" AP is the Associated Press Top 25 of {e(long_day(ap_date))}, shown for comparison." if ap_date else "") + "</p>",
            *([race] if race else []),            # the regular-season title race (CBB-CONF-RACE)
@@ -147,7 +148,7 @@ def body(c: dict, rec: dict, every: list[dict], n: int, label: str, through: str
            f'({sgn(best_def["def"])}, {ordinal(best_def["def_rank"])}).</p>',
            *([leaders] if leaders else []),      # its top three in points, rebounds and assists (CBB-LEADERS)
            '<h2 id="among">Among conferences</h2>',
-           f"<p>By its teams' average net rating the {e(short)} is {ordinal(c['rank'])} of {len(every)} conferences.</p>",
+           f"<p>By its teams' average Sparvi Rating the {e(short)} is {ordinal(c['rank'])} of {len(every)} conferences.</p>",
            '<ul class="team-index">' + "".join(
                f'<li>{link(x["conf"]) if x["conf"] != c["conf"] else "<strong>" + e(short) + "</strong>"} '
                f'<span class="muted">{ordinal(x["rank"])} · average {sgn(round(x["avg"], 1))}</span></li>' for x in every) + "</ul>",
@@ -176,22 +177,22 @@ def build(data: Path) -> list[dict]:
                       "body": body(c, rec, every, n, label, through, ap_date, cl.conference_section(c["teams"], players, urls, short),
                                    cr.conference_section(c["conf"], c["teams"], rec, races, short, data, ct._table)),
                       "og": {"title": f"{short} basketball", "kicker": f"College basketball · {label}", "sub": f"{len(c['teams'])} teams · standings and ratings",
-                             "stats": [("Average net", sgn(round(c["avg"], 1))), ("Rank", f"{c['rank']} of {len(every)}")]}})
+                             "stats": [("Average rating", sgn(round(c["avg"], 1))), ("Rank", f"{c['rank']} of {len(every)}")]}})
     rows = [[str(c["rank"]), link(c["conf"]), str(len(c["teams"])), sgn(round(c["avg"], 1)),
              f'<a href="/{ct.path(c["top"]["slug"])}/">{e(c["top"]["team"])}</a>', sgn(c["top"]["net"]), str(sum(1 for t in c["teams"] if t["rank"] <= 100))]
             for c in every]
     best = every[0]
     pages.append({"path": PREFIX.rstrip("/"), "title": f"College basketball conference rankings, {label}", "h1": "College basketball conferences",
-                  "desc": f"All {len(every)} Division I men's basketball conferences in {label}, ranked by their teams' average net rating, "
+                  "desc": f"All {len(every)} Division I men's basketball conferences in {label}, ranked by their teams' average Sparvi Rating, "
                           "with standings and ratings for each.",
                   "og": {"title": "College basketball conferences", "kicker": f"College basketball · {label}",
-                         "sub": f"All {len(every)} conferences by average net rating."},
+                         "sub": f"All {len(every)} conferences by average Sparvi Rating."},
                   "body": f'<p class="page-summary">The {e(name(best["conf"]))} is the strongest of the {len(every)} Division I conferences in {e(label)} '
-                          f'by its teams\' average net rating ({sgn(round(best["avg"], 1))} points per 100 possessions against an average team), through '
+                          f'by its teams\' average Sparvi Rating ({sgn(round(best["avg"], 1))} points per 100 possessions against an average team), through '
                           f'the games of {e(long_day(through))}. Each conference has a page with its standings and every team\'s ratings.</p>'
                           '<p class="note"><a href="/cbb/tools/team-ratings.html">All team ratings</a> · <a href="/cbb/teams/">All teams</a> · '
                           '<a href="/cbb/tools/matchup.html">Match two teams up</a></p>'
-                          + ct._table(["", "Conference", "Teams", "Average net", "Best team", "Its net", "In the top 100"], rows)
+                          + ct._table(["", "Conference", "Teams", "Average Sparvi Rating", "Best team", "Its rating", "In the top 100"], rows)
                           + '<p class="note">An average weighs every member equally, so one strong team does not carry a conference. '
                           'Data provided by <a href="https://collegebasketballdata.com">CollegeBasketballData.com</a>.</p>'})
     return pages

@@ -80,7 +80,7 @@ None of this says a team is good or bad. It says how much of the scoreboard so f
         Plot.dot(all, { x: "fade_own", y: "fade_opp", r: 4, fill: "fade", fillOpacity: d => (ids.has(d.id) ? (found.length ? 0.3 : 0.9) : 0.08), clip: true }),
         Plot.dot(found, { x: "fade_own", y: "fade_opp", r: 7, fill: "fade", stroke: "#16181d", strokeWidth: 1.5 }),
         Plot.text(found, { x: "fade_own", y: "fade_opp", text: "team", dy: -13, fontWeight: 600 }),
-        Plot.tip(shown, Plot.pointer({ x: "fade_own", y: "fade_opp", title: d => `${d.team} (${d.conf}), ${d.w}–${d.l}, net rating rank ${d.rank}\n`
+        Plot.tip(shown, Plot.pointer({ x: "fade_own", y: "fade_opp", title: d => `${d.team} (${d.conf}), ${d.w}–${d.l}, Sparvi Rating rank ${d.rank}\n`
           + `Own threes: ${pct(d.own)} so far, ${pct(d.own_exp)} expected from here (${pct(d.own_lo)} to ${pct(d.own_hi)})\n`
           + `Opponents: ${pct(d.opp)} so far, ${pct(d.opp_exp)} expected (${pct(d.opp_lo)} to ${pct(d.opp_hi)})\n`
           + `Points a game not expected to last: ${sgn(d.fade)} (${sgn(d.fade_own)} own, ${sgn(d.fade_opp)} opponents)` }))] }));
@@ -91,7 +91,7 @@ None of this says a team is good or bad. It says how much of the scoreboard so f
     const cols = [
       { key: "team", label: "Team", align: "l", html: r => S.cbbTeamLink(r.slug, r.team), sortVal: r => r.team },
       { key: "w", label: "Record", html: r => `${r.w}–${r.l}`, sortVal: r => r.w - r.l, title: "Every game this season" },
-      { key: "rank", label: "Net rank", fmt: f.int, title: "Rank by net rating among all of Division I" },
+      { key: "rank", label: "Rank", fmt: f.int, title: "Rank by Sparvi Rating among all of Division I" },
       { key: "fade", label: "Points a game", fmt: v => sgn(v), heat: "pct", heatVal: r => r.pctl, title: "Own plus opponents: points a game of margin from three-point shooting that is not expected to last" },
       { key: "fade_own", label: "Own", fmt: v => sgn(v), title: "Points a game from its own threes above the expected rate" },
       { key: "fade_opp", label: "Opp.", fmt: v => sgn(v), title: "Points a game from opponents' threes below the expected rate" },

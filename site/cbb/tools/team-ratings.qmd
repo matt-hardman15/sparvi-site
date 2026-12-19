@@ -1,11 +1,11 @@
 ---
 title: "College basketball team ratings"
 pagetitle: "College basketball rankings {{< meta cbb.season_label >}} and the AP poll"
-description: "College basketball rankings for every Division I men's team: net, offensive and defensive ratings refit each morning, beside the AP Top 25."
+description: "College basketball rankings for every Division I men's team: the Sparvi Rating, offense and defense, refit each morning, beside the AP Top 25."
 page-layout: full
 ---
 
-Every Division I men's team in {{< meta cbb.season_label >}}, through the games of {{< meta cbb.through >}}. The **net rating** is how many points per 100 possessions a team would outscore an average Division I team by on a neutral court. It is the sum of an **offensive rating** (points scored above average) and a **defensive rating** (points prevented above average), so higher is better for all three. **Tempo** is possessions per 40 minutes against an average opponent.
+Every Division I men's team in {{< meta cbb.season_label >}}, through the games of {{< meta cbb.through >}}. The **Sparvi Rating** is how many points per 100 possessions a team would outscore an average Division I team by on a neutral court. It is the sum of an **offensive rating** (points scored above average) and a **defensive rating** (points prevented above average), so higher is better for all three. **Tempo** is possessions per 40 minutes against an average opponent.
 
 The ratings are refit every morning from this season's games, starting from where each team finished last season. Early in a season they lean on last season; by January they mostly reflect this one. To see what they expect from a game between any two teams, use the [matchup tool](/cbb/tools/matchup.html). Every team also has [its own page](/cbb/teams/) with its results and the games still to play.
 
@@ -42,7 +42,7 @@ The ratings are refit every morning from this season's games, starting from wher
     S.plot(document.getElementById("scatter"), w => Plot.plot({ ...S.plotDefaults(w), height: Math.min(520, Math.max(360, w * 0.6)), grid: true, marginBottom: 45,
       x: { label: "Offensive rating (points scored above average, per 100 possessions) →", domain: xd },
       y: { label: "↑ Defensive rating (points prevented above average)", domain: yd },
-      color: { type: "diverging", domain: [-lim, lim], pivot: 0, range: ["#2a78d6", "#d9d8d3", "#eb6834"], legend: true, label: "Net rating" },
+      color: { type: "diverging", domain: [-lim, lim], pivot: 0, range: ["#2a78d6", "#d9d8d3", "#eb6834"], legend: true, label: "Sparvi Rating" },
       marks: [
         Plot.ruleX([0], { stroke: "#8a8b8f", strokeDasharray: "3,3" }), Plot.ruleY([0], { stroke: "#8a8b8f", strokeDasharray: "3,3" }),
         Plot.dot(all, { x: "off", y: "def", r: 4, fill: "net", fillOpacity: d => (ids.has(d.id) ? (found.length ? 0.3 : 0.9) : 0.08), clip: true }),
@@ -50,15 +50,15 @@ The ratings are refit every morning from this season's games, starting from wher
         Plot.text(found, { x: "off", y: "def", text: "team", dy: -13, fontWeight: 600 }),
         Plot.tip(shown, Plot.pointer({ x: "off", y: "def", title: d => `${d.team} (${d.conf}), ${d.w}–${d.l}\nNet ${sgn(d.net)} (rank ${d.rank} of ${n})\nOffense ${sgn(d.off)} (${d.off_rank}) · defense ${sgn(d.def)} (${d.def_rank})\nTempo ${f.num(d.tempo, 1)} possessions` }))] }));
     const best = shown[0];
-    document.getElementById("scap").textContent = `${shown.length} teams${st.conf === "all" ? "" : " in the " + st.conf + " (the rest of Division I is faded)"}, through ${through}. Right is a better offense and up is a better defense; the dashed lines are an average Division I team. Orange is a better net rating and blue a worse one. `
-      + `${best.team} has the best net rating shown, ${sgn(best.net)} points per 100 possessions. Search for a team or hover for its numbers.`;
+    document.getElementById("scap").textContent = `${shown.length} teams${st.conf === "all" ? "" : " in the " + st.conf + " (the rest of Division I is faded)"}, through ${through}. Right is a better offense and up is a better defense; the dashed lines are an average Division I team. Orange is a better Sparvi Rating and blue a worse one. `
+      + `${best.team} has the best Sparvi Rating shown, ${sgn(best.net)} points per 100 possessions. Search for a team or hover for its numbers.`;
     const cols = [
-      { key: "rank", label: "Rank", fmt: f.int, title: "By net rating, among all of Division I" },
+      { key: "rank", label: "Rank", fmt: f.int, title: "By Sparvi Rating, among all of Division I" },
       { key: "team", label: "Team", align: "l", html: r => S.cbbTeamLink(r.slug, r.team), sortVal: r => r.team },
       { key: "conf", label: "Conference", align: "l" },
       { key: "w", label: "Record", html: r => `${r.w}–${r.l}`, sortVal: r => r.w - r.l, title: "Every game this season, including games the ratings don't count" },
       { key: "ap", label: "AP", fmt: v => (v == null ? "" : String(v)), sortVal: r => r.ap ?? 99, title: D.ap_date ? `Associated Press Top 25 of ${f.apDate(D.ap_date)}: a weekly vote, shown for comparison and not part of the rating` : "Associated Press Top 25" },
-      { key: "net", label: "Net", fmt: sgn, heat: "pct", heatVal: r => pctl(r.rank), title: "Offense plus defense: points per 100 possessions better than an average Division I team" },
+      { key: "net", label: "Sparvi Rating", fmt: sgn, heat: "pct", heatVal: r => pctl(r.rank), title: "Offense plus defense: points per 100 possessions better than an average Division I team" },
       { key: "off", label: "Offense", fmt: sgn, heat: "pct", heatVal: r => pctl(r.off_rank), title: "Points scored above average per 100 possessions" },
       { key: "def", label: "Defense", fmt: sgn, heat: "pct", heatVal: r => pctl(r.def_rank), title: "Points prevented above average per 100 possessions; higher is better" },
       { key: "tempo", label: "Tempo", fmt: v => f.num(v, 1), title: "Possessions per 40 minutes against an average opponent" },

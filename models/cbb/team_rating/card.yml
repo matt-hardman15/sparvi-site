@@ -1,6 +1,6 @@
 # Model card (PLAN-scout A2). Change `code` files only with a new version: python -m sparvi.registry --help
 name: cbb_team_rating
-title: College basketball team rating
+title: Sparvi Rating (college basketball team rating)
 sport: cbb
 status: champion
 version: 1.0.0
