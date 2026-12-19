@@ -2,6 +2,31 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2026-12-18 · College basketball conference title chances: candidate 1.1.0 tested and not passed (CBB-RACE-UNC); 1.0.0 stays
+**Why.** 1.0.0's race simulation treats every team's rating as exact, so its favorites run high: on the development
+seasons, teams given 80-90% won 78% of the time (in January, 85% given and 66% won).
+
+**What was tried.** Each simulated season draws a fixed offset for every team, from a normal distribution whose spread
+shrinks with the team's games played (spread `tau` times `sqrt(g0 / (g0 + games))`); `cbb/tournament/race_unc.py`. The
+values (tau 5, g0 15) were chosen on 2022-2025 by leaving one season out, and were chosen in three of the four folds
+(`cbb/tournament/output/race_unc_development.json`). There, the Brier score per team was 0.03398 against 1.0.0's 0.03435
+(difference -0.00037, 90% interval -0.00099 to +0.00021), and teams given 80-90% won 89% of the time.
+
+**The test** (registered on the branch before 2026 was read, commit 5fefca83; gate decided by Matt on Dec 18): on the 2026
+races, no worse than 1.0.0 on the Brier score (the worse end of the 90% interval of the difference below +0.0005), and
+favorites better calibrated (the row-weighted gap between chance and result over 80-90%, 90-95% and 95-100% smaller than
+1.0.0's). Both gate options are in `backtest/runner.py` and `backtest/metrics.py`, with tests.
+
+**Result** (a local dry run of the registered block on 2026, 3,153 team-days; leakage checks all passed): Brier 0.02944
+against 0.02960 for 1.0.0 (difference -0.00016, 90% interval -0.00084 to +0.00118): **the first part failed**. Favorites'
+calibration gap 0.036 against 0.064: the second part passed. The candidate did not pass, so 1.0.0 stays published and the
+pages keep saying that its favorites run high. The margin was sized on the four development seasons pooled; one season's
+interval is about twice as wide, which the gate should have allowed for. It is not loosened after the fact.
+
+**Next.** The card's block is back to testing 1.0.0 (the candidate block was never merged). The candidate's code is kept
+(`cbb/tournament/race_unc.py`, `models/cbb/conf_race/candidate.py`, referenced by no card) for a retest on the 2027 races,
+with a margin set before those races are read.
+
 ## 2026-12-18 · College basketball conference title chances 1.0.0 (new model; CBB-CONF-RACE, registered before its test)
 **What it is.** Each team's chance to finish first in its conference's regular season: the conference games left are
 simulated 5,000 times with the published team rating's game chances on top of the standings (`cbb/tournament/race.py`).
