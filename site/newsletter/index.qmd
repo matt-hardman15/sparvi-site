@@ -1,0 +1,28 @@
+---
+# The weekly email's own page (BULLETIN-PAGE): what is in it and the sign-up form, which site/build/signup.py puts on
+# this page as on team and tool pages. No past issues (they repeat the pages they link). No name on it (ANON-1).
+no-chart-libs: true
+title: "Sparvi weekly"
+pagetitle: "Sparvi weekly: the week in the ratings, by email"
+description: "One free email a week in season: who moved in the ratings and why, the chances that matter that week, and how Sparvi's forecasts have done."
+---
+
+::: {.finding}
+Sparvi weekly is one free email on Wednesdays during the season. It says who moved in the ratings and why, gives the chances that matter that week, and keeps score on how the forecasts have done.
+:::
+
+## What's in it
+
+**The week in brief.** A few lines at the top, for a week when that is all you read.
+
+**College basketball, November through the tournament.** The teams that moved most in the [Sparvi Rating](/cbb/tools/team-ratings.html) and the results that moved them, the bubble of the [ratings' tournament field](/cbb/tournament/), the closest games of the coming week between good teams, and how the recorded forecasts are doing against the [forecast record](/cbb/tools/forecast-record.html).
+
+**College football.** The [playoff chances](/cfb/playoff/) while there is a playoff, the [power ratings](/cfb/tools/team-ratings.html), and in the winter the [transfer portal board](/cfb/players/).
+
+**The NFL.** [Net EPA per play](/nfl/tools/team-efficiency.html), adjusted for opponents: the top of the league, the movers, and the teams whose records sit furthest from their play.
+
+Every number comes from the page it links to, and each page says how it was made and how it was tested.
+
+## What it isn't
+
+No picks, no betting advice, and no ads. Your address is used for this email and nothing else; [the privacy page](/privacy/#email) says who sends it and what is recorded. Every email has a link that stops them.

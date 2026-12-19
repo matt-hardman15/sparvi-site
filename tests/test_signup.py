@@ -42,9 +42,10 @@ PAGES = {
     "learn/epa/index.html": page(TEXT),
     "baseball/teams/mlb/nyy/index.html": page(TEXT),
     "baseball/tools/triple-a.html": page(TEXT),
+    "newsletter/index.html": page(TEXT, kg=False),
 }
 WITH_FORM = ["cbb/teams/duke/index.html", "cfb/teams/texas/index.html", "cfb/tools/portal-board.html", "cfb/tools/team-ratings.html",
-             "nfl/teams/jax/index.html"]
+             "newsletter/index.html", "nfl/teams/jax/index.html"]
 TOOLS = ["cfb/tools/team-ratings.html", "baseball/tools/triple-a.html"]
 ON = {"provider": "Kit", "action": "https://app.kit.com/forms/1234567/subscriptions", "email_field": "email_address",
       "heading": "The week's ratings by email", "text": "One email a week.", "button": "Sign up", "exclude_sports": ["baseball"]}

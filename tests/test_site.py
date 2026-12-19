@@ -1458,6 +1458,12 @@ def act_cfb_index(p):
     assert p.locator(".team-div h4", has_text="SEC").count() == 1
 
 
+def act_newsletter(p):
+    # BULLETIN-PAGE: the email's own page carries the one sign-up form, and the footer links it from every page.
+    assert p.locator("form[action*='app.kit.com'] input[type=email]").count() == 1
+    assert p.locator("footer a[href$='/newsletter/']").count() >= 1
+
+
 def act_writers(p):
     # HAB-4: each file the page offers downloads as a CSV with a header and rows; every model is cited with its version.
     links = p.locator("a[href$='.csv']").evaluate_all("els => els.map(e => e.href)")
@@ -1840,6 +1846,7 @@ PAGES = [
     ("privacy", "/privacy/", None),
     ("staffs", "/staffs/", None),
     ("writers", "/writers/", act_writers),
+    ("newsletter", "/newsletter/", act_newsletter),
     ("me", "/me/", act_me),
     ("status", "/status.html", act_status),
 ]
