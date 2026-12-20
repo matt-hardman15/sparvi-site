@@ -5014,7 +5014,7 @@
   {
    "name": "portal_2027: row count",
    "ok": true,
-   "detail": "1,790 rows (last accepted 1,728)"
+   "detail": "1,790 rows (last accepted 1,790)"
   },
   {
    "name": "portal_2027: one row per firstName + lastName + origin + transferDate",
