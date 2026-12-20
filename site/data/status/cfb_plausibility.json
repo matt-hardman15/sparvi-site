@@ -93,7 +93,7 @@
    "tool": "College Football Playoff chances",
    "name": "The playoff chances are a bracket's: each round's add up to its places, and none rises after a round",
    "ok": true,
-   "detail": "2026, 12 teams still in"
+   "detail": "2026, 8 teams still in"
   },
   {
    "tool": "Transfer class article",
@@ -105,7 +105,7 @@
    "tool": "Matchup tool",
    "name": "The margin's spread and home field are college-football-sized (spread 12 to 20 points, home 1 to 5)",
    "ok": true,
-   "detail": "spread 15.81, home 2.6225344785678466"
+   "detail": "spread 15.81, home 2.622534478567861"
   },
   {
    "tool": "Matchup tool",
@@ -117,13 +117,13 @@
    "tool": "Matchup tool",
    "name": "The best team is a 25 to 80 point favorite over the worst on a neutral field",
    "ok": true,
-   "detail": "points 54.0 (allowed 25 to 80)"
+   "detail": "points 53.9 (allowed 25 to 80)"
   },
   {
    "tool": "Team pages and game logs",
    "name": "every FBS-vs-FBS game is in both teams' logs with the same score",
    "ok": true,
-   "detail": "19,638 team-games"
+   "detail": "19,650 team-games"
   },
   {
    "tool": "Team pages and game logs",
@@ -147,7 +147,7 @@
    "tool": "Play-by-play integrity",
    "name": "no team's offense or defense is credited in a game it didn't play",
    "ok": true,
-   "detail": "1,527,823 plays, each between its game's two teams"
+   "detail": "1,528,667 plays, each between its game's two teams"
   },
   {
    "tool": "Portal board",

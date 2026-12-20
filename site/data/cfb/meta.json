@@ -268,22 +268,22 @@
   }
  },
  "power_model": {
-  "home_points": 2.6225344785678466,
-  "points_per_net_epa": 19.768413090569318,
-  "points_per_elo": 0.029001907415851878,
+  "home_points": 2.622534478567861,
+  "points_per_net_epa": 19.768413090568743,
+  "points_per_elo": 0.029001907415853623,
   "margin_sd": 15.81,
   "components": {
    "season": 2026,
    "week": 16,
    "n_teams": 138,
-   "sd_power": 11.04890360963917,
-   "sd_epa": 3.351755962475984,
-   "sd_elo": 7.853902311896932,
-   "share_epa": 0.29337226399971794,
-   "share_elo": 0.7066277360002815,
-   "r_power_elo": 0.9940869433960345,
-   "r_power_epa": 0.967087670750351,
-   "r_epa_elo": 0.9337399680419332
+   "sd_power": 11.035859826187243,
+   "sd_epa": 3.345893852008275,
+   "sd_elo": 7.848272394496672,
+   "share_epa": 0.29308526860566997,
+   "share_elo": 0.7069147313943297,
+   "r_power_elo": 0.9940291942727557,
+   "r_power_epa": 0.966691737549064,
+   "r_epa_elo": 0.932992675413655
   }
  },
  "poll_week": {
@@ -796,14 +796,8 @@
    {
     "team": "Houston",
     "ap": 16,
-    "power": 42,
-    "gap": 26
-   },
-   {
-    "team": "Florida",
-    "ap": 18,
-    "power": 36,
-    "gap": 18
+    "power": 41,
+    "gap": 25
    },
    {
     "team": "UCLA",
@@ -812,16 +806,22 @@
     "gap": 17
    },
    {
+    "team": "Florida",
+    "ap": 18,
+    "power": 35,
+    "gap": 17
+   },
+   {
     "team": "Boise State",
     "ap": 21,
-    "power": 34,
-    "gap": 13
+    "power": 37,
+    "gap": 16
    },
    {
     "team": "Washington",
     "ap": 19,
-    "power": 29,
-    "gap": 10
+    "power": 28,
+    "gap": 9
    },
    {
     "team": "New Mexico",
@@ -830,51 +830,45 @@
     "gap": 8
    },
    {
-    "team": "BYU",
-    "ap": 10,
-    "power": 17,
-    "gap": 7
-   },
-   {
     "team": "Utah",
     "ap": 2,
-    "power": 7,
+    "power": 8,
+    "gap": 6
+   },
+   {
+    "team": "BYU",
+    "ap": 10,
+    "power": 16,
+    "gap": 6
+   },
+   {
+    "team": "Auburn",
+    "ap": 23,
+    "power": 29,
+    "gap": 6
+   },
+   {
+    "team": "Tennessee",
+    "ap": 7,
+    "power": 12,
+    "gap": 5
+   },
+   {
+    "team": "USC",
+    "ap": 12,
+    "power": 17,
     "gap": 5
    },
    {
     "team": "Texas Tech",
     "ap": 9,
-    "power": 14,
-    "gap": 5
+    "power": 13,
+    "gap": 4
    },
    {
     "team": "Arizona",
     "ap": 14,
-    "power": 19,
-    "gap": 5
-   },
-   {
-    "team": "Auburn",
-    "ap": 23,
-    "power": 28,
-    "gap": 5
-   },
-   {
-    "team": "Texas",
-    "ap": 5,
-    "power": 9,
-    "gap": 4
-   },
-   {
-    "team": "Tennessee",
-    "ap": 7,
-    "power": 11,
-    "gap": 4
-   },
-   {
-    "team": "USC",
-    "ap": 12,
-    "power": 16,
+    "power": 18,
     "gap": 4
    },
    {
@@ -884,10 +878,10 @@
     "gap": 3
    },
    {
-    "team": "Iowa",
-    "ap": 11,
-    "power": 12,
-    "gap": 1
+    "team": "Texas",
+    "ap": 5,
+    "power": 7,
+    "gap": 2
    },
    {
     "team": "Georgia",
@@ -914,6 +908,12 @@
     "gap": -1
    },
    {
+    "team": "Iowa",
+    "ap": 11,
+    "power": 9,
+    "gap": -2
+   },
+   {
     "team": "Indiana",
     "ap": 8,
     "power": 5,
@@ -922,14 +922,14 @@
    {
     "team": "Alabama",
     "ap": 13,
-    "power": 8,
-    "gap": -5
+    "power": 10,
+    "gap": -3
    },
    {
     "team": "Oregon",
     "ap": 20,
-    "power": 13,
-    "gap": -7
+    "power": 14,
+    "gap": -6
    },
    {
     "team": "Ole Miss",
