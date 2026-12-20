@@ -165,7 +165,7 @@
    "tool": "Portal board",
    "name": "announced players have a date, no filing and no destination, and the counts agree",
    "ok": true,
-   "detail": "2027: 64 announced, 2026: 0 announced"
+   "detail": "2027: 63 announced, 2026: 0 announced"
   },
   {
    "tool": "Portal board",
@@ -201,31 +201,31 @@
    "tool": "Portal board",
    "name": "yards rebuilt from the fit model's share carry that share, and the board says how their range has held",
    "ok": true,
-   "detail": "12,311 players on both of a program's lists"
+   "detail": "12,308 players on both of a program's lists"
   },
   {
    "tool": "Portal board",
    "name": "defenders are a listing: one row a player by group and name, with season counts a season can hold and no rank",
    "ok": true,
-   "detail": "855 defenders"
+   "detail": "858 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a defender's page fields and a program's defensive openings hold together: rooms, paths, shares one player can hold, season lines that add up",
    "ok": true,
-   "detail": "855 defenders"
+   "detail": "858 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a defender's profile holds together: who has one, rates that are his counts over the plays, percentiles only where graded, and the model's standing stated",
    "ok": true,
-   "detail": "708 defenders"
+   "detail": "711 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a program's need lists for defenders follow the stated rule: who is on a room's list, in what order, and against which level",
    "ok": true,
-   "detail": "578 defenders ordered"
+   "detail": "579 defenders ordered"
   },
   {
    "tool": "Portal board",
@@ -285,7 +285,7 @@
    "tool": "Portal board",
    "name": "Nobody is listed as transferring on the strength of his name alone, unless someone has checked him",
    "ok": true,
-   "detail": "2027: 16 of 1,712 players linked by name alone, each reviewed; 2 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Tucker McDonald (QB at Connecticut; the roster player is QB at UConn, id 5077806); 2027: Iyioluwa Adekoya (EDGE at Murray State; the roster player is DL at McNeese, id 5154946)"
+   "detail": "2027: 16 of 1,715 players linked by name alone, each reviewed; 2 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Tucker McDonald (QB at Connecticut; the roster player is QB at UConn, id 5077806); 2027: Iyioluwa Adekoya (EDGE at Murray State; the roster player is DL at McNeese, id 5154946)"
   }
  ]
 }
