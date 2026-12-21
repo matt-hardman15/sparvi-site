@@ -14,15 +14,15 @@ def test_every_committed_thumbnail_is_marked():
     assert len(thumbs) >= 18
     for p in thumbs:
         with Image.open(p) as im:
-            assert im.info.get("Credit") == "sparvi.io", f"{p.relative_to(ROOT).as_posix()}: run scripts/stamp_credit.py"
+            assert im.info.get("Credit") == "sparvi.io" and im.info.get("Signature") == "wordmark", f"{p.relative_to(ROOT).as_posix()}: run scripts/stamp_credit.py"
 
 
 def test_every_thumbnail_script_draws_the_mark_and_records_it():
     assert len(THUMB_SCRIPTS) >= 15
     for p in THUMB_SCRIPTS:
         s = p.read_text(encoding="utf-8")
-        assert re.search(r"ps\.credit\(\w+\)\n\s*\w+\.savefig\(", s), f"{p.relative_to(ROOT).as_posix()}: call ps.credit(fig) before saving"
-        assert '"Credit": "sparvi.io"' in s, p.name
+        assert re.search(r"ps\.credit\(\w+[^)\n]*\)[^\n]*\n\s*\w+\.savefig\(", s), f"{p.relative_to(ROOT).as_posix()}: call ps.credit(fig) before saving"
+        assert '"Credit": "sparvi.io", "Signature": "wordmark"' in s, p.name
 
 
 def test_the_mark_is_the_wordmark_in_the_corner():

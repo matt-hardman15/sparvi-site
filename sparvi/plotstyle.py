@@ -29,17 +29,19 @@ def save(fig, path) -> None:
     plt.close(fig)
 
 
-def credit(fig, text: str = "sparvi.io", *, top: bool = False) -> None:
+def credit(fig, text: str = "sparvi.io", *, top: bool = False, below: bool = False) -> None:
     """The signature in a figure's bottom right corner (top right with `top`), so a chart image that travels without
     its page still says where it came from (TRAFFIC-4, BRAND-1): the wordmark, "Sparvi" in the site's headline face and
     brand color, and the rest of the address after it in the muted text color ("Sparvi" + ".io", or ".io/cfb/teams/x/").
-    Call it just before saving a published image."""
+    `below` puts it on a line of its own under the figure, for a chart whose axis labels reach the bottom right corner
+    (the saved image grows by that line). Call it just before saving a published image."""
     from matplotlib.font_manager import FontProperties
     from matplotlib.offsetbox import AnchoredOffsetbox, HPacker, TextArea
     rest = text[len("sparvi"):] if text.lower().startswith("sparvi") else " " + text
     mark = TextArea("Sparvi", textprops={"color": TEAL, "fontproperties": FontProperties(fname=str(WORDMARK_FONT), size=10.5)})
     tail = TextArea(rest, textprops={"color": MUTED, "fontsize": 8})
-    box = AnchoredOffsetbox(loc="upper right" if top else "lower right", child=HPacker(children=[mark, tail], align="baseline", pad=0, sep=0),
-                            frameon=False, pad=0, borderpad=0, bbox_to_anchor=(0.988, 0.962 if top else 0.012), bbox_transform=fig.transFigure)
+    box = AnchoredOffsetbox(loc="upper right" if top or below else "lower right", child=HPacker(children=[mark, tail], align="baseline", pad=0, sep=0),
+                            frameon=False, pad=0, borderpad=0, bbox_transform=fig.transFigure,
+                            bbox_to_anchor=(0.988, 0.962 if top else -0.015 if below else 0.012))
     box.set_gid("sparvi-credit")
     fig.add_artist(box)

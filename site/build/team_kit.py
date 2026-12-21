@@ -124,7 +124,7 @@ def chart(L: League, t: dict, season: int, weeks: list[int], out: Path) -> None:
     ps.credit(fig, f"sparvi.io/cfb/teams/{t['slug']}/")
     fig.subplots_adjust(left=0.085, right=0.985, top=0.9, bottom=0.14)
     with matplotlib.rc_context({"savefig.bbox": "standard"}):          # the shared style trims figures; this one has a fixed size
-        fig.savefig(out, dpi=150, metadata={"Software": None, "Credit": "sparvi.io"})
+        fig.savefig(out, dpi=150, metadata={"Software": None, "Credit": "sparvi.io", "Signature": "wordmark"})
     plt.close(fig)
 
 
@@ -184,7 +184,7 @@ def cbb_chart(t: dict, ratings: dict, label: str, out: Path) -> None:
     ps.credit(fig, f"sparvi.io/cbb/teams/{t['slug']}/")
     fig.subplots_adjust(left=0.1, right=0.985, top=0.9, bottom=0.14)
     with matplotlib.rc_context({"savefig.bbox": "standard"}):
-        fig.savefig(out, dpi=150, metadata={"Software": None, "Credit": "sparvi.io"})
+        fig.savefig(out, dpi=150, metadata={"Software": None, "Credit": "sparvi.io", "Signature": "wordmark"})
     plt.close(fig)
 
 
