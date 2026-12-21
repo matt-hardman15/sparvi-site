@@ -1732,6 +1732,9 @@ def act_home(p):
     lead = day(p.locator(".front-feature > a .card-date").text_content())
     assert p.locator(".front-feature > a .front-title").text_content().strip() and p.locator(".front-feature .front-img img").count() == 1
     assert p.locator(".front-second .front-item").count() == 2 and p.locator(".front-latest .front-item").count() == 5
+    # The brand line's small capitals are the heading's alone (its class lands on the section that holds the page).
+    styles = lambda sel: p.locator(sel).first.evaluate("e => [getComputedStyle(e).textTransform, getComputedStyle(e).letterSpacing]")
+    assert styles("h1")[0] == "uppercase" and styles(".front-title")[0] == "none" and styles(".front-tool p") == ["none", "normal"]
     dates = [lead] + [day(t) for t in p.locator(".front-second .card-date, .front-latest .card-date, .article-cards .card-date").all_text_contents()]
     assert len(dates) >= 10 and dates == sorted(dates, reverse=True)                 # newest first, across the whole page
     assert all(t.strip() for t in p.locator(".front .card-sport, .article-cards .card-sport").all_text_contents())

@@ -147,7 +147,8 @@ table.s-table.cmp input.ask { font: inherit; width: 9.5rem; padding: .15rem .4re
 .card-link p { margin: 0; color: var(--ink-2); font-size: .92rem; line-height: 1.45; }
 /* The home page's front (site/_listing-front.ejs): the newest article in the middle, the next four on the left, the
    tools column on the right (site/build/home_today.py). One column on a phone, the feature first. */
-.front-motto { font-family: var(--sans, inherit); font-size: .78rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 1.1rem 0 1rem; border: 0; padding: 0; }
+/* Quarto puts a heading's class on the section around it, which holds the whole page: style the heading alone. */
+h1.front-motto, .front-motto > h1 { font-family: var(--sans, inherit); font-size: .78rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 1.1rem 0 1rem; border: 0; padding: 0; }
 .front { display: grid; grid-template-columns: 1fr; gap: 1.6rem; margin-bottom: 2.5rem; }
 .front a { text-decoration: none; color: var(--ink); }
 .front-h { font-family: var(--sans, inherit); font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 .8rem; padding: 0 0 .45rem; border-bottom: 2px solid var(--ink); }
