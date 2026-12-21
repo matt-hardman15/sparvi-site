@@ -129,7 +129,7 @@
    "tool": "Basketball team ratings",
    "name": "The AP poll's date is not after the ratings' date by more than two days",
    "ok": true,
-   "detail": "2026-12-14 against 2026-12-20"
+   "detail": "2026-12-21 against 2026-12-20"
   },
   {
    "tool": "Basketball team ratings",
@@ -303,7 +303,7 @@
    "tool": "Basketball matchup tool lines",
    "name": "Each line is basketball-sized, for a coming game between two rated teams, once",
    "ok": true,
-   "detail": "46 games"
+   "detail": "35 games"
   },
   {
    "tool": "Basketball matchup tool lines",
