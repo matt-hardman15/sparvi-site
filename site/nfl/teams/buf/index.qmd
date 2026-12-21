@@ -9,6 +9,7 @@ page-layout: full
 ```{=html}
 <div id="team-root" data-team="BUF"></div>
 <p class="page-summary">Through week 14 of 2026, the Buffalo Bills are 11–2. Opponent-adjusted, the offense ranks 6th of 32 in EPA per play (+0.112) and the defense 17th (+0.033 allowed). The team&#x27;s net EPA per play (+0.079) is the best in the AFC East.</p>
+<p class="team-form">By net EPA per play in a single game, its best was the week 9 win against the <a href="/nfl/teams/min/">Minnesota Vikings</a> (23–6, +0.434) and its worst the week 12 win against the <a href="/nfl/teams/kc/">Kansas City Chiefs</a> (13–10, -0.063). Over its last four games the offense has gained +0.052 EPA per play and the defense has allowed +0.058, against +0.137 and +0.024 in the 9 before. Four games is a small sample. Single games are raw, not adjusted for opponents.</p>
 <p class="note team-sub" style="border-left:4px solid #00338D;padding-left:.6rem">AFC East: <a href="/nfl/teams/mia/">Miami Dolphins</a> · <a href="/nfl/teams/ne/">New England Patriots</a> · <a href="/nfl/teams/nyj/">New York Jets</a> · <a href="/nfl/teams/">All 32 teams</a> · <a href="/nfl/tools/team-efficiency.html?team=BUF">Compare with every team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

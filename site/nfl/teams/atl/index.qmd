@@ -9,6 +9,7 @@ page-layout: full
 ```{=html}
 <div id="team-root" data-team="ATL"></div>
 <p class="page-summary">The Atlanta Falcons are 3–10 through week 14 of 2026. Opponent-adjusted, the offense ranks 30th of 32 in EPA per play (-0.069) and the defense 19th (+0.038 allowed). The team&#x27;s net EPA per play (-0.107) is the worst in the NFC South.</p>
+<p class="team-form">By net EPA per play in a single game, its best was the week 4 win against the <a href="/nfl/teams/no/">New Orleans Saints</a> (45–24, +0.432) and its worst the week 2 loss to the <a href="/nfl/teams/car/">Carolina Panthers</a> (3–34, -0.601). Over its last four games the offense has gained -0.165 EPA per play and the defense has allowed +0.118, against -0.049 and +0.027 in the 9 before. Four games is a small sample. Single games are raw, not adjusted for opponents.</p>
 <p class="note team-sub" style="border-left:4px solid #A71930;padding-left:.6rem">NFC South: <a href="/nfl/teams/car/">Carolina Panthers</a> · <a href="/nfl/teams/no/">New Orleans Saints</a> · <a href="/nfl/teams/tb/">Tampa Bay Buccaneers</a> · <a href="/nfl/teams/">All 32 teams</a> · <a href="/nfl/tools/team-efficiency.html?team=ATL">Compare with every team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

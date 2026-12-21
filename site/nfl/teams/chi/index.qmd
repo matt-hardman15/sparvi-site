@@ -9,6 +9,7 @@ page-layout: full
 ```{=html}
 <div id="team-root" data-team="CHI"></div>
 <p class="page-summary">Through week 14 of 2026, the Chicago Bears are 11–2. Opponent-adjusted, the offense ranks 8th of 32 in EPA per play (+0.080) and the defense 8th (-0.030 allowed). The team&#x27;s net EPA per play (+0.110) is the best in the NFC North.</p>
+<p class="team-form">By net EPA per play in a single game, its best was the week 6 win against the <a href="/nfl/teams/atl/">Atlanta Falcons</a> (31–23, +0.493) and its worst the week 5 loss to the <a href="/nfl/teams/gb/">Green Bay Packers</a> (7–31, -0.362). Over its last four games the offense has gained +0.080 EPA per play and the defense has allowed -0.029, against +0.070 and -0.048 in the 9 before. Four games is a small sample. Single games are raw, not adjusted for opponents.</p>
 <p class="note team-sub" style="border-left:4px solid #0B162A;padding-left:.6rem">NFC North: <a href="/nfl/teams/det/">Detroit Lions</a> · <a href="/nfl/teams/gb/">Green Bay Packers</a> · <a href="/nfl/teams/min/">Minnesota Vikings</a> · <a href="/nfl/teams/">All 32 teams</a> · <a href="/nfl/tools/team-efficiency.html?team=CHI">Compare with every team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

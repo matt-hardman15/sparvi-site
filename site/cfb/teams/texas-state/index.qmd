@@ -9,6 +9,7 @@ page-layout: full
 ```{=html}
 <div id="team-root" data-team="Texas State"></div>
 <p class="page-summary">Through week 16 of 2026, Texas State is 7–5. Its power rating, +7.2 points against an average FBS team, ranks 36th of 138; it is unranked in the AP poll. That is the highest power rating in the Pac-12. Adjusted for opponents, its offense ranks 9th of 138 and its defense 92nd.</p>
+<p class="team-form">By net EPA per play in a single game, its best was the week 4 win against Incarnate Word (63–10, +0.828) and its worst the week 1 loss to <a href="/cfb/teams/texas/">Texas</a> (7–59, -0.297). Over its last four games the offense has gained +0.315 EPA per play and the defense has allowed +0.126, against +0.290 and +0.182 in the 8 before. Four games is a small sample. Single games are raw, not adjusted for opponents.</p>
 <p class="note team-sub" style="border-left:4px solid #501214;padding-left:.6rem">Pac-12: <a href="/cfb/teams/boise-state/">Boise State</a> · <a href="/cfb/teams/colorado-state/">Colorado State</a> · <a href="/cfb/teams/fresno-state/">Fresno State</a> · <a href="/cfb/teams/oregon-state/">Oregon State</a> · <a href="/cfb/teams/san-diego-state/">San Diego State</a> · <a href="/cfb/teams/utah-state/">Utah State</a> · <a href="/cfb/teams/washington-state/">Washington State</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Texas State">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

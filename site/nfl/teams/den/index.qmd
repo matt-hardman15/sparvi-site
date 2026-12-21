@@ -9,6 +9,7 @@ page-layout: full
 ```{=html}
 <div id="team-root" data-team="DEN"></div>
 <p class="page-summary">Through week 14 of 2026, the Denver Broncos are 10–3. Opponent-adjusted, the offense ranks 15th of 32 in EPA per play (+0.019) and the defense 6th (-0.047 allowed).</p>
+<p class="team-form">By net EPA per play in a single game, its best was the week 13 win against the <a href="/nfl/teams/mia/">Miami Dolphins</a> (41–10, +0.577) and its worst the week 1 loss to the <a href="/nfl/teams/kc/">Kansas City Chiefs</a> (10–31, -0.332). Over its last four games the offense has gained +0.000 EPA per play and the defense has allowed -0.135, against +0.026 and -0.007 in the 9 before. Four games is a small sample. Single games are raw, not adjusted for opponents.</p>
 <p class="note team-sub" style="border-left:4px solid #002244;padding-left:.6rem">AFC West: <a href="/nfl/teams/kc/">Kansas City Chiefs</a> · <a href="/nfl/teams/lac/">Los Angeles Chargers</a> · <a href="/nfl/teams/lv/">Las Vegas Raiders</a> · <a href="/nfl/teams/">All 32 teams</a> · <a href="/nfl/tools/team-efficiency.html?team=DEN">Compare with every team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

@@ -9,6 +9,7 @@ page-layout: full
 ```{=html}
 <div id="team-root" data-team="Oregon State"></div>
 <p class="page-summary">Through week 16 of 2026, Oregon State is 7–5. Its power rating, +5.1 points against an average FBS team, ranks 42nd of 138; it is unranked in the AP poll. Adjusted for opponents, its offense ranks 20th of 138 and its defense 84th.</p>
+<p class="team-form">By net EPA per play in a single game, its best was the week 3 win against Montana (52–17, +0.806) and its worst the week 10 loss to <a href="/cfb/teams/texas-state/">Texas State</a> (21–42, -0.326). Over its last four games the offense has gained +0.260 EPA per play and the defense has allowed +0.247, against +0.273 and +0.111 in the 8 before. Four games is a small sample. Single games are raw, not adjusted for opponents.</p>
 <p class="note team-sub" style="border-left:4px solid #dc4405;padding-left:.6rem">Pac-12: <a href="/cfb/teams/boise-state/">Boise State</a> · <a href="/cfb/teams/colorado-state/">Colorado State</a> · <a href="/cfb/teams/fresno-state/">Fresno State</a> · <a href="/cfb/teams/san-diego-state/">San Diego State</a> · <a href="/cfb/teams/texas-state/">Texas State</a> · <a href="/cfb/teams/utah-state/">Utah State</a> · <a href="/cfb/teams/washington-state/">Washington State</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Oregon State">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

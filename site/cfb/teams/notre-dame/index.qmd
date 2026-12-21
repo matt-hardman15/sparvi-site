@@ -9,6 +9,7 @@ page-layout: full
 ```{=html}
 <div id="team-root" data-team="Notre Dame"></div>
 <p class="page-summary">Through week 16 of 2026, Notre Dame is 11–1. Its power rating, +26.3 points against an average FBS team, ranks 2nd of 138; the AP poll has it 3rd. That is the highest power rating in the FBS Independents. Adjusted for opponents, its offense ranks 2nd of 138 and its defense 4th.</p>
+<p class="team-form">By net EPA per play in a single game, its best was the week 2 win against <a href="/cfb/teams/rice/">Rice</a> (52–0, +1.247) and its worst the week 7 loss to <a href="/cfb/teams/byu/">BYU</a> (24–28, +0.030). Over its last four games the offense has gained +0.390 EPA per play and the defense has allowed -0.115, against +0.343 and -0.040 in the 8 before. Four games is a small sample. Single games are raw, not adjusted for opponents.</p>
 <p class="note team-sub" style="border-left:4px solid #0c2340;padding-left:.6rem">FBS Independents: <a href="/cfb/teams/uconn/">UConn</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Notre Dame">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

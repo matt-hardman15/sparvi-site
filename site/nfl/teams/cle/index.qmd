@@ -9,6 +9,7 @@ page-layout: full
 ```{=html}
 <div id="team-root" data-team="CLE"></div>
 <p class="page-summary">The Cleveland Browns are 8–5 through week 14 of 2026. Opponent-adjusted, the offense ranks 19th of 32 in EPA per play (-0.001) and the defense 11th (-0.003 allowed).</p>
+<p class="team-form">By net EPA per play in a single game, its best was the week 14 win against the <a href="/nfl/teams/atl/">Atlanta Falcons</a> (27–13, +0.244) and its worst the week 1 loss to the <a href="/nfl/teams/jax/">Jacksonville Jaguars</a> (10–34, -0.694). Over its last four games the offense has gained +0.108 EPA per play and the defense has allowed -0.025, against -0.036 and -0.006 in the 9 before. Four games is a small sample. Single games are raw, not adjusted for opponents.</p>
 <p class="note team-sub" style="border-left:4px solid #FF3C00;padding-left:.6rem">AFC North: <a href="/nfl/teams/bal/">Baltimore Ravens</a> · <a href="/nfl/teams/cin/">Cincinnati Bengals</a> · <a href="/nfl/teams/pit/">Pittsburgh Steelers</a> · <a href="/nfl/teams/">All 32 teams</a> · <a href="/nfl/tools/team-efficiency.html?team=CLE">Compare with every team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">
