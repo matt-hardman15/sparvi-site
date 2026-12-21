@@ -55,6 +55,37 @@ def test_a_room_names_recruits_and_never_rates_them():
     assert "0 players from last season" in G.room_html("Alpha State", "RB", rooms)         # a room with nobody listed says so
 
 
+def test_a_program_is_placed_among_the_programs_by_its_own_numbers():
+    """REV-18: where a program stands is counted from the programs on the board. A tie never claims a place, a share too
+    small to print is not called an opening, and the paragraph is left out when there is nothing to say."""
+    progs = [{"team": "A", "open": {"QB": 0.6, "RB": 0.1, "WR": 0.2, "TE": 0.0}}, {"team": "B", "open": {"QB": 0.6, "RB": 0.3, "WR": 0.1, "TE": 0.0}},
+             {"team": "C", "open": {"QB": 0.001, "RB": 0.0, "WR": 0.0, "TE": 0.0}}, {"team": "D", "open": {}}]
+    defense = {"programs": [{"team": "A", "open": {"DL": {"tkl": 0.5}, "LB": {"tkl": 0.2}, "DB": {"tkl": None}}}, {"team": "B", "open": {"DL": {"tkl": 0.1}}}]}
+    s = G.standings(progs, {"A": 9, "B": 9, "C": 0, "D": 2}, defense)
+    assert s["A"]["leaving"] == (9, 2) and s["A"]["offense"] == ("QB", 0.6, 1, 2) and s["A"]["defense"] == ("DL", 0.5, 1, 1)      # B ties it on both counts
+    a = G.standing_text("A", s["A"])
+    assert a.startswith('<p id="standing"><strong>Among the 4 programs on the board.</strong> It has 9 players listed as leaving, more than 2 of the other 3 programs.')
+    assert "largest expected opening on offense is at quarterback: about 60.0% of last season&#x27;s dropbacks, more than at 1 of the other 2 programs." in a
+    assert "On defense its largest expected loss is up front: about 50.0% of that room&#x27;s tackles, more than at any other program." in a
+    c = G.standing_text("C", s["C"])
+    assert "leaving" not in c and "Little of last season&#x27;s offense is expected to open so far." in c and "defense" not in c
+    assert "offense" not in s["D"] and "more than 1 of the other 3 programs" in G.standing_text("D", s["D"])
+    assert G.standing_text("E", None) == "" and G.standing_text("E", {"n": 4, "leaving": (0, 0)}) == ""
+
+
+def test_the_reading_notes_are_said_once_on_the_list():
+    pages = G.build(DATA)
+    idx = next(p for p in pages if p["path"] == "cfb/portal")
+    assert '<h2 id="read">' in idx["body"] and G.OPENINGS[0] in idx["body"].replace("&#x27;", "'")
+    for p in pages:
+        if p is idx:
+            continue
+        b = p["body"]
+        assert G.OPENINGS[0] not in b and "Disruption is tackles for loss" not in b and b.count(f'href="{G.READ}"') >= 2, p["path"]
+        assert "No recruiting ratings are shown." in b and "which is " in b, p["path"]              # the limits and each model's state stay on the page
+        assert 'id="standing"' in b or "nobody listed as leaving" in b, p["path"]
+
+
 def test_every_program_has_a_page_from_the_committed_data():
     pages = G.build(DATA)
     idx = next(p for p in pages if p["path"] == "cfb/portal")

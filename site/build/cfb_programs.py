@@ -199,26 +199,103 @@ def line_html(team: str, linemen: dict | None, team_link) -> str:
     return "".join(out)
 
 
-def room_notes(team: str, rooms: dict | None) -> list[str]:
-    """What the returning rooms list and what a projected share in them is, said once for the four positions."""
+# REV-18 (Dec 21 2026): what every program's page said in the same words is said once, on the list of programs
+# (`reading`), and each page links it. What stays on a page is what is about that page: its own numbers, each model's
+# state (a page that shows a model's number says whether it is tested), and what the page cannot tell a reader.
+READ = f"/{PREFIX}#read"
+OPENINGS = ["An opening counts portal entries so far, plus players in their fourth season or later at the rate such players usually leave.",
+            "Each counts by his share of last season's work. Underclassmen count only if they enter the portal, and early NFL entries aren't predicted."]
+DEFENSE_READ = ("Each defensive figure is a share of last season's tackles, or disruption, credited to players expected to leave. "
+                "That counts portal entries so far, players who have declared for the NFL draft, and players in their later seasons at the rate they usually "
+                "leave. Disruption is tackles for loss, passes defended and interceptions together.")
+AT = {"QB": "quarterback", "RB": "running back", "WR": "wide receiver", "TE": "tight end"}
+ROOM_AT = {"DL": "up front", "LB": "at linebacker", "DB": "at defensive back"}
+SMALL = 0.005                # a share that prints as 0.0% or 0.1% is not called an opening
+
+
+def room_reading(rooms: dict | None) -> list[str]:
+    """What a returning room lists and what a projected share in it is: the same for every program, so on the list's page."""
     if not rooms:
         return []
-    mine = (rooms["programs"].get(team) or {}).values()
     if rooms.get("given_back"):
         out = ["A returning room lists last season's players who have eligibility left by Sparvi's estimate and are not in the portal.",
                "Each projected share is his share if he is back. It allows for injury and losing the job, so a player who keeps his role will usually have more."]
-        if any(len(r) > 6 and r[6] == 1 for room in mine for r in room["players"]):
-            out.append(f"An asterisk marks a player the estimate gives {rooms['flag_at']} season left, or has no answer for: confirm his eligibility with the school.")
     else:
         out = ["A returning room lists last season's players who are not in the portal. Each projected share allows for leaving, injury and losing the job."]
     if rooms.get("recruit_class") is not None:
         out.append("Recruits have no share because the model reads college seasons.")
-    return out + ["Returning players and entrants are projected by two different models, so their shares don't add up.",
-                  *(["The returning shares are experimental."] if rooms["state"] == "experimental" else [])]
+    return out + ["Returning players and entrants are projected by two different models, so their shares don't add up."]
+
+
+def room_notes(team: str, rooms: dict | None) -> list[str]:
+    """What is particular to this program's rooms: an asterisk if one is used, and the model's state if it is not tested."""
+    if not rooms:
+        return []
+    mine = (rooms["programs"].get(team) or {}).values()
+    out = []
+    if rooms.get("given_back") and any(len(r) > 6 and r[6] == 1 for room in mine for r in room["players"]):
+        out.append(f"An asterisk marks a player the estimate gives {rooms['flag_at']} season left, or has no answer for: confirm his eligibility with the school.")
+    return out + (["The returning shares are experimental."] if rooms["state"] == "experimental" else [])
+
+
+def reading(rooms: dict | None, defense: dict | None) -> str:
+    """The list page's section on how to read a program's page."""
+    parts = [" ".join(OPENINGS), " ".join(room_reading(rooms)), DEFENSE_READ if defense else ""]
+    return ('<h2 id="read">How to read a program\'s page</h2>' + "".join(f"<p>{e(x)}</p>" for x in parts if x)
+            + '<p>The <a href="/cfb/tools/portal-board.html#method">offense board\'s notes</a> say how each number is made and how each model was '
+            "tested. Nothing on these pages covers health, makeup, academics or money, and no recruiting ratings are shown.</p>")
+
+
+def standings(programs: list[dict], leaving: dict[str, int], defense: dict | None) -> dict[str, dict]:
+    """{team: where it stands among the programs on the board}: for its count of players leaving, its largest opening on
+    offense and its largest loss on defense, the value and how many of the other programs it is above (`below`: strictly
+    fewer or smaller, so ties never claim a rank)."""
+    opens = {P["team"]: {k: v for k, v in (P.get("open") or {}).items() if v is not None} for P in programs}
+    rooms = {D["team"]: {r: o["tkl"] for r, o in (D.get("open") or {}).items() if o and o.get("tkl") is not None}
+             for D in (defense or {}).get("programs") or []}
+    out = {}
+    for P in programs:
+        team = P["team"]
+        s: dict = {"n": len(programs), "leaving": (leaving.get(team, 0), sum(v < leaving.get(team, 0) for k, v in leaving.items() if k != team))}
+        if opens[team]:
+            pos = max(POS_HEAD, key=lambda k: opens[team].get(k, -1.0))
+            v = opens[team][pos]
+            s["offense"] = (pos, v, sum(o[pos] < v for k, o in opens.items() if k != team and pos in o), sum(pos in o for k, o in opens.items() if k != team))
+        if rooms.get(team):
+            r = max(rooms[team], key=lambda k: rooms[team][k])
+            v = rooms[team][r]
+            s["defense"] = (r, v, sum(o[r] < v for k, o in rooms.items() if k != team and r in o), sum(r in o for k, o in rooms.items() if k != team))
+        out[team] = s
+    return out
+
+
+def among(below: int, others: int) -> str:
+    return "more than at any other program" if below == others and others else f"more than at {below:,} of the other {others:,} programs"
+
+
+def standing_text(team: str, s: dict | None) -> str:
+    """A paragraph on where the program stands among the programs on the board, from its own numbers."""
+    if not s:
+        return ""
+    out = []
+    n, below = s["leaving"]
+    if n:
+        others = s["n"] - 1
+        out.append(f"It has {cp.count(n, 'player')} listed as leaving, "
+                   + ("more than any other program." if below == others and others else f"more than {below:,} of the other {others:,} programs."))
+    if "offense" in s:
+        pos, v, below, others = s["offense"]
+        out.append("Little of last season's offense is expected to open so far." if v < SMALL else
+                   f"Its largest expected opening on offense is at {AT[pos]}: about {pct(v)} of last season's {cp.WORK[pos]}, {among(below, others)}.")
+    if "defense" in s:
+        r, v, below, others = s["defense"]
+        out.append("Little of last season's defense is expected to leave so far." if v < SMALL else
+                   f"On defense its largest expected loss is {ROOM_AT.get(r, 'in one room')}: about {pct(v)} of that room's tackles, {among(below, others)}.")
+    return f'<p id="standing"><strong>Among the {s["n"]:,} programs on the board.</strong> {e(" ".join(out))}</p>' if out else ""
 
 
 def body(P: dict, slug: str, head: dict, board: dict, by_id: dict, rooms: dict | None, defense: dict | None, moved: dict | None, team_link,
-         linemen: dict | None = None) -> str:
+         linemen: dict | None = None, standing: dict | None = None) -> str:
     team, window = P["team"], cp.window_label(head["opens"])
     leaving, arriving = (moved or {}).get("leaving", 0), (moved or {}).get("arriving", 0)
     style = P.get("style") or {}
@@ -233,7 +310,7 @@ def body(P: dict, slug: str, head: dict, board: dict, by_id: dict, rooms: dict |
            + (f'<a href="{e(defense_href(team))}">Defenders\' list for {e(team)}</a> · ' if defense else "")
            + f'<a href="/{PREFIX}">Every program</a> · <a href="/cfb/transfer-portal-losses/">What every program has lost so far</a> · '
            f'<a href="/{cp.PREFIX}">Every portal player</a></p>')
-    out = [lead, nav, '<h2 id="moves">Leaving and committed</h2>']
+    out = [lead, standing_text(team, standing), nav, '<h2 id="moves">Leaving and committed</h2>']
     if moved and (moved.get("leaving_html") or moved.get("arriving_html")):
         out.append((moved.get("leaving_html") or "") + (moved.get("arriving_html") or ""))
         out.append(f'<p class="caption">{e(moved["who"])}, in the portal or announced.</p>')
@@ -241,12 +318,11 @@ def body(P: dict, slug: str, head: dict, board: dict, by_id: dict, rooms: dict |
         out.append(f"<p>No {e(team)} player is listed as leaving, and none has committed to it, so far.</p>")
 
     out.append('<h2 id="offense">Offense: openings, returning room and fits</h2>')
-    notes = ["An opening counts portal entries so far, plus players in their fourth season or later at the rate such players usually leave.",
-             "Each counts by his share of last season's work. Underclassmen count only if they enter the portal, and early NFL entries aren't predicted."]
     tested = [f"The fit list is from {state_of(board['model'], board['model_state'], board.get('model_reason'))}."]
     if rooms:
         tested.append(f"A returning player's projected share is from {state_of(rooms['model'], rooms['state'], rooms.get('reason'))}.")
-    out += [f'<p class="muted">{" ".join(x)}</p>' for x in (notes, room_notes(team, rooms)) if x]
+    own = room_notes(team, rooms)
+    out.append(f'<p class="muted">{e(" ".join(own))}{" " if own else ""}<a href="{READ}">How an opening, a returning room and a projected share are counted</a>.</p>')
     out.append(cp.fold("How these models were tested", " ".join(tested)))
     for pos, name in POS_HEAD.items():
         out.append(f'<h3 id="{pos.lower()}">{name}</h3>')
@@ -263,9 +339,7 @@ def body(P: dict, slug: str, head: dict, board: dict, by_id: dict, rooms: dict |
             out.append('<ul class="team-index">' + "".join(
                 f"<li><strong>{e(ROOM.get(r, r))}</strong>: {e(defense_text(D['open'].get(r)))}.</li>" for r in order) + "</ul>")
             out.append(declared_line([f"{v[0]} ({ROOM.get(v[1], v[1]).lower()})" for v in D.get("declared", [])], ""))
-            out.append('<p class="caption">Each figure is a share of last season\'s tackles, or disruption, credited to players expected to leave. '
-                       "That counts portal entries so far, players who have declared for the NFL draft, and players in their later seasons at the rate they usually "
-                       "leave. Disruption is tackles for loss, passes defended and interceptions together. "
+            out.append(f'<p class="caption">Shares of last season\'s tackles and disruption; <a href="{READ}">how they are counted</a>. '
                        + (f'<a href="{e(defense_href(team))}">The portal defenders listed against these openings</a>, room by room'
                           if defense.get("need") else f'<a href="{e(defense_href(team))}">{e(team)} on the defenders\' list</a>')
                        + ". They are matched by production only, because the record has no fronts, coverages or alignments.</p>")
@@ -273,7 +347,8 @@ def body(P: dict, slug: str, head: dict, board: dict, by_id: dict, rooms: dict |
             out.append(f'<p>No defensive openings are on file for {e(team)}. <a href="{cp.DEF_LIST}">The defenders\' list</a> has every portal defender.</p>')
 
     out.append('<h2 id="read">How to read this page</h2>')
-    out.append('<p>The <a href="/cfb/tools/portal-board.html#method">offense board\'s notes</a> say how each number is made and how each model was tested. '
+    out.append(f'<p><a href="{READ}">How to read a program\'s page</a> says how the openings, rooms and shares are counted, and the '
+               '<a href="/cfb/tools/portal-board.html#method">offense board\'s notes</a> say how each number is made and how each model was tested. '
                "Nothing here covers health, makeup, academics or money. No recruiting ratings are shown. "
                'Data provided by <a href="https://collegefootballdata.com">CollegeFootballData.com</a>.</p>')
     return "".join(x for x in out if x)
@@ -307,6 +382,8 @@ def build(data: Path) -> list[dict]:
         return f'<a href="/cfb/teams/{teams[team]["slug"]}/">{e(team)}</a>' if team in teams else e(team)
 
     window = cp.window_label(board["opens"])
+    listed = [P for P in programs["programs"] if P["team"] in here]
+    stand = standings(listed, {P["team"]: (moved.get(here[P["team"]]) or {}).get("leaving", 0) for P in listed}, defense)
     pages = []
     for P in sorted(programs["programs"], key=lambda p: p["team"]):
         if P["team"] not in here:
@@ -314,7 +391,7 @@ def build(data: Path) -> list[dict]:
         slug, m = here[P["team"]], moved.get(here[P["team"]]) or {}
         pages.append({"path": f"{PREFIX}{slug}", "title": title(P["team"]), "h1": f"{P['team']} in the transfer portal",
                       "desc": description(P["team"], window, m.get("leaving", 0), m.get("arriving", 0)), "noindex": False,
-                      "body": body(P, slug, board, board, by_id, rooms, defense, m, team_link, linemen),
+                      "body": body(P, slug, board, board, by_id, rooms, defense, m, team_link, linemen, stand.get(P["team"])),
                       "og": {"title": f"{P['team']} transfer portal", "kicker": "College football · Transfer portal", "sub": f"{P['conf']} · {window}",
                              "stats": [("Leaving", str(m.get("leaving", 0))), ("Committed", str(m.get("arriving", 0)))]}})
     if not pages:
@@ -336,5 +413,5 @@ def build(data: Path) -> list[dict]:
                            f'<a href="{cp.DEF_LIST}">Defense board</a></p>'
                            '<div class="s-table-wrap"><table class="s-table static lefts" id="programs"><thead><tr>'
                            '<th>Program</th><th>Conference</th><th>Leaving</th><th>Committed</th></tr></thead>'
-                           f"<tbody>{rows}</tbody></table></div>")})
+                           f"<tbody>{rows}</tbody></table></div>" + reading(rooms, defense))})
     return pages
