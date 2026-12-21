@@ -31,4 +31,4 @@ ax.set_title("What a loss costs a top-12 team")
 out = ROOT / "site" / "cfb" / "title-game-loss"
 out.mkdir(parents=True, exist_ok=True)
 ps.credit(fig)
-fig.savefig(out / "thumb.png", metadata={"Software": None, "Credit": "sparvi.io"})
+fig.savefig(out / "thumb.png", metadata={"Software": None, "Credit": "sparvi.io", "Signature": "wordmark"})

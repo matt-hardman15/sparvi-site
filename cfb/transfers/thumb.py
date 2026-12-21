@@ -29,4 +29,4 @@ ax.set_title("Transfers, by their role the season before")
 out = ROOT / "site" / "cfb" / "which-transfers-start"
 out.mkdir(parents=True, exist_ok=True)
 ps.credit(fig)
-fig.savefig(out / "thumb.png", metadata={"Software": None, "Credit": "sparvi.io"})
+fig.savefig(out / "thumb.png", metadata={"Software": None, "Credit": "sparvi.io", "Signature": "wordmark"})
