@@ -1,7 +1,7 @@
 ---
 no-chart-libs: true
 title: "About Sparvi"
-description: "Who runs Sparvi, where the data comes from, how the numbers are built and checked, and how to get in touch with corrections and questions."
+description: "Who runs Sparvi, what it covers, where the data comes from, how the numbers are built and checked, and how to send a correction or a question."
 pagetitle: "About Sparvi: data, methods, and contact"
 ---
 
@@ -9,24 +9,36 @@ Sparvi is a free, independent sports analytics site. It doesn't run ads or sell 
 
 The goal is analysis that's useful to someone making a decision (a coach, a front office, a fan arguing with a friend), presented so you can check the work. Every article leads with the finding and what to do with it. Below that is the data, in an explorer you can filter, sort, and search. Below that is the method, including what the analysis can't tell you.
 
-Sparvi covers baseball and football (the NFL and college) now. Other sports may follow when there's a question worth answering with the data that's available.
+## What Sparvi covers
+
+- **College basketball:** [a rating for every Division I team](/cbb/tools/team-ratings.html), refit each morning, a forecast for every game recorded before tip-off and [graded in public](/cbb/tools/forecast-record.html), a [matchup tool](/cbb/tools/matchup.html), and a [page for every team](/cbb/teams/).
+- **College football:** [power ratings](/cfb/tools/team-ratings.html) and [playoff chances](/cfb/playoff/), a [page for every FBS team](/cfb/teams/), and the [transfer portal](/cfb/players/): every player in it, and what each program is losing and adding.
+- **The NFL:** [opponent-adjusted team efficiency](/nfl/tools/team-efficiency.html), [fourth-down decisions](/nfl/fourth-downs/), and a [page for every team](/nfl/teams/).
+- **Baseball:** [pitch-quality grades](/baseball/tools/stuff-leaderboard.html) for the majors and Triple-A, and pages for players and teams.
+
+The [articles](/#latest) take one question at a time. The [Learn pages](/learn/) and the [glossary](/glossary.html) explain each measure in plain language.
+
+## How the numbers are made and checked
+
+Every number on a page is written by the same code that computed it; none is typed in by hand. Each model has a version and a test on seasons it never saw, set before the test was run. A model that hasn't passed its test is labeled experimental wherever it appears. Forecasts are recorded before the games and are never edited afterwards. The [standards page](/standards/) has the full account, with how corrections are handled, and the [data status page](/status.html) shows whether the latest data passed its checks.
 
 ## Data
 
 Every number on the site comes from public data. Sparvi publishes aggregated statistics only (team and player totals and rates), never raw pitch-level or play-level data.
 
-- **Baseball:** [Baseball Savant](https://baseballsavant.mlb.com) (pitch-level Statcast for MLB and Triple-A) and the MLB Stats API (rosters, transactions, player details). Sparvi isn't affiliated with Major League Baseball, Minor League Baseball, or any club.
+- **College basketball:** data provided by [CollegeBasketballData.com](https://collegebasketballdata.com) (games, box scores, rosters, and lines), used under its terms. Sparvi isn't affiliated with the NCAA, any conference, or any school.
+- **College football:** data provided by [CollegeFootballData.com](https://collegefootballdata.com) (play-by-play, games, polls, Elo, and lines), used under its terms: Sparvi shows derived aggregates and doesn't redistribute the raw data. Betting lines appear only as an after-the-fact accuracy benchmark.
 - **NFL:** [nflverse](https://github.com/nflverse) play-by-play, schedules, and team stats, used under the CC-BY 4.0 license. Thanks to the nflverse maintainers for keeping it open.
-- **College football:** data provided by [CollegeFootballData.com](https://collegefootballdata.com) (play-by-play, games, polls, Elo, and lines), used under its terms: Sparvi shows derived aggregates and doesn't redistribute the raw data. Betting lines appear only as an after-the-fact accuracy benchmark. Sparvi isn't affiliated with the NCAA, any conference, or any school.
+- **Baseball:** [Baseball Savant](https://baseballsavant.mlb.com) (pitch-level Statcast for MLB and Triple-A) and the MLB Stats API (rosters, transactions, player details). Sparvi isn't affiliated with Major League Baseball, Minor League Baseball, or any club.
 
-## Privacy
+## Privacy and terms
 
-Sparvi counts visits and sends a weekly email to people who ask for it. The [privacy page](/privacy/) says what is recorded, which services are used, what they store in your browser, and how to turn them off.
+Sparvi counts visits and sends a weekly email to people who ask for it. The [privacy page](/privacy/) says what is recorded, which services are used, what they store in your browser, and how to turn them off. The [terms of use](/terms/) say what you may do with what you find here.
 
 ## Who runs it
 
-Sparvi is an independent site, built and run by one analyst. It isn't affiliated with any team, league, school, or sportsbook.
+Sparvi is an independent site, built and run by one analyst. It isn't affiliated with any team, league, school, or sportsbook, and nobody pays for a rating, a ranking, or a mention.
 
 Sparvi also works directly with football staffs in the transfer window: [what a program gets](/staffs/).
 
-Corrections, questions, and ideas are welcome: email [contact@sparvi.io](mailto:contact@sparvi.io). Sparvi is also on [X](https://x.com/SparviAnalytics).
+Corrections, questions, and ideas are welcome: the [contact page](/contact/) says where to send each, or email [contact@sparvi.io](mailto:contact@sparvi.io). Sparvi is also on [X](https://x.com/SparviAnalytics).

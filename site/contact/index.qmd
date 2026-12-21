@@ -1,0 +1,25 @@
+---
+# Contact (REV-16, Dec 21 2026): one address, and what to send to it. No name on it (ANON-1), no form (nothing is collected
+# here), no ads on it ever (site/build/ads.py NEVER).
+no-chart-libs: true
+title: "Contact"
+pagetitle: "Contact Sparvi: corrections and questions"
+description: "How to reach Sparvi: one email address for corrections, questions about a number or a method, requests from writers and football staffs, and data."
+---
+
+Write to [contact@sparvi.io](mailto:contact@sparvi.io). One person reads every message.
+
+## What to send
+
+- **A correction.** A number, a name, a team, or a sentence that looks wrong. Give the page's address and what you expected to see. How corrections are handled is on the [standards page](/standards/#corrections).
+- **A question about a number or a method.** Each tool and article has a method section at the bottom of its page; the [Learn pages](/learn/) and the [glossary](/glossary.html) explain the measures. If the answer isn't there, ask.
+- **A request from a writer or a broadcaster.** The [page for writers](/writers/) says how to cite each rating and offers the current ratings as files. Write for anything it doesn't cover.
+- **A football staff.** [What Sparvi does for a program](/staffs/) in the transfer window is on its own page, with the same address.
+- **Your data.** The [privacy page](/privacy/) says what is recorded about a visit and how to turn it off. Write to have an email address removed or to ask what is held.
+- **An idea.** A question worth answering with public data is always welcome.
+
+## Elsewhere
+
+Sparvi posts new findings on [X](https://x.com/SparviAnalytics), and sends a [weekly email](/newsletter/) to people who ask for it.
+
+Sparvi doesn't take requests for picks or betting advice, and it doesn't sell links, mentions, or placement in a ranking.

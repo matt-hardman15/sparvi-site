@@ -71,7 +71,7 @@ BEGIN, END = "<!-- ads -->", "<!-- /ads -->"
 BLOCK = re.compile(re.escape(BEGIN) + ".*?" + re.escape(END) + r"\n?", re.S)
 KEEP_GOING = "<!-- keep-going -->"                   # keep_going.BEGIN
 SLOTS = ("article_in_content", "sidebar", "tool_below", "page_in_content")
-NEVER = ("about.html", "privacy/", "404.html", "me/", "me.html", "status/", "status.html", "staffs/")      # with the excluded sports and noindex pages
+NEVER = ("about.html", "privacy/", "404.html", "me/", "me.html", "status/", "status.html", "staffs/", "contact/", "terms/", "standards/")      # with the excluded sports and noindex pages
 # A page that is not an article or a tool gets a unit only if it is long enough that the unit does not outweigh it. The
 # build cannot measure height, so the rule is on the characters of text in <main>; the bounds were set from heights
 # measured in a browser at 390px (REV-4) and tests/test_ads_rendered.py checks the result on rendered pages: units are
