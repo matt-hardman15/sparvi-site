@@ -105,7 +105,7 @@
    "tool": "Matchup tool",
    "name": "The margin's spread and home field are college-football-sized (spread 12 to 20 points, home 1 to 5)",
    "ok": true,
-   "detail": "spread 15.81, home 2.622534478567861"
+   "detail": "spread 15.81, home 2.6225344785678466"
   },
   {
    "tool": "Matchup tool",
@@ -123,7 +123,7 @@
    "tool": "Team pages and game logs",
    "name": "every FBS-vs-FBS game is in both teams' logs with the same score",
    "ok": true,
-   "detail": "19,650 team-games"
+   "detail": "19,652 team-games"
   },
   {
    "tool": "Team pages and game logs",
@@ -147,7 +147,7 @@
    "tool": "Play-by-play integrity",
    "name": "no team's offense or defense is credited in a game it didn't play",
    "ok": true,
-   "detail": "1,528,667 plays, each between its game's two teams"
+   "detail": "1,528,803 plays, each between its game's two teams"
   },
   {
    "tool": "Portal board",
@@ -159,31 +159,31 @@
    "tool": "Portal board",
    "name": "entrant counts match the boards, and shares and percentiles are in range",
    "ok": true,
-   "detail": "2027: 646 entrants, 2026: 1,352 entrants"
+   "detail": "2027: 650 entrants, 2026: 1,352 entrants"
   },
   {
    "tool": "Portal board",
    "name": "announced players have a date, no filing and no destination, and the counts agree",
    "ok": true,
-   "detail": "2027: 70 announced, 2026: 0 announced"
+   "detail": "2027: 74 announced, 2026: 0 announced"
   },
   {
    "tool": "Portal board",
    "name": "every similar player's level is Power, G5 or FCS, none is left out, and none is below the entrant's own level",
    "ok": true,
-   "detail": "2,307 similar players with a level"
+   "detail": "2,313 similar players with a level"
   },
   {
    "tool": "Portal board",
    "name": "seasons left is the eligibility clock minus seasons in college, only in windows under the rule",
    "ok": true,
-   "detail": "645 players with an estimate, 1 confirmed by hand"
+   "detail": "649 players with an estimate, 1 confirmed by hand"
   },
   {
    "tool": "Portal board",
    "name": "the value index is on a stated scale, inside its range, and its total over seasons left adds up",
    "ok": true,
-   "detail": "349 players with an index"
+   "detail": "352 players with an index"
   },
   {
    "tool": "Portal board",
@@ -201,37 +201,37 @@
    "tool": "Portal board",
    "name": "yards rebuilt from the fit model's share carry that share, and the board says how their range has held",
    "ok": true,
-   "detail": "12,236 players on both of a program's lists"
+   "detail": "12,251 players on both of a program's lists"
   },
   {
    "tool": "Portal board",
    "name": "defenders are a listing: one row a player by group and name, with season counts a season can hold and no rank",
    "ok": true,
-   "detail": "909 defenders"
+   "detail": "920 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a defender's page fields and a program's defensive openings hold together: rooms, paths, shares one player can hold, season lines that add up",
    "ok": true,
-   "detail": "909 defenders"
+   "detail": "920 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a defender's profile holds together: who has one, rates that are his counts over the plays, percentiles only where graded, and the model's standing stated",
    "ok": true,
-   "detail": "755 defenders"
+   "detail": "763 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a program's need lists for defenders follow the stated rule: who is on a room's list, in what order, and against which level",
    "ok": true,
-   "detail": "607 defenders ordered"
+   "detail": "615 defenders ordered"
   },
   {
    "tool": "Portal board",
    "name": "a program's returning room holds together: nobody who is on the board, shares and ranges inside 0 to 1 and in order, recruits by name only, and the model's standing stated",
    "ok": true,
-   "detail": "3,216 players shown"
+   "detail": "3,213 players shown"
   },
   {
    "tool": "Portal board",
@@ -255,7 +255,7 @@
    "tool": "Portal board",
    "name": "player records match the board and the page registry",
    "ok": true,
-   "detail": "1,998 players in 2 window(s)"
+   "detail": "2,002 players in 2 window(s)"
   },
   {
    "tool": "Portal board",
@@ -273,7 +273,7 @@
    "tool": "Portal board",
    "name": "a projected percentile sits inside its range, on a board that says how the range has held",
    "ok": true,
-   "detail": "3,218 projected components"
+   "detail": "3,239 projected components"
   },
   {
    "tool": "Portal board",
@@ -285,7 +285,7 @@
    "tool": "Portal board",
    "name": "Nobody is listed as transferring on the strength of his name alone, unless someone has checked him",
    "ok": true,
-   "detail": "2027: 14 of 1,820 players linked by name alone, each reviewed; 3 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Ryan Holmes (IOL at Iowa; the roster player is OL at Idaho, id 5298313); 2027: Marvin Hall (DL at Louisiana-Monroe; the roster player is DE at UL Monroe, id 5382873); 2027: Iyioluwa Adekoya (EDGE at Murray State; the roster player is DL at McNeese, id 5154946)"
+   "detail": "2027: 14 of 1,835 players linked by name alone, each reviewed; 3 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Ryan Holmes (IOL at Iowa; the roster player is OL at Idaho, id 5298313); 2027: Marvin Hall (DL at Louisiana-Monroe; the roster player is DE at UL Monroe, id 5382873); 2027: Iyioluwa Adekoya (EDGE at Murray State; the roster player is DL at McNeese, id 5154946)"
   }
  ]
 }

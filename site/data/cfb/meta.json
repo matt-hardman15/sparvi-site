@@ -268,22 +268,22 @@
   }
  },
  "power_model": {
-  "home_points": 2.622534478567861,
-  "points_per_net_epa": 19.768413090568743,
-  "points_per_elo": 0.029001907415853623,
+  "home_points": 2.6225344785678466,
+  "points_per_net_epa": 19.768413090569318,
+  "points_per_elo": 0.029001907415851878,
   "margin_sd": 15.81,
   "components": {
    "season": 2026,
    "week": 16,
    "n_teams": 138,
-   "sd_power": 11.035859826187243,
-   "sd_epa": 3.345893852008275,
-   "sd_elo": 7.848272394496672,
-   "share_epa": 0.29308526860566997,
-   "share_elo": 0.7069147313943297,
-   "r_power_elo": 0.9940291942727557,
-   "r_power_epa": 0.966691737549064,
-   "r_epa_elo": 0.932992675413655
+   "sd_power": 11.049193572198694,
+   "sd_epa": 3.3508512366523946,
+   "sd_elo": 7.858585916707227,
+   "share_epa": 0.29305687994093543,
+   "share_elo": 0.7069431200590643,
+   "r_power_elo": 0.9939639854875583,
+   "r_power_epa": 0.966334213442103,
+   "r_epa_elo": 0.932274918256227
   }
  },
  "poll_week": {
@@ -860,15 +860,15 @@
     "gap": 5
    },
    {
+    "team": "Arizona",
+    "ap": 14,
+    "power": 19,
+    "gap": 5
+   },
+   {
     "team": "Texas Tech",
     "ap": 9,
     "power": 13,
-    "gap": 4
-   },
-   {
-    "team": "Arizona",
-    "ap": 14,
-    "power": 18,
     "gap": 4
    },
    {
