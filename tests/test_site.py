@@ -332,11 +332,21 @@ def act_cbb_hub(p):
     assert p.locator(".card-link").count() >= 1 and "Sparvi Rating" in p.text_content("main")
 
 
+def logos(p, sel: str, cls: str = "team-logo") -> int:
+    """How many team logos `sel` holds (LOGOS-1); the first must be a drawn image from the site's own folder."""
+    imgs = p.locator(f"{sel} img.{cls}")
+    first = imgs.first
+    first.scroll_into_view_if_needed()
+    p.wait_for_function("e => e.complete && e.naturalWidth > 0", arg=first.element_handle(), timeout=10000)
+    assert first.get_attribute("src").startswith("/assets/logos/") and first.get_attribute("alt") == ""
+    return imgs.count()
+
+
 def act_cbb_ratings(p):
     """CBB-PAGES-1: every Division I team on the scatter; the conference filter narrows the table, not the axes."""
     n = p.locator("#scatter svg circle").count()
     assert n >= 300 and rows(p, "#t") == 25 and "average Division I team" in p.text_content("#scap")
-    assert p.locator("#t a[href*='/cbb/teams/']").count() == 25
+    assert p.locator("#t a[href*='/cbb/teams/']").count() == 25 and logos(p, "#t") == 25      # LOGOS-1: one beside each name
     ticks = p.locator("#scatter svg [aria-label='x-axis tick label'] text").all_text_contents()
     p.select_option("#c select", "Big Ten")
     assert query(p)["conf"] == "Big Ten" and "Big Ten" in p.text_content("#scap") and rows(p, "#t") <= 25
@@ -521,6 +531,7 @@ def act_cbb_conferences_index(p):
 def act_cbb_team(p):
     """CBB-PAGES-1b: a team page is plain HTML: summary, ratings, results, and links to opponents' pages."""
     assert "Duke" in p.locator("h1").text_content() and "Sparvi Rating" in p.text_content(".page-summary")
+    assert logos(p, "h1", "team-mark") == 1 and "/cbb/duke." in p.locator("h1 img").get_attribute("src")      # LOGOS-1
     assert p.locator("table.s-table").count() >= 2 and p.locator("table.s-table a[href*='/cbb/teams/']").count() >= 3
     assert p.locator("a[href*='/cbb/tools/team-ratings.html']").count() >= 1 and p.locator("script[src*='plot']").count() == 0
     # CBB-PLAYERS: once the players' addresses are published, the table links each one's page: plain HTML with his seasons.
@@ -826,7 +837,7 @@ def nfl_week_slider(p, caption):
 
 def act_nfl_efficiency(p):
     assert p.locator("h1 + p.updated time").count() == 1      # HAB-1, on a rendered tool page
-    assert rows(p, "#t") == 32
+    assert rows(p, "#t") == 32 and logos(p, "#t") == 32
     assert p.locator("#scatter svg text", has_text="KC").count() >= 1
     cap = p.text_content("#scap")
     seg(p, "#c", "Raw"); assert query(p)["adj"] == "raw" and p.text_content("#scap") != cap
@@ -865,6 +876,7 @@ def act_nfl_matchup(p):
 
 def act_nfl_team(p):
     assert p.locator("#team-static").count() == 0, "the plain-HTML block should give way to the charts"
+    assert logos(p, "h1", "team-mark") == 1
     assert "Through week" in p.text_content(".page-summary") and p.locator("a[href$='nfl/teams/']").count() >= 1
     tiles = p.locator(".stat-row .stat").all_text_contents()
     assert len(tiles) == 4 and re.search(r"\d+–\d+", tiles[0]), tiles
@@ -1098,7 +1110,7 @@ def act_cfb_matchup(p):
 
 
 def act_cfb_ratings(p):
-    assert rows(p, "#t") == 25 and "#" in p.text_content("#t thead")
+    assert rows(p, "#t") == 25 and "#" in p.text_content("#t thead") and logos(p, "#t") == 25
     assert p.locator("#scatter svg circle").count() >= 100
     select(p, "#c", "Conference", "power"); wait(p, 400)
     assert query(p)["conf"] == "power" and "power conferences" in p.text_content("#scap")
@@ -1503,6 +1515,7 @@ def act_cfb_team(p):
     assert len(p.locator("#quarto-content p:not(.updated)").first.text_content()) > 40, "the summary paragraph renders without JS"
     # The portal slot (CFB-PLAYER-PAGES): once on the page; filled only when the open window has this team's players.
     assert p.locator("#team-portal").count() == 1
+    assert logos(p, "h1", "team-mark") == 1
     # CFP-CHANCES: a playoff team's section is in its slot, linking the playoff page.
     assert p.locator("#team-playoff a[href*='cfb/playoff']").count() == 1
     # CFB-DRAFT: the draft section is in its slot, with the program's counts and a link to every program's.

@@ -54,7 +54,7 @@ The ratings are refit every morning from this season's games, starting from wher
       + `${best.team} has the best Sparvi Rating shown, ${sgn(best.net)} points per 100 possessions. Search for a team or hover for its numbers.`;
     const cols = [
       { key: "rank", label: "Rank", fmt: f.int, title: "By Sparvi Rating, among all of Division I" },
-      { key: "team", label: "Team", align: "l", html: r => S.cbbTeamLink(r.slug, r.team), sortVal: r => r.team },
+      { key: "team", label: "Team", align: "l", html: r => S.teamLogo("cbb", r.slug) + S.cbbTeamLink(r.slug, r.team), sortVal: r => r.team },
       { key: "conf", label: "Conference", align: "l" },
       { key: "w", label: "Record", html: r => `${r.w}–${r.l}`, sortVal: r => r.w - r.l, title: "Every game this season, including games the ratings don't count" },
       { key: "ap", label: "AP", fmt: v => (v == null ? "" : String(v)), sortVal: r => r.ap ?? 99, title: D.ap_date ? `Associated Press Top 25 of ${f.apDate(D.ap_date)}: a weekly vote, shown for comparison and not part of the rating` : "Associated Press Top 25" },

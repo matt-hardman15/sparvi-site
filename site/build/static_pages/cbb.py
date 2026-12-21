@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 
 from static_tools import ROWS, Static, esc, integer, link, load, long_date, num, pct, signed, signed_minus
+from team_logos import img as logo
 
 Z80 = 1.2815515655446004
 
@@ -40,7 +41,7 @@ def ratings() -> Static:
         summary += (f" Of the {len(ranked)} teams in the AP Top 25 of {long_date(d['ap_date'])}, {both} are in the top 25 by Sparvi Rating"
                     + (f"; the AP's No. 1, {_team(one)}, is {_ordinal(one['rank'])}." if one else "."))
     cols = [("Rank", ""), ("Team", "l"), ("Conference", "l"), ("Record", ""), ("AP", ""), ("Sparvi Rating", ""), ("Offense", ""), ("Defense", ""), ("Tempo", ""), ("Games", "")]
-    rows = [[str(t["rank"]), _team(t), esc(t["conf"]), _record(t), "" if t.get("ap") is None else str(t["ap"]),
+    rows = [[str(t["rank"]), logo("cbb", t["slug"]) + _team(t), esc(t["conf"]), _record(t), "" if t.get("ap") is None else str(t["ap"]),
              signed_minus(t["net"]), signed_minus(t["off"]), signed_minus(t["def"]),
              num(t["tempo"]), str(t["games"])] for t in teams[:ROWS]]
     return Static(summary, d["through"], cols, rows, asof_label="Through the games of",

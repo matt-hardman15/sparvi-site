@@ -71,7 +71,7 @@ Every FBS team, week by week. The **power rating** is how many points better tha
     return [
       ...(std ? [{ key: "rank", label: "#", fmt: (v, r) => (v == null ? "—" : (r.tied ? "T-" : "") + v), sortVal: r => r.rank ?? 999,
                    title: "Power rating rank among FBS teams, from the unrounded rating. T- marks teams whose ratings are exactly equal" }] : []),
-      { key: "name", label: "Team", align: "l", sortVal: r => r.name, html: r => S.cfbTeamLink(teams.get(r.id), r.name, `season=${st.season}`) },
+      { key: "name", label: "Team", align: "l", sortVal: r => r.name, html: r => S.teamLogo("cfb", teams.get(r.id)?.slug) + S.cfbTeamLink(teams.get(r.id), r.name, `season=${st.season}`) },
       { key: "conf", label: "Conf", align: "l" },
       { key: "games", label: "G", fmt: f.int },
       ...(std ? [

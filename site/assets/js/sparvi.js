@@ -428,6 +428,9 @@
   // College basketball team pages: /cbb/teams/<slug>/, one per team in /data/cbb/teams.json.
   S.cbbTeamHref = (slug) => `/cbb/teams/${slug}/`;
   S.cbbTeamLink = (slug, label) => (slug ? `<a href="${S.cbbTeamHref(slug)}">${label}</a>` : label);
+  // A team's logo beside its name (LOGOS-1): /assets/logos/<sport>/<page slug>.webp, one per team page, served from the
+  // site itself. The same tag site/build/team_logos.py writes into the static rows. Empty alt: the name is beside it.
+  S.teamLogo = (sport, slug) => (slug ? `<img class="team-logo" src="/assets/logos/${sport}/${slug}.webp" alt="" width="20" height="20" loading="lazy" decoding="async">` : "");
   // Rank percentile (0-100) of each row's value within rows, higher = better unless lowerBetter.
   S.rankPct = (rows, key, lowerBetter = false) => {
     const v = rows.map((r) => r[key]).filter((x) => x != null).sort(d3.ascending), n = v.length;

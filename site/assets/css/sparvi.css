@@ -206,6 +206,10 @@ figure h2, .plot-host h2 { font-family: var(--sans); font-size: .95rem; font-wei
 .r5-likely { background: #f1efe9; color: #6b6a65; border: 1px dashed #b9b7b0; }
 .r5-unknown { background: transparent; color: #8a8b8f; border: 1px dashed #c9c7c0; }
 .muted { color: #8a8b8f; }
+/* Team logos (LOGOS-1): beside the name in a ratings table, and at the start of a team page's heading. */
+img.team-logo { width: 20px; height: 20px; object-fit: contain; vertical-align: -5px; margin-right: .45rem; }
+img.team-mark { width: 44px; height: 44px; object-fit: contain; vertical-align: -9px; margin-right: .6rem; }
+@media (max-width: 575px) { img.team-mark { width: 34px; height: 34px; vertical-align: -7px; margin-right: .45rem; } }
 /* Date slider (Sparvi.dateSlider) */
 .date-slider { display: flex; flex-direction: column; gap: .25rem; min-width: min(100%, 22rem); flex: 1 1 22rem; }
 .date-slider .ds-label { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--accent); }
