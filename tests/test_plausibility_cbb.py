@@ -385,5 +385,6 @@ def test_races_pass_when_sound_and_fail_when_doctored(root, tmp_path):
 
 
 def test_races_not_run_without_the_file(root, tmp_path):
+    (root / "site" / "data" / "cbb" / "races.json").unlink(missing_ok=True)      # published since Dec 19 2026
     ok, results = run(root, tmp_path)
     assert all(results[n]["ok"] is None for n in suite_cbb.RACE_NAMES)
