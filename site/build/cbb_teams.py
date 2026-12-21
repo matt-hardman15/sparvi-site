@@ -187,13 +187,54 @@ def next_game(t: dict, ahead: list, slugs: dict) -> str:
             f'<a href="{tool}">The forecast for this game</a></p>')
 
 
+FORM_MIN = 4              # finished games before a page says anything about its results
+STREAK_MIN = 3
+
+
+def results_line(played: list, slugs: dict, ranks: dict | None) -> str:
+    """A paragraph from the team's own results (REV-18d): its record by site, its run of wins or losses when it is
+    STREAK_MIN long, and with `ranks` ({team id: today's rank in the Sparvi Rating}) its best win and worst loss by the
+    opponent's rank. Only games with a score count. Empty under FORM_MIN of them."""
+    done = [g for g in played if g[4] == "final"]
+    if len(done) < FORM_MIN:
+        return ""
+    won = lambda g: g[5] > g[6]  # noqa: E731
+    parts = []
+    for site, where in (("H", "at home"), ("A", "away"), ("N", "on neutral courts")):
+        mine = [g for g in done if g[3] == site]
+        if mine:
+            parts.append(f"{sum(map(won, mine))}–{sum(not won(g) for g in mine)} {where}")
+    out = ["It is " + (parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]) + "."]
+    run = 1
+    while run < len(done) and won(done[-run - 1]) == won(done[-1]):
+        run += 1
+    if run >= STREAK_MIN:
+        out.append(f"It has {'won' if won(done[-1]) else 'lost'} its last {run}." if run < len(done) else
+                   f"It has {'won' if won(done[-1]) else 'lost'} every game.")
+
+    def said(g: list) -> str:
+        return (f"{opp_link(g, slugs)} (now {ordinal(ranks[g[1]])} in the Sparvi Rating), {g[5]}–{g[6]} "
+                f"{WHERE.get(g[3], WHERE['N'])[0]} on {e(day(g[0]))}")
+    rated = [g for g in done if ranks and g[1] in ranks]
+    wins, losses = [g for g in rated if won(g)], [g for g in rated if not won(g)]
+    if wins:
+        only = len(wins) == sum(map(won, done)) == 1
+        out.append(f"Its {'only win is' if only else 'best win by the opponent’s rating is'} over {said(min(wins, key=lambda g: ranks[g[1]]))}.")
+    if losses:
+        only = len(losses) == sum(not won(g) for g in done) == 1
+        out.append(f"Its {'only loss is' if only else 'worst loss by the same measure is' if wins else 'worst loss by the opponent’s rating is'} to {said(max(losses, key=lambda g: ranks[g[1]]))}.")
+    return '<p class="team-form">' + " ".join(out) + "</p>"
+
+
 def body(t: dict, games: list, slugs: dict, mates: list[dict], n: int, label: str, through: str, ap_date: str | None = None,
-         players: list[list] | None = None, links: dict | None = None, tournament_line: str = "", race_line: str = "") -> str:
+         players: list[list] | None = None, links: dict | None = None, tournament_line: str = "", race_line: str = "",
+         ranks: dict | None = None) -> str:
     played = [g for g in games if g[4] in ("final", "no score")]
     ahead = [g for g in games if g[4] in ("scheduled", "postponed")]
     out = [f'<p class="kicker">{e(label)} · {conf_link(t["conf"])}</p>',
            f'<p class="rank-line">{e(rank_line(t, n, ap_date))}</p>',
            f'<p class="page-summary">{e(" ".join(x for x in (summary(t, n, label, through), poll_sentence(t, ap_date)) if x))}</p>',
+           results_line(played, slugs, ranks),
            next_game(t, ahead, slugs),
            '<p class="note"><a href="/cbb/tools/team-ratings.html">All team ratings</a> · <a href="/cbb/teams/">All teams</a> · '
            '<a href="/cbb/tools/matchup.html?a=' + t["slug"] + '">Match this team up</a> · '
@@ -246,6 +287,7 @@ def build(data: Path) -> list[dict]:
     links = {k: v[-1] for k, v in json.loads(uf.read_text(encoding="utf-8")).items()} if uf.exists() else {}
     n, label, through, ap_date = len(teams), meta["season_label"], ratings["through"], ratings.get("ap_date")
     slugs = {t["id"]: t["slug"] for t in teams}
+    ranks = {t["id"]: t["rank"] for t in teams}
     from cbb_tournament import field, team_line          # REV-8: the ratings' tournament field (imports nothing from here)
     tfield = field(data)
     import cbb_conferences as cc                        # CBB-CONF-RACE (both import this module; loaded by now)
@@ -261,7 +303,7 @@ def build(data: Path) -> list[dict]:
         u = f"{jsonld.BASE}{path(t['slug'])}/"
         pages.append({"path": path(t["slug"]), "title": title, "h1": f"{t['team']} basketball", "desc": desc,
                       "body": body(t, games.get(str(t["id"]), []), slugs, mates, n, label, through, ap_date, players.get(str(t["id"])), links,
-                                   team_line(tfield, t["id"]), cr.team_line(races, t, cc.name(t["conf"]), f"/{cc.path(t['conf'])}/")),
+                                   team_line(tfield, t["id"]), cr.team_line(races, t, cc.name(t["conf"]), f"/{cc.path(t['conf'])}/"), ranks),
                       "ld": jsonld.sports_team(u, t["team"], "Basketball", t["conf"]),
                       "og": {"title": t["team"], "kicker": f"College basketball · {label}", "sub": f"{t['conf']} · {t['w']}–{t['l']}",
                              "stats": [("Sparvi Rating", sgn(t["net"])), ("Rank", f"{t['rank']} of {n}")]}})
