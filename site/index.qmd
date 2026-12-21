@@ -1,8 +1,8 @@
 ---
 no-chart-libs: true
 image: /assets/og-default.png
-pagetitle: "Free sports analytics with the data in the open"
-description: "Free, independent sports analytics: findings you can act on, with the data behind them in interactive tools you can filter and check yourself."
+pagetitle: "Sports analytics, team ratings and game forecasts"
+description: "Free college football, college basketball and NFL ratings updated through the season, game and playoff chances, and analysis with its data open to check."
 page-layout: full
 title-block-style: none
 listing:
