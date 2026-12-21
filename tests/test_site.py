@@ -2048,14 +2048,25 @@ def test_js_slug_matches_python_on_every_name(browser, base_url):
         ctx.close()
 
 
-def test_player_sitemap_lists_real_pages():
+def test_held_player_pages_are_live_noindex_and_in_no_sitemap():
+    """REV-15: baseball and college basketball player pages are held out of the index. Each is still a page with its
+    canonical address and breadcrumb, is noindex, carries no ad code, and no sitemap lists it or its group."""
+    sys.path.insert(0, str(ROOT / "site" / "build"))
+    import player_pages
+    assert player_pages.HELD == {"baseball-players", "cbb-players"}
     idx = (DOCS / "sitemap-index.xml").read_text(encoding="utf-8")
-    assert "https://sparvi.io/sitemap-baseball-players.xml" in idx
-    locs = re.findall(r"<loc>(.*?)</loc>", (DOCS / "sitemap-baseball-players.xml").read_text(encoding="utf-8"))
-    assert len(locs) > 1500
-    for loc in locs[::97]:
-        h = (DOCS / loc.removeprefix("https://sparvi.io/") / "index.html").read_text(encoding="utf-8")
-        assert 'name="robots" content="noindex"' not in h and f'<link rel="canonical" href="{loc}">' in h
+    assert "baseball-players" not in idx and "cbb-players" not in idx and not list(DOCS.glob("_held-*.xml"))
+    listed = "".join(f.read_text(encoding="utf-8") for f in DOCS.glob("sitemap*.xml"))
+    for group, least in (("baseball/players", 1500), ("cbb/players", 3000)):
+        assert not re.search(rf"<loc>https://sparvi\.io/{group}/[^<]+</loc>", listed), group      # the index page alone may be listed
+        pages = sorted(p for p in (DOCS / group).glob("*/index.html"))
+        real = [p for p in pages if "http-equiv" not in p.read_text(encoding="utf-8")[:2000]]
+        assert len(real) > least, (group, len(real))
+        for f in real[::97]:
+            h = f.read_text(encoding="utf-8")
+            loc = f"https://sparvi.io/{f.parent.relative_to(DOCS).as_posix()}/"
+            assert 'name="robots" content="noindex"' in h and f'<link rel="canonical" href="{loc}">' in h, loc
+            assert not re.search("adsbygoogle|googlesyndication|google-adsense", h), loc
     assert not (DOCS / "baseball" / "players" / "template").exists()
     assert "players/template" not in (DOCS / "sitemap.xml").read_text(encoding="utf-8")
     assert "baseball/player.html" not in (DOCS / "sitemap.xml").read_text(encoding="utf-8")

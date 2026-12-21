@@ -210,8 +210,10 @@ def connect_head(client: str) -> str:
 
 
 def carries_code(rel_path: str, exclude_sports=(), html: str = "") -> bool:
-    """A connected page carries the account's code unless it belongs to an excluded sport (`excluded`) or is `/me/`."""
-    return not excluded(rel_path, html, exclude_sports) and not rel_path.startswith(NO_CODE)
+    """A connected page carries the account's code unless it belongs to an excluded sport (`excluded`), is `/me/`, or is
+    noindex (REV-15: a page kept out of the index is kept out of the review too)."""
+    return not excluded(rel_path, html, exclude_sports) and not rel_path.startswith(NO_CODE) \
+        and not re.search(r'<meta\s+name="robots"\s+content="[^"]*noindex', html)
 
 
 def connect(page: str, client: str) -> str:

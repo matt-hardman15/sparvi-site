@@ -224,7 +224,7 @@ def ld_problems(h: str, url: str) -> list[str]:
     return []
 
 
-def check_page(h: str, url: str, titles: dict, descs: dict) -> list[str]:
+def check_page(h: str, url: str, titles: dict, descs: dict, held: bool = False) -> list[str]:
     """The S1 metadata rules for one page; also records its title and description for the duplicate check."""
     title = tag(h, r"<title>(.*?)</title>") or ""
     desc = tag(h, r'<meta name="description" content="(.*?)"') or ""
@@ -242,8 +242,10 @@ def check_page(h: str, url: str, titles: dict, descs: dict) -> list[str]:
         p.append("no og:image")
     if f'<link rel="canonical" href="{url}">' not in h:
         p.append("canonical URL missing or not this page")
-    if NOINDEX in h:
+    if NOINDEX in h and not held:
         p.append("in a sitemap but marked noindex")
+    if held and NOINDEX not in h:
+        p.append("in a held group but not marked noindex")
     bad_img = [m for m in re.findall(r"<img\b[^>]*>", h) if not re.search(r"\balt=", m)]
     if bad_img:
         p.append(f"{len(bad_img)} <img> without alt")
@@ -287,8 +289,10 @@ def main() -> int:
 
     # Generated pages (site/build/player_pages.py) come with their own sitemap, canonical URL, and lastmod.
     extra = sorted(x for x in OUT.glob("sitemap-*.xml") if x.name != "sitemap-index.xml")
-    n_extra = 0
-    for x in extra:
+    # A held group (player_pages.HELD): its pages get the same treatment, are noindex, and are in no sitemap.
+    held = sorted(OUT.glob("_held-*.xml"))
+    n_extra = n_held = 0
+    for x in extra + held:
         sm_text = x.read_text(encoding="utf-8")
         mods = dict(re.findall(r"<loc>(.*?)</loc>\s*<lastmod>(.*?)</lastmod>", sm_text))
         for loc in re.findall(r"<loc>(.*?)</loc>", sm_text):
@@ -299,8 +303,11 @@ def main() -> int:
             if loc in mods:
                 h = set_updated(h, mods[loc], f.relative_to(OUT).as_posix())
             f.write_text(h, encoding="utf-8", newline="\n")
-            problems += check_page(h, loc, titles, descs)
-            n_extra += 1
+            problems += check_page(h, loc, titles, descs, held=x in held)
+            n_extra += x not in held
+            n_held += x in held
+    for x in held:
+        x.unlink()
 
     problems += [f"duplicate title {t!r}: {', '.join(u)}" for t, u in titles.items() if len(u) > 1]
     problems += [f"duplicate description on: {', '.join(u)}" for d, u in descs.items() if len(u) > 1 and d]
@@ -319,7 +326,7 @@ def main() -> int:
         + "</sitemapindex>\n", encoding="utf-8", newline="\n")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap-index.xml\n",
                                     encoding="utf-8", newline="\n")
-    print(f"seo: {len(entries)} pages + {n_extra} generated, canonical + lastmod set, sitemap-index.xml and robots.txt written")
+    print(f"seo: {len(entries)} pages + {n_extra} generated ({n_held} more held out of the index), canonical + lastmod set, sitemap-index.xml and robots.txt written")
 
     if problems:
         print("seo: page metadata problems (see PLAN-seo S1):", file=sys.stderr)
