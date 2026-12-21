@@ -97,6 +97,8 @@ website:
         href: about.qmd
     right:
       # Plain link with the site's own icon font (Bootstrap Icons, self-hosted by Quarto): no scripts, no embeds.
+      - text: Subscribe          # the weekly email's page; drawn as a button (sparvi.css)
+        href: newsletter/index.qmd
       - icon: twitter-x
         href: https://x.com/SparviAnalytics
         aria-label: Sparvi on X

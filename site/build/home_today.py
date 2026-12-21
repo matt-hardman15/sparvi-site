@@ -1,13 +1,14 @@
-"""The home page's "Today" block (REV-20): the day's findings, each from a committed data file, each linked to its page.
+"""The home page's right column (REV-20, HOME-FRONT): the tools and ratings, each with what it says today.
 
-The home page is rebuilt with every data refresh, so the block changes as the data does. A finding is left out when its
-file is missing or has nothing to say (no games today, no playoff in progress); with none, the block is removed. Every
-date in it is the data's own, never the build's, so a rebuild on unchanged data writes the same page.
+The home page is rebuilt with every data refresh, so the column changes as the data does. Each tool's line is written
+from a committed data file; a tool whose file is missing or has nothing to say (no games today, no playoff in
+progress) keeps its standing description. Every date is the data's own, never the build's, so a rebuild on unchanged
+data writes the same page.
 
-    findings(data) -> [html]          # one sentence each, in the order they are shown
-    python site/build/home_today.py   # Quarto post-render: fills the placeholder in docs/index.html
+    tools(data) -> [(sport, title, href, line html)]   # in the order they are shown
+    python site/build/home_today.py                    # Quarto post-render: fills the placeholder in docs/index.html
 
-Chances, never odds; each model's name and version beside its number, and "experimental" where its file says so.
+Chances, never odds; a model's name and version beside its number, and "experimental" where its file says so.
 Standard library only.
 """
 from __future__ import annotations
@@ -23,7 +24,7 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parents[1]
 OUT = SITE.parent / "docs"
 DATA = SITE / "data"
-PLACEHOLDER = '<div id="today-findings"></div>'
+PLACEHOLDER = '<div id="front-tools"></div>'
 
 
 def e(x) -> str:
@@ -61,8 +62,7 @@ def cbb_games(data: Path) -> str | None:
     if not t or not t.get("games"):
         return None
     n = len(t["games"])
-    return (f'<a href="/cbb/today/">{n} college basketball game{"" if n == 1 else "s"} on {e(weekday(t["day"]))}</a>, '
-            f'each with a forecast recorded before tip-off.{cited(t.get("model"))}')
+    return f'{n} game{"" if n == 1 else "s"} on {e(weekday(t["day"]))}, each with a forecast recorded before tip-off.'
 
 
 def cbb_top(data: Path) -> str | None:
@@ -71,8 +71,8 @@ def cbb_top(data: Path) -> str | None:
         return None
     t = min(r["teams"], key=lambda t: t["rank"])
     model = (read(data / "cbb" / "today.json") or {}).get("model")
-    return (f'<a href="/cbb/teams/{e(t["slug"])}/">{e(t["team"])}</a> has the best Sparvi Rating in college basketball through '
-            f'{e(long_day(r["through"]))}: {sgn(t["net"])} points per 100 possessions against an average team.{cited(model)}')
+    return (f'<a href="/cbb/teams/{e(t["slug"])}/">{e(t["team"])}</a> is first through {e(long_day(r["through"]))}, at '
+            f'{sgn(t["net"])} points per 100 possessions against an average team.{cited(model)}')
 
 
 def cfb_playoff(data: Path) -> str | None:
@@ -80,13 +80,13 @@ def cfb_playoff(data: Path) -> str | None:
     if not b or not b.get("teams"):
         return None
     if b.get("champion"):
-        return f'{e(b["champion"])} won the <a href="/cfb/playoff/">College Football Playoff</a>.'
+        return f'{e(b["champion"])} won the title.'
     alive = sorted((t for t in b["teams"] if not t.get("out")), key=lambda t: -t["reach"][-1])
     if len(alive) < 2:
         return None
     a, c = alive[:2]
-    return (f'{e(a["team"])} wins the <a href="/cfb/playoff/">College Football Playoff</a> in {a["reach"][-1]:.0%} of simulations and '
-            f'{e(c["team"])} in {c["reach"][-1]:.0%}, through the games of {e(long_day(b["through"]))}.{cited(b.get("model"), b.get("status"))}')
+    return (f'{e(a["team"])} wins the title in {a["reach"][-1]:.0%} of simulations and {e(c["team"])} in {c["reach"][-1]:.0%}, '
+            f'through the games of {e(long_day(b["through"]))}.{cited(b.get("model"), b.get("status"))}')
 
 
 def portal(data: Path) -> str | None:
@@ -98,7 +98,7 @@ def portal(data: Path) -> str | None:
     year, month = w["opens"].split("-")
     opens = f"{datetime.date(int(year), int(month), 1):%B} {year}"
     who = f'{w["players"]:,} offensive players' + (f' and {w["defenders"]:,} defenders' if w.get("defenders") else "")
-    return f'<a href="/cfb/players/">{who}</a> are on the transfer portal boards for the {e(opens)} window, as of {e(long_day(w["as_of"]))}.'
+    return f'{who} on the boards for the {e(opens)} window, as of {e(long_day(w["as_of"]))}.'
 
 
 def nfl_top(data: Path) -> str | None:
@@ -115,22 +115,31 @@ def nfl_top(data: Path) -> str | None:
     if not net or max(net, key=net.get) not in by_id:
         return None
     top = by_id[max(net, key=net.get)]
-    return (f'Through week {wk["weeks"][k]} of {meta["season"]}, the <a href="/nfl/teams/{e(top["slug"])}/">{e(top["name"])}</a> lead the NFL in '
-            f'<a href="/nfl/tools/team-efficiency.html">opponent-adjusted net EPA per play</a> ({sgn(net[top["id"]], 3)}).')
+    return (f'The <a href="/nfl/teams/{e(top["slug"])}/">{e(top["name"])}</a> lead through week {wk["weeks"][k]} of {meta["season"]} '
+            f'in opponent-adjusted net EPA per play ({sgn(net[top["id"]], 3)}).')
 
 
-FINDINGS = (cbb_games, cfb_playoff, portal, cbb_top, nfl_top)
+# (sport, title, address, today's line or None, the standing description)
+TOOLS = (
+    ("College Basketball", "Today's games", "/cbb/today/", cbb_games, "Every game today with its forecast, recorded before tip-off."),
+    ("College Football", "Transfer portal", "/cfb/players/", portal, "Every player in the portal, and what each program is losing and adding."),
+    ("College Football", "Playoff chances", "/cfb/playoff/", cfb_playoff, "Each playoff team's chance to reach each round and win the title."),
+    ("College Basketball", "Team ratings", "/cbb/tools/team-ratings.html", cbb_top, "Offense, defense and tempo for every Division I men's team, refit every morning."),
+    ("College Football", "Team ratings", "/cfb/tools/team-ratings.html", None, "Every FBS team's power rating, week by week, next to its AP and CFP rank."),
+    ("NFL", "Team efficiency", "/nfl/tools/team-efficiency.html", nfl_top, "Every offense and defense in EPA per play, opponent-adjusted or raw."),
+    ("Baseball", "Pitch-grade leaderboard", "/baseball/tools/stuff-leaderboard.html", None, "Every MLB and Triple-A pitcher and pitch, graded on stuff, location, and both together."),
+)
 
 
-def findings(data: Path = DATA) -> list[str]:
-    return [x for x in (f(data) for f in FINDINGS) if x]
+def tools(data: Path = DATA) -> list[tuple[str, str, str, str]]:
+    return [(sport, title, href, (line(data) if line else None) or e(text)) for sport, title, href, line, text in TOOLS]
 
 
-def block(items: list[str]) -> str:
-    if not items:
-        return ""
-    return ('<section id="today" class="today"><h2>Today</h2><ul class="today-list">'
-            + "".join(f"<li>{x}</li>" for x in items) + "</ul></section>")
+def block(rows: list[tuple[str, str, str, str]]) -> str:
+    return ('<div class="front-tools" id="today"><h2 class="no-anchor front-h">Tools and ratings</h2>'
+            + "".join(f'<div class="front-tool"><span class="kicker">{e(sport)}</span><h3 class="no-anchor"><a href="{e(href)}">{e(title)}</a></h3>'
+                      f"<p>{line}</p></div>" for sport, title, href, line in rows)
+            + "</div>")
 
 
 def main() -> int:
@@ -139,11 +148,11 @@ def main() -> int:
     f = OUT / "index.html"
     page = f.read_text(encoding="utf-8")
     if page.count(PLACEHOLDER) != 1:
-        print(f"home_today: the home page has {page.count(PLACEHOLDER)} placeholders for the Today block (want 1)", file=sys.stderr)
+        print(f"home_today: the home page has {page.count(PLACEHOLDER)} placeholders for the tools column (want 1)", file=sys.stderr)
         return 1
-    items = findings()
-    f.write_text(page.replace(PLACEHOLDER, block(items)), encoding="utf-8", newline="\n")
-    print(f"home_today: {len(items)} findings on the home page")
+    rows = tools()
+    f.write_text(page.replace(PLACEHOLDER, block(rows)), encoding="utf-8", newline="\n")
+    print(f"home_today: {len(rows)} tools on the home page")
     return 0
 
 
