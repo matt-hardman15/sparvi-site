@@ -70,7 +70,8 @@ def cbb_top(data: Path) -> str | None:
     if not r or not r.get("teams"):
         return None
     t = min(r["teams"], key=lambda t: t["rank"])
-    model = (read(data / "cbb" / "today.json") or {}).get("model")
+    today = read(data / "cbb" / "today.json") or {}
+    model = None if today.get("games") else today.get("model")     # the games line, when there is one, already names the model
     return (f'<a href="/cbb/teams/{e(t["slug"])}/">{e(t["team"])}</a> has the best Sparvi Rating in college basketball through '
             f'{e(long_day(r["through"]))}: {sgn(t["net"])} points per 100 possessions against an average team.{cited(model)}')
 

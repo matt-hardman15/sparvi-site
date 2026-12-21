@@ -38,10 +38,12 @@ def test_each_finding_from_its_file(tmp_path):
     assert playoff.endswith('<span class="muted">(CFB power rating v1.1.1, experimental)</span>') and "Z" not in playoff      # a team that is out is not named
     assert portal == '<a href="/cfb/players/">1,631 offensive players and 898 defenders</a> are on the transfer portal boards for the January 2027 window, as of December 21.'
     assert top.startswith('<a href="/cbb/teams/a-m/">A&amp;M</a> has the best Sparvi Rating in college basketball through December 20: +48.5 points')
+    assert "v1.0.0" not in top                                                    # the model is named once, on the games line
     assert nfl.startswith('Through week 2 of 2026, the <a href="/nfl/teams/sf/">San Francisco 49ers</a> lead the NFL in') and nfl.endswith("(+0.249).")
-    put(tmp_path, "cbb/today.json", {"day": "2026-12-25", "games": []})
+    put(tmp_path, "cbb/today.json", {"day": "2026-12-25", "games": [], "model": "Sparvi Rating (college basketball team rating) v1.0.0"})
     put(tmp_path, "cfb/cfp_bracket.json", {"through": "2027-01-19", "champion": "Y", "teams": [{"team": "Y", "reach": [1, 1], "out": None}]})
     later = H.findings(tmp_path)
+    assert later[2].endswith('<span class="muted">(Sparvi Rating v1.0.0)</span>')    # with no games line, the rating line names it
     assert len(later) == 4 and later[0] == 'Y won the <a href="/cfb/playoff/">College Football Playoff</a>.'    # no games that day: no line
 
 
