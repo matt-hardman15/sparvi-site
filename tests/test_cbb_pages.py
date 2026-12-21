@@ -209,3 +209,24 @@ def test_the_next_game_links_its_opponent_and_the_matchup_set_to_that_game():
     assert line.startswith('<p class="next-step"><strong>Next game:</strong> Dec 28 against <a href="/cbb/teams/b/">B</a>, away.')
     assert 'href="/cbb/tools/matchup.html?a=a&amp;b=b&amp;site=b"' in line
     assert ct.next_game(t, ahead[:2], {1: "a", 2: "b"}) == ""
+
+
+def test_a_team_page_says_its_record_by_site_its_run_and_its_best_and_worst_result():
+    """REV-18d: from the team's own results, with each opponent's rank as it stands. Games without a score don't count,
+    a run under three isn't called one, and a team with one loss has an only loss, not a worst one."""
+    g = [["2026-11-03", 2, "Beta <U>", "H", "final", 80, 70, False], ["2026-11-07", 3, "Gamma", "A", "final", 60, 75, False],
+         ["2026-11-10", 9, "Nowhere", "H", "final", 90, 50, False], ["2026-11-14", 4, "Delta", "N", "final", 70, 65, False],
+         ["2026-11-18", 2, "Beta <U>", "A", "final", 71, 66, False], ["2026-11-21", 4, "Delta", "H", "no score", None, None, False]]
+    line = ct.results_line(g, {2: "beta", 3: "gamma", 4: "delta"}, {2: 40, 3: 7, 4: 12})
+    assert line.startswith('<p class="team-form">It is 2–0 at home, 1–1 away and 1–0 on neutral courts. It has won its last 3. ')
+    assert ('Its best win by the opponent’s rating is over <a href="/cbb/teams/delta/">Delta</a> (now 12th in the Sparvi Rating), 70–65 on a neutral court on Nov 14.'
+            in line)
+    assert 'Its only loss is to <a href="/cbb/teams/gamma/">Gamma</a> (now 7th in the Sparvi Rating), 60–75 away on Nov 7.</p>' in line
+    assert "Nowhere" not in line                                             # an opponent outside Division I has no rank
+    assert ct.results_line(g[:3], {}, {}) == ""                              # under four finished games
+    plain = ct.results_line(g, {}, None)
+    assert "best win" not in plain and "It has won its last 3." in plain     # no ranks: the record and the run only
+    lost = [[d, 2, "Beta", "A", "final", 50, 60, False] for d in ("2026-11-03", "2026-11-05", "2026-11-08", "2026-11-11")]
+    assert "It is 0–4 away. It has lost every game. Its worst loss by the opponent’s rating is to" in ct.results_line(lost, {2: "beta"}, {2: 40})
+    pages = [p for p in ct.build(DATA) if p["path"] != "cbb/teams"]
+    assert sum('class="team-form"' in p["body"] for p in pages) > 0.9 * len(pages)
