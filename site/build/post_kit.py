@@ -67,7 +67,7 @@ TITLE_MAX = 75               # characters that fit one line of the title at this
 def _save(fig, out: Path, foot: str, credit: str) -> None:
     import textwrap
     fig.text(0.012, 0.012, "\n".join(textwrap.wrap(foot, 125)), ha="left", va="bottom", fontsize=8, color=ps.MUTED, linespacing=1.4)
-    fig.text(0.988, 0.955, credit, ha="right", va="top", fontsize=8.5, color=ps.MUTED)   # the credit, top right, clear of the notes
+    ps.credit(fig, credit, top=True)                    # the signature, top right, clear of the notes
     fig.subplots_adjust(left=0.22, right=0.95, top=0.84, bottom=0.2)
     with matplotlib.rc_context({"savefig.bbox": "standard"}):
         fig.savefig(out, dpi=150, metadata={"Software": None, "Credit": "sparvi.io"})

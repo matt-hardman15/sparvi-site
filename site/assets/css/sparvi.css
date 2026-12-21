@@ -26,9 +26,11 @@ h1.title { font-size: 2.4rem; line-height: 1.15; font-weight: 700; }
 h2 { font-size: 1.5rem; margin-top: 2.4rem; border: none; font-weight: 700; }
 h3 { font-size: 1.15rem; font-weight: 600; }
 a { color: var(--accent); text-underline-offset: 2px; }
-.navbar { background: var(--paper) !important; border-bottom: 1px solid var(--rule); }
+.navbar { background: var(--paper) !important; border-top: 3px solid var(--accent); border-bottom: 1px solid var(--rule); }
 .navbar .navbar-brand, .navbar .nav-link { color: var(--ink) !important; }
-.navbar-brand { font-family: var(--serif); font-weight: 700; font-size: 1.45rem; letter-spacing: -0.02em; }
+/* The wordmark (BRAND-1): the headline face in the brand color. The same word signs every chart (sparvi/plotstyle.py `credit`). */
+.navbar .navbar-brand { font-family: var(--serif); font-weight: 700; font-size: 1.6rem; letter-spacing: -0.025em; color: var(--accent) !important; }
+.front-h { border-bottom-color: var(--accent) !important; }
 .navbar .nav-link:hover { color: var(--accent) !important; }
 /* Mobile menu button: Quarto draws it in its light-navbar gray, which washed out on our paper background.
    Ink-colored bars and a visible outline (WCAG non-text contrast). */
