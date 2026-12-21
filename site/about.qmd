@@ -7,6 +7,8 @@ pagetitle: "About Sparvi: data, methods, and contact"
 
 Sparvi is a free, independent sports analytics site. It doesn't run ads or sell anything.
 
+The name is an acronym: Similarity, Production, Adjustment, Role, Value Index.
+
 The goal is analysis that's useful to someone making a decision (a coach, a front office, a fan arguing with a friend), presented so you can check the work. Every article leads with the finding and what to do with it. Below that is the data, in an explorer you can filter, sort, and search. Below that is the method, including what the analysis can't tell you.
 
 ## What Sparvi covers
