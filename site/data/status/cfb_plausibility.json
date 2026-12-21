@@ -105,7 +105,7 @@
    "tool": "Matchup tool",
    "name": "The margin's spread and home field are college-football-sized (spread 12 to 20 points, home 1 to 5)",
    "ok": true,
-   "detail": "spread 15.81, home 2.622534478567861"
+   "detail": "spread 15.81, home 2.6225344785678466"
   },
   {
    "tool": "Matchup tool",
@@ -123,7 +123,7 @@
    "tool": "Team pages and game logs",
    "name": "every FBS-vs-FBS game is in both teams' logs with the same score",
    "ok": true,
-   "detail": "19,650 team-games"
+   "detail": "19,652 team-games"
   },
   {
    "tool": "Team pages and game logs",
@@ -147,7 +147,7 @@
    "tool": "Play-by-play integrity",
    "name": "no team's offense or defense is credited in a game it didn't play",
    "ok": true,
-   "detail": "1,528,667 plays, each between its game's two teams"
+   "detail": "1,528,803 plays, each between its game's two teams"
   },
   {
    "tool": "Portal board",
