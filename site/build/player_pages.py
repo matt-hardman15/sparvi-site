@@ -12,7 +12,7 @@ per player; the per-player JSON files are removed from the output.
   page. A player in the registry with no data this season keeps his page, built from his last season in
   site/data/baseball/archive/players_<season>.json (sparvi/player_archive.py): static numbers, no charts.
 - Team pages (baseball_teams.py): /baseball/teams/, 30 Triple-A rosters, 30 MLB staffs; sitemap-baseball-teams.xml.
-- sitemap-baseball-players.xml: lastmod is the last commit that changed the player's data file or the
+- sitemap-baseball-players.xml (while the group is in HELD, `_held-baseball-players.xml`: no sitemap, every page noindex): lastmod is the last commit that changed the player's data file or the
   page code, not the build time.
 - /baseball/players/ (the A-Z index) gets its list here.
 
@@ -62,6 +62,18 @@ CODE = ["site/baseball/players/template/index.qmd", "site/assets/js/player.js", 
 MONTHS = ["Jan.", "Feb.", "March", "April", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."]
 TITLE_BUDGET = 60 - len(" – Sparvi")
 DESC_MIN, DESC_MAX = 120, 155
+
+
+# Page groups held out of the index (REV-15, Matt, Dec 21 2026): AdSense refused the site for low-value content, and
+# these two groups are most of its templated pages. Every page stays live and linked, but is noindex and in no sitemap.
+# A held group's list goes to `_held-<group>.xml`, which seo.py reads for the breadcrumb and the page's date and then
+# deletes. A group returns to the index by leaving this set, one at a time, and never while a review is open (REV-20).
+HELD = {"baseball-players", "cbb-players"}
+
+
+def listing(group: str) -> str:
+    """The file a group's page list is written to: its sitemap, or the held list seo.py reads and removes."""
+    return f"_held-{group}.xml" if group in HELD else f"sitemap-{group}.xml"
 
 
 def e(x) -> str:
@@ -416,7 +428,7 @@ def main() -> int:
         title, desc = titles(p, fin, season, name_n[p["name"]] > 1)
         lm = max(x for x in (dates.get(f"site/data/baseball/players/{p['id']}.json"), cdate, "1970-01-01") if x)
         ld = jsonld.script(jsonld.profile_page(url(path), p["name"], team_names(fin), lm))
-        page = fill(shell, title, p["name"], desc, body(p, season, fin), url(path), noindex=not ok, head=ld)
+        page = fill(shell, title, p["name"], desc, body(p, season, fin), url(path), noindex=not ok or "baseball-players" in HELD, head=ld)
         og.append(og_spec(p, fin, season, f"{PREFIX}{path}/index.html", ok))
         d = OUT / PREFIX / path
         d.mkdir(parents=True, exist_ok=True)
@@ -448,7 +460,7 @@ def main() -> int:
         ok = sm.indexable(fin)
         title, desc = titles(p, fin, last, old_n[(p["name"], last)] > 1, trends=False)   # the title's season is the archived one
         ld = jsonld.script(jsonld.profile_page(url(paths[-1]), p["name"], []))
-        page = fill(shell, title, p["name"], desc, body(p, last, fin, current=season), url(paths[-1]), noindex=not ok, head=ld)
+        page = fill(shell, title, p["name"], desc, body(p, last, fin, current=season), url(paths[-1]), noindex=not ok or "baseball-players" in HELD, head=ld)
         og.append(og_spec(p, fin, last, f"{PREFIX}{paths[-1]}/index.html", False))
         d = OUT / PREFIX / paths[-1]
         d.mkdir(parents=True, exist_ok=True)
@@ -489,11 +501,11 @@ def main() -> int:
         search.write_text(json.dumps(docs, ensure_ascii=False), encoding="utf-8", newline="\n")
 
     entries.sort()
-    (OUT / "sitemap-baseball-players.xml").write_text(
+    (OUT / listing("baseball-players")).write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{d}</lastmod>\n  </url>\n" for u, d in entries)
         + "</urlset>\n", encoding="utf-8", newline="\n")
-    print(f"player_pages: {len(players)} pages ({len(entries)} indexed, {n_noindex} noindex), {n_archived} from last season, "
+    print(f"player_pages: {len(players)} pages ({0 if 'baseball-players' in HELD else len(entries)} indexed, {n_noindex} under the minimum), {n_archived} from last season, "
           f"{n_redirects} redirects")
 
     # Team pages: same shell, their own sitemap.
@@ -524,14 +536,14 @@ def main() -> int:
         for t in cbb_players:
             d = OUT / t["path"]
             d.mkdir(parents=True, exist_ok=True)
-            (d / "index.html").write_text(fill(plain, t["title"], t["h1"], t["desc"], t["body"], f"{BASE}{t['path']}/", noindex=False,
+            (d / "index.html").write_text(fill(plain, t["title"], t["h1"], t["desc"], t["body"], f"{BASE}{t['path']}/", noindex="cbb-players" in HELD,
                                                head=jsonld.script(t["ld"])), encoding="utf-8", newline="\n")
             og.append({"page": f"{t['path']}/index.html", **t["og"]})
         for old, new in sorted(cbb_moved.items()):
             d = OUT / old
             d.mkdir(parents=True, exist_ok=True)
             (d / "index.html").write_text(redirect(f"{BASE}{new}/"), encoding="utf-8", newline="\n")
-        (OUT / "sitemap-cbb-players.xml").write_text(
+        (OUT / listing("cbb-players")).write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             + "".join(f"  <url>\n    <loc>{BASE}{t['path']}/</loc>\n    <lastmod>{qdate}</lastmod>\n  </url>\n" for t in sorted(cbb_players, key=lambda t: t["path"]))
             + "</urlset>\n", encoding="utf-8", newline="\n")

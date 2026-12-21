@@ -405,7 +405,7 @@ def test_connected_writes_the_code_and_ads_txt_and_no_slot(docs):
     for rel in PAGES:
         h = read(docs, rel)
         assert "ad-slot" not in h and "ad-rail" not in h and "data-ad-client" not in h, f"{rel}: connected shows no ad"
-        out = rel.startswith(("baseball/", "me/")) or rel == "learn/stuff/index.html"      # a baseball page by its data
+        out = rel.startswith(("baseball/", "me/")) or rel in ("learn/stuff/index.html", "cfb/hidden/index.html")      # a baseball page by its data; a noindex page (REV-15)
         assert (meta in h) == (not out) and (rel in done) == (not out), rel
         if out:
             assert "googlesyndication" not in h and "adsense" not in h.lower(), f"{rel}: no ad code on this page"
