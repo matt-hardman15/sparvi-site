@@ -148,7 +148,10 @@ table.s-table.cmp input.ask { font: inherit; width: 9.5rem; padding: .15rem .4re
 .hero p { font-size: 1.2rem; color: var(--ink-2); max-width: 46rem; }
 .sport-strip { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1rem; }
 .sport-strip span { font-size: .8rem; border: 1px solid var(--rule); border-radius: 999px; padding: .15rem .7rem; color: var(--ink-2); background: #fff; }
-.sport-strip span.live { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.sport-strip span.live, .sport-strip a.live { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.sport-strip a { font-size: .8rem; border: 1px solid var(--rule); border-radius: 999px; padding: .15rem .7rem; background: #fff; text-decoration: none; }
+.today-list { padding-left: 1.1rem; max-width: 52rem; }
+.today-list li { margin: .35rem 0; }
 .loading { color: var(--muted); font-size: .9rem; padding: 1rem 0; }
 figure.plot svg, .plot-host svg { overflow: visible; }
 /* Phones (TRAFFIC-4): touch targets at least 40px tall. */
