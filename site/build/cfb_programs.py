@@ -203,6 +203,7 @@ def line_html(team: str, linemen: dict | None, team_link) -> str:
 # (`reading`), and each page links it. What stays on a page is what is about that page: its own numbers, each model's
 # state (a page that shows a model's number says whether it is tested), and what the page cannot tell a reader.
 READ = f"/{PREFIX}#read"
+TESTED = f"/{PREFIX}#tested"
 OPENINGS = ["An opening counts portal entries so far, plus players in their fourth season or later at the rate such players usually leave.",
             "Each counts by his share of last season's work. Underclassmen count only if they enter the portal, and early NFL entries aren't predicted."]
 DEFENSE_READ = ("Each defensive figure is a share of last season's tackles, or disruption, credited to players expected to leave. "
@@ -228,20 +229,27 @@ def room_reading(rooms: dict | None) -> list[str]:
 
 
 def room_notes(team: str, rooms: dict | None) -> list[str]:
-    """What is particular to this program's rooms: an asterisk if one is used, and the model's state if it is not tested."""
+    """What is particular to this program's rooms: an asterisk, if one is used."""
     if not rooms:
         return []
     mine = (rooms["programs"].get(team) or {}).values()
     out = []
     if rooms.get("given_back") and any(len(r) > 6 and r[6] == 1 for room in mine for r in room["players"]):
         out.append(f"An asterisk marks a player the estimate gives {rooms['flag_at']} season left, or has no answer for: confirm his eligibility with the school.")
-    return out + (["The returning shares are experimental."] if rooms["state"] == "experimental" else [])
+    return out          # the model's state is in the line above the rooms (`body`)
 
 
-def reading(rooms: dict | None, defense: dict | None) -> str:
-    """The list page's section on how to read a program's page."""
+def reading(rooms: dict | None, defense: dict | None, board: dict | None = None) -> str:
+    """The list page's sections on how to read a program's page and, with the board, on how its models were tested (each
+    model's state with the reason its card gives, or what its passing test covers)."""
     parts = [" ".join(OPENINGS), " ".join(room_reading(rooms)), DEFENSE_READ if defense else ""]
-    return ('<h2 id="read">How to read a program\'s page</h2>' + "".join(f"<p>{e(x)}</p>" for x in parts if x)
+    tested = ""
+    if board:
+        records = [f"The fit list is from {state_of(board['model'], board['model_state'], board.get('model_reason'))}."]
+        if rooms:
+            records.append(f"A returning player's projected share is from {state_of(rooms['model'], rooms['state'], rooms.get('reason'))}.")
+        tested = '<h2 id="tested">How the models were tested</h2>' + "".join(f"<p>{x}</p>" for x in records)
+    return tested + ('<h2 id="read">How to read a program\'s page</h2>' + "".join(f"<p>{e(x)}</p>" for x in parts if x)
             + '<p>The <a href="/cfb/tools/portal-board.html#method">offense board\'s notes</a> say how each number is made and how each model was '
             "tested. Nothing on these pages covers health, makeup, academics or money, and no recruiting ratings are shown.</p>")
 
@@ -318,12 +326,12 @@ def body(P: dict, slug: str, head: dict, board: dict, by_id: dict, rooms: dict |
         out.append(f"<p>No {e(team)} player is listed as leaving, and none has committed to it, so far.</p>")
 
     out.append('<h2 id="offense">Offense: openings, returning room and fits</h2>')
-    tested = [f"The fit list is from {state_of(board['model'], board['model_state'], board.get('model_reason'))}."]
-    if rooms:
-        tested.append(f"A returning player's projected share is from {state_of(rooms['model'], rooms['state'], rooms.get('reason'))}.")
+    # Each model's name, version and state stay on the page; its test record is on the list's page (REV-18b, the owner's decision of Dec 21 2026).
+    models = f"The fit list is from {e(board['model'])}, which is {e(board['model_state'])}." + (
+        f" A returning player's projected share is from {e(rooms['model'])}, which is {e(rooms['state'])}." if rooms else "")
     own = room_notes(team, rooms)
-    out.append(f'<p class="muted">{e(" ".join(own))}{" " if own else ""}<a href="{READ}">How an opening, a returning room and a projected share are counted</a>.</p>')
-    out.append(cp.fold("How these models were tested", " ".join(tested)))
+    out.append(f'<p class="muted">{models} <a href="{TESTED}">How each model was tested</a>. {e(" ".join(own))}{" " if own else ""}'
+               f'<a href="{READ}">How an opening, a returning room and a projected share are counted</a>.</p>')
     for pos, name in POS_HEAD.items():
         out.append(f'<h3 id="{pos.lower()}">{name}</h3>')
         out.append(f"<p>{e(open_text(pos, (P.get('open') or {}).get(pos), (P.get('open_portal') or {}).get(pos)))}</p>")
@@ -413,5 +421,5 @@ def build(data: Path) -> list[dict]:
                            f'<a href="{cp.DEF_LIST}">Defense board</a></p>'
                            '<div class="s-table-wrap"><table class="s-table static lefts" id="programs"><thead><tr>'
                            '<th>Program</th><th>Conference</th><th>Leaving</th><th>Committed</th></tr></thead>'
-                           f"<tbody>{rows}</tbody></table></div>" + reading(rooms, defense))})
+                           f"<tbody>{rows}</tbody></table></div>" + reading(rooms, defense, board))})
     return pages

@@ -83,6 +83,13 @@ def test_the_reading_notes_are_said_once_on_the_list():
         b = p["body"]
         assert G.OPENINGS[0] not in b and "Disruption is tackles for loss" not in b and b.count(f'href="{G.READ}"') >= 2, p["path"]
         assert "No recruiting ratings are shown." in b and "which is " in b, p["path"]              # the limits and each model's state stay on the page
+        assert b.count(f'href="{G.TESTED}"') == 1 and "why-state" not in b, p["path"]                # REV-18b: the test record is on the list's page
+    board = json.loads((DATA / "portal" / f"board_{max(w['window'] for w in json.loads((DATA / 'portal' / 'index.json').read_text(encoding='utf-8'))['windows'] if w.get('players'))}.json").read_text(encoding="utf-8"))
+    assert '<h2 id="tested">' in idx["body"] and CP.e(board["model"]) in idx["body"] and f"which is {board['model_state']}" in idx["body"]
+    if board.get("model_reason"):
+        assert CP.e(board["model_reason"]) in idx["body"]
+    else:
+        assert G.PASSED in idx["body"]
         assert 'id="standing"' in b or "nobody listed as leaving" in b, p["path"]
 
 
