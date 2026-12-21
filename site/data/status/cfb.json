@@ -121,7 +121,7 @@
   "portal_2024": 3378,
   "portal_2025": 4499,
   "portal_2026": 4484,
-  "portal_2027": 1790,
+  "portal_2027": 1827,
   "rankings_2014": 1050,
   "rankings_2015": 951,
   "rankings_2016": 950,
@@ -5014,7 +5014,7 @@
   {
    "name": "portal_2027: row count",
    "ok": true,
-   "detail": "1,790 rows (last accepted 1,790)"
+   "detail": "1,827 rows (last accepted 1,790)"
   },
   {
    "name": "portal_2027: one row per firstName + lastName + origin + transferDate",
@@ -5044,7 +5044,7 @@
   {
    "name": "announced_2027: row count",
    "ok": true,
-   "detail": "941 rows (last accepted 940)"
+   "detail": "941 rows (last accepted 941)"
   },
   {
    "name": "announced_2027: one row per source + source_id",
