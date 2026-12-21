@@ -1734,6 +1734,10 @@ def act_home(p):
     stats = p.locator(".article-cards .card-stat-v").all_text_contents()
     assert stats and not any("…" in t for t in stats)
     assert p.locator('a[href="https://x.com/SparviAnalytics"]').count() >= 1
+    # REV-20: the day's findings above the articles, each linked; the sports in the hero are links.
+    assert p.locator("#today li").count() >= 2 and p.locator("#today li a").count() >= p.locator("#today li").count()
+    assert p.locator("#today").evaluate("e => e.compareDocumentPosition(document.querySelector('#latest')) & Node.DOCUMENT_POSITION_FOLLOWING")
+    assert p.locator(".sport-strip a").count() == 4 and "today-findings" not in p.content()
 
 
 def act_players_index(p):

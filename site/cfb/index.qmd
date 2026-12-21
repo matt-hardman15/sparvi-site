@@ -5,13 +5,27 @@ pagetitle: "College football analytics: power ratings and polls"
 description: "FBS team ratings from play-by-play: opponent-adjusted efficiency and a power rating, week by week, compared with the AP poll and the CFP rankings."
 page-layout: full
 listing:
-  id: cfb-articles
-  contents: ["*/index.qmd", "!teams/**"]   # articles only, not the team pages
-  sort: "date desc"
-  template: ../_listing-cards.ejs
-  fields: [image, date, title, description, categories, card-key, card-prefix, card-suffix, card-label]
-  date-format: "MMM D, YYYY"
+  - id: cfb-latest                         # REV-20: the hub opens with the newest writing; every article is listed below the tools
+    contents: ["*/index.qmd", "!teams/**"]
+    sort: "date desc"
+    max-items: 3
+    template: ../_listing-cards.ejs
+    fields: [image, date, title, description, categories, card-key, card-prefix, card-suffix, card-label]
+    date-format: "MMM D, YYYY"
+  - id: cfb-articles
+    contents: ["*/index.qmd", "!teams/**"]   # articles only, not the team pages
+    sort: "date desc"
+    template: ../_listing-cards.ejs
+    fields: [image, date, title, description, categories, card-key, card-prefix, card-suffix, card-label]
+    date-format: "MMM D, YYYY"
 ---
+
+## Latest analysis
+
+::: {#cfb-latest}
+:::
+
+[Every college football article](#articles)
 
 ## Tools
 

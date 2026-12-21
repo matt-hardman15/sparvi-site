@@ -15,6 +15,11 @@ listing:
 
 Ratings for every Division I men's team in {{< meta cbb.season_label >}}, refit each morning. Through {{< meta cbb.through >}}, {{< meta cbb.top_team >}} has the best Sparvi Rating: {{< meta cbb.top_net >}} points per 100 possessions against an average team.
 
+## Analysis
+
+::: {#cbb-articles}
+:::
+
 ## Tools
 
 ```{=html}
@@ -29,11 +34,6 @@ Ratings for every Division I men's team in {{< meta cbb.season_label >}}, refit 
 <a class="card-link" href="/cbb/teams/"><span class="kicker">Teams</span><h3>Team pages</h3><p>A page for every Division I team: its ratings and ranks, every result, and the games still on its schedule.</p></a>
 </div>
 ```
-
-## Analysis
-
-::: {#cbb-articles}
-:::
 
 ## What's here, and what's coming
 
