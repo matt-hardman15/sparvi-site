@@ -1726,18 +1726,27 @@ def act_cfp(p):
 
 
 def act_home(p):
-    """Latest: newest first, a sport label and a filled-in key number on every card."""
+    """The front: the newest article in the middle with its graphic, the list on the left, the tools on the right."""
     import datetime as dt
-    dates = [dt.datetime.strptime(t.strip(), "%b %d, %Y") for t in p.locator(".article-cards .card-date").all_text_contents()]
-    assert len(dates) >= 5 and dates == sorted(dates, reverse=True)
-    assert all(t.strip() for t in p.locator(".article-cards .card-sport").all_text_contents())
-    stats = p.locator(".article-cards .card-stat-v").all_text_contents()
+    day = lambda s: dt.datetime.strptime(s.strip(), "%b %d, %Y")
+    lead = day(p.locator(".front-feature > a .card-date").text_content())
+    assert p.locator(".front-feature > a .front-title").text_content().strip() and p.locator(".front-feature .front-img img").count() == 1
+    assert p.locator(".front-second .front-item").count() == 2 and p.locator(".front-latest .front-item").count() == 5
+    dates = [lead] + [day(t) for t in p.locator(".front-second .card-date, .front-latest .card-date, .article-cards .card-date").all_text_contents()]
+    assert len(dates) >= 10 and dates == sorted(dates, reverse=True)                 # newest first, across the whole page
+    assert all(t.strip() for t in p.locator(".front .card-sport, .article-cards .card-sport").all_text_contents())
+    stats = p.locator(".front .card-stat-v, .article-cards .card-stat-v").all_text_contents()
     assert stats and not any("…" in t for t in stats)
+    # The tools column, filled from the committed data after render (site/build/home_today.py).
+    assert p.locator("#front-tools").count() == 0 and p.locator(".front-tools .front-tool").count() >= 6
+    assert p.locator(".front-tools .front-tool h3 a").count() == p.locator(".front-tools .front-tool").count()
+    assert "recorded before tip-off" in p.text_content(".front-tools")
+    box = lambda sel: p.locator(sel).bounding_box()
+    assert box(".front-latest")["x"] < box(".front-feature")["x"] < box(".front-tools")["x"]      # three columns on a desktop
+    assert p.locator("h1").count() == 1 and p.locator("#latest").count() == 1 and p.locator("#more").count() == 1
+    # The header: Subscribe goes to the weekly email's page, beside the link to X.
+    assert p.locator(".navbar a.nav-link[href*='newsletter']").count() == 1
     assert p.locator('a[href="https://x.com/SparviAnalytics"]').count() >= 1
-    # REV-20: the day's findings above the articles, each linked; the sports in the hero are links.
-    assert p.locator("#today li").count() >= 2 and p.locator("#today li a").count() >= p.locator("#today li").count()
-    assert p.locator("#today").evaluate("e => e.compareDocumentPosition(document.querySelector('#latest')) & Node.DOCUMENT_POSITION_FOLLOWING")
-    assert p.locator(".sport-strip a").count() == 4 and "today-findings" not in p.content()
 
 
 def act_players_index(p):
