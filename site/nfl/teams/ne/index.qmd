@@ -9,6 +9,7 @@ page-layout: full
 ```{=html}
 <div id="team-root" data-team="NE"></div>
 <p class="page-summary">The New England Patriots are 7–6 through week 14 of 2026. Opponent-adjusted, the offense ranks 13th of 32 in EPA per play (+0.038) and the defense 13th (+0.016 allowed).</p>
+<p class="team-form">By net EPA per play in a single game, its best was the week 5 win against the <a href="/nfl/teams/lv/">Las Vegas Raiders</a> (45–17, +0.480) and its worst the week 3 loss to the <a href="/nfl/teams/jax/">Jacksonville Jaguars</a> (6–35, -0.471). Over its last four games the offense has gained -0.028 EPA per play and the defense has allowed -0.018, against +0.058 and +0.033 in the 9 before. Four games is a small sample. Single games are raw, not adjusted for opponents.</p>
 <p class="note team-sub" style="border-left:4px solid #002244;padding-left:.6rem">AFC East: <a href="/nfl/teams/buf/">Buffalo Bills</a> · <a href="/nfl/teams/mia/">Miami Dolphins</a> · <a href="/nfl/teams/nyj/">New York Jets</a> · <a href="/nfl/teams/">All 32 teams</a> · <a href="/nfl/tools/team-efficiency.html?team=NE">Compare with every team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

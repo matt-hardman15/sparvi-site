@@ -16,6 +16,7 @@ import json
 
 import matplotlib.pyplot as plt
 
+from football.common.pages import season_in_games
 from nfl.team_summary import League, ordinal, page_description, page_title, static_block, summary
 from sparvi import plotstyle as ps
 from sparvi.config import ROOT, nfl
@@ -44,6 +45,7 @@ page-layout: full
 ```{{=html}}
 <div id="team-root" data-team="{id}"></div>
 <p class="page-summary">{summary}</p>
+{form}
 <p class="note team-sub" style="border-left:4px solid {color};padding-left:.6rem">{division}: {rivals} · <a href="/nfl/teams/">All 32 teams</a> · <a href="/nfl/tools/team-efficiency.html?team={id}">Compare with every team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">
@@ -77,7 +79,8 @@ for t in teams:
                                              description=json.dumps(page_description(L, t["id"], CFG.season, CFG.first_season),
                                                                     ensure_ascii=False),
                                              summary=html.escape(summary(L, t["id"], CFG.season)),
-                                             static=static_block(L, t["id"], CFG.season, href), **t),
+                                             static=static_block(L, t["id"], CFG.season, href),
+                                             form=season_in_games(L, t["id"], href, lambda o: o["name"], article="the "), **t),
                                  encoding="utf-8", newline="\n")
 
     s = series[t["id"]]

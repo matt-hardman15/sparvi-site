@@ -9,6 +9,7 @@ page-layout: full
 ```{=html}
 <div id="team-root" data-team="Idaho"></div>
 <p class="page-summary">In 2017, its last FBS season, Idaho went 4–8. Its final power rating, −11.7 points against an average FBS team, ranked 108th of 130; it was unranked in the AP poll. Adjusted for opponents, its offense ranked 121st of 130 and its defense 72nd.</p>
+<p class="team-form">By net EPA per play in a single game, its best was the week 1 win against <a href="/cfb/teams/sacramento-state/">Sacramento State</a> (28–6, +0.199) and its worst the week 8 loss to <a href="/cfb/teams/missouri/">Missouri</a> (21–68, -0.843). Single games are raw, not adjusted for opponents.</p>
 <p class="note team-sub" style="border-left:4px solid #000000;padding-left:.6rem"><a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Idaho">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

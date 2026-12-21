@@ -9,6 +9,7 @@ page-layout: full
 ```{=html}
 <div id="team-root" data-team="TB"></div>
 <p class="page-summary">Through week 14 of 2026, the Tampa Bay Buccaneers are 5–8. Opponent-adjusted, the offense ranks 25th of 32 in EPA per play (-0.037) and the defense 4th (-0.064 allowed). The team&#x27;s net EPA per play (+0.027) is the best in the NFC South.</p>
+<p class="team-form">By net EPA per play in a single game, its best was the week 7 win against the <a href="/nfl/teams/car/">Carolina Panthers</a> (43–13, +0.520) and its worst the week 12 loss to the <a href="/nfl/teams/car/">Carolina Panthers</a> (20–38, -0.180). Over its last four games the offense has gained +0.093 EPA per play and the defense has allowed +0.142, against -0.096 and -0.140 in the 9 before. Four games is a small sample. Single games are raw, not adjusted for opponents.</p>
 <p class="note team-sub" style="border-left:4px solid #A71930;padding-left:.6rem">NFC South: <a href="/nfl/teams/atl/">Atlanta Falcons</a> · <a href="/nfl/teams/car/">Carolina Panthers</a> · <a href="/nfl/teams/no/">New Orleans Saints</a> · <a href="/nfl/teams/">All 32 teams</a> · <a href="/nfl/tools/team-efficiency.html?team=TB">Compare with every team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

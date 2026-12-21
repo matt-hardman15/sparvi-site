@@ -9,6 +9,7 @@ page-layout: full
 ```{=html}
 <div id="team-root" data-team="MIN"></div>
 <p class="page-summary">Through week 14 of 2026, the Minnesota Vikings are 10–3. Opponent-adjusted, the offense ranks 26th of 32 in EPA per play (-0.055) and the defense 1st (-0.105 allowed). The team&#x27;s net EPA per play (+0.049) is the worst in the NFC North.</p>
+<p class="team-form">By net EPA per play in a single game, its best was the week 13 win against the <a href="/nfl/teams/car/">Carolina Panthers</a> (30–17, +0.402) and its worst the week 11 loss to the <a href="/nfl/teams/sf/">San Francisco 49ers</a> (10–35, -0.456). Over its last four games the offense has gained +0.010 EPA per play and the defense has allowed -0.035, against -0.085 and -0.114 in the 9 before. Four games is a small sample. Single games are raw, not adjusted for opponents.</p>
 <p class="note team-sub" style="border-left:4px solid #4F2683;padding-left:.6rem">NFC North: <a href="/nfl/teams/chi/">Chicago Bears</a> · <a href="/nfl/teams/det/">Detroit Lions</a> · <a href="/nfl/teams/gb/">Green Bay Packers</a> · <a href="/nfl/teams/">All 32 teams</a> · <a href="/nfl/tools/team-efficiency.html?team=MIN">Compare with every team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

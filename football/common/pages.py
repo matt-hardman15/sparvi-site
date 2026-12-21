@@ -94,6 +94,43 @@ def split_fact(L: League, team: str) -> str | None:
     return None
 
 
+FORM_GAMES, FORM_WORD = 4, "four"          # the "last games" of the form sentence
+FORM_MIN = 8            # games needed before the last four are set against the ones before
+
+
+def season_in_games(L: League, team: str, href: Callable[[dict], str], label: Callable[[dict], str], current: bool = True,
+                    article: str = "") -> str:
+    """A paragraph from the team's own games (REV-18): its best and worst game by net EPA per play, and, in a current
+    season with FORM_MIN games, its last FORM_GAMES games against the ones before, per play. Single games are raw and
+    garbage time is removed, as in the results table; the paragraph says so. Empty under FORM_GAMES games. `article` goes
+    before an opponent's name ("the " for an NFL team)."""
+    games = [g for g in sorted(L.games.get(team, []), key=lambda g: g["week"])
+             if g.get("res") and g["week"] <= L.week and g.get("off_ng_epa") is not None and g.get("def_ng_epa") is not None]
+    if len(games) < FORM_GAMES:
+        return ""
+
+    def said(g: dict) -> str:
+        opp = L.teams.get(g["opp"])
+        who = article + (f'<a href="{href(opp)}">{html.escape(label(opp))}</a>' if opp else html.escape(g["opp"]))
+        how = {"W": "win against", "L": "loss to"}.get(g["res"], "tie with")       # no "at": the files don't mark a neutral site
+        return f'the week {g["week"]} {how} {who} ({g["pf"]}–{g["pa"]}, {signed(g["off_ng_epa"] - g["def_ng_epa"])})'
+
+    net = lambda g: g["off_ng_epa"] - g["def_ng_epa"]  # noqa: E731
+    best, worst = max(games, key=net), min(games, key=net)
+    out = [f"By net EPA per play in a single game, its best was {said(best)} and its worst {said(worst)}."]
+    if current and len(games) >= FORM_MIN:
+        def per_play(gs: list[dict], side: str) -> float | None:
+            n = sum(g.get(f"{side}_ng_plays") or 0 for g in gs)
+            return sum(g[f"{side}_ng_epa"] * (g.get(f"{side}_ng_plays") or 0) for g in gs) / n if n else None
+        late, early = games[-FORM_GAMES:], games[:-FORM_GAMES]
+        o1, d1, o0, d0 = per_play(late, "off"), per_play(late, "def"), per_play(early, "off"), per_play(early, "def")
+        if None not in (o1, d1, o0, d0):
+            out.append(f"Over its last {FORM_WORD} games the offense has gained {signed(o1)} EPA per play and the defense has allowed {signed(d1)}, "
+                       f"against {signed(o0)} and {signed(d0)} in the {len(early)} before. {FORM_WORD.capitalize()} games is a small sample.")
+    out.append("Single games are raw, not adjusted for opponents.")
+    return '<p class="team-form">' + " ".join(out) + "</p>"
+
+
 def game_log(L: League, team: str, href: Callable[[dict], str], label: Callable[[dict], str]) -> str:
     """Every game this season; opponents with a page are linked. Single games are raw, garbage time removed."""
     body = []

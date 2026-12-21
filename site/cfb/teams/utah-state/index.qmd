@@ -9,6 +9,7 @@ page-layout: full
 ```{=html}
 <div id="team-root" data-team="Utah State"></div>
 <p class="page-summary">Through week 16 of 2026, Utah State is 5–7. Its power rating, −3.6 points against an average FBS team, ranks 84th of 138; it is unranked in the AP poll. Adjusted for opponents, its offense ranks 114th of 138 and its defense 29th.</p>
+<p class="team-form">By net EPA per play in a single game, its best was the week 9 win against <a href="/cfb/teams/colorado-state/">Colorado State</a> (31–14, +0.336) and its worst the week 5 loss to <a href="/cfb/teams/boise-state/">Boise State</a> (18–37, -0.353). Over its last four games the offense has gained +0.067 EPA per play and the defense has allowed +0.102, against +0.010 and +0.035 in the 8 before. Four games is a small sample. Single games are raw, not adjusted for opponents.</p>
 <p class="note team-sub" style="border-left:4px solid #0f2439;padding-left:.6rem">Pac-12: <a href="/cfb/teams/boise-state/">Boise State</a> · <a href="/cfb/teams/colorado-state/">Colorado State</a> · <a href="/cfb/teams/fresno-state/">Fresno State</a> · <a href="/cfb/teams/oregon-state/">Oregon State</a> · <a href="/cfb/teams/san-diego-state/">San Diego State</a> · <a href="/cfb/teams/texas-state/">Texas State</a> · <a href="/cfb/teams/washington-state/">Washington State</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Utah State">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

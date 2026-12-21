@@ -9,6 +9,7 @@ page-layout: full
 ```{=html}
 <div id="team-root" data-team="Fresno State"></div>
 <p class="page-summary">Through week 16 of 2026, Fresno State is 7–6. Its power rating, +2.7 points against an average FBS team, ranks 54th of 138; it is unranked in the AP poll. Adjusted for opponents, its offense ranks 71st of 138 and its defense 63rd.</p>
+<p class="team-form">By net EPA per play in a single game, its best was the week 2 win against <a href="/cfb/teams/sacramento-state/">Sacramento State</a> (49–3, +0.640) and its worst the week 1 loss to <a href="/cfb/teams/usc/">USC</a> (0–39, -0.587). Over its last four games the offense has gained +0.265 EPA per play and the defense has allowed +0.313, against +0.123 and +0.038 in the 9 before. Four games is a small sample. Single games are raw, not adjusted for opponents.</p>
 <p class="note team-sub" style="border-left:4px solid #c41230;padding-left:.6rem">Pac-12: <a href="/cfb/teams/boise-state/">Boise State</a> · <a href="/cfb/teams/colorado-state/">Colorado State</a> · <a href="/cfb/teams/oregon-state/">Oregon State</a> · <a href="/cfb/teams/san-diego-state/">San Diego State</a> · <a href="/cfb/teams/texas-state/">Texas State</a> · <a href="/cfb/teams/utah-state/">Utah State</a> · <a href="/cfb/teams/washington-state/">Washington State</a> · <a href="/cfb/teams/">All FBS teams</a> · <a href="/cfb/tools/team-ratings.html?team=Fresno State">Compare with every FBS team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

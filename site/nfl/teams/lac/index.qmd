@@ -9,6 +9,7 @@ page-layout: full
 ```{=html}
 <div id="team-root" data-team="LAC"></div>
 <p class="page-summary">Through week 14 of 2026, the Los Angeles Chargers are 2–11. Opponent-adjusted, the offense ranks 32nd of 32 in EPA per play (-0.101) and the defense 25th (+0.063 allowed). The team&#x27;s net EPA per play (-0.164) is the worst in the AFC West.</p>
+<p class="team-form">By net EPA per play in a single game, its best was the week 14 win against the <a href="/nfl/teams/lv/">Las Vegas Raiders</a> (41–18, +0.381) and its worst the week 9 loss to the <a href="/nfl/teams/hou/">Houston Texans</a> (22–44, -0.501). Over its last four games the offense has gained +0.029 EPA per play and the defense has allowed +0.123, against -0.153 and +0.031 in the 9 before. Four games is a small sample. Single games are raw, not adjusted for opponents.</p>
 <p class="note team-sub" style="border-left:4px solid #007BC7;padding-left:.6rem">AFC West: <a href="/nfl/teams/den/">Denver Broncos</a> · <a href="/nfl/teams/kc/">Kansas City Chiefs</a> · <a href="/nfl/teams/lv/">Las Vegas Raiders</a> · <a href="/nfl/teams/">All 32 teams</a> · <a href="/nfl/tools/team-efficiency.html?team=LAC">Compare with every team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">

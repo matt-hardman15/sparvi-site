@@ -9,6 +9,7 @@ page-layout: full
 ```{=html}
 <div id="team-root" data-team="HOU"></div>
 <p class="page-summary">The Houston Texans are 5–8 through week 14 of 2026. Opponent-adjusted, the offense ranks 12th of 32 in EPA per play (+0.059) and the defense 21st (+0.041 allowed).</p>
+<p class="team-form">By net EPA per play in a single game, its best was the week 9 win against the <a href="/nfl/teams/lac/">Los Angeles Chargers</a> (44–22, +0.501) and its worst the week 7 loss to the <a href="/nfl/teams/nyg/">New York Giants</a> (21–27, -0.228). Over its last four games the offense has gained +0.043 EPA per play and the defense has allowed +0.009, against +0.073 and +0.049 in the 9 before. Four games is a small sample. Single games are raw, not adjusted for opponents.</p>
 <p class="note team-sub" style="border-left:4px solid #03202F;padding-left:.6rem">AFC South: <a href="/nfl/teams/ind/">Indianapolis Colts</a> · <a href="/nfl/teams/jax/">Jacksonville Jaguars</a> · <a href="/nfl/teams/ten/">Tennessee Titans</a> · <a href="/nfl/teams/">All 32 teams</a> · <a href="/nfl/tools/team-efficiency.html?team=HOU">Compare with every team</a></p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">
