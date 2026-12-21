@@ -25,16 +25,28 @@ def test_every_thumbnail_script_draws_the_mark_and_records_it():
         assert '"Credit": "sparvi.io"' in s, p.name
 
 
-def test_the_mark_is_muted_and_in_the_corner():
+def test_the_mark_is_the_wordmark_in_the_corner():
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     from sparvi import plotstyle as ps
     fig = plt.figure()
-    ps.credit(fig)
-    (t,) = fig.texts
-    assert t.get_text() == "sparvi.io" and t.get_color() == ps.MUTED and t.get_position()[0] > 0.9 and t.get_position()[1] < 0.1
+    for text, tail in (("sparvi.io", ".io"), ("sparvi.io/cfb/teams/georgia/", ".io/cfb/teams/georgia/")):
+        fig = plt.figure()
+        ps.credit(fig, text)
+        (box,) = [a for a in fig.artists if a.get_gid() == "sparvi-credit"]
+        mark, rest = [c._text for c in box.get_child().get_children()]
+        assert mark.get_text() == "Sparvi" and mark.get_color() == ps.TEAL and "serif-700" in mark.get_fontproperties().get_file()   # the wordmark
+        assert rest.get_text() == tail and rest.get_color() == ps.MUTED
+        fig.canvas.draw()
+        x0, y0, x1, y1 = box.get_window_extent().transformed(fig.transFigure.inverted()).extents
+        assert x0 > 0.6 and x1 <= 0.99 and y0 < 0.05                                 # bottom right, inside the figure
+        plt.close(fig)
+    fig = plt.figure()
+    ps.credit(fig, top=True)
+    fig.canvas.draw()
+    assert fig.artists[0].get_window_extent().transformed(fig.transFigure.inverted()).y0 > 0.9
     plt.close(fig)
 
 

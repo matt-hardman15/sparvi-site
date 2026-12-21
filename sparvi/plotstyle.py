@@ -1,9 +1,13 @@
 """Shared matplotlib style so every figure in the repo looks like one set."""
+from pathlib import Path
+
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 
 BLUE, ORANGE, AQUA = "#2a78d6", "#eb6834", "#1baf7a"
 INK, INK2, MUTED, GRID, SURFACE = "#0b0b0b", "#52514e", "#8a8984", "#e6e5e1", "#fcfcfb"
+TEAL = "#0f5257"                                    # the brand color: the wordmark, and neutral emphasis in charts
+WORDMARK_FONT = Path(__file__).resolve().parents[1] / "site" / "build" / "fonts" / "serif-700.ttf"   # the site's headline face
 
 
 def apply() -> None:
@@ -25,7 +29,17 @@ def save(fig, path) -> None:
     plt.close(fig)
 
 
-def credit(fig, text: str = "sparvi.io") -> None:
-    """A small mark in the figure's bottom right corner, in the muted text color, so a chart image that travels
-    without its page still says where it came from (TRAFFIC-4). Call it just before saving a published image."""
-    fig.text(0.988, 0.012, text, ha="right", va="bottom", fontsize=8, color=MUTED, alpha=0.9)
+def credit(fig, text: str = "sparvi.io", *, top: bool = False) -> None:
+    """The signature in a figure's bottom right corner (top right with `top`), so a chart image that travels without
+    its page still says where it came from (TRAFFIC-4, BRAND-1): the wordmark, "Sparvi" in the site's headline face and
+    brand color, and the rest of the address after it in the muted text color ("Sparvi" + ".io", or ".io/cfb/teams/x/").
+    Call it just before saving a published image."""
+    from matplotlib.font_manager import FontProperties
+    from matplotlib.offsetbox import AnchoredOffsetbox, HPacker, TextArea
+    rest = text[len("sparvi"):] if text.lower().startswith("sparvi") else " " + text
+    mark = TextArea("Sparvi", textprops={"color": TEAL, "fontproperties": FontProperties(fname=str(WORDMARK_FONT), size=10.5)})
+    tail = TextArea(rest, textprops={"color": MUTED, "fontsize": 8})
+    box = AnchoredOffsetbox(loc="upper right" if top else "lower right", child=HPacker(children=[mark, tail], align="baseline", pad=0, sep=0),
+                            frameon=False, pad=0, borderpad=0, bbox_to_anchor=(0.988, 0.962 if top else 0.012), bbox_transform=fig.transFigure)
+    box.set_gid("sparvi-credit")
+    fig.add_artist(box)
