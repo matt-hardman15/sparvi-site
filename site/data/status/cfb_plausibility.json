@@ -159,13 +159,13 @@
    "tool": "Portal board",
    "name": "entrant counts match the boards, and shares and percentiles are in range",
    "ok": true,
-   "detail": "2027: 621 entrants, 2026: 1,352 entrants"
+   "detail": "2027: 622 entrants, 2026: 1,352 entrants"
   },
   {
    "tool": "Portal board",
    "name": "announced players have a date, no filing and no destination, and the counts agree",
    "ok": true,
-   "detail": "2027: 57 announced, 2026: 0 announced"
+   "detail": "2027: 58 announced, 2026: 0 announced"
   },
   {
    "tool": "Portal board",
@@ -177,7 +177,7 @@
    "tool": "Portal board",
    "name": "seasons left is the eligibility clock minus seasons in college, only in windows under the rule",
    "ok": true,
-   "detail": "620 players with an estimate, 1 confirmed by hand"
+   "detail": "621 players with an estimate, 1 confirmed by hand"
   },
   {
    "tool": "Portal board",
@@ -255,7 +255,7 @@
    "tool": "Portal board",
    "name": "player records match the board and the page registry",
    "ok": true,
-   "detail": "1,973 players in 2 window(s)"
+   "detail": "1,974 players in 2 window(s)"
   },
   {
    "tool": "Portal board",
@@ -285,7 +285,7 @@
    "tool": "Portal board",
    "name": "Nobody is listed as transferring on the strength of his name alone, unless someone has checked him",
    "ok": true,
-   "detail": "2027: 14 of 1,762 players linked by name alone, each reviewed; 1 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Iyioluwa Adekoya (EDGE at Murray State; the roster player is DL at McNeese, id 5154946)"
+   "detail": "2027: 14 of 1,763 players linked by name alone, each reviewed; 1 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Iyioluwa Adekoya (EDGE at Murray State; the roster player is DL at McNeese, id 5154946)"
   }
  ]
 }
