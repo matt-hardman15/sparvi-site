@@ -2048,6 +2048,18 @@ def test_js_slug_matches_python_on_every_name(browser, base_url):
         ctx.close()
 
 
+def test_indexed_page_groups_say_enough_and_not_the_same_thing():
+    """REV-19: every group of generated pages a sitemap lists has limits (site/build/page_groups.py LIMITS) and is within
+    them: a floor on its shortest and its median page's static text, and a ceiling on the share of its words that half its
+    pages say word for word. A held group is in no sitemap, so it is not measured until it returns."""
+    sys.path.insert(0, str(ROOT / "site" / "build"))
+    import page_groups
+    results = page_groups.measured(DOCS)
+    assert {"cfb/players", "cfb/portal", "cfb/teams", "cbb/teams", "nfl/teams"} <= set(results), sorted(results)
+    bad = page_groups.problems(results)
+    assert not bad, "\n".join(bad)
+
+
 def test_held_player_pages_are_live_noindex_and_in_no_sitemap():
     """REV-15: baseball and college basketball player pages are held out of the index. Each is still a page with its
     canonical address and breadcrumb, is noindex, carries no ad code, and no sitemap lists it or its group."""
