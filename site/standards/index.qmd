@@ -1,0 +1,50 @@
+---
+# Editorial standards (REV-16, Dec 21 2026): how a number gets onto a page, how it is tested, and what happens when one is wrong.
+# Every statement here is a rule the repository enforces or a practice already followed; none is an aspiration. No name (ANON-1),
+# no ads on it ever (site/build/ads.py NEVER).
+no-chart-libs: true
+title: "Standards"
+pagetitle: "Standards: how Sparvi's numbers are made"
+description: "How a number gets onto a Sparvi page: where the data comes from, how models are tested, how forecasts are graded in public, and how errors are fixed."
+---
+
+::: {.finding}
+A number is published on Sparvi only if the data behind it passed its checks, the model that made it is named with its version, and a reader can see the method and its limits on the same page.
+:::
+
+## Where a number comes from
+
+Every number on a page, in a table or in a sentence, is written by the code that computed it. None is typed in by hand, so a page cannot say one thing while its data says another. The sources are public and are credited on the [About page](/about.html#data) and at the bottom of every page. Sparvi publishes totals and rates for teams and players, never the raw play-by-play behind them.
+
+Each new day's data is checked before anything is rebuilt from it. If a check fails, that sport keeps yesterday's numbers, and the [data status page](/status.html) says so.
+
+## How a model is tested
+
+- **A version on every number.** Each model has a name and a version, and pages cite it. A change to a model is a new version, never a quiet edit.
+- **The test is written first.** What a model must beat, and on which seasons, is recorded before the test is run. The seasons it is tested on are ones it never learned from.
+- **A failed or missing test is shown.** A model that hasn't passed its test is labeled experimental on every page that shows its numbers, with the reason.
+- **A range with a forecast.** A projection comes with the range its past errors support, or with a plain statement of how far off it has typically been.
+
+## Forecasts and the record
+
+A forecast is recorded before the game it is about. The record is only ever added to: a forecast is never edited, deleted, or backdated. If one was made in error, it is marked void with the reason and stays on the record. College basketball's daily forecasts are graded in public on the [forecast record](/cbb/tools/forecast-record.html), the misses with the hits.
+
+Sparvi publishes chances, not picks. Where a sportsbook's line appears, it is there as a fact for comparison or as a benchmark for accuracy after the games; no page tells a reader what to bet.
+
+## What the writing may claim
+
+- An article leads with its finding and gives the sample size and the range around it. If an effect is small, or its range reaches zero, the article says so.
+- A pattern in the data is described as a pattern. An article doesn't say one thing caused another unless the analysis can show it.
+- Every article ends with its method: the data, the definitions, the checks, and what the analysis can't tell you.
+
+## Team and player pages
+
+A page for a team or a player is built from the same data as the tools. Its sentences are written by rules, and the rules are written and reviewed by hand, type of page by type of page. A player with too little playing time to say anything about gets a page that says so, and that page is kept out of search engines.
+
+## Corrections {#corrections}
+
+Send a correction to [contact@sparvi.io](mailto:contact@sparvi.io) with the page's address; the [contact page](/contact/) has the details. When a published number or statement is wrong, it is fixed at its source, so every page that uses it changes together. A correction that changes an article's finding is noted on the article with its date. Forecasts are the exception: they are never rewritten, only voided as described above.
+
+## Independence
+
+Sparvi is run by one analyst and isn't affiliated with any team, league, school, or sportsbook. Nobody pays for a rating, a ranking, or a mention. The work Sparvi does [for football staffs](/staffs/) is separate from the public pages: a client's program is rated by the same code as every other.

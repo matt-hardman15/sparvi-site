@@ -1,0 +1,42 @@
+---
+# Terms of use (REV-16, Dec 21 2026): plain-language terms. Not reviewed by a lawyer; no governing-law clause (it would name a
+# place: ANON-1). No ads on it ever (site/build/ads.py NEVER).
+no-chart-libs: true
+title: "Terms of use"
+pagetitle: "Terms of use for Sparvi"
+description: "The terms for using Sparvi: what you may quote and republish, what the numbers are and are not, who owns the underlying data, and how these terms change."
+---
+
+These terms apply to sparvi.io. By using the site you agree to them. Last updated December 21, 2026.
+
+## Using what you find here
+
+Sparvi is free to read, and you don't need an account. You may quote its numbers and republish its charts with a credit and a link to the page they came from; the [page for writers](/writers/) says how to cite each rating.
+
+Please don't copy the site or its data files in bulk, present its pages as your own, or load it with automated requests heavy enough to slow it down for other readers.
+
+## What the numbers are
+
+The ratings, chances, and projections on Sparvi are estimates made from public data by statistical models. They come with stated ranges and limits, and they will sometimes be wrong. The [standards page](/standards/) says how they are made and tested.
+
+Nothing on Sparvi is betting, financial, or professional advice. Sparvi publishes chances, not picks. A decision you make using the site is your own, and Sparvi isn't responsible for its outcome.
+
+The site is offered as it is. Sparvi works to keep it accurate and available but makes no promise that a number is free of error, that a page is current, or that the site will always be reachable. To the extent the law allows, Sparvi isn't liable for a loss that comes from using the site or from being unable to use it.
+
+## Whose data it is
+
+The underlying data belongs to its sources, which are credited on the [About page](/about.html#data) and at the bottom of every page. Sparvi publishes totals and rates derived from it, under each source's terms. Team, league, and school names and marks belong to their owners. Sparvi isn't affiliated with MLB, the NFL, the NCAA, or any club, conference, or school.
+
+The articles, charts, page designs, and model outputs are Sparvi's.
+
+## Links and other services
+
+Sparvi links to other sites and isn't responsible for what is on them. The services the site itself uses, and what each records, are listed on the [privacy page](/privacy/).
+
+## Changes
+
+These terms may change as the site does. The date at the top says when they last did, and the terms in force are the ones on this page.
+
+## Questions
+
+Write to [contact@sparvi.io](mailto:contact@sparvi.io), or see the [contact page](/contact/).
