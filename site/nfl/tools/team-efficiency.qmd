@@ -60,7 +60,7 @@ How well each team moves the ball, and stops it, per play. **[EPA per play](/lea
   const cols = () => {
     const off = epaKey("off"), def = epaKey("def");
     return [
-      { key: "id", label: "Team", align: "l", html: r => S.nflTeamLink(r.id, `${r.id} <span class="muted">${r.nick}</span>`, `season=${st.season}`), sortVal: r => r.id },
+      { key: "id", label: "Team", align: "l", html: r => S.teamLogo("nfl", r.id.toLowerCase()) + S.nflTeamLink(r.id, `${r.id} <span class="muted">${r.nick}</span>`, `season=${st.season}`), sortVal: r => r.id },
       { key: "games", label: "G", fmt: f.int },
       { key: "net", label: "Net EPA/play", heat: "pct", heatVal: r => r.p_net, fmt: v => f.signed(v, 3), title: "Offense EPA/play minus defense EPA/play allowed" },
       { key: off, label: "Off EPA/play", heat: "pct", heatVal: r => r.p_off, fmt: v => f.signed(v, 3) },

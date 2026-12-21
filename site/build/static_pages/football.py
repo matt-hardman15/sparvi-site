@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 
 from static_tools import DASH, ROWS, Static, esc, fixed, link, load
+from team_logos import img as logo
 
 Z80 = 1.2815515655446004
 MINUS = "−"
@@ -106,7 +107,7 @@ def nfl_efficiency() -> Static:
                f"These numbers are adjusted for opponents, with garbage time removed.")
     cols = [("Team", "l"), ("G", ""), ("Net EPA/play", ""), ("Off EPA/play", ""), ("Def EPA/play", ""), ("Off success", ""), ("Def success", ""),
             ("Early-down pass", ""), ("PROE", ""), ("Off explosive", ""), ("Def explosive", ""), ("Off TO", ""), ("Def TO", "")]
-    out = [[link(_nfl_href(r["id"]), f'{esc(r["id"])} <span class="muted">{esc(info[r["id"]]["nick"])}</span>'), _int(r["games"]),
+    out = [[logo("nfl", r["id"].lower()) + link(_nfl_href(r["id"]), f'{esc(r["id"])} <span class="muted">{esc(info[r["id"]]["nick"])}</span>'), _int(r["games"]),
             _signed(r["net"], 3), _signed(r["off_epa_adj"], 3), _signed(r["def_epa_adj"], 3), _pct(r["off_sr"]), _pct(r["def_sr"]),
             _pct(r["off_edpr"]), DASH if r["off_proe"] is None else ("+" if r["off_proe"] > 0 else "") + _fixed(100 * r["off_proe"], 1),
             _pct(r["off_expl"]), _pct(r["def_expl"]), _pct(r["off_to"]), _pct(r["def_to"])] for r in rows[:ROWS]]
@@ -181,7 +182,7 @@ def cfb_ratings() -> Static:
                f"Home field is worth {_num(meta['power_model']['home_points'])} points.")
     cols = [("#", ""), ("Team", "l"), ("Conf", "l"), ("G", ""), ("Power", ""), ("EPA part", ""), ("Elo part", ""), ("AP", ""), ("CFP", ""),
             ("AP vs power", ""), ("Net EPA/play", ""), ("Off EPA/play", ""), ("Def EPA/play", ""), ("Off success", ""), ("Def success", ""), ("Elo", "")]
-    out = [[DASH if r["rank"] is None else ("T-" if r["tied"] else "") + _plain(r["rank"]), team(r), DASH if r["conf"] is None else esc(r["conf"]),
+    out = [[DASH if r["rank"] is None else ("T-" if r["tied"] else "") + _plain(r["rank"]), logo("cfb", (info.get(r["id"]) or {}).get("slug")) + team(r), DASH if r["conf"] is None else esc(r["conf"]),
             _int(r["games"]), _signed(r["power"]), _signed(r.get("pw_epa")), _signed(r.get("pw_elo")), _plain(r["ap"]), _plain(r["cfp"]), gap(r["gap"]),
             _signed(r["net"], 3), _signed(r["off_epa_adj"], 3), _signed(r["def_epa_adj"], 3), _pct(r["off_sr"]), _pct(r["def_sr"]), _int(r["elo"])]
            for r in rows[:ROWS]]
