@@ -16,6 +16,7 @@ from plausibility.common import Suite, sd
 EFF, GAMES, FOURTH, MATCHUPS = "Team efficiency", "Team pages and game logs", "Fourth-down decisions", "Offense or defense"
 MU = "Matchup tool"
 TO = "Turnover article"
+FORM = "Recent form article"
 # sd(adjusted - raw) / sd(raw) EPA/play across the 32 teams, at the last week of a season. Below the floor the
 # "opponent-adjusted" view is the raw view (Nov 2026, with the forecast penalty: 0.03 on offense, 0.04 on defense;
 # with its own penalties the smallest in any season is 0.06, on offense, whose correction comes from the more heavily
@@ -264,6 +265,7 @@ def run(suite: Suite) -> None:
     matchups(suite)
     matchup_tool(suite)
     turnovers(suite)
+    recent_form(suite)
 
 
 def turnover_problems(d: dict, last_week: int, teams: list[dict]) -> list[str]:
@@ -307,6 +309,79 @@ def turnover_problems(d: dict, last_week: int, teams: list[dict]) -> list[str]:
             and all(0 <= r[i] <= 4 for r in hist for i in range(2, 6)) and all(r[F["season"]] < d["season"] for r in hist)):
         bad.append("the past seasons' rows are not one a team-season of completed seasons, with rates a team could have")
     return bad
+
+
+def form_problems(d: dict, season: int, last_week: int, teams: list[dict], games: dict | None = None) -> list[str]:
+    """What is wrong with the recent-form article's file (NFL-FORM). `games`: the season's per-game file, to recount
+    each team's numbers from; `season`, `last_week`: where the site is (the table is the season before's until every
+    team has played more than four games). Bounds (Dec 2026): after ten games no team since 2016 has been beyond 0.29 net EPA per
+    play over its season or 0.46 over four games (so 0.4 and 0.7), and none has finished a season more than 22 points
+    a game from even (so 30); the season's number has gone with the rest of a season at 0.4 to 0.55 at every cut and
+    the weights have missed by 5.5 points a game (so correlations of 0.2 to 0.8 and misses of 3 to 9); the weights give
+    3.8 points a game for 0.1 of net EPA per play (so 2 to 6), and the gap's weight is a small part of that."""
+    bad = []
+    rows, ids = d["teams"], {t["id"]: t["name"] for t in teams}
+    n = d["recent"]
+    if not (len(rows) == len({r["id"] for r in rows}) and {r["id"] for r in rows} <= set(ids) and len(rows) >= 30):
+        bad.append(f"{len(rows)} teams, not one row for each of the league's")
+    if not ((d["season"] == season and 1 <= d["through_week"] <= last_week) or (d["season"] == season - 1 and 17 <= d["through_week"] <= 18)):
+        bad.append(f"{d['season']} through week {d['through_week']} with the site at week {last_week} of {season}")
+    if sum(r["w"] for r in rows) != sum(r["l"] for r in rows) or abs(sum(r["margin"] * r["games"] for r in rows)) > 0.5:
+        bad.append("wins do not equal losses, or the league's scoring margins do not add up to zero")
+    w = d["weights"]
+    if not (20 <= w["all"][1] <= 60 and 0 < w["recent"][1] < w["all"][1] and 20 <= w["both"][1] <= 60 and abs(w["both"][2]) < 0.5 * w["both"][1]
+            and all(abs(x[0]) < 1 for x in w.values())):
+        bad.append(f"the weights are not ones a point margin could follow: {w}")
+    for r in rows:
+        ok = (ids.get(r["id"]) == r["name"] and r["w"] + r["l"] + r["t"] == r["games"] > n and r["games"] <= d["through_week"]
+              and abs(r["all"]) <= 0.4 and abs(r["recent"]) <= 0.7 and abs(r["gap"] - (r["recent"] - r["all"])) < 0.0002
+              and abs(r["margin"]) <= 30 and abs(r["recent_margin"]) <= 45 and 1 <= r["from_week"] <= d["through_week"] - n + 1
+              and abs(r["exp"] - (w["both"][0] + w["both"][1] * r["all"] + w["both"][2] * r["gap"])) < 0.06
+              and abs(r["exp_recent"] - (w["recent"][0] + w["recent"][1] * r["recent"])) < 0.06)
+        if ok and games is not None:
+            g = sorted((x for x in games[r["id"]] if x["week"] <= d["through_week"]), key=lambda x: x["week"])      # the file may be a refresh behind the log
+            net = lambda gs: (sum(x["off_epa"] * x["off_plays"] for x in gs) / sum(x["off_plays"] for x in gs)      # noqa: E731
+                              - sum(x["def_epa"] * x["def_plays"] for x in gs) / sum(x["def_plays"] for x in gs))
+            ok = (len(g) == r["games"] and abs(net(g) - r["all"]) < 0.0002 and abs(net(g[-n:]) - r["recent"]) < 0.0002
+                  and g[-n]["week"] == r["from_week"] and sum(x["pf"] > x["pa"] for x in g) == r["w"])
+        if not ok:
+            bad.append(f"{r['id']}: {r}")
+    if [r["gap"] for r in rows] != sorted((r["gap"] for r in rows), reverse=True):
+        bad.append("teams are not listed furthest above their season first")
+    for part in ("fit", "check"):
+        x = d[part]
+        if not (0.2 <= x["r_recent"] <= 0.8 and 0.2 <= x["r_all"] <= 0.8 and x["r_all_ci90"][0] <= x["r_all"] <= x["r_all_ci90"][1]
+                and x["r_recent_ci90"][0] <= x["r_recent"] <= x["r_recent_ci90"][1] and x["r_diff_ci90"][0] <= x["r_diff"] <= x["r_diff_ci90"][1]
+                and abs(x["r_diff"] - (x["r_all"] - x["r_recent"])) < 0.0002 and x["slope_gap_ci90"][0] <= x["slope_gap"] <= x["slope_gap_ci90"][1]
+                and 0.03 <= x["gap_sd"] <= 0.2 and x["rows"] >= x["team_seasons"] >= 60):
+            bad.append(f"{part}: {x}")
+    for c in d["cuts"]:
+        if not all(0.1 <= c[part][k] <= 0.8 for part in ("fit", "check") for k in ("r_all", "r_recent")):
+            bad.append(f"after {c['cut']} games: {c}")
+    t = d["test"]
+    if not (3 <= t["all"] <= 9 and 3 <= t["recent"] <= 9 and 3 <= t["both"] <= 9 and t["all"] < t["league"] <= 12
+            and all(t[k]["ci90"][0] <= t[k]["est"] <= t[k]["ci90"][1] for k in ("recent_vs_all", "both_vs_all", "all_vs_league"))
+            and abs(t["recent_vs_all"]["est"] - (t["recent"] - t["all"])) < 0.002 and abs(t["both_vs_all"]["est"] - (t["both"] - t["all"])) < 0.002):
+        bad.append(f"the test's misses: {t}")
+    if d["show_cut"] not in [c["cut"] for c in d["cuts"]]:
+        bad.append("the cut shown is not one of the cuts")
+    F = {k: i for i, k in enumerate(d["history"]["fields"])}
+    hist = d["history"]["rows"]
+    if not (len(hist) >= 250 and len({(r[F["season"]], r[F["team"]]) for r in hist}) == len(hist) and all(r[F["season"]] < season for r in hist)
+            and all(abs(r[F["all"]]) <= 0.4 and abs(r[F["recent"]]) <= 0.7 and abs(r[F["rest"]]) <= 30 for r in hist)):
+        bad.append("the past seasons' rows are not one a team-season of completed seasons, with numbers a team could have")
+    return bad
+
+
+def recent_form(suite: Suite) -> None:
+    if not suite.path("site/data/nfl/recent_form.json").exists():       # written by the first export after NFL-FORM shipped
+        return
+    d = suite.load("site/data/nfl/recent_form.json")
+    meta = suite.load("site/data/nfl/meta.json")
+    bad = form_problems(d, meta["season"], meta["last_week"], suite.load("site/data/nfl/teams.json"),
+                        suite.load(f"site/data/nfl/team_games_{d['season']}.json")["teams"])
+    suite.check(FORM, "Each team's season and last four games recount from its game log, the expected margins follow the weights, and every correlation and miss is one football allows",
+                not bad, bad[0] if bad else f"{len(d['teams'])} teams through week {d['through_week']} of {d['season']}")
 
 
 def turnovers(suite: Suite) -> None:
