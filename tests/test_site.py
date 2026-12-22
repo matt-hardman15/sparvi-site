@@ -2412,6 +2412,27 @@ def test_ratings_table_on_a_phone(browser, base_url):
         ctx.close()
 
 
+def test_static_first_lines_fit_a_phone(browser, base_url):
+    """FARM-PHONE: the line a tool or article opens with (site/build/static_tools.py) ends with its date. That span was
+    kept on one row, so a long label ("2026 Triple-A games through ...") made the page wider than a phone. Every page
+    that carries the line is opened at 390 px."""
+    pages = sorted(f.relative_to(DOCS).as_posix() for f in DOCS.rglob("*.html")
+                   if "players/" not in f.as_posix() and 'class="asof"' in f.read_text(encoding="utf-8", errors="ignore"))
+    assert "baseball/farm-systems/index.html" in pages and len(pages) >= 8, pages
+    ctx = browser.new_context(viewport={"width": 390, "height": 844})
+    p = ctx.new_page()
+    try:
+        for page in pages:
+            p.goto(base_url + "/" + page)
+            p.wait_for_selector(".static-first .asof", state="attached", timeout=15000)
+            wait(p, 800)
+            over = p.evaluate("""() => [...document.querySelectorAll('.static-first .asof, .static-first .asof time')]
+                .map(e => Math.round(e.getBoundingClientRect().right - innerWidth)).filter(v => v > 1)""")
+            assert not over, f"{page}: the opening line runs {over} px past a phone's edge"
+    finally:
+        ctx.close()
+
+
 def test_portal_board_link_to_a_program_opens_on_its_list(browser, base_url):
     """A link that names a program (the outreach emails, a team page) is read on a phone: it opens on that program's
     note with the list under it, the model's test record folded, and nothing wider than the screen. An entrant whose
