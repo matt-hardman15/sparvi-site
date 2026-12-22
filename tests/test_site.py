@@ -576,10 +576,10 @@ def act_learn_rule5(p):
 
 def act_learn_epa(p):
     """SEO-4: the EPA explainer's offense-vs-defense scatter: 32 teams in every view, and the team search."""
-    assert p.locator("#p1 svg circle").count() == 32 and "all plays" in p.text_content("#cap1")
+    assert p.locator("#p1 svg circle").count() == 32 and "all plays" in p.text_content("#cap1") and p.locator("#p1 svg image[href^='/assets/logos/nfl/']").count() == 32
     seg(p, "#c1", "Passes"); assert "passes" in p.text_content("#cap1") and p.locator("#p1 svg circle").count() == 32
     seg(p, "#c1", "Runs"); assert "runs" in p.text_content("#cap1")
-    search(p, "#c1", "chiefs"); assert p.locator("#p1 svg circle").count() == 33
+    search(p, "#c1", "chiefs"); assert p.locator("#p1 svg circle").count() == 33 and p.locator("#p1 svg image[href$='/kc.webp']").count() == 2
 
 
 def act_learn_swing(p):
@@ -840,7 +840,7 @@ def nfl_week_slider(p, caption):
 def act_nfl_efficiency(p):
     assert p.locator("h1 + p.updated time").count() == 1      # HAB-1, on a rendered tool page
     assert rows(p, "#t") == 32 and logos(p, "#t") == 32
-    assert p.locator("#scatter svg text", has_text="KC").count() >= 1
+    assert p.locator("#scatter svg image[href^='/assets/logos/nfl/']").count() == 32 and p.locator("#scatter svg image[href$='/kc.webp']").count() == 1   # LOGOS-3
     cap = p.text_content("#scap")
     seg(p, "#c", "Raw"); assert query(p)["adj"] == "raw" and p.text_content("#scap") != cap
     seg(p, "#c", "Included"); assert query(p)["gt"] == "all"
@@ -1691,6 +1691,7 @@ def act_nfl_turnovers(p):
     assert "%" in p.text_content(".finding") and "?meta" not in p.text_content("main")
     n = len(d["teams"])
     ticks = lambda host, axis: p.eval_on_selector_all(f"{host} svg [aria-label='{axis}-axis tick label'] text", "e => e.map(t => t.textContent).join('|')")  # noqa: E731
+    assert p.locator("#now svg image[href^='/assets/logos/nfl/']").count() == n
     assert p.locator("#now svg circle").count() == n and rows(p, "#t") == n and p.locator("#t a[href*='/nfl/teams/']").count() == n
     assert d["teams"][0]["name"] in p.text_content("#cap1") and f"week {d['through_week']}" in p.text_content("#cap1")
     x = ticks("#now", "x")
@@ -1711,6 +1712,7 @@ def act_nfl_recent_form(p):
     assert "correlation" in p.text_content(".finding") and "?meta" not in p.text_content("main")
     n = len(d["teams"])
     ticks = lambda host, axis: p.eval_on_selector_all(f"{host} svg [aria-label='{axis}-axis tick label'] text", "e => e.map(t => t.textContent).join('|')")  # noqa: E731
+    assert p.locator("#now svg image[href^='/assets/logos/nfl/']").count() == n
     assert p.locator("#now svg circle").count() == 2 * n and rows(p, "#t") == n and p.locator("#t a[href*='/nfl/teams/']").count() == n
     assert d["teams"][0]["name"] in p.text_content("#cap1") and f"week {d['through_week']}" in p.text_content("#cap1")
     x, y = ticks("#now", "x"), ticks("#now", "y")

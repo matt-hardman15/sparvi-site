@@ -437,6 +437,16 @@
   S.nflTeam = (id, label, qs = "") => S.teamLogo("nfl", String(id).toLowerCase()) + S.nflTeamLink(id, label, qs);
   S.cbbTeam = (slug, label) => S.teamLogo("cbb", slug) + S.cbbTeamLink(slug, label);
   S.clubLogo = (level, code) => S.teamLogo(level, code ? String(code).toLowerCase() : "");
+  // A team's logo as a chart's mark (LOGOS-3): a white disc with a ring and the logo inside. The ring keeps the chart's
+  // color (give `ring` the channel the dot's fill had), so a logo never replaces what color meant. For a chart of a few
+  // dozen teams, or the few highlighted on a chart of hundreds: hundreds of logos are unreadable, so those stay dots.
+  // The disc is a circle, so a chart's dots are still circles to hover and to test.
+  S.logoSrc = (sport, slug) => `/assets/logos/${sport}/${slug}.webp`;
+  S.logoMarks = (rows, { x, y, src, size = 20, ring = "#8a8b8f", ringWidth = 2.5, opacity, dash, ...rest } = {}) => [
+    Plot.dot(rows, { x, y, r: Math.round(size * 0.72), fill: "#fff", fillOpacity: opacity, stroke: ring, strokeWidth: ringWidth,
+                     strokeOpacity: opacity, strokeDasharray: dash, ...rest }),
+    Plot.image(rows, { x, y, src, width: size, height: size, opacity, ...rest }),
+  ];
   // Rank percentile (0-100) of each row's value within rows, higher = better unless lowerBetter.
   S.rankPct = (rows, key, lowerBetter = false) => {
     const v = rows.map((r) => r[key]).filter((x) => x != null).sort(d3.ascending), n = v.length;
