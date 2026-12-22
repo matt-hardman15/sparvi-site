@@ -9,8 +9,8 @@
  "n_checks": 1067,
  "n_failed": 0,
  "rows": {
-  "announced_2027": 1010,
-  "declared_2027": 293,
+  "announced_2027": 1032,
+  "declared_2027": 296,
   "games_2014": 868,
   "games_2015": 870,
   "games_2016": 873,
@@ -2084,7 +2084,7 @@
   {
    "name": "plays_2026: row count",
    "ok": true,
-   "detail": "293,098 rows (last accepted 292,922)"
+   "detail": "293,098 rows (last accepted 293,098)"
   },
   {
    "name": "plays_2026: one row per id",
@@ -2169,7 +2169,7 @@
   {
    "name": "lines_2026: row count",
    "ok": true,
-   "detail": "2,558 rows (last accepted 2,555)"
+   "detail": "2,558 rows (last accepted 2,558)"
   },
   {
    "name": "lines_2026: one row per game_id + provider",
@@ -4104,7 +4104,7 @@
   {
    "name": "player_stats_2026: row count",
    "ok": true,
-   "detail": "166,997 rows (last accepted 166,916)"
+   "detail": "166,997 rows (last accepted 166,997)"
   },
   {
    "name": "player_stats_2026: one row per playerId + team + category + statType",
@@ -4134,7 +4134,7 @@
   {
    "name": "player_usage_2026: row count",
    "ok": true,
-   "detail": "5,615 rows (last accepted 5,612)"
+   "detail": "5,615 rows (last accepted 5,615)"
   },
   {
    "name": "player_usage_2026: one row per id + team",
@@ -4159,7 +4159,7 @@
   {
    "name": "player_ppa_2026: row count",
    "ok": true,
-   "detail": "5,615 rows (last accepted 5,612)"
+   "detail": "5,615 rows (last accepted 5,615)"
   },
   {
    "name": "player_ppa_2026: one row per id + team",
@@ -4759,7 +4759,7 @@
   {
    "name": "play_players_2026: row count",
    "ok": true,
-   "detail": "319,064 rows (last accepted 318,864)"
+   "detail": "319,064 rows (last accepted 319,064)"
   },
   {
    "name": "play_players_2026: one row per play_id + role",
@@ -5044,7 +5044,7 @@
   {
    "name": "announced_2027: row count",
    "ok": true,
-   "detail": "1,010 rows (last accepted 995)"
+   "detail": "1,032 rows (last accepted 1,010)"
   },
   {
    "name": "announced_2027: one row per source + source_id",
@@ -5089,7 +5089,7 @@
   {
    "name": "declared_2027: row count",
    "ok": true,
-   "detail": "293 rows (last accepted 293)"
+   "detail": "296 rows (last accepted 293)"
   },
   {
    "name": "declared_2027: one row per source + source_id",
