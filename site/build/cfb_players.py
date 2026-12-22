@@ -48,6 +48,7 @@ import functools
 import html
 import json
 import re
+import subprocess
 import unicodedata
 from pathlib import Path
 from urllib.parse import quote
@@ -1425,6 +1426,49 @@ def redirects(data: Path) -> dict[str, str]:
     return out
 
 
+STATUS = ("st", "dest", "entered", "ann", "from")        # what a change of is a change of the page a searcher would notice
+
+
+def status_dates(data: Path, pages: list[tuple[str, int, str]]) -> dict[tuple[str, int, str], str]:
+    """The day each (file kind, window, player id) page last changed in substance: the first day, going back without a
+    break from today's file, on which the file's committed copy gave him the status it gives now (SITEMAP-DATES).
+
+    Every board file is committed daily, so the last commit's date is today's for all of them and a sitemap that used it
+    told a crawler nothing: on Dec 22 2026, 1,726 of 1,728 player pages carried that day's date, and five of ten newly
+    announced players were not in Google's index. One committed copy a day is read (the day's last), back to the day
+    each player's status changed. Outside a git checkout, or for a file with no history, the answer is empty and the
+    caller keeps its own date."""
+    out: dict[tuple[str, int, str], str] = {}
+    try:
+        top = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=data, capture_output=True, text=True).stdout.strip()
+        if not top:
+            return out
+        for kind, window in sorted({(k, w) for k, w, _ in pages}):
+            f = data / "portal" / f"{kind}_{window}.json"
+            rel = f.resolve().relative_to(Path(top).resolve()).as_posix()
+            log = subprocess.run(["git", "log", "--format=%H %cs", "--", rel], cwd=top, capture_output=True, text=True).stdout.split("\n")
+            days: dict[str, str] = {}
+            for line in log:
+                if line.strip():
+                    h, d = line.split()
+                    days.setdefault(d, h)               # newest first: a day's last commit
+            sig = lambda x: tuple(x.get(k) for k in STATUS)      # noqa: E731
+            now = {x["id"]: sig(x) for x in json.loads(f.read_text(encoding="utf-8"))["players"]}
+            open_ = {i for k, w, i in pages if (k, w) == (kind, window) and i in now}
+            for d in sorted(days, reverse=True):
+                if not open_:
+                    break
+                r = subprocess.run(["git", "show", f"{days[d]}:{rel}"], cwd=top, capture_output=True)
+                then = {x["id"]: sig(x) for x in json.loads(r.stdout.decode("utf-8"))["players"]} if r.returncode == 0 else {}
+                same = {i for i in open_ if then.get(i) == now[i]}
+                for i in same:
+                    out[(kind, window, i)] = d
+                open_ = same
+    except (OSError, ValueError, KeyError):
+        return {}
+    return out
+
+
 def build(data: Path) -> list[dict]:
     """Every player page as {path, title, h1, desc, body, ld, og, noindex}, plus the index (path 'cfb/players')."""
     players, heads = load(data)
@@ -1474,6 +1518,16 @@ def build(data: Path) -> list[dict]:
         pid = by_key.get((x["name"], x["team"]))
         return paths[pid] if pid else None
 
+    changed = status_dates(data, [(k, p["window"], p["id"]) for k, ps in (("players", players), ("defense", defenders),
+                                                                         ("specialists", specialists), ("linemen", linemen)) for p in ps])
+
+    def dated(kind: str, p: dict, page: dict) -> dict:
+        """The page with the day his status last changed, as its sitemap date and in its structured data."""
+        d = changed.get((kind, p["window"], p["id"]))
+        if d:
+            page["lastmod"] = page["ld"]["dateModified"] = d
+        return page
+
     pages = []
     for p in players:
         head = heads[p["window"]]
@@ -1481,29 +1535,29 @@ def build(data: Path) -> list[dict]:
         u = f"{jsonld.BASE}{PREFIX}{paths[p['id']]}/"
         person = jsonld.profile_page(u, p["name"], [])
         person["mainEntity"]["affiliation"] = [{"@type": "SportsTeam", "name": p["from"], "sport": "American football"}]
-        pages.append({"path": f"{PREFIX}{paths[p['id']]}", "title": title, "h1": p["name"], "desc": desc, "noindex": not p.get("floor"),
+        pages.append(dated("players", p, {"path": f"{PREFIX}{paths[p['id']]}", "title": title, "h1": p["name"], "desc": desc, "noindex": not p.get("floor"),
                       "body": body(p, head, team_link, player_link, paths[p["id"]]) + "\n" + data_block(p, head, sim_path), "og": og(p),
-                      "ld": person})
+                      "ld": person}))
     for p in defenders:
         title, desc = def_titles(p, names[p["name"]] > 1, p["window"] == newest_window)
         u = f"{jsonld.BASE}{PREFIX}{paths[p['id']]}/"
         person = jsonld.profile_page(u, p["name"], [])
         person["mainEntity"]["affiliation"] = [{"@type": "SportsTeam", "name": p["from"], "sport": "American football"}]
-        pages.append({"path": f"{PREFIX}{paths[p['id']]}", "title": title, "h1": p["name"], "desc": desc,
+        pages.append(dated("defense", p, {"path": f"{PREFIX}{paths[p['id']]}", "title": title, "h1": p["name"], "desc": desc,
                       "noindex": not (p.get("tkl") or 0) >= DEF_INDEX_MIN, "body": def_body(p, dhead, team_link, paths.get), "og": def_og(p),
-                      "ld": person})
+                      "ld": person}))
     for p in specialists:
         title, desc = sp_titles(p, names[p["name"]] > 1, p["window"] == newest_window)
         person = jsonld.profile_page(f"{jsonld.BASE}{PREFIX}{paths[p['id']]}/", p["name"], [])
         person["mainEntity"]["affiliation"] = [{"@type": "SportsTeam", "name": p["from"], "sport": "American football"}]
-        pages.append({"path": f"{PREFIX}{paths[p['id']]}", "title": title, "h1": p["name"], "desc": desc,
-                      "noindex": not sp_work(sp_last(p) or {}) >= SP_INDEX_MIN, "body": sp_body(p, shead, team_link), "og": sp_og(p), "ld": person})
+        pages.append(dated("specialists", p, {"path": f"{PREFIX}{paths[p['id']]}", "title": title, "h1": p["name"], "desc": desc,
+                      "noindex": not sp_work(sp_last(p) or {}) >= SP_INDEX_MIN, "body": sp_body(p, shead, team_link), "og": sp_og(p), "ld": person}))
     for p in linemen:
         title, desc = ol_titles(p, names[p["name"]] > 1, p["window"] == newest_window)
         person = jsonld.profile_page(f"{jsonld.BASE}{PREFIX}{paths[p['id']]}/", p["name"], [])
         person["mainEntity"]["affiliation"] = [{"@type": "SportsTeam", "name": p["from"], "sport": "American football"}]
-        pages.append({"path": f"{PREFIX}{paths[p['id']]}", "title": title, "h1": p["name"], "desc": desc,
-                      "noindex": not ol_indexed(p), "body": ol_body(p, lhead, team_link), "og": ol_og(p), "ld": person})
+        pages.append(dated("linemen", p, {"path": f"{PREFIX}{paths[p['id']]}", "title": title, "h1": p["name"], "desc": desc,
+                      "noindex": not ol_indexed(p), "body": ol_body(p, lhead, team_link), "og": ol_og(p), "ld": person}))
     for p in gone:
         head = {**gheads[f"{p['kind']}:{p['window']}"], "as_of": p["gone"]["as_of"]}
         record = {"off": lambda: body(p, head, team_link, player_link), "def": lambda: def_body(p, head, team_link, paths.get),

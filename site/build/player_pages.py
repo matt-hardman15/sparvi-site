@@ -597,7 +597,7 @@ def main() -> int:
                                                head=jsonld.script(t["ld"]) if t.get("ld") else ""), encoding="utf-8", newline="\n")
             og.append({"page": f"{t['path']}/index.html", **t["og"]})
             if not t["noindex"]:
-                cfb_entries.append((u, t.get("lastmod") or pdate))      # a kept page of a player who left the board: his status date (GSC-1)
+                cfb_entries.append((u, t.get("lastmod") or pdate))      # the day the player's status last changed (GSC-1, SITEMAP-DATES); the index and a page with no history: the files' last commit
         cfb_entries.sort()
         moved = cp.redirects(cfb)                # a path a page used to have never 404s (cfb_players.redirects)
         for old, new in moved.items():
