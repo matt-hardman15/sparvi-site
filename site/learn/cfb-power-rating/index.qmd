@@ -38,11 +38,12 @@ The power rating is how many points better than an average FBS team a team shoul
   function draw() {
     const d = st.v === "top" ? all.slice(0, 25) : all.filter(t => t.conf === st.v);
     const long = d.flatMap(t => ["elo", "epa"].map(k => ({ ...t, part: PART[k], pts: t[k] })));
-    S.plot(document.getElementById("p1"), w => Plot.plot({ ...S.plotDefaults(w), height: 80 + 22 * d.length, marginLeft: 150, marginRight: 40, marginBottom: 48,
+    S.plot(document.getElementById("p1"), w => Plot.plot({ ...S.plotDefaults(w), height: 80 + 22 * d.length, marginLeft: w < 520 ? 150 : 174, marginRight: 40, marginBottom: 48,
       x: { label: "Points better than an average FBS team →", domain: [-ext, ext], grid: true },
       y: { label: null, domain: d.map(t => t.id) },
       color: { domain: [PART.elo, PART.epa], range: ["#8a8b8f", "#0f5257"], legend: true },
       marks: [
+        w < 520 ? null : S.logoAxis(d.filter(t => bySlug.get(t.id)?.slug), { y: "id", src: t => S.logoSrc("cfb", bySlug.get(t.id).slug), margin: 174 }),
         Plot.barX(long, Plot.stackX({ x: "pts", y: "id", fill: "part", offset: null })),
         Plot.ruleX([0], { stroke: "#16181d" }),
         Plot.dot(d, { x: "power", y: "id", r: 4, fill: "#fff", stroke: "#16181d", strokeWidth: 1.5 }),

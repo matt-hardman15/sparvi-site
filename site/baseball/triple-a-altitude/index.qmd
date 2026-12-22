@@ -54,11 +54,12 @@ The {{< meta baseball.alt_n_alt_parks >}} high-altitude parks in Triple-A record
 
   // ---- Parks: share of MLB movement recorded, with its 90% interval ----
   const parks = D.parks.slice().sort((a, b) => a.factor - b.factor);
-  S.plot(document.getElementById("parks"), w => Plot.plot({ ...S.plotDefaults(w), height: 26 * parks.length + 60, marginLeft: 150, marginBottom: 45,
+  S.plot(document.getElementById("parks"), w => Plot.plot({ ...S.plotDefaults(w), height: 26 * parks.length + 60, marginLeft: w < 520 ? 150 : 174, marginBottom: 45,
     x: { label: "Share of MLB movement the park records →", tickFormat: v => f.num(100 * v, 0) + "%", grid: true, domain: [Math.floor(20 * d3.min(parks, p => p.lo)) / 20, Math.ceil(20 * d3.max(parks, p => p.hi)) / 20] },
     y: { label: null, domain: parks.map(p => p.club) },
     marks: [
       Plot.ruleX([1], { stroke: "#16181d", strokeDasharray: "3,3" }),
+      w < 520 ? null : S.logoAxis(parks, { y: "club", src: p => S.logoSrc("aaa", p.park.toLowerCase()), margin: 174 }),
       Plot.ruleY(parks, { y: "club", x1: "lo", x2: "hi", stroke: p => (p.altitude ? TEAL : GRAY), strokeWidth: 3 }),
       Plot.dot(parks, { y: "club", x: "factor", r: 5, fill: p => (p.altitude ? TEAL : "#8a8b8f"), stroke: "#fff" }),
       Plot.tip(parks, Plot.pointerY({ y: "club", x: "factor", title: p => `${p.club}\nRecords ${pct(p.factor)} of MLB movement (90% interval ${pct(p.lo)} to ${pct(p.hi)})\nFrom ${f.int(p.fit_pitchers)} pitchers seen there and in MLB, ${D.fit_seasons.join("–")}\nWorth ${sgn(p.points)} Stuff+ points to the pitches thrown there in ${D.season}` }))] }));

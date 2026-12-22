@@ -104,6 +104,7 @@ Neither makes a clearly better forecast. Last season's rating alone missed the {
     S.plot(document.getElementById("teams"), w => Plot.plot({ ...S.plotDefaults(w), height: Math.min(460, Math.max(330, w * 0.55)), grid: true, marginBottom: 45,
       x: { label: "Work done by transfers →", domain: [0, 1], tickFormat: pc }, y: { label: "↑ Final power rating", domain: [-ym, ym] },
       marks: [Plot.ruleY([0], { stroke: "#8a8b8f" }), Plot.dot(D.teams, { x: "tr", y: "power", r: 5, fill: "#0f5257", fillOpacity: t => (on(t) ? 0.75 : 0.1), clip: true }),
+        shown.length <= 20 ? S.logoMarks(shown.filter(t => info[t.team]?.slug), { x: "tr", y: "power", src: t => S.logoSrc("cfb", info[t.team].slug), size: w < 560 ? 14 : 18, ring: "#0f5257", ringWidth: 2, clip: true }) : null,
         Plot.tip(shown, Plot.pointer({ x: "tr", y: "power", title: t => `${t.team} (#${t.rank})\nRating ${sgn(t.power)}\nFrom transfers: ${pc(t.tr)}\nOf passes ${pc(t.passes)}, carries ${pc(t.carries)}\nOf catches ${pc(t.catches)}, tackles ${pc(t.tackles)}` }))] }));
     document.getElementById("cap2").textContent = `Each dot is an FBS team in ${last}; ${shown.length} shown. Right: more of its work done by transfers. Up: a better final rating. Look for how widely the best teams are spread.`;
     const cols = [{ key: "rank", label: "Rank", fmt: v => "#" + v, title: "By final power rating" }, { key: "team", label: "Team", align: "l", html: r => S.cfbTeam(info[r.team], info[r.team] ? info[r.team].name : r.team), sortVal: r => r.team },

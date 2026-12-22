@@ -615,6 +615,7 @@ def act_learn_ivb(p):
 def act_learn_power(p):
     """SEO-4: the power-rating explainer's two-part bars; a conference view lists only that conference."""
     assert p.locator("#p1 svg rect").count() >= 50 and "Elo part" in p.text_content("#cap1")     # 25 teams x 2 parts
+    assert p.locator("#p1 svg image[href^='/assets/logos/cfb/']").count() == 25                                    # LOGOS-3: a logo beside each row
     assert p.locator("table tbody tr").count() == 6                                              # the backtest table
     conf = p.locator("#c1 select option").nth(1).get_attribute("value")
     p.locator("#c1 select").select_option(conf)
@@ -627,7 +628,7 @@ def act_learn_adjusted(p):
     n = p.locator("#p1 svg circle").count()
     assert n >= 120 and "offense" in p.text_content("#cap1")
     seg(p, "#c1", "Defense"); assert "defense" in p.text_content("#cap1") and p.locator("#p1 svg circle").count() >= 120
-    search(p, "#c1", "ohio"); assert p.locator("#p1 svg circle").count() > n
+    search(p, "#c1", "ohio"); assert p.locator("#p1 svg circle").count() > n and p.locator("#p1 svg image[href^='/assets/logos/cfb/']").count() >= 1
 
 
 def act_translation(p):
@@ -791,7 +792,7 @@ def act_free_agent_hitters(p):
 
 def act_altitude(p):
     """R5-ALTITUDE: 30 parks with intervals; the pitcher scatter and table follow the board / all and team filters."""
-    assert "movement" in p.text_content(".finding") and p.locator("#parks svg circle").count() == 30
+    assert "movement" in p.text_content(".finding") and p.locator("#parks svg circle").count() == 30 and p.locator("#parks svg image[href^='/assets/logos/aaa/']").count() == 30
     assert "high-altitude parks" in p.text_content("#pcap")
     n = p.locator("#scatter svg circle").count()
     assert n >= 150 and rows(p, "#t") == 25 and p.locator("#t a[href^='/baseball/players/']").count() >= 20
@@ -803,10 +804,10 @@ def act_altitude(p):
 
 
 def act_farm(p):
-    assert "r = " in p.text_content("#cap1") and p.locator("#p1 svg circle").count() >= 25
+    assert "r = " in p.text_content("#cap1") and p.locator("#p1 svg circle").count() >= 25 and p.locator("#p1 svg image[href^='/assets/logos/mlb/']").count() >= 25
     select(p, "#c1", "Measure", "fb_velo")
     assert query(p).get("m") == "fb_velo" and "Fastball velocity" in p.text_content("#cap1")
-    assert rows(p, "#t2") == 30 and "orgs have an interval" in p.text_content("#cap2") and logos(p, "#t2") == 30
+    assert rows(p, "#t2") == 30 and "orgs have an interval" in p.text_content("#cap2") and logos(p, "#t2") == 30 and p.locator("#p2 svg image[href^='/assets/logos/mlb/']").count() == 30
     select(p, "#c2", "Measure", "chase_pct"); seg(p, "#c2", "2025")
     assert query(p).get("om") == "chase_pct" and "2025" in p.text_content("#cap2")
     org = p.locator("#t2 .org-pick").first.get_attribute("data-org")
@@ -1756,7 +1757,7 @@ def act_nfl_jax(p):
 
 def act_cfp(p):
     assert "at-large picks" in p.text_content(".finding") and "%" in p.text_content(".finding")
-    assert p.locator("#field svg circle").count() >= 16
+    assert p.locator("#field svg circle").count() >= 16 and p.locator("#field svg image[href^='/assets/logos/cfb/']").count() >= 16
     assert "as selected" in p.text_content("#cap") or "as if the season ended now" in p.text_content("#cap")
     select(p, "#c", "Season", "2017"); wait(p, 400)
     assert "4-team field" in p.text_content("#cap")
