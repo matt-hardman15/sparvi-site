@@ -1,7 +1,7 @@
 {
  "sport": "nfl",
  "ok": true,
- "n_checks": 23,
+ "n_checks": 24,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -142,6 +142,12 @@
    "name": "Turnover counts add up, every rate is one a team could have, and no result leans on turnovers by more than six points a game",
    "ok": true,
    "detail": "32 teams through week 14"
+  },
+  {
+   "tool": "Recent form article",
+   "name": "Each team's season and last four games recount from its game log, the expected margins follow the weights, and every correlation and miss is one football allows",
+   "ok": true,
+   "detail": "32 teams through week 14 of 2026"
   }
  ]
 }

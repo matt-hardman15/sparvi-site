@@ -426,4 +426,13 @@ if to_data["through_week"] != meta["last_week"]:
                       "the play-by-play and the football database are from different pulls")
 write_json(OUT / "turnovers.json", to_data)
 N.update(TO.numbers(to_data))
+
+# ---- Recent form article (NFL-FORM; nfl/recent_form/analysis.py writes the past seasons' results by hand) ------
+from nfl.recent_form import export as RF  # noqa: E402
+
+rf_data = RF.document(CFG.season, json.loads((OUT / "teams.json").read_text(encoding="utf-8")), OUT)
+if rf_data["season"] == CFG.season and rf_data["through_week"] != meta["last_week"]:
+    raise SchemaError(f"recent_form.json is through week {rf_data['through_week']}, the site through week {meta['last_week']}")
+write_json(OUT / "recent_form.json", rf_data)
+N.update(RF.numbers(rf_data))
 write_numbers("nfl", N, "nfl/export_site_data.py")

@@ -1,0 +1,175 @@
+---
+title: "A team's last four games say less than its whole season"
+pagetitle: "NFL recent form or the season: which predicts more"
+description: "An NFL team's whole season predicts the rest of its year better than its last four games do. Which teams are furthest above and below their season now."
+date: 2026-12-22
+categories: [NFL, Forecasting]
+image: thumb.png
+card-key: nfl.form_both_vs_all
+card-prefix: ""
+card-suffix: ""
+card-label: "points a game: what a team's last four games add to a forecast from its whole season"
+---
+
+::: {.finding}
+From {{< meta nfl.form_fit_first >}} to {{< meta nfl.form_fit_last >}}, a team's net EPA per play over its whole season went with its scoring margin for the rest of the season more closely than the same number over its last {{< meta nfl.form_recent >}} games: a correlation of {{< meta nfl.form_r_all >}} against {{< meta nfl.form_r_recent >}} (90% interval for the difference {{< meta nfl.form_r_diff_ci >}}), across {{< meta nfl.form_fit_n >}} team-seasons. In {{< meta nfl.form_check_first >}} to {{< meta nfl.form_check_last >}}, seasons nothing here was fitted on, it was {{< meta nfl.form_r_all_check >}} against {{< meta nfl.form_r_recent_check >}}, and that difference's interval reaches zero ({{< meta nfl.form_r_diff_check_ci >}}). Adding the last {{< meta nfl.form_recent >}} games to the season's number changed the average miss on the rest of a season by {{< meta nfl.form_both_vs_all >}} points a game.
+:::
+
+::: {.so-what}
+- Rate a team on its whole season. In {{< meta nfl.form_check_first >}} to {{< meta nfl.form_check_last >}} that missed a team's scoring margin over the rest of the season by {{< meta nfl.form_mae_all >}} points a game. The last {{< meta nfl.form_recent >}} games alone missed by {{< meta nfl.form_mae_recent >}}, and the two together by {{< meta nfl.form_mae_both >}}.
+- Expect little of a hot or cold month to stay. A typical gap between a team's last {{< meta nfl.form_recent >}} games and its season is {{< meta nfl.form_gap_sd >}} EPA per play, about {{< meta nfl.form_gap_sd_points >}} points a game. Beyond what those games already add to the season's number, {{< meta nfl.form_sd_keep >}} to {{< meta nfl.form_sd_keep_check >}} points of it showed up afterward.
+- Through week {{< meta nfl.form_week >}} of {{< meta nfl.form_season >}}, the {{< meta nfl.form_hot_team >}} are furthest above their season and the {{< meta nfl.form_cold_team >}} furthest below. The weights expect a scoring margin of {{< meta nfl.form_hot_exp >}} a game from the {{< meta nfl.form_hot_team >}} from here, where their last {{< meta nfl.form_recent >}} games alone would say {{< meta nfl.form_hot_exp_recent >}}. For the {{< meta nfl.form_cold_team >}} it is {{< meta nfl.form_cold_exp >}} against {{< meta nfl.form_cold_exp_recent >}}.
+:::
+
+## This season: who is above and below their season
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c1"></div>
+  <div id="now" class="plot-host"></div>
+  <p class="caption" id="cap1"></p>
+  <div id="t"></div>
+  <p class="caption" id="tcap"></p>
+</div>
+```
+
+Each team has two numbers: net EPA per play over every game it has played, and over its last {{< meta nfl.form_recent >}}. Net EPA per play is the offense's expected points added per play less what the defense allowed, the raw number the [team ratings](/nfl/tools/team-efficiency.html) start from. The expected margin uses the weights tested below, which lean almost entirely on the season.
+
+## Season or last four: which went with what came next
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c2"></div>
+  <div id="hist" class="plot-host"></div>
+  <p class="caption" id="cap2"></p>
+</div>
+<script>
+(async () => {
+  const S = Sparvi, f = S.fmt, U = S.urlState;
+  const D = await S.load("/data/nfl/recent_form.json");
+  const CONFS = { all: "All teams", AFC: "AFC", NFC: "NFC" };
+  const XS = { season: "Whole season", last4: "Last four games" };
+  const DEF = { conf: "all", x: "season" };
+  const st = { conf: CONFS[U.get("conf")] ? U.get("conf") : DEF.conf, x: XS[U.get("x")] ? U.get("x") : DEF.x };
+  const save = () => U.set({ conf: st.conf, x: st.x }, DEF);
+  const info = Object.fromEntries((await S.load("/data/nfl/teams.json")).map(t => [t.id, t]));
+  const sgn = (v, d = 1) => (v > 0 ? "+" : v < 0 ? "−" : "") + f.num(Math.abs(v), d);
+  const rec = d => `${d.w}–${d.l}${d.t ? "–" + d.t : ""}`;
+
+  // ---- This season. Every team sets the scale and keeps its row, whatever the filter. ----
+  const all = D.teams;                                         // furthest above its season first
+  const lim = Math.ceil(20 * Math.max(...all.flatMap(d => [Math.abs(d.all), Math.abs(d.recent)])) + 0.4) / 20;      // room for the dot at the end
+  const glim = Math.max(...all.map(d => Math.abs(d.gap)));
+  all.forEach((d, i) => { d.pctl = 100 * (1 - i / (all.length - 1)); });
+  document.getElementById("c1").replaceChildren(S.el("label", {}, "Conference", S.seg(Object.entries(CONFS), st.conf, v => { st.conf = v; now(); })));
+  let table = null;
+  function now() {
+    const on = d => st.conf === "all" || info[d.id].conf === st.conf;
+    const shown = all.filter(on);
+    S.plot(document.getElementById("now"), w => Plot.plot({ ...S.plotDefaults(w), height: 22 * all.length + 70, marginLeft: 44, marginBottom: 45, grid: true,
+      x: { label: "Net EPA per play →", domain: [-lim, lim] },
+      y: { label: null, domain: all.map(d => d.id) },
+      color: { type: "diverging", domain: [-glim, glim], pivot: 0, range: ["#2a78d6", "#d9d8d3", "#eb6834"], legend: true, label: "Last four games less the season" },
+      marks: [
+        Plot.ruleX([0], { stroke: "#8a8b8f", strokeDasharray: "4,4" }),
+        Plot.ruleY(all, { y: "id", x1: "all", x2: "recent", stroke: "#8a8b8f", strokeOpacity: d => (on(d) ? 0.9 : 0.15), strokeWidth: 1.5 }),
+        Plot.dot(all, { x: "all", y: "id", r: 4, fill: "#0f5257", fillOpacity: d => (on(d) ? 1 : 0.15), clip: true }),
+        Plot.dot(all, { x: "recent", y: "id", r: 6, fill: "gap", fillOpacity: d => (on(d) ? 1 : 0.15), stroke: "#16181d", strokeOpacity: d => (on(d) ? 0.6 : 0.1), clip: true }),
+        Plot.tip(all, Plot.pointer({ x: "recent", y: "id", title: d => `${d.name} (${rec(d)})\nSeason: ${sgn(d.all, 3)} net EPA per play in ${d.games} games\n`
+          + `Last ${D.recent} games (from week ${d.from_week}): ${sgn(d.recent, 3)}\nExpected margin from here: ${sgn(d.exp)} a game\nFrom the last ${D.recent} games alone: ${sgn(d.exp_recent)}` })),
+      ] }));
+    const a = shown[0], z = shown[shown.length - 1];
+    document.getElementById("cap1").textContent = `${shown.length} teams${st.conf === "all" ? "" : " in the " + st.conf + " (the rest are faded)"} through week ${D.through_week} of ${D.season}. `
+      + `The small teal dot is a team's whole season and the large dot its last ${D.recent} games: orange where those have been better than the season, blue where worse. `
+      + `Teams are in order of that gap. ${a.name} is furthest above its season of those shown and ${z.name} furthest below. `
+      + `Look at how far the large dot sits from the teal one, then at the table: the expected margin stays close to the season's. Hover for a team's numbers.`;
+    const cols = [
+      { key: "name", label: "Team", align: "l", html: r => S.nflTeam(r.id, r.name), sortVal: r => r.name },
+      { key: "w", label: "Record", html: rec, sortVal: r => r.w - r.l },
+      { key: "all", label: "Season", fmt: v => sgn(v, 3), title: "Net EPA per play over every game this season, weighted by plays" },
+      { key: "recent", label: `Last ${D.recent}`, fmt: v => sgn(v, 3), title: `Net EPA per play over the team's last ${D.recent} games` },
+      { key: "gap", label: "Gap", fmt: v => sgn(v, 3), heat: "pct", heatVal: r => r.pctl, title: `Last ${D.recent} games less the season. Positive: the team has played better lately than over its season.` },
+      { key: "exp", label: "Expected margin", fmt: v => sgn(v), title: "Scoring margin a game the tested weights expect over the team's remaining games, from its season and its recent gap" },
+      { key: "exp_recent", label: `From last ${D.recent} alone`, fmt: v => sgn(v), title: `What the team's last ${D.recent} games would say by themselves. Shown for comparison: this reading tested worse.` },
+      { key: "games", label: "Games", fmt: f.int },
+    ];
+    table ||= S.table(document.getElementById("t"), cols, { sortKey: "gap", desc: true, pageSize: 32 });
+    table.update(shown);
+    document.getElementById("tcap").textContent = `"Expected margin" is points a game against an average schedule, with no adjustment for opponents, injuries or who is at quarterback. `
+      + `"From last ${D.recent} alone" is the reading the test below found worse. Updated each Tuesday. Select a column heading to sort.`;
+    save();
+  }
+
+  // ---- Past seasons after `show_cut` games: one pair of axes for both readings. ----
+  const H = D.history, F = Object.fromEntries(H.fields.map((k, i) => [k, i]));
+  const KEY = { season: "all", last4: "recent" };
+  const xmax = Math.ceil(20 * Math.max(...H.rows.flatMap(r => [Math.abs(r[F.all]), Math.abs(r[F.recent])]))) / 20;
+  const ymax = Math.ceil(Math.max(...H.rows.map(r => Math.abs(r[F.rest]))) / 5) * 5;
+  const cut = D.cuts.find(c => c.cut === D.show_cut);
+  document.getElementById("c2").replaceChildren(S.el("label", {}, "Measured over", S.seg(Object.entries(XS), st.x, v => { st.x = v; hist(); })));
+  function hist() {
+    const k = KEY[st.x], word = st.x === "season" ? `first ${D.show_cut} games` : `games ${D.show_cut - D.recent + 1} to ${D.show_cut}`;
+    const pts = H.rows.map(r => ({ season: r[F.season], team: r[F.team], x: r[F[k]], y: r[F.rest], check: r[F.season] >= D.check_from }));
+    const fit = pts.filter(d => !d.check);
+    const mx = fit.reduce((s, d) => s + d.x, 0) / fit.length, my = fit.reduce((s, d) => s + d.y, 0) / fit.length;
+    const b = fit.reduce((s, d) => s + (d.x - mx) * (d.y - my), 0) / fit.reduce((s, d) => s + (d.x - mx) ** 2, 0);
+    const line = [-xmax, xmax].map(x => ({ x, y: my + b * (x - mx) }));
+    S.plot(document.getElementById("hist"), w => Plot.plot({ ...S.plotDefaults(w), height: Math.min(480, Math.max(340, w * 0.58)), grid: true, marginBottom: 45,
+      x: { label: `Net EPA per play, ${word} →`, domain: [-xmax, xmax] },
+      y: { label: "↑ Scoring margin a game, rest of the season", domain: [-ymax, ymax] },
+      marks: [
+        Plot.ruleY([0], { stroke: "#8a8b8f", strokeDasharray: "4,4" }),
+        Plot.dot(pts, { x: "x", y: "y", r: 3, fill: d => (d.check ? "#16181d" : "#a9aaae"), fillOpacity: 0.75, clip: true }),
+        Plot.line(line, { x: "x", y: "y", stroke: "#0f5257", strokeWidth: 2.5, clip: true }),
+        Plot.tip(pts, Plot.pointer({ x: "x", y: "y", title: d => `${info[d.team] ? info[d.team].name : d.team}, ${d.season}\n${word[0].toUpperCase() + word.slice(1)}: ${sgn(d.x, 3)} net EPA per play\nRest of the season: ${sgn(d.y)} points a game` })),
+      ] }));
+    const r = st.x === "season" ? "r_all" : "r_recent";
+    document.getElementById("cap2").textContent = `Each dot is a team's season after ${D.show_cut} games: its net EPA per play over its ${word} against its scoring margin a game afterward. `
+      + `Gray dots are ${D.fit_label}, black dots ${D.check_label}; the teal line is the trend in ${D.fit_label}. `
+      + `At this point of a season the correlation was ${f.num(cut.fit[r], 2)} in ${D.fit_label} and ${f.num(cut.check[r], 2)} in ${D.check_label}. `
+      + `Switch between the two: the dots sit closer to the line for the whole season (${f.num(cut.fit.r_all, 2)} against ${f.num(cut.fit.r_recent, 2)} in ${D.fit_label}).`;
+    save();
+  }
+  now(); hist();
+})();
+</script>
+```
+
+Every team-season was looked at after each of {{< meta nfl.form_cut_first >}} to {{< meta nfl.form_cut_last >}} games, as long as at least {{< meta nfl.form_min_rest >}} games remained. Over {{< meta nfl.form_fit_first >}} to {{< meta nfl.form_fit_last >}} the season's number had a correlation of {{< meta nfl.form_r_all >}} with the rest of the season (90% interval {{< meta nfl.form_r_all_ci >}}) and the last {{< meta nfl.form_recent >}} games' number {{< meta nfl.form_r_recent >}} ({{< meta nfl.form_r_recent_ci >}}). The difference, {{< meta nfl.form_r_diff >}}, is clearly above zero.
+
+In {{< meta nfl.form_check_first >}} to {{< meta nfl.form_check_last >}} the season still led, {{< meta nfl.form_r_all_check >}} to {{< meta nfl.form_r_recent_check >}}, by less: a difference of {{< meta nfl.form_r_diff_check >}} with an interval of {{< meta nfl.form_r_diff_check_ci >}}. Those are {{< meta nfl.form_check_n >}} team-seasons. They point the same way as the earlier ones and cannot rule out a tie.
+
+## Does a recent game count more?
+
+The last {{< meta nfl.form_recent >}} games are already part of the season's number. The question is whether they deserve more weight than the games before them. To test it, the rest of each season was predicted from two things at once: the season's number, and the gap between the last {{< meta nfl.form_recent >}} games and the season. If every game counts the same, the gap adds nothing.
+
+From {{< meta nfl.form_fit_first >}} to {{< meta nfl.form_fit_last >}} a gap of 0.1 EPA per play went with {{< meta nfl.form_gap_tenth >}} more points a game afterward. That is close to nothing, and its 90% interval, {{< meta nfl.form_gap_tenth_ci >}}, includes zero. A typical gap, {{< meta nfl.form_gap_sd >}} EPA per play, was worth {{< meta nfl.form_sd_keep >}} points a game by that estimate. In {{< meta nfl.form_check_first >}} to {{< meta nfl.form_check_last >}} the estimate was larger, {{< meta nfl.form_gap_tenth_check >}} points ({{< meta nfl.form_gap_tenth_check_ci >}}), and its interval is above zero: a typical gap was worth {{< meta nfl.form_sd_keep_check >}} points a game. The same gap taken at face value is about {{< meta nfl.form_gap_sd_points >}} points a game, so {{< meta nfl.form_share_keep >}} to {{< meta nfl.form_share_keep_check >}} of it stayed.
+
+So recent games may count a little more than earlier ones. The evidence for it comes from the later seasons alone, and the amount is under a point a game for a typical hot or cold stretch.
+
+## The test
+
+The weights fitted on {{< meta nfl.form_fit_first >}} to {{< meta nfl.form_fit_last >}} then predicted the rest of every team-season in {{< meta nfl.form_check_first >}} to {{< meta nfl.form_check_last >}}. From the season alone, the average miss was {{< meta nfl.form_mae_all_2 >}} points a game. From the last {{< meta nfl.form_recent >}} games alone it was {{< meta nfl.form_mae_recent >}}: worse by {{< meta nfl.form_recent_vs_all >}}, with an interval of {{< meta nfl.form_recent_vs_all_ci >}} that just reaches zero. From both it was {{< meta nfl.form_mae_both_2 >}}, a change of {{< meta nfl.form_both_vs_all >}} ({{< meta nfl.form_both_vs_all_ci >}}). Assuming every team is average missed by {{< meta nfl.form_mae_league >}}.
+
+A forecast that adds recent form to the season's number did no better than the season's number in seasons it had not seen. A forecast built on recent form alone did worse, though not by enough to be sure of with this many seasons.
+
+The [turnover article](/nfl/turnover-luck/) covers another part of a record that does not last, and [offense or defense](/nfl/offense-or-defense/) covers which side's numbers hold from week to week. The [matchup tool](/nfl/tools/matchup.html) forecasts a game from the season's ratings.
+
+<details class="method" id="method">
+<summary>Method, data, and limits</summary>
+
+**Data.** Play-by-play from [nflverse](https://github.com/nflverse) (CC-BY 4.0), regular seasons {{< meta nfl.form_fit_first >}} to {{< meta nfl.form_check_last >}}, as team totals per game: {{< meta nfl.form_fit_games >}} games in {{< meta nfl.form_fit_first >}} to {{< meta nfl.form_fit_last >}}. The table of this season's teams is rebuilt each Tuesday.
+
+**Definitions.** Net EPA per play is a team's expected points added per play on offense less the same number allowed on defense, over every pass and run, weighted by plays. It is not adjusted for opponents. "Last {{< meta nfl.form_recent >}} games" are the last {{< meta nfl.form_recent >}} a team played, so a bye week does not shorten them. The outcome is the team's scoring margin per game over the rest of the regular season.
+
+**Rows.** One for each team-season after each of {{< meta nfl.form_cut_first >}} to {{< meta nfl.form_cut_last >}} games, where at least {{< meta nfl.form_min_rest >}} games remained. The chart shows the rows after {{< meta nfl.form_show_cut >}} games.
+
+**Weights and the table.** The rest of the season was regressed on the season's number and on the gap between the last {{< meta nfl.form_recent >}} games and the season, over {{< meta nfl.form_fit_first >}} to {{< meta nfl.form_fit_last >}}. Those weights give the table's expected margin; 0.1 of net EPA per play is worth about {{< meta nfl.form_points_per_tenth >}} points a game in them. Late in a season the weights are used past the last point they were fitted at.
+
+**Checks.** {{< meta nfl.form_check_first >}} to {{< meta nfl.form_check_last >}} were not read when the weights were fitted. Intervals come from {{< meta nfl.form_boot >}} resamples of team-seasons, since one team-season gives several rows.
+
+**What it can't tell you.** Why a team's last month differed from its season. A new quarterback, an injury or a changed scheme is a real change, and this treats every gap alike: a team with a known reason for playing differently is a case for judgment, and the average says only how such gaps have usually turned out. Four games is one window; a different length was not tested. The numbers are not adjusted for opponents, so a soft or hard month of schedule sits inside a team's recent number. The later seasons are few, and their intervals are wide.
+
+Data from [nflverse](https://github.com/nflverse) (CC-BY 4.0). Sparvi is not affiliated with the NFL or any team.
+
+</details>

@@ -1703,6 +1703,26 @@ def act_nfl_turnovers(p):
     assert p.locator("main a[href*='/nfl/tools/']").count() >= 2 and "What it can" in p.text_content("#method")
 
 
+def act_nfl_recent_form(p):
+    """NFL-FORM: two dots and a row for every team; the conference filter narrows the table, not the chart; the past
+    seasons' chart keeps one pair of axes whichever number it shows."""
+    import json
+    d = json.loads((ROOT / "site/data/nfl/recent_form.json").read_text(encoding="utf-8"))
+    assert "correlation" in p.text_content(".finding") and "?meta" not in p.text_content("main")
+    n = len(d["teams"])
+    ticks = lambda host, axis: p.eval_on_selector_all(f"{host} svg [aria-label='{axis}-axis tick label'] text", "e => e.map(t => t.textContent).join('|')")  # noqa: E731
+    assert p.locator("#now svg circle").count() == 2 * n and rows(p, "#t") == n and p.locator("#t a[href*='/nfl/teams/']").count() == n
+    assert d["teams"][0]["name"] in p.text_content("#cap1") and f"week {d['through_week']}" in p.text_content("#cap1")
+    x, y = ticks("#now", "x"), ticks("#now", "y")
+    seg(p, "#c1", "AFC")
+    assert query(p)["conf"] == "AFC" and rows(p, "#t") == n // 2 and p.locator("#now svg circle").count() == 2 * n and (ticks("#now", "x"), ticks("#now", "y")) == (x, y)
+    assert p.locator("#hist svg circle").count() == len(d["history"]["rows"]) and "first" in p.text_content("#cap2")
+    hx, hy = ticks("#hist", "x"), ticks("#hist", "y")
+    seg(p, "#c2", "Last four games")
+    assert query(p)["x"] == "last4" and f"games {d['show_cut'] - d['recent'] + 1} to {d['show_cut']}" in p.text_content("#cap2") and (ticks("#hist", "x"), ticks("#hist", "y")) == (hx, hy)
+    assert p.locator("main a[href*='/nfl/tools/']").count() >= 2 and "What it can" in p.text_content("#method")
+
+
 def act_nfl_offense_defense(p):
     assert "times as closely" in p.text_content(".finding")
     assert rows(p, "#games") >= 2 or "No regular-season games" in p.text_content("#games")
@@ -1820,6 +1840,7 @@ PAGES = [
     ("nfl-jax-article", "/nfl/is-jacksonville-the-best/", act_nfl_jax),
     ("nfl-offense-or-defense", "/nfl/offense-or-defense/", act_nfl_offense_defense),
     ("nfl-turnover-luck", "/nfl/turnover-luck/", act_nfl_turnovers),
+    ("nfl-recent-form", "/nfl/recent-form/", act_nfl_recent_form),
     ("nfl-fourth-downs", "/nfl/fourth-downs/", act_nfl_fourth_downs),
     ("nfl-team-efficiency", "/nfl/tools/team-efficiency.html", act_nfl_efficiency),
     ("nfl-matchup", "/nfl/tools/matchup.html", act_nfl_matchup),
