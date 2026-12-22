@@ -85,9 +85,10 @@ A power rating is an estimate from about a dozen games. To see how much the {{< 
 <script>
 (async () => {
   const S = Sparvi, f = S.fmt, D = await S.load("/data/cfb/cfp_selection.json");
+  const teams = new Map((await S.load("/data/cfb/teams.json")).map(t => [t.id, t]));
   const share = v => v > 0.99 ? ">99%" : v < 0.01 ? "<1%" : f.pct(v, 0);   // never round to a certainty
   const t = S.table(document.getElementById("bubble"), [
-    { key: "team", label: "Team", align: "l" }, { key: "in_field", label: "Selected", fmt: v => v ? "Yes" : "No" },
+    { key: "team", label: "Team", align: "l", html: r => S.teamLogo("cfb", teams.get(r.team)?.slug) + r.team }, { key: "in_field", label: "Selected", fmt: v => v ? "Yes" : "No" },
     { key: "power", label: "Rating", fmt: v => f.signed(v, 1) },
     { key: "p_top", label: `In top ${D.current.at_large_spots}`, fmt: share },
     { key: "p_above_worst_pick", label: `Above ${D.current.worst_pick}`, fmt: v => v == null ? "(that pick)" : share(v) }],

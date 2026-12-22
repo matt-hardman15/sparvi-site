@@ -43,7 +43,7 @@ A top-12 team that lost its conference championship game fell {{< meta cfb.tl_dr
   const S = Sparvi, f = S.fmt, U = S.urlState;
   const [L, teamList] = await Promise.all([S.load("/data/cfb/title_loss.json"), S.load("/data/cfb/teams.json")]);
   const teams = new Map(teamList.map(t => [t.id, t]));
-  const link = (name) => S.cfbTeamLink(teams.get(name), name);
+  const link = (name) => S.cfbTeam(teams.get(name), name);
 
   // This season's title games: ranks before, what a loss has cost a team ranked there, and the final rank once it exists.
   const host = document.getElementById("games");

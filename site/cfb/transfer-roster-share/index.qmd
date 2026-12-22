@@ -106,7 +106,7 @@ Neither makes a clearly better forecast. Last season's rating alone missed the {
       marks: [Plot.ruleY([0], { stroke: "#8a8b8f" }), Plot.dot(D.teams, { x: "tr", y: "power", r: 5, fill: "#0f5257", fillOpacity: t => (on(t) ? 0.75 : 0.1), clip: true }),
         Plot.tip(shown, Plot.pointer({ x: "tr", y: "power", title: t => `${t.team} (#${t.rank})\nRating ${sgn(t.power)}\nFrom transfers: ${pc(t.tr)}\nOf passes ${pc(t.passes)}, carries ${pc(t.carries)}\nOf catches ${pc(t.catches)}, tackles ${pc(t.tackles)}` }))] }));
     document.getElementById("cap2").textContent = `Each dot is an FBS team in ${last}; ${shown.length} shown. Right: more of its work done by transfers. Up: a better final rating. Look for how widely the best teams are spread.`;
-    const cols = [{ key: "rank", label: "Rank", fmt: v => "#" + v, title: "By final power rating" }, { key: "team", label: "Team", align: "l", html: r => S.cfbTeamLink(info[r.team], info[r.team] ? info[r.team].name : r.team), sortVal: r => r.team },
+    const cols = [{ key: "rank", label: "Rank", fmt: v => "#" + v, title: "By final power rating" }, { key: "team", label: "Team", align: "l", html: r => S.cfbTeam(info[r.team], info[r.team] ? info[r.team].name : r.team), sortVal: r => r.team },
       { key: "tr", label: "Transfers", fmt: pc, title: "Share of all work done by players who had been on another team" }, { key: "transfer_new", label: "First season", fmt: pc, title: "Share done by transfers new to the team" },
       ...["passes", "carries", "catches", "tackles"].map(u => ({ key: u, label: UNITS[u], fmt: pc, title: `Share of ${u} by transfers` }))];
     table ||= S.table(document.getElementById("t2"), cols, { sortKey: "rank", desc: false, pageSize: 25 });

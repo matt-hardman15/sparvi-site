@@ -94,7 +94,7 @@ Pick two teams and where they play. The page works out what this morning's [team
         + `The dashed line is an even game. Home court is worth ${f.num(meta.home_court_points, 1)} points of margin at an average tempo; switch the site to see it move.`;
     }
     const cols = [
-      { key: "team", label: "Team", align: "l", html: r => S.cbbTeamLink(r.slug, r.team), sortVal: r => r.team },
+      { key: "team", label: "Team", align: "l", html: r => S.cbbTeam(r.slug, r.team), sortVal: r => r.team },
       { key: "conf", label: "Conference", align: "l" },
       { key: "w", label: "Record", html: r => `${r.w}–${r.l}`, sortVal: r => r.w - r.l },
       { key: "net", label: "Sparvi Rating", fmt: sgn, title: "Points per 100 possessions better than an average Division I team" },

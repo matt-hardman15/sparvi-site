@@ -1,4 +1,4 @@
-"""Team logos for the ratings tables and team page headers (LOGOS-1), copied once and served from the site itself.
+"""Team logos for the tables and team page headers (LOGOS-1, LOGOS-2), copied once and served from the site itself.
 
     uv run python scripts/pull_logos.py             # fetch every logo in sources.json that has no file yet
     uv run python scripts/pull_logos.py --sources   # first add teams new to site/data (needs the raw team tables)
@@ -6,7 +6,8 @@
 
 The pages never load an image from another host. `site/assets/logos/sources.json` names, for each team page slug, the
 address its logo was copied from (the id is the one each data source gives for the team: the football table's `id`, the
-basketball table's `sourceId`, nflverse's logo column). Each image is trimmed to its drawing, fitted into a 96-pixel
+basketball table's `sourceId`, nflverse's logo column; a baseball club's code, and for a Triple-A club the league's
+team id, found by the club's name). Each image is trimmed to its drawing, fitted into a 96-pixel
 square and written as WebP at `site/assets/logos/<sport>/<slug>.webp`; the manifest records each file's sha256. A team
 whose logo the source does not have gets a transparent square, so a page never asks for a file that is not there, and
 is listed under `blank`.
@@ -36,17 +37,33 @@ SIZE = 96                                     # twice the largest size a page sh
 AGENT = "sparvi-logos/1.0"
 PAUSE = 0.15                                  # seconds between requests
 COLLEGE = "https://a.espncdn.com/i/teamlogos/ncaa/500/{id}.png"
+MLB = "https://a.espncdn.com/i/teamlogos/mlb/500/{code}.png"
+MLB_CODE = {"AZ": "ari", "CWS": "chw"}       # where the source's code is not ours in lower case
+AAA = "https://midfield.mlbstatic.com/v1/team/{id}/spots/128"
+AAA_TEAMS = "https://statsapi.mlb.com/api/v1/teams?sportId=11&season={season}"
+BASEBALL = ("mlb", "aaa")                     # baseball's two levels: /baseball/teams/<level>/<club code>/
 
 
 def teams(sport: str) -> list[dict]:
-    """The teams that have a page: site/data/<sport>/teams.json."""
+    """The teams that have a page: site/data/<sport>/teams.json, or for baseball the clubs its team pages are built for."""
+    if sport in BASEBALL:
+        sys.path.insert(0, str(ROOT / "site" / "build"))
+        import baseball_teams
+
+        if sport == "mlb":
+            return [{"id": k, "slug": k.lower(), "name": v} for k, v in sorted(baseball_teams.MLB.items())]
+        clubs = baseball_teams.clubs(DATA / "baseball", 9999)
+        return [{"id": k, "slug": k.lower(), "name": v["name"]} for k, v in sorted(clubs.items())]
     return json.loads((DATA / sport / "teams.json").read_text(encoding="utf-8"))
 
 
 def load() -> dict:
     if not SOURCES.exists():
-        return {"teams": {"cbb": {}, "cfb": {}, "nfl": {}}, "blank": [], "sha256": {}}
-    return json.loads(SOURCES.read_text(encoding="utf-8"))
+        return {"teams": {"aaa": {}, "cbb": {}, "cfb": {}, "mlb": {}, "nfl": {}}, "blank": [], "sha256": {}}
+    doc = json.loads(SOURCES.read_text(encoding="utf-8"))
+    for sport in BASEBALL:
+        doc["teams"].setdefault(sport, {})
+    return doc
 
 
 def save(doc: dict) -> None:
@@ -59,11 +76,27 @@ def save(doc: dict) -> None:
 
 def add_sources(doc: dict) -> int:
     """Add an address for every team in site/data that has none, from the raw team tables."""
+    added = 0
+    for t in teams("mlb"):
+        if t["slug"] not in doc["teams"]["mlb"]:
+            doc["teams"]["mlb"][t["slug"]] = MLB.format(code=MLB_CODE.get(t["id"], t["slug"]))
+            added += 1
+    new = [t for t in teams("aaa") if t["slug"] not in doc["teams"]["aaa"]]
+    if new:                                                              # the league's own team ids, by club name
+        from sparvi.config import baseball
+
+        listed = json.loads(fetch(AAA_TEAMS.format(season=baseball().season), "application/json"))["teams"]
+        ids = {x["name"]: x["id"] for x in listed}
+        for t in new:
+            doc["teams"]["aaa"][t["slug"]] = AAA.format(id=ids[t["name"]])
+            added += 1
+    if all(t["slug"] in doc["teams"][s] for s in ("cfb", "cbb", "nfl") for t in teams(s)):
+        return added
+
     import pandas as pd
 
     from sparvi.config import RAW
 
-    added = 0
     want = {s: [t for t in teams(s) if t["slug"] not in doc["teams"][s]] for s in ("cfb", "cbb", "nfl")}
     if want["nfl"]:
         url = pd.read_parquet(RAW / "nfl" / "teams.parquet").set_index("team_abbr")["team_logo_espn"].to_dict()
@@ -80,12 +113,12 @@ def add_sources(doc: dict) -> int:
     if want["cbb"]:
         from ingest.common.asof import read_asof
         from ingest.common.snapshots import store_from_env
-        from sparvi.config import load as config
+        from sparvi.config import cbb as cbb_config
 
         store = store_from_env()
         if store is None:
             raise SystemExit("the basketball team table is in the private snapshots: R2 is not configured here")
-        df, _ = read_asof(store, "cbb", f"cbb_teams_{config().cbb.season}", pd.Timestamp.now())
+        df, _ = read_asof(store, "cbb", f"cbb_teams_{cbb_config().season}", pd.Timestamp.now())
         ids = df.set_index("id")["sourceId"].to_dict()
         for t in want["cbb"]:
             doc["teams"]["cbb"][t["slug"]] = COLLEGE.format(id=int(ids[t["id"]]))
@@ -93,9 +126,9 @@ def add_sources(doc: dict) -> int:
     return added
 
 
-def fetch(url: str) -> bytes | None:
+def fetch(url: str, accept: str = "image/png") -> bytes | None:
     """The image at `url`, or None when the source has none for the team."""
-    req = urllib.request.Request(url, headers={"User-Agent": AGENT, "Accept": "image/png"})
+    req = urllib.request.Request(url, headers={"User-Agent": AGENT, "Accept": accept})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             return r.read()

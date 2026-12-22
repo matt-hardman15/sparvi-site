@@ -70,7 +70,7 @@ Not so far. Of {{< meta cfb.tv_skill_n >}} offensive skill players who moved to 
   const st = { scope: get("scope", v => SCOPES[v]), part: get("part", v => PARTS[v]), cls: get("cls", v => PICK[v]), conf: get("conf", v => confs.includes(v)) };
   const save = () => U.set({ ...st }, DEF);
   const sgn = (v, d = 1) => (v > 0 ? "+" : v < 0 ? "−" : "") + f.num(Math.abs(v), d);
-  const link = id => S.cfbTeamLink(info[id], info[id] ? info[id].name : id);
+  const link = id => S.cfbTeam(info[id], info[id] ? info[id].name : id);
 
   // One scale for every scope and set of seasons.
   const every = Object.values(D.relation).flatMap(s => Object.values(s)).flatMap(p => Object.keys(KINDS).flatMap(k => p[k].ci90));

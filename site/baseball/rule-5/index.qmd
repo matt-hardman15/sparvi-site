@@ -48,14 +48,14 @@ Of {{< meta baseball.r5_n_qual_pitchers >}} unprotected Triple-A pitchers with a
   const status = r => `<span class="r5-status r5-${r.status.split(" ")[0].toLowerCase()}" title="${r.reason.replace(/"/g, "&quot;")}">${r.status}</span>`;
   const pCols = [
     { key: "name", label: "Pitcher", align: "l", html: r => S.playerLink(r.player_id, r.name) },
-    { key: "org", label: "Org", align: "l" }, { key: "role", label: "Role", align: "l" }, { key: "age", label: "Age" },
+    { key: "org", label: "Org", align: "l", html: r => S.clubLogo("mlb", r.org) + r.org }, { key: "role", label: "Role", align: "l" }, { key: "age", label: "Age" },
     { key: "stuff_plus", label: "Stuff+", heat: "plus", fmt: v => f.num(v, 0) },
     { key: "k_bb_pct", label: "K−BB%", fmt: v => f.pct(v) },
     { key: "status", label: "Eligibility", align: "l", html: status },
   ];
   const hCols = [
     { key: "name", label: "Hitter", align: "l", html: r => S.playerLink(r.player_id, r.name) },
-    { key: "org", label: "Org", align: "l" }, { key: "position", label: "Pos", align: "l" }, { key: "age", label: "Age" },
+    { key: "org", label: "Org", align: "l", html: r => S.clubLogo("mlb", r.org) + r.org }, { key: "position", label: "Pos", align: "l" }, { key: "age", label: "Age" },
     { key: "composite", label: "Avg. pctl", fmt: v => Math.round(v), heat: "pct", title: "Mean of chase, zone contact, EV90, and hard-hit percentiles" },
     { key: "xwoba", label: "xwOBA", fmt: f.woba },
     { key: "status", label: "Eligibility", align: "l", html: status },

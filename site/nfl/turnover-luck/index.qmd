@@ -85,7 +85,7 @@ Each team's takeaways and giveaways a game are compared with this season's leagu
       + `Orange teams' results have been helped by turnovers that are not expected to continue at that rate, blue teams' hurt. `
       + `${a.name} is the most helped of those shown (${sgn(a.fade)} points a game) and ${z.name} the most hurt (${sgn(z.fade)}). Hover for a team's numbers.`;
     const cols = [
-      { key: "name", label: "Team", align: "l", html: r => S.nflTeamLink(r.id, r.name), sortVal: r => r.name },
+      { key: "name", label: "Team", align: "l", html: r => S.nflTeam(r.id, r.name), sortVal: r => r.name },
       { key: "w", label: "Record", html: rec, sortVal: r => r.w - r.l },
       { key: "fade", label: "Points a game", fmt: v => sgn(v), heat: "pct", heatVal: r => r.pctl, title: "Scoring margin a game from turnovers that is not expected to last. Positive: turnovers have helped the team's results." },
       { key: "margin", label: "Margin", html: r => sgn(r.take - r.give, 0), sortVal: r => r.take - r.give, title: "Takeaways less giveaways, season to date" },

@@ -21,6 +21,7 @@ from pathlib import Path
 
 import jsonld
 import summarize as sm
+from team_logos import img as logo
 
 MLB = {"ATH": "Athletics", "ATL": "Atlanta Braves", "AZ": "Arizona Diamondbacks", "BAL": "Baltimore Orioles",
        "BOS": "Boston Red Sox", "CHC": "Chicago Cubs", "CIN": "Cincinnati Reds", "CLE": "Cleveland Guardians",
@@ -200,7 +201,7 @@ def build(players: list[dict], data: Path, season: int, href: Callable[[dict], s
                              "stats": [("Pitchers", str(len(pit)))]},
                       "body": page_body("MLB", org, {"name": name}, season, [], pit, players, href, sm_short(dates["MLB"]), link)})
     rows = "".join(
-        f'<li><a href="/{path("MLB", org)}/">{e(name)}</a>'
+        f'<li>{logo("mlb", org.lower())}<a href="/{path("MLB", org)}/">{e(name)}</a>'
         + (f' <span class="muted">· Triple-A:</span> <a href="/{path("AAA", aff[org])}/">{e(cl[aff[org]]["name"])}</a>' if org in aff else "")
         + "</li>" for org, name in sorted(MLB.items(), key=lambda kv: kv[1]))
     pages.append({"path": PREFIX.rstrip("/"), "title": f"Baseball teams {season}: MLB and Triple-A rosters", "h1": "Baseball teams",

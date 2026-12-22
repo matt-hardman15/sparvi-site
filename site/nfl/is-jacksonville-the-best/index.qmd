@@ -92,7 +92,7 @@ Not very. Jacksonville has played {{< meta nfl.jax_games >}} games and San Franc
 (async () => {
   const S = Sparvi, h = await S.load("/data/nfl/jax_history.json");
   const t = S.table(document.getElementById("hist"), [
-    { key: "season", label: "Season" }, { key: "name", label: "Leader after week " + h.week, align: "l" },
+    { key: "season", label: "Season" }, { key: "name", label: "Leader after week " + h.week, align: "l", html: r => S.clubLogo("nfl", r.team) + r.name },
     { key: "final_rank", label: "Final rank" }, { key: "playoff_games", label: "Playoff games" },
     { key: "made_sb", label: "Super Bowl", fmt: (v, r) => r.won_sb ? "Won" : v ? "Lost" : "" },
     { key: "champion", label: "Champion", align: "l" }], { sortKey: "season", desc: false, pageSize: 20 });

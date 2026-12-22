@@ -392,6 +392,7 @@ def act_cbb_three_point(p):
     assert "%" in p.text_content(".finding") and "?meta" not in p.text_content("main")
     n = p.locator("#scatter svg circle").count()
     assert n >= 300 and rows(p, "#t") == 25 and "most helped" in p.text_content("#scap")
+    assert logos(p, "#t") == 25      # LOGOS-2: a logo beside each team
     assert p.locator("#t a[href*='/cbb/teams/']").count() == 25
     first = col_values(p, "#t", "Points a game")
     assert first[0].startswith("+") and first == sorted(first, key=lambda v: -float(v.replace("−", "-").replace("+", "")))
@@ -718,7 +719,7 @@ def act_rule5(p):
 
 
 def act_rule5_article(p):
-    assert p.locator("#t0 table.s-table tbody tr").count() == 10
+    assert p.locator("#t0 table.s-table tbody tr").count() == 10 and logos(p, "#t0") == 10
     assert "pitch minimum" in p.text_content("#cap0")
     seg(p, "#c0", "Hitters")
     assert "PA" in p.text_content("#cap0") and p.locator("#t0 table.s-table tbody tr").count() > 0
@@ -794,6 +795,7 @@ def act_altitude(p):
     assert "high-altitude parks" in p.text_content("#pcap")
     n = p.locator("#scatter svg circle").count()
     assert n >= 150 and rows(p, "#t") == 25 and p.locator("#t a[href^='/baseball/players/']").count() >= 20
+    assert logos(p, "#t") >= 25 and "/logos/aaa/" in p.locator("#t img.team-logo").first.get_attribute("src")      # LOGOS-2: a logo beside each team
     seg(p, "#c", "All Triple-A"); assert query(p)["who"] == "all" and p.locator("#scatter svg circle").count() > n
     seg(p, "#c", "The five altitude teams"); assert query(p)["teams"] == "alt" and "altitude teams only" in p.text_content("#scap")
     assert 100 <= p.locator("#scatter svg circle").count() < n * 2
@@ -804,7 +806,7 @@ def act_farm(p):
     assert "r = " in p.text_content("#cap1") and p.locator("#p1 svg circle").count() >= 25
     select(p, "#c1", "Measure", "fb_velo")
     assert query(p).get("m") == "fb_velo" and "Fastball velocity" in p.text_content("#cap1")
-    assert rows(p, "#t2") == 30 and "orgs have an interval" in p.text_content("#cap2")
+    assert rows(p, "#t2") == 30 and "orgs have an interval" in p.text_content("#cap2") and logos(p, "#t2") == 30
     select(p, "#c2", "Measure", "chase_pct"); seg(p, "#c2", "2025")
     assert query(p).get("om") == "chase_pct" and "2025" in p.text_content("#cap2")
     org = p.locator("#t2 .org-pick").first.get_attribute("data-org")
@@ -1499,6 +1501,7 @@ def act_cfb_losses(p):
     assert "FBS programs have lost" in p.text_content(".finding") and "?meta" not in p.text_content("main")
     p.wait_for_selector("#bars svg")
     assert p.locator("#t1 tbody tr").count() >= 10 and p.locator("#t1 a[href*='cfb/portal/']").count() >= 10
+    assert logos(p, "#t1") == p.locator("#t1 tbody tr").count()      # LOGOS-2: a logo beside each team
     p.locator("#c1 button", has_text="Wide receivers").click()
     assert "wide receiver targets" in p.text_content("#cap1")
     assert p.locator("#pl-levels li").count() == 2
@@ -1645,7 +1648,7 @@ def act_cfb_title_loss(p):
     assert "spots" in p.text_content(".finding")
     assert p.locator("#scatter svg circle").count() >= 100
     assert rows(p, "#games") >= 1 or "not in the data yet" in p.text_content("#games")
-    assert rows(p, "#field") >= 10 and "Fell out" in p.text_content("#field")
+    assert rows(p, "#field") >= 10 and "Fell out" in p.text_content("#field") and logos(p, "#field") >= rows(p, "#field")
     ticks = lambda: p.eval_on_selector_all("#scatter svg [aria-label='y-axis tick label'] text", "e => e.map(t => t.textContent).join('|')")  # noqa: E731
     before = ticks()
     seg(p, "#c", "Power rating"); assert query(p)["view"] == "power" and "power rating" in p.text_content("#scap")
@@ -1725,7 +1728,7 @@ def act_nfl_jax(p):
     assert p.locator("#lines svg text", has_text="JAX").count() >= 1
     assert "Jacksonville Jaguars" in p.text_content("#cap")
     select(p, "#c", "Highlight", "KC"); wait(p, 300)
-    assert "Kansas City Chiefs" in p.text_content("#cap")
+    assert "Kansas City Chiefs" in p.text_content("#cap") and logos(p, "#hist") == rows(p, "#hist")
     assert rows(p, "#hist") >= 10
 
 
@@ -1774,17 +1777,19 @@ def act_players_index(p):
 
 def act_baseball_teams_index(p):
     assert p.locator("ul.team-index > li").count() == 30
-    assert p.locator("ul.team-index a[href*='teams/aaa/']").count() == 30
+    assert p.locator("ul.team-index a[href*='teams/aaa/']").count() == 30 and logos(p, "ul.team-index") == 30
 
 
 def act_baseball_team_aaa(p):
     assert "Omaha Storm Chasers" in p.locator("h1").text_content() and "Triple-A team" in p.text_content(".page-summary")
     assert p.locator("table.s-table").count() == 2 and p.locator("table.s-table a[href*='/baseball/players/']").count() >= 40
     assert p.locator("a[href*='teams/mlb/kc/']").count() == 1
+    assert logos(p, "h1", "team-mark") == 1 and "/logos/aaa/oma." in p.locator("h1 img").get_attribute("src")      # LOGOS-2: the club heading
 
 
 def act_baseball_team_mlb(p):
     assert p.locator("table.s-table tbody tr").count() >= 15 and p.locator("a[href*='teams/aaa/oma/']").count() == 1
+    assert logos(p, "h1", "team-mark") == 1 and "/logos/mlb/kc." in p.locator("h1 img").get_attribute("src")
 
 
 PAGES = [

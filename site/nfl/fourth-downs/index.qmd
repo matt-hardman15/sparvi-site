@@ -124,7 +124,7 @@ From {{< meta nfl.fd_first_season >}} through {{< meta nfl.fd_last_complete >}},
     const rate = d3.scaleLinear().domain(d3.extent(rows, r => r.rate)).range([0, 100]);
     const cost = d3.scaleLinear().domain(d3.extent(rows, r => r.cost)).range([100, 0]);
     const cols = [
-      { key: "team", label: "Team", align: "l", html: r => S.nflTeamLink(r.team, teams.get(r.team)?.nick ?? r.team), sortVal: r => r.team },
+      { key: "team", label: "Team", align: "l", html: r => S.nflTeam(r.team, teams.get(r.team)?.nick ?? r.team), sortVal: r => r.team },
       { key: "cost", label: "Given up", fmt: v => f.num(v, 2), heat: "pct", heatVal: r => cost(r.cost),
         title: "Sum over clear calls of the best choice's win probability minus the actual choice's; 1.00 is one win's worth" },
       { key: "n", label: "Decisions", fmt: f.int },
@@ -144,8 +144,8 @@ From {{< meta nfl.fd_first_season >}} through {{< meta nfl.fd_last_complete >}},
       clock: r.ot ? "OT" : `Q${Math.min(4, 4 - Math.floor((r.sec - 1) / 900))} ${Math.floor((r.sec % 900 || 900) / 60)}:${String((r.sec % 900 || 900) % 60).padStart(2, "0")}` }));
     const ccols = [
       { key: "week", label: "Week", fmt: (v, r) => String(v) + (r.post ? " (playoffs)" : ""), align: "l" },
-      { key: "team", label: "Team", align: "l", html: r => S.nflTeamLink(r.team, teams.get(r.team)?.nick ?? r.team), sortVal: r => r.team },
-      { key: "opp", label: "Opponent", align: "l", html: r => S.nflTeamLink(r.opp, teams.get(r.opp)?.nick ?? r.opp), sortVal: r => r.opp },
+      { key: "team", label: "Team", align: "l", html: r => S.nflTeam(r.team, teams.get(r.team)?.nick ?? r.team), sortVal: r => r.team },
+      { key: "opp", label: "Opponent", align: "l", html: r => S.nflTeam(r.opp, teams.get(r.opp)?.nick ?? r.opp), sortVal: r => r.opp },
       { key: "t", label: "Situation", align: "l", fmt: (v, r) => `4th & ${r.t}, ${spot(r.y)}`, sortVal: r => r.y },
       { key: "sd", label: "Score", fmt: v => (v === 0 ? "tied" : f.signed(v, 0)) },
       { key: "clock", label: "Clock", align: "l", sortVal: r => -r.sec },
