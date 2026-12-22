@@ -1,6 +1,6 @@
 ---
 title: "A team's last four games say less than its whole season"
-pagetitle: "NFL recent form vs. the season: which predicts better"
+pagetitle: "NFL recent form or the season: which predicts better"
 description: "An NFL team's whole season predicts the rest of its year better than its last four games do. Which teams are furthest above and below their season now."
 date: 2026-12-22
 categories: [NFL, Forecasting]
