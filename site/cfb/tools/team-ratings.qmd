@@ -144,6 +144,7 @@ Every FBS team, week by week. The **power rating** is how many points better tha
     const pr = rows.map(d => ({ ...d, x0: d.x, y0: d.y, x: pin(d.x, xd), y: pin(d.y, yd), _off: pin(d.x, xd) !== d.x || pin(d.y, yd) !== d.y }));
     const label = pr.filter(d => d.id === st.team || (rows.length <= 20) || (d.rank != null && d.rank <= 10 && st.win === "std"));
     const mx = d3.mean(all, d => d.x), my = d3.mean(all, d => d.y);
+    const slug = d => teams.get(d.id)?.slug;
     S.plot(host, w => Plot.plot({ ...S.plotDefaults(w), height: Math.min(560, Math.max(380, w * 0.62)), grid: true, clip: true,
       x: { label: `Offense EPA/play${useAdj() ? " (adjusted)" : ""} →`, domain: xd, tickFormat: "+.2f" },
       y: { label: `↑ Defense EPA/play allowed${useAdj() ? " (adjusted)" : ""}, better is up`, domain: yd, reverse: true, tickFormat: "+.2f" },
@@ -152,9 +153,12 @@ Every FBS team, week by week. The **power rating** is how many points better tha
         Plot.ruleX([mx], { stroke: "#8a8b8f", strokeDasharray: "3,3" }), Plot.ruleY([my], { stroke: "#8a8b8f", strokeDasharray: "3,3" }),
         Plot.dot(pr, { x: "x", y: "y", r: 6, fill: "p_net", fillOpacity: early ? 0.3 : st.team ? 0.3 : 0.85,
                        stroke: d => d._off ? "#16181d" : "#fff", strokeDasharray: d => d._off ? "2,2" : null }),
-        Plot.text(label, { x: "x", y: "y", text: "abbr", dy: -11, fontSize: 10, fontWeight: 600, fill: "#16181d", clip: false,
+        S.logoMarks(label.filter(slug), { x: "x", y: "y", src: d => S.logoSrc("cfb", slug(d)), size: w < 560 ? 13 : 16, ring: "p_net", clip: false,
+                                          opacity: early || (st.team && label.length > 1) ? 0.45 : 1, dash: d => d._off ? "2,2" : null }),
+        Plot.text(label.filter(d => !slug(d)), { x: "x", y: "y", text: "abbr", dy: -11, fontSize: 10, fontWeight: 600, fill: "#16181d", clip: false,
                            textAnchor: d => d._off && d.x >= xd[1] ? "end" : d._off && d.x <= xd[0] ? "start" : "middle" }),
-        st.team ? Plot.dot(pr.filter(d => d.id === st.team), { x: "x", y: "y", r: 9, fill: "p_net", stroke: "#16181d", strokeWidth: 2 }) : null,
+        st.team ? (sel => (sel.every(slug) ? S.logoMarks(sel, { x: "x", y: "y", src: d => S.logoSrc("cfb", slug(d)), size: 22, ring: "p_net", clip: false, ringWidth: 3.5 })
+                                           : Plot.dot(sel, { x: "x", y: "y", r: 9, fill: "p_net", stroke: "#16181d", strokeWidth: 2 })))(pr.filter(d => d.id === st.team)) : null,
         Plot.tip(pr, Plot.pointer({ x: "x", y: "y", title: d => `${d.name} (${d.conf}), through ${weekLabel(W)}\nOffense ${f.signed(d.x0, 3)} EPA/play · defense ${f.signed(d.y0, 3)} allowed`
           + (d.power != null && st.win === "std" ? `\nPower ${f.signed(d.power, 1)} (#${d.tied ? "T-" : ""}${d.rank}): EPA part ${f.signed(d.pw_epa, 1)}, Elo part ${f.signed(d.pw_elo, 1)}` : "") + (d.ap ? ` · AP ${d.ap}` : "") + (d.cfp ? ` · CFP ${d.cfp}` : "") }))
       ] }));

@@ -46,8 +46,8 @@ The ratings are refit every morning from this season's games, starting from wher
       marks: [
         Plot.ruleX([0], { stroke: "#8a8b8f", strokeDasharray: "3,3" }), Plot.ruleY([0], { stroke: "#8a8b8f", strokeDasharray: "3,3" }),
         Plot.dot(all, { x: "off", y: "def", r: 4, fill: "net", fillOpacity: d => (ids.has(d.id) ? (found.length ? 0.3 : 0.9) : 0.08), clip: true }),
-        Plot.dot(found, { x: "off", y: "def", r: 7, fill: "net", stroke: "#16181d", strokeWidth: 1.5 }),
-        Plot.text(found, { x: "off", y: "def", text: "team", dy: -13, fontWeight: 600 }),
+        S.logoMarks(found, { x: "off", y: "def", src: d => S.logoSrc("cbb", d.slug), size: 22, ring: "net", ringWidth: 3.5 }),
+        Plot.text(found, { x: "off", y: "def", text: "team", dy: -24, fontWeight: 600, stroke: "#fff", strokeWidth: 3, fill: "#16181d" }),
         Plot.tip(shown, Plot.pointer({ x: "off", y: "def", title: d => `${d.team} (${d.conf}), ${d.w}–${d.l}\nNet ${sgn(d.net)} (rank ${d.rank} of ${n})\nOffense ${sgn(d.off)} (${d.off_rank}) · defense ${sgn(d.def)} (${d.def_rank})\nTempo ${f.num(d.tempo, 1)} possessions` }))] }));
     const best = shown[0];
     document.getElementById("scap").textContent = `${shown.length} teams${st.conf === "all" ? "" : " in the " + st.conf + " (the rest of Division I is faded)"}, through ${through}. Right is a better offense and up is a better defense; the dashed lines are an average Division I team. Orange is a better Sparvi Rating and blue a worse one. `

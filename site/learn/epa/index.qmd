@@ -45,10 +45,9 @@ Yards treat every gain alike. EPA asks what the gain was worth, which is why it 
       color: { type: "diverging", domain: [-lim, lim], pivot: 0, range: ["#2a78d6", "#d9d8d3", "#eb6834"], legend: true, label: "Net EPA per play (offense minus defense allowed)" },
       marks: [
         Plot.ruleX([0], { stroke: "#8a8b8f", strokeDasharray: "3,3" }), Plot.ruleY([0], { stroke: "#8a8b8f", strokeDasharray: "3,3" }),
-        Plot.dot(d, { x: "off", y: "def", r: 5, fill: "net", fillOpacity: hi.length ? 0.25 : 0.9 }),
-        Plot.text(hi.length ? [] : d, { x: "off", y: "def", text: "id", dy: -10, fontSize: 10, fill: "#4d4f55" }),
-        Plot.dot(hi, { x: "off", y: "def", r: 7, fill: "net", stroke: "#16181d", strokeWidth: 1.5 }),
-        Plot.text(hi, { x: "off", y: "def", text: "name", dy: -13, fontWeight: 600 }),
+        S.logoMarks(d, { x: "off", y: "def", src: t => S.logoSrc("nfl", t.id.toLowerCase()), size: w < 560 ? 13 : 16, ring: "net", opacity: hi.length ? 0.25 : 1 }),
+        S.logoMarks(hi, { x: "off", y: "def", src: t => S.logoSrc("nfl", t.id.toLowerCase()), size: 22, ring: "net", ringWidth: 3.5 }),
+        Plot.text(hi, { x: "off", y: "def", text: "name", dy: -24, fontWeight: 600, stroke: "#fff", strokeWidth: 3, fill: "#16181d" }),
         Plot.tip(d, Plot.pointer({ x: "off", y: "def", title: t => `${t.name}\nOffense ${f.num(t.off, 3)} EPA per play\nDefense allows ${f.num(t.def, 3)}\nNet ${f.num(t.net, 3)}` }))] }));
     const best = d.slice().sort((a, b) => d3.descending(a.net, b.net))[0];
     document.getElementById("cap1").textContent = `${meta.season} through week ${meta.last_week}, ${KINDS[st.k].toLowerCase()}, garbage time removed. Right is a better offense; up is a better defense, because the vertical axis is flipped (a defense wants to allow less). Orange teams are ahead on net EPA per play and blue teams behind; the best right now is ${best.name} at ${f.num(best.net, 3)}. Dashed lines are zero. Hover for each team's numbers.`;

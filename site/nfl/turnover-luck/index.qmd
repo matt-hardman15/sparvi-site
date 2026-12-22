@@ -74,8 +74,7 @@ Each team's takeaways and giveaways a game are compared with this season's leagu
       marks: [
         Plot.ruleX([D.league.give], { stroke: "#8a8b8f", strokeDasharray: "4,4" }),
         Plot.ruleY([D.league.take], { stroke: "#8a8b8f", strokeDasharray: "4,4" }),
-        Plot.dot(all, { x: "give_pg", y: "take_pg", r: 7, fill: "fade", fillOpacity: d => (on(d) ? 1 : 0.15), stroke: "#16181d", strokeOpacity: d => (on(d) ? 0.6 : 0.1), clip: true }),
-        Plot.text(all, { x: "give_pg", y: "take_pg", text: "id", dy: -13, fontSize: 10, fillOpacity: d => (on(d) ? 1 : 0.2), clip: true }),
+        S.logoMarks(all, { x: "give_pg", y: "take_pg", src: d => S.logoSrc("nfl", d.id.toLowerCase()), size: w < 560 ? 14 : 18, ring: "fade", opacity: d => (on(d) ? 1 : 0.15), clip: true }),
         Plot.tip(all, Plot.pointer({ x: "give_pg", y: "take_pg", title: d => `${d.name} (${rec(d)})\n${d.take} takeaways, ${d.give} giveaways in ${d.games} games: margin ${sgn(d.take - d.give, 0)}\n`
           + `Expected margin from here: ${sgn(d.expected, 2)} a game\nPoints a game not expected to last: ${sgn(d.fade)}` })),
       ] }));

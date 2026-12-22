@@ -78,8 +78,8 @@ None of this says a team is good or bad. It says how much of the scoreboard so f
       marks: [
         Plot.ruleX([0], { stroke: "#8a8b8f", strokeDasharray: "3,3" }), Plot.ruleY([0], { stroke: "#8a8b8f", strokeDasharray: "3,3" }),
         Plot.dot(all, { x: "fade_own", y: "fade_opp", r: 4, fill: "fade", fillOpacity: d => (ids.has(d.id) ? (found.length ? 0.3 : 0.9) : 0.08), clip: true }),
-        Plot.dot(found, { x: "fade_own", y: "fade_opp", r: 7, fill: "fade", stroke: "#16181d", strokeWidth: 1.5 }),
-        Plot.text(found, { x: "fade_own", y: "fade_opp", text: "team", dy: -13, fontWeight: 600 }),
+        S.logoMarks(found, { x: "fade_own", y: "fade_opp", src: d => S.logoSrc("cbb", d.slug), size: 22, ring: "fade", ringWidth: 3.5 }),
+        Plot.text(found, { x: "fade_own", y: "fade_opp", text: "team", dy: -24, fontWeight: 600, stroke: "#fff", strokeWidth: 3, fill: "#16181d" }),
         Plot.tip(shown, Plot.pointer({ x: "fade_own", y: "fade_opp", title: d => `${d.team} (${d.conf}), ${d.w}–${d.l}, Sparvi Rating rank ${d.rank}\n`
           + `Own threes: ${pct(d.own)} so far, ${pct(d.own_exp)} expected from here (${pct(d.own_lo)} to ${pct(d.own_hi)})\n`
           + `Opponents: ${pct(d.opp)} so far, ${pct(d.opp_exp)} expected (${pct(d.opp_lo)} to ${pct(d.opp_hi)})\n`

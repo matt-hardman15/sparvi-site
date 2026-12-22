@@ -66,12 +66,13 @@ Each team has two numbers: net EPA per play over every game it has played, and o
   function now() {
     const on = d => st.conf === "all" || info[d.id].conf === st.conf;
     const shown = all.filter(on);
-    S.plot(document.getElementById("now"), w => Plot.plot({ ...S.plotDefaults(w), height: 22 * all.length + 70, marginLeft: 44, marginBottom: 45, grid: true,
+    S.plot(document.getElementById("now"), w => Plot.plot({ ...S.plotDefaults(w), height: 22 * all.length + 70, marginLeft: 66, marginBottom: 45, grid: true,
       x: { label: "Net EPA per play →", domain: [-lim, lim] },
       y: { label: null, domain: all.map(d => d.id) },
       color: { type: "diverging", domain: [-glim, glim], pivot: 0, range: ["#2a78d6", "#d9d8d3", "#eb6834"], legend: true, label: "Last four games less the season" },
       marks: [
         Plot.ruleX([0], { stroke: "#8a8b8f", strokeDasharray: "4,4" }),
+        Plot.image(all, { y: "id", frameAnchor: "left", dx: -54, src: d => S.logoSrc("nfl", d.id.toLowerCase()), width: 18, height: 18, opacity: d => (on(d) ? 1 : 0.2) }),
         Plot.ruleY(all, { y: "id", x1: "all", x2: "recent", stroke: "#8a8b8f", strokeOpacity: d => (on(d) ? 0.9 : 0.15), strokeWidth: 1.5 }),
         Plot.dot(all, { x: "all", y: "id", r: 4, fill: "#0f5257", fillOpacity: d => (on(d) ? 1 : 0.15), clip: true }),
         Plot.dot(all, { x: "recent", y: "id", r: 6, fill: "gap", fillOpacity: d => (on(d) ? 1 : 0.15), stroke: "#16181d", strokeOpacity: d => (on(d) ? 0.6 : 0.1), clip: true }),
