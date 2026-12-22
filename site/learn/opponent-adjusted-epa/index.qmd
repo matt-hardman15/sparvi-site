@@ -23,6 +23,7 @@ categories: [College Football, NFL, explainer]
 (async () => {
   const S = Sparvi, f = S.fmt;
   const meta = await S.load("/data/cfb/meta.json");
+  const slug = new Map((await S.load("/data/cfb/teams.json")).map(t => [t.id, t.slug]));
   const wk = await S.load(`/data/cfb/team_week_${meta.season}.json`);
   const last = a => { for (let i = a.length - 1; i >= 0; i--) if (a[i] != null) return a[i]; return null; };
   const SIDES = { off: "Offense", def: "Defense" };
@@ -50,8 +51,9 @@ categories: [College Football, NFL, explainer]
       marks: [
         Plot.line([[dom[0], dom[0] + d[0].med], [dom[1], dom[1] + d[0].med]], { stroke: "#8a8b8f", strokeDasharray: "3,3" }),
         Plot.dot(d, { x: "raw", y: "adj", r: 3.5, fill: "helped", fillOpacity: hi.length ? 0.25 : 0.85 }),
-        Plot.dot(hi, { x: "raw", y: "adj", r: 6, fill: "helped", stroke: "#16181d", strokeWidth: 1.5 }),
-        Plot.text(hi, { x: "raw", y: "adj", text: "id", dy: -12, fontWeight: 600 }),
+        Plot.dot(hi.filter(t => !slug.get(t.id)), { x: "raw", y: "adj", r: 6, fill: "helped", stroke: "#16181d", strokeWidth: 1.5 }),
+        S.logoMarks(hi.filter(t => slug.get(t.id)), { x: "raw", y: "adj", src: t => S.logoSrc("cfb", slug.get(t.id)), size: 22, ring: "helped", ringWidth: 3.5, clip: false }),
+        Plot.text(hi, { x: "raw", y: "adj", text: "id", dy: -24, fontWeight: 600, stroke: "#fff", strokeWidth: 3, fill: "#16181d" }),
         Plot.tip(d, Plot.pointer({ x: "raw", y: "adj", title: t => `${t.id} (${t.conf})\nRaw ${f.num(t.raw, 3)} · adjusted ${f.num(t.adj, 3)}\nSchedule ${t.helped >= 0 ? "harder" : "easier"} than the typical FBS team's by ${f.num(Math.abs(t.helped), 3)} EPA per play` }))] }));
     const big = d.filter(t => Math.abs(t.helped) >= 0.05).length;
     document.getElementById("cap1").textContent = `${meta.season} through week ${meta.last_week}, ${SIDES[st.side].toLowerCase()}, garbage time removed. The dashed line is the typical FBS team's adjustment (${f.num(d[0].med, 3)} EPA per play: the fit includes the FCS teams on FBS schedules, so almost every FBS schedule is harder than the average of all teams in the data). Orange teams played a harder schedule than the typical FBS team and gain from the adjustment; blue teams played an easier one. ${big} of ${d.length} teams sit 0.05 EPA per play or more from the line. Search for a team or hover for its numbers.`;

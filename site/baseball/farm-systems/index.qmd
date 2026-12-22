@@ -25,7 +25,7 @@ Across {{< meta baseball.farm_n_orgs >}} organizations, how much an org's Triple
 
 ## Does an org's improvement repeat?
 
-Each dot is one organization: its players' average change in {{< meta baseball.farm_y0 >}} (across) and in {{< meta baseball.farm_y1 >}} (up), after removing the league-wide change each season. If farm systems had a lasting effect, the dots would run from lower left to upper right.
+Each logo is one organization: its players' average change in {{< meta baseball.farm_y0 >}} (across) and in {{< meta baseball.farm_y1 >}} (up), after removing the league-wide change each season. If farm systems had a lasting effect, the dots would run from lower left to upper right.
 
 ```{=html}
 <div class="explorer" id="x1">
@@ -62,8 +62,7 @@ Each dot is one organization: its players' average change in {{< meta baseball.f
       y: { domain: [-ext, ext], label: `↑ ${y1}: average change vs. league` },
       marks: [Plot.ruleX([0], { stroke: "#8a8b8f" }), Plot.ruleY([0], { stroke: "#8a8b8f" }),
         Plot.linearRegressionY(d, { x: "x", y: "y", stroke: "#0f5257", strokeWidth: 2, ci: 0 }),
-        Plot.dot(d, { x: "x", y: "y", r: 4.5, fill: "#0f5257", fillOpacity: 0.75, stroke: "white" }),
-        Plot.text(d, { x: "x", y: "y", text: "org", dy: -9, fontSize: 10, fill: "#4d4f55" }),
+        S.logoMarks(d, { x: "x", y: "y", src: o => S.logoSrc("mlb", o.org.toLowerCase()), size: w < 560 ? 14 : 18, ring: "#0f5257", ringWidth: 2 }),
         Plot.tip(d, Plot.pointer({ x: "x", y: "y", title: o => `${o.org}\n${y0}: ${S.fmt.signed(o.x, 2)} (n = ${o.na})\n${y1}: ${S.fmt.signed(o.y, 2)} (n = ${o.nb})` }))] }));
     document.getElementById("cap1").textContent = `${M[st.m]}, in ${UNIT[st.m]}. ${d.length} orgs. Year-to-year r = ${c.r.toFixed(2)} ` +
       `(90% interval ${c.ci90[0].toFixed(2)} to ${c.ci90[1].toFixed(2)}). An interval that includes zero means the ${y0} order told you nothing reliable about ${y1}. Hover a dot for its sample sizes.`;
@@ -124,10 +123,11 @@ Every org's score is shrunk toward the league average in proportion to how noisy
     tbl.update(rows);
     const d = rs.filter(o => o.season === st.y).sort((a, b) => d3.descending(a.score, b.score));
     const col = o => o.lo > 0 ? "#eb6834" : o.hi < 0 ? "#2a78d6" : "#9a9890";
-    S.plot(document.getElementById("p2"), w => Plot.plot({ ...S.plotDefaults(w), height: 560, marginLeft: 56, marginRight: 40,
+    S.plot(document.getElementById("p2"), w => Plot.plot({ ...S.plotDefaults(w), height: 560, marginLeft: 80, marginRight: 40,
       x: { label: `${st.y} org score (shrunk), change vs. league →`, grid: true },
       y: { domain: d.map(o => o.org), label: null },
       marks: [Plot.ruleX([0], { stroke: "#8a8b8f" }),
+        S.logoAxis(d, { y: "org", src: o => S.logoSrc("mlb", o.org.toLowerCase()), margin: 80, size: 16 }),
         Plot.ruleY(d, { y: "org", x1: "lo", x2: "hi", stroke: col, strokeWidth: 2 }),
         Plot.dot(d, { y: "org", x: "score", r: 4, fill: col }),
         Plot.text(d, { y: "org", x: "hi", text: o => `n=${o.n}`, dx: 18, fontSize: 10, fill: "#6b6d73" }),

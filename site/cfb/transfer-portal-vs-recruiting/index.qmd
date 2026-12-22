@@ -106,6 +106,7 @@ Not so far. Of {{< meta cfb.tv_skill_n >}} offensive skill players who moved to 
       x: { label: w < 500 ? `${PICK[k]} (std. deviations) →` : `${PICK[k]}: standard deviations from the average team →`, domain: xd }, y: { label: "↑ Rating change from last season (points)", domain: [-ym, ym] },
       marks: [Plot.ruleY([0], { stroke: "#8a8b8f" }), Plot.ruleX([0], { stroke: "#8a8b8f", strokeDasharray: "4,4" }),
         Plot.dot(D.teams, { x: k, y: "change", r: 5, fill: "#0f5257", fillOpacity: t => (on(t) ? 0.75 : 0.1), clip: true }),
+        shown.length <= 20 ? S.logoMarks(shown.filter(t => info[t.team]?.slug), { x: k, y: "change", src: t => S.logoSrc("cfb", info[t.team].slug), size: w < 560 ? 14 : 18, ring: "#0f5257", ringWidth: 2, clip: true }) : null,
         Plot.tip(shown, Plot.pointer({ x: k, y: "change", title: t => `${t.team}\nRating ${sgn(t.power)} (${sgn(t.change)} from last season)\nAdded ${t.in_n}, lost ${t.out_n}\nClass ranks: portal #${t.in_rank}, recruiting #${t.hs_prior3_rank}` }))] }));
     document.getElementById("cap2").textContent = `Each dot is a team, ${a.current} season through week ${a.current_through_week}; ${shown.length} shown. Right: a stronger class (for players lost, more talent gone). Up: a better rating than last season. `
       + `Look at how loosely the dots follow any slope: one class says little about one team's season.`;

@@ -32,7 +32,8 @@ Of the committee's {{< meta cfb.cfp_spots >}} at-large picks for the {{< meta cf
 <script>
 (async () => {
   const S = Sparvi, f = S.fmt, U = S.urlState;
-  const D = await S.load("/data/cfb/cfp_selection.json");
+  const [D, TEAMS] = await Promise.all([S.load("/data/cfb/cfp_selection.json"), S.load("/data/cfb/teams.json")]);
+  const slug = new Map(TEAMS.map(t => [t.id, t.slug]));
   const all = [...D.history, D.current], bySeason = new Map(all.map(v => [String(v.season), v]));
   const SEASONS = all.map(v => String(v.season)).reverse();
   const DEF = { season: SEASONS[0] };
@@ -53,10 +54,11 @@ Of the committee's {{< meta cfb.cfp_spots >}} at-large picks for the {{< meta cf
     const rows = v.top.map(t => ({ ...t, k: kind(v, t), auto: auto.has(t.team),
       label: `${t.team}${t.committee_rank ? ` (${t.committee_rank})` : ""}`, b: cur ? bub.get(t.team) : null }));
     const ivals = rows.filter(r => r.b);
-    S.plot(host, w => Plot.plot({ ...S.plotDefaults(w), height: 24 * rows.length + 60, marginLeft: w < 520 ? 118 : 160, marginBottom: 40, clip: true, style: { fontSize: w < 520 ? "10.5px" : "12px" },
+    S.plot(host, w => Plot.plot({ ...S.plotDefaults(w), height: 24 * rows.length + 60, marginLeft: w < 520 ? 118 : 184, marginBottom: 40, clip: true, style: { fontSize: w < 520 ? "10.5px" : "12px" },
       x: { label: w < 520 ? "Power rating (points) →" : "Power rating at selection (points vs. an average FBS team) →", domain: xd, grid: true, ticks: w < 520 ? 4 : 8, labelAnchor: "center", labelOffset: 34 },
       y: { label: null, domain: rows.map(r => r.label), tickSize: 0 },
       marks: [
+        w < 520 ? null : S.logoAxis(rows.filter(d => slug.get(d.team)), { y: "label", src: d => S.logoSrc("cfb", slug.get(d.team)), margin: 184 }),
         Plot.ruleY(ivals, { y: "label", x1: d => d.b.lo90, x2: d => d.b.hi90, stroke: "#8a8b8f", strokeWidth: 1.5 }),
         Plot.dot(rows, { x: "power", y: "label", r: 6, fill: d => d.auto ? "#fff" : FILL[d.k], stroke: d => FILL[d.k], strokeWidth: d => d.auto ? 2.5 : 1 }),
         Plot.tip(rows, Plot.pointer({ x: "power", y: "label", title: d => `${d.team}: power rating #${d.power_rank} (${f.signed(d.power, 1)})`

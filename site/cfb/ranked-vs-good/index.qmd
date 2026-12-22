@@ -34,6 +34,7 @@ Since {{< meta cfb.pl_first_season >}}, the power rating picked the winner in {{
 (async () => {
   const S = Sparvi, f = S.fmt, U = S.urlState;
   const meta = await S.load("/data/cfb/meta.json");
+  const slug = new Map((await S.load("/data/cfb/teams.json")).map(t => [t.id, t.slug]));
   const SEASONS = meta.seasons.map(String);
   const DEF = { season: String(meta.season) };
   const st = { season: SEASONS.includes(U.get("season")) ? U.get("season") : DEF.season, week: U.get("week") == null ? null : +U.get("week") };
@@ -54,13 +55,15 @@ Since {{< meta cfb.pl_first_season >}}, the power rating picked the winner in {{
     const rows = F.teams.map(t => ({ id: t.id, conf: t.conf, ap: t.series.no_gt.ap[k], rank: t.series.no_gt.rank[k], power: t.series.no_gt.power[k] }))
       .filter(r => r.ap != null && r.rank != null).map(r => ({ ...r, y: Math.min(r.rank, MAXR), gap: r.rank - r.ap }));
     const big = rows.filter(r => Math.abs(r.gap) >= 10);
+    const tone = d => d.gap >= 10 ? "#2a78d6" : d.gap <= -10 ? "#eb6834" : "#c9c7c0";
     S.plot(host, wd => Plot.plot({ ...S.plotDefaults(wd), height: Math.min(520, Math.max(360, wd * 0.6)), grid: true, clip: true,
       x: { label: "AP rank →", domain: [0.5, 25.5], ticks: [1, 5, 10, 15, 20, 25] },
       y: { label: "↑ Power rating rank (FBS)", domain: [MAXR + 1, 0], ticks: [1, 10, 20, 30, 40, 50, 60, 70, 80] },
       marks: [
         Plot.line([[0.5, 0.5], [25.5, 25.5]], { stroke: "#8a8b8f", strokeDasharray: "3,3" }),
-        Plot.dot(rows, { x: "ap", y: "y", r: 6, fill: d => d.gap >= 10 ? "#2a78d6" : d.gap <= -10 ? "#eb6834" : "#c9c7c0", stroke: "#fff" }),
-        Plot.text(big.length <= 12 ? big : big.slice(0, 12), { x: "ap", y: "y", text: "id", dy: -11, fontSize: 10.5, fontWeight: 600,
+        Plot.dot(rows.filter(d => !slug.get(d.id)), { x: "ap", y: "y", r: 6, fill: tone, stroke: "#fff" }),
+        S.logoMarks(rows.filter(d => slug.get(d.id)), { x: "ap", y: "y", src: d => S.logoSrc("cfb", slug.get(d.id)), size: wd < 560 ? 13 : 18, ring: tone, clip: false }),
+        Plot.text((big.length <= 12 ? big : big.slice(0, 12)).filter(d => !slug.get(d.id)), { x: "ap", y: "y", text: "id", dy: -11, fontSize: 10.5, fontWeight: 600,
                                                               textAnchor: d => d.ap >= 20 ? "end" : d.ap <= 3 ? "start" : "middle" }),
         Plot.tip(rows, Plot.pointer({ x: "ap", y: "y", title: d => `${d.id} (${d.conf})\nAP ${d.ap} · power rating #${d.rank} (${f.signed(d.power, 1)} points vs. an average FBS team)` }))
       ] }));
@@ -68,8 +71,8 @@ Since {{< meta cfb.pl_first_season >}}, the power rating picked the winner in {{
     const over = rows.filter(r => r.gap >= 10).length, under = rows.filter(r => r.gap <= -10).length;
     const pw = meta.poll_week[st.season].ap[k], carried = pw !== w;
     document.getElementById("scap").textContent = `${st.season}, power rating through ${weekLabel(w)}; `
-      + (carried ? `latest AP poll (after week ${pw}; the next one isn't out yet). ` : `AP poll after ${weekLabel(w)}. `) + `Each dot is a ranked team; on the dashed line the poll and the power rating agree. `
-      + `Below the line (blue), the numbers rate a team 10 or more spots lower than the poll (${over} teams); above it (orange), 10 or more spots higher (${under}).`;
+      + (carried ? `latest AP poll (after week ${pw}; the next one isn't out yet). ` : `AP poll after ${weekLabel(w)}. `) + `Each logo is a ranked team; on the dashed line the poll and the power rating agree. `
+      + `Below the line (blue ring), the numbers rate a team 10 or more spots lower than the poll (${over} teams); above it (orange), 10 or more spots higher (${under}).`;
   }
   controls(); draw();
 })();

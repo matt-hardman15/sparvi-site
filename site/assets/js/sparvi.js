@@ -447,6 +447,10 @@
                      strokeOpacity: opacity, strokeDasharray: dash, ...rest }),
     Plot.image(rows, { x, y, src, width: size, height: size, opacity, ...rest }),
   ];
+  // A team's logo beside its row label, on a chart whose rows are teams: at the left edge of the plot's left margin
+  // (`margin`: widen marginLeft by about 24 to make the room). The label stays, so the name is still read.
+  S.logoAxis = (rows, { y, src, margin, size = 18, ...rest } = {}) =>
+    Plot.image(rows, { y, src, frameAnchor: "left", dx: Math.round(size / 2) + 2 - margin, width: size, height: size, clip: false, ...rest });
   // Rank percentile (0-100) of each row's value within rows, higher = better unless lowerBetter.
   S.rankPct = (rows, key, lowerBetter = false) => {
     const v = rows.map((r) => r[key]).filter((x) => x != null).sort(d3.ascending), n = v.length;
