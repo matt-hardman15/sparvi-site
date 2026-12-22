@@ -260,7 +260,9 @@ img.team-mark { width: 44px; height: 44px; object-fit: contain; vertical-align: 
 table.s-table.lefts th, table.s-table.lefts td { text-align: left; }
 /* What a tool shows right now, written at build time (site/build/static_tools.py), above its explorer. */
 .static-first p { font-size: 1.02rem; line-height: 1.55; margin: .6rem 0 .8rem; }
-.static-first .asof { color: var(--muted); white-space: nowrap; }
+/* Only the date holds together: the whole line on one row was wider than a phone on the pages with a long label (FARM-PHONE). */
+.static-first .asof { color: var(--muted); }
+.static-first .asof time { white-space: nowrap; }
 .letter-nav { display: flex; flex-wrap: wrap; gap: .35rem .7rem; font-weight: 600; }
 ul.player-index { columns: 2 260px; column-gap: 2rem; padding-left: 0; list-style: none; }
 ul.player-index li { break-inside: avoid; margin: .15rem 0; }
