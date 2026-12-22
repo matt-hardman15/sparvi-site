@@ -431,6 +431,12 @@
   // A team's logo beside its name (LOGOS-1): /assets/logos/<sport>/<page slug>.webp, one per team page, served from the
   // site itself. The same tag site/build/team_logos.py writes into the static rows. Empty alt: the name is beside it.
   S.teamLogo = (sport, slug) => (slug ? `<img class="team-logo" src="/assets/logos/${sport}/${slug}.webp" alt="" width="20" height="20" loading="lazy" decoding="async">` : "");
+  // A team's name in an article's or a tool's table (LOGOS-2): its logo, then its link. A team with no page gets its
+  // name alone. Baseball has two levels, each with its own folder: "mlb" and "aaa", by the club's code.
+  S.cfbTeam = (t, label, qs = "") => S.teamLogo("cfb", t?.slug) + S.cfbTeamLink(t, label, qs);
+  S.nflTeam = (id, label, qs = "") => S.teamLogo("nfl", String(id).toLowerCase()) + S.nflTeamLink(id, label, qs);
+  S.cbbTeam = (slug, label) => S.teamLogo("cbb", slug) + S.cbbTeamLink(slug, label);
+  S.clubLogo = (level, code) => S.teamLogo(level, code ? String(code).toLowerCase() : "");
   // Rank percentile (0-100) of each row's value within rows, higher = better unless lowerBetter.
   S.rankPct = (rows, key, lowerBetter = false) => {
     const v = rows.map((r) => r[key]).filter((x) => x != null).sort(d3.ascending), n = v.length;

@@ -43,7 +43,7 @@ After a loss by 7 points or fewer, a top-12 team fell {{< meta cfb.lc_close_drop
   const S = Sparvi, f = S.fmt, U = S.urlState;
   const [L, teamList] = await Promise.all([S.load("/data/cfb/loss_cost.json"), S.load("/data/cfb/teams.json")]);
   const teams = new Map(teamList.map(t => [t.id, t]));
-  const link = (name) => S.cfbTeamLink(teams.get(name), name);
+  const link = (name) => S.cfbTeam(teams.get(name), name);
 
   // This week's games: committee rank, power rank, and what a loss has cost a team ranked there.
   const host = document.getElementById("games");

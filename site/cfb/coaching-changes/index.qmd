@@ -35,7 +35,7 @@ In a new head coach's first season, FBS teams finished {{< meta cfb.ca_all >}} p
   const S = Sparvi, f = S.fmt, U = S.urlState;
   const [A, teamList] = await Promise.all([S.load("/data/cfb/carousel.json"), S.load("/data/cfb/teams.json")]);
   const teams = new Map(teamList.map(t => [t.id, t]));
-  const link = name => (teams.has(name) ? S.cfbTeamLink(teams.get(name), name) : name);
+  const link = name => (teams.has(name) ? S.cfbTeam(teams.get(name), name) : name);
   const vs = v => `<strong style="color:${v < 0 ? "#2a78d6" : "#eb6834"}">${f.signed(v, 1)}</strong>`;
   const done = A.changes.filter(r => !r.in_progress);
   const DEF = { why: "all", lvl: "all", coach: "all" };
@@ -109,7 +109,7 @@ The drop is larger in the Group of Five ({{< meta cfb.ca_g5 >}} points, interval
   const S = Sparvi, f = S.fmt;
   const [A, teamList] = await Promise.all([S.load("/data/cfb/carousel.json"), S.load("/data/cfb/teams.json")]);
   const teams = new Map(teamList.map(t => [t.id, t]));
-  const link = name => (teams.has(name) ? S.cfbTeamLink(teams.get(name), name) : name);
+  const link = name => (teams.has(name) ? S.cfbTeam(teams.get(name), name) : name);
   const vs = v => `<strong style="color:${v < 0 ? "#2a78d6" : "#eb6834"}">${f.signed(v, 1)}</strong>`;
 
   // This season's first-year head coaches, as a season in progress.

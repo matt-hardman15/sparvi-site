@@ -5,7 +5,7 @@ Quarto post-render step, after player_pages.py (which writes the basketball team
 The files are site/assets/logos/<sport>/<slug>.webp, one per team page, copied once by scripts/pull_logos.py and served
 from the site itself. `img` is the tag for a table cell (the scripts' `Sparvi.teamLogo` writes the same one); a team
 with no file gets no tag. `main` puts the logo at the start of the one <h1> of every page under /cfb/teams/,
-/cbb/teams/ and /nfl/teams/. The image has an empty alt text: the team's name is the text beside it.
+/cbb/teams/ and /nfl/teams/, and of each baseball club's page (LOGOS-2). The image has an empty alt text: the team's name is the text beside it.
 
 Run twice, it writes the same bytes: a heading that already carries the logo is left alone.
 """
@@ -20,6 +20,7 @@ SITE = Path(__file__).resolve().parents[1]
 OUT = SITE.parent / "docs"
 LOGOS = SITE / "assets" / "logos"
 SPORTS = ("cbb", "cfb", "nfl")
+BASEBALL = ("mlb", "aaa")                     # /baseball/teams/<level>/<club code>/, logos in assets/logos/<level>/
 H1 = re.compile(r'(<h1 class="title">)(?!<img class="team-mark")')
 
 
@@ -53,6 +54,13 @@ def main() -> int:
         for f in sorted((OUT / sport / "teams").glob("*/index.html")):
             page = f.read_text(encoding="utf-8")
             new = headed(page, sport, f.parent.name)
+            if new != page:
+                f.write_text(new, encoding="utf-8", newline="\n")
+            n += 'class="team-mark"' in new
+    for level in BASEBALL:
+        for f in sorted((OUT / "baseball" / "teams" / level).glob("*/index.html")):
+            page = f.read_text(encoding="utf-8")
+            new = headed(page, level, f.parent.name)
             if new != page:
                 f.write_text(new, encoding="utf-8", newline="\n")
             n += 'class="team-mark"' in new

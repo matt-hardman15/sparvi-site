@@ -48,7 +48,7 @@ Across {{< meta nfl.od_n >}} offense-vs-defense matchups ({{< meta nfl.od_first_
   const DEF = { split: "all", gsplit: "all" };
   const st = { split: SPLITS[U.get("split")] ? U.get("split") : DEF.split, gsplit: SPLITS[U.get("gsplit")] ? U.get("gsplit") : DEF.gsplit };
   const ord = (r) => r + (r % 100 >= 11 && r % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[r % 10] || "th"));
-  const name = (id) => S.nflTeamLink(id, teams.get(id)?.nick ?? id);
+  const name = (id) => S.nflTeam(id, teams.get(id)?.nick ?? id);
   let table = null;
 
   // This week's unit matchups, two per game.

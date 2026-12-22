@@ -124,8 +124,8 @@ Quarterbacks came out ahead of every other position at all three surveys' prices
       + `The table adds lower-ranked players who won a role. A low return can mean an injury or a season as a planned backup, which this data can't see.`;
     table ||= S.table(document.getElementById("t3"), [
       { key: "player", label: "Player", align: "l", html: r => S.cfbPlayerLink((PATHS[r.pid] || [])[0], r.player), sortVal: r => r.player },
-      { key: "team", label: "Team", align: "l", html: r => S.cfbTeamLink(info[r.team], info[r.team] ? info[r.team].name : r.team), sortVal: r => r.team },
-      { key: "from", label: "From", align: "l", html: r => (info[r.from] ? S.cfbTeamLink(info[r.from], info[r.from].name) : r.from), sortVal: r => r.from },
+      { key: "team", label: "Team", align: "l", html: r => S.cfbTeam(info[r.team], info[r.team] ? info[r.team].name : r.team), sortVal: r => r.team },
+      { key: "from", label: "From", align: "l", html: r => (info[r.from] ? S.cfbTeam(info[r.from], info[r.from].name) : r.from), sortVal: r => r.from },
       { key: "rank", label: "Rank", fmt: v => (v ? "#" + v : "–"), title: "Among the transfers at his position, by portal rating; ties share a rank" },
       { key: "share", label: "Share", fmt: pct, title: "Of his team's dropbacks (QB), carries (RB) or targets (WR, TE)" },
       { key: "vor", label: "Return", fmt: v => sgn(v), title: "Points above a backup over the season" },

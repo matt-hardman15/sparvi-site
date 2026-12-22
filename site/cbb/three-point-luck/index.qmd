@@ -89,7 +89,7 @@ None of this says a team is good or bad. It says how much of the scoreboard so f
       + `Right: the team has made more threes than expected. Up: its opponents have made fewer. Orange teams' results have been helped by shooting that is not expected to last, blue teams' hurt. `
       + `${top.team} is the most helped of those shown (${sgn(top.fade)} points a game) and ${low.team} the most hurt (${sgn(low.fade)}). Search for a team or hover for its numbers.`;
     const cols = [
-      { key: "team", label: "Team", align: "l", html: r => S.cbbTeamLink(r.slug, r.team), sortVal: r => r.team },
+      { key: "team", label: "Team", align: "l", html: r => S.cbbTeam(r.slug, r.team), sortVal: r => r.team },
       { key: "w", label: "Record", html: r => `${r.w}–${r.l}`, sortVal: r => r.w - r.l, title: "Every game this season" },
       { key: "rank", label: "Rank", fmt: f.int, title: "Rank by Sparvi Rating among all of Division I" },
       { key: "fade", label: "Points a game", fmt: v => sgn(v), heat: "pct", heatVal: r => r.pctl, title: "Own plus opponents: points a game of margin from three-point shooting that is not expected to last" },

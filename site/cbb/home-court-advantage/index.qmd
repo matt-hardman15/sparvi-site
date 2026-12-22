@@ -120,7 +120,7 @@ That does not show the crowd itself is the cause. In {{< meta cbb.home_empty >}}
         : `Each dot is a team's edge exactly as measured, home results against road results, give or take its 90% margin of error. ${a.team} is highest of those shown at ${pts(a.raw)} and ${z.team} lowest at ${pts(z.raw)}. `
           + `Look at how wide every line is. Switch to "Best estimate" to see what is left once that noise is allowed for.`);
     const cols = [
-      { key: "team", label: "Team", align: "l", html: r => S.cbbTeamLink(r.slug, r.team), sortVal: r => r.team },
+      { key: "team", label: "Team", align: "l", html: r => S.cbbTeam(r.slug, r.team), sortVal: r => r.team },
       { key: "edge", label: "Best estimate", fmt: pts, title: "The home edge in points a game after shrinking toward the league's" },
       { key: "lo", label: "90% range", html: r => `${pts(r.lo)} to ${pts(r.hi)}`, sortVal: r => r.lo, title: "Where the team's true edge sits nine times in ten" },
       { key: "raw", label: "As measured", fmt: pts, title: "Home results less road results against the ratings, less the league's edge" },

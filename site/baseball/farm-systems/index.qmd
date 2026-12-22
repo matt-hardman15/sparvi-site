@@ -95,7 +95,7 @@ Every org's score is shrunk toward the league average in proportion to how noisy
   if (!OPTS.some(o => o[0] === st.m)) st.m = "stuff_plus";
   if (!res.seasons.includes(st.y)) st.y = y1;
   const tbl = S.table(document.getElementById("t2"), [
-    { key: "org", label: "Org", align: "l", html: r => `<a href="#drill" class="org-pick" data-org="${r.org}">${r.org}</a> <span class="muted">${r.club}</span>` },
+    { key: "org", label: "Org", align: "l", html: r => `${S.clubLogo("mlb", r.org)}<a href="#drill" class="org-pick" data-org="${r.org}">${r.org}</a> <span class="muted">${r.club}</span>` },
     { key: "s0", label: `${y0} score`, fmt: v => S.fmt.signed(v, 2) },
     { key: "i0", label: "90% interval", sortVal: r => r.s0, html: r => r.s0 == null ? "—" : `${S.fmt.signed(r.lo0, 2)} to ${S.fmt.signed(r.hi0, 2)}` },
     { key: "n0", label: "n", title: "Players behind the score" },

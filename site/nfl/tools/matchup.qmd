@@ -70,7 +70,7 @@ Pick two teams and where they play. The page works out what the current team rat
         + `The dashed line is an even game. Home field is worth ${f.num(L.home_points, 1)} points; switch the site to see it move.`;
     }
     const cols = [
-      { key: "name", label: "Team", align: "l", html: r => S.nflTeamLink(r.id, r.name), sortVal: r => r.name },
+      { key: "name", label: "Team", align: "l", html: r => S.nflTeam(r.id, r.name), sortVal: r => r.name },
       { key: "net", label: "Net rating", fmt: v => sgn(v, 3), title: "Offense less defense, in EPA per play, as the forecast uses it (shrunk toward average)" },
       { key: "off", label: "Offense", fmt: v => sgn(v, 3), title: "EPA per play above average; higher is better" },
       { key: "def", label: "Defense", fmt: v => sgn(v, 3), title: "EPA per play allowed above average; lower is better" },

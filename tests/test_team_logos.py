@@ -1,4 +1,4 @@
-"""Team logos (LOGOS-1): every team page has its file, and the scripts and the build write the same tag."""
+"""Team logos (LOGOS-1, LOGOS-2): every team page has its file, and the scripts and the build write the same tag."""
 from __future__ import annotations
 
 import re
@@ -24,7 +24,8 @@ def test_every_team_page_has_its_logo_file():
 def test_no_logo_is_loaded_from_another_host():
     """The source addresses stay in the manifest: nothing a browser is sent may name the host they came from."""
     for f in [ROOT / "site" / "assets" / "js" / "sparvi.js", ROOT / "site" / "build" / "team_logos.py", ROOT / "site" / "assets" / "css" / "sparvi.css"]:
-        assert "espncdn" not in f.read_text(encoding="utf-8"), f.name
+        text = f.read_text(encoding="utf-8")
+        assert "espncdn" not in text and "mlbstatic" not in text, f.name
     assert team_logos.src("nfl", "kc") == "/assets/logos/nfl/kc.webp"
 
 
@@ -42,6 +43,32 @@ def test_the_heading_takes_the_logo_once():
     assert once.count('<img class="team-mark" src="/assets/logos/cfb/alabama.webp" alt="" width="44" height="44">') == 1
     assert once.index("<img") < once.index("Alabama") and team_logos.headed(once, "cfb", "alabama") == once
     assert team_logos.headed(page, "cfb", "no-such-team") == page
+
+
+def test_every_team_code_an_article_table_shows_has_a_file():
+    """An article's table writes the tag from the code or slug in its row, without looking for the file (LOGOS-2)."""
+    import json
+
+    data = ROOT / "site" / "data"
+    read = lambda name: json.loads((data / name).read_text(encoding="utf-8"))  # noqa: E731
+    want = {("mlb", r["org"]) for r in read("baseball/farm_orgs.json")}
+    want |= {("mlb", r["org"]) for f in ("rule5_hitters", "rule5_pitchers") for r in read(f"baseball/{f}.json")}
+    alt = read("baseball/altitude.json")["pitchers"]
+    want |= {("aaa", r["team"]) for r in alt} | {("mlb", r["org"]) for r in alt if r.get("org")}
+    want |= {("nfl", r["team"]) for r in read("nfl/jax_history.json")["seasons"]}
+    want |= {("nfl", t["id"]) for t in read("nfl/teams.json")}
+    missing = sorted((s, c) for s, c in want if not team_logos.has(s, c.lower()))
+    assert not missing, missing
+    for name in ("home_court.json", "three_point.json"):
+        slugs = {m for m in re.findall(r'"slug": ?"([^"]+)"', (data / "cbb" / name).read_text(encoding="utf-8"))}
+        assert slugs and all(team_logos.has("cbb", s) for s in slugs), name
+
+
+def test_a_baseball_club_heading_takes_its_level_logo():
+    page = '<main><h1 class="title">Omaha Storm Chasers</h1></main>'
+    assert '<img class="team-mark" src="/assets/logos/aaa/oma.webp"' in team_logos.headed(page, "aaa", "oma")
+    assert '<img class="team-mark" src="/assets/logos/mlb/kc.webp"' in team_logos.headed(page, "mlb", "kc")
+    assert {len(pull_logos.teams(s)) for s in pull_logos.BASEBALL} == {30}
 
 
 def test_a_missing_logo_becomes_a_transparent_square():

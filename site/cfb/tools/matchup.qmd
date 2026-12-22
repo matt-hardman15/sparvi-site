@@ -77,7 +77,7 @@ Pick two teams and where they play. The page works out what the current [power r
         + `The dashed line is an even game. Home field is worth ${f.num(PM.home_points, 1)} points; switch the site to see it move.`;
     }
     const cols = [
-      { key: "name", label: "Team", align: "l", html: r => S.cfbTeamLink(byName.get(r.id), r.name), sortVal: r => r.name },
+      { key: "name", label: "Team", align: "l", html: r => S.cfbTeam(byName.get(r.id), r.name), sortVal: r => r.name },
       { key: "conf", label: "Conference", align: "l" },
       { key: "power", label: "Power rating", fmt: sgn, title: "Points better than an average FBS team on a neutral field" },
       { key: "epa", label: "Efficiency part", fmt: sgn, title: "The part of the rating from opponent-adjusted efficiency this season" },

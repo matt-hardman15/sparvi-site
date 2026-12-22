@@ -97,8 +97,8 @@ The {{< meta baseball.alt_n_alt_parks >}} high-altitude parks in Triple-A record
       + `Nearly every dot is above zero because every Triple-A park records a little less than an MLB park. Search for a pitcher or hover for his numbers.`;
     const cols = [
       { key: "name", label: "Pitcher", align: "l", html: r => S.playerLink(r.id, r.name), sortVal: r => r.name },
-      { key: "team", label: "Club", align: "l", title: "His Triple-A club this season" },
-      { key: "org", label: "Org", align: "l", fmt: v => v || "—", title: "Current organization, for pitchers on the Rule 5 board" },
+      { key: "team", label: "Club", align: "l", title: "His Triple-A club this season", html: r => S.clubLogo("aaa", r.team) + r.team },
+      { key: "org", label: "Org", align: "l", html: r => (r.org ? S.clubLogo("mlb", r.org) + r.org : "—"), title: "Current organization, for pitchers on the Rule 5 board" },
       { key: "pitches", label: "Pitches", fmt: f.int },
       { key: "alt_share", label: "At altitude", fmt: pct, title: "Share of his Triple-A pitches thrown in the five high-altitude parks" },
       { key: "stuff_plus", label: "Stuff+", fmt: v => f.num(v, 0), heat: "plus", heatVal: r => r.stuff_plus, title: "As recorded: the published grade" },
