@@ -207,25 +207,25 @@
    "tool": "Portal board",
    "name": "defenders are a listing: one row a player by group and name, with season counts a season can hold and no rank",
    "ok": true,
-   "detail": "936 defenders"
+   "detail": "940 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a defender's page fields and a program's defensive openings hold together: rooms, paths, shares one player can hold, season lines that add up",
    "ok": true,
-   "detail": "936 defenders"
+   "detail": "940 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a defender's profile holds together: who has one, rates that are his counts over the plays, percentiles only where graded, and the model's standing stated",
    "ok": true,
-   "detail": "775 defenders"
+   "detail": "777 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a program's need lists for defenders follow the stated rule: who is on a room's list, in what order, and against which level",
    "ok": true,
-   "detail": "623 defenders ordered"
+   "detail": "624 defenders ordered"
   },
   {
    "tool": "Portal board",
@@ -285,7 +285,7 @@
    "tool": "Portal board",
    "name": "Nobody is listed as transferring on the strength of his name alone, unless someone has checked him",
    "ok": true,
-   "detail": "2027: 14 of 1,857 players linked by name alone, each reviewed; 3 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Ryan Holmes (IOL at Iowa; the roster player is OL at Idaho, id 5298313); 2027: Marvin Hall (DL at Louisiana-Monroe; the roster player is DE at UL Monroe, id 5382873); 2027: Iyioluwa Adekoya (EDGE at Murray State; the roster player is DL at McNeese, id 5154946)"
+   "detail": "2027: 14 of 1,861 players linked by name alone, each reviewed; 3 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Ryan Holmes (IOL at Iowa; the roster player is OL at Idaho, id 5298313); 2027: Marvin Hall (DL at Louisiana-Monroe; the roster player is DE at UL Monroe, id 5382873); 2027: Iyioluwa Adekoya (EDGE at Murray State; the roster player is DL at McNeese, id 5154946)"
   }
  ]
 }
