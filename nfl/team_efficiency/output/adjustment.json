@@ -136,8 +136,8 @@
       },
       {
         "lambda": 800,
-        "skill": 0.11316619367985914,
-        "mse": 0.02846500706531004,
+        "skill": 0.11316619367985925,
+        "mse": 0.028465007065310036,
         "skill_forward": 0.08266817516071889
       },
       {
@@ -356,92 +356,92 @@
     "skill_at_forecast_lambda": 0.06325257040980903
   },
   "mae_adjusted_minus_raw": {
-    "diff": 0.0058828017807017645,
+    "diff": 0.005882801780701771,
     "lo": -0.019618048676464744,
-    "hi": 0.03082422356043535,
+    "hi": 0.030824223560435373,
     "draws": 2000,
     "seed": 7
   },
   "mae_adjusted_forecast_lambda": 10.463086626704948,
   "correction": {
     "season": 2026,
-    "week": 14,
-    "off_max": 0.011517828983921022,
-    "off_sd": 0.005492650086652679,
-    "def_max": 0.019861998104258746,
-    "def_sd": 0.010675360719318556,
-    "off_raw_sd": 0.07679887416697985,
-    "def_raw_sd": 0.06301315291859656,
+    "week": 15,
+    "off_max": 0.011249746415737338,
+    "off_sd": 0.005302585487113732,
+    "def_max": 0.021270623988356836,
+    "def_sd": 0.01073877325172687,
+    "off_raw_sd": 0.07751552761411969,
+    "def_raw_sd": 0.061764498333865415,
     "at_forecast_lambda": {
-      "off_max": 0.004767813434870191,
-      "off_sd": 0.0021293322046598917,
-      "def_max": 0.005254124529753559,
-      "def_sd": 0.0026730780346718693,
-      "off_raw_sd": 0.07679887416697985,
-      "def_raw_sd": 0.06301315291859656
+      "off_max": 0.005005030956246229,
+      "off_sd": 0.002095104655031345,
+      "def_max": 0.0055476192764915555,
+      "def_sd": 0.0028099664335344515,
+      "off_raw_sd": 0.07751552761411969,
+      "def_raw_sd": 0.061764498333865415
     },
     "ranks": {
       "off": {
-        "moved": 14,
-        "max_move": 3,
-        "mean_abs_move": 0.625,
+        "moved": 8,
+        "max_move": 2,
+        "mean_abs_move": 0.375,
         "largest": [
           {
             "team": "LV",
-            "raw_rank": 21,
-            "adj_rank": 18
+            "raw_rank": 19,
+            "adj_rank": 17
+          },
+          {
+            "team": "NE",
+            "raw_rank": 15,
+            "adj_rank": 13
           },
           {
             "team": "PHI",
+            "raw_rank": 24,
+            "adj_rank": 26
+          },
+          {
+            "team": "PIT",
             "raw_rank": 26,
-            "adj_rank": 29
-          },
-          {
-            "team": "ARI",
-            "raw_rank": 29,
-            "adj_rank": 27
-          },
-          {
-            "team": "CIN",
-            "raw_rank": 4,
-            "adj_rank": 2
+            "adj_rank": 24
           },
           {
             "team": "BAL",
-            "raw_rank": 15,
-            "adj_rank": 16
+            "raw_rank": 17,
+            "adj_rank": 18
           }
         ]
       },
       "def": {
-        "moved": 22,
+        "moved": 19,
         "max_move": 5,
-        "mean_abs_move": 1.25,
+        "mean_abs_move": 1.125,
         "largest": [
           {
             "team": "ATL",
-            "raw_rank": 24,
-            "adj_rank": 19
-          },
-          {
-            "team": "CIN",
-            "raw_rank": 14,
+            "raw_rank": 23,
             "adj_rank": 18
           },
           {
-            "team": "DET",
-            "raw_rank": 19,
-            "adj_rank": 23
+            "team": "CIN",
+            "raw_rank": 22,
+            "adj_rank": 26
           },
           {
-            "team": "KC",
+            "team": "SF",
             "raw_rank": 4,
-            "adj_rank": 7
+            "adj_rank": 8
           },
           {
-            "team": "SEA",
-            "raw_rank": 5,
-            "adj_rank": 2
+            "team": "LA",
+            "raw_rank": 8,
+            "adj_rank": 5
+          },
+          {
+            "team": "CLE",
+            "raw_rank": 11,
+            "adj_rank": 13
           }
         ]
       }
@@ -459,14 +459,14 @@
       "seasons": 40
     },
     "through_week": {
-      "week": 14,
-      "recovered": 0.6667661859290738,
-      "slope": 0.6478161330503195,
-      "corr": 0.8169071066337186,
-      "sd_true": 0.017303821346591492,
-      "sd_estimated": 0.013722116677298812,
-      "rmse_raw": 0.04408447869042921,
-      "rmse_adjusted": 0.040761929065565604,
+      "week": 15,
+      "recovered": 0.6925795267788477,
+      "slope": 0.6689473379131324,
+      "corr": 0.8327334296950482,
+      "sd_true": 0.01662322509670098,
+      "sd_estimated": 0.013353687722181545,
+      "rmse_raw": 0.04262568768779447,
+      "rmse_adjusted": 0.03947557954758187,
       "seasons": 40
     },
     "full_season_at_forecast_lambda": {
@@ -533,9 +533,9 @@
         "last_game": "2026-02-08"
       },
       "pbp_2026.parquet": {
-        "rows": 36228,
+        "rows": 38996,
         "first_game": "2026-09-09",
-        "last_game": "2026-12-14"
+        "last_game": "2026-12-21"
       }
     },
     "libraries": {
@@ -544,7 +544,7 @@
       "numpy": "2.5.5",
       "duckdb": "1.5.6",
       "lightgbm": "4.7.0",
-      "scikit-learn": "1.9.1",
+      "scikit-learn": "1.10.0",
       "dbt-duckdb": "1.11.1"
     },
     "seeds": {}

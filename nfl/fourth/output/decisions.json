@@ -49,7 +49,7 @@
         "kick": 459,
         "toss-up": 2612
       },
-      "inputs": "d16fecb4406d749b7e1f5e76469e54a81132c0562b903d46baf9fa614a82e7d4"
+      "inputs": "b4da710bdfad25a4b871c5d9294e98767f0aa93ef65feeab0c244e588df758e6"
     },
     "2022": {
       "train_seasons": [
@@ -76,7 +76,7 @@
         "kick": 595,
         "toss-up": 2466
       },
-      "inputs": "0c9b681551e7379ec2d8036b022cc10d87491c841314b58c266eecbd79427ea7"
+      "inputs": "b9896cfb5e790788936dc4894f7ca2fe40b1ab17458a6a36e33ec2f03dd3ae06"
     },
     "2023": {
       "train_seasons": [
@@ -104,7 +104,7 @@
         "kick": 721,
         "toss-up": 2552
       },
-      "inputs": "eec7fc579295e80f3de84af7273004434e9e81940b223e0d25017ef4f6fa5041"
+      "inputs": "bdf33ba71adbc9d51ed45e106d8bad4f85699e06d080e4f7772fa8307d3230e7"
     },
     "2024": {
       "train_seasons": [
@@ -133,7 +133,7 @@
         "kick": 793,
         "toss-up": 2277
       },
-      "inputs": "53e0878b55581fd311ec34bd522f9178b92f861fb015e74a7c90b1d3d73991d0"
+      "inputs": "d2108e79d75403d404f6965f886f9eccb0fcb58154f318fe09f2602afd94e628"
     },
     "2025": {
       "train_seasons": [
@@ -163,7 +163,7 @@
         "kick": 740,
         "toss-up": 2221
       },
-      "inputs": "9e2130b5d9b3fc915f073fe8c6eaac95fa2b88e2952d55b2140facd9ad65ac1d"
+      "inputs": "5e7f3739e1c3e2a1eba3e474592836d994ed45c7622f323bd7aa7bb8b3c07105"
     },
     "2026": {
       "train_seasons": [
@@ -178,7 +178,7 @@
         2024,
         2025
       ],
-      "decisions": 2783,
+      "decisions": 2985,
       "bootstrap": 50,
       "p_block": 0.005017984812824726,
       "fg_snap": 18.0,
@@ -190,11 +190,11 @@
       },
       "kick_start": 69.058986814712,
       "calls": {
-        "go": 569,
-        "kick": 608,
-        "toss-up": 1606
+        "go": 624,
+        "kick": 643,
+        "toss-up": 1718
       },
-      "inputs": "a10531f99b2a08fd7d8af7ffdab571226e761fab92e44f5fc9d0d8652f7fc654"
+      "inputs": "49e1e0c5772a66897bafe8bd514940b03624e1a01f8441928b5a29a1417ac70a"
     }
   }
 }
