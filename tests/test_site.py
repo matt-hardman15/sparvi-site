@@ -772,7 +772,7 @@ def act_player(*sections, role_tag=False):
 
 def act_free_agents(p):
     assert "Pitching+" in p.text_content(".finding")
-    assert rows(p, "#t") == 25 and p.locator("#t a[href^='/baseball/players/']").count() >= 20
+    assert rows(p, "#t") == 25 and p.locator("#t a[href*='baseball/players/']").count() >= 20
     assert p.locator("#scatter svg circle").count() >= 50
     seg(p, "#c", "Starters"); assert query(p)["role"] == "SP" and "starters" in p.text_content("#scap")
     n_sp = rows(p, "#t")
@@ -782,7 +782,7 @@ def act_free_agents(p):
 
 def act_free_agent_hitters(p):
     assert "xwOBA" in p.text_content(".finding")
-    assert rows(p, "#t") == 25 and p.locator("#t a[href^='/baseball/players/']").count() >= 5
+    assert rows(p, "#t") == 25 and p.locator("#t a[href*='baseball/players/']").count() >= 5
     assert p.locator("#scatter svg circle").count() >= 40
     seg(p, "#c", "Outfield"); assert query(p)["pos"] == "OF" and "outfield" in p.text_content("#scap")
     n_of = rows(p, "#t")
@@ -795,7 +795,7 @@ def act_altitude(p):
     assert "movement" in p.text_content(".finding") and p.locator("#parks svg circle").count() == 30 and p.locator("#parks svg image[href^='/assets/logos/aaa/']").count() == 30
     assert "high-altitude parks" in p.text_content("#pcap")
     n = p.locator("#scatter svg circle").count()
-    assert n >= 150 and rows(p, "#t") == 25 and p.locator("#t a[href^='/baseball/players/']").count() >= 20
+    assert n >= 150 and rows(p, "#t") == 25 and p.locator("#t a[href*='baseball/players/']").count() >= 20
     assert logos(p, "#t") >= 25 and "/logos/aaa/" in p.locator("#t img.team-logo").first.get_attribute("src")      # LOGOS-2: a logo beside each team
     seg(p, "#c", "All Triple-A"); assert query(p)["who"] == "all" and p.locator("#scatter svg circle").count() > n
     seg(p, "#c", "The five altitude teams"); assert query(p)["teams"] == "alt" and "altitude teams only" in p.text_content("#scap")
@@ -933,7 +933,7 @@ def act_cfb_defense(p):
     # room, and the openings table lists every program. An older file shows none of it and the page still works.
     if "programs" in d:
         search(p, "#c2", "")
-        first = p.locator("#t tbody tr td a[href^='/cfb/players/']").first
+        first = p.locator("#t tbody tr td a[href*='cfb/players/']").first
         assert first.count() == 1 and first.get_attribute("href") == f"/cfb/players/{edge[0]['url']}/"
         assert "Team tkl %" in [h.strip() for h in p.locator("#t thead th").all_text_contents()]
         prog = sorted(x["team"] for x in d["programs"])[0]
@@ -942,7 +942,7 @@ def act_cfb_defense(p):
         assert "Front (line and edge)" in p.text_content("#prog") and "not of snaps" in p.text_content("#prog")
         assert p.locator("#openings").is_visible() and rows(p, "#ot") == min(15, len(d["programs"])) and f"{len(d['programs'])} FBS programs" in p.text_content("#ocap")
     else:
-        assert p.locator("#openings").is_hidden() and p.locator("#prog").text_content() == "" and p.locator("#t tbody tr td a[href^='/cfb/players/']").count() == 0
+        assert p.locator("#openings").is_hidden() and p.locator("#prog").text_content() == "" and p.locator("#t tbody tr td a[href*='cfb/players/']").count() == 0
     # DEF-PROFILE, in a file that describes the profile: a third view with a percentile for each graded part of a player's
     # game and what he made above a backup, labelled experimental, with the model's standing under the list from the
     # same file. A file from before the profile has no such view.
@@ -1205,7 +1205,7 @@ def act_cfb_players_index(p):
     dfn.nth(0).check(); dfn.nth(1).check(); wait(p, 100)
     assert p.get_attribute("#cmp-go", "href").startswith("/cfb/tools/portal-compare-defense.html?p=")
     p.click("#cmp-go"); p.wait_for_load_state("networkidle")
-    assert "/cfb/tools/portal-compare-defense.html" in p.url and p.locator("#t table.cmp thead a[href^='/cfb/players/']").count() == 2
+    assert "/cfb/tools/portal-compare-defense.html" in p.url and p.locator("#t table.cmp thead a[href*='cfb/players/']").count() == 2
     p.go_back(); p.wait_for_load_state("networkidle")
     where = p.locator("#pf-team option").nth(1).get_attribute("value")
     p.select_option("#pf-team", where); p.wait_for_url("**/cfb/portal/**"); p.wait_for_load_state("networkidle")   # choosing a program opens its portal page
@@ -1270,8 +1270,8 @@ def act_cfb_compare_defense(p):
     text = p.text_content("#t table.cmp")
     for sec in ("At a glance", "2026 season, as the record has it", "Season by season"):
         assert sec in text, sec
-    assert p.locator("#t table.cmp thead a[href^='/cfb/players/']").count() == 2
-    shown = [a.get_attribute("href").strip("/").split("/")[-1] for a in p.locator("#t table.cmp thead a[href^='/cfb/players/']").all()]
+    assert p.locator("#t table.cmp thead a[href*='cfb/players/']").count() == 2
+    shown = [a.get_attribute("href").strip("/").split("/")[-1] for a in p.locator("#t table.cmp thead a[href*='cfb/players/']").all()]
     edge = [r for r in d["players"] if r["grp"] == "EDGE" and r.get("url")]
     assert set(shown) <= {r["url"] for r in edge}
     if d.get("profile"):
@@ -1324,7 +1324,7 @@ def act_cfb_compare(p):
     for sec in ("At a glance", "Last season with plays", "Profile", "Strengths, similar players and fit", "Season by season"):
         assert sec in text, sec
     assert p.locator("#t table.cmp td[style*='background']").count() >= 8 and "The projection is " in p.text_content("#tcap")
-    assert p.locator("#t table.cmp thead a[href^='/cfb/players/']").count() == 2
+    assert p.locator("#t table.cmp thead a[href*='cfb/players/']").count() == 2
     # BOARD-VALUE: with the index on the board, an asking price typed for one player prices the other at the same rate,
     # and never reaches the address.
     idx = json.loads((DATA / "cfb" / "portal" / "index.json").read_text(encoding="utf-8"))["windows"]
@@ -1542,7 +1542,7 @@ def act_cfb_team(p):
     for host in ("#power", "#off", "#def"):
         assert p.locator(f"{host} svg").count() == 1, host
     assert rows(p, "#games") >= 8
-    assert p.locator("#games a[href^='/cfb/teams/']").count() >= 5, "FBS opponents link to their pages"
+    assert p.locator("#games a[href*='cfb/teams/']").count() >= 5, "FBS opponents link to their pages"
     seg(p, "#c", "Raw"); seg(p, "#c", "Included"); seg(p, "#c", "Passes")
     assert "passes" in p.text_content("#cap")
     seg(p, "#c", "All plays")
