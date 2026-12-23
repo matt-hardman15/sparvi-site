@@ -488,7 +488,10 @@ def main() -> int:
     idx = OUT / PREFIX / "index.html"
     index_rows.sort(key=lambda r: (last_name(r[0]), r[0].lower(), r[1]))
     if idx.exists():                                    # absent only in a partial render
-        idx.write_text(idx.read_text(encoding="utf-8").replace("ZZPLAYERINDEXZZ", index_html(index_rows)), encoding="utf-8", newline="\n")
+        page = idx.read_text(encoding="utf-8").replace("ZZPLAYERINDEXZZ", index_html(index_rows))
+        if "baseball-players" in HELD:                  # the list of a held group is held with it: noindex, so in no sitemap
+            page = page.replace("</head>", '<meta name="robots" content="noindex">\n</head>', 1)
+        idx.write_text(page, encoding="utf-8", newline="\n")
 
     # The shell isn't a page: drop it from Quarto's sitemap and search index.
     sm_path = OUT / "sitemap.xml"

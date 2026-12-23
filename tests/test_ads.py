@@ -40,7 +40,7 @@ def page(h1, body="", date=None, head="", kg=True):
 ARTICLE = ('<div class="finding"><p>Finding.</p></div>\n<div class="so-what"><ul><li>Do this.</li></ul></div>\n'
            + sec(1, EXPLORER) + sec(2) + sec(3) + sec(4, '<details class="method" id="method"><summary>Method</summary>'
                                                          + sec(9) + "</details>"))
-ABOUT = page("About Sparvi", "<p>Sparvi is a free, independent sports analytics site. It doesn’t run ads or sell anything.</p>\n", kg=False)
+ABOUT = page("About Sparvi", "<p>Sparvi is a free, independent sports analytics site. Every page is free to read, with no account and no paywall.</p>\n", kg=False)
 PRIVACY = page("Privacy", '<section id="ads" class="level2"><h2>Ads</h2>\n<p>There are no ads on Sparvi, and it uses no ad network.</p>\n</section>\n', kg=False)
 NOINDEX = '<meta name="robots" content="noindex">'
 LONG = "<p>" + "Words of text. " * 150 + "</p>\n"         # about 1,800 characters: over PAGE_MIN_CHARS, under PAGE_MID_CHARS
@@ -352,7 +352,7 @@ def test_build_fails_when_a_sentence_it_must_replace_is_missing(docs, rel, old):
 
 def test_the_page_sources_still_have_the_sentences():
     about, privacy = ((ROOT / "site" / f).read_text(encoding="utf-8") for f in ("about.qmd", "privacy/index.qmd"))
-    assert "It doesn't run ads or sell anything." in about and "\nThere are no ads on Sparvi, and it uses no ad network.\n" in privacy, \
+    assert "Every page is free to read, with no account and no paywall." in about and "run ads" not in about and "\nThere are no ads on Sparvi, and it uses no ad network.\n" in privacy, \
         "a page was reworded: update ads.COPY, or turning ads on fails the build"
 
 
@@ -424,7 +424,7 @@ def test_connected_writes_the_code_and_ads_txt_and_no_slot(docs):
 def test_connected_privacy_page_says_the_script_is_there(docs):
     A.run(docs, CONNECTED, TOOLS)
     text = re.sub(r"<!--.*?-->", "", read(docs, "about.html") + read(docs, "privacy/index.html"))
-    assert "It doesn’t run ads or sell anything." in text, "still true: no ad is shown"
+    assert "Every page is free to read, with no account and no paywall." in text and "run ads" not in text, "the About page says nothing about ads until one is shown"
     assert "no ad network" not in text
     assert ("<p>There are no ads on Sparvi yet. Google AdSense is reviewing the site before any ad is shown. During the "
             "review Google’s ad script loads on most pages (never on a baseball page) and shows nothing.") in text

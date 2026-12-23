@@ -89,13 +89,14 @@ VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "met
 NO_AD_CLASSES = {"finding", "so-what", "explorer", "controls", "mentioned-in", "keep-going", "static-first"}
 NO_AD_TAGS = {"details", "table", "figure", "nav", "svg", "form"}
 
-# The sentences that are true only without ads: (as rendered today, with ads on), the first on the About page and the
-# second on the privacy page (COPY_ON). The build fails if one is missing while ads are on, so a reworded page cannot go
+# The sentences ads change: (as rendered today, with ads on), the first on the About page and the second on the privacy
+# page (COPY_ON). The About page's sentence says nothing about ads until they are on (Dec 23 2026: "It doesn't run ads or sell
+# anything" was read by a reviewer of a site that had applied for them, and /staffs/ sells a service). The build fails if one is missing while ads are on, so a reworded page cannot go
 # on saying the site has none.
 ABOUT, PRIVACY = "about.html", "privacy/index.html"
 COPY_ON = (ABOUT, PRIVACY)
 COPY = [
-    ("It doesn’t run ads or sell anything.",
+    ("Every page is free to read, with no account and no paywall.",
      "It is free to read and is paid for by a small number of ads. An ad never sits inside a tool or beside its controls, and "
      "baseball pages carry none."),
     ("There are no ads on Sparvi, and it uses no ad network.</p>",

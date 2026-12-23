@@ -5,7 +5,7 @@ description: "Who runs Sparvi, what it covers, where the data comes from, how th
 pagetitle: "About Sparvi: data, methods, and contact"
 ---
 
-Sparvi is a free, independent sports analytics site. It doesn't run ads or sell anything.
+Sparvi is a free, independent sports analytics site. Every page is free to read, with no account and no paywall.
 
 The name is an acronym: Similarity, Production, Adjustment, Role, Value Index.
 
