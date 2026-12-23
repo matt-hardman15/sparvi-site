@@ -159,13 +159,13 @@
    "tool": "Portal board",
    "name": "entrant counts match the boards, and shares and percentiles are in range",
    "ok": true,
-   "detail": "2027: 704 entrants, 2026: 1,352 entrants"
+   "detail": "2027: 705 entrants, 2026: 1,352 entrants"
   },
   {
    "tool": "Portal board",
    "name": "announced players have a date, no filing and no destination, and the counts agree",
    "ok": true,
-   "detail": "2027: 65 announced, 2026: 0 announced"
+   "detail": "2027: 66 announced, 2026: 0 announced"
   },
   {
    "tool": "Portal board",
@@ -177,7 +177,7 @@
    "tool": "Portal board",
    "name": "seasons left is the eligibility clock minus seasons in college, only in windows under the rule",
    "ok": true,
-   "detail": "703 players with an estimate, 1 confirmed by hand"
+   "detail": "704 players with an estimate, 1 confirmed by hand"
   },
   {
    "tool": "Portal board",
@@ -207,31 +207,31 @@
    "tool": "Portal board",
    "name": "defenders are a listing: one row a player by group and name, with season counts a season can hold and no rank",
    "ok": true,
-   "detail": "1,021 defenders"
+   "detail": "1,023 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a defender's page fields and a program's defensive openings hold together: rooms, paths, shares one player can hold, season lines that add up",
    "ok": true,
-   "detail": "1,021 defenders"
+   "detail": "1,023 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a defender's profile holds together: who has one, rates that are his counts over the plays, percentiles only where graded, and the model's standing stated",
    "ok": true,
-   "detail": "847 defenders"
+   "detail": "849 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a program's need lists for defenders follow the stated rule: who is on a room's list, in what order, and against which level",
    "ok": true,
-   "detail": "678 defenders ordered"
+   "detail": "680 defenders ordered"
   },
   {
    "tool": "Portal board",
    "name": "a program's returning room holds together: nobody who is on the board, shares and ranges inside 0 to 1 and in order, recruits by name only, and the model's standing stated",
    "ok": true,
-   "detail": "3,196 players shown"
+   "detail": "3,195 players shown"
   },
   {
    "tool": "Portal board",
@@ -255,7 +255,7 @@
    "tool": "Portal board",
    "name": "player records match the board and the page registry",
    "ok": true,
-   "detail": "2,056 players in 2 window(s)"
+   "detail": "2,057 players in 2 window(s)"
   },
   {
    "tool": "Portal board",
@@ -285,7 +285,7 @@
    "tool": "Portal board",
    "name": "Nobody is listed as transferring on the strength of his name alone, unless someone has checked him",
    "ok": true,
-   "detail": "2027: 16 of 2,024 players linked by name alone, each reviewed; 2 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Iyioluwa Adekoya (EDGE at Murray State; the roster player is DL at McNeese, id 5154946); 2027: Caleb Sandstrom (EDGE at Appalachian State; the roster player is DL at App State, id 5155313)"
+   "detail": "2027: 16 of 2,027 players linked by name alone, each reviewed; 2 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Iyioluwa Adekoya (EDGE at Murray State; the roster player is DL at McNeese, id 5154946); 2027: Caleb Sandstrom (EDGE at Appalachian State; the roster player is DL at App State, id 5155313)"
   }
  ]
 }
