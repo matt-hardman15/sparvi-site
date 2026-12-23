@@ -1506,6 +1506,10 @@ def act_cfb_losses(p):
     p.locator("#c1 button", has_text="Wide receivers").click()
     assert "wide receiver targets" in p.text_content("#cap1")
     assert p.locator("#pl-levels li").count() == 2
+    # REV-22: where the losses sit, the programs that lost more than one room, and a row a conference
+    assert p.locator("#pl-positions li").count() == 4 and "have lost at least half" in p.text_content("#pl-positions")
+    assert "programs have lost nothing at these four positions" in p.text_content("#pl-rooms")
+    assert p.locator("#pl-conf-table tbody tr").count() >= 8
 
 
 def act_cfb_draft(p):

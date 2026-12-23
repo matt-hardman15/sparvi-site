@@ -65,6 +65,32 @@ image: thumb.png
 </script>
 ```
 
+## Where the losses sit
+
+```{=html}
+<div id="pl-positions"></div>
+```
+
+The four positions do not lose work the same way. A team's dropbacks usually belong to one player, so a starting quarterback's entry moves most of the share at once. Carries are split among several backs, and targets among more players still, so a single entry moves those shares by a smaller step. That is why a receiver room can lose several regulars and still show a smaller share than a team that lost one quarterback.
+
+Read the shares with that in mind. A large quarterback share says one job is open. A large running back or receiver share says several players left, which is a different problem: there are more spots to fill, and the players who stayed have less experience beside them.
+
+## Programs that lost more than one room
+
+```{=html}
+<div id="pl-rooms"></div>
+```
+
+A program on that list is rebuilding more than a depth chart. Its [portal page](/cfb/portal/) shows what it has added since, position by position, and the [portal board](/cfb/tools/portal-board.html) lists the entrants whose last offense was closest to its own. A program that has lost nothing here may still be losing players to graduation and the NFL draft, which these shares do not count.
+
+## Conference by conference
+
+```{=html}
+<div id="pl-confs"></div>
+```
+
+An average hides the spread inside a conference: a few programs that lost a quarterback can lift a conference's figure while most of its members have lost little. The count in the last column is the plainer number. The table at the top of the page, sorted by conference, shows each member.
+
 ## Power conferences and the Group of Five
 
 ```{=html}
@@ -81,6 +107,8 @@ These numbers move every day until the window closes. Each refresh of the portal
 **Data.** Transfer portal entries and last season's play-by-play from [CollegeFootballData.com](https://collegefootballdata.com), as used by the [portal board](/cfb/tools/portal-board.html). The page is rebuilt from the board's files each time they change.
 
 **Share of last season's work.** For each program, the share of last season's quarterback dropbacks, running back carries, wide receiver targets and tight end targets that belonged to players with a filed portal entry for the coming window. A player who has only said he will transfer is not counted until his entry is filed.
+
+**At least half.** A program has lost at least half at a position when players in the portal had half or more of that work last season. Where the page says half of the programs that lost some of a position's work lost a given share or more, that share is the median over those programs. The conference table averages over a conference's programs, counting those that have lost nothing as zero, and leaves out a conference with fewer than four programs.
 
 **Levels.** Power conferences are the ACC, Big Ten, Big 12 and SEC, with Notre Dame; every other FBS program is counted with the Group of Five. A program has lost its quarterback when players in the portal had at least half of its dropbacks.
 
