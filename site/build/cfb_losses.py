@@ -168,15 +168,16 @@ def confs_html(doc: dict) -> str:
         lead = (f"<p>{e(a['conf'])} programs have lost the most on average across the four positions, and {e(b['conf'])} programs the "
                 f"least: {a['qb_lost']} of {a['n']} {e(a['conf'])} programs have lost their quarterback, against {b['qb_lost']} of "
                 f"{b['n']} {e(b['conf'])} programs.</p>")
-    head = "".join(f"<th>{e(POS_PLURAL[k])}</th>" for k in POS)
+    head = "".join(f'<th title="{e(POS_PLURAL[k])}">{k}</th>' for k in POS)
     body = "".join(
         f"<tr><td class=l>{e(c['conf'])}</td><td>{c['n']}</td>" + "".join(f"<td>{pct(c['mean'][k])}</td>" for k in POS)
         + f"<td>{c['qb_lost']}</td></tr>" for c in C)
     return (lead + '<div class="s-table-wrap"><table class="s-table static" id="pl-conf-table"><thead><tr><th class=l>Conference</th>'
-            f"<th>Programs</th>{head}<th>Lost their quarterback</th></tr></thead><tbody>{body}</tbody></table></div>"
+            f"<th>Teams</th>{head}<th>QB lost</th></tr></thead><tbody>{body}</tbody></table></div>"
             '<p class="caption">Each cell is the average, over a conference\'s programs, of the share of last season\'s work held by '
             "players now in the portal: dropbacks for quarterbacks, carries for running backs, targets for wide receivers and tight "
-            f"ends. Conferences with fewer than {MIN_CONF} programs are not shown. Most lost first.</p>")
+            f"ends. QB lost is the number of its programs that have lost their quarterback. Conferences with fewer than {MIN_CONF} "
+            "programs are not shown. Most lost first.</p>")
 
 
 def rooms_html(doc: dict) -> str:
