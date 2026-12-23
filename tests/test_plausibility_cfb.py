@@ -454,6 +454,9 @@ def test_defender_listing_problems_fail(root):
     with_line = next(i for i, r in enumerate(fresh["players"]) if r.get("tkl") and r.get("solo") is not None)
     assert doctored(lambda d: d["players"][with_line].update(solo=d["players"][with_line]["tkl"] + 5))      # more solo tackles than tackles
     assert doctored(lambda d: d["players"][with_line].update(sack=40.0, tfl=45.0))                           # a season nobody has had
+    # PORTAL-SACK-TFL: the source has a few lines with more sacks than tackles for loss; a listing full of them is a column read as another
+    assert not doctored(lambda d: d["players"][with_line].update(sack=0.5, tfl=0.0))
+    assert doctored(lambda d: [r.update(sack=r["tfl"] + 1.0) for r in d["players"] if r.get("tfl") is not None])
     assert doctored(lambda d: d["players"].reverse())                                                        # not by group and name
     assert doctored(lambda d: d["players"][0].update(rank=1))                                                # a grade
     assert doctored(lambda d: next(r for r in d["players"] if r["lvl"] == "FCS").update(g=2))                # an FCS team's partial schedule as a divisor

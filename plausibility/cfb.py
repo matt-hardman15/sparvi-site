@@ -219,6 +219,12 @@ RANGE_HELD = 0.15
 # Defenders' season counts (BOARD-DEFENSE): above anything a college season has held. The FBS records are about 190
 # tackles, 24 sacks and 14 interceptions in a season; the bounds leave room and still catch a column read as another.
 DEF_MAX = {"tkl": 220, "sack": 30, "int": 16}
+# A sack is a tackle for loss, but the source's season lines do not always say so: in its 2016 to 2026 files 77 of
+# 89,867 defenders' seasons credit more sacks than tackles for loss (20 of 7,652 in 2017, the most; 3 of 12,458 in 2026,
+# by up to eight sacks). On Dec 22 2026 one such entrant (half a sack, no tackle for loss) stopped the board for a day
+# (PORTAL-SACK-TFL). So the rule is a share of the listing, not every row: a few is the source, many is a column read
+# as another.
+DEF_SACK_OVER_TFL = 0.01
 # A defender's share of his team's tackles or of its disruption (DEF-PAGES). Among the Dec 5 2026 entrants from FBS teams
 # the largest were 15.6% of a team's tackles and 12.5% of its disruption; a team's leading tackler is rarely above a
 # sixth of its total. The bound leaves room for a star and still catches a share taken within a room or a partial schedule.
@@ -715,12 +721,15 @@ def portal(suite: Suite) -> None:
                 break
         if ann and w.get("opens") and d["as_of"][:7] > w["opens"]:
             dv.append(f"{w['window']}: {len(ann)} defenders still only 'announced' as of {d['as_of']}, after the window")
+        over = sum(1 for r in d["players"] if r.get("sack") is not None and r.get("tfl") is not None and r["sack"] > r["tfl"])
+        if over > DEF_SACK_OVER_TFL * len(d["players"]):
+            dv.append(f"{w['window']}: {over} of {len(d['players'])} defenders have more sacks than tackles for loss")
         for r in d["players"]:
             n_dv += 1
             c = {k: r.get(k) for k in ("tkl", "solo", "tfl", "sack", "hur", "pd", "int")}
             have = {k: v for k, v in c.items() if v is not None}
             bad = (any(v < 0 for v in have.values()) or have.get("tkl", 0) > DEF_MAX["tkl"] or have.get("sack", 0) > DEF_MAX["sack"]
-                   or have.get("int", 0) > DEF_MAX["int"] or have.get("solo", 0) > have.get("tkl", 1e9) or have.get("sack", 0) > have.get("tfl", 1e9)
+                   or have.get("int", 0) > DEF_MAX["int"] or have.get("solo", 0) > have.get("tkl", 1e9)
                    or (r.get("g") is not None and not (1 <= r["g"] <= 16)) or (r["lvl"] == "FCS" and r.get("g") is not None)
                    or r["lvl"] not in ("Power", "G5", "FCS") or any(k in r for k in ("rank", "fit", "proj", "pct")))
             if bad:
@@ -746,6 +755,10 @@ def portal(suite: Suite) -> None:
             continue
         if d.get("rooms") != ["DL", "LB", "DB"]:
             dp.append(f"{w['window']}: rooms are {d.get('rooms')}")
+        every = [x for r in d["players"] for x in r.get("seasons") or []]
+        over = sum(1 for x in every if x["sack"] > x["tfl"])
+        if over > DEF_SACK_OVER_TFL * len(every):
+            dp.append(f"{w['window']}: {over} of {len(every)} season lines have more sacks than tackles for loss")
         for r in d["players"]:
             n_dp += 1
             lines = r.get("seasons")
@@ -755,7 +768,7 @@ def portal(suite: Suite) -> None:
                    or (r["lvl"] == "FCS" and (r.get("tsh") is not None or r.get("hsh") is not None))
                    or [x["season"] for x in lines] != sorted(x["season"] for x in lines) or any(x["season"] >= w["window"] for x in lines)
                    or any(x["tkl"] < 0 or x["tkl"] > DEF_MAX["tkl"] or x["sack"] > DEF_MAX["sack"] or x["int"] > DEF_MAX["int"] or x["solo"] > x["tkl"]
-                          or x["sack"] > x["tfl"] or (x.get("g") is not None and not (1 <= x["g"] <= 16)) for x in lines)
+                          or (x.get("g") is not None and not (1 <= x["g"] <= 16)) for x in lines)
                    or (r.get("tkl") is not None and abs(sum(x["tkl"] for x in last) - r["tkl"]) > 0.11))
             if bad:
                 dp.append(f"{w['window']}: {r['name']} ({r['grp']}, room {r.get('room')}, {r.get('url')}) has shares {r.get('tsh')}, {r.get('hsh')} and lines {lines}")
