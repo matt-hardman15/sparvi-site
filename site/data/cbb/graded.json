@@ -1,11 +1,11 @@
 {
  "season": 2027,
  "first": "2026-11-26",
- "through": "2026-12-21",
- "games": 696,
- "days": 20,
- "forecasts": 801,
- "pending": 105,
+ "through": "2026-12-22",
+ "games": 762,
+ "days": 21,
+ "forecasts": 810,
+ "pending": 48,
  "voided": 0,
  "versions": [
   "1.0.0"
@@ -17,34 +17,34 @@
    "key": "all",
    "group": "all",
    "label": "All games",
-   "games": 696,
-   "days": 20,
+   "games": 762,
+   "days": 21,
    "thin": false,
-   "mae": 9.62,
-   "mae_ratings": 9.717,
-   "mae_prior": 10.805,
-   "mae_home": 13.676,
+   "mae": 9.606,
+   "mae_ratings": 9.72,
+   "mae_prior": 10.8,
+   "mae_home": 13.851,
    "edge_ratings": {
-    "est": 0.097,
-    "lo": 0.011,
-    "hi": 0.211
+    "est": 0.114,
+    "lo": 0.036,
+    "hi": 0.22
    },
    "edge_prior": {
-    "est": 1.184,
-    "lo": 0.882,
-    "hi": 1.524
+    "est": 1.194,
+    "lo": 0.907,
+    "hi": 1.508
    },
    "edge_home": {
-    "est": 4.055,
-    "lo": 3.062,
-    "hi": 5.486
+    "est": 4.245,
+    "lo": 3.197,
+    "hi": 5.514
    },
-   "bias": -0.368,
-   "inside80": 0.766,
-   "fav_won": 0.749,
-   "p_fav": 0.767,
-   "log_loss": 0.464,
-   "total_mae": 13.789
+   "bias": -0.593,
+   "inside80": 0.768,
+   "fav_won": 0.753,
+   "p_fav": 0.77,
+   "log_loss": 0.46,
+   "total_mae": 13.638
   },
   {
    "key": "2026-11",
@@ -83,137 +83,137 @@
    "key": "2026-12",
    "group": "month",
    "label": "December 2026",
-   "games": 612,
-   "days": 17,
+   "games": 678,
+   "days": 18,
    "thin": false,
-   "mae": 9.594,
-   "mae_ratings": 9.713,
-   "mae_prior": 10.813,
-   "mae_home": 13.832,
+   "mae": 9.58,
+   "mae_ratings": 9.716,
+   "mae_prior": 10.806,
+   "mae_home": 14.014,
    "edge_ratings": {
-    "est": 0.119,
-    "lo": 0.029,
-    "hi": 0.255
+    "est": 0.136,
+    "lo": 0.049,
+    "hi": 0.259
    },
    "edge_prior": {
-    "est": 1.22,
-    "lo": 0.878,
-    "hi": 1.617
+    "est": 1.227,
+    "lo": 0.927,
+    "hi": 1.6
    },
    "edge_home": {
-    "est": 4.239,
-    "lo": 3.135,
-    "hi": 5.805
+    "est": 4.435,
+    "lo": 3.343,
+    "hi": 5.855
    },
-   "bias": -0.708,
-   "inside80": 0.771,
-   "fav_won": 0.757,
-   "p_fav": 0.77,
-   "log_loss": 0.455,
-   "total_mae": 13.811
+   "bias": -0.928,
+   "inside80": 0.773,
+   "fav_won": 0.761,
+   "p_fav": 0.774,
+   "log_loss": 0.452,
+   "total_mae": 13.639
   },
   {
    "key": "non-conference",
    "group": "type",
    "label": "Non-conference games",
-   "games": 590,
-   "days": 20,
+   "games": 648,
+   "days": 21,
    "thin": false,
-   "mae": 9.654,
-   "mae_ratings": 9.767,
-   "mae_prior": 10.879,
-   "mae_home": 13.981,
+   "mae": 9.662,
+   "mae_ratings": 9.792,
+   "mae_prior": 10.889,
+   "mae_home": 14.219,
    "edge_ratings": {
-    "est": 0.112,
-    "lo": 0.02,
-    "hi": 0.229
+    "est": 0.131,
+    "lo": 0.045,
+    "hi": 0.247
    },
    "edge_prior": {
-    "est": 1.224,
-    "lo": 0.91,
-    "hi": 1.541
+    "est": 1.227,
+    "lo": 0.929,
+    "hi": 1.516
    },
    "edge_home": {
-    "est": 4.326,
-    "lo": 3.296,
-    "hi": 5.78
+    "est": 4.557,
+    "lo": 3.491,
+    "hi": 5.854
    },
-   "bias": -0.441,
-   "inside80": 0.771,
-   "fav_won": 0.753,
-   "p_fav": 0.78,
-   "log_loss": 0.447,
-   "total_mae": 13.982
+   "bias": -0.682,
+   "inside80": 0.772,
+   "fav_won": 0.758,
+   "p_fav": 0.784,
+   "log_loss": 0.444,
+   "total_mae": 13.903
   },
   {
    "key": "conference",
    "group": "type",
    "label": "Conference games",
-   "games": 106,
-   "days": 14,
+   "games": 114,
+   "days": 16,
    "thin": false,
-   "mae": 9.431,
-   "mae_ratings": 9.442,
-   "mae_prior": 10.393,
-   "mae_home": 11.977,
+   "mae": 9.287,
+   "mae_ratings": 9.306,
+   "mae_prior": 10.293,
+   "mae_home": 11.759,
    "edge_ratings": {
-    "est": 0.011,
-    "lo": -0.27,
-    "hi": 0.422
+    "est": 0.018,
+    "lo": -0.241,
+    "hi": 0.402
    },
    "edge_prior": {
-    "est": 0.962,
-    "lo": -0.13,
-    "hi": 2.37
+    "est": 1.006,
+    "lo": -0.065,
+    "hi": 2.296
    },
    "edge_home": {
-    "est": 2.546,
-    "lo": 1.355,
-    "hi": 4.325
+    "est": 2.471,
+    "lo": 1.342,
+    "hi": 4.155
    },
-   "bias": 0.04,
-   "inside80": 0.736,
-   "fav_won": 0.726,
-   "p_fav": 0.695,
-   "log_loss": 0.557,
-   "total_mae": 12.716
+   "bias": -0.083,
+   "inside80": 0.746,
+   "fav_won": 0.728,
+   "p_fav": 0.691,
+   "log_loss": 0.554,
+   "total_mae": 12.127
   }
  ],
  "calibration": [
   {
    "lo": 0.5,
    "hi": 0.6,
-   "games": 131,
+   "games": 144,
    "predicted": 0.548,
-   "won": 0.489
+   "won": 0.493
   },
   {
    "lo": 0.6,
    "hi": 0.7,
-   "games": 138,
+   "games": 145,
    "predicted": 0.653,
-   "won": 0.638
+   "won": 0.648
   },
   {
    "lo": 0.7,
    "hi": 0.8,
-   "games": 127,
+   "games": 135,
    "predicted": 0.746,
-   "won": 0.724
+   "won": 0.711
   },
   {
    "lo": 0.8,
    "hi": 0.9,
-   "games": 114,
-   "predicted": 0.85,
-   "won": 0.833
+   "games": 125,
+   "predicted": 0.848,
+   "won": 0.848
   },
   {
    "lo": 0.9,
    "hi": 1.0,
-   "games": 186,
-   "predicted": 0.969,
-   "won": 0.978
+   "games": 213,
+   "predicted": 0.97,
+   "won": 0.972
   }
  ],
  "by_day": [
@@ -447,27 +447,39 @@
   },
   {
    "date": "2026-12-21",
-   "games": 17,
-   "mae": 10.43,
+   "games": 47,
+   "mae": 9.628,
    "to_date": {
-    "games": 696,
-    "mae": 9.62,
-    "mae_ratings": 9.717,
-    "mae_prior": 10.805,
-    "mae_home": 13.676
+    "games": 726,
+    "mae": 9.602,
+    "mae_ratings": 9.706,
+    "mae_prior": 10.803,
+    "mae_home": 13.726
+   }
+  },
+  {
+   "date": "2026-12-22",
+   "games": 36,
+   "mae": 9.682,
+   "to_date": {
+    "games": 762,
+    "mae": 9.606,
+    "mae_ratings": 9.72,
+    "mae_prior": 10.8,
+    "mae_home": 13.851
    }
   }
  ],
  "market": {
-  "games": 696,
-  "days": 20,
+  "games": 762,
+  "days": 21,
   "share": 1.0,
-  "mae_line": 9.293,
-  "mae": 9.62,
+  "mae_line": 9.26,
+  "mae": 9.606,
   "forecast_minus_line": {
-   "est": 0.327,
-   "lo": 0.192,
-   "hi": 0.448
+   "est": 0.346,
+   "lo": 0.215,
+   "hi": 0.456
   }
  },
  "season_label": "2026–27",

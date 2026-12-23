@@ -33,13 +33,13 @@
    "tool": "Basketball team ratings",
    "name": "Net ratings spread like team strength does (4 to 25 points per 100 possessions)",
    "ok": true,
-   "detail": "sd 15.4 (allowed 4 to 25)"
+   "detail": "sd 15.5 (allowed 4 to 25)"
   },
   {
    "tool": "Basketball team ratings",
    "name": "No team is implausibly far from average",
    "ok": true,
-   "detail": "largest net 48.6"
+   "detail": "largest net 48.5"
   },
   {
    "tool": "Basketball team ratings",
@@ -75,7 +75,7 @@
    "tool": "Basketball team pages",
    "name": "Every player's season line is one he could have, and a team's players score what the team scored",
    "ok": true,
-   "detail": "5,318 players through 2026-12-21"
+   "detail": "5,335 players through 2026-12-22"
   },
   {
    "tool": "Basketball team pages",
@@ -87,7 +87,7 @@
    "tool": "Basketball team pages",
    "name": "A player's height, weight, jersey and hometown are ones a player could have",
    "ok": true,
-   "detail": "3,404 players"
+   "detail": "3,448 players"
   },
   {
    "tool": "Basketball team pages",
@@ -99,7 +99,7 @@
    "tool": "Basketball matchup tool",
    "name": "The league terms are basketball-sized (efficiency 90 to 120, tempo 60 to 76, margin spread 7 to 16)",
    "ok": true,
-   "detail": "{'efficiency': 107.402, 'tempo': 68.449, 'home_court': 2.206, 'margin_sd': 11.51}"
+   "detail": "{'efficiency': 107.379, 'tempo': 68.435, 'home_court': 2.241, 'margin_sd': 11.51}"
   },
   {
    "tool": "Basketball matchup tool",
@@ -111,7 +111,7 @@
    "tool": "Basketball team ratings",
    "name": "Home court is worth between 1 and 6 points",
    "ok": true,
-   "detail": "points 3.0 (allowed 1 to 6)"
+   "detail": "points 3.1 (allowed 1 to 6)"
   },
   {
    "tool": "Basketball team ratings",
@@ -129,7 +129,7 @@
    "tool": "Basketball team ratings",
    "name": "The AP poll's date is not after the ratings' date by more than two days",
    "ok": true,
-   "detail": "2026-12-21 against 2026-12-21"
+   "detail": "2026-12-21 against 2026-12-22"
   },
   {
    "tool": "Basketball team ratings",
@@ -141,19 +141,19 @@
    "tool": "Today's basketball games",
    "name": "Today's games are from the same morning as the ratings",
    "ok": true,
-   "detail": "2026-12-22 against 2026-12-21"
+   "detail": "2026-12-23 against 2026-12-22"
   },
   {
    "tool": "Today's basketball games",
    "name": "Each game's range holds its forecast, and the chance favors the same team",
    "ok": true,
-   "detail": "75 today, 33 resolved"
+   "detail": "9 today, 47 resolved"
   },
   {
    "tool": "Today's basketball games",
    "name": "Every resolved game has a basketball score",
    "ok": true,
-   "detail": "2026-12-20"
+   "detail": "2026-12-21"
   },
   {
    "tool": "Three-point luck article",
@@ -165,7 +165,7 @@
    "tool": "Three-point luck article",
    "name": "The three-point file is as recent as the ratings (within three days)",
    "ok": true,
-   "detail": "2026-12-21 against 2026-12-21"
+   "detail": "2026-12-22 against 2026-12-22"
   },
   {
    "tool": "Three-point luck article",
@@ -207,7 +207,7 @@
    "tool": "Three-point luck article",
    "name": "No team has more than 16 points a game from three-point luck",
    "ok": true,
-   "detail": "largest 12.1 (allowed 0 to 16)"
+   "detail": "largest 10.1 (allowed 0 to 16)"
   },
   {
    "tool": "Three-point luck article",
@@ -219,7 +219,7 @@
    "tool": "Three-point luck article",
    "name": "Teams are listed from most helped to most hurt",
    "ok": true,
-   "detail": "12.12 to -8.11"
+   "detail": "10.1 to -8.28"
   },
   {
    "tool": "Three-point luck article",
@@ -243,7 +243,7 @@
    "tool": "Basketball forecast record",
    "name": "Every graded game is counted once in each breakdown",
    "ok": true,
-   "detail": "696 games on 20 days, 105 pending"
+   "detail": "762 games on 21 days, 48 pending"
   },
   {
    "tool": "Basketball forecast record",
@@ -255,7 +255,7 @@
    "tool": "Basketball forecast record",
    "name": "The running record ends at the overall record, on the last graded day",
    "ok": true,
-   "detail": "2026-11-26 to 2026-12-21"
+   "detail": "2026-11-26 to 2026-12-22"
   },
   {
    "tool": "Basketball forecast record",
@@ -279,37 +279,37 @@
    "tool": "Basketball forecast record",
    "name": "The forecast's average miss is basketball-sized (6.5 to 13 points)",
    "ok": true,
-   "detail": "miss 9.62 (allowed 6.5 to 13)"
+   "detail": "miss 9.61 (allowed 6.5 to 13)"
   },
   {
    "tool": "Basketball forecast record",
    "name": "The 80% range holds between 65% and 92% of results",
    "ok": true,
-   "detail": "share 0.766 (allowed 0.65 to 0.92)"
+   "detail": "share 0.768 (allowed 0.65 to 0.92)"
   },
   {
    "tool": "Basketball forecast record",
    "name": "The closing line's average is over graded games only, and is a line's (7 to 12 points)",
    "ok": true,
-   "detail": "696 games, 9.293"
+   "detail": "762 games, 9.26"
   },
   {
    "tool": "Basketball forecast record",
    "name": "The record is graded up to within a week of the ratings",
    "ok": true,
-   "detail": "2026-12-21 against 2026-12-21"
+   "detail": "2026-12-22 against 2026-12-22"
   },
   {
    "tool": "Basketball matchup tool lines",
    "name": "Each line is basketball-sized, for a coming game between two rated teams, once",
    "ok": true,
-   "detail": "65 games"
+   "detail": "9 games"
   },
   {
    "tool": "Basketball matchup tool lines",
    "name": "The lines are from the same morning as the ratings",
    "ok": true,
-   "detail": "2026-12-22 against 2026-12-21"
+   "detail": "2026-12-23 against 2026-12-22"
   },
   {
    "tool": "Tempo article",
@@ -447,7 +447,7 @@
    "tool": "Conference title races",
    "name": "The races are from the same morning as the ratings",
    "ok": true,
-   "detail": "2026-12-22 against 2026-12-21"
+   "detail": "2026-12-23 against 2026-12-22"
   },
   {
    "tool": "Conference title races",
