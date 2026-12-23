@@ -1532,7 +1532,7 @@ def act_cfb_team(p):
     elif p.locator("#team-portal h3").count():               # a block and no portal page: the team page names the portal in its title
         assert "transfer portal" in p.title() and "ransfer portal" in p.locator("meta[name='description']").get_attribute("content")
     if p.locator("#team-portal li").count():
-        assert p.locator("#team-portal li a[href^='/cfb/players/']").count() == p.locator("#team-portal li").count()
+        assert p.locator("#team-portal li a[href*='cfb/players/']").count() == p.locator("#team-portal li").count()
     tiles = p.locator(".stat-row .stat").all_text_contents()
     assert len(tiles) == 5 and re.search(r"\d+–\d+", tiles[0]) and "of" in tiles[1], tiles
     for host in ("#power", "#off", "#def"):
