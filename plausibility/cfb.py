@@ -1214,7 +1214,43 @@ def transfer_roster(suite: Suite) -> None:
     suite.check(ROSTER, "Each team's work adds up by source, ranks follow ratings, and the academies have no transfers", not bad, bad[0] if bad else f"{len(d['teams'])} teams")
 
 
+POLLS_FILE = "site/data/cfb/polls.json"
+
+
+def poll_season_problems(doc: dict, n_games: int | None) -> list[str]:
+    """What is wrong with the poll comparison's season table (REV-22). The seasons are consecutive, one row each; a season
+    has 120 to 260 games with a ranked team from week 5 on (162 to 201 in 2014 to 2025; 2020 was the short one); the poll
+    and the power rating each call 60% to 90% of them (69% to 82% in those seasons), since a ranked team mostly beats an
+    unranked one; disagreements are no more than a quarter of a season's games (7% to 14%); and the seasons add up to
+    the count the article prints."""
+    bad, rows = [], doc.get("by_season") or []
+    first, last = doc.get("seasons") or [None, None]
+    if [r.get("season") for r in rows] != list(range(first or 0, (last or -1) + 1)):
+        bad.append("the seasons are not consecutive, one row each")
+    for r in rows:
+        if not 120 <= r["n"] <= 260:
+            bad.append(f"{r['season']}: {r['n']} games")
+        if not (0.60 <= r["ap_right"] <= 0.90 and 0.60 <= r["power_right"] <= 0.90):
+            bad.append(f"{r['season']}: poll right {r['ap_right']:.3f}, power rating right {r['power_right']:.3f}")
+        d, share = r["n_disagree"], r["power_right_when_disagree"]
+        if not 0 <= d <= 0.25 * r["n"] or (share is None) != (d == 0) or (share is not None and not 0 <= share <= 1):
+            bad.append(f"{r['season']}: {d} disagreements, power rating right in {share}")
+    if n_games is not None and sum(r["n"] for r in rows) != n_games:
+        bad.append(f"the seasons have {sum(r['n'] for r in rows)} games, the article says {n_games}")
+    return bad
+
+
+def poll_seasons(suite: Suite) -> None:
+    doc = suite.load(POLLS_FILE)
+    prose = suite.path("site/_generated/cfb.yml").read_text(encoding="utf-8")
+    m = re.search(r'pl_n_games: "([\d,]+)"', prose)
+    bad = poll_season_problems(doc, int(m[1].replace(",", "")) if m else None)
+    suite.check(RATINGS, "The poll comparison's seasons are whole, believable and add up to the article's count", not bad and bool(m),
+                bad[0] if bad else f"{len(doc['by_season'])} seasons" if m else "pl_n_games is not in cfb.yml")
+
+
 def run(suite: Suite) -> None:
+    poll_seasons(suite)
     transfer_price(suite)
     transfer_roster(suite)
     ratings(suite)

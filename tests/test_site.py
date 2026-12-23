@@ -1132,6 +1132,9 @@ def act_cfb_article(p):
     assert p.locator("#scatter svg circle").count() >= 20
     select(p, "#c", "Season", "2024"); wait(p, 500)
     assert "the bowls" in p.text_content("#scap")
+    # REV-22: a row a season, and the splits' numbers are filled
+    assert p.locator("#pl-seasons tbody tr").count() >= 12 and "%" in p.text_content("#pl-seasons tbody tr >> nth=0")
+    assert "?meta" not in p.text_content("main") and "That is a coin flip." in p.text_content("main")
 
 
 def act_cfb_players_index(p):
