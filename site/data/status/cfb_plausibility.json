@@ -159,31 +159,31 @@
    "tool": "Portal board",
    "name": "entrant counts match the boards, and shares and percentiles are in range",
    "ok": true,
-   "detail": "2027: 709 entrants, 2026: 1,352 entrants"
+   "detail": "2027: 715 entrants, 2026: 1,352 entrants"
   },
   {
    "tool": "Portal board",
    "name": "announced players have a date, no filing and no destination, and the counts agree",
    "ok": true,
-   "detail": "2027: 70 announced, 2026: 0 announced"
+   "detail": "2027: 72 announced, 2026: 0 announced"
   },
   {
    "tool": "Portal board",
    "name": "every similar player's level is Power, G5 or FCS, none is left out, and none is below the entrant's own level",
    "ok": true,
-   "detail": "2,370 similar players with a level"
+   "detail": "2,379 similar players with a level"
   },
   {
    "tool": "Portal board",
    "name": "seasons left is the eligibility clock minus seasons in college, only in windows under the rule",
    "ok": true,
-   "detail": "708 players with an estimate, 1 confirmed by hand"
+   "detail": "714 players with an estimate, 1 confirmed by hand"
   },
   {
    "tool": "Portal board",
    "name": "the value index is on a stated scale, inside its range, and its total over seasons left adds up",
    "ok": true,
-   "detail": "377 players with an index"
+   "detail": "380 players with an index"
   },
   {
    "tool": "Portal board",
@@ -201,37 +201,37 @@
    "tool": "Portal board",
    "name": "yards rebuilt from the fit model's share carry that share, and the board says how their range has held",
    "ok": true,
-   "detail": "12,145 players on both of a program's lists"
+   "detail": "12,159 players on both of a program's lists"
   },
   {
    "tool": "Portal board",
    "name": "defenders are a listing: one row a player by group and name, with season counts a season can hold and no rank",
    "ok": true,
-   "detail": "1,032 defenders"
+   "detail": "1,038 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a defender's page fields and a program's defensive openings hold together: rooms, paths, shares one player can hold, season lines that add up",
    "ok": true,
-   "detail": "1,032 defenders"
+   "detail": "1,038 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a defender's profile holds together: who has one, rates that are his counts over the plays, percentiles only where graded, and the model's standing stated",
    "ok": true,
-   "detail": "856 defenders"
+   "detail": "859 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a program's need lists for defenders follow the stated rule: who is on a room's list, in what order, and against which level",
    "ok": true,
-   "detail": "684 defenders ordered"
+   "detail": "685 defenders ordered"
   },
   {
    "tool": "Portal board",
    "name": "a program's returning room holds together: nobody who is on the board, shares and ranges inside 0 to 1 and in order, recruits by name only, and the model's standing stated",
    "ok": true,
-   "detail": "3,191 players shown"
+   "detail": "3,190 players shown"
   },
   {
    "tool": "Portal board",
@@ -243,7 +243,7 @@
    "tool": "Portal board",
    "name": "offensive linemen are listed by name with roster lines a lineman could have, and nothing that reads as a statistic or a grade",
    "ok": true,
-   "detail": "268 offensive linemen"
+   "detail": "270 offensive linemen"
   },
   {
    "tool": "Portal board",
@@ -255,7 +255,7 @@
    "tool": "Portal board",
    "name": "player records match the board and the page registry",
    "ok": true,
-   "detail": "2,061 players in 2 window(s)"
+   "detail": "2,067 players in 2 window(s)"
   },
   {
    "tool": "Portal board",
@@ -273,19 +273,19 @@
    "tool": "Portal board",
    "name": "a projected percentile sits inside its range, on a board that says how the range has held",
    "ok": true,
-   "detail": "3,448 projected components"
+   "detail": "3,480 projected components"
   },
   {
    "tool": "Portal board",
    "name": "every registered player keeps a page: on the board, kept after he left it, or excluded with where his address goes",
    "ok": true,
-   "detail": "3 kept after leaving the board, 2 excluded"
+   "detail": "4 kept after leaving the board, 2 excluded"
   },
   {
    "tool": "Portal board",
    "name": "Nobody is listed as transferring on the strength of his name alone, unless someone has checked him",
    "ok": true,
-   "detail": "2027: 16 of 2,040 players linked by name alone, each reviewed; 3 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Ryder Treadway (WR at Connecticut; the roster player is WR at UConn, id 5228882); 2027: Iyioluwa Adekoya (EDGE at Murray State; the roster player is DL at McNeese, id 5154946); 2027: Caleb Sandstrom (EDGE at Appalachian State; the roster player is DL at App State, id 5155313)"
+   "detail": "2027: 16 of 2,054 players linked by name alone, each reviewed; 2 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Ryder Treadway (WR at Connecticut; the roster player is WR at UConn, id 5228882); 2027: Iyioluwa Adekoya (EDGE at Murray State; the roster player is DL at McNeese, id 5154946)"
   }
  ]
 }

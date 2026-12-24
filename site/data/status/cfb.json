@@ -1,13 +1,13 @@
 {
  "sport": "cfb",
- "ok": true,
+ "ok": false,
  "data_through": {
   "season": 2026,
   "week": 15,
   "last_game": "2026-12-21"
  },
  "n_checks": 1067,
- "n_failed": 0,
+ "n_failed": 1,
  "rows": {
   "announced_2027": 1155,
   "declared_2027": 336,
@@ -2388,8 +2388,8 @@
   },
   {
    "name": "games_2026: results are current",
-   "ok": true,
-   "detail": ""
+   "ok": false,
+   "detail": "1 games played by 2026-12-21 without a result"
   },
   {
    "name": "roster_2014: columns and types",
@@ -5044,7 +5044,7 @@
   {
    "name": "announced_2027: row count",
    "ok": true,
-   "detail": "1,155 rows (last accepted 1,146)"
+   "detail": "1,166 rows (last accepted 1,155)"
   },
   {
    "name": "announced_2027: one row per source + source_id",
