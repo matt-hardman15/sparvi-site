@@ -276,14 +276,14 @@
    "season": 2026,
    "week": 16,
    "n_teams": 138,
-   "sd_power": 11.049193572198694,
-   "sd_epa": 3.3508512366523946,
-   "sd_elo": 7.858585916707227,
-   "share_epa": 0.29305687994093543,
-   "share_elo": 0.7069431200590643,
-   "r_power_elo": 0.9939639854875583,
-   "r_power_epa": 0.966334213442103,
-   "r_epa_elo": 0.932274918256227
+   "sd_power": 11.103617452296968,
+   "sd_epa": 3.357174768275567,
+   "sd_elo": 7.9031025261571575,
+   "share_epa": 0.2924070320548209,
+   "share_elo": 0.707592967945179,
+   "r_power_elo": 0.9941464889256665,
+   "r_power_epa": 0.967115520758544,
+   "r_epa_elo": 0.9339757369939363
   }
  },
  "poll_week": {
@@ -802,14 +802,14 @@
    {
     "team": "UCLA",
     "ap": 15,
-    "power": 32,
-    "gap": 17
+    "power": 33,
+    "gap": 18
    },
    {
     "team": "Florida",
     "ap": 18,
-    "power": 35,
-    "gap": 17
+    "power": 36,
+    "gap": 18
    },
    {
     "team": "Boise State",
@@ -818,16 +818,16 @@
     "gap": 16
    },
    {
-    "team": "Washington",
-    "ap": 19,
-    "power": 28,
+    "team": "New Mexico",
+    "ap": 25,
+    "power": 34,
     "gap": 9
    },
    {
-    "team": "New Mexico",
-    "ap": 25,
-    "power": 33,
-    "gap": 8
+    "team": "Auburn",
+    "ap": 23,
+    "power": 30,
+    "gap": 7
    },
    {
     "team": "Utah",
@@ -839,12 +839,6 @@
     "team": "BYU",
     "ap": 10,
     "power": 16,
-    "gap": 6
-   },
-   {
-    "team": "Auburn",
-    "ap": 23,
-    "power": 29,
     "gap": 6
    },
    {
@@ -874,8 +868,14 @@
    {
     "team": "Oklahoma",
     "ap": 17,
-    "power": 20,
-    "gap": 3
+    "power": 21,
+    "gap": 4
+   },
+   {
+    "team": "Washington",
+    "ap": 19,
+    "power": 23,
+    "gap": 4
    },
    {
     "team": "Texas",
@@ -914,15 +914,15 @@
     "gap": -2
    },
    {
+    "team": "Alabama",
+    "ap": 13,
+    "power": 11,
+    "gap": -2
+   },
+   {
     "team": "Indiana",
     "ap": 8,
     "power": 5,
-    "gap": -3
-   },
-   {
-    "team": "Alabama",
-    "ap": 13,
-    "power": 10,
     "gap": -3
    },
    {

@@ -206,6 +206,7 @@ if {2: DBT_VARS["cfb_garbage_q2"], 3: DBT_VARS["cfb_garbage_q3"], 4: DBT_VARS["c
     raise SchemaError("CFB garbage-time margins differ between dbt_project.yml and football/common/filters.py")
 f2 = lambda x: f"{x:.2f}"  # noqa: E731
 pct = lambda x: f"{100 * x:.0f}%"  # noqa: E731
+ci0 = lambda c: f"{100 * c[0]:.0f}% to {100 * c[1]:.0f}%"  # noqa: E731
 N = {
     "season": str(CFG.season), "first_season": str(CFG.first_season),
     "last_week": str(meta["last_week"]), "min_week": str(M["min_week"]),
@@ -232,6 +233,17 @@ N = {
     "pl_n_disagree": f"{PL['n_disagree']:,}", "pl_disagree_right": f"{100 * PL['power_right_when_disagree']:.0f}%",
     "pl_disagree_ci": f"{100 * PL['power_right_when_disagree_ci90'][0]:.0f}% to {100 * PL['power_right_when_disagree_ci90'][1]:.0f}%",
     "pl_first_season": str(PL["seasons"][0]), "pl_last_season": str(PL["seasons"][1]), "pl_min_week": str(PL["min_week"]),
+    # Where the comparison holds (REV-22; cfb/adjusted_ratings/polls.py `breakdown`).
+    "pl_seasons_n": str(PL["season_count"]["n"]), "pl_seasons_ahead": str(PL["season_count"]["power_ahead"]),
+    "pl_seasons_behind": str(PL["season_count"]["ap_ahead"]), "pl_seasons_level": str(PL["season_count"]["level"]),
+    "pl_both_n": f"{PL['both_ranked']['n']:,}", "pl_both_ap": pct(PL["both_ranked"]["ap_right"]), "pl_both_power": pct(PL["both_ranked"]["power_right"]),
+    "pl_one_n": f"{PL['one_ranked']['n']:,}", "pl_one_ap": pct(PL["one_ranked"]["ap_right"]), "pl_one_power": pct(PL["one_ranked"]["power_right"]),
+    "pl_close_points": f"{PL['close_points']:.0f}",
+    "pl_close_n": str(PL["disagree_close"]["n"]), "pl_close_right": pct(PL["disagree_close"]["right"]), "pl_close_ci": ci0(PL["disagree_close"]["ci90"]),
+    "pl_clear_n": str(PL["disagree_clear"]["n"]), "pl_clear_right": pct(PL["disagree_clear"]["right"]), "pl_clear_ci": ci0(PL["disagree_clear"]["ci90"]),
+    "pl_early_through": str(PL["early_through"]), "pl_late_from": str(PL["early_through"] + 1),
+    "pl_early_n": str(PL["disagree_early"]["n"]), "pl_early_right": pct(PL["disagree_early"]["right"]), "pl_early_ci": ci0(PL["disagree_early"]["ci90"]),
+    "pl_late_n": str(PL["disagree_late"]["n"]), "pl_late_right": pct(PL["disagree_late"]["right"]), "pl_late_ci": ci0(PL["disagree_late"]["ci90"]),
 }
 if gap_rows:
     # Team names link to their pages (the prose is markdown, so the link renders in the article).
@@ -255,9 +267,29 @@ if not (wt["ours_minus_wepa_mae"] < 0 and wt["ours_minus_wepa_mae_ci90"][1] < 0)
     raise StaleProse("CFB: 'our end-of-season rating beats WEPA on next season's games' no longer holds.")
 if not wt["elo_pregame"]["mae"] < wt["ours"]["mae"] and wt["sp_plus"]["mae"] < wt["ours"]["mae"]:
     raise StaleProse("CFB: 'preseason Elo and SP+ beat both end-of-season efficiency ratings' no longer holds.")
+_sc, _both, _one = PL["season_count"], PL["both_ranked"], PL["one_ranked"]
+if not _sc["power_ahead"] > _sc["ap_ahead"] + _sc["level"]:
+    raise StaleProse("CFB article: 'the power rating was ahead of the poll in most seasons' no longer holds.")
+if not (_both["ap_right"] < _one["ap_right"] and _both["power_right"] < _one["power_right"]
+        and _both["power_right"] - _both["ap_right"] > _one["power_right"] - _one["ap_right"]):
+    raise StaleProse("CFB article: 'both do worse when two ranked teams meet, and that is where the power rating's lead is "
+                     "larger' no longer holds.")
+if not (PL["disagree_close"]["ci90"][0] <= 0.5 <= PL["disagree_close"]["ci90"][1] and PL["disagree_clear"]["ci90"][0] > 0.5):
+    raise StaleProse("CFB article: 'a disagreement between closely rated teams is a coin flip (interval includes 50%); with a "
+                     "clear gap the power rating is right more often (interval above 50%)' no longer holds.")
+if not (PL["disagree_early"]["ci90"][0] <= PL["disagree_late"]["right"] <= PL["disagree_early"]["ci90"][1]
+        and PL["disagree_late"]["ci90"][0] <= PL["disagree_early"]["right"] <= PL["disagree_late"]["ci90"][1]):
+    raise StaleProse("CFB article: 'the power rating's record in disagreements is about the same early and late in the season "
+                     "(each half's share inside the other's interval)' no longer holds.")
 if not (PL["power_right"] > PL["ap_right"] and PL["power_right_when_disagree_ci90"][0] > 0.5):
     raise StaleProse("CFB article: 'the power rating picks winners more often than the AP poll, and is right more "
                      "often when they disagree (interval above 50%)' no longer holds.")
+# The article's season table: one row a season, shares to three places (aggregates only).
+write_json(OUT / "polls.json", {"seasons": PL["seasons"], "min_week": PL["min_week"], "by_season": [
+    {"season": r["season"], "n": r["n"], "ap_right": round(r["ap_right"], 3), "power_right": round(r["power_right"], 3),
+     "n_disagree": r["n_disagree"],
+     "power_right_when_disagree": None if r["power_right_when_disagree"] is None else round(r["power_right_when_disagree"], 3)}
+    for r in PL["by_season"]]})
 # ---- What a loss costs (cfb/loss_cost; article site/cfb/what-a-loss-costs/) --------------------
 LC = json.loads((ROOT / "cfb" / "loss_cost" / "output" / "results.json").read_text(encoding="utf-8"))
 # This week's games involving a team in the latest CFP ranking, with its committee and power ranks: the

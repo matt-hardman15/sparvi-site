@@ -3,11 +3,11 @@
   "predictor_season": 2025,
   "outcome_season": 2026,
   "n": 324,
-  "r_stuff_prev_to_rv_cur": 0.306872117672286,
-  "r_rv_prev_to_rv_cur": 0.19259105995074266,
+  "r_stuff_prev_to_rv_cur": 0.3068726862985197,
+  "r_rv_prev_to_rv_cur": 0.19259164075753613,
   "gap_ci90": [
-    0.010190257664388316,
-    0.21588551638028516
+    0.010190740509068137,
+    0.21588560775692553
   ],
   "bootstrap_samples": 2000,
   "provenance": {
@@ -34,7 +34,7 @@
       "numpy": "2.5.5",
       "duckdb": "1.5.6",
       "lightgbm": "4.7.0",
-      "scikit-learn": "1.9.1",
+      "scikit-learn": "1.10.0",
       "dbt-duckdb": "1.11.1"
     },
     "seeds": {

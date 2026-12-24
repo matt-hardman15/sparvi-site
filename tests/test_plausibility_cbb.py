@@ -152,17 +152,25 @@ def test_three_point_figures_shifted_for_every_team_fail(root, tmp_path):
 
 
 def test_todays_games_that_cannot_be_true_fail(root, tmp_path):
+    """A day with no games (Dec 24 2026 was the first) or no resolved ones has nothing of that kind to doctor: the test
+    then checks what the file does have. The date check holds on any day."""
+    had = {}
+
     def doctor(d):
         d["day"] = "2026-01-02"                                         # a file from another morning
-        d["games"][0]["lo80"] = d["games"][0]["margin"] + 1            # a range that misses its own forecast
-        d["games"][1]["p_home"] = 1 - d["games"][1]["p_home"] if d["games"][1]["margin"] != 0 else 0.9
-        d["last"][0]["actual"] = 140
+        had["games"], had["last"] = len(d["games"]) >= 2, bool(d["last"])
+        if had["games"]:
+            d["games"][0]["lo80"] = d["games"][0]["margin"] + 1        # a range that misses its own forecast
+            d["games"][1]["p_home"] = 1 - d["games"][1]["p_home"] if d["games"][1]["margin"] != 0 else 0.9
+        if had["last"]:
+            d["last"][0]["actual"] = 140
     edit(root, "today", doctor)
     ok, results = run(root, tmp_path)
     f = failed(results)
-    for name in ("Today's games are from the same morning as the ratings",
-                 "Each game's range holds its forecast, and the chance favors the same team",
-                 "Every resolved game has a basketball score"):
+    names = ["Today's games are from the same morning as the ratings"]
+    names += ["Each game's range holds its forecast, and the chance favors the same team"] if had["games"] else []
+    names += ["Every resolved game has a basketball score"] if had["last"] else []
+    for name in names:
         assert name in f, name
     assert not ok
 
