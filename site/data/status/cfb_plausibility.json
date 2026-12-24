@@ -1,10 +1,16 @@
 {
  "sport": "cfb",
  "ok": true,
- "n_checks": 47,
+ "n_checks": 48,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
+  {
+   "tool": "Team ratings",
+   "name": "The poll comparison's seasons are whole, believable and add up to the article's count",
+   "ok": true,
+   "detail": "12 seasons"
+  },
   {
    "tool": "Transfer price article",
    "name": "Returns, ranks and prices agree, and no pay figure sits beside a player's name",
