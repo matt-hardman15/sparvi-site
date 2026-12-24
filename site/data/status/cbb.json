@@ -8,7 +8,7 @@
  "n_failed": 0,
  "rows": {
   "games_2027": 6080,
-  "lines_2027": 4223,
+  "lines_2027": 4227,
   "player_games_2027": 61363,
   "rankings_2027": 643,
   "ratings_adjusted_2027": 365,
@@ -167,7 +167,7 @@
   {
    "name": "lines_2027: row count",
    "ok": true,
-   "detail": "4,223 rows"
+   "detail": "4,227 rows"
   },
   {
    "name": "lines_2027: one row per gameId + provider",
