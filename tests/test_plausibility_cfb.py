@@ -668,3 +668,21 @@ def test_a_registered_player_without_a_page_fails(root):
     edit(root, rel, lambda d: d["players"].append({"id": "1", "kind": "off", "window": 2027, "as_of": "2026-12-01", "status": "not_listed",
                                                    "date": "2026-12-01", "record": {"best": [["Iowa", 100]], "profile": []}}))
     assert pc.KEPT in failed(root)
+
+
+def test_poll_seasons_that_are_not_believable_fail():
+    """REV-22: the poll comparison's season table. The committed result passes; a doctored one names what is wrong."""
+    src = json.loads((ROOT / "cfb" / "adjusted_ratings" / "output" / "polls.json").read_text(encoding="utf-8"))
+    doc = {"seasons": src["seasons"], "by_season": [dict(r) for r in src["by_season"]]}
+    assert pc.poll_season_problems(doc, src["n_games"]) == []
+
+    def doctored(change, n=src["n_games"]):
+        d = json.loads(json.dumps(doc))
+        change(d)
+        return pc.poll_season_problems(d, n)
+    assert "not consecutive" in doctored(lambda d: d["by_season"].pop(3))[0]                     # a season missing
+    assert doctored(lambda d: d["by_season"][0].update(power_right=0.45))                        # worse than a coin
+    assert doctored(lambda d: d["by_season"][0].update(n=40))                                    # a season of forty games
+    assert doctored(lambda d: d["by_season"][0].update(n_disagree=90))                           # half a season in dispute
+    assert doctored(lambda d: d["by_season"][0].update(power_right_when_disagree=None))          # disagreements and no share
+    assert "the article says" in doctored(lambda d: None, n=src["n_games"] + 1)[0]               # the seasons and the prose apart

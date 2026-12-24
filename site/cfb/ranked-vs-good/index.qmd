@@ -89,12 +89,59 @@ Polls are a different kind of thing. Voters rank résumés: who a team beat and 
 
 Both were asked the same question before every game from week {{< meta cfb.pl_min_week >}} on, {{< meta cfb.pl_first_season >}}–{{< meta cfb.pl_last_season >}}: which team wins? For the poll, the better-ranked team (unranked counts as below everyone); for the power rating, the higher-rated team, as of the week before. Across {{< meta cfb.pl_n_games >}} games with at least one ranked team, the power rating was right {{< meta cfb.pl_power_right >}} of the time and the poll {{< meta cfb.pl_ap_right >}}. Most of the time they agree. In the {{< meta cfb.pl_n_disagree >}} games where they didn't, the power rating won {{< meta cfb.pl_disagree_right >}} of the time; the 90% interval, {{< meta cfb.pl_disagree_ci >}}, stays above a coin flip, but not by much.
 
+## Season by season
+
+One number over {{< meta cfb.pl_seasons_n >}} seasons can hide a run of good years. It doesn't here. Counting right picks in each season, the power rating finished ahead of the poll in {{< meta cfb.pl_seasons_ahead >}} of {{< meta cfb.pl_seasons_n >}}, level in {{< meta cfb.pl_seasons_level >}} and behind in {{< meta cfb.pl_seasons_behind >}}.
+
+```{=html}
+<div class="explorer">
+  <div id="pl-seasons"></div>
+  <p class="caption">Games from week {{< meta cfb.pl_min_week >}} on with at least one AP-ranked team. Right picks are the share of those games each one called. The last two columns are the games where the two picked different teams, and how often the power rating's team won. A season has only a dozen or two of those, so one season's share says little by itself.</p>
+</div>
+<script>
+(async () => {
+  const S = Sparvi, f = S.fmt;
+  const D = await S.load("/data/cfb/polls.json");
+  const pc = v => v == null ? "" : f.num(100 * v, 0) + "%";
+  S.table(document.getElementById("pl-seasons"), [
+    { key: "season", label: "Season", align: "l", fmt: v => String(v) },
+    { key: "n", label: "Games" },
+    { key: "ap_right", label: "AP poll right", fmt: pc },
+    { key: "power_right", label: "Power rating right", fmt: pc },
+    { key: "n_disagree", label: "Disagreements" },
+    { key: "power_right_when_disagree", label: "Power rating right in those", fmt: pc },
+  ], { sortKey: "season", desc: true, pageSize: 20 }).update(D.by_season);
+})();
+</script>
+```
+
+## Two ranked teams
+
+Most games with a ranked team are a ranked team against an unranked one, and those are easy for both: across {{< meta cfb.pl_one_n >}} of them the poll was right {{< meta cfb.pl_one_ap >}} of the time and the power rating {{< meta cfb.pl_one_power >}}. The harder question is a game between two ranked teams. In those {{< meta cfb.pl_both_n >}} games the poll's better-ranked team won {{< meta cfb.pl_both_ap >}} of the time and the power rating's pick {{< meta cfb.pl_both_power >}}. Both get worse, and the power rating's lead is larger there than anywhere else.
+
+That fits what each one measures. Between a ranked and an unranked team the poll only has to know that one of them is good. Between two ranked teams it has to order them, and an order built on records and losses is a weaker guide to which team plays better.
+
+## When a disagreement means something
+
+The two disagree for two different reasons. Sometimes the power rating has the teams almost level and happens to lean the other way from the poll. Sometimes it rates the lower-ranked or unranked team clearly better.
+
+- **Within {{< meta cfb.pl_close_points >}} points of each other on the power rating** ({{< meta cfb.pl_close_n >}} games): the power rating's team won {{< meta cfb.pl_close_right >}} of the time (90% interval {{< meta cfb.pl_close_ci >}}). That is a coin flip.
+- **{{< meta cfb.pl_close_points >}} points or more apart** ({{< meta cfb.pl_clear_n >}} games): {{< meta cfb.pl_clear_right >}} (90% interval {{< meta cfb.pl_clear_ci >}}).
+
+So a disagreement is worth acting on only when the power rating's gap is a field goal or more. The two intervals overlap, so this split does not show that the two groups differ; it shows that the edge in the headline number comes from the games with a clear gap, and that nothing is established for the close ones.
+
+## The poll does not catch up late
+
+One guess is that voters have seen enough by November for the poll to close the gap. The disagreements don't show it. Through week {{< meta cfb.pl_early_through >}} the power rating's team won {{< meta cfb.pl_early_right >}} of {{< meta cfb.pl_early_n >}} disagreements (90% interval {{< meta cfb.pl_early_ci >}}); from week {{< meta cfb.pl_late_from >}} through the bowls it won {{< meta cfb.pl_late_right >}} of {{< meta cfb.pl_late_n >}} ({{< meta cfb.pl_late_ci >}}). The two halves are about the same, and each interval reaches down to a coin flip, which is what halving a small sample does.
+
 <details class="method">
 <summary>Method, data, and limits</summary>
 
 **Data.** Play-by-play, games, polls, and pre-game Elo from [CollegeFootballData.com](https://collegefootballdata.com) for FBS seasons {{< meta cfb.first_season >}}–{{< meta cfb.season >}}. Games between FBS teams only; bowls count as the week after the last regular-season week.
 
 **The comparison.** Each game's pick uses information from before it: the AP poll released for that week, and the power rating through the previous week. Ties in AP rank (two unranked teams) are left out. The power rating's two weights (efficiency vs. Elo) were fit on these seasons' games; its separate backtest, which predicts each season from the others, is in the [tool's method note](/cfb/tools/team-ratings.html).
+
+**The splits.** Every split counts the same {{< meta cfb.pl_n_games >}} games another way. A season is ahead when it has more right picks, by count. The {{< meta cfb.pl_close_points >}}-point cut and the week-{{< meta cfb.pl_early_through >}} cut were set before the splits were read and were not tuned. Intervals are 90% Wilson intervals for a share. A game between two ranked teams is one where both were in that week's AP top 25.
 
 **What it can't tell you.** Picking winners is a coarse test: it ignores how confident each side was. The sample of disagreements is small ({{< meta cfb.pl_n_disagree >}} games), so the edge could be smaller than it looks. Injuries and quarterback changes reach the poll faster than the numbers. And the betting market, which isn't a rating at all, beats both ({{< meta cfb.bt_mae_line_close >}} points of average miss for the closing line).
 
