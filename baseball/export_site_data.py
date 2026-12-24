@@ -719,6 +719,47 @@ if not V["non_fastball_loss"]["persistence"] > V["fastball_loss"]["persistence"]
 if not M["velo"]["loss"]["persistence"] < min(move):
     raise StaleProse("Shape article says lost velocity holds less than movement changes.")
 
+# Where the shape numbers can be leaned on (REV-22; shape_stability/analysis.py `detail`). Shares print without a percent
+# sign, as the article's other shape numbers do; an interval prints as "19% to 61%".
+SD = shape_res["detail"]
+VC, BP, MC = SD["velo_classes"], SD["by_pair"], SD["movement_by_class"]
+ci_pct = lambda c: f"{100 * c[0]:.0f}% to {100 * c[1]:.0f}%"  # noqa: E731
+shape_pairs = sorted(BP)
+N |= {
+    "shape_fb_loss_ci": ci_pct(VC["fastball_loss"]["persistence_ci90"]), "shape_fb_gain_ci": ci_pct(VC["fastball_gain"]["persistence_ci90"]),
+    "shape_fb_gain": pct0(VC["fastball_gain"]["persistence"]), "shape_fb_gain_n": VC["fastball_gain"]["n"],
+    "shape_nonfb_loss_ci": ci_pct(VC["non_fastball_loss"]["persistence_ci90"]), "shape_nonfb_loss_n": VC["non_fastball_loss"]["n"],
+    "shape_fb_loss_mph": f"{abs(VC['fastball_loss']['mean_change']):.1f}", "shape_fb_loss_kept_mph": f"{abs(VC['fastball_loss']['mean_kept']):.1f}",
+    "shape_fb_n": f"{SD['fastballs']['n']:,}", "shape_fb_loss_share": f"{100 * SD['fastballs']['big_velo_loss'] / SD['fastballs']['n']:.0f}",
+    "shape_big_velo_share": pct0(SD["share_big"]["velo"]), "shape_big_ivb_share": pct0(SD["share_big"]["ivb"]),
+    "shape_big_hb_share": pct0(SD["share_big"]["hb"]),
+    "shape_ivb_fb": pct0(MC["ivb"]["fastball"]["persistence"]), "shape_ivb_fb_ci": ci_pct(MC["ivb"]["fastball"]["persistence_ci90"]),
+    "shape_ivb_fb_n": MC["ivb"]["fastball"]["n"],
+    "shape_ivb_brk": pct0(MC["ivb"]["breaking"]["persistence"]), "shape_ivb_brk_ci": ci_pct(MC["ivb"]["breaking"]["persistence_ci90"]),
+    "shape_ivb_brk_n": MC["ivb"]["breaking"]["n"],
+    "shape_hb_fb": pct0(MC["hb"]["fastball"]["persistence"]), "shape_hb_fb_ci": ci_pct(MC["hb"]["fastball"]["persistence_ci90"]),
+    "shape_hb_brk": pct0(MC["hb"]["breaking"]["persistence"]), "shape_hb_brk_ci": ci_pct(MC["hb"]["breaking"]["persistence_ci90"]),
+}
+for i, pair in enumerate(shape_pairs, 1):
+    b = BP[pair]
+    N |= {f"shape_pair{i}": pair.replace("->", "→"), f"shape_pair{i}_velo_gain": pct0(b["velo_gain"]["persistence"]),
+          f"shape_pair{i}_velo_loss": pct0(b["velo_loss"]["persistence"]),
+          f"shape_pair{i}_fb_loss": pct0(b["fastball_velo_loss"]["persistence"]), f"shape_pair{i}_fb_loss_n": b["fastball_velo_loss"]["n"]}
+if len(shape_pairs) != 2:
+    raise StaleProse("Shape article compares two season pairs by name; the config window has a different number. Rewrite that section.")
+if not all(BP[p]["velo_loss"]["persistence"] < BP[p]["velo_gain"]["persistence"] for p in shape_pairs):
+    raise StaleProse("Shape article says velocity losses held less than velocity gains in each season pair.")
+if not all(BP[p]["fastball_velo_loss"]["persistence"] < BP[p]["velo_gain"]["persistence"] for p in shape_pairs):
+    raise StaleProse("Shape article says lost fastball velocity held less than gained velocity in each season pair.")
+if not VC["fastball_loss"]["persistence_ci90"][1] < VC["fastball_gain"]["persistence_ci90"][0]:
+    raise StaleProse("Shape article says the interval for lost fastball velocity sits below the one for gained fastball velocity.")
+if not VC["fastball_loss"]["persistence_ci90"][1] >= VC["non_fastball_loss"]["persistence_ci90"][0]:
+    raise StaleProse("Shape article says the fastball and non-fastball loss intervals overlap (good news if they no longer do: rewrite it).")
+if not MC["ivb"]["fastball"]["persistence_ci90"][1] < MC["ivb"]["breaking"]["persistence_ci90"][0]:
+    raise StaleProse("Shape article says a change in fastball vertical movement holds less than one on a breaking ball (intervals apart).")
+if not MC["hb"]["fastball"]["persistence_ci90"][1] >= MC["hb"]["breaking"]["persistence_ci90"][0]:
+    raise StaleProse("Shape article says horizontal movement shows no such gap between fastballs and breaking balls (intervals overlap).")
+
 # The two worked examples are pinned to a historical season pair. If that pair ages out of
 # the config window, this fails and the paragraph needs new examples.
 EXAMPLES = [("ex1", "Cole Ragans", "SL", "2024->2025", "held"), ("ex2", "Ryne Nelson", "SL", "2024->2025", "reverted")]
