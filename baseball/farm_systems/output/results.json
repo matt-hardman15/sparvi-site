@@ -345,7 +345,7 @@
       "numpy": "2.5.5",
       "duckdb": "1.5.6",
       "lightgbm": "4.7.0",
-      "scikit-learn": "1.9.1",
+      "scikit-learn": "1.10.0",
       "dbt-duckdb": "1.11.1"
     },
     "seeds": {
