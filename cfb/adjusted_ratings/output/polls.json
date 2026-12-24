@@ -13,5 +13,153 @@
   "power_right_when_disagree_ci90": [
     0.5102896560193042,
     0.6225969095167312
-  ]
+  ],
+  "by_season": [
+    {
+      "season": 2014,
+      "n": 177,
+      "ap_right": 0.7796610169491526,
+      "power_right": 0.7344632768361582,
+      "n_disagree": 18,
+      "power_right_when_disagree": 0.2777777777777778
+    },
+    {
+      "season": 2015,
+      "n": 176,
+      "ap_right": 0.7386363636363636,
+      "power_right": 0.7556818181818182,
+      "n_disagree": 25,
+      "power_right_when_disagree": 0.56
+    },
+    {
+      "season": 2016,
+      "n": 176,
+      "ap_right": 0.7159090909090909,
+      "power_right": 0.7443181818181818,
+      "n_disagree": 17,
+      "power_right_when_disagree": 0.6470588235294118
+    },
+    {
+      "season": 2017,
+      "n": 175,
+      "ap_right": 0.7714285714285715,
+      "power_right": 0.8057142857142857,
+      "n_disagree": 12,
+      "power_right_when_disagree": 0.75
+    },
+    {
+      "season": 2018,
+      "n": 177,
+      "ap_right": 0.7457627118644068,
+      "power_right": 0.7570621468926554,
+      "n_disagree": 12,
+      "power_right_when_disagree": 0.5833333333333334
+    },
+    {
+      "season": 2019,
+      "n": 201,
+      "ap_right": 0.8059701492537313,
+      "power_right": 0.8208955223880597,
+      "n_disagree": 13,
+      "power_right_when_disagree": 0.6153846153846154
+    },
+    {
+      "season": 2020,
+      "n": 162,
+      "ap_right": 0.7654320987654321,
+      "power_right": 0.7654320987654321,
+      "n_disagree": 16,
+      "power_right_when_disagree": 0.5
+    },
+    {
+      "season": 2021,
+      "n": 186,
+      "ap_right": 0.7473118279569892,
+      "power_right": 0.7473118279569892,
+      "n_disagree": 22,
+      "power_right_when_disagree": 0.5
+    },
+    {
+      "season": 2022,
+      "n": 172,
+      "ap_right": 0.6918604651162791,
+      "power_right": 0.6918604651162791,
+      "n_disagree": 24,
+      "power_right_when_disagree": 0.5
+    },
+    {
+      "season": 2023,
+      "n": 177,
+      "ap_right": 0.8022598870056498,
+      "power_right": 0.8192090395480226,
+      "n_disagree": 13,
+      "power_right_when_disagree": 0.6153846153846154
+    },
+    {
+      "season": 2024,
+      "n": 185,
+      "ap_right": 0.7351351351351352,
+      "power_right": 0.7675675675675676,
+      "n_disagree": 16,
+      "power_right_when_disagree": 0.6875
+    },
+    {
+      "season": 2025,
+      "n": 185,
+      "ap_right": 0.7513513513513513,
+      "power_right": 0.7945945945945946,
+      "n_disagree": 20,
+      "power_right_when_disagree": 0.7
+    }
+  ],
+  "season_count": {
+    "n": 12,
+    "power_ahead": 8,
+    "ap_ahead": 1,
+    "level": 3
+  },
+  "both_ranked": {
+    "n": 441,
+    "ap_right": 0.6326530612244898,
+    "power_right": 0.6757369614512472
+  },
+  "one_ranked": {
+    "n": 1708,
+    "ap_right": 0.7862997658079626,
+    "power_right": 0.7915690866510539
+  },
+  "close_points": 3.0,
+  "disagree_close": {
+    "n": 107,
+    "right": 0.514018691588785,
+    "ci90": [
+      0.4351757136077776,
+      0.5921700953393607
+    ]
+  },
+  "disagree_clear": {
+    "n": 101,
+    "right": 0.6237623762376238,
+    "ci90": [
+      0.5422127595689543,
+      0.6988532729976202
+    ]
+  },
+  "early_through": 9,
+  "disagree_early": {
+    "n": 101,
+    "right": 0.5742574257425742,
+    "ci90": [
+      0.49242500963120345,
+      0.6522146099087411
+    ]
+  },
+  "disagree_late": {
+    "n": 107,
+    "right": 0.5607476635514018,
+    "ci90": [
+      0.4812892811569938,
+      0.6372092242806062
+    ]
+  }
 }
