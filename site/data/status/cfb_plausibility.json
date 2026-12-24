@@ -159,13 +159,13 @@
    "tool": "Portal board",
    "name": "entrant counts match the boards, and shares and percentiles are in range",
    "ok": true,
-   "detail": "2027: 716 entrants, 2026: 1,352 entrants"
+   "detail": "2027: 718 entrants, 2026: 1,352 entrants"
   },
   {
    "tool": "Portal board",
    "name": "announced players have a date, no filing and no destination, and the counts agree",
    "ok": true,
-   "detail": "2027: 73 announced, 2026: 0 announced"
+   "detail": "2027: 75 announced, 2026: 0 announced"
   },
   {
    "tool": "Portal board",
@@ -177,7 +177,7 @@
    "tool": "Portal board",
    "name": "seasons left is the eligibility clock minus seasons in college, only in windows under the rule",
    "ok": true,
-   "detail": "715 players with an estimate, 1 confirmed by hand"
+   "detail": "717 players with an estimate, 1 confirmed by hand"
   },
   {
    "tool": "Portal board",
@@ -231,7 +231,7 @@
    "tool": "Portal board",
    "name": "a program's returning room holds together: nobody who is on the board, shares and ranges inside 0 to 1 and in order, recruits by name only, and the model's standing stated",
    "ok": true,
-   "detail": "3,189 players shown"
+   "detail": "3,188 players shown"
   },
   {
    "tool": "Portal board",
@@ -255,7 +255,7 @@
    "tool": "Portal board",
    "name": "player records match the board and the page registry",
    "ok": true,
-   "detail": "2,068 players in 2 window(s)"
+   "detail": "2,070 players in 2 window(s)"
   },
   {
    "tool": "Portal board",
@@ -285,7 +285,7 @@
    "tool": "Portal board",
    "name": "Nobody is listed as transferring on the strength of his name alone, unless someone has checked him",
    "ok": true,
-   "detail": "2027: 16 of 2,056 players linked by name alone, each reviewed; 2 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Ryder Treadway (WR at Connecticut; the roster player is WR at UConn, id 5228882); 2027: Iyioluwa Adekoya (EDGE at Murray State; the roster player is DL at McNeese, id 5154946)"
+   "detail": "2027: 16 of 2,058 players linked by name alone, each reviewed; 2 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Ryder Treadway (WR at Connecticut; the roster player is WR at UConn, id 5228882); 2027: Iyioluwa Adekoya (EDGE at Murray State; the roster player is DL at McNeese, id 5154946)"
   }
  ]
 }
