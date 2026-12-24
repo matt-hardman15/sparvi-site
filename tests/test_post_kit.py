@@ -25,8 +25,11 @@ def data_with_everything(tmp_path):
                                               "conferences": {"ACC": {"left": 140, "played": 10, "chance": chance}}}), encoding="utf-8")
     today = json.loads((d / "today.json").read_text(encoding="utf-8"))
     top = [t for t in ratings["teams"] if t["rank"] <= 100]
-    today["games"] = [{**today["games"][0], "id": 1, "home_id": top[3]["id"], "away_id": top[8]["id"], "home": top[3]["team"],
-                       "away": top[8]["team"], "neutral": False, "margin": 1.6, "lo80": -12.0, "hi80": 15.2, "p_home": 0.55}]
+    # A day with no games (Dec 24 2026 was the first) has no game to copy the other fields from.
+    base = today["games"][0] if today["games"] else {"tip": f"{today['day']}T19:00", "type": "non-conference", "total": 141.0}
+    today["games"] = [{**base, "id": 1, "home_id": top[3]["id"], "away_id": top[8]["id"], "home": top[3]["team"],
+                       "away": top[8]["team"], "home_slug": top[3].get("slug"), "away_slug": top[8].get("slug"),
+                       "neutral": False, "margin": 1.6, "lo80": -12.0, "hi80": 15.2, "p_home": 0.55}]
     (d / "today.json").write_text(json.dumps(today), encoding="utf-8")
     return d
 
