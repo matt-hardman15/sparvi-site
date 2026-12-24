@@ -725,6 +725,11 @@ SD = shape_res["detail"]
 VC, BP, MC = SD["velo_classes"], SD["by_pair"], SD["movement_by_class"]
 ci_pct = lambda c: f"{100 * c[0]:.0f}% to {100 * c[1]:.0f}%"  # noqa: E731
 shape_pairs = sorted(BP)
+_thin = [f"{p} {k}" for p in shape_pairs for k in ("velo_gain", "velo_loss", "fastball_velo_loss") if BP[p][k]["persistence"] is None] \
+    + [f"{m} {c}" for m in ("ivb", "hb") for c in ("fastball", "breaking") if MC[m][c]["persistence"] is None] \
+    + [k for k, g in VC.items() if g["persistence"] is None]
+if _thin:
+    raise StaleProse(f"Shape article cites a persistence for a group now under ten pitch types ({', '.join(_thin)}): rewrite that passage.")
 N |= {
     "shape_fb_loss_ci": ci_pct(VC["fastball_loss"]["persistence_ci90"]), "shape_fb_gain_ci": ci_pct(VC["fastball_gain"]["persistence_ci90"]),
     "shape_fb_gain": pct0(VC["fastball_gain"]["persistence"]), "shape_fb_gain_n": VC["fastball_gain"]["n"],
