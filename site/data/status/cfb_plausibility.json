@@ -117,13 +117,13 @@
    "tool": "Matchup tool",
    "name": "The best team is a 25 to 80 point favorite over the worst on a neutral field",
    "ok": true,
-   "detail": "points 53.9 (allowed 25 to 80)"
+   "detail": "points 53.8 (allowed 25 to 80)"
   },
   {
    "tool": "Team pages and game logs",
    "name": "every FBS-vs-FBS game is in both teams' logs with the same score",
    "ok": true,
-   "detail": "19,652 team-games"
+   "detail": "19,664 team-games"
   },
   {
    "tool": "Team pages and game logs",
@@ -147,7 +147,7 @@
    "tool": "Play-by-play integrity",
    "name": "no team's offense or defense is credited in a game it didn't play",
    "ok": true,
-   "detail": "1,528,803 plays, each between its game's two teams"
+   "detail": "1,529,563 plays, each between its game's two teams"
   },
   {
    "tool": "Portal board",
