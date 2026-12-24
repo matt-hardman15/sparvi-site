@@ -179,6 +179,9 @@ def act_shape(p):
         seg(p, "#c1", m)
     select(p, "#c1", "Pitches", "fb"); select(p, "#c1", "Show", "1"); search(p, "#c1", "a")
     assert "pitch types" in p.text_content("#cap1")
+    # REV-22: the sections on how far the numbers hold are filled from the export
+    main = p.text_content("main")
+    assert "?meta" not in main and "How sure is the fastball number?" in main and re.search(r"interval runs from \d+% to \d+%", main)
 
 
 def act_two_week(p):

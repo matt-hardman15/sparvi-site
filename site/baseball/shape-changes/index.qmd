@@ -112,6 +112,42 @@ Every dot is one pitcher's pitch type. The x-axis is how much it changed from th
 
 Two examples of how the slowed-breaking-ball case plays out. Cole Ragans's slider went from {{< meta baseball.shape_ex1_h1 >}} mph in the first half of 2024 to {{< meta baseball.shape_ex1_h2 >}} in the second, and opened 2025 at {{< meta baseball.shape_ex1_next >}}: the change held. Ryne Nelson's slider dropped from {{< meta baseball.shape_ex2_h1 >}} to {{< meta baseball.shape_ex2_h2 >}} over the same stretch, and was back at {{< meta baseball.shape_ex2_next >}} the next spring. From the data alone you can't tell a deliberate change from fatigue. The split between fastballs and everything else suggests both happen.
 
+## How sure is the fastball number?
+
+Less sure than one percentage suggests. A drop of 1 mph or more from one half to the next is uncommon: {{< meta baseball.shape_fb_loss_n >}} of the {{< meta baseball.shape_fb_n >}} fastballs here had one, about {{< meta baseball.shape_fb_loss_share >}}%. The {{< meta baseball.shape_fb_loss >}}% rests on those {{< meta baseball.shape_fb_loss_n >}}, and its 90% interval runs from {{< meta baseball.shape_fb_loss_ci >}}.
+
+What the interval does settle is the contrast with gains. Fastballs that *gained* 1 mph or more kept {{< meta baseball.shape_fb_gain >}}% of it ({{< meta baseball.shape_fb_gain_n >}} pitch types, interval {{< meta baseball.shape_fb_gain_ci >}}), and the two intervals don't overlap. Lost fastball velocity comes back more than gained velocity goes away.
+
+What it doesn't settle is the contrast with other pitches. Velocity lost on breaking balls and offspeed pitches held {{< meta baseball.shape_nonfb_loss >}}% ({{< meta baseball.shape_nonfb_loss_n >}} pitch types, interval {{< meta baseball.shape_nonfb_loss_ci >}}), and that interval overlaps the fastball one. Fastball drops probably fade more than other drops; these two seasons don't prove it.
+
+In miles per hour, the fastballs in that group lost {{< meta baseball.shape_fb_loss_mph >}} mph on average in the second half and opened the next season {{< meta baseball.shape_fb_loss_kept_mph >}} mph below where they started. Most of the drop came back; some of it was still missing.
+
+## Did both seasons say the same thing?
+
+The study covers two season pairs, and a result that shows up in only one would be worth less. Velocity losses held less than velocity gains in both:
+
+- **{{< meta baseball.shape_pair1 >}}:** gains held {{< meta baseball.shape_pair1_velo_gain >}}%, losses {{< meta baseball.shape_pair1_velo_loss >}}%. Lost fastball velocity held {{< meta baseball.shape_pair1_fb_loss >}}% ({{< meta baseball.shape_pair1_fb_loss_n >}} pitch types).
+- **{{< meta baseball.shape_pair2 >}}:** gains held {{< meta baseball.shape_pair2_velo_gain >}}%, losses {{< meta baseball.shape_pair2_velo_loss >}}%. Lost fastball velocity held {{< meta baseball.shape_pair2_fb_loss >}}% ({{< meta baseball.shape_pair2_fb_loss_n >}} pitch types).
+
+The direction is the same each time. The size is not: with about a dozen fastballs in each pair, a single season's fastball figure can land almost anywhere, which is why the pooled number comes with a wide interval.
+
+## A fastball's ride is the exception among movement changes
+
+Movement changes hold, but not equally on every pitch. Split the large changes in vertical movement by pitch class:
+
+- **Fastballs** ({{< meta baseball.shape_ivb_fb_n >}} pitch types): {{< meta baseball.shape_ivb_fb >}}% of the change was still there the next spring (interval {{< meta baseball.shape_ivb_fb_ci >}}).
+- **Breaking balls** ({{< meta baseball.shape_ivb_brk_n >}}): {{< meta baseball.shape_ivb_brk >}}% (interval {{< meta baseball.shape_ivb_brk_ci >}}).
+
+Those intervals are apart. A slider or curve that changes its drop midseason tends to keep the new shape; a fastball that gains or loses ride tends to give about half of it back. One reading is that a breaking ball's shape is something a pitcher chooses, with a grip or a new pitch, while a fastball's ride moves with things he doesn't choose, such as arm slot drifting over a season. The data can't confirm that reading.
+
+Horizontal movement shows no such gap: fastballs held {{< meta baseball.shape_hb_fb >}}% ({{< meta baseball.shape_hb_fb_ci >}}) and breaking balls {{< meta baseball.shape_hb_brk >}}% ({{< meta baseball.shape_hb_brk_ci >}}), with overlapping intervals.
+
+This split was not planned before the first look at the data, so treat it as a lead to test on the next season pair, not as a finding of the same weight as the ones above.
+
+## How often does any of this happen?
+
+Large midseason changes are the minority. About {{< meta baseball.shape_big_velo_share >}}% of pitch types changed velocity by 1 mph or more between halves, {{< meta baseball.shape_big_ivb_share >}}% changed vertical movement by 1.5 inches or more, and {{< meta baseball.shape_big_hb_share >}}% changed horizontal movement by that much. Most pitches in the second half look like the same pitch from the first half, and for those the question on this page doesn't come up.
+
 <details class="method" id="method">
 <summary>Method and caveats</summary>
 
@@ -120,6 +156,8 @@ Two examples of how the slowed-breaking-ball case plays out. Cole Ragans's slide
 **Change and kept.** Change = second-half average minus first-half average. Kept = next season's first-half average minus this season's first-half average. Both are adjusted by subtracting the league-wide average for that season pair: velocity rises about {{< meta baseball.shape_league_velo >}} mph into summer for almost everyone, and tracking can shift slightly between seasons.
 
 **Persistence.** The slope of kept on change, fit through the origin, with a {{< meta baseball.shape_bootstrap >}}-sample bootstrap for the 90% interval. A slope avoids per-pitch ratios, which blow up when the original change is small. "Real" changes are 1.0+ mph or 1.5+ inches. For reference, pitch types that barely changed in-season still drift about {{< meta baseball.shape_drift_velo >}} mph and {{< meta baseball.shape_drift_move >}} inches (one SD) between seasons, so individual cases are noisy even when the pooled pattern is clear.
+
+**Pitch classes.** Fastballs are four-seamers, sinkers and cutters. Breaking balls are sliders, sweepers, curveballs, knuckle curves and slurves. A group with fewer than ten pitch types gets no persistence. Each season pair's figures use only that pair's pitch types, with the same thresholds.
 
 **Caveats.** *Survivorship:* pitchers who didn't come back with 100+ pitches of that pitch type are excluded, and those may be the ones whose velocity didn't return, so fastball persistence is probably understated if anything. *Pitch labels:* a relabeled pitch (slider to sweeper) can look like a shape change. *Sample:* subgroups are small ({{< meta baseball.shape_fb_loss_n >}} fastballs lost 1+ mph), so the direction is clearer than the exact percentages.
 
