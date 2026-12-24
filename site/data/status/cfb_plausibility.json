@@ -213,25 +213,25 @@
    "tool": "Portal board",
    "name": "defenders are a listing: one row a player by group and name, with season counts a season can hold and no rank",
    "ok": true,
-   "detail": "1,069 defenders"
+   "detail": "1,073 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a defender's page fields and a program's defensive openings hold together: rooms, paths, shares one player can hold, season lines that add up",
    "ok": true,
-   "detail": "1,069 defenders"
+   "detail": "1,073 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a defender's profile holds together: who has one, rates that are his counts over the plays, percentiles only where graded, and the model's standing stated",
    "ok": true,
-   "detail": "882 defenders"
+   "detail": "885 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a program's need lists for defenders follow the stated rule: who is on a room's list, in what order, and against which level",
    "ok": true,
-   "detail": "703 defenders ordered"
+   "detail": "705 defenders ordered"
   },
   {
    "tool": "Portal board",
@@ -291,7 +291,7 @@
    "tool": "Portal board",
    "name": "Nobody is listed as transferring on the strength of his name alone, unless someone has checked him",
    "ok": true,
-   "detail": "2027: 17 of 2,111 players linked by name alone, each reviewed; 1 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Iyioluwa Adekoya (EDGE at Murray State; the roster player is DL at McNeese, id 5154946)"
+   "detail": "2027: 17 of 2,115 players linked by name alone, each reviewed; 1 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Iyioluwa Adekoya (EDGE at Murray State; the roster player is DL at McNeese, id 5154946)"
   }
  ]
 }
