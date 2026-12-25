@@ -85,7 +85,9 @@ def test_the_numbers_print_what_the_file_holds():
     n = E.numbers(field, published, names)
     assert all(isinstance(v, str) and v for v in n.values())
     by = {t["team"]: t for t in field["teams"]}
-    assert n["jax_field_pair"] == f"{100 * field['p_pair_first']:.0f}%" and n["jax_field_net"] == f"{by['JAX']['net']:+.3f}"
+    assert n["jax_field_pair"] == "80%" and n["jax_field_net"] == f"{by['JAX']['net']:+.3f}"
+    assert by["JAX"]["p_top3"] == 0.745 and n["jax_field_top3"] == "75%"          # a half goes up, as the page's table rounds it
+    assert [E.pct(x) for x in (0.0435, 0.004, 0.005, 1.0)] == ["4%", "0%", "1%", "100%"]
     assert n["jax_field_others"] == str(sum(t["p_first"] > 0 for t in field["teams"]) - 2)
     table = E.table(field, published, names)
     assert int(n["jax_field_shown"]) == len(table["teams"]) and all(t["p_first"] >= E.SHOWN for t in table["teams"])
@@ -103,6 +105,7 @@ def test_a_claim_that_stops_holding_is_refused():
         "another week": lambda x: x.update(week=11),
         "another Jacksonville": lambda x: team(x, "JAX").update(net=0.2),
         "a week that had ended": lambda x: x.update(week_games=14),
+        "a week that began on a Sunday": lambda x: x.update(last_game="2026-11-15"),
         "a third contender": lambda x: (team(x, "CHI").update(p_first=0.2), team(x, "SF").update(p_first=0.2235)),
         "San Francisco first more often": lambda x: (team(x, "SF").update(p_first=0.4205), team(x, "JAX").update(p_first=0.38)),
         "Jacksonville the steadier of the two": lambda x: team(x, "JAX").update(net_hi=0.3),

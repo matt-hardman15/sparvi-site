@@ -4,6 +4,8 @@ stood on the article's day; `results.json` is the article's own frozen file. Cal
 from __future__ import annotations
 
 import json
+import math
+from datetime import date
 from pathlib import Path
 
 from sparvi.io import StaleProse
@@ -18,6 +20,12 @@ def load() -> dict:
 
 def ordinal(n: int) -> str:
     return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+def pct(share: float) -> str:
+    """A share as a whole percent, halves up: the rule the page's table uses (Math.round), so a sentence and the table
+    never print one share two ways."""
+    return f"{math.floor(100 * share + 0.5)}%"
 
 
 def _width(field: dict) -> float:
@@ -41,12 +49,12 @@ def numbers(field: dict, published: dict, names: dict[str, str]) -> dict[str, st
     me, rv = p["me"], p["rival"]
     count = {1: "one game", 2: "two games", 3: "three games"}
     return {
-        "jax_field_pair": f"{100 * field['p_pair_first']:.0f}%",
-        "jax_field_rival_first": f"{100 * rv['p_first']:.0f}%",
+        "jax_field_pair": pct(field["p_pair_first"]),
+        "jax_field_rival_first": pct(rv["p_first"]),
         "jax_field_others": str(sum(t["p_first"] > 0 for t in p["rest"])),
-        "jax_field_next": names[p["next"]["team"]], "jax_field_next_p": f"{100 * p['next']['p_first']:.0f}%",
+        "jax_field_next": names[p["next"]["team"]], "jax_field_next_p": pct(p["next"]["p_first"]),
         "jax_field_shown": str(len(p["shown"])),
-        "jax_field_top3": f"{100 * me['p_top3']:.0f}%", "jax_field_rival_top3": f"{100 * rv['p_top3']:.0f}%",
+        "jax_field_top3": pct(me["p_top3"]), "jax_field_rival_top3": pct(rv["p_top3"]),
         "jax_field_rank_lo_ord": ordinal(me["rank_lo"]), "jax_field_rank_hi_ord": ordinal(me["rank_hi"]),
         "jax_field_rival_rank_hi_ord": ordinal(rv["rank_hi"]),
         "jax_field_net": f"{me['net']:+.3f}", "jax_field_net_lo": f"{me['net_lo']:+.3f}", "jax_field_net_hi": f"{me['net_hi']:+.3f}",
@@ -54,7 +62,7 @@ def numbers(field: dict, published: dict, names: dict[str, str]) -> dict[str, st
         "jax_field_rival_net_lo": f"{rv['net_lo']:+.3f}", "jax_field_rival_net_hi": f"{rv['net_hi']:+.3f}",
         "jax_field_gap": f"{field['gap']:.3f}", "jax_field_gap_lo": f"{field['gap_lo']:+.2f}", "jax_field_gap_hi": f"{field['gap_hi']:+.2f}",
         "jax_field_third": names[p["third"]["team"]], "jax_field_third_net": f"{p['third']['net']:+.3f}",
-        "jax_field_min_share": f"{100 * SHOWN:.0f}%", "jax_field_range": f"{_width(field):.0f}%",
+        "jax_field_min_share": pct(SHOWN), "jax_field_range": f"{_width(field):.0f}%",
         "jax_weeks_complete": str(field["weeks_complete"]),
         "jax_week_games": count.get(field["week_games"], f"{field['week_games']} games"),
     }
@@ -80,8 +88,9 @@ def check(field: dict, published: dict) -> None:
     if not (abs(me["net"] - published["net_raw"]) < 1e-6 and len(field["teams"]) == published["n_teams"]
             and abs(sum(t["p_first"] for t in field["teams"]) - 1) < 1e-9):
         raise StaleProse("JAX article: the resampled teams are not the article's (Jacksonville's unadjusted number, the team count or the shares differ).")
-    if not (0 < field["week_games"] < 8 and field["weeks_complete"] == published["week"] - 1):
-        raise StaleProse("JAX article: 'the article's week had begun, with most of its games still to play' no longer holds.")
+    if not (0 < field["week_games"] < 8 and field["weeks_complete"] == published["week"] - 1
+            and date.fromisoformat(field["last_game"]).weekday() == 3):
+        raise StaleProse("JAX article: 'the article's week had begun with a Thursday game, most of its games still to play' no longer holds.")
     if not (field["p_pair_first"] >= 0.75 and nxt["p_first"] < 0.10 and rv["p_first"] > 3 * nxt["p_first"]):
         raise StaleProse("JAX article: 'one of the two is first in about four resamples of five and no other team is close' no longer holds.")
     if not (me["p_first"] > rv["p_first"] and me["p_top3"] < rv["p_top3"] and me["rank_hi"] > rv["rank_hi"]):
