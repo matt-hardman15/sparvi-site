@@ -83,6 +83,35 @@ The Jaguars are {{< meta nfl.jax_record >}} through week {{< meta nfl.jax_week >
 
 Not very. Jacksonville has played {{< meta nfl.jax_games >}} games and San Francisco {{< meta nfl.jax_rival_games >}}, and a single blowout moves a season-long average. To see how much, every team's games were resampled with replacement {{< meta nfl.jax_boot >}} times and the rankings recomputed. Jacksonville finished ahead of San Francisco in {{< meta nfl.jax_p_ahead >}} of those, which is a coin flip, and finished first in the whole league in {{< meta nfl.jax_p_first >}}: less likely than not.
 
+## The rest of the field
+
+```{=html}
+<div id="field"><div class="loading">Loading…</div></div>
+<p class="caption">Every team that came out first in at least {{< meta nfl.jax_field_min_share >}} of the {{< meta nfl.jax_boot >}} resamples, as of week {{< meta nfl.jax_week >}}. Net EPA/play here is unadjusted, the number the resampling uses; the range holds {{< meta nfl.jax_field_range >}} of the resamples. Look at how far the two leaders' ranges overlap, and how far they reach past the teams below them.</p>
+<script>
+(async () => {
+  const S = Sparvi, f = S.fmt, d = await S.load("/data/nfl/jax_field.json");
+  const pct = v => Math.round(100 * v) + "%";      // halves up, as the export prints the same shares in the text
+  const t = S.table(document.getElementById("field"), [
+    { key: "name", label: "Team", align: "l", html: r => S.clubLogo("nfl", r.team) + r.name },
+    { key: "games", label: "Games" },
+    { key: "net", label: "Net EPA/play", fmt: v => f.signed(v, 3) },
+    { key: "net_lo", label: `${d.range_pct}% range`, fmt: (v, r) => `${f.signed(r.net_lo, 2)} to ${f.signed(r.net_hi, 2)}` },
+    { key: "p_first", label: "First", fmt: pct },
+    { key: "p_top3", label: "Top three", fmt: pct },
+    { key: "rank_hi", label: `Rank, ${d.range_pct}% range`, fmt: (v, r) => r.rank_lo === r.rank_hi ? `${r.rank_lo}` : `${r.rank_lo} to ${r.rank_hi}` }],
+    { sortKey: "p_first", desc: true, pageSize: 20, mobile: ["name", "p_first", "p_top3", "rank_hi"] });
+  t.update(d.teams);
+})();
+</script>
+```
+
+The same {{< meta nfl.jax_boot >}} resamples say something about every team, not only the top two. Jacksonville or San Francisco came out first in {{< meta nfl.jax_field_pair >}} of them. {{< meta nfl.jax_field_others >}} other teams were first at least once, none in more than {{< meta nfl.jax_field_next_p >}} (the {{< meta nfl.jax_field_next >}}). The race for first was between two teams.
+
+Jacksonville was first more often than San Francisco, {{< meta nfl.jax_p_first >}} to {{< meta nfl.jax_field_rival_first >}}, but in the top three less often, {{< meta nfl.jax_field_top3 >}} to {{< meta nfl.jax_field_rival_top3 >}}. Its games were less alike. In {{< meta nfl.jax_field_range >}} of resamples the Jaguars ranked between {{< meta nfl.jax_field_rank_lo_ord >}} and {{< meta nfl.jax_field_rank_hi_ord >}}, and San Francisco no lower than {{< meta nfl.jax_field_rival_rank_hi_ord >}}.
+
+That spread is what {{< meta nfl.jax_games >}} games leave open. Jacksonville's unadjusted net EPA per play was {{< meta nfl.jax_field_net >}}, and {{< meta nfl.jax_field_range >}} of resamples put it between {{< meta nfl.jax_field_net_lo >}} and {{< meta nfl.jax_field_net_hi >}}. The {{< meta nfl.jax_field_third >}}, third at {{< meta nfl.jax_field_third_net >}}, sit inside that range. The gap to San Francisco on the same measure was {{< meta nfl.jax_field_gap >}}, and its {{< meta nfl.jax_field_range >}} range runs from {{< meta nfl.jax_field_gap_lo >}} to {{< meta nfl.jax_field_gap_hi >}}. A lead that small says the two teams had played about equally well, not which one was better.
+
 ## What history says about the week-{{< meta nfl.jax_week >}} leader
 
 ```{=html}
@@ -111,6 +140,10 @@ Across {{< meta nfl.jax_hist_first_season >}}–{{< meta nfl.jax_hist_last_seaso
 **Net EPA per play** is offense EPA/play minus defense EPA/play allowed. **Opponent-adjusted** numbers subtract the strength of the opponents each team actually faced, estimated with a ridge regression on every play (see the [team efficiency tool](/nfl/tools/team-efficiency.html) for details and its validation). Model version: 1.0.1, the version current when this was published. Since November 20, 2026 the team efficiency tool corrects for schedule more strongly (version 2.0.0), so its adjusted numbers and ranks can differ slightly from the ones here; this article's numbers are left as published.
 
 **The resampling** draws each team's games with replacement (same number of games, {{< meta nfl.jax_boot >}} times, fixed seed) and recomputes unadjusted net EPA/play; adjustment changes the top teams' numbers by almost nothing this season, and resampling the full ridge fit would add little but run time.
+
+**The rest of the field** was added after publication. It keeps every team's result from those same resamples: the share in which it ranked first or in the top three, and the {{< meta nfl.jax_field_range >}} range of its rank and of its net EPA/play. It reads the plays as they stood the day this was written, from Sparvi's own dated copy of the data, and reproduces the two percentages above exactly; nothing published here changed. The source has revised its play-by-play since, so the same calculation on today's file gives slightly different numbers.
+
+**"Through week {{< meta nfl.jax_week >}}"** means {{< meta nfl.jax_weeks_complete >}} complete weeks and {{< meta nfl.jax_week_games >}} of week {{< meta nfl.jax_week >}}, the Thursday game played before this was written.
 
 **What it can't tell you.** Injuries, quarterback changes, and what's left on the schedule aren't in these numbers. Ten seasons is a small history: "none of ten won the Super Bowl" says the playoffs are noisy, not that the leader is cursed.
 

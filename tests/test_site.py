@@ -1760,6 +1760,11 @@ def act_nfl_jax(p):
     select(p, "#c", "Highlight", "KC"); wait(p, 300)
     assert "Kansas City Chiefs" in p.text_content("#cap") and logos(p, "#hist") == rows(p, "#hist")
     assert rows(p, "#hist") >= 10
+    # The rest of the field (REV-22): the two leaders first, each with a logo, a share and a range.
+    assert rows(p, "#field") >= 5 and logos(p, "#field") == rows(p, "#field")
+    first = p.locator("#field tbody tr").first.text_content()
+    assert "Jacksonville" in first and "%" in first and " to " in first
+    assert "rest of the field" in p.text_content("details.method").lower()
 
 
 def act_cfp(p):
