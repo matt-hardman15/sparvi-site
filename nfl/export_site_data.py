@@ -240,6 +240,14 @@ if not (jh["finished_top3"] > jh["finished_first"] and jh["won_sb"] == 0 and jh[
     raise StaleProse("JAX article: the history summary (top 3 usually, #1 rarely, every one made the playoffs, none won it) no longer holds.")
 if not abs(jp["r_net"] - jp["r_win_pct"]) < 0.05:
     raise StaleProse("JAX article: 'efficiency and record predict the rest of the season about equally' no longer holds.")
+# The rest of the field (REV-22): the same resamples, kept for every team by nfl/jacksonville/field.py from the plays
+# as they stood on the article's day. The checks refuse a file that is not the article's own resampling.
+from nfl.jacksonville import export as JX  # noqa: E402
+
+JF = JX.load()
+JX.check(JF, J)
+N.update(JX.numbers(JF, J, names))
+write_json(OUT / "jax_field.json", JX.table(JF, J, names))
 # ---- Offense or defense (nfl/offense_defense; article site/nfl/offense-or-defense/) ------------------
 OD = json.loads((ROOT / "nfl" / "offense_defense" / "output" / "results.json").read_text(encoding="utf-8"))
 # This week's unit matchups: each offense's adjusted EPA/play (all, pass, run) against the opposing defense's,
