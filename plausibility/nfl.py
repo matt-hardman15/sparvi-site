@@ -17,6 +17,7 @@ EFF, GAMES, FOURTH, MATCHUPS = "Team efficiency", "Team pages and game logs", "F
 MU = "Matchup tool"
 TO = "Turnover article"
 FORM = "Recent form article"
+JAX = "Jacksonville article"
 # sd(adjusted - raw) / sd(raw) EPA/play across the 32 teams, at the last week of a season. Below the floor the
 # "opponent-adjusted" view is the raw view (Nov 2026, with the forecast penalty: 0.03 on offense, 0.04 on defense;
 # with its own penalties the smallest in any season is 0.06, on offense, whose correction comes from the more heavily
@@ -266,6 +267,7 @@ def run(suite: Suite) -> None:
     matchup_tool(suite)
     turnovers(suite)
     recent_form(suite)
+    jax_field(suite)
 
 
 def turnover_problems(d: dict, last_week: int, teams: list[dict]) -> list[str]:
@@ -371,6 +373,43 @@ def form_problems(d: dict, season: int, last_week: int, teams: list[dict], games
             and all(abs(r[F["all"]]) <= 0.4 and abs(r[F["recent"]]) <= 0.7 and abs(r[F["rest"]]) <= 30 for r in hist)):
         bad.append("the past seasons' rows are not one a team-season of completed seasons, with numbers a team could have")
     return bad
+
+
+def field_problems(d: dict, teams: list[dict]) -> list[str]:
+    """What is wrong with the Jacksonville article's table of the field (REV-22): each team's share of the resamples in
+    which it was first or in the top three, and the 90% range of its rank and of its net EPA per play. Bounds: over a
+    season no team since 2016 has been beyond 0.3 net EPA per play either way, and eight or nine resampled games reach
+    0.5 at the top of a range, so 0.7 is not football; a share is a count of resamples over their number; a team's own
+    number is inside its range; and a range of ranks starts at first exactly when the team was first in at least 5%."""
+    ids = {t["id"] for t in teams}
+    rows, n = d.get("teams") or [], d.get("samples") or 0
+    bad = []
+    if not (n > 0 and 1 <= d.get("week", 0) <= 18 and 2 <= len(rows) <= len(ids)):
+        return ["the table has no resamples, no week or no teams"]
+    if len({r["team"] for r in rows}) != len(rows) or not all(r["team"] in ids and r["name"] for r in rows):
+        bad.append("a team is listed twice or is not an NFL team")
+    if not all(1 <= r["games"] <= d["week"] for r in rows):
+        bad.append("a team has more games than weeks")
+    if not all(0 <= r["p_first"] <= r["p_top3"] <= 1 and abs(r["p_first"] * n - round(r["p_first"] * n)) < 1e-6 for r in rows):
+        bad.append("a share is not a count of resamples, or a team is first more often than it is in the top three")
+    if not 0.5 < sum(r["p_first"] for r in rows) <= 1 + 1e-9 or sum(r["p_top3"] for r in rows) > 3 + 1e-9:
+        bad.append("the chances of first do not add to one, or the top three hold more than three teams")
+    if [r["p_first"] for r in rows] != sorted((r["p_first"] for r in rows), reverse=True):
+        bad.append("the teams are not in order of their chance")
+    if not all(-0.7 <= r["net_lo"] <= r["net"] <= r["net_hi"] <= 0.7 for r in rows):
+        bad.append("a team's number is outside its own range, or beyond 0.7 EPA per play")
+    if not all(1 <= r["rank_lo"] <= r["rank_hi"] <= len(ids) and (r["rank_lo"] == 1) == (r["p_first"] >= 0.05) for r in rows):
+        bad.append("a range of ranks is not one the league has, or does not agree with the team's chance of first")
+    return bad
+
+
+def jax_field(suite: Suite) -> None:
+    if not suite.path("site/data/nfl/jax_field.json").exists():       # written by the first export after REV-22's pipeline half
+        return
+    d = suite.load("site/data/nfl/jax_field.json")
+    bad = field_problems(d, suite.load("site/data/nfl/teams.json"))
+    suite.check(JAX, "Each team's chance of first is a share of the resamples, the chances add up, and every range holds its team's own number",
+                not bad, bad[0] if bad else f"{len(d['teams'])} teams, {d['samples']:,} resamples as of week {d['week']}")
 
 
 def recent_form(suite: Suite) -> None:
