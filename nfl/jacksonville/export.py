@@ -20,6 +20,12 @@ def ordinal(n: int) -> str:
     return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
+def _width(field: dict) -> float:
+    """The width of the ranges, in percent (the file records the two quantiles they run between)."""
+    lo, hi = field["range"]
+    return 100 * (hi - lo)
+
+
 def _parts(field: dict, published: dict) -> dict:
     by = {t["team"]: t for t in field["teams"]}
     rest = [t for t in field["teams"] if t["team"] not in (published["team"], published["rival"])]
@@ -48,6 +54,7 @@ def numbers(field: dict, published: dict, names: dict[str, str]) -> dict[str, st
         "jax_field_rival_net_lo": f"{rv['net_lo']:+.3f}", "jax_field_rival_net_hi": f"{rv['net_hi']:+.3f}",
         "jax_field_gap": f"{field['gap']:.3f}", "jax_field_gap_lo": f"{field['gap_lo']:+.2f}", "jax_field_gap_hi": f"{field['gap_hi']:+.2f}",
         "jax_field_third": names[p["third"]["team"]], "jax_field_third_net": f"{p['third']['net']:+.3f}",
+        "jax_field_min_share": f"{100 * SHOWN:.0f}%", "jax_field_range": f"{_width(field):.0f}%",
         "jax_weeks_complete": str(field["weeks_complete"]),
         "jax_week_games": count.get(field["week_games"], f"{field['week_games']} games"),
     }
@@ -55,7 +62,7 @@ def numbers(field: dict, published: dict, names: dict[str, str]) -> dict[str, st
 
 def table(field: dict, published: dict, names: dict[str, str]) -> dict:
     """The page's table: the teams that were first in at least 1% of the resamples."""
-    return {"week": field["week"], "samples": field["samples"], "teams": [
+    return {"week": field["week"], "samples": field["samples"], "range_pct": round(_width(field)), "min_share": SHOWN, "teams": [
         {"team": t["team"], "name": names.get(t["team"], t["team"]), "games": t["games"], "net": round(t["net"], 3),
          "net_lo": round(t["net_lo"], 3), "net_hi": round(t["net_hi"], 3), "p_first": round(t["p_first"], 4),
          "p_top3": round(t["p_top3"], 4), "rank_lo": t["rank_lo"], "rank_hi": t["rank_hi"]}

@@ -90,6 +90,7 @@ def test_the_numbers_print_what_the_file_holds():
     table = E.table(field, published, names)
     assert int(n["jax_field_shown"]) == len(table["teams"]) and all(t["p_first"] >= E.SHOWN for t in table["teams"])
     assert [t["team"] for t in table["teams"]][:2] == ["JAX", "SF"]
+    assert (n["jax_field_range"], n["jax_field_min_share"], table["range_pct"], table["min_share"]) == ("90%", "1%", 90, 0.01)
 
 
 def test_a_claim_that_stops_holding_is_refused():
