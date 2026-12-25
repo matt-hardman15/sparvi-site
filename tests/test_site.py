@@ -2460,7 +2460,9 @@ def test_portal_board_link_to_a_program_opens_on_its_list(browser, base_url):
     try:
         for page, sel in (("portal-board", f"?win={win}&prog={team.replace(' ', '%20')}&list=fit&pos=QB"), ("portal-defense", ""), ("portal-compare", ""), ("portal-compare-defense", "")):
             p.goto(base_url + f"/cfb/tools/{page}.html{sel}")
-            p.wait_for_selector("table.s-table", timeout=15000)
+            # Not the room's table: on a phone it sits above the list in a closed box, so it is never visible, and when
+            # the room filled before the wait's first look the wait took it as the first match and timed out (Dec 25 2026).
+            p.wait_for_selector("table.s-table:not(.room-t)", timeout=15000)
             wait(p, 600)
             assert not errs, errs
             assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"{page} is wider than a phone"
