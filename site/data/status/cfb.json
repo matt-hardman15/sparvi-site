@@ -5089,7 +5089,7 @@
   {
    "name": "declared_2027: row count",
    "ok": true,
-   "detail": "337 rows (last accepted 336)"
+   "detail": "337 rows (last accepted 337)"
   },
   {
    "name": "declared_2027: one row per source + source_id",
