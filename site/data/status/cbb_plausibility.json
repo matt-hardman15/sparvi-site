@@ -141,19 +141,19 @@
    "tool": "Today's basketball games",
    "name": "Today's games are from the same morning as the ratings",
    "ok": true,
-   "detail": "2026-12-24 against 2026-12-23"
+   "detail": "2026-12-25 against 2026-12-23"
   },
   {
    "tool": "Today's basketball games",
    "name": "Each game's range holds its forecast, and the chance favors the same team",
    "ok": true,
-   "detail": "0 today, 75 resolved"
+   "detail": "0 today, 9 resolved"
   },
   {
    "tool": "Today's basketball games",
    "name": "Every resolved game has a basketball score",
    "ok": true,
-   "detail": "2026-12-22"
+   "detail": "2026-12-23"
   },
   {
    "tool": "Three-point luck article",
@@ -243,7 +243,7 @@
    "tool": "Basketball forecast record",
    "name": "Every graded game is counted once in each breakdown",
    "ok": true,
-   "detail": "807 games on 22 days, 3 pending"
+   "detail": "810 games on 22 days, 0 pending"
   },
   {
    "tool": "Basketball forecast record",
@@ -279,19 +279,19 @@
    "tool": "Basketball forecast record",
    "name": "The forecast's average miss is basketball-sized (6.5 to 13 points)",
    "ok": true,
-   "detail": "miss 9.44 (allowed 6.5 to 13)"
+   "detail": "miss 9.41 (allowed 6.5 to 13)"
   },
   {
    "tool": "Basketball forecast record",
    "name": "The 80% range holds between 65% and 92% of results",
    "ok": true,
-   "detail": "share 0.776 (allowed 0.65 to 0.92)"
+   "detail": "share 0.777 (allowed 0.65 to 0.92)"
   },
   {
    "tool": "Basketball forecast record",
    "name": "The closing line's average is over graded games only, and is a line's (7 to 12 points)",
    "ok": true,
-   "detail": "807 games, 9.122"
+   "detail": "810 games, 9.101"
   },
   {
    "tool": "Basketball forecast record",
@@ -309,7 +309,7 @@
    "tool": "Basketball matchup tool lines",
    "name": "The lines are from the same morning as the ratings",
    "ok": true,
-   "detail": "2026-12-24 against 2026-12-23"
+   "detail": "2026-12-25 against 2026-12-23"
   },
   {
    "tool": "Tempo article",
@@ -447,7 +447,7 @@
    "tool": "Conference title races",
    "name": "The races are from the same morning as the ratings",
    "ok": true,
-   "detail": "2026-12-24 against 2026-12-23"
+   "detail": "2026-12-25 against 2026-12-23"
   },
   {
    "tool": "Conference title races",
