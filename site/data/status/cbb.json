@@ -327,7 +327,7 @@
   {
    "name": "games: none left unplayed days after its date",
    "ok": true,
-   "detail": "3 of 2,633 still scheduled or in progress more than 3 days after tip-off (limit 1%)"
+   "detail": "3 of 2,713 still scheduled or in progress more than 3 days after tip-off (limit 1%)"
   },
   {
    "name": "games: the newest final game is recent",
@@ -337,12 +337,12 @@
   {
    "name": "team_games: both sides' box scores for final games",
    "ok": true,
-   "detail": "2,704 of 2,704 (100.0%; bar 98%)"
+   "detail": "2,751 of 2,751 (100.0%; bar 98%)"
   },
   {
    "name": "player_games: a player box score for final games",
    "ok": true,
-   "detail": "2,699 of 2,704 (99.8%; bar 97%)"
+   "detail": "2,746 of 2,751 (99.8%; bar 97%)"
   },
   {
    "name": "team_games: points equal the game's score",

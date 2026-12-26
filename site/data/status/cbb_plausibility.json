@@ -141,7 +141,7 @@
    "tool": "Today's basketball games",
    "name": "Today's games are from the same morning as the ratings",
    "ok": true,
-   "detail": "2026-12-25 against 2026-12-23"
+   "detail": "2026-12-26 against 2026-12-23"
   },
   {
    "tool": "Today's basketball games",
@@ -309,7 +309,7 @@
    "tool": "Basketball matchup tool lines",
    "name": "The lines are from the same morning as the ratings",
    "ok": true,
-   "detail": "2026-12-25 against 2026-12-23"
+   "detail": "2026-12-26 against 2026-12-23"
   },
   {
    "tool": "Tempo article",
@@ -447,7 +447,7 @@
    "tool": "Conference title races",
    "name": "The races are from the same morning as the ratings",
    "ok": true,
-   "detail": "2026-12-25 against 2026-12-23"
+   "detail": "2026-12-26 against 2026-12-23"
   },
   {
    "tool": "Conference title races",
