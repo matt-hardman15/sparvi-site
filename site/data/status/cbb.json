@@ -8,7 +8,7 @@
  "n_failed": 0,
  "rows": {
   "games_2027": 6080,
-  "lines_2027": 4227,
+  "lines_2027": 4238,
   "player_games_2027": 61363,
   "rankings_2027": 643,
   "ratings_adjusted_2027": 365,
@@ -167,7 +167,7 @@
   {
    "name": "lines_2027: row count",
    "ok": true,
-   "detail": "4,227 rows"
+   "detail": "4,238 rows"
   },
   {
    "name": "lines_2027: one row per gameId + provider",
@@ -327,7 +327,7 @@
   {
    "name": "games: none left unplayed days after its date",
    "ok": true,
-   "detail": "3 of 2,713 still scheduled or in progress more than 3 days after tip-off (limit 1%)"
+   "detail": "4 of 2,761 still scheduled or in progress more than 3 days after tip-off (limit 1%)"
   },
   {
    "name": "games: the newest final game is recent",
@@ -337,12 +337,12 @@
   {
    "name": "team_games: both sides' box scores for final games",
    "ok": true,
-   "detail": "2,751 of 2,751 (100.0%; bar 98%)"
+   "detail": "2,755 of 2,755 (100.0%; bar 98%)"
   },
   {
    "name": "player_games: a player box score for final games",
    "ok": true,
-   "detail": "2,746 of 2,751 (99.8%; bar 97%)"
+   "detail": "2,750 of 2,755 (99.8%; bar 97%)"
   },
   {
    "name": "team_games: points equal the game's score",
