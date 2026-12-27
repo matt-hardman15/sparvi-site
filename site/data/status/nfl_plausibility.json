@@ -1,7 +1,7 @@
 {
  "sport": "nfl",
  "ok": true,
- "n_checks": 24,
+ "n_checks": 25,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -45,7 +45,7 @@
    "tool": "Team efficiency",
    "name": "in simulation the correction recovers most of a known schedule effect",
    "ok": true,
-   "detail": "73% over a full season, 69% through this week (needs 50%)"
+   "detail": "73% over a full season, 71% through this week (needs 50%)"
   },
   {
    "tool": "Team efficiency",
@@ -57,7 +57,7 @@
    "tool": "Team pages and game logs",
    "name": "every game is in both teams' logs, mirrored (scores, home team, offense = opponent's defense)",
    "ok": true,
-   "detail": "5,726 team-games"
+   "detail": "5,734 team-games"
   },
   {
    "tool": "Team pages and game logs",
@@ -69,7 +69,7 @@
    "tool": "Team pages and game logs",
    "name": "no team's offense or defense is credited in a game it didn't play",
    "ok": true,
-   "detail": "371,736 plays, each between its game's two teams"
+   "detail": "372,249 plays, each between its game's two teams"
   },
   {
    "tool": "Fourth-down decisions",
@@ -99,7 +99,7 @@
    "tool": "Offense or defense",
    "name": "unit ranks follow the adjusted EPA/play shown",
    "ok": true,
-   "detail": "192 rows in 6 groups"
+   "detail": "144 rows in 6 groups"
   },
   {
    "tool": "Matchup tool",
@@ -135,19 +135,25 @@
    "tool": "Matchup tool",
    "name": "The matchup tool is through the same week as the rest of the NFL pages",
    "ok": true,
-   "detail": "week 15"
+   "detail": "week 16"
   },
   {
    "tool": "Turnover article",
    "name": "Turnover counts add up, every rate is one a team could have, and no result leans on turnovers by more than six points a game",
    "ok": true,
-   "detail": "32 teams through week 15"
+   "detail": "32 teams through week 16"
   },
   {
    "tool": "Recent form article",
    "name": "Each team's season and last four games recount from its game log, the expected margins follow the weights, and every correlation and miss is one football allows",
    "ok": true,
-   "detail": "32 teams through week 15 of 2026"
+   "detail": "32 teams through week 16 of 2026"
+  },
+  {
+   "tool": "Jacksonville article",
+   "name": "Each team's chance of first is a share of the resamples, the chances add up, and every range holds its team's own number",
+   "ok": true,
+   "detail": "9 teams, 2,000 resamples as of week 10"
   }
  ]
 }

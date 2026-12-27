@@ -96,7 +96,7 @@ One number over {{< meta cfb.pl_seasons_n >}} seasons can hide a run of good yea
 ```{=html}
 <div class="explorer">
   <div id="pl-seasons"></div>
-  <p class="caption">Games from week {{< meta cfb.pl_min_week >}} on with at least one AP-ranked team. Right picks are the share of those games each one called. The last two columns are the games where the two picked different teams, and how often the power rating's team won. A season has only a dozen or two of those, so one season's share says little by itself.</p>
+  <p class="caption">Games from week {{< meta cfb.pl_min_week >}} on with at least one AP-ranked team. Poll and Power are the share of a season's games each one called. Split is the number of games where the two picked different teams, and Power in split is how often the power rating's team won them. A season has only a dozen or two of those, so one season's share says little by itself.</p>
 </div>
 <script>
 (async () => {
@@ -105,11 +105,11 @@ One number over {{< meta cfb.pl_seasons_n >}} seasons can hide a run of good yea
   const pc = v => v == null ? "" : f.num(100 * v, 0) + "%";
   S.table(document.getElementById("pl-seasons"), [
     { key: "season", label: "Season", align: "l", fmt: v => String(v) },
+    { key: "ap_right", label: "Poll", fmt: pc, title: "Share of the games the AP poll called" },
+    { key: "power_right", label: "Power", fmt: pc, title: "Share of the games the power rating called" },
+    { key: "n_disagree", label: "Split", title: "Games where the two picked different teams" },
+    { key: "power_right_when_disagree", label: "Power in split", fmt: pc, title: "How often the power rating's team won when the two picked different teams" },
     { key: "n", label: "Games" },
-    { key: "ap_right", label: "AP poll right", fmt: pc },
-    { key: "power_right", label: "Power rating right", fmt: pc },
-    { key: "n_disagree", label: "Disagreements" },
-    { key: "power_right_when_disagree", label: "Power rating right in those", fmt: pc },
   ], { sortKey: "season", desc: true, pageSize: 20 }).update(D.by_season);
 })();
 </script>

@@ -365,58 +365,58 @@
   "mae_adjusted_forecast_lambda": 10.463086626704948,
   "correction": {
     "season": 2026,
-    "week": 15,
-    "off_max": 0.011249746415737338,
-    "off_sd": 0.005302585487113732,
-    "def_max": 0.021270623988356836,
-    "def_sd": 0.01073877325172687,
-    "off_raw_sd": 0.07751552761411969,
-    "def_raw_sd": 0.061764498333865415,
+    "week": 16,
+    "off_max": 0.011076356227863973,
+    "off_sd": 0.005214002061376576,
+    "def_max": 0.020668210753935642,
+    "def_sd": 0.01103767992588902,
+    "off_raw_sd": 0.0776025309899555,
+    "def_raw_sd": 0.061424540831232506,
     "at_forecast_lambda": {
-      "off_max": 0.005005030956246229,
-      "off_sd": 0.002095104655031345,
-      "def_max": 0.0055476192764915555,
-      "def_sd": 0.0028099664335344515,
-      "off_raw_sd": 0.07751552761411969,
-      "def_raw_sd": 0.061764498333865415
+      "off_max": 0.004977475662674341,
+      "off_sd": 0.0020343568824785106,
+      "def_max": 0.00551111944766472,
+      "def_sd": 0.0029063028642564376,
+      "off_raw_sd": 0.0776025309899555,
+      "def_raw_sd": 0.061424540831232506
     },
     "ranks": {
       "off": {
         "moved": 8,
         "max_move": 2,
-        "mean_abs_move": 0.375,
+        "mean_abs_move": 0.3125,
         "largest": [
+          {
+            "team": "BAL",
+            "raw_rank": 17,
+            "adj_rank": 19
+          },
           {
             "team": "LV",
             "raw_rank": 19,
             "adj_rank": 17
           },
           {
+            "team": "MIN",
+            "raw_rank": 28,
+            "adj_rank": 27
+          },
+          {
             "team": "NE",
-            "raw_rank": 15,
+            "raw_rank": 14,
             "adj_rank": 13
           },
           {
             "team": "PHI",
-            "raw_rank": 24,
-            "adj_rank": 26
-          },
-          {
-            "team": "PIT",
-            "raw_rank": 26,
-            "adj_rank": 24
-          },
-          {
-            "team": "BAL",
-            "raw_rank": 17,
-            "adj_rank": 18
+            "raw_rank": 27,
+            "adj_rank": 28
           }
         ]
       },
       "def": {
-        "moved": 19,
+        "moved": 20,
         "max_move": 5,
-        "mean_abs_move": 1.125,
+        "mean_abs_move": 1.3125,
         "largest": [
           {
             "team": "ATL",
@@ -429,19 +429,19 @@
             "adj_rank": 26
           },
           {
-            "team": "SF",
-            "raw_rank": 4,
-            "adj_rank": 8
+            "team": "CLE",
+            "raw_rank": 11,
+            "adj_rank": 14
+          },
+          {
+            "team": "IND",
+            "raw_rank": 20,
+            "adj_rank": 23
           },
           {
             "team": "LA",
             "raw_rank": 8,
             "adj_rank": 5
-          },
-          {
-            "team": "CLE",
-            "raw_rank": 11,
-            "adj_rank": 13
           }
         ]
       }
@@ -451,7 +451,7 @@
     "full_season": {
       "recovered": 0.7273624642238408,
       "slope": 0.7059772259840994,
-      "corr": 0.8532470303789449,
+      "corr": 0.8532470303789441,
       "sd_true": 0.015340248908636831,
       "sd_estimated": 0.012692533328378849,
       "rmse_raw": 0.03995687460488712,
@@ -459,14 +459,14 @@
       "seasons": 40
     },
     "through_week": {
-      "week": 15,
-      "recovered": 0.6925795267788477,
-      "slope": 0.6689473379131324,
-      "corr": 0.8327334296950482,
-      "sd_true": 0.01662322509670098,
-      "sd_estimated": 0.013353687722181545,
-      "rmse_raw": 0.04262568768779447,
-      "rmse_adjusted": 0.03947557954758187,
+      "week": 16,
+      "recovered": 0.7071027442707635,
+      "slope": 0.6847615162858341,
+      "corr": 0.8413419277622912,
+      "sd_true": 0.015806582391498226,
+      "sd_estimated": 0.012864851933015028,
+      "rmse_raw": 0.04120110752014671,
+      "rmse_adjusted": 0.03817364108438054,
       "seasons": 40
     },
     "full_season_at_forecast_lambda": {
@@ -533,9 +533,9 @@
         "last_game": "2026-02-08"
       },
       "pbp_2026.parquet": {
-        "rows": 38996,
+        "rows": 39694,
         "first_game": "2026-09-09",
-        "last_game": "2026-12-21"
+        "last_game": "2026-12-25"
       }
     },
     "libraries": {
@@ -545,7 +545,7 @@
       "duckdb": "1.5.6",
       "lightgbm": "4.7.0",
       "scikit-learn": "1.10.0",
-      "dbt-duckdb": "1.11.1"
+      "dbt-duckdb": "1.12.0"
     },
     "seeds": {}
   }
