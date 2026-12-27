@@ -268,22 +268,22 @@
   }
  },
  "power_model": {
-  "home_points": 2.6225344785678466,
-  "points_per_net_epa": 19.768413090569318,
-  "points_per_elo": 0.029001907415851878,
+  "home_points": 2.622534478567861,
+  "points_per_net_epa": 19.768413090568743,
+  "points_per_elo": 0.029001907415853623,
   "margin_sd": 15.81,
   "components": {
    "season": 2026,
    "week": 16,
    "n_teams": 138,
-   "sd_power": 11.103617452296968,
-   "sd_epa": 3.357174768275567,
-   "sd_elo": 7.9031025261571575,
-   "share_epa": 0.2924070320548209,
-   "share_elo": 0.707592967945179,
-   "r_power_elo": 0.9941464889256665,
-   "r_power_epa": 0.967115520758544,
-   "r_epa_elo": 0.9339757369939363
+   "sd_power": 11.102422576178181,
+   "sd_epa": 3.345904385635655,
+   "sd_elo": 7.910391789653122,
+   "share_epa": 0.29158833533577344,
+   "share_elo": 0.7084116646642269,
+   "r_power_elo": 0.9942725806936256,
+   "r_power_epa": 0.9675521306228458,
+   "r_epa_elo": 0.9350065622154311
   }
  },
  "poll_week": {
@@ -802,8 +802,8 @@
    {
     "team": "UCLA",
     "ap": 15,
-    "power": 33,
-    "gap": 18
+    "power": 34,
+    "gap": 19
    },
    {
     "team": "Florida",
@@ -818,18 +818,6 @@
     "gap": 16
    },
    {
-    "team": "New Mexico",
-    "ap": 25,
-    "power": 34,
-    "gap": 9
-   },
-   {
-    "team": "Auburn",
-    "ap": 23,
-    "power": 30,
-    "gap": 7
-   },
-   {
     "team": "Utah",
     "ap": 2,
     "power": 8,
@@ -839,6 +827,18 @@
     "team": "BYU",
     "ap": 10,
     "power": 16,
+    "gap": 6
+   },
+   {
+    "team": "Auburn",
+    "ap": 23,
+    "power": 29,
+    "gap": 6
+   },
+   {
+    "team": "New Mexico",
+    "ap": 25,
+    "power": 31,
     "gap": 6
    },
    {
@@ -860,6 +860,12 @@
     "gap": 5
    },
    {
+    "team": "Washington",
+    "ap": 19,
+    "power": 24,
+    "gap": 5
+   },
+   {
     "team": "Texas Tech",
     "ap": 9,
     "power": 13,
@@ -869,12 +875,6 @@
     "team": "Oklahoma",
     "ap": 17,
     "power": 21,
-    "gap": 4
-   },
-   {
-    "team": "Washington",
-    "ap": 19,
-    "power": 23,
     "gap": 4
    },
    {
