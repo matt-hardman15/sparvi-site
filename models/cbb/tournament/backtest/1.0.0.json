@@ -1,10 +1,10 @@
 {
-  "run_id": "1034ede8c505",
+  "run_id": "297ac686bd9b",
   "model": "cbb_tournament",
   "version": "1.0.0",
   "kind": "full",
-  "ran_at": "2026-12-25T03:55:27Z",
-  "code_sha": "e1a80910be0b10a2fe673c4bdd5f283c99d81ecb",
+  "ran_at": "2026-12-28T21:01:27Z",
+  "code_sha": "fb9a01a9fdec94537a09e2dc9739edd595a99774",
   "lockfile": "d6db0da1e63335eb",
   "preregistered_at": "2026-12-18",
   "spec": {
