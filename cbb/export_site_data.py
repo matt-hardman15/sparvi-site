@@ -18,6 +18,9 @@ Writes:
                                  with the past seasons' results from cbb/three_point_luck/output/results.json
     site/data/cbb/home_court.json  the home court article (CBB-HOME): past seasons' results from cbb/home_court/output/results.json
                                  with each team's name and page beside its estimate
+    site/data/cbb/nonconf.json   the New Year's article (CBB-NONCONF, cbb/nonconf/export.py): past seasons' results from
+                                 cbb/nonconf/output/results.json, and each team's rank in its conference by record and by
+                                 rating this morning (kept as it stood on January 1 from then on)
     site/data/cbb/lines.json     one sportsbook's line for each scheduled game of the next three game days, shown by the
                                  matchup tool beside its expectation (REV-8 M3); never a model input
     site/data/cbb/tempo.json     the tempo article (CBB-TEMPO): past seasons' results from cbb/tempo/output/results.json (the
@@ -54,6 +57,7 @@ import pandas as pd
 from backtest.asof import Loader
 from backtest.gate import require_passing
 from cbb import graded as G
+from cbb.nonconf import export as NC
 from cbb.ratings import daily as D
 from cbb.ratings import model as M
 from cbb.ratings import scoring as S
@@ -710,6 +714,9 @@ def main() -> None:
     write_json(OUT / "tournament_history.json", tournament_history(), indent=1)
     hc = home_court([{"id": int(r.id), "slug": r.slug, "team": r.school, "conf": r.conference} for r in tl.itertuples()])
     write_json(OUT / "home_court.json", hc)
+    published = OUT / "nonconf.json"
+    nc = NC.document(ratings, on, json.loads(published.read_text(encoding="utf-8")) if published.exists() else None)
+    write_json(published, nc)
     write_json(OUT / "lines.json", upcoming_lines(loader, cfg.season, on, as_of))
     write_json(OUT / "graded.json", graded(loader, cfg.season, as_of), indent=1)
     races = conference_races(loader, cfg.season, on, as_of, cfg.history_seasons, meta["matchup"]["margin_sd"])
@@ -742,6 +749,7 @@ def main() -> None:
     N.update(three_point_numbers(tp))
     N.update(tempo_numbers())
     N.update(home_court_numbers(hc))
+    N.update(NC.numbers(nc))
     write_numbers("cbb", N, "cbb/export_site_data.py")
     print(f"cbb: {meta['teams']} teams through {meta['through']} ({meta['games']:,} counted games); model {status['state']}")
 

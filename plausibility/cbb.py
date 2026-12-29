@@ -18,6 +18,7 @@ THREES = "Three-point luck article"
 LINES = "Basketball matchup tool lines"
 TEMPO = "Tempo article"
 HOME = "Home court article"
+NEWYEAR = "New Year's article"
 TODAY = "Today's basketball games"
 RECORD = "Basketball forecast record"
 TOURNEY = "NCAA tournament hub"
@@ -147,6 +148,10 @@ def run(suite: Suite) -> None:
         lines(suite, d)
     tempo(suite)
     home_court(suite, rows)
+    if suite.path(f"{DATA}/nonconf.json").exists():               # CBB-NONCONF: written by the first export after it shipped
+        bad = nonconf_problems(suite.load(f"{DATA}/nonconf.json"), rows)
+        suite.check(NEWYEAR, "The correlations recount from the published points, every difference is one a conference allows, and this season's table is a ranking",
+                    not bad, bad[0] if bad else f"{len(suite.load(f'{DATA}/nonconf.json')['points']):,} team-seasons")
     if suite.path(f"{DATA}/tournament_history.json").exists():      # REV-8: written once from past seasons
         tournament(suite)
     races(suite, d)
@@ -328,6 +333,66 @@ def tempo(suite: Suite) -> None:
     suite.check(TEMPO, "The slow-against-fast difference is a few points at most, inside its interval",
                 all(x["ci90"][0] <= x["slow_minus_fast"] <= x["ci90"][1] and abs(x["slow_minus_fast"]) < 0.1 for x in parts),
                 str([x["slow_minus_fast"] for x in parts]))
+
+
+def _corr(x: list[float], y: list[float]) -> float:
+    n = len(x)
+    mx, my = sum(x) / n, sum(y) / n
+    sxy = sum((a - mx) * (b - my) for a, b in zip(x, y, strict=True))
+    return sxy / (sum((a - mx) ** 2 for a in x) * sum((b - my) ** 2 for b in y)) ** 0.5
+
+
+def nonconf_problems(d: dict, rows: list[dict]) -> list[str]:
+    """What is wrong with the New Year's article's file (CBB-NONCONF). Bounds: on its first run (2021-22 to 2025-26) the
+    four correlations ran 0.50 to 0.79, so one under 0.2 or over 0.95 is not this comparison; a team's record sat within
+    0.62 of its conference's average share of games won, its scoring margin within 31 points, its rating within 30 points
+    per 100 possessions and its conference margin within 24 points a game (so 1, 45, 60 and 35). Every column is a
+    difference from a conference's average, so each season's values average zero. `rows`: this morning's ratings."""
+    bad = []
+    keys = ["record", "margin", "rating", "prior"]
+    if [m["key"] for m in d["measures"]] != keys:
+        return ["the four measures are not the four the article names"]
+    for m in d["measures"]:
+        for part in ("fit", "check"):
+            x = m[part]
+            if not (0.2 <= x["ci90"][0] <= x["r"] <= x["ci90"][1] <= 0.95 and x["n"] >= 200 and 0 < x["r_win"] < 0.95):
+                bad.append(f"{m['label']} ({part}): a correlation outside its interval, or one this comparison could not give")
+    pts, check = d["points"], d["check"]
+    limit = [None, 1, 45, 60, 60, 35]
+    if any(len(p) != 6 or any(p[i] is not None and abs(p[i]) > limit[i] for i in range(1, 6)) or p[5] is None for p in pts):
+        bad.append("a team-season is further from its conference's average than a team can be")
+    seasons = sorted({p[0] for p in pts})
+    if seasons != [s["season"] for s in d["seasons"]] or check != seasons[-1] or sum(s["teams"] for s in d["seasons"]) != len(pts):
+        bad.append("the points are not one a team for the seasons listed")
+    for s in seasons:
+        own = [p for p in pts if p[0] == s]
+        if any(abs(sum(p[i] for p in own) / len(own)) > lim for i, lim in ((1, 0.01), (2, 0.2), (3, 0.2), (5, 0.2))):
+            bad.append(f"{s}: the differences from each conference's average do not average zero")
+    for part, pick in (("fit", lambda p: p[0] != check), ("check", lambda p: p[0] == check)):
+        own = [p for p in pts if pick(p)]
+        for i, m in enumerate(d["measures"], start=1):
+            use = [p for p in own if p[i] is not None]
+            if len(use) != m[part]["n"] or abs(_corr([p[i] for p in use], [p[5] for p in use]) - m[part]["r"]) > 0.01:
+                bad.append(f"{m['label']} ({part}): the correlation does not recount from the points")
+    now = d["now"]
+    teams = now["teams"]
+    by_slug = {r["slug"]: r for r in rows}
+    if len({t["slug"] for t in teams}) != len(teams) or len(teams) < 200 or any(t["slug"] not in by_slug for t in teams):
+        bad.append("this season's table repeats a team, lists one without a rating, or lists too few")
+    if not now["frozen"] and any((t["w"], t["l"], t["conf"]) != (by_slug[t["slug"]]["w"], by_slug[t["slug"]]["l"], by_slug[t["slug"]]["conf"])
+                                 for t in teams if t["slug"] in by_slug):
+        bad.append("this season's table does not carry the records the ratings page shows")
+    confs: dict[str, list[dict]] = {}
+    for t in teams:
+        confs.setdefault(t["conf"], []).append(t)
+    for c, ts in confs.items():
+        n = len(ts)
+        if (any(t["of"] != n or not (1 <= t["rec_rank"] <= n and 1 <= t["rate_rank"] <= n) for t in ts) or abs(sum(t["gap"] for t in ts)) > 1e-6
+                or sorted(t["rate_rank"] for t in ts)[0] != 1 or min(t["rec_rank"] for t in ts) != 1 or any(abs(t["gap"]) >= n for t in ts)):
+            bad.append(f"{c}: the two orders are not rankings of the same teams")
+    if [t["gap"] for t in teams] != sorted((t["gap"] for t in teams), reverse=True):
+        bad.append("this season's table is not in order")
+    return bad
 
 
 def home_court(suite: Suite, rows: list[dict]) -> None:
