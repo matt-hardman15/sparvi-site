@@ -9,8 +9,8 @@
  "n_checks": 1067,
  "n_failed": 0,
  "rows": {
-  "announced_2027": 1381,
-  "declared_2027": 431,
+  "announced_2027": 1397,
+  "declared_2027": 433,
   "games_2014": 868,
   "games_2015": 870,
   "games_2016": 873,
@@ -2084,7 +2084,7 @@
   {
    "name": "plays_2026: row count",
    "ok": true,
-   "detail": "295,828 rows (last accepted 295,683)"
+   "detail": "295,828 rows (last accepted 295,828)"
   },
   {
    "name": "plays_2026: one row per id",
@@ -4104,7 +4104,7 @@
   {
    "name": "player_stats_2026: row count",
    "ok": true,
-   "detail": "167,695 rows (last accepted 167,674)"
+   "detail": "167,695 rows (last accepted 167,695)"
   },
   {
    "name": "player_stats_2026: one row per playerId + team + category + statType",
@@ -4759,7 +4759,7 @@
   {
    "name": "play_players_2026: row count",
    "ok": true,
-   "detail": "321,999 rows (last accepted 321,874)"
+   "detail": "321,999 rows (last accepted 321,999)"
   },
   {
    "name": "play_players_2026: one row per play_id + role",
@@ -5044,7 +5044,7 @@
   {
    "name": "announced_2027: row count",
    "ok": true,
-   "detail": "1,381 rows (last accepted 1,381)"
+   "detail": "1,397 rows (last accepted 1,381)"
   },
   {
    "name": "announced_2027: one row per source + source_id",
@@ -5089,7 +5089,7 @@
   {
    "name": "declared_2027: row count",
    "ok": true,
-   "detail": "431 rows (last accepted 431)"
+   "detail": "433 rows (last accepted 431)"
   },
   {
    "name": "declared_2027: one row per source + source_id",
