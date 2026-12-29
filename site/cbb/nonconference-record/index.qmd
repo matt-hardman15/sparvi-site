@@ -149,7 +149,7 @@ Put as one number: once a team's rating is known, the correlation of its record 
 </script>
 ```
 
-Through {{< meta cbb.nc_now_through >}}, the record ranks {{< meta cbb.nc_now_over >}} teams {{< meta cbb.nc_gap >}} or more places higher in their conference than the rating does, and {{< meta cbb.nc_now_under >}} that many lower. Each name links to the team's page, with its results and the games it has left. The [conference pages](/cbb/conferences/) give each league's title chances from the same ratings, and the [matchup tool](/cbb/tools/matchup.html) gives the expected margin of any game.
+Through {{< meta cbb.nc_now_through >}}, the record ranks {{< meta cbb.nc_now_over >}} teams {{< meta cbb.nc_gap >}} or more places higher in their conference than the rating does, and {{< meta cbb.nc_now_under >}} that many lower. Each name links to the team's page, which carries the same two ranks beside its results and the games it has left. The [conference pages](/cbb/conferences/) give each league's title chances from the same ratings, and the [matchup tool](/cbb/tools/matchup.html) gives the expected margin of any game.
 
 A place in this table is not a forecast of a collapse or a surge. In past seasons the two groups finished about {{< meta cbb.nc_over_margin >}} and {{< meta cbb.nc_under_margin >}} points a game from their conference's average, against a spread of {{< meta cbb.nc_spread >}} points among all teams. It says which records to discount.
 

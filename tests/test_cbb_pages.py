@@ -230,3 +230,23 @@ def test_a_team_page_says_its_record_by_site_its_run_and_its_best_and_worst_resu
     assert "It is 0–4 away. It has lost every game. Its worst loss by the opponent’s rating is to" in ct.results_line(lost, {2: "beta"}, {2: 40})
     pages = [p for p in ct.build(DATA) if p["path"] != "cbb/teams"]
     assert sum('class="team-form"' in p["body"] for p in pages) > 0.9 * len(pages)
+
+
+def test_newyear_line_says_where_record_and_rating_place_a_team():
+    """CBB-NONCONF: nothing without the file or the team; the band's own number and direction; the day it describes."""
+    band = lambda m: {"d_conf_margin": m}  # noqa: E731
+    doc = {"gap": 3, "fit_label": "2021–22 to 2024–25", "bands": {"fit": [band(-1.87), band(-0.13), band(2.58)]},
+           "now": {"through": "2026-12-28", "frozen": False, "teams": [
+               {"slug": "alpha", "conf": "Big A", "rec_rank": 1, "rate_rank": 12, "of": 14, "gap": 9.5},
+               {"slug": "beta", "conf": "Big A", "rec_rank": 9, "rate_rank": 2, "of": 14, "gap": -7.0},
+               {"slug": "gamma", "conf": "Big A", "rec_rank": 4, "rate_rank": 5, "of": 14, "gap": 1.0}]}}
+    a = ct.newyear_line(doc, {"slug": "alpha", "team": "Alpha"})
+    assert "Through December 28, 2026" in a and "<strong>1st</strong> of 14 in the Big A" in a and "<strong>12th</strong>" in a
+    assert "3 or more places higher" in a and "1.9 points a game below" in a and "/cbb/nonconference-record/" in a
+    b = ct.newyear_line(doc, {"slug": "beta", "team": "Beta"})
+    assert "3 or more places lower" in b and "2.6 points a game above" in b
+    g = ct.newyear_line(doc, {"slug": "gamma", "team": "Gamma"})
+    assert "agree to within 2 places" in g and "points a game" not in g
+    doc["now"]["frozen"] = True
+    assert ct.newyear_line(doc, {"slug": "alpha", "team": "Alpha"}).startswith("<p>On New Year’s morning, Alpha's record ranked it")
+    assert ct.newyear_line(None, {"slug": "alpha", "team": "Alpha"}) == "" and ct.newyear_line(doc, {"slug": "new", "team": "New"}) == ""
