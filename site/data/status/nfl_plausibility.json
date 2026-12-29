@@ -57,7 +57,7 @@
    "tool": "Team pages and game logs",
    "name": "every game is in both teams' logs, mirrored (scores, home team, offense = opponent's defense)",
    "ok": true,
-   "detail": "5,734 team-games"
+   "detail": "5,758 team-games"
   },
   {
    "tool": "Team pages and game logs",
@@ -69,7 +69,7 @@
    "tool": "Team pages and game logs",
    "name": "no team's offense or defense is credited in a game it didn't play",
    "ok": true,
-   "detail": "372,249 plays, each between its game's two teams"
+   "detail": "373,775 plays, each between its game's two teams"
   },
   {
    "tool": "Fourth-down decisions",
@@ -99,7 +99,7 @@
    "tool": "Offense or defense",
    "name": "unit ranks follow the adjusted EPA/play shown",
    "ok": true,
-   "detail": "144 rows in 6 groups"
+   "detail": "192 rows in 6 groups"
   },
   {
    "tool": "Matchup tool",
@@ -129,7 +129,7 @@
    "tool": "Matchup tool",
    "name": "The best team is a 3 to 30 point favorite over the worst on a neutral field",
    "ok": true,
-   "detail": "points 20.7 (allowed 3 to 30)"
+   "detail": "points 21.2 (allowed 3 to 30)"
   },
   {
    "tool": "Matchup tool",

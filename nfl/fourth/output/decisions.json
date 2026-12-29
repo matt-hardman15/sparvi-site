@@ -178,7 +178,7 @@
         2024,
         2025
       ],
-      "decisions": 3042,
+      "decisions": 3217,
       "bootstrap": 50,
       "p_block": 0.005017984812824726,
       "fg_snap": 18.0,
@@ -190,11 +190,11 @@
       },
       "kick_start": 69.058986814712,
       "calls": {
-        "go": 633,
-        "kick": 657,
-        "toss-up": 1752
+        "go": 665,
+        "kick": 693,
+        "toss-up": 1859
       },
-      "inputs": "641073057e01488c044e0cceab0d8777baf5387d85b4225ee815c299f3b2f86c"
+      "inputs": "50ccbb431f4130e19262a0ebccb101587a016e72f8c99e23fae81fbeba22aee5"
     }
   }
 }

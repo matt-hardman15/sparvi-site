@@ -366,82 +366,82 @@
   "correction": {
     "season": 2026,
     "week": 16,
-    "off_max": 0.011076356227863973,
-    "off_sd": 0.005214002061376576,
-    "def_max": 0.020668210753935642,
-    "def_sd": 0.01103767992588902,
-    "off_raw_sd": 0.0776025309899555,
-    "def_raw_sd": 0.061424540831232506,
+    "off_max": 0.014109764853861367,
+    "off_sd": 0.005292829609486697,
+    "def_max": 0.02169573566768391,
+    "def_sd": 0.009637453522778776,
+    "off_raw_sd": 0.07485420641223217,
+    "def_raw_sd": 0.0582762608528851,
     "at_forecast_lambda": {
-      "off_max": 0.004977475662674341,
-      "off_sd": 0.0020343568824785106,
-      "def_max": 0.00551111944766472,
-      "def_sd": 0.0029063028642564376,
-      "off_raw_sd": 0.0776025309899555,
-      "def_raw_sd": 0.061424540831232506
+      "off_max": 0.006197160735089954,
+      "off_sd": 0.0021217765849885295,
+      "def_max": 0.0056112788111938525,
+      "def_sd": 0.0026118822568609572,
+      "off_raw_sd": 0.07485420641223217,
+      "def_raw_sd": 0.0582762608528851
     },
     "ranks": {
       "off": {
-        "moved": 8,
-        "max_move": 2,
-        "mean_abs_move": 0.3125,
+        "moved": 11,
+        "max_move": 3,
+        "mean_abs_move": 0.625,
         "largest": [
           {
             "team": "BAL",
-            "raw_rank": 17,
-            "adj_rank": 19
-          },
-          {
-            "team": "LV",
-            "raw_rank": 19,
-            "adj_rank": 17
-          },
-          {
-            "team": "MIN",
-            "raw_rank": 28,
-            "adj_rank": 27
+            "raw_rank": 18,
+            "adj_rank": 21
           },
           {
             "team": "NE",
-            "raw_rank": 14,
-            "adj_rank": 13
+            "raw_rank": 17,
+            "adj_rank": 14
           },
           {
-            "team": "PHI",
-            "raw_rank": 27,
+            "team": "ATL",
+            "raw_rank": 30,
             "adj_rank": 28
+          },
+          {
+            "team": "LV",
+            "raw_rank": 20,
+            "adj_rank": 18
+          },
+          {
+            "team": "NO",
+            "raw_rank": 21,
+            "adj_rank": 19
           }
         ]
       },
       "def": {
-        "moved": 20,
-        "max_move": 5,
-        "mean_abs_move": 1.3125,
+        "moved": 24,
+        "max_move": 7,
+        "mean_abs_move": 1.5,
         "largest": [
           {
-            "team": "ATL",
-            "raw_rank": 23,
-            "adj_rank": 18
-          },
-          {
             "team": "CIN",
-            "raw_rank": 22,
-            "adj_rank": 26
-          },
-          {
-            "team": "CLE",
-            "raw_rank": 11,
-            "adj_rank": 14
-          },
-          {
-            "team": "IND",
             "raw_rank": 20,
-            "adj_rank": 23
+            "adj_rank": 27
           },
           {
-            "team": "LA",
-            "raw_rank": 8,
-            "adj_rank": 5
+            "team": "CAR",
+            "raw_rank": 21,
+            "adj_rank": 25
+          },
+          {
+            "team": "ATL",
+            "raw_rank": 27,
+            "adj_rank": 24
+          },
+          {
+            "team": "GB",
+            "raw_rank": 14,
+            "adj_rank": 11
+          },
+          {
+            "team": "LAC",
+            "raw_rank": 25,
+            "adj_rank": 22
           }
         ]
       }
@@ -533,9 +533,9 @@
         "last_game": "2026-02-08"
       },
       "pbp_2026.parquet": {
-        "rows": 39694,
+        "rows": 41761,
         "first_game": "2026-09-09",
-        "last_game": "2026-12-25"
+        "last_game": "2026-12-28"
       }
     },
     "libraries": {

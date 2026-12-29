@@ -269,12 +269,12 @@
   "correction": {
    "season": 2026,
    "week": 16,
-   "off_max": 0.0111,
-   "off_sd": 0.0052,
-   "def_max": 0.0207,
-   "def_sd": 0.011,
-   "off_raw_sd": 0.0776,
-   "def_raw_sd": 0.0614
+   "off_max": 0.0141,
+   "off_sd": 0.0053,
+   "def_max": 0.0217,
+   "def_sd": 0.0096,
+   "off_raw_sd": 0.0749,
+   "def_raw_sd": 0.0583
   },
   "simulation_recovered": {
    "full_season": 0.727,

@@ -4,7 +4,7 @@
  "data_through": {
   "season": 2026,
   "week": 16,
-  "last_game": "2026-12-25"
+  "last_game": "2026-12-28"
  },
  "n_checks": 214,
  "n_failed": 0,
@@ -19,7 +19,7 @@
   "pbp_2023": 49665,
   "pbp_2024": 49492,
   "pbp_2025": 48771,
-  "pbp_2026": 39694,
+  "pbp_2026": 41761,
   "pbp_state_2016": 47651,
   "pbp_state_2017": 47245,
   "pbp_state_2018": 47109,
@@ -30,7 +30,7 @@
   "pbp_state_2023": 49665,
   "pbp_state_2024": 49492,
   "pbp_state_2025": 48771,
-  "pbp_state_2026": 39694,
+  "pbp_state_2026": 41761,
   "schedules": 3033,
   "team_stats_2016": 32,
   "team_stats_2017": 32,
@@ -954,7 +954,7 @@
   {
    "name": "pbp_2026: row count",
    "ok": true,
-   "detail": "39,694 rows (last accepted 38,996)"
+   "detail": "41,761 rows (last accepted 39,694)"
   },
   {
    "name": "pbp_2026: one row per game_id + play_id",
@@ -1009,7 +1009,7 @@
   {
    "name": "pbp_state_2026: row count",
    "ok": true,
-   "detail": "39,694 rows (last accepted 38,996)"
+   "detail": "41,761 rows (last accepted 39,694)"
   },
   {
    "name": "pbp_state_2026: one row per game_id + play_id",
@@ -1034,7 +1034,7 @@
   {
    "name": "pbp_state_2026: one row per pbp play",
    "ok": true,
-   "detail": "39694 vs 39694"
+   "detail": "41761 vs 41761"
   },
   {
    "name": "schedules: columns and types",
