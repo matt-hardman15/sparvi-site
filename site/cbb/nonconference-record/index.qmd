@@ -1,0 +1,183 @@
+---
+title: "On New Year's Day, the record says little about the conference season"
+pagetitle: "What non-conference records say about conference play"
+description: "College basketball records on January 1 say little more about the conference season than last year's rating. What says more, and this year's teams."
+date: 2026-12-30
+categories: [College basketball, Forecasting]
+image: thumb.png
+card-key: cbb.nc_r_rating
+card-prefix: ""
+card-suffix: ""
+card-label: "correlation of a team's New Year's rating with its conference results"
+---
+
+::: {.finding}
+On January 1, a team's record says little more about its conference season than last season's final rating does. Across {{< meta cbb.nc_teams >}} team-seasons from {{< meta cbb.nc_fit_first >}} to {{< meta cbb.nc_fit_last >}}, the correlation with scoring margin in conference games from then on was {{< meta cbb.nc_r_record >}} for the record, {{< meta cbb.nc_r_prior >}} for last season's rating, {{< meta cbb.nc_r_margin >}} for scoring margin so far and **{{< meta cbb.nc_r_rating >}} for the rating that morning** (90% interval {{< meta cbb.nc_r_rating_ci >}}), each measured against the rest of the team's own conference. {{< meta cbb.nc_check >}}, which nothing here was chosen on, gave the same order.
+:::
+
+::: {.so-what}
+- Compare a team with its conference by rating, not by record. Teams whose record ranked them {{< meta cbb.nc_gap >}} or more places higher in their conference than their rating did finished {{< meta cbb.nc_over_margin >}} points a game below the conference's average, though their records had been {{< meta cbb.nc_over_record >}} percentage points above it.
+- Once the rating is known, the record adds almost nothing (a partial correlation of {{< meta cbb.nc_partial_record >}}). The reverse is not true ({{< meta cbb.nc_partial_rating >}}). The table below lists the {{< meta cbb.nc_now_over >}} teams the record flatters this season and the {{< meta cbb.nc_now_under >}} it undersells.
+- Nothing known on January 1 settles a conference. The rating accounts for about {{< meta cbb.nc_explained >}} of the differences within a league, and the team it had first finished with the best conference record in {{< meta cbb.nc_lead_rating >}} of {{< meta cbb.nc_lead_n >}} conferences.
+:::
+
+## Four things known on New Year's morning
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c1"></div>
+  <div id="rs" class="plot-host"></div>
+  <p class="caption" id="cap1"></p>
+  <div class="controls" id="c2"></div>
+  <div id="scatter" class="plot-host"></div>
+  <p class="caption" id="cap2"></p>
+</div>
+```
+
+By January 1 a Division I team has played about {{< meta cbb.nc_games_before >}} games, most of them outside its conference, and has about {{< meta cbb.nc_games_after >}} conference games ahead. Four things are known about it that morning: its record, its average scoring margin, its [rating](/cbb/tools/team-ratings.html), which takes each opponent's strength and home court out of those margins, and where it finished last season. Each was compared with how the team then did in its conference games, as a margin per game.
+
+A conference game is against a conference opponent, so what matters is how a team compares with the rest of its own league. Every number here is therefore a team's value less its conference's average that season. A measure that could only tell strong leagues from weak ones would score zero.
+
+The record did worst of the three things this season had produced. Its correlation with the conference margin was {{< meta cbb.nc_r_record >}} ({{< meta cbb.nc_r_record_ci >}}), against {{< meta cbb.nc_r_prior >}} ({{< meta cbb.nc_r_prior_ci >}}) for a rating that knows nothing about the current roster. Two months of results, read as wins and losses, told little more than last March did. Scoring margin did better at {{< meta cbb.nc_r_margin >}}, because a blowout and a one-possession win stop counting the same. The rating did best at {{< meta cbb.nc_r_rating >}}: it is {{< meta cbb.nc_diff_record >}} ahead of the record (90% interval {{< meta cbb.nc_diff_record_ci >}}) and {{< meta cbb.nc_diff_margin >}} ahead of the margin ({{< meta cbb.nc_diff_margin_ci >}}).
+
+The reason is the schedule. Before January, teams in one conference play very different opponents, so the same record can mean very different things. In {{< meta cbb.nc_check >}} the order was the same: {{< meta cbb.nc_check_r_rating >}} for the rating, {{< meta cbb.nc_check_r_margin >}} for the margin, {{< meta cbb.nc_check_r_record >}} for the record and {{< meta cbb.nc_check_r_prior >}} for last season's rating, with the rating {{< meta cbb.nc_check_diff_record >}} ahead of the record ({{< meta cbb.nc_check_diff_record_ci >}}). That season the record was further ahead of last season's rating than it had been before.
+
+## When the record and the rating disagree
+
+For most teams the two agree. In {{< meta cbb.nc_band_share >}} of team-seasons they were {{< meta cbb.nc_gap >}} or more places apart in the conference's order, and those are the teams worth a second look.
+
+The {{< meta cbb.nc_over_teams >}} teams the record ranked higher had won {{< meta cbb.nc_over_record >}} percentage points more of their games than their conference's average. In conference play they were outscored by {{< meta cbb.nc_over_margin >}} points a game more than the average team in their league, and won {{< meta cbb.nc_over_win >}} percentage points fewer of their games. The {{< meta cbb.nc_under_teams >}} teams the record ranked lower had won {{< meta cbb.nc_under_record >}} percentage points fewer, then outscored their league's average by {{< meta cbb.nc_under_margin >}} a game. In {{< meta cbb.nc_check >}} the two groups finished {{< meta cbb.nc_check_over_margin >}} below and {{< meta cbb.nc_check_under_margin >}} above.
+
+Put as one number: once a team's rating is known, the correlation of its record with its conference margin falls to {{< meta cbb.nc_partial_record >}} ({{< meta cbb.nc_partial_record_ci >}}), just clear of zero. In {{< meta cbb.nc_check >}} it was {{< meta cbb.nc_check_partial_record >}} ({{< meta cbb.nc_check_partial_record_ci >}}), an interval that includes zero. Going the other way, the rating keeps a correlation of {{< meta cbb.nc_partial_rating >}} once the record is known. The record holds a little that the rating misses, and the rating holds most of what the record misses.
+
+## This season
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c3"></div>
+  <div id="t"></div>
+  <p class="caption" id="tcap"></p>
+</div>
+<script>
+(async () => {
+  const S = Sparvi, f = S.fmt, U = S.urlState;
+  const D = await S.load("/data/cbb/nonconf.json");
+  const KEYS = D.measures.map(m => m.key), IDX = { record: 1, margin: 2, rating: 3, prior: 4 };
+  const UNIT = { record: "share of games won", margin: "points a game", rating: "points per 100 possessions", prior: "points per 100 possessions" };
+  const confs = [...new Set(D.now.teams.map(d => d.conf))].sort();
+  const SETS = { fit: D.fit_label, check: D.check_label };
+  const SHOW = { apart: "Where they disagree", all: "Every team" };
+  const DEF = { set: "fit", x: "rating", conf: "all", show: "apart" };
+  const st = { set: SETS[U.get("set")] ? U.get("set") : DEF.set, x: KEYS.includes(U.get("x")) ? U.get("x") : DEF.x,
+               conf: confs.includes(U.get("conf")) ? U.get("conf") : DEF.conf, show: SHOW[U.get("show")] ? U.get("show") : DEF.show, q: "" };
+  const save = () => U.set({ set: st.set, x: st.x, conf: st.conf, show: st.show }, DEF);
+  const r2 = v => f.num(v, 2).replace("-", "−"), p1 = v => f.num(v, 1).replace("-", "−");
+  const label = k => D.measures.find(m => m.key === k).label;
+  const LOWER = { record: "record", margin: "scoring margin", rating: "Sparvi rating", prior: "rating at the end of last season" };
+
+  // ---- The four correlations, with intervals. One x scale for both sets of seasons. ----
+  function bars() {
+    const rows = D.measures.map(m => ({ key: m.key, label: m.label, ...m[st.set] }));
+    S.plot(document.getElementById("rs"), w => Plot.plot({ ...S.plotDefaults(w), height: 190, marginLeft: 150, marginBottom: 45, grid: true,
+      x: { label: "Correlation with the team's conference scoring margin →", domain: [0.3, 0.9] },
+      y: { label: null, domain: ["rating", "margin", "record", "prior"].map(label) },
+      marks: [
+        Plot.link(rows, { x1: d => d.ci90[0], x2: d => d.ci90[1], y1: "label", y2: "label", stroke: d => (d.key === st.x ? "#0f5257" : "#16181d"), strokeWidth: 1.5 }),
+        Plot.dot(rows, { x: "r", y: "label", r: 5, fill: d => (d.key === st.x ? "#0f5257" : "#16181d") }),
+        Plot.tip(rows, Plot.pointer({ x: "r", y: "label", title: d => `${d.label} on January 1\nCorrelation with conference margin ${r2(d.r)} (90% interval ${r2(d.ci90[0])} to ${r2(d.ci90[1])})\nWith the share of conference games won: ${r2(d.r_win)}\n${f.int(d.n)} team-seasons` })),
+      ] }));
+    const by = Object.fromEntries(rows.map(d => [d.key, d]));
+    document.getElementById("cap1").textContent = `${SETS[st.set]}${st.set === "check" ? ", the season nothing here was chosen on" : ""}: each dot is the correlation between something known on January 1 and the team's scoring margin in conference games from then on, both measured against its conference's average, with a 90% interval. `
+      + `Look for the record (${r2(by.record.r)}) sitting next to last season's rating (${r2(by.prior.r)}), well short of the rating that morning (${r2(by.rating.r)}).`;
+  }
+
+  // ---- Every team-season. Fixed axes for each measure, whichever seasons are shown. ----
+  const dom = k => { const v = D.points.map(p => p[IDX[k]]).filter(x => x != null); const m = Math.max(Math.abs(Math.min(...v)), Math.max(...v)); return [-m, m]; };
+  const DOMS = Object.fromEntries(KEYS.map(k => [k, dom(k)]));
+  const yMax = Math.max(...D.points.map(p => Math.abs(p[5])));
+  function scatter() {
+    const inSet = p => (st.set === "check" ? p[0] === D.check : p[0] !== D.check);
+    const pts = D.points.filter(p => inSet(p) && p[IDX[st.x]] != null).map(p => ({ season: p[0], x: p[IDX[st.x]], y: p[5] }));
+    const m = D.measures.find(d => d.key === st.x)[st.set];
+    const xf = v => (st.x === "record" ? f.num(100 * v, 0).replace("-", "−") + " pts" : p1(v));
+    S.plot(document.getElementById("scatter"), w => Plot.plot({ ...S.plotDefaults(w), height: Math.min(460, Math.max(340, w * 0.6)), marginBottom: 48, grid: true, clip: true,
+      x: { label: `${label(st.x)} on January 1, against the conference's average (${UNIT[st.x]}) →`, domain: DOMS[st.x], tickFormat: st.x === "record" ? (v => f.num(100 * v, 0).replace("-", "−")) : undefined },
+      y: { label: "↑ Conference scoring margin from January 1, against the conference's average (points a game)", domain: [-yMax, yMax] },
+      marks: [
+        Plot.ruleX([0], { stroke: "#b9babf" }), Plot.ruleY([0], { stroke: "#b9babf" }),
+        Plot.dot(pts, { x: "x", y: "y", r: 2.2, fill: "#0f5257", fillOpacity: 0.45 }),
+        Plot.linearRegressionY(pts, { x: "x", y: "y", stroke: "#16181d", strokeWidth: 1.5 }),
+        Plot.tip(pts, Plot.pointer({ x: "x", y: "y", title: d => `A team in ${d.season - 1}–${String(d.season).slice(2)}\n${label(st.x)} against its conference: ${xf(d.x)}\nConference margin against its conference: ${p1(d.y)} points a game` })),
+      ] }));
+    document.getElementById("cap2").textContent = `${f.int(pts.length)} team-seasons, ${SETS[st.set]}; no team is named. Across: a team's ${LOWER[st.x]} on January 1 less its conference's average. Up: its scoring margin in conference games from that day, less the conference's average. `
+      + `The line is the straight-line fit; the correlation is ${r2(m.r)}. Switch between the four and watch how tightly the dots hold to the line: the axes for each stay put when the seasons change.`;
+  }
+  function charts() { bars(); scatter(); save(); }
+  document.getElementById("c1").replaceChildren(S.el("label", {}, "Seasons", S.seg(Object.entries(SETS), st.set, v => { st.set = v; charts(); })));
+  document.getElementById("c2").replaceChildren(S.el("label", {}, "Known on January 1", S.seg(D.measures.map(m => [m.key, m.label]), st.x, v => { st.x = v; charts(); })));
+
+  // ---- This season's teams. ----
+  const side = d => (d.gap >= D.gap ? "Record flatters it" : d.gap <= -D.gap ? "Record undersells it" : "They agree");
+  const places = v => (v % 1 ? f.num(Math.abs(v), 1) : f.int(Math.abs(v)));
+  const cols = [
+    { key: "team", label: "Team", align: "l", html: r => S.cbbTeam(r.slug, r.team), sortVal: r => r.team },
+    { key: "conf", label: "Conference", align: "l" },
+    { key: "w", label: "Record", html: r => `${r.w}–${r.l}`, sortVal: r => r.w / (r.w + r.l) },
+    { key: "rec_rank", label: "Rank by record", html: r => `${r.rec_rank} of ${r.of}`, sortVal: r => r.rec_rank, title: "Its place in its conference by share of games won; ties share the higher place" },
+    { key: "rate_rank", label: "Rank by rating", html: r => `${r.rate_rank} of ${r.of}`, sortVal: r => r.rate_rank, title: "Its place in its conference by Sparvi's net rating" },
+    { key: "gap", label: "Places higher by record", html: r => (r.gap > 0 ? "+" : r.gap < 0 ? "−" : "") + places(r.gap), sortVal: r => r.gap, title: "How many places higher the record ranks the team than the rating does; teams tied on record share the middle of their places" },
+    { key: "net", label: "Rating", fmt: v => f.signed(v, 1).replace("-", "−"), title: "Net rating: points per 100 possessions better than an average Division I team" },
+  ];
+  const table = S.table(document.getElementById("t"), cols, { sortKey: "gap", desc: true, pageSize: 25, mobile: ["team", "w", "gap"] });
+  function teams() {
+    let rows = D.now.teams.filter(d => (st.conf === "all" || d.conf === st.conf) && (st.show === "all" || Math.abs(d.gap) >= D.gap));
+    if (st.q) rows = rows.filter(d => d.team.toLowerCase().includes(st.q));
+    table.update(rows);
+    const n = k => D.now.teams.filter(d => side(d) === k && (st.conf === "all" || d.conf === st.conf)).length;
+    const day = new Date(D.now.through + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+    document.getElementById("tcap").textContent = `Games through ${day}${D.now.frozen ? ", kept as it stood on New Year's morning" : "; the table is remade each morning until January 1 and then kept"}. `
+      + `${st.conf === "all" ? "Across Division I" : "In the " + st.conf}, the record ranks ${n("Record flatters it")} teams ${D.gap} or more places higher in their conference than the rating does and ${n("Record undersells it")} that many lower. `
+      + `In past seasons the first group finished below its conference's average and the second above it. Sort by "Places higher by record" to see either end (a minus sign means the record ranks the team lower), or pick a conference to read its whole order.`;
+    save();
+  }
+  document.getElementById("c3").replaceChildren(
+    S.el("label", {}, "Show", S.seg(Object.entries(SHOW), st.show, v => { st.show = v; teams(); })),
+    S.select("Conference", [["all", "All of Division I"], ...confs.map(c => [c, c])], st.conf, v => { st.conf = v; teams(); }),
+    S.search("Find a team", "Team", v => { st.q = v.toLowerCase(); teams(); }, st.q));
+  charts(); teams();
+})();
+</script>
+```
+
+Through {{< meta cbb.nc_now_through >}}, the record ranks {{< meta cbb.nc_now_over >}} teams {{< meta cbb.nc_gap >}} or more places higher in their conference than the rating does, and {{< meta cbb.nc_now_under >}} that many lower. Each name links to the team's page, with its results and the games it has left. The [conference pages](/cbb/conferences/) give each league's title chances from the same ratings, and the [matchup tool](/cbb/tools/matchup.html) gives the expected margin of any game.
+
+A place in this table is not a forecast of a collapse or a surge. In past seasons the two groups finished about {{< meta cbb.nc_over_margin >}} and {{< meta cbb.nc_under_margin >}} points a game from their conference's average, against a spread of {{< meta cbb.nc_spread >}} points among all teams. It says which records to discount.
+
+## How much is still open
+
+Most of a conference season is not known on January 1, by any measure. The rating accounts for about {{< meta cbb.nc_explained >}} of the differences in conference margin within a league and leaves {{< meta cbb.nc_unexplained >}}. Each point of rating above the conference's average was worth {{< meta cbb.nc_slope >}} points a game in conference play (90% interval {{< meta cbb.nc_slope_ci >}}), and a team's conference margin still landed a typical {{< meta cbb.nc_miss >}} points a game from that expectation. Injuries, players who improve, and {{< meta cbb.nc_games_after >}} games of ordinary luck are all in that number.
+
+The top of a conference shows it. The team with the best rating in its league on January 1 finished with the best conference record, alone or tied, in {{< meta cbb.nc_lead_rating >}} of {{< meta cbb.nc_lead_n >}} conferences ({{< meta cbb.nc_lead_rating_share >}}), and in the top three in {{< meta cbb.nc_lead_rating_top3 >}}. The team with the best record did so in {{< meta cbb.nc_lead_record >}} ({{< meta cbb.nc_lead_record_share >}}) and {{< meta cbb.nc_lead_record_top3 >}}. In {{< meta cbb.nc_lead_same >}} of conferences they were the same team. This is the one place {{< meta cbb.nc_check >}} did not follow: the record's leader finished on top in {{< meta cbb.nc_check_lead_record >}} of {{< meta cbb.nc_check_lead_n >}} conferences and the rating's in {{< meta cbb.nc_check_lead_rating >}}. With {{< meta cbb.nc_check_lead_n >}} conferences in a season, a difference of that size from one season to the next is within chance, and it is a reason not to read the leader's edge as large.
+
+Two other things that make an early record misleading are covered in the articles on [three-point luck](/cbb/three-point-luck/) and [home court](/cbb/home-court-advantage/).
+
+<details class="method" id="method">
+<summary>Method, data, and limits</summary>
+
+**Data.** Team box scores from [CollegeBasketballData.com](https://collegebasketballdata.com) for every game between two teams in a Division I conference with a final score and possessions recorded: the games the [team ratings](/cbb/tools/team-ratings.html#method) count. {{< meta cbb.nc_teams >}} team-seasons in {{< meta cbb.nc_confs >}} conference-seasons from {{< meta cbb.nc_fit_first >}} to {{< meta cbb.nc_fit_last >}}, and {{< meta cbb.nc_check_teams >}} in {{< meta cbb.nc_check_confs >}} in {{< meta cbb.nc_check >}}. A team counts with at least {{< meta cbb.nc_min_before >}} games before January 1 and {{< meta cbb.nc_min_after >}} conference games from that day; a conference counts with at least {{< meta cbb.nc_min_teams >}} such teams.
+
+**The four measures** use only games played before January 1. The record is the share of counted games won, and the margin the average margin in them. The rating is the published model's net rating that morning: points per 100 possessions better than an average team, fitted to the season's games before January 1 with last season's final rating as the starting point. Last season's rating is that starting point; a team new to Division I has none and is left out of that measure only. The few conference games played in December count toward the measures, not the result.
+
+**The result** is the team's average margin in regular-season conference games on or after January 1. Conference tournaments are left out, because how many games a team plays there depends on its results. The share of those games won gives the same order of the four measures ({{< meta cbb.nc_rwin_rating >}} for the rating, {{< meta cbb.nc_rwin_record >}} for the record).
+
+**Within the conference.** Each measure and the result is the team's value less its conference's average that season, and correlations are over those differences. Intervals come from resampling conference-seasons {{< meta cbb.nc_boot >}} times, since a league's teams play each other and are not independent. The difference between two measures' correlations is resampled the same way. A partial correlation is the correlation of one measure with the result after the other measure is taken out of both.
+
+**Checks.** {{< meta cbb.nc_check >}} was described after the method was fixed and is reported beside the earlier seasons wherever a claim is made. The rating's settings were chosen on the model's own tuning seasons by the error of its game forecasts, not on this comparison. "Finished with the best conference record" counts a tie at the top; a tie for the lead on January 1 is settled by the other measure.
+
+**What it can't tell you.** The result is a scoring margin, which is what the rating is built to predict, so the comparison favors it somewhat; the share of games won narrows the gaps without changing the order. The rating is Sparvi's own, and another well-made rating would likely do about as well. Nothing here knows about injuries, eligibility or a roster that changes in January. In this season's table the record is the team's full record, which can include a game against a team outside Division I that the ratings do not count. Conference membership is each season's own.
+
+Data provided by [CollegeBasketballData.com](https://collegebasketballdata.com). Sparvi is not affiliated with the NCAA, any conference, or any school.
+
+**Model version.** {{< meta models.cbb_team_rating >}} ({{< meta models.cbb_team_rating_status >}}).
+
+</details>
