@@ -240,7 +240,7 @@ def newyear_line(doc: dict | None, t: dict) -> str:
     over, _, under = doc["bands"]["fit"]
     link = '<a href="/cbb/nonconference-record/">What January 1 says about conference play</a>.'
     if abs(row["gap"]) < doc["gap"]:
-        return f"<p>{places} The two agree to within {doc['gap'] - 1} places, as they do for most teams. {link}</p>"
+        return f"<p>{places[:-1]}, within {doc['gap'] - 1} places of each other, as for most teams. {link}</p>"
     band, side = (over, "higher") if row["gap"] > 0 else (under, "lower")
     where = "below" if band["d_conf_margin"] < 0 else "above"
     return (f"<p>{places} From {e(doc['fit_label'])}, teams whose record ranked them {doc['gap']} or more places {side} than their rating "
