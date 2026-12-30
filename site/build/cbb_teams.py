@@ -228,13 +228,14 @@ def results_line(played: list, slugs: dict, ranks: dict | None) -> str:
 
 def body(t: dict, games: list, slugs: dict, mates: list[dict], n: int, label: str, through: str, ap_date: str | None = None,
          players: list[list] | None = None, links: dict | None = None, tournament_line: str = "", race_line: str = "",
-         ranks: dict | None = None) -> str:
+         ranks: dict | None = None, schedule: str = "") -> str:
     played = [g for g in games if g[4] in ("final", "no score")]
     ahead = [g for g in games if g[4] in ("scheduled", "postponed")]
     out = [f'<p class="kicker">{e(label)} · {conf_link(t["conf"])}</p>',
            f'<p class="rank-line">{e(rank_line(t, n, ap_date))}</p>',
            f'<p class="page-summary">{e(" ".join(x for x in (summary(t, n, label, through), poll_sentence(t, ap_date)) if x))}</p>',
            results_line(played, slugs, ranks),
+           schedule,
            next_game(t, ahead, slugs),
            '<p class="note"><a href="/cbb/tools/team-ratings.html">All team ratings</a> · <a href="/cbb/teams/">All teams</a> · '
            '<a href="/cbb/tools/matchup.html?a=' + t["slug"] + '">Match this team up</a> · '
@@ -293,6 +294,8 @@ def build(data: Path) -> list[dict]:
     import cbb_conferences as cc                        # CBB-CONF-RACE (both import this module; loaded by now)
     import cbb_races as cr
     races = cr.load(data)
+    import cbb_schedule as cs                           # CBB-SOS (imports this module; loaded by now)
+    sched = cs.load(data)
     by_conf: dict[str, list[dict]] = {}
     for t in teams:
         by_conf.setdefault(t["conf"], []).append(t)
@@ -303,7 +306,8 @@ def build(data: Path) -> list[dict]:
         u = f"{jsonld.BASE}{path(t['slug'])}/"
         pages.append({"path": path(t["slug"]), "title": title, "h1": f"{t['team']} basketball", "desc": desc,
                       "body": body(t, games.get(str(t["id"]), []), slugs, mates, n, label, through, ap_date, players.get(str(t["id"])), links,
-                                   team_line(tfield, t["id"]), cr.team_line(races, t, cc.name(t["conf"]), f"/{cc.path(t['conf'])}/"), ranks),
+                                   team_line(tfield, t["id"]), cr.team_line(races, t, cc.name(t["conf"]), f"/{cc.path(t['conf'])}/"), ranks,
+                                   schedule=cs.team_line(sched, t)),
                       "ld": jsonld.sports_team(u, t["team"], "Basketball", t["conf"]),
                       "og": {"title": t["team"], "kicker": f"College basketball · {label}", "sub": f"{t['conf']} · {t['w']}–{t['l']}",
                              "stats": [("Sparvi Rating", sgn(t["net"])), ("Rank", f"{t['rank']} of {n}")]}})

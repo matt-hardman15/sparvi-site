@@ -512,6 +512,20 @@ def act_cbb_leaders(p):
     assert p.locator("a[href*='/cbb/leaders/']").count() >= 10 and p.locator("script[src*='plot']").count() == 0
 
 
+def act_cbb_schedule(p):
+    """CBB-SOS: every team's schedule as plain HTML, linked to its page, sortable without a chart library; a team page carries its line."""
+    assert "hardest schedule in Division I" in p.text_content(".page-summary") and p.locator("script[src*='plot']").count() == 0
+    assert p.locator("#sos tbody tr").count() >= 300 and p.locator("#sos a[href*='/cbb/teams/']").count() >= 300
+    first = p.locator("#sos tbody tr").first.locator("td").nth(1).text_content()
+    p.locator("#sos thead th").nth(4).click()                       # schedule so far, easiest first
+    assert p.locator("#sos tbody tr").first.locator("td").nth(1).text_content() != first
+    p.locator("#sos thead th").nth(4).click()
+    assert p.locator("#sos tbody tr").first.locator("td").nth(1).text_content() == first
+    p.locator("#sos tbody tr").first.locator("a[href*='/cbb/teams/']").click()
+    p.wait_for_load_state("domcontentloaded")
+    assert "hardest schedule of" in p.text_content("main") and p.locator("a[href='/cbb/strength-of-schedule/']").count() >= 1
+
+
 def act_cbb_leaders_index(p):
     assert p.locator("table.s-table tbody tr").count() >= 10 and p.locator("table.s-table a[href*='/cbb/leaders/']").count() >= 10
 
@@ -1898,6 +1912,7 @@ PAGES = [
     ("cbb-conferences", "/cbb/conferences/", act_cbb_conferences_index),
     ("cbb-tournament", "/cbb/tournament/", act_cbb_tournament),
     ("cbb-leaders-index", "/cbb/leaders/", act_cbb_leaders_index),
+    ("cbb-strength-of-schedule", "/cbb/strength-of-schedule/", act_cbb_schedule),
     ("cbb-leaders", "/cbb/leaders/points/", act_cbb_leaders),
     ("cbb-conference", "/cbb/conferences/acc/", act_cbb_conference),
     ("learn", "/learn/", act_learn_hub),

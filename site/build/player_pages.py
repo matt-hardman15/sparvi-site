@@ -47,6 +47,7 @@ import jsonld  # noqa: E402
 import summarize as sm  # noqa: E402
 import cbb_players as cq  # noqa: E402, I001  (after cbb_teams, which it imports)
 import cbb_leaders as cx  # noqa: E402, I001
+import cbb_schedule as cs  # noqa: E402, I001
 
 SITE = Path(__file__).resolve().parents[1]
 REPO = SITE.parent
@@ -304,7 +305,7 @@ def libs(shell: str, team: bool) -> str:
 
 
 def fill(shell: str, title: str, h1: str, desc: str, body_html: str, canonical: str, noindex: bool, head: str = "") -> str:
-    out = libs(shell, team=canonical.startswith((f"{BASE}baseball/teams/", f"{BASE}{ct.PREFIX}", f"{BASE}{cp.PREFIX}", f"{BASE}{cg.PREFIX}", f"{BASE}{cc.PREFIX}", f"{BASE}{cx.PREFIX}")))
+    out = libs(shell, team=canonical.startswith((f"{BASE}baseball/teams/", f"{BASE}{ct.PREFIX}", f"{BASE}{cp.PREFIX}", f"{BASE}{cg.PREFIX}", f"{BASE}{cc.PREFIX}", f"{BASE}{cx.PREFIX}", f"{BASE}{cs.PATH}/")))
     out = out.replace("ZZTITLEZZ", e(title)).replace("ZZHONEZZ", e(h1)).replace("ZZDESCRIPTIONZZ", e(desc))
     out = out.replace("ZZBODYZZ", body_html)
     head = f'<link rel="canonical" href="{canonical}">' + ('\n<meta name="robots" content="noindex">' if noindex else "") \
@@ -557,10 +558,10 @@ def main() -> int:
     cbb = SITE / "data" / "cbb"
     if (cbb / "team_games.json").exists():
         cbb_entries = []
-        bdate = max(x for x in (git_date(["site/data/cbb"]), git_date(["site/build/cbb_teams.py", "site/build/cbb_conferences.py", "site/build/cbb_leaders.py",
+        bdate = max(x for x in (git_date(["site/data/cbb"]), git_date(["site/build/cbb_teams.py", "site/build/cbb_conferences.py", "site/build/cbb_leaders.py", "site/build/cbb_schedule.py",
                                                                       "site/build/cbb_tournament.py"]), "1970-01-01") if x)
-        # team pages, the conference pages (CBB-CONF), the leaders (CBB-LEADERS), the tournament hub (REV-8)
-        for t in [*ct.build(cbb), *cc.build(cbb), *cx.build(cbb), *ctn.build(cbb)]:
+        # team pages, the conference pages (CBB-CONF), the leaders (CBB-LEADERS), the tournament hub (REV-8), schedule strength (CBB-SOS)
+        for t in [*ct.build(cbb), *cc.build(cbb), *cx.build(cbb), *ctn.build(cbb), *cs.build(cbb)]:
             u = f"{BASE}{t['path']}/"
             d = OUT / t["path"]
             d.mkdir(parents=True, exist_ok=True)
