@@ -9,8 +9,8 @@
  "n_checks": 1067,
  "n_failed": 0,
  "rows": {
-  "announced_2027": 1486,
-  "declared_2027": 435,
+  "announced_2027": 1489,
+  "declared_2027": 436,
   "games_2014": 868,
   "games_2015": 870,
   "games_2016": 873,
@@ -5014,7 +5014,7 @@
   {
    "name": "portal_2027: row count",
    "ok": true,
-   "detail": "2,939 rows (last accepted 2,814)"
+   "detail": "2,939 rows (last accepted 2,939)"
   },
   {
    "name": "portal_2027: one row per firstName + lastName + origin + transferDate",
@@ -5044,7 +5044,7 @@
   {
    "name": "announced_2027: row count",
    "ok": true,
-   "detail": "1,486 rows (last accepted 1,486)"
+   "detail": "1,489 rows (last accepted 1,486)"
   },
   {
    "name": "announced_2027: one row per source + source_id",
@@ -5089,7 +5089,7 @@
   {
    "name": "declared_2027: row count",
    "ok": true,
-   "detail": "435 rows (last accepted 435)"
+   "detail": "436 rows (last accepted 435)"
   },
   {
    "name": "declared_2027: one row per source + source_id",
