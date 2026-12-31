@@ -1,7 +1,7 @@
 {
  "sport": "cbb",
  "ok": true,
- "n_checks": 76,
+ "n_checks": 77,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -27,7 +27,7 @@
    "tool": "Basketball team ratings",
    "name": "The average Division I team's net rating is near zero",
    "ok": true,
-   "detail": "mean 0.18 (allowed -4 to 4)"
+   "detail": "mean 0.19 (allowed -4 to 4)"
   },
   {
    "tool": "Basketball team ratings",
@@ -39,7 +39,7 @@
    "tool": "Basketball team ratings",
    "name": "No team is implausibly far from average",
    "ok": true,
-   "detail": "largest net 48.5"
+   "detail": "largest net 47.8"
   },
   {
    "tool": "Basketball team ratings",
@@ -75,7 +75,7 @@
    "tool": "Basketball team pages",
    "name": "Every player's season line is one he could have, and a team's players score what the team scored",
    "ok": true,
-   "detail": "5,338 players through 2026-12-28"
+   "detail": "5,348 players through 2026-12-29"
   },
   {
    "tool": "Basketball team pages",
@@ -87,7 +87,7 @@
    "tool": "Basketball team pages",
    "name": "A player's height, weight, jersey and hometown are ones a player could have",
    "ok": true,
-   "detail": "3,467 players"
+   "detail": "3,490 players"
   },
   {
    "tool": "Basketball team pages",
@@ -99,19 +99,19 @@
    "tool": "Basketball matchup tool",
    "name": "The league terms are basketball-sized (efficiency 90 to 120, tempo 60 to 76, margin spread 7 to 16)",
    "ok": true,
-   "detail": "{'efficiency': 107.396, 'tempo': 68.427, 'home_court': 2.224, 'margin_sd': 11.51}"
+   "detail": "{'efficiency': 107.388, 'tempo': 68.444, 'home_court': 2.239, 'margin_sd': 11.51}"
   },
   {
    "tool": "Basketball matchup tool",
    "name": "The top team is expected to beat a middle team on a neutral court, by a basketball score",
    "ok": true,
-   "detail": "Illinois 101, Colgate 65"
+   "detail": "Illinois 102, Loyola Marymount 66"
   },
   {
    "tool": "Basketball team ratings",
    "name": "Home court is worth between 1 and 6 points",
    "ok": true,
-   "detail": "points 3.0 (allowed 1 to 6)"
+   "detail": "points 3.1 (allowed 1 to 6)"
   },
   {
    "tool": "Basketball team ratings",
@@ -129,7 +129,7 @@
    "tool": "Basketball team ratings",
    "name": "The AP poll's date is not after the ratings' date by more than two days",
    "ok": true,
-   "detail": "2026-12-21 against 2026-12-28"
+   "detail": "2026-12-21 against 2026-12-29"
   },
   {
    "tool": "Basketball team ratings",
@@ -141,13 +141,13 @@
    "tool": "Today's basketball games",
    "name": "Today's games are from the same morning as the ratings",
    "ok": true,
-   "detail": "2026-12-29 against 2026-12-28"
+   "detail": "2026-12-30 against 2026-12-29"
   },
   {
    "tool": "Today's basketball games",
    "name": "Each game's range holds its forecast, and the chance favors the same team",
    "ok": true,
-   "detail": "55 today, 9 resolved"
+   "detail": "43 today, 9 resolved"
   },
   {
    "tool": "Today's basketball games",
@@ -165,7 +165,7 @@
    "tool": "Three-point luck article",
    "name": "The three-point file is as recent as the ratings (within three days)",
    "ok": true,
-   "detail": "2026-12-28 against 2026-12-28"
+   "detail": "2026-12-29 against 2026-12-29"
   },
   {
    "tool": "Three-point luck article",
@@ -213,7 +213,7 @@
    "tool": "Three-point luck article",
    "name": "Across teams the points a game average near zero",
    "ok": true,
-   "detail": "mean -0.06 (allowed -0.75 to 0.75)"
+   "detail": "mean -0.07 (allowed -0.75 to 0.75)"
   },
   {
    "tool": "Three-point luck article",
@@ -243,7 +243,7 @@
    "tool": "Basketball forecast record",
    "name": "Every graded game is counted once in each breakdown",
    "ok": true,
-   "detail": "810 games on 22 days, 55 pending"
+   "detail": "824 games on 23 days, 84 pending"
   },
   {
    "tool": "Basketball forecast record",
@@ -255,7 +255,7 @@
    "tool": "Basketball forecast record",
    "name": "The running record ends at the overall record, on the last graded day",
    "ok": true,
-   "detail": "2026-11-26 to 2026-12-23"
+   "detail": "2026-11-26 to 2026-12-29"
   },
   {
    "tool": "Basketball forecast record",
@@ -279,37 +279,37 @@
    "tool": "Basketball forecast record",
    "name": "The forecast's average miss is basketball-sized (6.5 to 13 points)",
    "ok": true,
-   "detail": "miss 9.41 (allowed 6.5 to 13)"
+   "detail": "miss 9.46 (allowed 6.5 to 13)"
   },
   {
    "tool": "Basketball forecast record",
    "name": "The 80% range holds between 65% and 92% of results",
    "ok": true,
-   "detail": "share 0.777 (allowed 0.65 to 0.92)"
+   "detail": "share 0.773 (allowed 0.65 to 0.92)"
   },
   {
    "tool": "Basketball forecast record",
    "name": "The closing line's average is over graded games only, and is a line's (7 to 12 points)",
    "ok": true,
-   "detail": "810 games, 9.101"
+   "detail": "824 games, 9.142"
   },
   {
    "tool": "Basketball forecast record",
    "name": "The record is graded up to within a week of the ratings",
    "ok": true,
-   "detail": "2026-12-23 against 2026-12-28"
+   "detail": "2026-12-29 against 2026-12-29"
   },
   {
    "tool": "Basketball matchup tool lines",
    "name": "Each line is basketball-sized, for a coming game between two rated teams, once",
    "ok": true,
-   "detail": "52 games"
+   "detail": "38 games"
   },
   {
    "tool": "Basketball matchup tool lines",
    "name": "The lines are from the same morning as the ratings",
    "ok": true,
-   "detail": "2026-12-29 against 2026-12-28"
+   "detail": "2026-12-30 against 2026-12-29"
   },
   {
    "tool": "Tempo article",
@@ -408,6 +408,12 @@
    "detail": ""
   },
   {
+   "tool": "New Year's article",
+   "name": "The correlations recount from the published points, every difference is one a conference allows, and this season's table is a ranking",
+   "ok": true,
+   "detail": "1,783 team-seasons"
+  },
+  {
    "tool": "NCAA tournament hub",
    "name": "Each past bracket's rounds add up (64, 32, 16, 4 and 1 a tournament)",
    "ok": true,
@@ -447,7 +453,7 @@
    "tool": "Conference title races",
    "name": "The races are from the same morning as the ratings",
    "ok": true,
-   "detail": "2026-12-29 against 2026-12-28"
+   "detail": "2026-12-30 against 2026-12-29"
   },
   {
    "tool": "Conference title races",
