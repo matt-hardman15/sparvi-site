@@ -111,7 +111,10 @@ COPY = [
 # Connected for review, no ads yet: only the privacy page's sentence changes.
 CONNECT_COPY = {
     1: "There are no ads on Sparvi yet. Google AdSense is reviewing the site before any ad is shown. During the review Google’s ad "
-       "script loads on most pages (never on a baseball page) and shows nothing. Google explains "
+       "script loads on most pages (never on a baseball page) and shows nothing. Once ads are shown, Google and the advertising "
+       "companies it works with will use cookies to show ads based on your earlier visits to this site and to other sites, and "
+       'you will be able to turn personalized ads off in <a href="https://adssettings.google.com">Google’s ad settings</a> and, for '
+       'many advertising companies at once, at <a href="https://www.aboutads.info/choices/">aboutads.info</a>. Google explains '
        '<a href="https://policies.google.com/technologies/partner-sites">how it uses information from sites that use its services</a>.</p>',
 }
 NO_CODE = ("me/", "me.html")                         # with the excluded sports' pages, where the connection code never goes
