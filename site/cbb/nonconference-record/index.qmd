@@ -1,6 +1,6 @@
 ---
 title: "On New Year's Day, the record says little about the conference season"
-pagetitle: "What non-conference records say about conference play"
+pagetitle: "Do non-conference records predict conference play?"
 description: "College basketball records on January 1 say little more about the conference season than last year's rating. What says more, and this year's teams."
 date: 2026-12-30
 categories: [College basketball, Forecasting]
