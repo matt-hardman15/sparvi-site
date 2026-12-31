@@ -505,6 +505,13 @@ tr_res = json.loads(TR.R.OUT.read_text(encoding="utf-8"))
 write_json(OUT / "transfer_roster.json", TR.document(tr_res))
 N.update(TR.numbers(tr_res))
 
+# ---- Does a bowl win carry into next season? (CFB-BOWL; cfb/bowl_carry/analysis.py writes the results by hand) ----
+from cfb.bowl_carry import export as BC  # noqa: E402
+
+bc_doc = BC.document(cur_games, CFG.season)
+write_json(OUT / "bowl_carry.json", bc_doc)
+N.update(BC.numbers(bc_doc))
+
 # ---- "Did the committee pick the best 12?" (cfb/cfp/selection.py, run by hand; frozen at selection day) ----
 C = json.loads((ROOT / "cfb" / "cfp" / "output" / "results.json").read_text(encoding="utf-8"))
 cs, hist, cg = C["season"], C["history"], C["games"]

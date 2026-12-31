@@ -1214,6 +1214,56 @@ def transfer_roster(suite: Suite) -> None:
     suite.check(ROSTER, "Each team's work adds up by source, ranks follow ratings, and the academies have no transfers", not bad, bad[0] if bad else f"{len(d['teams'])} teams")
 
 
+BOWL, BOWL_FILE = "Bowl article", "site/data/cfb/bowl_carry.json"
+
+
+def bowl_problems(d: dict, teams: list[str]) -> list[str]:
+    """What is wrong with the bowl article's file (CFB-BOWL). Bounds: a season has 15 to 45 counted bowls (17 to 41 in
+    2014 to 2025; the two beside 2020 were the short ones); bowl teams won 25% to 100% of their regular-season games (the lowest was 30%, in 2020,
+    when any team could accept a bowl) and 0% to 100% of the next season's; the winners' lead the next season was 4.3 points of games won on its first run, so one
+    outside -5 to 15 is not this comparison; and this season no team has two bowls and every bowl has one winner."""
+    bad, pts = [], d["points"]
+    if any(len(p) != 4 or not (0.25 <= p[1] <= 1 and 0 <= p[2] <= 1 and p[3] in (0, 1)) for p in pts):
+        bad.append("a team-season has a share of games won that a bowl team cannot have")
+    last = d["seasons"]["fit_last"]
+    for part, own in (("fit", [p for p in pts if p[0] <= last]), ("check", [p for p in pts if p[0] > last])):
+        x = d[part]
+        w, lo = [p for p in own if p[3] == 1], [p for p in own if p[3] == 0]
+        if len(w) != len(lo) or len(w) != x["games"] or len(own) != x["teams"]:
+            bad.append(f"{part}: the points are not one winner and one loser a game")
+            continue
+        gap = sum(p[2] for p in w) / len(w) - sum(p[2] for p in lo) / len(lo)
+        fade = sum(p[2] - p[1] for p in own) / len(own)
+        if abs(gap - x["gap"]["est"]) > 0.002 or abs(fade - x["fade"]["est"]) > 0.002:
+            bad.append(f"{part}: the gap or the fall does not recount from the points")
+        if not (-0.05 <= x["gap"]["ci90"][0] <= x["gap"]["est"] <= x["gap"]["ci90"][1] <= 0.15 and x["adjusted"]["ci90"][0] <= x["adjusted"]["est"] <= x["adjusted"]["ci90"][1]):
+            bad.append(f"{part}: an estimate outside its interval, or a gap this comparison could not give")
+    by = {r["season"]: r["games"] for r in d["by_season"]}
+    if sorted(by) != list(range(d["seasons"]["first"], d["seasons"]["check"][1] + 1)) or any(not 15 <= n <= 45 for n in by.values()) \
+            or any(sum(1 for p in pts if p[0] == s) != 2 * n for s, n in by.items()):
+        bad.append("the seasons are not consecutive with a believable number of bowls each")
+    now = d["now"]["teams"]
+    names = [t["team"] for t in now]
+    if len(set(names)) != len(names) or any(t not in teams for t in names):
+        bad.append("this season's table repeats a team or names one without a page")
+    by_team = {t["team"]: t for t in now}
+    for t in now:
+        o = by_team.get(t["opp"])
+        if t["pf"] == t["pa"] or t["won"] != (t["pf"] > t["pa"]) or (o and (o["opp"] != t["team"] or o["won"] == t["won"] or (o["pf"], o["pa"]) != (t["pa"], t["pf"]))):
+            bad.append(f"{t['team']}: its bowl does not have one winner, or the two sides disagree")
+            break
+    return bad
+
+
+def bowl(suite: Suite) -> None:
+    if not suite.path(BOWL_FILE).exists():                # written by the first export after CFB-BOWL shipped
+        return
+    d = suite.load(BOWL_FILE)
+    bad = bowl_problems(d, [t["name"] for t in suite.load("site/data/cfb/teams.json")])
+    suite.check(BOWL, "The winners' lead and the fall recount from the published points, and this season's bowls each have one winner",
+                not bad, bad[0] if bad else f"{len(d['points']):,} team-seasons, {len(d['now']['teams'])} teams with a bowl this season")
+
+
 POLLS_FILE = "site/data/cfb/polls.json"
 
 
@@ -1253,6 +1303,7 @@ def run(suite: Suite) -> None:
     poll_seasons(suite)
     transfer_price(suite)
     transfer_roster(suite)
+    bowl(suite)
     ratings(suite)
     draft(suite)
     playoff(suite)
