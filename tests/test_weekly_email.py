@@ -129,7 +129,7 @@ def test_the_workflow_never_sends_and_runs_in_season():
     assert "python3 scripts/weekly_email.py --draft" in y and "send_at" not in y
     assert y.count("github.ref == 'refs/heads/main'") == 2, "a draft is written, or rewritten, from main only"
     assert "fetch-depth: 0" in y, "the basketball movers read last week's ratings from git"
-    assert '"0 15 * 1-4,9-12 3"' in y, "through the basketball tournament"
+    assert '"17 9 * 1-4,9-12 3"' in y, "through the basketball tournament; early, so a late start still drafts it in the morning"
     src = (ROOT / "scripts" / "weekly_email.py").read_text(encoding="utf-8")
     assert '"send_at": None' in src and src.count('"POST"') == 1 and src.count('"PUT"') == 1, "two writes to Kit, both drafts"
 
