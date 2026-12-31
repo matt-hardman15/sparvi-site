@@ -113,7 +113,8 @@ def cbb_teams():
     cc = load("cbb_conferences")
     return ([("cbb team", t["h1"] if t["path"] != "cbb/teams" else "", None, t["title"], t["desc"]) for t in ct.build(DATA / "cbb")]
             + [("cbb conference", "", None, t["title"], t["desc"]) for t in cc.build(DATA / "cbb")]
-            + [("cbb leaders", "", None, t["title"], t["desc"]) for t in load("cbb_leaders").build(DATA / "cbb")])
+            + [("cbb leaders", "", None, t["title"], t["desc"]) for t in load("cbb_leaders").build(DATA / "cbb")]
+            + [("cbb schedule", "", None, t["title"], t["desc"]) for t in load("cbb_schedule").build(DATA / "cbb")])
 
 
 @pytest.fixture(scope="module")
