@@ -226,9 +226,30 @@ def results_line(played: list, slugs: dict, ranks: dict | None) -> str:
     return '<p class="team-form">' + " ".join(out) + "</p>"
 
 
+def newyear_line(doc: dict | None, t: dict) -> str:
+    """CBB-NONCONF: where the team's record and its rating each place it in its conference, and what a difference that
+    large has meant in conference play. `doc` is nonconf.json, absent until the first export after it shipped; its
+    table is remade each morning until January 1 and kept from then, so the line says which day it describes."""
+    now = (doc or {}).get("now", {})
+    row = next((r for r in now.get("teams", []) if r["slug"] == t["slug"]), None)
+    if row is None:
+        return ""
+    when = "On New Year’s morning" if now["frozen"] else f"Through {long_day(now['through'])}"
+    was = "ranked" if now["frozen"] else "ranks"
+    places = f"{e(when)}, {e(t['team'])}'s record {was} it <strong>{ordinal(row['rec_rank'])}</strong> of {row['of']} in the {e(row['conf'])} and its rating <strong>{ordinal(row['rate_rank'])}</strong>."
+    over, _, under = doc["bands"]["fit"]
+    link = '<a href="/cbb/nonconference-record/">What January 1 says about conference play</a>.'
+    if abs(row["gap"]) < doc["gap"]:
+        return f"<p>{places[:-1]}, within {doc['gap'] - 1} places of each other, as for most teams. {link}</p>"
+    band, side = (over, "higher") if row["gap"] > 0 else (under, "lower")
+    where = "below" if band["d_conf_margin"] < 0 else "above"
+    return (f"<p>{places} From {e(doc['fit_label'])}, teams whose record ranked them {doc['gap']} or more places {side} than their rating "
+            f"finished {abs(band['d_conf_margin']):.1f} points a game {where} their conference's average in conference play. {link}</p>")
+
+
 def body(t: dict, games: list, slugs: dict, mates: list[dict], n: int, label: str, through: str, ap_date: str | None = None,
          players: list[list] | None = None, links: dict | None = None, tournament_line: str = "", race_line: str = "",
-         ranks: dict | None = None, schedule: str = "") -> str:
+         ranks: dict | None = None, newyear: str = "", schedule: str = "") -> str:
     played = [g for g in games if g[4] in ("final", "no score")]
     ahead = [g for g in games if g[4] in ("scheduled", "postponed")]
     out = [f'<p class="kicker">{e(label)} · {conf_link(t["conf"])}</p>',
@@ -247,6 +268,7 @@ def body(t: dict, games: list, slugs: dict, mates: list[dict], n: int, label: st
                    ["Defense", "Points prevented above average per 100 possessions", sgn(t["def"]), f"{t['def_rank']} of {n}"],
                    ["Tempo", "Possessions per 40 minutes against an average opponent", f"{t['tempo']:.1f}", "—"]]),
            race_line,
+           newyear,
            tournament_line,
            players_html(players, through, links)]
     if played:
@@ -296,6 +318,8 @@ def build(data: Path) -> list[dict]:
     races = cr.load(data)
     import cbb_schedule as cs                           # CBB-SOS (imports this module; loaded by now)
     sched = cs.load(data)
+    nf = data / "nonconf.json"                      # CBB-NONCONF: absent until the first morning's export after it shipped
+    nonconf = json.loads(nf.read_text(encoding="utf-8")) if nf.exists() else None
     by_conf: dict[str, list[dict]] = {}
     for t in teams:
         by_conf.setdefault(t["conf"], []).append(t)
@@ -307,7 +331,7 @@ def build(data: Path) -> list[dict]:
         pages.append({"path": path(t["slug"]), "title": title, "h1": f"{t['team']} basketball", "desc": desc,
                       "body": body(t, games.get(str(t["id"]), []), slugs, mates, n, label, through, ap_date, players.get(str(t["id"])), links,
                                    team_line(tfield, t["id"]), cr.team_line(races, t, cc.name(t["conf"]), f"/{cc.path(t['conf'])}/"), ranks,
-                                   schedule=cs.team_line(sched, t)),
+                                   newyear_line(nonconf, t), schedule=cs.team_line(sched, t)),
                       "ld": jsonld.sports_team(u, t["team"], "Basketball", t["conf"]),
                       "og": {"title": t["team"], "kicker": f"College basketball · {label}", "sub": f"{t['conf']} · {t['w']}–{t['l']}",
                              "stats": [("Sparvi Rating", sgn(t["net"])), ("Rank", f"{t['rank']} of {n}")]}})
