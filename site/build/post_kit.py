@@ -11,7 +11,8 @@ writes, for each candidate that today's data supports:
     reply.txt   the page's address tagged for X (scripts/utm.py), for the reply under the post
 
 Candidates (basketball, while its season runs): the tournament bubble (bubble), the closest conference title race
-(race), and today's closest game between two top-100 teams (game). Every name and number is read from the committed
+(race), today's closest game between two top-100 teams (game), the teams whose record and rating disagree most
+(newyear, until January 1) and the hardest and easiest schedules (schedule). Every name and number is read from the committed
 site data the pages are made from, and every sentence is built by rule from it. No betting lines and no logos; chances,
 never "odds". Run it by path, as team_kit.py: `site` is one of Python's own modules.
 """
@@ -64,11 +65,11 @@ def _figure(title: str):
 TITLE_MAX = 75               # characters that fit one line of the title at this size
 
 
-def _save(fig, out: Path, foot: str, credit: str) -> None:
+def _save(fig, out: Path, foot: str, credit: str, left: float = 0.22) -> None:
     import textwrap
     fig.text(0.012, 0.012, "\n".join(textwrap.wrap(foot, 125)), ha="left", va="bottom", fontsize=8, color=ps.MUTED, linespacing=1.4)
     ps.credit(fig, credit, top=True)                    # the signature, top right, clear of the notes
-    fig.subplots_adjust(left=0.22, right=0.95, top=0.84, bottom=0.2)
+    fig.subplots_adjust(left=left, right=0.95, top=0.84, bottom=0.2)
     with matplotlib.rc_context({"savefig.bbox": "standard"}):
         fig.savefig(out, dpi=150, metadata={"Software": None, "Credit": "sparvi.io", "Signature": "wordmark"})
     plt.close(fig)
@@ -209,7 +210,96 @@ def game(data: Path) -> dict | None:
     return {"name": "game", "title": title, "post": post, "alt": alt, "path": "/cbb/today/", "image": image}
 
 
-CANDIDATES = (bubble, race, game)
+def _has_page(rel: str) -> bool:
+    """A post links a page, so its candidate waits until the page is in the site (tests replace this)."""
+    return (ROOT / "site" / rel).exists()
+
+
+def _fits(*texts: str) -> str:
+    """The first wording that fits a post; the last is the shortest and is returned whatever its length (build refuses it)."""
+    return next((t for t in texts if len(t) <= POST_MAX), texts[-1])
+
+
+def newyear(data: Path) -> dict | None:
+    """CBB-NONCONF: the teams whose record and rating place them furthest apart in their conference, while the
+    article's table is still being remade (through January 1). Nothing once it is kept, or before the page exists."""
+    nf = data / "nonconf.json"
+    if not nf.exists() or not _has_page("cbb/nonconference-record/index.qmd"):
+        return None
+    doc = json.loads(nf.read_text(encoding="utf-8"))
+    now = doc["now"]
+    over = [r for r in now["teams"] if r["gap"] >= doc["gap"]][:4]
+    under = [r for r in now["teams"] if r["gap"] <= -doc["gap"]][-4:]
+    if now["frozen"] or len(over) < 2 or not under:
+        return None
+    on = long_day(now["through"])
+    said = lambda r, rec=True: (f"{r['team']} is {r['w']}–{r['l']} and " if rec else f"{r['team']} is ") + (  # noqa: E731
+        f"{ordinal(r['rec_rank'])} of {r['of']} in the {r['conf']} by record, {ordinal(r['rate_rank'])} by rating.")
+    a, b, c = over[0], over[1], under[-1]
+    close = f"Since {doc['fit_label'].split(' to ')[0]}, the rating on January 1 has been the better guide to conference results."
+    lead = "A record says little before conference play."
+    post = _fits(f"{lead} {said(a)} {said(b)} {said(c, False)} {close}", f"{lead} {said(a)} {said(c, False)} {close}",
+                 f"{lead} {said(a)} {said(c, False)}", f"{lead} {said(a)}")
+    title = "Where record and rating disagree most"
+    shown = over + under
+    alt = (f"Chart of {len(shown)} teams' places in their conferences by record and by Sparvi Rating through {on}: "
+           + "; ".join(f"{r['team']} {ordinal(r['rec_rank'])} by record and {ordinal(r['rate_rank'])} by rating of {r['of']}" for r in shown) + ".")
+
+    def image(dest: Path) -> None:
+        fig, ax = _figure(title)
+        y = list(range(len(shown)))[::-1]
+        ax.hlines(y, [r["rec_rank"] for r in shown], [r["rate_rank"] for r in shown], color=ps.GRID, lw=2)
+        ax.scatter([r["rec_rank"] for r in shown], y, s=90, color=FIELD, zorder=3, label="Place in conference by record")
+        ax.scatter([r["rate_rank"] for r in shown], y, s=90, color=TEAL, zorder=4, label="By Sparvi Rating")
+        ax.set_yticks(y, [f"{r['team']} ({r['w']}–{r['l']}, {r['conf']})" for r in shown])
+        ax.grid(axis="y", visible=False)
+        top = max(r["of"] for r in shown)
+        ax.set_xlim(top + 0.7, 0.3)                       # first place on the right
+        ax.set_xticks([t for t in (1, 5, 10, 15, 20) if t <= top])
+        ax.set_ylim(-0.7, len(shown) - 0.3)
+        ax.set_xlabel("Place in its conference (1 is first)")
+        ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, frameon=False, fontsize=8, borderaxespad=0.2)
+        _save(fig, dest, f"Games through {on}. Each team's place among its conference's teams by share of games won and by Sparvi Rating. "
+              f"From {doc['fit_label']}, teams {doc['gap']} or more places higher by record finished below their conference's average.",
+              "sparvi.io/cbb/nonconference-record/", left=0.34)
+    return {"name": "newyear", "title": title, "post": post, "alt": alt, "path": "/cbb/nonconference-record/", "image": image}
+
+
+def schedule(data: Path) -> dict | None:
+    """CBB-SOS: the hardest and easiest schedules so far, and the hardest games left. Nothing before the page's builder exists."""
+    try:
+        import cbb_schedule as cs
+    except ImportError:
+        return None
+    doc = cs.load(data)
+    ranked = sorted((r for r in (doc or {}).get("rows", []) if r["rank"] is not None), key=lambda r: r["rank"])
+    if len(ranked) < 20:
+        return None
+    on = long_day(doc["through"])
+    hard, easy = ranked[:5], ranked[-5:]
+    ahead = min((r for r in doc["rows"] if r["left_rank"] is not None), key=lambda r: r["left_rank"], default=None)
+    first = (f"The hardest schedule in college basketball so far is {hard[0]['team']}'s: over {hard[0]['played']} games, its opponents average "
+             f"{sgn(hard[0]['so_far'])} points per 100 possessions better than an average team, after home court.")
+    then = f" Next: {hard[1]['team']} and {hard[2]['team']}."
+    last = f" The easiest: {easy[-1]['team']} ({sgn(easy[-1]['so_far'])})."
+    left = f" {ahead['team']} has the hardest games left." if ahead else ""
+    post = _fits(first + then + last + left, first + last + left, first + last, first)
+    title = "The hardest and easiest schedules so far"
+    shown = hard + easy
+    alt = (f"Chart of the five hardest and five easiest schedules in Division I through {on}, as the opponents' average Sparvi Rating "
+           "after home court: " + ", ".join(f"{r['team']} {sgn(r['so_far'])}" for r in shown) + ".")
+
+    def image(dest: Path) -> None:
+        fig, ax = _figure(title)
+        _dots(ax, [f"{r['team']} ({r['w']}–{r['l']})" for r in shown], [r["so_far"] for r in shown], [TEAL] * 5 + [FIELD] * 5, sgn)
+        ax.set_xlabel("Opponents' average rating, after home court (points per 100 possessions)")
+        _save(fig, dest, f"Games through {on} against rated opponents; every opponent rated as it stands today. "
+              f"Zero is a schedule of average Division I teams on neutral floors. {len(ranked)} teams ranked.",
+              f"sparvi.io/{cs.PATH}/", left=0.3)
+    return {"name": "schedule", "title": title, "post": post, "alt": alt, "path": f"/{cs.PATH}/", "image": image}
+
+
+CANDIDATES = (bubble, race, game, newyear, schedule)
 
 
 def build(data: Path = CBB, out: Path = OUT) -> list[Path]:
