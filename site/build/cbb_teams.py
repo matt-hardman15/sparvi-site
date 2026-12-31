@@ -247,6 +247,25 @@ def newyear_line(doc: dict | None, t: dict) -> str:
             f"finished {abs(band['d_conf_margin']):.1f} points a game {where} their conference's average in conference play. {link}</p>")
 
 
+def close_line(doc: dict | None, t: dict) -> str:
+    """CBB-CLOSE: the team's record this season in close games, and what past teams with a record like it did in their
+    close games afterwards. `doc` is close.json, absent until the first export after it shipped."""
+    now = (doc or {}).get("now", {})
+    row = next((r for r in now.get("teams", []) if r["slug"] == t["slug"]), None)
+    if row is None or row["cw"] + row["cl"] == 0:
+        return ""
+    n = row["cw"] + row["cl"]
+    link = '<a href="/cbb/close-games/">Do close-game records carry over?</a>'
+    said = f"Through {long_day(now['through'])}, {e(t['team'])} is <strong>{row['cw']}–{row['cl']}</strong> in games decided by {doc['close']} points or fewer."
+    hi, _, lo = doc["bands"]["fit"]
+    share = row["cw"] / n
+    band = hi if share >= 0.75 else lo if share <= 0.25 else None
+    if n < now["min"] or band is None:
+        return f"<p>{said} A record in close games has said little about the next one. {link}</p>"
+    return (f"<p>{said} From {e(doc['fit_label'])}, teams that had won {100 * band['before']['share']:.0f}% of their close games by February 1 "
+            f"won {100 * band['after']['share']:.0f}% of them from then on. {link}</p>")
+
+
 def body(t: dict, games: list, slugs: dict, mates: list[dict], n: int, label: str, through: str, ap_date: str | None = None,
          players: list[list] | None = None, links: dict | None = None, tournament_line: str = "", race_line: str = "",
          ranks: dict | None = None, newyear: str = "", schedule: str = "") -> str:
@@ -320,6 +339,8 @@ def build(data: Path) -> list[dict]:
     sched = cs.load(data)
     nf = data / "nonconf.json"                      # CBB-NONCONF: absent until the first morning's export after it shipped
     nonconf = json.loads(nf.read_text(encoding="utf-8")) if nf.exists() else None
+    cf = data / "close.json"                        # CBB-CLOSE: absent until the first export after it shipped
+    close = json.loads(cf.read_text(encoding="utf-8")) if cf.exists() else None
     by_conf: dict[str, list[dict]] = {}
     for t in teams:
         by_conf.setdefault(t["conf"], []).append(t)
@@ -331,7 +352,7 @@ def build(data: Path) -> list[dict]:
         pages.append({"path": path(t["slug"]), "title": title, "h1": f"{t['team']} basketball", "desc": desc,
                       "body": body(t, games.get(str(t["id"]), []), slugs, mates, n, label, through, ap_date, players.get(str(t["id"])), links,
                                    team_line(tfield, t["id"]), cr.team_line(races, t, cc.name(t["conf"]), f"/{cc.path(t['conf'])}/"), ranks,
-                                   newyear_line(nonconf, t), schedule=cs.team_line(sched, t)),
+                                   newyear_line(nonconf, t) + close_line(close, t), schedule=cs.team_line(sched, t)),
                       "ld": jsonld.sports_team(u, t["team"], "Basketball", t["conf"]),
                       "og": {"title": t["team"], "kicker": f"College basketball · {label}", "sub": f"{t['conf']} · {t['w']}–{t['l']}",
                              "stats": [("Sparvi Rating", sgn(t["net"])), ("Rank", f"{t['rank']} of {n}")]}})

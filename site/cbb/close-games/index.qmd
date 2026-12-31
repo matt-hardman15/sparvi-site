@@ -1,0 +1,157 @@
+---
+title: "A record in close games says almost nothing about the next close game"
+pagetitle: "Do close-game records carry over in basketball?"
+description: "College basketball teams that won most of their close games before February won about half afterwards. Every team's close-game record this season."
+date: 2026-12-31
+categories: [College basketball, Forecasting]
+image: thumb.png
+card-key: cbb.cl_hi_after
+card-prefix: ""
+card-suffix: ""
+card-label: "of later close games won by teams that had won three in four"
+---
+
+::: {.finding}
+A team's record in close games tells you almost nothing about its next close game. Across {{< meta cbb.cl_teams >}} team-seasons from {{< meta cbb.cl_fit_first >}} to {{< meta cbb.cl_fit_last >}}, teams that had won {{< meta cbb.cl_hi_before >}} of their games decided by {{< meta cbb.cl_points >}} points or fewer before February 1 won {{< meta cbb.cl_hi_after >}} of them from then on. Teams that had won {{< meta cbb.cl_lo_before >}} won {{< meta cbb.cl_lo_after >}}. The correlation between the two halves was {{< meta cbb.cl_r >}}.
+:::
+
+::: {.so-what}
+- **Discount a record built on close wins.** A team that has won nearly all its close games has mostly been on the right side of a coin, and the {{< meta cbb.cl_now_hot >}} teams in that position this season are listed below.
+- A team that keeps losing close games is usually better than its record. The {{< meta cbb.cl_lo_teams >}} teams that had won a quarter or fewer of theirs went on to win nearly half.
+- To judge what comes next, use the [rating](/cbb/tools/team-ratings.html). Its correlation with the share of games a team won after February 1 was {{< meta cbb.cl_rwin_rating >}}, against {{< meta cbb.cl_rwin_close >}} for the close-game record.
+:::
+
+## Before February and after
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c1"></div>
+  <div id="bands" class="plot-host"></div>
+  <p class="caption" id="cap1"></p>
+  <div id="scatter" class="plot-host"></div>
+  <p class="caption" id="cap2"></p>
+</div>
+```
+
+About a third of Division I games ({{< meta cbb.cl_share_of_games >}}) end within {{< meta cbb.cl_points >}} points. By February 1 a team has played about {{< meta cbb.cl_games_before >}} of them and has about {{< meta cbb.cl_games_after >}} to come. With so few, records spread wide: {{< meta cbb.cl_hi_teams >}} team-seasons had won {{< meta cbb.cl_high >}} or more of their close games by that date, and {{< meta cbb.cl_lo_teams >}} had won {{< meta cbb.cl_low >}} or fewer.
+
+The two groups then played out the season almost alike. The first had won {{< meta cbb.cl_hi_w >}} of {{< meta cbb.cl_hi_g >}} close games ({{< meta cbb.cl_hi_before >}}) and won {{< meta cbb.cl_hi_after_w >}} of {{< meta cbb.cl_hi_after_g >}} afterwards ({{< meta cbb.cl_hi_after >}}; 90% interval {{< meta cbb.cl_hi_after_ci >}}). The second had won {{< meta cbb.cl_lo_w >}} of {{< meta cbb.cl_lo_g >}} ({{< meta cbb.cl_lo_before >}}) and won {{< meta cbb.cl_lo_after_w >}} of {{< meta cbb.cl_lo_after_g >}} afterwards ({{< meta cbb.cl_lo_after >}}; {{< meta cbb.cl_lo_after_ci >}}). Teams in between won {{< meta cbb.cl_mid_after >}}.
+
+A small edge is left for the first group, and it has a plain source: those teams were better. Their average rating on February 1 was {{< meta cbb.cl_hi_rating >}} points per 100 possessions above an average team, and a better team wins a few more of its close games too. The rating's own correlation with later close games is {{< meta cbb.cl_r_rating >}} ({{< meta cbb.cl_r_rating_ci >}}), about the same as the close record's {{< meta cbb.cl_r >}} ({{< meta cbb.cl_r_ci >}}).
+
+In {{< meta cbb.cl_check >}}, a season none of this was chosen on, the same thing happened among {{< meta cbb.cl_check_teams >}} teams: {{< meta cbb.cl_check_hi_before >}} before and {{< meta cbb.cl_check_hi_after >}} after for the first group, {{< meta cbb.cl_check_lo_before >}} and {{< meta cbb.cl_check_lo_after >}} for the second. The correlation was {{< meta cbb.cl_check_r >}} ({{< meta cbb.cl_check_r_ci >}}), an interval that includes zero.
+
+## What the close record adds
+
+A close-game record could still matter for the rest of a season if it marked something the rating misses: late-game execution, free-throw shooting, a coach. It adds very little. Once a team's rating is known, the correlation of its close record with the share of all games it won after February 1 is {{< meta cbb.cl_partial >}} ({{< meta cbb.cl_partial_ci >}}). In {{< meta cbb.cl_check >}} it was {{< meta cbb.cl_check_partial >}} ({{< meta cbb.cl_check_partial_ci >}}).
+
+The overall record does carry information about the rest of the season ({{< meta cbb.cl_rwin_record >}}), because most of a record comes from games that were not close, and those show how good a team is. The close ones add wins and losses to the standings without adding much evidence.
+
+## This season
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c3"></div>
+  <div id="t"></div>
+  <p class="caption" id="tcap"></p>
+</div>
+<script>
+(async () => {
+  const S = Sparvi, f = S.fmt, U = S.urlState;
+  const D = await S.load("/data/cbb/close.json");
+  const confs = [...new Set(D.now.teams.map(d => d.conf))].sort();
+  const SETS = { fit: D.fit_label, check: D.check_label };
+  const DEF = { set: "fit", conf: "all" };
+  const st = { set: SETS[U.get("set")] ? U.get("set") : DEF.set, conf: confs.includes(U.get("conf")) ? U.get("conf") : DEF.conf, q: "" };
+  const save = () => U.set({ set: st.set, conf: st.conf }, DEF);
+  const pct = v => f.num(100 * v, 0) + "%", r2 = v => f.num(v, 2).replace("-", "−");
+  const NAMES = ["Had won 75% or more", "In between", "Had won 25% or fewer"];
+
+  // ---- The three groups, before and after. One scale for both sets of seasons. ----
+  function bands() {
+    const rows = D.bands[st.set].flatMap((b, i) => [
+      { group: NAMES[i], when: "Before February 1", share: b.before.share, games: b.before.games, wins: b.before.wins, teams: b.teams },
+      { group: NAMES[i], when: "From February 1", share: b.after.share, games: b.after.games, wins: b.after.wins, teams: b.teams, ci: b.after.ci90 }]);
+    S.plot(document.getElementById("bands"), w => Plot.plot({ ...S.plotDefaults(w), height: 230, marginLeft: 160, marginBottom: 45, grid: true,
+      x: { label: "Share of close games won →", domain: [0, 1], tickFormat: v => pct(v) },
+      y: { label: null, domain: NAMES },
+      marks: [
+        Plot.ruleX([0.5], { stroke: "#b9babf" }),
+        Plot.link(D.bands[st.set].map((b, i) => ({ group: NAMES[i], a: b.before.share, b: b.after.share })), { x1: "a", x2: "b", y1: "group", y2: "group", stroke: "#b9babf", strokeWidth: 1.5, markerEnd: "arrow" }),
+        Plot.dot(rows, { x: "share", y: "group", r: 6, fill: d => (d.when === "From February 1" ? "#0f5257" : "#ffffff"), stroke: "#0f5257", strokeWidth: 1.5 }),
+        Plot.tip(rows, Plot.pointer({ x: "share", y: "group", title: d => `${d.group} of their close games by February 1 (${f.int(d.teams)} team-seasons)\n${d.when}: won ${f.int(d.wins)} of ${f.int(d.games)} close games (${pct(d.share)})${d.ci ? `\n90% interval ${pct(d.ci[0])} to ${pct(d.ci[1])}` : ""}` })),
+      ] }));
+    const [hi, , lo] = D.bands[st.set];
+    document.getElementById("cap1").textContent = `${SETS[st.set]}${st.set === "check" ? ", the season nothing here was chosen on" : ""}: teams grouped by the share of their close games (decided by ${D.close} points or fewer) they had won before February 1. The open dot is that share; the filled dot is the share they won from February 1 on. `
+      + `Look for both ends landing near the middle line: ${pct(hi.before.share)} to ${pct(hi.after.share)} at the top, ${pct(lo.before.share)} to ${pct(lo.after.share)} at the bottom.`;
+  }
+
+  // ---- Every team-season. ----
+  function scatter() {
+    const inSet = p => (st.set === "check" ? p[0] === D.check : p[0] !== D.check);
+    const pts = D.points.filter(inSet).map(p => ({ season: p[0], x: p[1], nb: p[2], y: p[3], na: p[4] }));
+    const m = D.measures.find(d => d.key === "close")[st.set];
+    S.plot(document.getElementById("scatter"), w => Plot.plot({ ...S.plotDefaults(w), height: Math.min(440, Math.max(320, w * 0.55)), marginBottom: 48, grid: true, clip: true,
+      x: { label: "Share of close games won before February 1 →", domain: [0, 1], tickFormat: v => pct(v) },
+      y: { label: "↑ Share of close games won from February 1", domain: [0, 1], tickFormat: v => pct(v) },
+      marks: [
+        Plot.ruleX([0.5], { stroke: "#b9babf" }), Plot.ruleY([0.5], { stroke: "#b9babf" }),
+        Plot.dot(pts, { x: "x", y: "y", r: 2.4, fill: "#0f5257", fillOpacity: 0.3 }),
+        Plot.linearRegressionY(pts, { x: "x", y: "y", stroke: "#16181d", strokeWidth: 1.5 }),
+        Plot.tip(pts, Plot.pointer({ x: "x", y: "y", title: d => `A team in ${d.season - 1}–${String(d.season).slice(2)}\nBefore February 1: won ${Math.round(d.x * d.nb)} of ${d.nb} close games\nFrom February 1: won ${Math.round(d.y * d.na)} of ${d.na}` })),
+      ] }));
+    document.getElementById("cap2").textContent = `${f.int(pts.length)} team-seasons, ${SETS[st.set]}; no team is named, and many dots sit on top of one another because a team plays only a handful of close games. `
+      + `The line is the straight-line fit, and it is nearly flat: the correlation is ${r2(m.r_close)} (90% interval ${r2(m.ci90_close[0])} to ${r2(m.ci90_close[1])}). The axes stay put when the seasons change.`;
+  }
+  function charts() { bands(); scatter(); save(); }
+  document.getElementById("c1").replaceChildren(S.el("label", {}, "Seasons", S.seg(Object.entries(SETS), st.set, v => { st.set = v; charts(); })));
+
+  // ---- This season's teams. ----
+  const cols = [
+    { key: "team", label: "Team", align: "l", html: r => S.cbbTeam(r.slug, r.team), sortVal: r => r.team },
+    { key: "conf", label: "Conference", align: "l" },
+    { key: "w", label: "Record", html: r => `${r.w}–${r.l}`, sortVal: r => r.w / Math.max(1, r.w + r.l) },
+    { key: "cw", label: "Close games", html: r => `${r.cw}–${r.cl}`, sortVal: r => r.cw - r.cl, title: `Its record in games decided by ${D.close} points or fewer against Division I opponents` },
+    { key: "rest", label: "All other games", html: r => `${r.w - r.cw}–${r.l - r.cl}`, sortVal: r => (r.w - r.cw) / Math.max(1, r.w - r.cw + r.l - r.cl), title: "Its record in games that were not close" },
+    { key: "net", label: "Rating", fmt: v => f.signed(v, 1).replace("-", "−"), title: "Net rating: points per 100 possessions better than an average Division I team" },
+  ];
+  const table = S.table(document.getElementById("t"), cols, { sortKey: "cw", desc: true, pageSize: 25, mobile: ["team", "w", "cw"] });
+  function teams() {
+    let rows = D.now.teams.filter(d => (st.conf === "all" || d.conf === st.conf) && (st.q || d.cw + d.cl >= D.now.min));
+    if (st.q) rows = rows.filter(d => d.team.toLowerCase().includes(st.q));
+    table.update(rows);
+    const day = new Date(D.now.through + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+    document.getElementById("tcap").textContent = `Games through ${day}, remade each morning. ${st.conf === "all" ? "Division I" : "The " + st.conf} teams with ${D.now.min} or more close games so far${st.q ? " (a search shows any team)" : ""}, the most wins over losses in them first. `
+      + `Sort by "Close games" to see either end, and compare it with "All other games": a team far better in one column than the other is the kind whose record has moved furthest from its play.`;
+    save();
+  }
+  document.getElementById("c3").replaceChildren(
+    S.select("Conference", [["all", "All of Division I"], ...confs.map(c => [c, c])], st.conf, v => { st.conf = v; teams(); }),
+    S.search("Find a team", "Team", v => { st.q = v.toLowerCase(); teams(); }, st.q));
+  charts(); teams();
+})();
+</script>
+```
+
+Through {{< meta cbb.cl_now_through >}}, {{< meta cbb.cl_now_teams >}} teams have played {{< meta cbb.cl_min_now >}} or more close games. {{< meta cbb.cl_now_hot >}} of them have won {{< meta cbb.cl_high >}} or more, and {{< meta cbb.cl_now_cold >}} have won {{< meta cbb.cl_low >}} or fewer. Each name links to the team's page, which gives its close-game record beside its results and the games it has left.
+
+Being at either end of this table is a statement about the record, and a mild one about the team. Past teams at the top went on to win a little over half their close games, and past teams at the bottom a little under half. What changes is how much weight their win totals deserve. The [non-conference record](/cbb/nonconference-record/) article makes the same point about schedules, and [three-point luck](/cbb/three-point-luck/) about shooting.
+
+<details class="method" id="method">
+<summary>Method, data, and limits</summary>
+
+**Data.** Final scores from [CollegeBasketballData.com](https://collegebasketballdata.com) for every game between two Division I teams, the games the [team ratings](/cbb/tools/team-ratings.html#method) count. {{< meta cbb.cl_teams >}} team-seasons by {{< meta cbb.cl_programs >}} programs from {{< meta cbb.cl_fit_first >}} to {{< meta cbb.cl_fit_last >}}, and {{< meta cbb.cl_check_teams >}} in {{< meta cbb.cl_check >}}.
+
+**A close game** is one decided by {{< meta cbb.cl_points >}} points or fewer. An overtime game counts when it also finished within that margin. A team-season counts with {{< meta cbb.cl_min_before >}} or more close games before February 1 and {{< meta cbb.cl_min_after >}} or more from February 1 on, conference tournaments and the postseason included.
+
+**The comparison.** The share of close games won before February 1 against the share won from that day, over team-seasons. Groups are teams that had won {{< meta cbb.cl_high >}} or more, or {{< meta cbb.cl_low >}} or fewer, and their later close games are pooled. Intervals come from resampling programs {{< meta cbb.cl_boot >}} times, since a program's seasons are not independent. The rating is the published model's net rating on the morning of February 1, fitted to that season's earlier games. A partial correlation is the correlation left once the rating is taken out of both sides.
+
+**Checks.** {{< meta cbb.cl_check >}} was described after the method was fixed and is reported beside the earlier seasons wherever a claim is made. The five-point limit and the February 1 split were set before any result was read.
+
+**What it can't tell you.** A handful of games is a noisy measure, so a real but small skill in close games could be hidden here: the interval allows a correlation up to {{< meta cbb.cl_r_hi >}}. No team is followed across seasons, so a program that wins close games year after year would not show. Nothing here knows who was injured or who took the last shot. In this season's table a close game against a team outside Division I is not counted.
+
+Data provided by [CollegeBasketballData.com](https://collegebasketballdata.com). Sparvi is not affiliated with the NCAA, any conference, or any school.
+
+**Model version.** {{< meta models.cbb_team_rating >}} ({{< meta models.cbb_team_rating_status >}}).
+
+</details>
