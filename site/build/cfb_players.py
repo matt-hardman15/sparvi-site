@@ -57,6 +57,7 @@ import jsonld
 
 JS_SAFE = "!*'()~"        # what encodeURIComponent leaves as it is, beyond letters, digits and - _ .
 PREFIX = "cfb/players/"
+EARLIER = "earlier-windows"            # the list of earlier windows' players (PORTAL-INDEX-WEIGHT): PREFIX + this
 TITLE_BUDGET = 60 - len(" – Sparvi")
 POS = {"QB": ("quarterback", "quarterbacks"), "RB": ("running back", "running backs"), "WR": ("wide receiver", "wide receivers"),
        "TE": ("tight end", "tight ends")}
@@ -1575,12 +1576,27 @@ def build(data: Path) -> list[dict]:
              | ({shead["window"]: shead["opens"]} if shead else {}) | ({lhead["window"]: lhead["opens"]} if lhead else {}))
     listed = sorted([*players, *defenders, *specialists, *linemen], key=lambda p: (p["from"], INDEX_POS.index(p["pos"]), p["name"], p["id"]))
     side = {**dict.fromkeys(POS, "o"), **dict.fromkeys(OL_POS, "o"), **dict.fromkeys(DEF_POS, "d"), **dict.fromkeys(SP_POS, "k")}
-    rows = "".join(     # a lineman is on the offense's side of the list and has no comparison: data-cmp="0", and the script gives him no tick
-        f'<tr data-side="{side[p["pos"]]}"{' data-cmp="0"' if p["pos"] in OL_POS else ""} data-cur="{int(p["window"] == newest_window)}" data-path="{e(paths[p["id"]])}">'
-        f'<td><a href="/{PREFIX}{paths[p["id"]]}/">{e(p["name"])}</a></td>'
-        f'<td data-k="{INDEX_POS.index(p["pos"]):02d}">{e(p["pos"])}</td><td>{portal_link(p["from"])}</td>'
-        f'<td>{e(LEVEL.get(p["lvl"], p["lvl"]))}</td><td data-k="{p["window"]}">{e(window_label(opens[p["window"]]))}</td>'
-        f'<td>{portal_link(p["dest"]) if p.get("dest") else "—"}</td></tr>' for p in listed)
+    def index_rows(some: list[dict]) -> str:
+        # a lineman is on the offense's side of the list and has no comparison: data-cmp="0", and the script gives him no tick
+        return "".join(
+            f'<tr data-side="{side[p["pos"]]}"{' data-cmp="0"' if p["pos"] in OL_POS else ""} data-cur="{int(p["window"] == newest_window)}" data-path="{e(paths[p["id"]])}">'
+            f'<td><a href="/{PREFIX}{paths[p["id"]]}/">{e(p["name"])}</a></td>'
+            f'<td data-k="{INDEX_POS.index(p["pos"]):02d}">{e(p["pos"])}</td><td>{portal_link(p["from"])}</td>'
+            f'<td>{e(LEVEL.get(p["lvl"], p["lvl"]))}</td><td data-k="{p["window"]}">{e(window_label(opens[p["window"]]))}</td>'
+            f'<td>{portal_link(p["dest"]) if p.get("dest") else "—"}</td></tr>' for p in some)
+
+    def index_table(some: list[dict], earlier: bool = False) -> str:
+        return ('<div class="s-table-wrap"><table class="s-table static lefts sortable" id="players"'
+                + (f' data-earlier="/{PREFIX}{EARLIER}/"' if earlier else "") + "><thead><tr>"
+                + "".join(f'<th{' class="sorted asc" aria-sort="ascending"' if h == "School" else ""} scope="col">{h}</th>'
+                          for h in ("Player", "Position", "School", "Level", "Window", "Committed to"))
+                + f'</tr></thead><tbody>{index_rows(some)}</tbody></table></div><script defer src="/assets/js/sort-table.js"></script>')
+    # The index holds the newest window's rows only (PORTAL-INDEX-WEIGHT, Dec 30 2026). With every window in it the page
+    # was 1.2 MB and 65,000 nodes, a quarter of them rows the page hid, and took about three seconds of a laptop's main
+    # thread to load. Earlier windows have a page of their own, linked from here (so every player's page is still one
+    # static link away); the script fetches that page's rows when "Every window" is chosen.
+    now = [p for p in listed if p["window"] == newest_window]
+    before = [p for p in listed if p["window"] != newest_window]
     # The two boards, named for their side, are the page's main ways on (Matt, Dec 9 2026): large cards under the title,
     # then a program's portal page one choice away. The list of players comes after them.
     ways = ('<div class="cards portal-ways">'
@@ -1612,13 +1628,8 @@ def build(data: Path) -> list[dict]:
         ways += '<p>Team pages: <a href="/cfb/teams/">all FBS teams</a>.</p>'
     blocks = ('<div class="controls" id="pf"></div><p class="pager" id="cmp" aria-live="polite"></p>'
               '<p class="note">Sorted by school. Select a column heading to sort by it; select it again to reverse.</p>'
-              '<div class="s-table-wrap"><table class="s-table static lefts sortable" id="players"><thead><tr>'
-              + "".join(f'<th{' class="sorted asc" aria-sort="ascending"' if h == "School" else ""} scope="col">{h}</th>'
-                        for h in ("Player", "Position", "School", "Level", "Window", "Committed to"))
-              + f'</tr></thead><tbody>{rows}</tbody></table></div><script defer src="/assets/js/sort-table.js"></script>'
-                '<script defer src="/assets/js/portal-index.js"></script>')
+              + index_table(now, earlier=bool(before)) + '<script defer src="/assets/js/portal-index.js"></script>')
     newest = heads[max(heads)]
-    now = [p for p in listed if p["window"] == newest_window]
     n_side = {k: sum(1 for p in now if side[p["pos"]] == k and p["pos"] not in OL_POS) for k in "odk"}
     n_line = sum(1 for p in now if p["pos"] in OL_POS)
     said = [x for x in (f"{n_side['o']:,} quarterbacks, running backs, receivers and tight ends" if n_side["o"] else None,
@@ -1627,7 +1638,8 @@ def build(data: Path) -> list[dict]:
                         count(n_side["k"], "kicker or punter", "kickers and punters") if n_side["k"] else None) if x]
     older = len(listed) - len(now)
     lead = (f"<p>Every player in the transfer portal with a page here, as of {e(long_day(newest['as_of']))}: {listing(said)} in the "
-            f"{e(window_label(opens[newest_window]))}" + (f", and {older:,} from earlier windows" if older else "")
+            f"{e(window_label(opens[newest_window]))}"
+            + (f', and <a href="/{PREFIX}{EARLIER}/">{older:,} from earlier windows</a>' if older else "")
             + ". The two boards go into detail on the players; the list below is every one of them at a glance.</p>")
     every = ('<p><a href="/cfb/portal/latest/">The portal day by day</a>: who entered, who said he will transfer and who left the lists '
              "in the last two weeks.</p>"
@@ -1642,6 +1654,25 @@ def build(data: Path) -> list[dict]:
                             [[f'<a href="/{PREFIX}{paths[p["id"]]}/">{e(p["name"])}</a>', e(p["pos"]), team_link(p["from"]),
                               e(f"Withdrew {long_day(p['gone']['date'])}" if p["gone"]["status"] == "withdrew" else f"Last listed {long_day(p['gone']['date'])}")]
                              for p in left], left=4))
+    if before:
+        by_window = sorted({p["window"] for p in before}, reverse=True)
+        per = [f"{sum(1 for p in before if p['window'] == w):,} in the {e(window_label(opens[w]))}" for w in by_window]
+        pages.append({"path": f"{PREFIX}{EARLIER}", "title": "Transfer portal players from earlier windows", "h1": "Earlier transfer portal windows",
+                      "desc": ("College football players who entered the transfer portal in earlier windows: position, school, level, window and "
+                               "where each one committed."),
+                      "og": {"title": "Earlier transfer portal windows", "kicker": "College football",
+                             "sub": f"{len(before):,} players from windows before the {window_label(opens[newest_window])}."},
+                      "noindex": False,
+                      "body": (f"<p>Players with a page here who entered the transfer portal before the {e(window_label(opens[newest_window]))}: "
+                               f"{listing(per)}. Each row is a player as his window closed: the school he left, the level it plays at, and the "
+                               "program he committed to where one is on record. A player's name opens his page, with his seasons and, on offense, "
+                               "the profile and the projection that were published for him.</p>"
+                               f'<p>The players in the portal now are on <a href="/{PREFIX}">the transfer portal list</a>, where they can be '
+                               'filtered and compared; the <a href="/cfb/tools/portal-board.html">offense board</a> and '
+                               + (f'the <a href="{DEF_LIST}">defense board</a> ' if defenders else "")
+                               + 'go into detail, and <a href="/cfb/portal/">each program has a portal page</a>.</p>'
+                               '<p class="note">Sorted by school. Select a column heading to sort by it; select it again to reverse.</p>'
+                               + index_table(before))})
     pages.append({"path": PREFIX.rstrip("/"), "title": "College football transfer portal players", "h1": "Transfer portal",
                   "desc": ("Every quarterback, running back, receiver, tight end, defender, kicker and punter in the transfer portal, sortable by "
                            "position or school, each with a page." if specialists else

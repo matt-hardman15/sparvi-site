@@ -282,13 +282,24 @@ def test_the_players_index_is_the_portals_one_page(tmp_path):
     (data / "portal" / "players_2026.json").write_text(json.dumps({"window": 2026, "as_of": "2026-01-20", "players": [_player(id="55", name="Old Timer")]}), encoding="utf-8")
     # A program on the board has a transfer portal page of its own (PORTAL-PROGRAM): the menu and the list go there.
     (data / "portal" / "programs_2027.json").write_text(json.dumps({"programs": [{"team": "Alpha State"}]}), encoding="utf-8")
-    idx = {p["path"]: p for p in CP.build(data)}["cfb/players"]
+    built = {p["path"]: p for p in CP.build(data)}
+    idx = built["cfb/players"]
     body = idx["body"]
     assert idx["h1"] == "Transfer portal" and idx["title"] == "College football transfer portal players" and 120 <= len(idx["desc"]) <= 155
     assert ("as of December 4, 2026: 1 quarterbacks, running backs, receivers and tight ends, 1 defender, and 2 kickers and punters in the "
-            "January 2027 window, and 1 from earlier windows.") in body
+            'January 2027 window, and <a href="/cfb/players/earlier-windows/">1 from earlier windows</a>.') in body
     assert '<tr data-side="o" data-cur="1" data-path="sam-o-neal-jr-101">' in body and '<tr data-side="d" data-cur="1" data-path="avery-stone-900">' in body
-    assert '<tr data-side="k" data-cur="1" data-path="kit-boot-700">' in body and '<tr data-side="o" data-cur="0" data-path="old-timer-55">' in body
+    assert '<tr data-side="k" data-cur="1" data-path="kit-boot-700">' in body
+    # PORTAL-INDEX-WEIGHT: an earlier window's rows are not in the index (a quarter of a 1.2 MB page was rows it hid). They
+    # have a page of their own, which the index links and names for its script, so every player's page is a static link away.
+    assert 'data-cur="0"' not in body and "old-timer-55" not in body and '<table class="s-table static lefts sortable" id="players" data-earlier="/cfb/players/earlier-windows/">' in body
+    old_page = built["cfb/players/earlier-windows"]
+    assert old_page["title"] == "Transfer portal players from earlier windows" and len(old_page["title"]) <= 60 and 120 <= len(old_page["desc"]) <= 155
+    assert old_page["noindex"] is False and old_page["h1"] == "Earlier transfer portal windows" and old_page["h1"] != idx["h1"]
+    assert '<tr data-side="o" data-cur="0" data-path="old-timer-55"><td><a href="/cfb/players/old-timer-55/">Old Timer</a></td>' in old_page["body"]
+    assert "before the January 2027 window: 1 in the January 2026 window." in old_page["body"] and 'data-cur="1"' not in old_page["body"]
+    assert 'id="players"><thead>' in old_page["body"] and "sort-table.js" in old_page["body"] and "portal-index.js" not in old_page["body"]
+    assert all(h in old_page["body"] for h in ('href="/cfb/players/"', 'href="/cfb/tools/portal-board.html"', 'href="/cfb/portal/"'))
     assert body.index('id="pf"') < body.index('id="cmp"') < body.index('id="players"') and '<script defer src="/assets/js/portal-index.js">' in body
     assert 'href="/cfb/tools/portal-board.html"' in body and 'href="/cfb/tools/portal-defense.html"' in body and 'href="/cfb/teams/"' in body
     # The two boards, named for their side, come first as large cards; then a program's portal page; then the list.

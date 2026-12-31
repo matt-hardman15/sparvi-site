@@ -1181,6 +1181,21 @@ def act_cfb_article(p):
     assert "?meta" not in p.text_content("main") and "That is a coin flip." in p.text_content("main")
 
 
+def act_cfb_players_earlier(p):
+    """PORTAL-INDEX-WEIGHT: earlier windows' players on a page of their own: the same table, sortable, every row a link
+    to a page, no row of the newest window, and the ways back to the list and the boards."""
+    rows = p.locator("#players tbody tr")
+    assert rows.count() >= 500 and p.locator("#players tbody tr[data-cur='1']").count() == 0
+    assert p.locator("#players tbody a[href*='/cfb/players/']").count() >= rows.count() and p.locator("#pf, #cmp, input.cmp").count() == 0
+    assert "Earlier transfer portal windows" in p.text_content("h1") and "entered the transfer portal before" in p.text_content("main")
+    assert p.locator("main a[href$='/cfb/players/']").count() >= 1 and p.locator("main a[href$='/cfb/tools/portal-board.html']").count() >= 1
+    col = lambda i: p.eval_on_selector_all(f"#players tbody tr td:nth-child({i})", "els => els.map(e => e.textContent.trim())")  # noqa: E731
+    assert p.locator("#players th[aria-sort='ascending']").text_content() == "School"
+    p.locator("#players th", has_text="Position").click(); wait(p, 300)
+    assert col(2)[0] == "QB" and p.locator("#players th[aria-sort='ascending']").text_content() == "Position"
+    assert "null" not in p.text_content("main") and "None" not in p.text_content("main")
+
+
 def act_cfb_players_index(p):
     """CFB-PLAYER-PAGES: every board player with the program he played for, each linked to his page. GROWTH-2: one
     table, in school order, that a heading re-sorts: by position (the offense first, in depth-chart order) and back."""
@@ -1216,7 +1231,7 @@ def act_cfb_players_index(p):
     # name or school; the count says what is shown; the choices (never the typed text) are in the address.
     shown = lambda: p.locator("#players tbody tr:not([hidden])")  # noqa: E731
     cur = p.locator("#players tbody tr[data-cur='1']").count()
-    assert 0 < cur < rows.count() and shown().count() == cur and f"Showing {cur:,} of {rows.count():,} players." == p.text_content("#pf-count")
+    assert 0 < cur == rows.count() and shown().count() == cur and f"Showing {cur:,} of {rows.count():,} players." == p.text_content("#pf-count")
     p.locator("#pf .seg button", has_text="Defense").click(); wait(p, 200)
     assert shown().count() == p.locator("#players tbody tr[data-cur='1'][data-side='d']").count() > 0 and "side=d" in p.url
     opts = p.eval_on_selector_all("#pf-pos option", "els => els.map(e => e.value)")
@@ -1228,8 +1243,15 @@ def act_cfb_players_index(p):
     n_off = shown().count()
     p.check("#pf-open"); wait(p, 200)
     assert 0 < shown().count() <= n_off and set(p.eval_on_selector_all("#players tbody tr:not([hidden]) td:nth-child(6)", "els => els.map(e => e.textContent)")) == {"—"}
-    p.uncheck("#pf-open"); p.select_option("#pf-win", "all"); wait(p, 200)
+    # PORTAL-INDEX-WEIGHT: the page holds the newest window only; "Every window" fetches the earlier windows' rows from
+    # their own page, adds them and keeps the table in the order it was in.
+    assert p.locator("#players tbody tr[data-cur='0']").count() == 0 and p.get_attribute("#players", "data-earlier") == "/cfb/players/earlier-windows/"
+    p.uncheck("#pf-open"); p.select_option("#pf-win", "all")
+    p.locator("#players tbody tr[data-cur='0']").first.wait_for(state="attached"); wait(p, 300)
     assert shown().count() == p.locator("#players tbody tr[data-side='o']").count() > n_off and "win=all" in p.url
+    assert p.locator("#players tbody tr[data-cur='0'][data-side='o']").count() > 0 and "Adding" not in p.text_content("#pf-count")
+    by_school = p.eval_on_selector_all("#players tbody tr td:nth-child(3)", "els => els.map(e => e.textContent.trim())")
+    assert p.evaluate("s => { const c = new Intl.Collator('en', {numeric: true, sensitivity: 'base'}); return s.every((x, i) => !i || c.compare(s[i - 1], x) <= 0); }", by_school)
     p.select_option("#pf-win", ""); p.locator("#pf .seg button", has_text="All").click()
     school = p.locator("#players tbody tr[data-cur='1'] td:nth-child(3)").first.text_content().strip()
     p.fill("#pf-q", school.lower()); wait(p, 200)
@@ -1939,6 +1961,7 @@ PAGES = [
     ("cfb-portal-compare-defense", "/cfb/tools/portal-compare-defense.html", act_cfb_compare_defense),
     ("cfb-portal-compare-link", lambda: "/cfb/tools/portal-compare.html?p=" + ",".join(compare_paths(3, "RB", 2026)), act_cfb_compare_link),
     ("cfb-players", "/cfb/players/", act_cfb_players_index),
+    ("cfb-players-earlier", "/cfb/players/earlier-windows/", act_cfb_players_earlier),
     ("cfb-player", "/cfb/players/drew-mestemaker-5219834/", act_cfb_player),
     ("cbb", "/cbb/", act_cbb_hub),
     ("cbb-team-ratings", "/cbb/tools/team-ratings.html", act_cbb_ratings),
