@@ -306,8 +306,10 @@ def main() -> int:
             problems += check_page(h, loc, titles, descs, held=x in held)
             n_extra += x not in held
             n_held += x in held
+    # REV-26: a held group's list is kept under a name no sitemap index, robots.txt or page names (recrawl-<group>.xml).
+    # Handed to a search engine directly, it has the held pages fetched again soon, which is when their noindex is read.
     for x in held:
-        x.unlink()
+        x.replace(OUT / x.name.replace("_held-", "recrawl-"))
 
     problems += [f"duplicate title {t!r}: {', '.join(u)}" for t, u in titles.items() if len(u) > 1]
     problems += [f"duplicate description on: {', '.join(u)}" for d, u in descs.items() if len(u) > 1 and d]
