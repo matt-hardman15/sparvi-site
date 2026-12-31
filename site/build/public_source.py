@@ -46,7 +46,11 @@ NEEDLES = {
     "a path on somebody's machine": ("Users\\", "/home/runner/", "PycharmProjects"),
 }
 
-MARKER = re.compile(r"<!-- /?[a-z][a-z0-9 -]{0,30} -->")
+MARKER = re.compile(r"<!-- /?[a-z][a-z0-9 -]{0,30} -->|<!--/?email_off-->")
+# REV-23: the host's edge rewrites an email address into a script-filled placeholder, so a reader that runs no script
+# (a crawler, a reviewer's tool) finds no way to write to the site. Its documented switch is this pair of comments.
+MAILTO = re.compile(r'(?<!<!--email_off-->)(<a\b[^>]*href="mailto:[^"]+"[^>]*>.*?</a>)', re.S)
+EMAIL_OFF = "<!--email_off-->{}<!--/email_off-->"
 HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
 SCRIPT = re.compile(r"(<script\b([^>]*)>)(.*?)(</script>)", re.S | re.I)
 JS_LINE = re.compile(r"^[ \t]*//[^\n]*\n", re.M)
@@ -72,6 +76,7 @@ def strip_html(page: str) -> str:
         return f"\x00{len(held) - 1}\x00"
 
     bare = outside(SCRIPT.sub(hold, page))
+    bare = MAILTO.sub(lambda m: EMAIL_OFF.format(m.group(1)), bare)
     return re.sub(r"\x00(\d+)\x00", lambda m: held[int(m.group(1))], bare)
 
 

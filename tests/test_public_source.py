@@ -23,7 +23,7 @@ PAGE = """<html><head><!-- Analytics (see the plan; Matt's decision
 
 def test_comments_go_and_code_data_and_markers_stay():
     h = ps.strip_html(PAGE)
-    assert "Analytics (see" not in h and "a note" not in h and "of notes" not in h
+    assert "Analytics (see" not in h and "at length" not in h and "of notes" not in h
     assert 'const u = "https://sparvi.io/a"; // beside code' in h and 'const t = "<!-- not a comment -->";' in h
     assert '"x": "<!-- kept: data -->"' in h and "<!-- ads --><p>Text</p><!-- /ads -->" in h
     assert ps.strip_html(h) == h
@@ -64,3 +64,11 @@ def test_the_whole_step_stops_on_a_find(tmp_path, monkeypatch, capsys):
     assert ps.main() == 1
     err = capsys.readouterr().err
     assert "data.json" in err and "Matt" not in err, "the build log is public: it names the file, not the text"
+
+
+def test_an_email_link_is_left_readable_without_a_script():
+    """REV-23: the address in a mailto link is wrapped in the edge's own off switch, once, however often the step runs."""
+    link = '<a href="mailto:contact@sparvi.io">contact@sparvi.io</a>'
+    h = ps.strip_html(f"<main><p>Write to {link}.</p><!-- Why this is here, at length. --><footer>{link}</footer></main>")
+    assert h.count(f"<!--email_off-->{link}<!--/email_off-->") == 2 and "at length" not in h
+    assert ps.strip_html(h) == h
