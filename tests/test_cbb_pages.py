@@ -68,7 +68,7 @@ def test_every_link_goes_to_a_page_that_exists(built):
              | {"/cbb/tournament/"})                                               # REV-8: a team in or near the ratings' field
     import cbb_schedule as cs
     known |= {"/" + c["path"] + "/" for c in cs.build(DATA)}                       # CBB-SOS: each team's schedule line links the page
-    known |= {"/cbb/nonconference-record/"}                                          # CBB-NONCONF: each team's New Year's line links the article
+    known |= {"/cbb/nonconference-record/", "/cbb/close-games/"}                                          # CBB-NONCONF: each team's New Year's line links the article
     known |= {"/" + c["path"] + "/#race" for c in cc.build(DATA)}                  # CBB-CONF-RACE: the title race on its conference's page
     urls = DATA / "player_urls.json"                 # CBB-PLAYERS: a player with a page is linked from his team's table
     if urls.exists():
@@ -253,3 +253,20 @@ def test_newyear_line_says_where_record_and_rating_place_a_team():
     doc["now"]["frozen"] = True
     assert ct.newyear_line(doc, {"slug": "alpha", "team": "Alpha"}).startswith("<p>On New Year’s morning, Alpha's record ranked it")
     assert ct.newyear_line(None, {"slug": "alpha", "team": "Alpha"}) == "" and ct.newyear_line(doc, {"slug": "new", "team": "New"}) == ""
+
+
+def test_close_line_gives_the_record_and_what_a_record_like_it_has_meant():
+    """CBB-CLOSE: a team's close-game record with the article's finding for teams like it; nothing without a close game."""
+    band = lambda b, a: {"before": {"share": b}, "after": {"share": a}}  # noqa: E731
+    doc = {"close": 5, "fit_label": "2021–22 to 2024–25", "bands": {"fit": [band(0.828, 0.543), band(0.502, 0.497), band(0.173, 0.475)]},
+           "now": {"through": "2026-12-30", "min": 3, "teams": [{"slug": "alpha", "cw": 5, "cl": 1}, {"slug": "beta", "cw": 0, "cl": 4},
+                                                              {"slug": "gamma", "cw": 2, "cl": 2}, {"slug": "delta", "cw": 2, "cl": 0}, {"slug": "none", "cw": 0, "cl": 0}]}}
+    a = ct.close_line(doc, {"slug": "alpha", "team": "Alpha"})
+    assert a.startswith("<p>Through December 30, 2026, Alpha is <strong>5–1</strong> in games decided by 5 points or fewer.")
+    assert "had won 83% of their close games by February 1 won 54% of them from then on" in a and 'href="/cbb/close-games/"' in a
+    assert "had won 17% of their close games by February 1 won 48%" in ct.close_line(doc, {"slug": "beta", "team": "Beta"})
+    for slug in ("gamma", "delta"):                                    # in between, or too few close games to place
+        line = ct.close_line(doc, {"slug": slug, "team": slug})
+        assert "has said little about the next one" in line and "February 1" not in line
+    assert ct.close_line(doc, {"slug": "none", "team": "None"}) == "" and ct.close_line(None, {"slug": "alpha", "team": "Alpha"}) == ""
+    assert ct.close_line(doc, {"slug": "new", "team": "New"}) == ""

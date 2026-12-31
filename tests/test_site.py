@@ -413,6 +413,28 @@ def act_cbb_three_point(p):
     assert p.locator("main a[href*='/cbb/teams/']").count() >= 3 and "validated" in p.text_content("#method") + p.text_content("main")
 
 
+def act_cbb_close(p):
+    """CBB-CLOSE: three groups before and after February 1 for either set of seasons on one scale; a dot per
+    team-season on axes that stay put; this season's table follows its conference and links team pages."""
+    import json
+    d = json.loads((ROOT / "site/data/cbb/close.json").read_text(encoding="utf-8"))
+    assert "close" in p.text_content(".finding") and "?meta" not in p.text_content("main")
+    ticks = lambda host, axis: p.eval_on_selector_all(f"{host} svg [aria-label='{axis}-axis tick label'] text", "e => e.map(t => t.textContent).join('|')")  # noqa: E731
+    fit = sum(pt[0] != d["check"] for pt in d["points"])
+    assert p.locator("#bands svg circle").count() == 6 and p.locator("#scatter svg circle").count() == fit
+    bx, sx, sy = ticks("#bands", "x"), ticks("#scatter", "x"), ticks("#scatter", "y")
+    seg(p, "#c1", d["check_label"])
+    assert query(p)["set"] == "check" and p.locator("#scatter svg circle").count() == len(d["points"]) - fit
+    assert (ticks("#bands", "x"), ticks("#scatter", "x"), ticks("#scatter", "y")) == (bx, sx, sy) and "nothing here was chosen on" in p.text_content("#cap1")
+    listed = [t for t in d["now"]["teams"] if t["cw"] + t["cl"] >= d["now"]["min"]]
+    assert rows(p, "#t") == min(25, len(listed)) and p.locator("#t a[href*='/cbb/teams/']").count() == min(25, len(listed))
+    assert "Games through" in p.text_content("#tcap")
+    conf = listed[0]["conf"]
+    p.select_option("#c3 select", conf)
+    wait(p)
+    assert query(p)["conf"] == conf and rows(p, "#t") == min(25, sum(t["conf"] == conf for t in listed))
+
+
 def act_cbb_nonconf(p):
     """CBB-NONCONF: four correlations with intervals for either set of seasons on one scale; a dot per team-season on
     axes that stay put when the seasons change; this season's table follows its filters and links team pages."""
@@ -1972,6 +1994,7 @@ PAGES = [
     ("cbb-slow-games-and-upsets", "/cbb/slow-games-and-upsets/", act_cbb_tempo),
     ("cbb-home-court-advantage", "/cbb/home-court-advantage/", act_cbb_home_court),
     ("cbb-nonconference-record", "/cbb/nonconference-record/", act_cbb_nonconf),
+    ("cbb-close-games", "/cbb/close-games/", act_cbb_close),
     ("cbb-teams", "/cbb/teams/", act_cbb_teams_index),
     ("cbb-team", "/cbb/teams/duke/", act_cbb_team),
     ("cbb-conferences", "/cbb/conferences/", act_cbb_conferences_index),
