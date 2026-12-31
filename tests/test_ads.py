@@ -475,7 +475,10 @@ def test_the_slots_loader_waits_for_a_person_and_honors_the_me_switch(docs):
 
 def test_the_person_test_is_in_every_page_head_before_the_loaders():
     src = (ROOT / "site" / "_partials" / "metadata.html").read_text(encoding="utf-8")
-    assert src.count("window.sparviPerson = ") == 1 and src.count("if (!navigator.webdriver)") == 1
+    assert src.count("window.sparviPerson = ") == 1 and src.count("if (!navigator.webdriver && !square) {") == 1
+    # SCRAPER-SCREEN: the one test also refuses the scraper's screen, so the visit count and the ad code both do.
+    assert src.count("screen.width === 1366 && screen.height === 1366") == 2, "the person test and the Google Analytics loader"
+    assert src.index("var square = ") < src.index("if (!navigator.webdriver && !square) {") < src.index("cloud.umami.is")
     assert src.index("window.sparviPerson = ") < src.index("cloud.umami.is") and "sparviPerson(function () { person = true; view(); });" in src
 
 

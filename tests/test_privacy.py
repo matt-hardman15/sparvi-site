@@ -65,14 +65,17 @@ var me = document.currentScript; if (!me || me.getAttribute("data-auto-track") !
 # (the stub records Umami's own automatic view unless the loader switched it off, as the real script would)
 
 
-def _visit(person: bool, query: str = "", challenged: bool = False):
+SQUARE = {"width": 1366, "height": 1366}      # the screen every run of the Singapore scraper has reported (SCRAPER-SCREEN)
+
+
+def _visit(person: bool, query: str = "", challenged: bool = False, screen: dict | None = None):
     """Load the home page as https://sparvi.io/ from docs/, with Umami's script replaced by a stub that records calls.
     `challenged`: the site's framework files answer as the edge answers a data-center browser, with a challenge page."""
     sync_api = pytest.importorskip("playwright.sync_api")
     import os
     with sync_api.sync_playwright() as pw:
         b = pw.chromium.launch(channel=os.environ.get("SPARVI_BROWSER_CHANNEL") or None)
-        ctx = b.new_context()
+        ctx = b.new_context(**({"screen": screen, "viewport": {"width": 1280, "height": 720}} if screen else {}))
         if person:
             ctx.add_init_script("Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });")
 
@@ -132,6 +135,21 @@ def test_outreach_label_is_narrow():
     assert html.index('navigator.doNotTrack !== "1"') < html.index('localStorage.setItem("sparvi.ref"')
     assert 'umami.identify("outreach-" + ref)' in html
     assert "link Sparvi emailed you" in (DOCS / "privacy" / "index.html").read_text(encoding="utf-8")
+
+
+def test_the_scrapers_screen_records_nothing_and_another_screen_does():
+    """SCRAPER-SCREEN: a browser that scrolls and moves a pointer, with every file of the site served to it, is not
+    counted when its screen is 1366 by 1366; the same browser with a laptop's 1366 by 768 is counted once."""
+    before, after = _visit(person=True, screen=SQUARE)
+    assert before == [] and after == []
+    _, after = _visit(person=True, screen={"width": 1366, "height": 768})
+    assert after == [["track"]]
+
+
+def test_google_analytics_is_not_loaded_for_the_scrapers_screen():
+    ga = ga_block((DOCS / "index.html").read_text(encoding="utf-8"))
+    stop = ga.index("if (window.screen && screen.width === 1366 && screen.height === 1366) return;")
+    assert ga.index('location.hostname !== "sparvi.io"') < stop < ga.index("dataLayer"), "before anything is set up or loaded"
 
 
 def ga_block(html: str) -> str:
@@ -195,7 +213,7 @@ def test_every_kind_of_page_links_the_privacy_page():
 
 
 # ---- the ad code waits for a person too (REV-2) ----
-def _ad_requests(person: bool, switched_off: bool = False, slots: bool = False, own: bool = True):
+def _ad_requests(person: bool, switched_off: bool = False, slots: bool = False, own: bool = True, screen: dict | None = None):
     """A small page as https://sparvi.io/: the rendered site's person test, then the ad code (the review code, or the
     slots' loader with one unit far down the page). Returns the requests made to the ad provider."""
     sync_api = pytest.importorskip("playwright.sync_api")
@@ -214,7 +232,7 @@ def _ad_requests(person: bool, switched_off: bool = False, slots: bool = False, 
     asked = []
     with sync_api.sync_playwright() as pw:
         b = pw.chromium.launch(channel=os.environ.get("SPARVI_BROWSER_CHANNEL") or None)
-        ctx = b.new_context()
+        ctx = b.new_context(**({"screen": screen, "viewport": {"width": 1280, "height": 720}} if screen else {}))
         if person:
             ctx.add_init_script("Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });")
         if switched_off:
@@ -246,6 +264,13 @@ def test_ad_code_makes_no_request_for_an_automated_browser(slots):
 @pytest.mark.parametrize("slots", [False, True])
 def test_ad_code_makes_no_request_when_the_pages_own_script_never_ran(slots):
     early, asked = _ad_requests(person=True, slots=slots, own=False)
+    assert early == [] and asked == []
+
+
+@pytest.mark.parametrize("slots", [False, True])
+def test_ad_code_makes_no_request_for_the_scrapers_screen(slots):
+    # SCRAPER-SCREEN: an ad shown to a render is an invalid impression, the kind an ad account is closed for.
+    early, asked = _ad_requests(person=True, slots=slots, screen=SQUARE)
     assert early == [] and asked == []
 
 
