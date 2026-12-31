@@ -41,6 +41,8 @@ Sparvi counts visits and sends a weekly email to people who ask for it. The [pri
 
 Sparvi is an independent site, built and run by one analyst. It isn't affiliated with any team, league, school, or sportsbook, and nobody pays for a rating, a ranking, or a mention.
 
+The analyst behind it has graduate training in machine learning and statistics, and writes the code, fits the models and tests each one before its numbers are published. Every article is written by hand from that work, and every kind of generated page is read before it goes live. The site doesn't publish a name. What it publishes instead is the evidence: each model's test and result on its page, every forecast recorded before the game and [graded in public](/cbb/tools/forecast-record.html), and the [standards](/standards/) the pages are held to.
+
 Sparvi also works directly with football staffs in the transfer window: [what a program gets](/staffs/).
 
 Corrections, questions, and ideas are welcome: the [contact page](/contact/) says where to send each, or email [contact@sparvi.io](mailto:contact@sparvi.io). Sparvi is also on [X](https://x.com/SparviAnalytics).
