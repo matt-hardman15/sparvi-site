@@ -2216,6 +2216,10 @@ def test_held_player_pages_are_live_noindex_and_in_no_sitemap():
     assert player_pages.HELD == {"baseball-players", "cbb-players"}
     idx = (DOCS / "sitemap-index.xml").read_text(encoding="utf-8")
     assert "baseball-players" not in idx and "cbb-players" not in idx and not list(DOCS.glob("_held-*.xml"))
+    # REV-26: each held group's list stays as recrawl-<group>.xml, which nothing on the site names.
+    robots = (DOCS / "robots.txt").read_text(encoding="utf-8")
+    for g in sorted(player_pages.HELD):
+        assert "<loc>" in (DOCS / f"recrawl-{g}.xml").read_text(encoding="utf-8") and "recrawl-" not in idx + robots
     listed = "".join(f.read_text(encoding="utf-8") for f in DOCS.glob("sitemap*.xml"))
     for group, least in (("baseball/players", 1500), ("cbb/players", 3000)):
         assert not re.search(rf"<loc>https://sparvi\.io/{group}/", listed), group                 # nor the group's own list
