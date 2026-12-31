@@ -8,7 +8,13 @@ name: weekly-email
 
 on:
   schedule:
-    - cron: "0 15 * 1-4,9-12 3"   # Wednesdays Sep-Apr: football through its finals, basketball through the tournament
+    # Wednesdays Sep-Apr: football through its finals, basketball through the tournament.
+    # 09:17 UTC, not 15:00: GitHub started the 15:00 run five to seven and a half hours late on each of its first three
+    # Wednesdays (22:33, 20:17 and 20:57 UTC in December 2026), so the draft arrived in the evening, after that day's
+    # early games had kicked off, and the Dec 30 email called a game in progress upcoming. From 09:17 the same delay
+    # puts the draft in Kit between about 8 and 11 in the morning, Central; on time it is there at 3:17. Off the hour
+    # because runs set for the top of an hour wait longest.
+    - cron: "17 9 * 1-4,9-12 3"
   workflow_dispatch:
     inputs:
       mode:
