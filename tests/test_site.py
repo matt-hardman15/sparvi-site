@@ -1143,6 +1143,7 @@ def act_cfb_article(p):
 def act_cfb_players_index(p):
     """CFB-PLAYER-PAGES: every board player with the program he played for, each linked to his page. GROWTH-2: one
     table, in school order, that a heading re-sorts: by position (the offense first, in depth-chart order) and back."""
+    p.locator("#players input.cmp").first.wait_for(state="attached")    # the whole list is parsed and its script has run (a quiet network can come first)
     rows = p.locator("#players tbody tr")
     assert rows.count() >= 1000 and p.locator("#players tbody a[href*='/cfb/players/']").count() >= 1000
     col = lambda i: p.eval_on_selector_all(f"#players tbody tr td:nth-child({i})", "els => els.map(e => e.textContent.trim())")  # noqa: E731
@@ -1210,9 +1211,16 @@ def act_cfb_players_index(p):
     assert p.locator("#players input.cmp:checked").count() == 0 and "Tick two or three players" in p.text_content("#cmp")
     dfn.nth(0).check(); dfn.nth(1).check(); wait(p, 100)
     assert p.get_attribute("#cmp-go", "href").startswith("/cfb/tools/portal-compare-defense.html?p=")
-    p.click("#cmp-go"); p.wait_for_load_state("networkidle")
-    assert "/cfb/tools/portal-compare-defense.html" in p.url and p.locator("#t table.cmp thead a[href*='cfb/players/']").count() == 2
-    p.go_back(); p.wait_for_load_state("networkidle")
+    # After a navigation, wait for what the next line reads, never for a quiet network: on a slow machine the network
+    # is idle before the new page's script has asked for its data, so the wait returns to an empty table (shown with
+    # the browser slowed eight-fold, Dec 30 2026), and on three runs that evening the wait after going back never
+    # returned at all.
+    p.click("#cmp-go"); p.wait_for_url(re.compile(r"/cfb/tools/portal-compare-defense\.html"))
+    heads = p.locator("#t table.cmp thead a[href*='cfb/players/']")
+    heads.nth(1).wait_for(); wait(p, 300)
+    assert heads.count() == 2
+    p.go_back(); p.wait_for_url(re.compile(r"/cfb/players/(\?|$)"))
+    p.locator("#players input.cmp").first.wait_for(state="attached")                      # the list's script has run
     where = p.locator("#pf-team option").nth(1).get_attribute("value")
     p.select_option("#pf-team", where); p.wait_for_url("**/cfb/portal/**"); p.wait_for_load_state("networkidle")   # choosing a program opens its portal page
     assert where.startswith("/cfb/portal/") and "in the transfer portal" in p.text_content("h1")
@@ -1223,7 +1231,8 @@ def act_cfb_players_index(p):
     assert p.locator("a[href*='portal-defense.html?prog=']").count() >= 1 and p.locator("a[href*='cfb/teams/']").count() >= 1
     assert "null" not in p.text_content("main") and "None" not in p.text_content("main")
     # From there, the board's view of the program; a validated model's note says how it was tested, never an empty reason.
-    p.locator("a[href*='portal-board.html?prog=']").first.click(); p.wait_for_load_state("networkidle")
+    p.locator("a[href*='portal-board.html?prog=']").first.click(); p.wait_for_url(re.compile(r"/cfb/tools/portal-board\.html\?prog="))
+    p.locator("#prog details.why-state summary").first.wait_for()                           # the board has drawn the program's view
     assert p.locator("#prog").text_content().strip() != ""
     p.locator("#prog details.why-state summary").first.click()
     why = p.locator("#prog details.why-state p").first.text_content()
