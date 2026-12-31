@@ -268,22 +268,22 @@
   }
  },
  "power_model": {
-  "home_points": 2.622534478567861,
-  "points_per_net_epa": 19.768413090568743,
-  "points_per_elo": 0.029001907415853623,
+  "home_points": 2.6225344785678466,
+  "points_per_net_epa": 19.768413090569318,
+  "points_per_elo": 0.029001907415851878,
   "margin_sd": 15.81,
   "components": {
    "season": 2026,
    "week": 16,
    "n_teams": 138,
-   "sd_power": 11.13933954463218,
-   "sd_epa": 3.351745843467852,
-   "sd_elo": 7.936503520291084,
-   "share_epa": 0.2914577278136476,
-   "share_elo": 0.7085422721863526,
-   "r_power_elo": 0.9944798652744118,
-   "r_power_epa": 0.9686434308109998,
-   "r_epa_elo": 0.9372266024951619
+   "sd_power": 11.140845451759937,
+   "sd_epa": 3.353859731836053,
+   "sd_elo": 7.935987426994384,
+   "share_epa": 0.29160420307983453,
+   "share_elo": 0.7083957969201656,
+   "r_power_elo": 0.9944733613511889,
+   "r_power_epa": 0.968650337030512,
+   "r_epa_elo": 0.9372146866710644
   }
  },
  "poll_week": {
@@ -796,8 +796,8 @@
    {
     "team": "Houston",
     "ap": 16,
-    "power": 50,
-    "gap": 34
+    "power": 49,
+    "gap": 33
    },
    {
     "team": "Florida",
@@ -818,21 +818,9 @@
     "gap": 16
    },
    {
-    "team": "Utah",
-    "ap": 2,
-    "power": 8,
-    "gap": 6
-   },
-   {
     "team": "Tennessee",
     "ap": 7,
     "power": 13,
-    "gap": 6
-   },
-   {
-    "team": "BYU",
-    "ap": 10,
-    "power": 16,
     "gap": 6
    },
    {
@@ -845,6 +833,12 @@
     "team": "Texas Tech",
     "ap": 9,
     "power": 14,
+    "gap": 5
+   },
+   {
+    "team": "BYU",
+    "ap": 10,
+    "power": 15,
     "gap": 5
    },
    {
@@ -866,6 +860,12 @@
     "gap": 4
    },
    {
+    "team": "Utah",
+    "ap": 2,
+    "power": 5,
+    "gap": 3
+   },
+   {
     "team": "Oklahoma",
     "ap": 17,
     "power": 20,
@@ -878,15 +878,15 @@
     "gap": 2
    },
    {
+    "team": "Miami",
+    "ap": 6,
+    "power": 8,
+    "gap": 2
+   },
+   {
     "team": "Georgia",
     "ap": 1,
     "power": 1,
-    "gap": 0
-   },
-   {
-    "team": "Miami",
-    "ap": 6,
-    "power": 6,
     "gap": 0
    },
    {
@@ -902,6 +902,12 @@
     "gap": -1
    },
    {
+    "team": "Indiana",
+    "ap": 8,
+    "power": 6,
+    "gap": -2
+   },
+   {
     "team": "Iowa",
     "ap": 11,
     "power": 9,
@@ -914,12 +920,6 @@
     "gap": -2
    },
    {
-    "team": "Indiana",
-    "ap": 8,
-    "power": 5,
-    "gap": -3
-   },
-   {
     "team": "Auburn",
     "ap": 23,
     "power": 17,
@@ -928,8 +928,8 @@
    {
     "team": "Ole Miss",
     "ap": 24,
-    "power": 15,
-    "gap": -9
+    "power": 16,
+    "gap": -8
    },
    {
     "team": "Oregon",
