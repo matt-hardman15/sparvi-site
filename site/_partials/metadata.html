@@ -71,7 +71,12 @@ $endif$
      PERSON-OWN (Dec 14 2026): and only on a page whose own framework script ran. A crawler that renders a copy of a
      page from a data center has its requests for the site's files challenged at the edge, but the analytics script
      comes from another host and counted it (261 "visitors" from Singapore in a few minutes that day). A page that
-     names the framework script and never ran it is not being read by a person. -->
+     names the framework script and never ran it is not being read by a person.
+     SCRAPER-SCREEN (Dec 31 2026): and never for a browser whose screen is 1366 by 1366. That scraper came back fetching
+     pages through home connections in a dozen countries and rendering them in Singapore, and 141 of its renders were
+     counted in two hours although the edge refused them every one of the site's files. Its screen has been 1366 by
+     1366 on every run since early December; no laptop, phone or monitor has that screen. The ad code asks this same
+     test, so a render that is not counted is not shown an ad either. -->
 <script>
   (function () {
     var person = false, timer = null, waiting = [], SIGNS = ["scroll", "pointermove", "touchstart", "keydown"];
@@ -91,7 +96,8 @@ $endif$
       else document.addEventListener("visibilitychange", wait, { once: true });
     };
     window.sparviPerson = function (f) { if (person) f(); else waiting.push(f); };
-    if (!navigator.webdriver) {
+    var square = window.screen && screen.width === 1366 && screen.height === 1366;
+    if (!navigator.webdriver && !square) {
       SIGNS.forEach(function (n) { window.addEventListener(n, seen, { capture: true, passive: true }); });
       wait();
     }
@@ -163,10 +169,13 @@ $endif$
      Privacy Control (REV-3). Analytics only: the three advertising consents are denied everywhere, and Google Signals and ad
      personalization are off. Visitors in the EEA, the United Kingdom and Switzerland get no cookies (analytics
      storage denied there, so Google receives cookieless page counts only). The address it reports is the page's
-     path plus any campaign tags, never the rest of the query string. No dollar signs in this block (Pandoc). -->
+     path plus any campaign tags, never the rest of the query string. No dollar signs in this block (Pandoc).
+     Not loaded for the scraper's 1366 by 1366 screen (SCRAPER-SCREEN, the person test above): nothing about a visit
+     changes, a render that is not a visit is left out. -->
 <script>
   (function () {
     if (location.hostname !== "sparvi.io") return;
+    if (window.screen && screen.width === 1366 && screen.height === 1366) return;
     var off; try { off = localStorage.getItem("umami.disabled"); } catch (e) { off = null; }
     if (off) return;
     var ID = "G-RGFPXJCEDF", keep = new URLSearchParams();
