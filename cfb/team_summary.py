@@ -8,6 +8,8 @@ summary is in the page's tables. Ranking, splits, and the game log are shared wi
 """
 from __future__ import annotations
 
+import html
+
 from football.common.pages import League, game_log, ordinal, ordn, signed, split_fact, splits, tiles
 
 __all__ = ["League", "page_description", "page_title", "power_rank", "power_str", "static_block", "summary"]
@@ -87,6 +89,20 @@ def summary(L: League, t: dict, season: int, current_season: int, last_listed: i
             s += (f" Adjusted for opponents, its offense {'ranks' if current else 'ranked'} {ordinal(ro)} of {n_o} "
                   f"and its defense {ordinal(rd)}.")
     return s, {"record": record, "power": power, "rank": rank, "rank_str": power_rank(L, tid, short=True), "n": n, "week": L.week, "current": current}
+
+
+def bowl_line(doc: dict | None, t: dict, link) -> str:
+    """CFB-BOWL: the team's bowl this season, and what bowl winners and losers did the next season. `doc` is
+    bowl_carry.json, absent until the first export after it shipped; a team with no bowl played yet (or a playoff bye,
+    whose first game is nobody's bowl) gets nothing. `link(name)` is an opponent's link, or its name without a page."""
+    row = next((r for r in (doc or {}).get("now", {}).get("teams", []) if r["team"] == t["id"]), None)
+    if row is None:
+        return ""
+    fit, s = doc["fit"], doc["seasons"]
+    mine, other = ("winners", "losers") if row["won"] else ("losers", "winners")
+    return (f'<p class="team-form">{html.escape(t["name"])} {"won" if row["won"] else "lost"} its bowl {row["pf"]}–{row["pa"]} against {link(row["opp"])}. '
+            f'After the {s["first"]} to {s["fit_last"]} seasons, bowl {mine} won {100 * fit[mine]["wp_next"]:.1f}% of their regular-season games the next season '
+            f'and bowl {other} {100 * fit[other]["wp_next"]:.1f}%. <a href="/cfb/bowl-wins/">Does a bowl win carry into next season?</a></p>')
 
 
 def page_description(L: League, t: dict, season: int, first: int, current_season: int, last_listed: int) -> str:

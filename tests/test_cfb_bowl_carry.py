@@ -125,3 +125,18 @@ def test_the_standing_test_passes_the_file_and_fails_a_doctored_copy():
         change(bad)
         assert pc.bowl_problems(bad, teams), "a doctored copy passed"
     assert pc.bowl_problems(doc, ["A", "B", "C"])
+
+
+def test_a_team_page_says_its_bowl_and_what_bowls_have_meant():
+    """The team-page line: the result, then winners' and losers' next seasons with the team's own side first."""
+    from cfb.team_summary import bowl_line
+    side = lambda v: {"wp_next": v}  # noqa: E731
+    doc = {"seasons": {"first": 2014, "fit_last": 2023}, "fit": {"winners": side(0.624), "losers": side(0.581)},
+           "now": {"season": 2026, "teams": [{"team": "A", "opp": "B", "pf": 31, "pa": 24, "won": True}, {"team": "B", "opp": "A", "pf": 24, "pa": 31, "won": False}]}}
+    link = lambda name: f"<a>{name}</a>"  # noqa: E731
+    a = bowl_line(doc, {"id": "A", "name": "A & M"}, link)
+    assert a.startswith('<p class="team-form">A &amp; M won its bowl 31–24 against <a>B</a>. After the 2014 to 2023 seasons, bowl winners won 62.4%')
+    assert "and bowl losers 58.1%" in a and 'href="/cfb/bowl-wins/"' in a
+    b = bowl_line(doc, {"id": "B", "name": "B"}, link)
+    assert "B lost its bowl 24–31 against <a>A</a>" in b and "bowl losers won 58.1%" in b and "and bowl winners 62.4%" in b
+    assert bowl_line(doc, {"id": "C", "name": "C"}, link) == "" and bowl_line(None, {"id": "A", "name": "A"}, link) == ""

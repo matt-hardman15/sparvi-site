@@ -1760,6 +1760,29 @@ def act_cfb_title_loss(p):
     assert ticks() == before, "both views share one y scale"
 
 
+def act_cfb_bowl(p):
+    """CFB-BOWL: a dot a season; a dot a team for either set of seasons on axes that stay put, with the two averages;
+    this season's bowl teams follow the winners and losers control and link team pages, or the page says none is played."""
+    import json
+    d = json.loads((ROOT / "site/data/cfb/bowl_carry.json").read_text(encoding="utf-8"))
+    assert "bowl" in p.text_content(".finding") and "?meta" not in p.text_content("main")
+    ticks = lambda axis: p.eval_on_selector_all(f"#scatter svg [aria-label='{axis}-axis tick label'] text", "e => e.map(t => t.textContent).join('|')")  # noqa: E731
+    check = d["seasons"]["check"]
+    fit = sum(pt[0] < check[0] for pt in d["points"])
+    assert p.locator("#seasons svg circle").count() == len(d["by_season"]) and p.locator("#scatter svg circle").count() == fit + 2
+    sx, sy = ticks("x"), ticks("y")
+    seg(p, "#c", f"{check[0]} and {check[1]}")
+    assert query(p)["set"] == "check" and p.locator("#scatter svg circle").count() == len(d["points"]) - fit + 2
+    assert (ticks("x"), ticks("y")) == (sx, sy) and "Nothing here was chosen on" in p.text_content("#cap2")
+    now = d["now"]["teams"]
+    if not now:
+        assert "bowl has a result" in p.text_content("#t")
+        return
+    assert rows(p, "#t") == min(25, len(now)) and p.locator("#t a[href*='/cfb/teams/']").count() >= rows(p, "#t")
+    seg(p, "#c3", "Winners")
+    assert query(p)["side"] == "won" and rows(p, "#t") == min(25, sum(t["won"] for t in now)) and "Lost" not in p.text_content("#t tbody")
+
+
 def act_cfb_transfers(p):
     """CFB-TRANSFERS: the chart and table follow the four controls, the address keeps them, and the x axis stays put."""
     assert "%" in p.text_content(".finding")
@@ -1975,6 +1998,7 @@ PAGES = [
     ("cfb-transfer-roster-share", "/cfb/transfer-roster-share/", act_cfb_transfer_roster),
     ("cfb-transfer-portal-vs-recruiting", "/cfb/transfer-portal-vs-recruiting/", act_cfb_transfer_classes),
     ("cfb-title-game-loss", "/cfb/title-game-loss/", act_cfb_title_loss),
+    ("cfb-bowl-wins", "/cfb/bowl-wins/", act_cfb_bowl),
     ("cfb-coaching-changes", "/cfb/coaching-changes/", act_cfb_carousel),
     ("cfb-which-transfers-start", "/cfb/which-transfers-start/", act_cfb_transfers),
     ("cfb-cfp-12", "/cfb/did-the-committee-pick-the-best-12/", act_cfp),
