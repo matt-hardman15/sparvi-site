@@ -271,14 +271,24 @@ jobs:
             for y in $past; do echo "data/raw/*_${y}.parquet"; done
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
-      # Restoring counts as use, which resets the 7-day eviction clock.
+      # Restoring counts as use, which resets the 7-day eviction clock. A cache that is not there fails the run
+      # (CACHE-PRUNE): on Dec 28 2026 both had been evicted to make room for other caches, this job found nothing and
+      # ended green, and the same day's backtest failed. A red run here means: start refresh-baseball by hand, which
+      # pulls the seasons again and saves them (about two hours).
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: ${{ steps.cfg.outputs.paths }}
           key: ${{ steps.cfg.outputs.key }}
+          fail-on-cache-miss: true
       - name: Touch the current-season cache too
+        id: cur
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: data/raw/*_${{ steps.cfg.outputs.season }}.parquet
           key: baseball-raw-cur-${{ steps.cfg.outputs.season }}-keepalive
           restore-keys: baseball-raw-cur-${{ steps.cfg.outputs.season }}-
+      - name: Fail if the current-season cache is gone
+        if: steps.cur.outputs.cache-matched-key == ''
+        run: |
+          echo "::error::No current-season raw-data cache. Start refresh-baseball by hand to pull the season again."
+          exit 1
