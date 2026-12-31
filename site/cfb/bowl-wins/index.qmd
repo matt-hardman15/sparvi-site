@@ -93,7 +93,7 @@ This is the larger effect of the two. A bowl winner should expect to give back m
     controls();
     const D = B[st.set], data = pts.filter(p => isCheck(p.season) === (st.set === "check"));
     const means = [{ won: 1, x: 100 * D.winners.wp, y: 100 * D.winners.wp_next }, { won: 0, x: 100 * D.losers.wp, y: 100 * D.losers.wp_next }];
-    S.plot(sc, w => Plot.plot({ ...S.plotDefaults(w), height: Math.min(460, Math.max(320, w * 0.6)), grid: true,
+    S.plot(sc, w => Plot.plot({ ...S.plotDefaults(w), height: Math.min(460, Math.max(320, w * 0.6)), grid: true, marginBottom: 46,
       x: { label: "Share of regular-season games won before the bowl →", domain: [0, 100], tickFormat: d => d + "%" },
       y: { label: "↑ Share won the next season", domain: [0, 100], tickFormat: d => d + "%" },
       marks: [
