@@ -1,10 +1,10 @@
 {
-  "run_id": "8c274935f3b3",
+  "run_id": "9fdaa66ffe96",
   "model": "nfl_fourth_conversion",
   "version": "1.0.0",
   "kind": "full",
-  "ran_at": "2026-12-28T21:01:10Z",
-  "code_sha": "fb9a01a9fdec94537a09e2dc9739edd595a99774",
+  "ran_at": "2026-12-31T08:03:16Z",
+  "code_sha": "a720295e5e7e2d8455934ab033873cf2f074747f",
   "lockfile": "d6db0da1e63335eb",
   "preregistered_at": "2026-11-18",
   "spec": {
