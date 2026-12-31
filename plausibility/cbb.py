@@ -19,6 +19,7 @@ LINES = "Basketball matchup tool lines"
 TEMPO = "Tempo article"
 HOME = "Home court article"
 NEWYEAR = "New Year's article"
+CLOSE = "Close-games article"
 TODAY = "Today's basketball games"
 RECORD = "Basketball forecast record"
 TOURNEY = "NCAA tournament hub"
@@ -152,6 +153,10 @@ def run(suite: Suite) -> None:
         bad = nonconf_problems(suite.load(f"{DATA}/nonconf.json"), rows)
         suite.check(NEWYEAR, "The correlations recount from the published points, every difference is one a conference allows, and this season's table is a ranking",
                     not bad, bad[0] if bad else f"{len(suite.load(f'{DATA}/nonconf.json')['points']):,} team-seasons")
+    if suite.path(f"{DATA}/close.json").exists():                 # CBB-CLOSE: written by the first export after it shipped
+        bad = close_problems(suite.load(f"{DATA}/close.json"), rows, suite.load(f"{DATA}/team_games.json"))
+        suite.check(CLOSE, "The correlation and the bands recount from the published points, and each team's close-game record recounts from its games",
+                    not bad, bad[0] if bad else f"{len(suite.load(f'{DATA}/close.json')['points']):,} team-seasons")
     if suite.path(f"{DATA}/tournament_history.json").exists():      # REV-8: written once from past seasons
         tournament(suite)
     races(suite, d)
@@ -340,6 +345,59 @@ def _corr(x: list[float], y: list[float]) -> float:
     mx, my = sum(x) / n, sum(y) / n
     sxy = sum((a - mx) * (b - my) for a, b in zip(x, y, strict=True))
     return sxy / (sum((a - mx) ** 2 for a in x) * sum((b - my) ** 2 for b in y)) ** 0.5
+
+
+def close_problems(d: dict, rows: list[dict], games: dict) -> list[str]:
+    """What is wrong with the close-games article's file (CBB-CLOSE). Bounds: on its first run (2021-22 to 2025-26) a
+    close record's correlation with later close games was 0.08, so one over 0.3 is not this comparison; a counted team
+    had 4 to 16 close games before February 1 and 3 to 12 after, so 3 to 25 and 3 to 20; a rating is within 60 points per
+    100 possessions of average. `rows`: this morning's ratings; `games`: team_games.json."""
+    bad = []
+    pts, check = d["points"], d["check"]
+    if any(len(p) != 6 or not (0 <= p[1] <= 1 and 0 <= p[3] <= 1 and d["min_close_before"] <= p[2] <= 25
+                               and d["min_close_after"] <= p[4] <= 20 and abs(p[5]) <= 60) for p in pts):
+        bad.append("a team-season has a share outside 0 to 1, or more or fewer close games than a counted team can have")
+    seasons = sorted({p[0] for p in pts})
+    if seasons != [s["season"] for s in d["seasons"]] or check != seasons[-1] or sum(s["teams"] for s in d["seasons"]) != len(pts):
+        bad.append("the points are not one a team for the seasons listed")
+    m = {x["key"]: x for x in d["measures"]}
+    if list(m) != ["close", "record", "rating"]:
+        return bad + ["the measures are not the three the article names"]
+    for part, pick in (("fit", lambda p: p[0] != check), ("check", lambda p: p[0] == check)):
+        own = [p for p in pts if pick(p)]
+        x = m["close"][part]
+        if not (-0.2 <= x["ci90_close"][0] <= x["r_close"] <= x["ci90_close"][1] <= 0.3):
+            bad.append(f"{part}: the close record's correlation is outside its interval, or one this comparison could not give")
+        if abs(_corr([p[1] for p in own], [p[3] for p in own]) - x["r_close"]) > 0.01:
+            bad.append(f"{part}: the correlation does not recount from the points")
+        if abs(_corr([p[5] for p in own], [p[3] for p in own]) - m["rating"][part]["r_close"]) > 0.01:
+            bad.append(f"{part}: the rating's correlation does not recount from the points")
+        hi, mid, lo = d["bands"][part]
+        for band, keep in ((hi, lambda p: p[1] >= 0.75), (mid, lambda p: 0.25 < p[1] < 0.75), (lo, lambda p: p[1] <= 0.25)):
+            use = [p for p in own if keep(p)]
+            after = sum(p[4] for p in use)
+            if len(use) != band["teams"] or after != band["after"]["games"] or sum(p[2] for p in use) != band["before"]["games"] \
+                    or abs(sum(p[3] * p[4] for p in use) - band["after"]["wins"]) > 1.5 or not 0.3 < band["after"]["share"] < 0.7:
+                bad.append(f"{part}: the band '{band['band']}' does not recount from the points")
+    now = d["now"]
+    teams = now["teams"]
+    by_slug = {r["slug"]: r for r in rows}
+    if len({t["slug"] for t in teams}) != len(teams) or len(teams) != len(rows) or any(t["slug"] not in by_slug for t in teams):
+        return bad + ["this season's table is not one row for each rated team"]
+    f = {k: i for i, k in enumerate(games["fields"])}
+    for t in teams:
+        r = by_slug[t["slug"]]
+        w = lost = 0
+        for g in games["teams"].get(str(r["id"]), []):
+            if g[f["status"]] == "final" and g[f["opp"]] is not None and g[f["pf"]] is not None and g[f["pa"]] is not None:
+                diff = g[f["pf"]] - g[f["pa"]]
+                w, lost = w + (0 < diff <= d["close"]), lost + (-d["close"] <= diff < 0)
+        if (t["cw"], t["cl"]) != (w, lost) or t["cw"] > r["w"] or t["cl"] > r["l"]:
+            bad.append(f"{t['team']}: its close-game record does not recount from its games")
+            break
+    if now["through"] != games["through"]:
+        bad.append("this season's table is not from the same morning as the games")
+    return bad
 
 
 def nonconf_problems(d: dict, rows: list[dict]) -> list[str]:
