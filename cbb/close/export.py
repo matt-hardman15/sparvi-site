@@ -86,7 +86,7 @@ def numbers(doc: dict) -> dict[str, str]:
         "cl_teams": f"{fit['teams']:,}", "cl_programs": str(fit["programs"]), "cl_check_teams": str(check["teams"]),
         "cl_share_of_games": pct(fit["close_share_of_games"]),
         "cl_games_before": f"{fit['close_games_before']:.0f}", "cl_games_after": f"{fit['close_games_after']:.0f}",
-        "cl_r": n2(fm["close"]["r_close"]), "cl_r_ci": ci(fm["close"]["ci90_close"]),
+        "cl_r": n2(fm["close"]["r_close"]), "cl_r_hi": n2(fm["close"]["ci90_close"][1]), "cl_r_ci": ci(fm["close"]["ci90_close"]),
         "cl_check_r": n2(cm["close"]["r_close"]), "cl_check_r_ci": ci(cm["close"]["ci90_close"]),
         "cl_r_rating": n2(fm["rating"]["r_close"]), "cl_r_rating_ci": ci(fm["rating"]["ci90_close"]),
         "cl_rwin_rating": n2(fm["rating"]["r_win"]), "cl_rwin_record": n2(fm["record"]["r_win"]), "cl_rwin_close": n2(fm["close"]["r_win"]),
