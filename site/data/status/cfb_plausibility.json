@@ -1,7 +1,7 @@
 {
  "sport": "cfb",
  "ok": true,
- "n_checks": 48,
+ "n_checks": 49,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -22,6 +22,12 @@
    "name": "Each team's work adds up by source, ranks follow ratings, and the academies have no transfers",
    "ok": true,
    "detail": "136 teams"
+  },
+  {
+   "tool": "Bowl article",
+   "name": "The winners' lead and the fall recount from the published points, and this season's bowls each have one winner",
+   "ok": true,
+   "detail": "852 team-seasons, 66 teams with a bowl this season"
   },
   {
    "tool": "Team ratings",
@@ -129,7 +135,7 @@
    "tool": "Team pages and game logs",
    "name": "every FBS-vs-FBS game is in both teams' logs with the same score",
    "ok": true,
-   "detail": "19,698 team-games"
+   "detail": "19,700 team-games"
   },
   {
    "tool": "Team pages and game logs",
@@ -153,7 +159,7 @@
    "tool": "Play-by-play integrity",
    "name": "no team's offense or defense is credited in a game it didn't play",
    "ok": true,
-   "detail": "1,531,796 plays, each between its game's two teams"
+   "detail": "1,531,924 plays, each between its game's two teams"
   },
   {
    "tool": "Portal board",
