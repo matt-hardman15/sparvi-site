@@ -2,7 +2,9 @@
 // tick beside each current player to compare two or three. The page loads no chart library, so this stands alone.
 // Without it the page is the whole table, sortable or not. A row says what it is: data-side (o offense, d defense,
 // k kicking), data-cur (in the newest window), data-path (his page) and its cells. Typed text is never put in the
-// address; the other choices are, so a filtered list can be linked.
+// address; the other choices are, so a filtered list can be linked. The page holds the newest window's rows; the
+// table's data-earlier names the page that lists earlier windows, and its rows are fetched and added the first time
+// "Every window" is chosen (PORTAL-INDEX-WEIGHT).
 (function () {
   "use strict";
   var table = document.getElementById("players"), box = document.getElementById("pf"), bar = document.getElementById("cmp");
@@ -14,6 +16,7 @@
   var q = new URLSearchParams(location.search);
   var st = { side: NAMES[q.get("side")] ? q.get("side") : "", pos: q.get("pos") || "", all: q.get("win") === "all", open: q.get("open") === "1", text: "" };
   var picked = [];
+  var earlier = table.getAttribute("data-earlier"), fetched = !earlier, fetching = false, failed = false;
   var cell = function (r, i) { return r.cells[i].textContent.trim(); };
   var el = function (tag, attrs, text) {
     var x = document.createElement(tag);
@@ -39,8 +42,29 @@
   pos.addEventListener("change", function () { st.pos = pos.value; draw(); });
   var win = el("select", { id: "pf-win" });
   var newest = rows.filter(function (r) { return r.dataset.cur === "1"; })[0];
-  [["", newest ? cell(newest, 4) : "Newest window"], ["all", "Every window"]].forEach(function (o) { win.appendChild(el("option", { value: o[0] }, o[1])); });
+  var windows = [["", newest ? cell(newest, 4) : "Newest window"]];
+  if (earlier || rows.some(function (r) { return r.dataset.cur !== "1"; })) windows.push(["all", "Every window"]);
+  else st.all = false;
+  windows.forEach(function (o) { win.appendChild(el("option", { value: o[0] }, o[1])); });
   win.addEventListener("change", function () { st.all = win.value === "all"; draw(); });
+  // Earlier windows' rows, from their own page, once. They go in at the end and the table is sorted again as it stands.
+  function fetchEarlier() {
+    if (fetched || fetching) return;
+    fetching = true; failed = false;
+    fetch(earlier).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (html) {
+      var more = new DOMParser().parseFromString(html, "text/html").querySelectorAll("#players tbody tr");
+      var frag = document.createDocumentFragment();
+      Array.prototype.forEach.call(more, function (r) { r = document.importNode(r, true); frag.appendChild(r); rows.push(r); });
+      table.tBodies[0].appendChild(frag);
+      var th = table.querySelector("thead th[aria-sort]");
+      if (th) {       // sort-table.js sorts ascending from no aria-sort and descending from "ascending"
+        if (th.getAttribute("aria-sort") === "descending") th.setAttribute("aria-sort", "ascending"); else th.removeAttribute("aria-sort");
+        th.click();
+      }
+      fetched = true; fetching = false;
+      draw();
+    }).catch(function () { fetching = false; failed = true; draw(); });
+  }
   var open = el("input", { type: "checkbox", id: "pf-open" });
   open.addEventListener("change", function () { st.open = open.checked; draw(); });
   var find = el("input", { type: "search", id: "pf-q", placeholder: "Player or school", autocomplete: "off" });
@@ -93,7 +117,9 @@
   // ---- the list
   function draw() {
     Array.prototype.forEach.call(seg.children, function (b) { b.classList.toggle("on", b.getAttribute("data-side") === st.side); });
+    if (st.all && !fetched && !failed) fetchEarlier();
     var inSide = rows.filter(function (r) { return (!st.side || r.dataset.side === st.side) && (st.all || r.dataset.cur === "1"); });
+    inSide.forEach(function (r) { r._in = true; });
     var seen = {};
     inSide.forEach(function (r) { seen[cell(r, 1)] = r.cells[1].getAttribute("data-k"); });
     var opts = Object.keys(seen).sort(function (a, b) { return seen[a] < seen[b] ? -1 : 1; });
@@ -106,12 +132,19 @@
     open.checked = st.open;
     var n = 0;
     rows.forEach(function (r) {
-      var show = inSide.indexOf(r) >= 0 && (!st.pos || cell(r, 1) === st.pos) && (!st.open || cell(r, 5) === "—")
+      var show = r._in === true && (!st.pos || cell(r, 1) === st.pos) && (!st.open || cell(r, 5) === "—")
         && (!st.text || (cell(r, 0) + " " + cell(r, 2)).toLowerCase().indexOf(st.text) >= 0);
+      r._in = false;
       r.hidden = !show;
       n += show ? 1 : 0;
     });
-    count.textContent = "Showing " + n.toLocaleString("en-US") + " of " + rows.length.toLocaleString("en-US") + " players.";
+    count.textContent = "Showing " + n.toLocaleString("en-US") + " of " + rows.length.toLocaleString("en-US") + " players."
+      + (st.all && fetching ? " Adding the earlier windows." : "");
+    if (st.all && failed) {
+      count.appendChild(document.createTextNode(" The earlier windows did not load: "));
+      count.appendChild(el("a", { href: earlier }, "their list is here"));
+      count.appendChild(document.createTextNode("."));
+    }
     var u = new URLSearchParams();
     if (st.side) u.set("side", st.side);
     if (st.pos) u.set("pos", st.pos);

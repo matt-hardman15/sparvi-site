@@ -4,6 +4,9 @@
 // as numbers. The sort is stable, so sorting by school and then by position gives each position in school order.
 (function () {
   "use strict";
+  // One collator for every comparison: String.localeCompare with options builds one a call, which made a sort of the
+  // portal list's 4,000 rows take about a second.
+  var order = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
   document.querySelectorAll("table.sortable").forEach(function (table) {
     var body = table.tBodies[0];
     var heads = Array.prototype.slice.call(table.querySelectorAll("thead th"));
@@ -15,7 +18,7 @@
       var dir = th.getAttribute("aria-sort") === "ascending" ? -1 : 1;
       var rows = Array.prototype.slice.call(body.rows);
       rows.sort(function (a, b) {
-        return dir * key(a, i).localeCompare(key(b, i), "en", { numeric: true, sensitivity: "base" });
+        return dir * order.compare(key(a, i), key(b, i));
       });
       var frag = document.createDocumentFragment();
       rows.forEach(function (r) { frag.appendChild(r); });
