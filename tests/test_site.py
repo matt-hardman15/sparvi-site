@@ -2255,6 +2255,8 @@ def test_entity_page_titles_carry_a_season():
             m = re.search(r"<title>(.*?)</title>", head, re.S)
             if 'http-equiv="refresh"' in head:                        # a redirect stub from an old path
                 continue
+            if prefix == "cfb/players/" and f.parent.name == "earlier-windows":    # a list of players, not a player (PORTAL-INDEX-WEIGHT)
+                continue
             entity += 1
             if m is None or not re.search(r"(?<!\d)(?:19|20)\d\d(?!\d)", m.group(1)):
                 # ... or one who left the board, titled by his transfer status (GSC-1; tests/test_titles.py "cfb kept"). The first
