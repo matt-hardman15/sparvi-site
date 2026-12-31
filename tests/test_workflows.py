@@ -298,3 +298,20 @@ console.log(JSON.stringify({ seen, error, handlers: Object.keys(worker) }));
     assert first["method"] == "POST" and json.loads(first["body"]) == {"ref": "main"}
     assert first["url"].endswith("/actions/workflows/portal.yml/dispatches") and first["headers"]["Authorization"] == "Bearer abc"
     assert error in out["error"] and bool(error) == bool(out["error"]) and "abc" not in out["error"]
+
+
+@pytest.mark.parametrize("name,job", [("portal.yml", "board"), ("cfb.yml", "refresh")])
+def test_a_cfb_run_drops_the_raw_caches_older_runs_saved(name, job):
+    """CACHE-PRUNE (Dec 30 2026): every portal run saved a 230 MB copy of the raw CFB data under its own key; in three
+    days the copies filled the repository's cache and GitHub evicted the baseball raw data, so the Dec 28 backtest
+    failed. Each run now deletes every copy but its own, right after saving it, and cannot fail on that step."""
+    wf = yaml.safe_load((ROOT / ".github/workflows" / name).read_text(encoding="utf-8"))
+    assert wf["permissions"] == {"contents": "write", "actions": "write"}
+    steps = wf["jobs"][job]["steps"]
+    names = [s.get("name") for s in steps]
+    save, drop = names.index("Save raw CFB data"), names.index("Drop the older raw CFB caches")
+    assert drop == save + 1 and "if" not in steps[drop]
+    step = steps[drop]
+    assert step["env"]["KEEP"] == steps[save]["with"]["key"] == "cfb-raw-${{ github.run_id }}"
+    assert "--key cfb-raw-" in step["run"] and "select(.key != env.KEEP)" in step["run"]
+    assert "::warning::" in step["run"] and "exit 1" not in step["run"]
