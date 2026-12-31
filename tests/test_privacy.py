@@ -52,7 +52,7 @@ def test_a_view_waits_for_a_person():
     """GSC-5: Umami's automatic view is off and the loader sends the view itself, only after a sign of a person and never
     under automation."""
     html = (DOCS / "index.html").read_text(encoding="utf-8")
-    assert '"data-auto-track", "false"' in html and "if (!navigator.webdriver)" in html
+    assert '"data-auto-track", "false"' in html and "if (!navigator.webdriver && !square) {" in html
     assert '["scroll", "pointermove", "touchstart", "keydown"]' in html and "setTimeout(seen, 3000)" in html
     # PERSON-OWN: the test asks for the page's own framework script, and the page names that script.
     assert "!!window.bootstrap || !document.querySelector('script[src*=\"site_libs/bootstrap/\"]')" in html
