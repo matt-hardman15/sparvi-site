@@ -1,0 +1,169 @@
+---
+title: "A bowl win is worth about a third of a win the next season"
+pagetitle: "Does a bowl win carry into next season?"
+description: "Bowl winners win more the next season than the teams they beat, but most of the gap was there before the bowl. Every bowl team this season is listed."
+date: 2026-12-31
+categories: [College football, Forecasting]
+image: thumb.png
+card-key: cfb.bc_adj_wins
+card-prefix: ""
+card-suffix: " wins"
+card-label: "added to next season by a bowl win, for teams equally good before it"
+---
+
+::: {.finding}
+Teams that won their bowl went on to win {{< meta cfb.bc_win_next >}} of their regular-season games the next season. The teams they beat won {{< meta cfb.bc_lose_next >}} ({{< meta cfb.bc_games >}} bowls after the {{< meta cfb.bc_first >}} to {{< meta cfb.bc_fit_last >}} seasons). Between two teams with the same record and rating going into the bowl, the gap is {{< meta cfb.bc_adj >}} points (90% interval {{< meta cfb.bc_adj_ci >}}), about {{< meta cfb.bc_adj_wins >}} wins in a {{< meta cfb.bc_games_a_season >}}-game season.
+:::
+
+::: {.so-what}
+- **Move a team's outlook only slightly for a bowl result.** The winner had the better next season in {{< meta cfb.bc_better_next >}} of the bowls, and the two finished level in another {{< meta cfb.bc_same_next >}}.
+- **Expect both teams to slip.** Winners and losers together won {{< meta cfb.bc_fade >}} points less of their games the next season, about {{< meta cfb.bc_fade_wins >}} wins, which is more than the gap between them.
+- **The winner was usually the better team already.** Before the bowl, winners had won {{< meta cfb.bc_win_before >}} of their games to the losers' {{< meta cfb.bc_lose_before >}} and were rated {{< meta cfb.bc_elo_gap >}} Elo points higher.
+:::
+
+## Winners against losers, a season at a time
+
+```{=html}
+<div class="explorer">
+  <div id="seasons" class="plot-host"></div>
+  <p class="caption" id="cap1"></p>
+  <div class="controls" id="c"></div>
+  <div id="scatter" class="plot-host"></div>
+  <p class="caption" id="cap2"></p>
+</div>
+```
+
+A bowl is one game, played weeks after the regular season ended, sometimes with players sitting out and a coach already gone. One game says something about a team, and the second chart shows how much: a slight lean toward the winner inside a wide spread.
+
+## Why the gap shrinks
+
+Bowls are not coin flips. The better team wins more often than it loses, so the winners as a group were the stronger teams before kickoff: a better record by {{< meta cfb.bc_before_gap >}} points of win share and a higher rating by {{< meta cfb.bc_elo_gap >}} Elo points. Stronger teams win more the next season whether or not they win a bowl.
+
+Holding the record and the pre-bowl rating equal takes the raw gap of {{< meta cfb.bc_gap >}} points ({{< meta cfb.bc_gap_ci >}}) down to {{< meta cfb.bc_adj >}}. What is left is what the result itself adds. The margin tells the same story: each 10 points of bowl margin went with {{< meta cfb.bc_margin >}} more points of next-season win share ({{< meta cfb.bc_margin_ci >}}).
+
+## Why both teams slip
+
+A bowl team is, by selection, a team that just had a good season. Part of a good season is a strong roster and part is close games and health going a team's way, and the second part is no more likely to come back than to leave. So bowl teams as a group won {{< meta cfb.bc_fade >}} points less of their games the next season (90% interval {{< meta cfb.bc_fade_ci >}}). In the scatter above, that is the cloud sitting below the diagonal.
+
+This is the larger effect of the two. A bowl winner should expect to give back more from its record than the win adds.
+
+## This season's bowls
+
+```{=html}
+<div class="explorer">
+  <div class="controls" id="c3"></div>
+  <div id="t"><div class="loading">Loading…</div></div>
+  <p class="caption" id="tcap"></p>
+</div>
+<script>
+(async () => {
+  const S = Sparvi, f = S.fmt, U = S.urlState;
+  const [B, teamList] = await Promise.all([S.load("/data/cfb/bowl_carry.json"), S.load("/data/cfb/teams.json")]);
+  const teams = new Map(teamList.map(t => [t.id, t]));
+  const link = (name) => S.cfbTeam(teams.get(name), name);
+  const WIN = "#eb6834", LOSS = "#2a78d6", INK = "#0f5257";
+  const check = B.seasons.check, isCheck = s => s >= check[0];
+  const fitLabel = `${B.seasons.first} to ${B.seasons.fit_last}`, checkLabel = `${check[0]} and ${check[1]}`;
+
+  // A dot a season: winners' next-season win share less losers', in points.
+  const bs = B.by_season.map(d => ({ ...d, v: 100 * d.gap, check: isCheck(d.season) }));
+  const few = bs.filter(d => d.games < 0.6 * Math.max(...bs.map(x => x.games))).map(d => d.season);
+  S.plot(document.getElementById("seasons"), w => Plot.plot({ ...S.plotDefaults(w), height: 280, grid: true,
+    x: { label: "Season of the bowl", tickFormat: d => String(d), ticks: bs.map(d => d.season).filter((s, i) => w > 520 || i % 2 === 0) },
+    y: { label: "↑ Winners less losers, next season (points of win share)", domain: [Math.min(-2, Math.min(...bs.map(d => d.v)) - 1), Math.max(...bs.map(d => d.v)) + 1] },
+    marks: [
+      Plot.ruleY([0], { stroke: "#8a8b8f" }),
+      Plot.ruleY([100 * B.fit.gap.est], { stroke: INK, strokeDasharray: "4 3" }),
+      Plot.dot(bs, { x: "season", y: "v", r: 6, fill: d => d.check ? "#fff" : INK, stroke: INK, strokeWidth: 2 }),
+      Plot.tip(bs, Plot.pointer({ x: "season", y: "v", title: d => `${d.season} bowls (${d.games} counted)\nWinners ${d.v >= 0 ? "ahead" : "behind"} by ${f.num(Math.abs(d.v), 1)} points the next season` })),
+    ] }));
+  document.getElementById("cap1").textContent = `Each dot is one season's bowls: the share of next season's regular-season games the winners won, less the losers' share, in points. `
+    + `The dashed line is the average for ${fitLabel} (${f.num(100 * B.fit.gap.est, 1)} points); open dots are ${checkLabel}, which nothing here was chosen on. Winners were ahead in ${bs.filter(d => d.v > 0).length} of the ${bs.length} seasons. `
+    + (few.length ? `${few.join(" and ")} count fewer bowls, because shortened schedules around then left many teams under the ${B.min_games}-game minimum. ` : "") + `Hover a dot for the count.`;
+
+  // A dot a team: its win share before the bowl against the next season's.
+  const DEF = { set: "fit" };
+  const st = { set: U.get("set") === "check" ? "check" : DEF.set };
+  const c = document.getElementById("c"), sc = document.getElementById("scatter");
+  const pts = B.points.map(([season, wp, next, won]) => ({ season, wp: 100 * wp, next: 100 * next, won }));
+  function controls() {
+    c.replaceChildren(S.el("label", {}, "Seasons", S.seg([["fit", fitLabel], ["check", checkLabel]], st.set, v => { st.set = v; draw(); })));
+  }
+  function draw() {
+    controls();
+    const D = B[st.set], data = pts.filter(p => isCheck(p.season) === (st.set === "check"));
+    const means = [{ won: 1, x: 100 * D.winners.wp, y: 100 * D.winners.wp_next }, { won: 0, x: 100 * D.losers.wp, y: 100 * D.losers.wp_next }];
+    S.plot(sc, w => Plot.plot({ ...S.plotDefaults(w), height: Math.min(460, Math.max(320, w * 0.6)), grid: true,
+      x: { label: "Share of regular-season games won before the bowl →", domain: [0, 100], tickFormat: d => d + "%" },
+      y: { label: "↑ Share won the next season", domain: [0, 100], tickFormat: d => d + "%" },
+      marks: [
+        Plot.line([{ x: 0, y: 0 }, { x: 100, y: 100 }], { x: "x", y: "y", stroke: "#8a8b8f" }),
+        Plot.dot(data, { x: "wp", y: "next", r: 3, fill: d => d.won ? WIN : LOSS, fillOpacity: 0.4 }),
+        Plot.dot(means, { x: "x", y: "y", r: 9, fill: d => d.won ? WIN : LOSS, stroke: "#16181d", strokeWidth: 1.5 }),
+        Plot.tip(means, Plot.pointer({ x: "x", y: "y", title: d => `Bowl ${d.won ? "winners" : "losers"}, on average\n${f.num(d.x, 1)}% before the bowl, ${f.num(d.y, 1)}% the next season` })),
+      ] }));
+    document.getElementById("cap2").textContent = `${D.teams} teams in ${D.games} bowls, ${st.set === "fit" ? fitLabel : checkLabel}; no team is named. Orange won its bowl and blue lost. `
+      + `A dot on the diagonal won the same share of its games both seasons, and most sit below it. The two large dots are the averages: `
+      + `winners ${f.num(100 * D.winners.wp, 1)}% then ${f.num(100 * D.winners.wp_next, 1)}%, losers ${f.num(100 * D.losers.wp, 1)}% then ${f.num(100 * D.losers.wp_next, 1)}%. `
+      + (st.set === "check" ? `Nothing here was chosen on these seasons. ` : "") + `The axes stay put when the seasons change.`;
+    U.set({ set: st.set }, DEF);
+  }
+  draw();
+
+  // This season's bowls: a row a team.
+  const host = document.getElementById("t"), c3 = document.getElementById("c3"), tcap = document.getElementById("tcap");
+  const now = B.now.teams;
+  if (!now.length) {
+    host.replaceChildren(S.el("p", { class: "muted" }, `No ${B.now.season} bowl has a result in the data yet.`));
+  } else {
+    const DEF3 = { side: "all" };
+    const s3 = { side: ["won", "lost"].includes(U.get("side")) ? U.get("side") : DEF3.side };
+    const rows = now.map(r => ({ ...r, record: `${r.w}–${r.l}`, share: r.w / (r.w + r.l), margin: r.pf - r.pa }));
+    const table = S.table(host, [
+      { key: "team", label: "Team", align: "l", html: r => link(r.team) },
+      { key: "record", label: "Regular season", sortVal: r => r.share },
+      { key: "margin", label: "Bowl", align: "l", html: r => `<span style="color:${r.won ? WIN : LOSS}">${r.won ? "Won" : "Lost"}</span> ${r.pf}–${r.pa}`, sortVal: r => r.margin },
+      { key: "opp", label: "Against", align: "l", html: r => link(r.opp) },
+      { key: "date", label: "Date", align: "l", fmt: d => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) },
+    ], { sortKey: "margin", desc: true, pageSize: 25 });
+    function show() {
+      c3.replaceChildren(S.el("label", {}, "Show", S.seg([["all", "Every team"], ["won", "Winners"], ["lost", "Losers"]], s3.side, v => { s3.side = v; show(); })));
+      table.update(rows.filter(r => s3.side === "all" || r.won === (s3.side === "won")));
+      U.set({ side: s3.side }, DEF3);
+    }
+    show();
+    tcap.textContent = `The ${B.now.season} bowls played so far, ${now.length / 2} of them, widest margin first; the table fills in as games are played. A team's bowl is its first postseason game, so a playoff team appears once, `
+      + `for its first-round game. A playoff team that had a bye is not listed, and neither is the team it met, because that game was the opponent's second. Records are regular-season games against FBS teams.`;
+  }
+})();
+</script>
+```
+
+For next season, read this table with the three points above in mind. A team near the top won its bowl comfortably and its outlook moves up a little for it. The teams in the table, winners and losers alike, will on average win a smaller share of their games next season. Each name links to the team's page, which has its [power rating](/cfb/tools/team-ratings.html) week by week: a measure built from every game and how each was played, where a bowl result is one of them.
+
+Two related pieces look at what else moves between seasons: [what a new head coach means in year 1](/cfb/coaching-changes/) and [what each team has lost to the transfer portal](/cfb/transfer-portal-losses/).
+
+## The two seasons held back
+
+The bowls after the {{< meta cfb.bc_check_first >}} and {{< meta cfb.bc_check_last >}} seasons were kept out of everything above and then described the same way: {{< meta cfb.bc_check_games >}} bowls. Winners won {{< meta cfb.bc_check_win_next >}} of their games the next season and losers {{< meta cfb.bc_check_lose_next >}}, a gap of {{< meta cfb.bc_check_gap >}} points ({{< meta cfb.bc_check_gap_ci >}}). With record and rating held equal it is {{< meta cfb.bc_check_adj >}} ({{< meta cfb.bc_check_adj_ci >}}): the same size as before, but with so few games the interval includes zero. Bowl teams as a group fell {{< meta cfb.bc_check_fade >}} points.
+
+<details class="method" id="method">
+<summary>Method, data, and limits</summary>
+
+**Data.** Game results and pre-game Elo ratings from [CollegeFootballData.com](https://collegefootballdata.com), {{< meta cfb.bc_first >}} on. Only games between FBS teams count toward a record.
+
+**The bowl.** A team's first postseason game of a season against an FBS opponent: its bowl, or its first playoff game. Later playoff rounds are left out, so each team counts once a season and each game has one winner and one loser. A game counts only when it was the first postseason game of both teams.
+
+**The teams.** Both teams of a bowl must have played {{< meta cfb.bc_min_games >}} or more regular-season games that season and the next: {{< meta cfb.bc_teams >}} teams in {{< meta cfb.bc_games >}} bowls. Conference title games count as regular-season games.
+
+**The comparisons.** The gap is the winners' next-season share of regular-season games won, less the losers'. The adjusted gap is the bowl result's coefficient in a least-squares fit of next season's share on this season's share, the pre-bowl Elo and whether the bowl was won. The margin figure is the same fit with the scoring margin in place of the result. The fall is next season's share less this season's, across winners and losers together.
+
+**Intervals.** 90%, from resampling bowl games {{< meta cfb.bc_boot >}} times; both teams of a game stay together.
+
+**Testing.** The definitions were set on the bowls after {{< meta cfb.bc_first >}} to {{< meta cfb.bc_fit_last >}}. The bowls after {{< meta cfb.bc_check_first >}} and {{< meta cfb.bc_check_last >}} were described afterwards with the same code and nothing was changed on seeing them.
+
+**What it can't tell you.** Why a bowl result adds anything. A win may show something about a roster that the record missed, or the extra practices and a good ending may help a program, and these data can't separate the two. Win share is a coarse measure of a season: it ignores schedule strength, which changes from one year to the next. Rosters turn over more now than at the start of this period, so the size of the carry-over may be changing, and two seasons are too few to see that.
+
+Data provided by CollegeFootballData.com. Sparvi is not affiliated with the NCAA, the College Football Playoff, any conference, any bowl, or any school.
+
+</details>

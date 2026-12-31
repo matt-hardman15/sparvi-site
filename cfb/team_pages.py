@@ -23,7 +23,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from PIL import Image  # noqa: E402
 
-from cfb.team_summary import League, page_description, page_title, power_rank, power_str, static_block, summary  # noqa: E402
+from cfb.team_summary import League, bowl_line, page_description, page_title, power_rank, power_str, static_block, summary  # noqa: E402
 from football.common.pages import season_in_games  # noqa: E402
 from sparvi import plotstyle as ps  # noqa: E402
 from sparvi.config import ROOT, cfb  # noqa: E402
@@ -35,6 +35,8 @@ PAGES = ROOT / "site" / "cfb" / "teams"
 teams = json.loads((DATA / "teams.json").read_text(encoding="utf-8"))
 meta = json.loads((DATA / "meta.json").read_text(encoding="utf-8"))
 week_files, game_files = {}, {}
+BOWL = DATA / "bowl_carry.json"                    # CFB-BOWL: absent until the first export after it shipped
+bowls = json.loads(BOWL.read_text(encoding="utf-8")) if BOWL.exists() else None
 
 
 def load(season: int):
@@ -62,6 +64,14 @@ def href(t: dict) -> str:
     return f"/cfb/teams/{t['slug']}/"
 
 
+by_id = {t["id"]: t for t in teams}
+
+
+def opp_link(name: str) -> str:
+    o = by_id.get(name)
+    return f'<a href="{href(o)}">{html.escape(o["name"])}</a>' if o else html.escape(name)
+
+
 PAGE = """---
 title: {title}
 pagetitle: {pagetitle}
@@ -73,7 +83,7 @@ page-layout: full
 ```{{=html}}
 <div id="team-root" data-team="{id}"></div>
 <p class="page-summary">{summary}</p>
-{form}
+{form}{bowl}
 <p class="note team-sub" style="border-left:4px solid {color};padding-left:.6rem">{links}</p>
 <!-- The season's numbers as plain HTML; the interactive page below removes this once it runs. -->
 <div id="team-static">
@@ -106,7 +116,8 @@ for t in teams:
         title=yaml_str(f"{name} {t['nick']}" if t.get("nick") else name), pagetitle=yaml_str(pagetitle),
         description=yaml_str(description), summary=html.escape(text), id=html.escape(t["id"], quote=True),
         color=t.get("color") or "#0f5257", links=links, static=static_block(L, t, last, current, href),
-        form=season_in_games(L, t["id"], href, lambda o: o["name"], current)),
+        form=season_in_games(L, t["id"], href, lambda o: o["name"], current),
+        bowl=("\n" + line if current and (line := bowl_line(bowls, t, opp_link)) else "")),
         encoding="utf-8", newline="\n")
 
     wf, _ = load(last)
