@@ -40,7 +40,8 @@ def size(png):
 
 def test_each_candidate_writes_a_post_sized_for_x(tmp_path):
     made = pk.build(data_with_everything(tmp_path), tmp_path / "posts")
-    assert sorted(d.name for d in made) == ["bubble", "game", "race"]
+    assert {"bubble", "game", "race"} <= {d.name for d in made} <= {"bubble", "game", "race", "newyear", "schedule"}
+    made = sorted(made, key=lambda d: d.name != "race")       # the race first: read below
     for d in made:
         post = (d / "post.txt").read_text(encoding="utf-8").strip()
         assert 0 < len(post) <= 280 and "http" not in post and "odds" not in post.lower()
@@ -57,3 +58,44 @@ def test_no_close_game_no_post(tmp_path):
     today["games"][0]["p_home"] = 0.8
     (d / "today.json").write_text(json.dumps(today), encoding="utf-8")
     assert pk.game(d) is None
+
+
+def nonconf(d, frozen=False):
+    ratings = json.loads((d / "ratings.json").read_text(encoding="utf-8"))
+    acc = [t for t in ratings["teams"] if t["conf"] == "ACC"][:8]
+    gaps = [6.0, 5.0, 4.0, 3.0, -3.0, -4.0, -5.0, -7.0]
+    rows = [{"slug": t["slug"], "team": t["team"], "conf": "ACC", "w": 10 - i, "l": 2 + i, "net": 1.0, "of": 18,
+             "rec_rank": 2 + i if g > 0 else 12 + i, "rate_rank": int(2 + i + g) if g > 0 else int(12 + i + g), "gap": g}
+            for i, (t, g) in enumerate(zip(acc, gaps, strict=True))]
+    (d / "nonconf.json").write_text(json.dumps({"gap": 3, "fit_label": "2021–22 to 2024–25",
+                                                "now": {"through": ratings["through"], "frozen": frozen, "teams": rows}}), encoding="utf-8")
+    return rows
+
+
+def test_the_newyear_post_names_the_teams_furthest_apart_and_stops_when_the_table_is_kept(tmp_path, monkeypatch):
+    d = data_with_everything(tmp_path)
+    rows = nonconf(d)
+    monkeypatch.setattr(pk, "_has_page", lambda rel: True)
+    c = pk.newyear(d)
+    a, z = rows[0], rows[-1]
+    assert c["post"].startswith(f"A record says little before conference play. {a['team']} is 10–2 and 2nd of 18 in the ACC by record, 8th by rating.")
+    assert f"{z['team']} is 19th of 18"[:len(z['team']) + 8] in c["post"] and len(c["post"]) <= 280 and c["path"] == "/cbb/nonconference-record/"
+    assert all(r["team"] in c["alt"] for r in rows) and len(c["title"]) <= pk.TITLE_MAX
+    made = pk.build(d, tmp_path / "posts")
+    assert "newyear" in [m.name for m in made] and size(next(m for m in made if m.name == "newyear") / "image.png") == (1200, 675)
+    nonconf(d, frozen=True)
+    assert pk.newyear(d) is None
+    nonconf(d)
+    monkeypatch.setattr(pk, "_has_page", lambda rel: False)
+    assert pk.newyear(d) is None                           # the page is not in the site yet: nothing to link
+
+
+def test_the_schedule_post_reads_the_pages_own_rows(tmp_path):
+    import pytest
+    cs = pytest.importorskip("cbb_schedule")                 # CBB-SOS: its builder ships in its own pull request
+    d = data_with_everything(tmp_path)
+    c = pk.schedule(d)
+    ranked = sorted((r for r in cs.load(d)["rows"] if r["rank"]), key=lambda r: r["rank"])
+    assert ranked[0]["team"] in c["post"] and len(c["post"]) <= 280 and c["path"] == f"/{cs.PATH}/"
+    assert all(r["team"] in c["alt"] for r in ranked[:5] + ranked[-5:]) and len(c["title"]) <= pk.TITLE_MAX
+    assert pk._fits("x" * 300, "y" * 280, "z") == "y" * 280 and pk._fits("x" * 300, "w" * 290) == "w" * 290
