@@ -428,6 +428,9 @@ def test_connected_privacy_page_says_the_script_is_there(docs):
     assert "no ad network" not in text
     assert ("<p>There are no ads on Sparvi yet. Google AdSense is reviewing the site before any ad is shown. During the "
             "review Google’s ad script loads on most pages (never on a baseball page) and shows nothing.") in text
+    # REV-25: Google's required advertising text is on the page before the first ad, in the future tense.
+    assert "will use cookies to show ads based on your earlier visits" in text
+    assert 'href="https://adssettings.google.com"' in text and 'href="https://www.aboutads.info/choices/"' in text
     assert "Global Privacy Control" not in text
 
 
