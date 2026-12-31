@@ -90,8 +90,8 @@ def test_the_team_line_says_what_the_row_holds(monkeypatch):
     ratings, games = league()
     sched = {"rows": cs.schedules(ratings, games, LEAGUE)}
     line = cs.team_line(sched, ratings["teams"][0])
-    assert "<strong>3rd</strong> hardest schedule of 3 Division I teams" in line and "over 3 games" in line and "−1.7 points per 100" in line
-    assert "of the 2 with a score; Team 1 won 2." in line and "Its 1 games left are the 1st hardest (+4.0)" in line
+    assert "<strong>3rd hardest</strong> schedule of 3 Division I teams" in line and "over 3 games" in line and "−1.7 points per 100" in line
+    assert "of the 2 with a score; Team 1 won 2." in line and "Its 1 games left are the hardest (+4.0)" in line
     assert f'href="/{cs.PATH}/"' in line
     last = cs.team_line(sched, ratings["teams"][2])
     assert "of them; Team 3 won 0." in last and "games left" not in last
@@ -133,4 +133,4 @@ def test_the_page_on_the_committed_data():
     assert all(m in slugs for m in re.findall(r'href="/cbb/teams/([a-z0-9-]+)/"', body))
     assert "nan" not in body.lower().replace("financial", "") and "None" not in body and not math.isnan(hard["so_far"])
     team_page = next(p for p in ct.build(DATA) if p["path"] == ct.path(hard["slug"]))
-    assert "hardest schedule of" in team_page["body"] and f'href="/{cs.PATH}/"' in team_page["body"]
+    assert "<strong>hardest</strong> schedule of" in team_page["body"] and f'href="/{cs.PATH}/"' in team_page["body"]

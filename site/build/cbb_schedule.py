@@ -84,17 +84,21 @@ def load(data: Path) -> dict | None:
     return {"rows": schedules(ratings, games, meta["matchup"]), "through": ratings["through"], "label": meta["season_label"]}
 
 
+def _place(rank: int) -> str:
+    return "hardest" if rank == 1 else f"{ordinal(rank)} hardest"
+
+
 def team_line(sched: dict | None, t: dict) -> str:
     """The team page's line: its schedule so far and the games left, each with its place in Division I."""
     r = next((x for x in (sched or {}).get("rows", []) if x["id"] == t["id"]), None)
     if r is None or r["rank"] is None:
         return ""
-    out = (f'<p>{e(t["team"])} has played the <strong>{ordinal(r["rank"])}</strong> hardest schedule of {r["n"]} Division I teams: over '
+    out = (f'<p>{e(t["team"])} has played the <strong>{_place(r["rank"])}</strong> schedule of {r["n"]} Division I teams: over '
            f'{r["played"]} games, its opponents average {sgn(r["so_far"])} points per 100 possessions against an average team, after home court. '
            f'An average team would have won about {r["avg_wins"]:.1f} of {"them" if r["scored"] == r["played"] else f"the {r['scored']} with a score"}; '
            f'{e(t["team"])} won {r["wins"]}.')
     if r["left_rank"] is not None:
-        out += f' Its {r["left"]} games left are the {ordinal(r["left_rank"])} hardest ({sgn(r["ahead"])}).'
+        out += f' Its {r["left"]} games left are the {_place(r["left_rank"])} ({sgn(r["ahead"])}).'
     return out + f' <a href="/{PATH}/">Strength of schedule, every team</a>.</p>'
 
 

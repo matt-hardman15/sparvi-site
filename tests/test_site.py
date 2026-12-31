@@ -523,7 +523,7 @@ def act_cbb_schedule(p):
     assert p.locator("#sos tbody tr").first.locator("td").nth(1).text_content() == first
     p.locator("#sos tbody tr").first.locator("a[href*='/cbb/teams/']").click()
     p.wait_for_load_state("domcontentloaded")
-    assert "hardest schedule of" in p.text_content("main") and p.locator("a[href='/cbb/strength-of-schedule/']").count() >= 1
+    assert "has played the hardest schedule of" in p.text_content("main") and p.locator("main a[href*='/cbb/strength-of-schedule/']").count() >= 1
 
 
 def act_cbb_leaders_index(p):
