@@ -1,7 +1,7 @@
 {
  "sport": "cbb",
  "ok": true,
- "n_checks": 77,
+ "n_checks": 78,
  "n_failed": 0,
  "n_not_run": 0,
  "checks": [
@@ -303,7 +303,7 @@
    "tool": "Basketball matchup tool lines",
    "name": "Each line is basketball-sized, for a coming game between two rated teams, once",
    "ok": true,
-   "detail": "36 games"
+   "detail": "21 games"
   },
   {
    "tool": "Basketball matchup tool lines",
@@ -412,6 +412,12 @@
    "name": "The correlations recount from the published points, every difference is one a conference allows, and this season's table is a ranking",
    "ok": true,
    "detail": "1,783 team-seasons"
+  },
+  {
+   "tool": "Close-games article",
+   "name": "The correlation and the bands recount from the published points, and each team's close-game record recounts from its games",
+   "ok": true,
+   "detail": "1,005 team-seasons"
   },
   {
    "tool": "NCAA tournament hub",
