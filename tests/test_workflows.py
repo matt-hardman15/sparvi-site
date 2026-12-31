@@ -315,3 +315,14 @@ def test_a_cfb_run_drops_the_raw_caches_older_runs_saved(name, job):
     assert step["env"]["KEEP"] == steps[save]["with"]["key"] == "cfb-raw-${{ github.run_id }}"
     assert "--key cfb-raw-" in step["run"] and "select(.key != env.KEEP)" in step["run"]
     assert "::warning::" in step["run"] and "exit 1" not in step["run"]
+
+
+def test_the_baseball_keepalive_fails_when_a_cache_is_gone():
+    """CACHE-PRUNE: the weekly job that keeps the raw baseball caches from expiring found none on Dec 28 2026 (GitHub had
+    evicted them) and ended green; the backtest that needed them failed the same day. A missing cache now fails it."""
+    wf = yaml.safe_load((ROOT / ".github/workflows/refresh-baseball.yml").read_text(encoding="utf-8"))
+    steps = wf["jobs"]["keep-cache-warm"]["steps"]
+    restores = [s for s in steps if "cache/restore" in str(s.get("uses"))]
+    assert len(restores) == 2 and restores[0]["with"]["fail-on-cache-miss"] is True and restores[1]["id"] == "cur"
+    stop = steps[steps.index(restores[1]) + 1]
+    assert stop["if"] == "steps.cur.outputs.cache-matched-key == ''" and "exit 1" in stop["run"]
