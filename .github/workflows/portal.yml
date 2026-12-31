@@ -21,6 +21,7 @@ on:
 
 permissions:
   contents: write
+  actions: write                # to delete the raw-data caches older runs saved
 
 concurrency:
   group: cfb                     # never alongside the weekly cfb refresh (same raw cache and data files)
@@ -82,6 +83,21 @@ jobs:
         with:
           path: data/raw/cfb
           key: cfb-raw-${{ github.run_id }}
+
+      # Each run saves its own copy (a cache can't be overwritten), 230 MB at the end of 2026. Left alone, the copies
+      # filled the repository's 10 GB of cache in about three days and GitHub evicted the baseball raw data to make
+      # room, which failed the Dec 28 backtest (CACHE-PRUNE). Restores take the newest copy, so the older ones are
+      # dead weight. Never fails the run: a copy left behind is removed by the next one.
+      - name: Drop the older raw CFB caches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEEP: cfb-raw-${{ github.run_id }}
+        run: |
+          gh cache list --repo "$GITHUB_REPOSITORY" --key cfb-raw- --limit 100 --json id,key \
+            --jq '.[] | select(.key != env.KEEP) | .id' \
+          | while read -r id; do
+              gh cache delete "$id" --repo "$GITHUB_REPOSITORY" || echo "::warning::could not delete cache $id"
+            done || echo "::warning::could not list the raw CFB caches"
 
       - name: Data checks
         run: uv run python -m ingest.cfb.checks --portal
