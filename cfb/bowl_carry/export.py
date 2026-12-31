@@ -19,7 +19,8 @@ def results() -> dict:
 
 
 def this_season(games: pd.DataFrame, season: int) -> dict:
-    """This season's bowls so far: a row a team, with its regular-season record. `games`: the season's games table."""
+    """This season's bowls so far: a row a team, with its regular-season record. `games`: the season's games table. A
+    playoff team that had a bye meets an opponent on its second game, so that game is nobody's bowl and neither is listed for it."""
     g = games[games["homePoints"].notna() & games["awayPoints"].notna()]
     long = A.long_games(g)
     opp = pd.concat([g["awayTeam"], g["homeTeam"]], ignore_index=True)
@@ -29,6 +30,7 @@ def this_season(games: pd.DataFrame, season: int) -> dict:
     reg = fbs[fbs["seasonType"] == "regular"].groupby("team").agg(w=("won", "sum"), n=("won", "size"))
     post = fbs[(fbs["seasonType"] == "postseason") & (fbs["opp_cls"] == "fbs")].sort_values(["startDate", "id"])
     bowl = post.groupby("team", as_index=False).first()
+    bowl = bowl[bowl.groupby("id")["team"].transform("size") == 2]      # as in the analysis: the first postseason game of both teams
     rows = [{"team": r.team, "opp": r.opp, "pf": int(r.pf), "pa": int(r.pa), "won": bool(r.won), "date": str(pd.Timestamp(r.startDate).date()),
              "w": int(reg.loc[r.team, "w"]), "l": int(reg.loc[r.team, "n"] - reg.loc[r.team, "w"])} for r in bowl.itertuples() if r.team in reg.index]
     rows.sort(key=lambda r: (r["date"], r["team"]))

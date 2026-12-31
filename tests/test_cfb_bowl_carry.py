@@ -88,6 +88,9 @@ def test_this_seasons_table_is_each_teams_first_bowl_with_its_record():
     assert sorted(by) == ["A", "B", "C", "D"] and now["season"] == 2020
     assert by["A"] == {"team": "A", "opp": "C", "pf": 35, "pa": 14, "won": True, "date": "2020-12-20", "w": 10, "l": 0}
     assert (by["D"]["opp"], by["D"]["won"], by["D"]["w"], by["D"]["l"]) == ("B", True, 0, 10)
+    bye = pd.concat([_now(), pd.DataFrame([_game(950, 2020, "regular", "2020-09-01", "G", "X", 40, 0, ac="fcs"),
+                                           _game(951, 2020, "postseason", "2021-01-02", "G", "C", 28, 21)])], ignore_index=True)
+    assert "G" not in {t["team"] for t in E.this_season(bye, 2020)["teams"]}        # its first game was C's second: nobody's bowl
     unplayed = _now().assign(homePoints=lambda d: d["homePoints"].where(d["seasonType"] == "regular"))
     assert E.this_season(unplayed, 2020)["teams"] == []
 
