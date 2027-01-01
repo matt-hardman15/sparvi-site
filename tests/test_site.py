@@ -2050,7 +2050,6 @@ PAGES = [
 ]
 
 
-@pytest.mark.parametrize("name,path,act", PAGES, ids=[p[0] for p in PAGES])
 def test_nfl_playoffs_page_and_team_sections():
     """NFL-PLAYOFFS: built only once the export has written playoffs.json. Then: 14 teams each linking its page, the games,
     a sitemap, the hub's card, and a section on each playoff team's page and on no other."""
@@ -2073,6 +2072,7 @@ def test_nfl_playoffs_page_and_team_sections():
         assert ('id="team-playoff"><h3>NFL playoffs' in page) == (slug in inside), slug
 
 
+@pytest.mark.parametrize("name,path,act", PAGES, ids=[p[0] for p in PAGES])
 def test_page(browser, base_url, name, path, act):
     ctx = browser.new_context(viewport={"width": 1280, "height": 900})
     page = ctx.new_page()
