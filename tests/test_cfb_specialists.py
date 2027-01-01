@@ -292,11 +292,22 @@ def test_the_players_index_is_the_portals_one_page(tmp_path):
     assert '<tr data-side="k" data-cur="1" data-path="kit-boot-700">' in body
     # PORTAL-INDEX-WEIGHT: an earlier window's rows are not in the index (a quarter of a 1.2 MB page was rows it hid). They
     # have a page of their own, which the index links and names for its script, so every player's page is a static link away.
-    assert 'data-cur="0"' not in body and "old-timer-55" not in body and '<table class="s-table static lefts sortable" id="players" data-earlier="/cfb/players/earlier-windows/">' in body
+    assert 'data-cur="0"' not in body and "old-timer-55" not in body and '<table class="s-table static lefts sortable paged" id="players" data-earlier="/cfb/players/earlier-windows/">' in body
+    # PORTAL-INDEX-PHONE: the way to the list is under the title, before the cards; the list draws its first rows and the
+    # script adds the rest (one number in the builder, the script and the stylesheet); a row's first cell names its school,
+    # which a narrow screen draws under the name. The earlier windows' page is the plain table.
+    assert body.index('id="pf-jump"><a class="btn" href="#pf">') < body.index("portal-ways")
+    assert body.index('classList.add("pf-js")') < body.index('<table class="s-table static lefts sortable paged"')
+    step = CP.INDEX_STEP
+    css = (ROOT / "site" / "assets" / "css" / "sparvi.css").read_text(encoding="utf-8")
+    pjs = (ROOT / "site" / "assets" / "js" / "portal-index.js").read_text(encoding="utf-8")
+    assert f"tbody tr:nth-child(n+{step + 1})" in css and f"var STEP = {step}," in pjs and "table.paged tr.later { display: none; }" in css
+    assert re.search(r'data-path="sam-o-neal-jr-101"><td data-s="[^"]+"><a href="/cfb/players/sam-o-neal-jr-101/">', body)
+    assert "pf-js" not in built["cfb/players/earlier-windows"]["body"] and "paged" not in built["cfb/players/earlier-windows"]["body"]
     old_page = built["cfb/players/earlier-windows"]
     assert old_page["title"] == "Transfer portal players from earlier windows" and len(old_page["title"]) <= 60 and 120 <= len(old_page["desc"]) <= 155
     assert old_page["noindex"] is False and old_page["h1"] == "Earlier transfer portal windows" and old_page["h1"] != idx["h1"]
-    assert '<tr data-side="o" data-cur="0" data-path="old-timer-55"><td><a href="/cfb/players/old-timer-55/">Old Timer</a></td>' in old_page["body"]
+    assert re.search(r'<tr data-side="o" data-cur="0" data-path="old-timer-55"><td data-s="[^"]+"><a href="/cfb/players/old-timer-55/">Old Timer</a></td>', old_page["body"])
     assert "before the January 2027 window: 1 in the January 2026 window." in old_page["body"] and 'data-cur="1"' not in old_page["body"]
     assert 'id="players"><thead>' in old_page["body"] and "sort-table.js" in old_page["body"] and "portal-index.js" not in old_page["body"]
     assert all(h in old_page["body"] for h in ('href="/cfb/players/"', 'href="/cfb/tools/portal-board.html"', 'href="/cfb/portal/"'))

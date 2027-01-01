@@ -85,6 +85,24 @@ table.room-t td, table.room-t th { white-space: normal; }
 .portal-teams select { min-width: min(22rem, 100%); }
 #cmp.pager { justify-content: flex-start; flex-wrap: wrap; gap: .3rem .6rem; margin: 0 0 .6rem; }
 #players input.cmp { margin-right: .45rem; vertical-align: middle; }
+/* The portal list on a phone (PORTAL-INDEX-PHONE). Only the first 200 rows that pass the filters are drawn (the number is
+   INDEX_STEP in cfb_players.py and STEP in portal-index.js): before the script has chosen them, the first 200 of the page. */
+.pf-js table.paged:not(.ready) tbody tr:nth-child(n+201), table.paged tr.later { display: none; }
+#pf-more.pager { justify-content: flex-start; flex-wrap: wrap; gap: .3rem .6rem; }
+#pf { scroll-margin-top: 5rem; }
+.portal-jump { margin: 0 0 1.2rem; }
+.portal-jump a.btn { display: inline-flex; align-items: center; border: 1px solid var(--accent); border-radius: 5px; padding: .3rem .8rem; font-size: .9rem; text-decoration: none; }
+@media (max-width: 640px) {
+  /* His school under a player's name, so it shows without a sideways swipe (the School column is past the screen's edge). */
+  #players td:first-child[data-s]::after { content: attr(data-s); display: block; font-size: .8rem; color: var(--ink-2); }
+}
+@media (pointer: coarse) {
+  #pf select, #pf input[type=search], #pf .seg button, #pf-jump input[type=search], #pf-jump a.btn, #pf-team, #pf-more button, #cmp button { min-height: 44px; }
+  #pf label.check { min-height: 44px; }
+  #pf label.check input { width: 1.4rem; height: 1.4rem; }
+  #players input.cmp { width: 1.5rem; height: 1.5rem; margin-right: .6rem; }
+  #players td { padding-top: .65rem; padding-bottom: .65rem; }
+}
 .seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--rule); border-radius: 5px; overflow: hidden; }
 .seg button { font: inherit; font-size: .85rem; border: 0; background: var(--paper); padding: .3rem .7rem; color: var(--ink-2); cursor: pointer; }
 .seg button + button { border-left: 1px solid var(--rule); }

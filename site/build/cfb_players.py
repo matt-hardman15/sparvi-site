@@ -58,6 +58,8 @@ import jsonld
 JS_SAFE = "!*'()~"        # what encodeURIComponent leaves as it is, beyond letters, digits and - _ .
 PREFIX = "cfb/players/"
 EARLIER = "earlier-windows"            # the list of earlier windows' players (PORTAL-INDEX-WEIGHT): PREFIX + this
+INDEX_STEP = 200                       # rows the index draws at first and adds at a time (PORTAL-INDEX-PHONE); the same
+                                       # number is in sparvi.css (table.paged) and portal-index.js (STEP)
 TITLE_BUDGET = 60 - len(" – Sparvi")
 POS = {"QB": ("quarterback", "quarterbacks"), "RB": ("running back", "running backs"), "WR": ("wide receiver", "wide receivers"),
        "TE": ("tight end", "tight ends")}
@@ -1580,13 +1582,20 @@ def build(data: Path) -> list[dict]:
         # a lineman is on the offense's side of the list and has no comparison: data-cmp="0", and the script gives him no tick
         return "".join(
             f'<tr data-side="{side[p["pos"]]}"{' data-cmp="0"' if p["pos"] in OL_POS else ""} data-cur="{int(p["window"] == newest_window)}" data-path="{e(paths[p["id"]])}">'
-            f'<td><a href="/{PREFIX}{paths[p["id"]]}/">{e(p["name"])}</a></td>'
+            f'<td data-s="{e(p["from"])}"><a href="/{PREFIX}{paths[p["id"]]}/">{e(p["name"])}</a></td>'     # data-s: his school, drawn under his name on a narrow screen
             f'<td data-k="{INDEX_POS.index(p["pos"]):02d}">{e(p["pos"])}</td><td>{portal_link(p["from"])}</td>'
             f'<td>{e(LEVEL.get(p["lvl"], p["lvl"]))}</td><td data-k="{p["window"]}">{e(window_label(opens[p["window"]]))}</td>'
             f'<td>{portal_link(p["dest"]) if p.get("dest") else "—"}</td></tr>' for p in some)
 
-    def index_table(some: list[dict], earlier: bool = False) -> str:
-        return ('<div class="s-table-wrap"><table class="s-table static lefts sortable" id="players"'
+    # PORTAL-INDEX-PHONE (Dec 31 2026): the list (`paged`) draws its first INDEX_STEP rows and the script adds the rest on
+    # request. Every row is in the page, so every player's page is still a static link; the ones after the first are not
+    # laid out until asked for. A phone-speed processor took 9 seconds to load 3,079 drawn rows and 5 to sort them. The
+    # small script before the table hides the later rows before they are drawn, and shows them all again if the list's
+    # script never runs.
+    def index_table(some: list[dict], earlier: bool = False, paged: bool = False) -> str:
+        first = ('<script>document.documentElement.classList.add("pf-js");addEventListener("load",function(){var t=document.getElementById("players");'
+                 'if(t&&!t.classList.contains("ready"))document.documentElement.classList.remove("pf-js");});</script>' if paged else "")
+        return (first + f'<div class="s-table-wrap"><table class="s-table static lefts sortable{" paged" if paged else ""}" id="players"'
                 + (f' data-earlier="/{PREFIX}{EARLIER}/"' if earlier else "") + "><thead><tr>"
                 + "".join(f'<th{' class="sorted asc" aria-sort="ascending"' if h == "School" else ""} scope="col">{h}</th>'
                           for h in ("Player", "Position", "School", "Level", "Window", "Committed to"))
@@ -1628,7 +1637,7 @@ def build(data: Path) -> list[dict]:
         ways += '<p>Team pages: <a href="/cfb/teams/">all FBS teams</a>.</p>'
     blocks = ('<div class="controls" id="pf"></div><p class="pager" id="cmp" aria-live="polite"></p>'
               '<p class="note">Sorted by school. Select a column heading to sort by it; select it again to reverse.</p>'
-              + index_table(now, earlier=bool(before)) + '<script defer src="/assets/js/portal-index.js"></script>')
+              + index_table(now, earlier=bool(before), paged=True) + '<script defer src="/assets/js/portal-index.js"></script>')
     newest = heads[max(heads)]
     n_side = {k: sum(1 for p in now if side[p["pos"]] == k and p["pos"] not in OL_POS) for k in "odk"}
     n_line = sum(1 for p in now if p["pos"] in OL_POS)
@@ -1640,7 +1649,9 @@ def build(data: Path) -> list[dict]:
     lead = (f"<p>Every player in the transfer portal with a page here, as of {e(long_day(newest['as_of']))}: {listing(said)} in the "
             f"{e(window_label(opens[newest_window]))}"
             + (f', and <a href="/{PREFIX}{EARLIER}/">{older:,} from earlier windows</a>' if older else "")
-            + ". The two boards go into detail on the players; the list below is every one of them at a glance.</p>")
+            + ". The two boards go into detail on the players; the list below is every one of them at a glance.</p>"
+            # PORTAL-INDEX-PHONE: the list is three screens down a phone; the way to it is under the title. The script puts a search box here.
+            '<div class="controls portal-jump" id="pf-jump"><a class="btn" href="#pf">Jump to the list of players</a></div>')
     every = ('<p><a href="/cfb/portal/latest/">The portal day by day</a>: who entered, who said he will transfer and who left the lists '
              "in the last two weeks.</p>"
              '<h2 id="every-player">Every player</h2>'

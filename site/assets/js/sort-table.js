@@ -16,17 +16,19 @@
     }
     function sortBy(th, i) {
       var dir = th.getAttribute("aria-sort") === "ascending" ? -1 : 1;
-      var rows = Array.prototype.slice.call(body.rows);
+      // Each row's key is read once, not at every comparison (PORTAL-INDEX-PHONE: 3,000 rows are about 70,000 reads otherwise).
+      var rows = Array.prototype.map.call(body.rows, function (r, n) { return { r: r, k: key(r, i), n: n }; });
       rows.sort(function (a, b) {
-        return dir * order.compare(key(a, i), key(b, i));
+        return dir * order.compare(a.k, b.k) || a.n - b.n;
       });
       var frag = document.createDocumentFragment();
-      rows.forEach(function (r) { frag.appendChild(r); });
+      rows.forEach(function (x) { frag.appendChild(x.r); });
       body.appendChild(frag);
       heads.forEach(function (h) { h.removeAttribute("aria-sort"); h.classList.remove("sorted", "asc"); });
       th.setAttribute("aria-sort", dir === 1 ? "ascending" : "descending");
       th.classList.add("sorted");
       if (dir === 1) th.classList.add("asc");
+      table.dispatchEvent(new Event("sorted"));        // a page that draws only some of its rows chooses them again
     }
     heads.forEach(function (th, i) {
       th.tabIndex = 0;
