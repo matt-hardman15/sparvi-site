@@ -4176,8 +4176,8 @@
    "left_for": null,
    "bad_last_year": false,
    "expected": 3.64,
-   "actual": -0.43,
-   "effect": -4.08,
+   "actual": -0.38,
+   "effect": -4.03,
    "in_progress": true
   },
   {
@@ -4191,8 +4191,8 @@
    "left_for": null,
    "bad_last_year": false,
    "expected": 6.63,
-   "actual": 14.57,
-   "effect": 7.94,
+   "actual": 14.64,
+   "effect": 8.01,
    "in_progress": true
   },
   {
@@ -4206,8 +4206,8 @@
    "left_for": null,
    "bad_last_year": false,
    "expected": -3.17,
-   "actual": -11.13,
-   "effect": -7.96,
+   "actual": -11.17,
+   "effect": -8.0,
    "in_progress": true
   },
   {
@@ -4222,7 +4222,7 @@
    "bad_last_year": true,
    "expected": -9.96,
    "actual": -12.37,
-   "effect": -2.4,
+   "effect": -2.41,
    "in_progress": true
   },
   {
@@ -4236,7 +4236,7 @@
    "left_for": null,
    "bad_last_year": true,
    "expected": -10.45,
-   "actual": -18.28,
+   "actual": -18.27,
    "effect": -7.83,
    "in_progress": true
   },
@@ -4251,8 +4251,8 @@
    "left_for": "James Madison",
    "bad_last_year": false,
    "expected": 4.26,
-   "actual": 7.46,
-   "effect": 3.19,
+   "actual": 7.54,
+   "effect": 3.28,
    "in_progress": true
   },
   {
@@ -4267,7 +4267,7 @@
    "bad_last_year": false,
    "expected": 5.69,
    "actual": 1.78,
-   "effect": -3.9,
+   "effect": -3.91,
    "in_progress": true
   },
   {
@@ -4281,7 +4281,7 @@
    "left_for": "UCLA",
    "bad_last_year": false,
    "expected": 11.73,
-   "actual": 11.45,
+   "actual": 11.44,
    "effect": -0.28,
    "in_progress": true
   },
@@ -4311,8 +4311,8 @@
    "left_for": null,
    "bad_last_year": false,
    "expected": 0.57,
-   "actual": 3.29,
-   "effect": 2.72,
+   "actual": 3.33,
+   "effect": 2.76,
    "in_progress": true
   },
   {
@@ -4326,8 +4326,8 @@
    "left_for": null,
    "bad_last_year": false,
    "expected": 6.96,
-   "actual": 17.82,
-   "effect": 10.87,
+   "actual": 17.91,
+   "effect": 10.95,
    "in_progress": true
   },
   {
@@ -4341,8 +4341,8 @@
    "left_for": "Arkansas",
    "bad_last_year": false,
    "expected": 1.67,
-   "actual": 5.3,
-   "effect": 3.63,
+   "actual": 5.31,
+   "effect": 3.64,
    "in_progress": true
   },
   {
@@ -4356,8 +4356,8 @@
    "left_for": null,
    "bad_last_year": false,
    "expected": 9.62,
-   "actual": 2.44,
-   "effect": -7.18,
+   "actual": 2.5,
+   "effect": -7.13,
    "in_progress": true
   },
   {
@@ -4371,8 +4371,8 @@
    "left_for": null,
    "bad_last_year": false,
    "expected": -2.66,
-   "actual": -3.55,
-   "effect": -0.89,
+   "actual": -3.51,
+   "effect": -0.85,
    "in_progress": true
   },
   {
@@ -4386,8 +4386,8 @@
    "left_for": "Oklahoma State",
    "bad_last_year": false,
    "expected": 7.3,
-   "actual": 5.35,
-   "effect": -1.95,
+   "actual": 5.36,
+   "effect": -1.94,
    "in_progress": true
   },
   {
@@ -4446,8 +4446,8 @@
    "left_for": "LSU",
    "bad_last_year": false,
    "expected": 16.16,
-   "actual": 14.81,
-   "effect": -1.35,
+   "actual": 15.97,
+   "effect": -0.19,
    "in_progress": true
   },
   {
@@ -4461,8 +4461,8 @@
    "left_for": null,
    "bad_last_year": true,
    "expected": -10.37,
-   "actual": 3.15,
-   "effect": 13.52,
+   "actual": 3.14,
+   "effect": 13.51,
    "in_progress": true
   },
   {
@@ -4476,8 +4476,8 @@
    "left_for": null,
    "bad_last_year": false,
    "expected": 14.0,
-   "actual": 10.38,
-   "effect": -3.61,
+   "actual": 10.35,
+   "effect": -3.64,
    "in_progress": true
   },
   {
@@ -4521,8 +4521,8 @@
    "left_for": null,
    "bad_last_year": true,
    "expected": -4.66,
-   "actual": -6.6,
-   "effect": -1.95,
+   "actual": -6.69,
+   "effect": -2.03,
    "in_progress": true
   },
   {
@@ -4536,7 +4536,7 @@
    "left_for": "UConn",
    "bad_last_year": false,
    "expected": 5.45,
-   "actual": 1.3,
+   "actual": 1.31,
    "effect": -4.14,
    "in_progress": true
   },
@@ -4551,7 +4551,7 @@
    "left_for": "Florida",
    "bad_last_year": false,
    "expected": 3.5,
-   "actual": -8.34,
+   "actual": -8.33,
    "effect": -11.83,
    "in_progress": true
   },
@@ -4567,7 +4567,7 @@
    "bad_last_year": true,
    "expected": -9.87,
    "actual": -3.62,
-   "effect": 6.24,
+   "effect": 6.25,
    "in_progress": true
   },
   {
@@ -4581,8 +4581,8 @@
    "left_for": null,
    "bad_last_year": false,
    "expected": -3.74,
-   "actual": 8.74,
-   "effect": 12.47,
+   "actual": 11.55,
+   "effect": 15.29,
    "in_progress": true
   },
   {
@@ -4596,8 +4596,8 @@
    "left_for": "Colorado State",
    "bad_last_year": false,
    "expected": -0.68,
-   "actual": 3.23,
-   "effect": 3.91,
+   "actual": 3.22,
+   "effect": 3.9,
    "in_progress": true
   },
   {
@@ -4611,7 +4611,7 @@
    "left_for": "Michigan",
    "bad_last_year": false,
    "expected": 15.82,
-   "actual": 20.7,
+   "actual": 20.69,
    "effect": 4.87,
    "in_progress": true
   },
@@ -4626,8 +4626,8 @@
    "left_for": null,
    "bad_last_year": false,
    "expected": -2.15,
-   "actual": -5.19,
-   "effect": -3.04,
+   "actual": -5.27,
+   "effect": -3.11,
    "in_progress": true
   },
   {
