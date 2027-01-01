@@ -57,6 +57,11 @@ def test_a_view_waits_for_a_person():
     # PERSON-OWN: the test asks for the page's own framework script, and the page names that script.
     assert "!!window.bootstrap || !document.querySelector('script[src*=\"site_libs/bootstrap/\"]')" in html
     assert re.search(r'<script[^>]*src="[^"]*site_libs/bootstrap/bootstrap\.min\.js"', html)
+    # PERSON-OWN-CSS: and for the site's stylesheet, which the page names at an address carrying its version and
+    # which says it applied.
+    assert 'getPropertyValue("--sparvi-own").trim() === "1"' in html
+    assert re.search(r'<link[^>]*href="[^"]*assets/css/sparvi\.css\?v=[0-9a-f]{10}"', html)
+    assert re.search(r":root\s*\{[^}]*--sparvi-own:\s*1;", (DOCS / "assets/css/sparvi.css").read_text(encoding="utf-8"))
 
 
 STUB = """window.__sent = []; window.umami = { track: function () { window.__sent.push(["track"].concat([].slice.call(arguments))); },
@@ -68,9 +73,10 @@ var me = document.currentScript; if (!me || me.getAttribute("data-auto-track") !
 SQUARE = {"width": 1366, "height": 1366}      # the screen every run of the Singapore scraper has reported (SCRAPER-SCREEN)
 
 
-def _visit(person: bool, query: str = "", challenged: bool = False, screen: dict | None = None):
+def _visit(person: bool, query: str = "", challenged: bool = False, screen: dict | None = None, stored: bool = False):
     """Load the home page as https://sparvi.io/ from docs/, with Umami's script replaced by a stub that records calls.
-    `challenged`: the site's framework files answer as the edge answers a data-center browser, with a challenge page."""
+    `challenged`: the site's framework files answer as the edge answers a data-center browser, with a challenge page.
+    `stored`: every file of the site is refused that way except the framework script, which the browser has a copy of."""
     sync_api = pytest.importorskip("playwright.sync_api")
     import os
     with sync_api.sync_playwright() as pw:
@@ -82,6 +88,8 @@ def _visit(person: bool, query: str = "", challenged: bool = False, screen: dict
         def serve(route):
             from urllib.parse import urlparse
             path = urlparse(route.request.url).path
+            if stored and route.request.resource_type != "document" and not path.endswith("/bootstrap.min.js"):
+                return route.fulfill(status=403, body="<html>Sorry, you have been blocked</html>", headers={"content-type": "text/html"})
             if challenged and path.startswith("/site_libs/"):
                 return route.fulfill(status=403, body="<html>Just a moment...</html>", headers={"content-type": "text/html"})
             f = DOCS / (path.lstrip("/") or "index.html")
@@ -118,6 +126,13 @@ def test_a_browser_whose_framework_files_were_challenged_records_nothing():
     """PERSON-OWN: it hides automation, scrolls, moves the pointer and stays more than three seconds, as the Singapore
     renderers of Dec 14 2026 did; the page's own script never ran, so no view is sent."""
     before, after = _visit(person=True, challenged=True)
+    assert before == [] and after == []
+
+
+def test_a_browser_with_a_stored_framework_script_and_no_stylesheet_records_nothing():
+    """PERSON-OWN-CSS: the renders of Dec 31 2026 ran their own copy of the framework script, so PERSON-OWN passed
+    them, while the edge refused them the stylesheet and everything else. No view is sent."""
+    before, after = _visit(person=True, stored=True)
     assert before == [] and after == []
 
 
@@ -213,7 +228,8 @@ def test_every_kind_of_page_links_the_privacy_page():
 
 
 # ---- the ad code waits for a person too (REV-2) ----
-def _ad_requests(person: bool, switched_off: bool = False, slots: bool = False, own: bool = True, screen: dict | None = None):
+def _ad_requests(person: bool, switched_off: bool = False, slots: bool = False, own: bool = True, screen: dict | None = None,
+                 unstyled: bool = False):
     """A small page as https://sparvi.io/: the rendered site's person test, then the ad code (the review code, or the
     slots' loader with one unit far down the page). Returns the requests made to the ad provider."""
     sync_api = pytest.importorskip("playwright.sync_api")
@@ -223,6 +239,8 @@ def _ad_requests(person: bool, switched_off: bool = False, slots: bool = False, 
     # The page names the framework script, as every rendered page does; `own` says whether it ran (PERSON-OWN).
     helper = ('<script defer src="/site_libs/bootstrap/bootstrap.min.js"></script>'
               + ("<script>window.bootstrap = {};</script>" if own else "") + helper)
+    if unstyled:       # the page names the site's stylesheet and is answered with something else (PERSON-OWN-CSS)
+        helper = '<link rel="stylesheet" href="/assets/css/sparvi.css?v=0000000000">' + helper
     client = "ca-pub-0000000000000000"
     if slots:
         body = '<p style="height:3000px">Text.</p>' + ads.slot("tool_below", "1111111111") + ads.loader(client)
@@ -264,6 +282,13 @@ def test_ad_code_makes_no_request_for_an_automated_browser(slots):
 @pytest.mark.parametrize("slots", [False, True])
 def test_ad_code_makes_no_request_when_the_pages_own_script_never_ran(slots):
     early, asked = _ad_requests(person=True, slots=slots, own=False)
+    assert early == [] and asked == []
+
+
+@pytest.mark.parametrize("slots", [False, True])
+def test_ad_code_makes_no_request_when_the_pages_own_stylesheet_never_applied(slots):
+    """PERSON-OWN-CSS: the framework script ran (a stored copy would) and the stylesheet the page names did not apply."""
+    early, asked = _ad_requests(person=True, slots=slots, unstyled=True)
     assert early == [] and asked == []
 
 

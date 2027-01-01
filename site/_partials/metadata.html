@@ -76,11 +76,23 @@ $endif$
      pages through home connections in a dozen countries and rendering them in Singapore, and 141 of its renders were
      counted in two hours although the edge refused them every one of the site's files. Its screen has been 1366 by
      1366 on every run since early December; no laptop, phone or monitor has that screen. The ad code asks this same
-     test, so a render that is not counted is not shown an ad either. -->
+     test, so a render that is not counted is not shown an ad either.
+     PERSON-OWN-CSS (Dec 31 2026): and only on a page its own stylesheet applied to. Those 141 renders passed PERSON-OWN
+     because the scraper keeps a copy of the framework script, whose address never changes: the edge saw about 190
+     requests for most of the site's files in that burst and about 30 for that script. The stylesheet's address
+     carries its version (assets_version.py), so a stored copy goes out of date, and the edge refused every one of
+     that burst's requests for it. sparvi.css sets --sparvi-own on the root element; the test reads it. -->
 <script>
   (function () {
     var person = false, timer = null, waiting = [], SIGNS = ["scroll", "pointermove", "touchstart", "keydown"];
-    var own = function () { return !!window.bootstrap || !document.querySelector('script[src*="site_libs/bootstrap/"]'); };
+    var styled = function () {
+      if (!document.querySelector('link[href*="assets/css/sparvi.css"]')) return true;
+      try { return getComputedStyle(document.documentElement).getPropertyValue("--sparvi-own").trim() === "1"; }
+      catch (e) { return false; }
+    };
+    var own = function () {
+      return (!!window.bootstrap || !document.querySelector('script[src*="site_libs/bootstrap/"]')) && styled();
+    };
     var seen = function () {
       if (person) return;
       if (!own()) {                                  // not yet (the script is deferred), or never: ask once more at load

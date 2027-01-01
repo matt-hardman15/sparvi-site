@@ -4,6 +4,7 @@
 @font-face { font-family: "Source Serif 4"; src: url("../fonts/serif-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 
 :root {
+  --sparvi-own: 1;          /* read by the person test (metadata.html, PERSON-OWN-CSS): keep it */
   --paper: #fbfaf7;
   --paper-2: #f3f1ec;
   --ink: #16181d;
