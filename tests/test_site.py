@@ -1279,6 +1279,29 @@ def act_cfb_players_index(p):
     p.fill("#pf-q", school.lower()); wait(p, 200)
     assert 0 < shown().count() < cur and school.lower().replace(" ", "+") not in p.url.lower() and "q=" not in p.url
     p.fill("#pf-q", ""); wait(p, 200)
+    # PORTAL-INDEX-PHONE: of the rows that pass the filters the first 200 are drawn, in the table's order, and the rest on
+    # request; a sort or a new choice keeps to that. Every row stays in the page. The search under the title is the same
+    # search, and the way to the list is beside it.
+    p.wait_for_function("n => document.querySelectorAll('#players tbody tr:not([hidden])').length === n", arg=cur)
+    drawn = lambda: p.evaluate("() => [...document.querySelectorAll('#players tbody tr:not([hidden])')].map(r => r.offsetParent !== null)")  # noqa: E731
+    assert cur > 400 and sum(drawn()) == 200 and all(drawn()[:200]) and p.locator("#players.paged.ready").count() == 1
+    assert f"The first 200 of {cur:,} are listed." in p.text_content("#pf-more") and p.text_content("#pf-next") == "Show 200 more"
+    p.click("#pf-next"); wait(p, 200)
+    assert sum(drawn()) == 400 and all(drawn()[:400])
+    p.locator("#players th", has_text="Player").click(); wait(p, 300)
+    assert sum(drawn()) == 400 and all(drawn()[:400])                                   # the first 400 of the new order
+    p.locator("#pf .seg button", has_text="Defense").click(); wait(p, 200)              # a new choice starts at 200 again
+    n_def = p.locator("#players tbody tr:not([hidden])").count()
+    assert sum(drawn()) == min(200, n_def) and p.locator("#players tbody tr:not([hidden]):not(.later) >> nth=0").is_visible()
+    p.click("#pf-all"); wait(p, 300)
+    assert sum(drawn()) == n_def and p.locator("#pf-more").is_hidden()
+    p.locator("#pf .seg button", has_text="All").click(); p.locator("#players th", has_text="School").click(); wait(p, 300)
+    assert p.get_attribute("#pf-jump a", "href").endswith("#pf") and p.locator("#pf-q-top").count() == 1
+    p.fill("#pf-q-top", school.lower()); wait(p, 200)
+    assert 0 < shown().count() < cur and p.input_value("#pf-q") == school.lower() and "q=" not in p.url
+    assert shown().first.locator("td").first.get_attribute("data-s") == shown().first.locator("td").nth(2).text_content().strip()
+    p.fill("#pf-q", ""); wait(p, 200)
+    assert p.input_value("#pf-q-top") == "" and shown().count() == cur
     # Two or three ticked players open in the comparison for their side; a mix, or one alone, gives a reason and no link.
     off = p.locator("#players tbody tr[data-cur='1'][data-side='o'] input.cmp")
     dfn = p.locator("#players tbody tr[data-cur='1'][data-side='d'] input.cmp")
