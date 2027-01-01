@@ -40,6 +40,7 @@ import cfb_players as cp  # noqa: E402
 import cfb_latest as cl  # noqa: E402
 import cfb_draft as cd  # noqa: E402
 import cfb_playoff as cpo  # noqa: E402, I001
+import nfl_playoffs as npo  # noqa: E402, I001
 import cbb_today as ctd  # noqa: E402, I001
 import cfb_losses as clo  # noqa: E402, I001
 import cfb_programs as cg  # noqa: E402
@@ -698,6 +699,32 @@ def main() -> int:
         raise SystemExit(f"player_pages: {len(seeded)} playoff teams have a section but {put} team pages had the slot for it")
     if seeded:
         print(f"player_pages: {put} college football team pages have their playoff section")
+    # The NFL playoffs (nfl_playoffs.py, NFL-PLAYOFFS): one page, and a section on each playoff team's page.
+    nfl_data = SITE / "data" / "nfl"
+    for t in npo.build(nfl_data):
+        d = OUT / t["path"]
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(fill(libs(shell, team=True), t["title"], t["h1"], t["desc"], t["body"], f"{BASE}{t['path']}/", noindex=False),
+                                      encoding="utf-8", newline="\n")
+        og.append({"page": f"{t['path']}/index.html", **t["og"]})
+        pdate = max(x for x in (git_date(["site/data/nfl/playoffs.json"]), git_date(["site/build/nfl_playoffs.py"]), "1970-01-01") if x)
+        (OUT / "sitemap-nfl-playoffs.xml").write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            f"  <url>\n    <loc>{BASE}{t['path']}/</loc>\n    <lastmod>{pdate}</lastmod>\n  </url>\n</urlset>\n", encoding="utf-8", newline="\n")
+        # The NFL hub's card for it, only while the page exists (a card to a page not built would be a dead link).
+        hub = OUT / "nfl" / "index.html"
+        hub.write_text(npo.hub_card(hub.read_text(encoding="utf-8"), t), encoding="utf-8", newline="\n")
+    in_field = npo.sections(nfl_data)
+    put = 0
+    for f in sorted((OUT / "nfl" / "teams").glob("*/index.html")):
+        page = f.read_text(encoding="utf-8")
+        if npo.SLOT in page and f.parent.name in in_field:
+            f.write_text(page.replace(npo.SLOT, in_field[f.parent.name], 1), encoding="utf-8", newline="\n")
+            put += 1
+    if put != len(in_field):
+        raise SystemExit(f"player_pages: {len(in_field)} NFL playoff teams have a section but {put} team pages had the slot for it")
+    if in_field:
+        print(f"player_pages: {put} NFL team pages have their playoff section")
     # What each program has lost to the portal so far (cfb_losses.py, PORTAL-WINDOW-ARTICLE): the article's finding and level
     # paragraph, and the file its explorer reads, from the committed portal files (so every portal commit's deploy refreshes it).
     art = OUT / clo.PATH / "index.html"

@@ -1,4 +1,5 @@
 ```{=html}
+<div id="team-playoff"></div>
 <div class="explorer">
   <div class="controls" id="c"></div>
   <div class="controls" id="c2"></div>

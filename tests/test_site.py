@@ -2073,6 +2073,28 @@ PAGES = [
 ]
 
 
+def test_nfl_playoffs_page_and_team_sections():
+    """NFL-PLAYOFFS: built only once the export has written playoffs.json. Then: 14 teams each linking its page, the games,
+    a sitemap, the hub's card, and a section on each playoff team's page and on no other."""
+    f = DOCS / "data/nfl/playoffs.json"
+    if not f.exists():
+        assert not (DOCS / "nfl/playoffs/index.html").exists() and 'id="team-playoff"><h3>' not in (DOCS / "nfl/teams/jax/index.html").read_text(encoding="utf-8")
+        pytest.skip("no playoff games listed yet")
+    doc = json.loads(f.read_text(encoding="utf-8"))
+    html = (DOCS / "nfl/playoffs/index.html").read_text(encoding="utf-8")
+    field = html[html.index('id="field"'):html.index('id="games"')]
+    assert field.count("<tr") == 15 and len(set(re.findall(r'href="/nfl/teams/([a-z0-9-]+)/"', field))) == 14
+    assert html.count("<time") >= 1 and 'class="method"' in html and "?meta" not in html
+    assert "nfl/playoffs/" in (DOCS / "sitemap-nfl-playoffs.xml").read_text(encoding="utf-8")
+    assert 'href="/nfl/playoffs/"' in (DOCS / "nfl/index.html").read_text(encoding="utf-8")
+    slugs = {t["id"]: t["slug"] for t in json.loads((DOCS / "data/nfl/teams.json").read_text(encoding="utf-8"))}
+    current = doc["season"] == json.loads((DOCS / "data/nfl/meta.json").read_text(encoding="utf-8"))["season"]
+    inside = {slugs[t["id"]] for t in doc["teams"]} if current else set()
+    for slug in slugs.values():
+        page = (DOCS / "nfl/teams" / slug / "index.html").read_text(encoding="utf-8")
+        assert ('id="team-playoff"><h3>NFL playoffs' in page) == (slug in inside), slug
+
+
 @pytest.mark.parametrize("name,path,act", PAGES, ids=[p[0] for p in PAGES])
 def test_page(browser, base_url, name, path, act):
     ctx = browser.new_context(viewport={"width": 1280, "height": 900})
