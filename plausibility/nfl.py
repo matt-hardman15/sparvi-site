@@ -261,12 +261,16 @@ def attribution(suite: Suite) -> None:
 PO = "Playoffs page"
 
 
-def playoff_problems(d: dict, mu: dict, teams: list[dict]) -> list[str]:
+def playoff_problems(d: dict, mu: dict, teams: list[dict], week: dict) -> list[str]:
     """What is wrong with playoffs.json against the matchup tool's ratings and the team list: the field is 14 teams, seven
     a conference, each once; every game is between two of them and is a result or a forecast, never both; a forecast is
     the matchup tool's arithmetic for those two ratings; a team is out exactly when it lost a played game; no later
-    round has more games than the bracket allows; the champion won the Super Bowl."""
+    round has more games than the bracket allows; the champion won the Super Bowl; a team's offense and defense ranks are
+    the ones its own page shows."""
+    from nfl.playoffs import unit_ranks
+
     out = []
+    off_rank, def_rank = unit_ranks(week)
     conf = {t["id"]: t["conf"] for t in teams}
     rating = {t["id"]: t for t in mu["teams"]}
     ids = [t["id"] for t in d["teams"]]
@@ -300,6 +304,8 @@ def playoff_problems(d: dict, mu: dict, teams: list[dict]) -> list[str]:
             out.append(f"{t['id']}: shown as out in {t['out']} but its games say {lost.get(t['id'])}")
         if t["rank"] != rating[t["id"]]["rank"]:
             out.append(f"{t['id']}: its rating rank differs from the matchup tool's")
+        if (t["off_rank"], t["def_rank"]) != (off_rank[t["id"]], def_rank[t["id"]]):
+            out.append(f"{t['id']}: its offense or defense rank differs from its team page's")
     if sum(t["bye"] for t in d["teams"]) != 2:
         out.append("not exactly two teams with a first-round bye")
     final = next((g for g in d["games"] if g["round"] == "SB" and g["played"]), None)
@@ -312,7 +318,9 @@ def playoff_problems(d: dict, mu: dict, teams: list[dict]) -> list[str]:
 def playoffs(suite: Suite) -> None:
     if not (suite.root / "site/data/nfl/playoffs.json").exists():       # absent until the first season's playoff games are listed
         return
-    problems = playoff_problems(suite.load("site/data/nfl/playoffs.json"), suite.load("site/data/nfl/matchup.json"), suite.load("site/data/nfl/teams.json"))
+    d = suite.load("site/data/nfl/playoffs.json")
+    problems = playoff_problems(d, suite.load("site/data/nfl/matchup.json"), suite.load("site/data/nfl/teams.json"),
+                                suite.load(f"site/data/nfl/team_week_{d['season']}.json"))
     suite.check(PO, "The playoff field, its games and their forecasts agree with the schedule's results and the matchup tool", not problems, "; ".join(problems[:3]))
 
 

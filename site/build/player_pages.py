@@ -713,13 +713,7 @@ def main() -> int:
             f"  <url>\n    <loc>{BASE}{t['path']}/</loc>\n    <lastmod>{pdate}</lastmod>\n  </url>\n</urlset>\n", encoding="utf-8", newline="\n")
         # The NFL hub's card for it, only while the page exists (a card to a page not built would be a dead link).
         hub = OUT / "nfl" / "index.html"
-        first = '<a class="card-link" href="/nfl/tools/team-efficiency.html">'
-        page = hub.read_text(encoding="utf-8")
-        if first not in page:
-            raise SystemExit("player_pages: the NFL hub has no team-efficiency card to put the playoffs card before")
-        hub.write_text(page.replace(first, f'<a class="card-link" href="/{t["path"]}/"><span class="kicker">Playoffs</span><h3>{t["h1"]}</h3>'
-                                           "<p>Every playoff team by its rating, each game's result, and the margin and win chance expected for the games "
-                                           f"still to come.</p></a>\n{first}", 1), encoding="utf-8", newline="\n")
+        hub.write_text(npo.hub_card(hub.read_text(encoding="utf-8"), t), encoding="utf-8", newline="\n")
     in_field = npo.sections(nfl_data)
     put = 0
     for f in sorted((OUT / "nfl" / "teams").glob("*/index.html")):

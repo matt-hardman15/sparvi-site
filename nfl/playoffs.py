@@ -8,7 +8,8 @@ playing that round: any team with a record as good is in the playoffs too, and s
 
 A game not yet played gets the matchup tool's own arithmetic (nfl/team_efficiency/matchup.py `expected`) from the
 regular season's ratings: the home team's margin, its 80% range and each side's chance. The Super Bowl is at a neutral
-site. A played game is its result; no forecast is shown for it afterwards.
+site. A team's rating rank is the matchup tool's; its offense and defense ranks are its team page's (opponent-adjusted
+EPA per play), so the two pages never disagree. A played game is its result; no forecast is shown for it afterwards.
 """
 from __future__ import annotations
 
@@ -51,15 +52,24 @@ def byes(wild: pd.DataFrame, rec: dict[str, dict], conf: dict[str, str]) -> list
     return out
 
 
-def document(sched: pd.DataFrame, mu: dict, teams: list[dict]) -> dict | None:
+def unit_ranks(week: dict) -> tuple[dict[str, int], dict[str, int]]:
+    """Each team's offense and defense rank in opponent-adjusted EPA per play at the season's latest week, garbage time
+    out: the ranks its team page shows (nfl/team_pages.py), from the same file (team_week_<season>.json)."""
+    last = len(week["weeks"]) - 1
+    off = {t["id"]: t["series"]["no_gt"]["off_epa_adj"][last] for t in week["teams"]}
+    dfn = {t["id"]: t["series"]["no_gt"]["def_epa_adj"][last] for t in week["teams"]}
+    by_off, by_def = sorted(off, key=lambda t: -off[t]), sorted(dfn, key=lambda t: dfn[t])
+    return {t: i for i, t in enumerate(by_off, 1)}, {t: i for i, t in enumerate(by_def, 1)}
+
+
+def document(sched: pd.DataFrame, mu: dict, teams: list[dict], week: dict) -> dict | None:
     """playoffs.json for the matchup tool's season, or None while the schedule lists no playoff game of it."""
     season = mu["season"]
     post = sched[(sched["season"] == season) & sched["game_type"].isin(ROUNDS)].sort_values(["gameday", "game_id"])
     if post.empty:
         return None
     rating = {t["id"]: t for t in mu["teams"]}
-    by_off = sorted(rating, key=lambda t: -rating[t]["off"])
-    by_def = sorted(rating, key=lambda t: rating[t]["def"])
+    off_rank, def_rank = unit_ranks(week)
     conf = {t["id"]: t["conf"] for t in teams}
     rec = records(sched, season)
     games, out_in = [], {}
@@ -77,7 +87,7 @@ def document(sched: pd.DataFrame, mu: dict, teams: list[dict]) -> dict | None:
     field = list(dict.fromkeys([t for g in games for t in (g["home"], g["away"])] + byes(post[post["game_type"] == "WC"], rec, conf)))
     final = next((g for g in games if g["round"] == "SB" and g["played"]), None)
     rows = [{"id": t, "conf": conf[t], **rec[t], "net": rating[t]["net"], "rank": rating[t]["rank"],
-             "off_rank": by_off.index(t) + 1, "def_rank": by_def.index(t) + 1, "bye": all(t not in (g["home"], g["away"]) for g in games if g["round"] == "WC"),
+             "off_rank": off_rank[t], "def_rank": def_rank[t], "bye": all(t not in (g["home"], g["away"]) for g in games if g["round"] == "WC"),
              "out": out_in.get(t)} for t in field]
     rows.sort(key=lambda t: (t["rank"], t["id"]))
     return {"season": season, "through_week": mu["through_week"], "line": mu["line"], "rounds": [r for r in ROUNDS if any(g["round"] == r for g in games)],

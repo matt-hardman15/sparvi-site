@@ -429,7 +429,8 @@ N.update(mu_numbers)
 # until a new season's are listed, last season's file stays as it was and the page keeps showing that season.
 from nfl import playoffs as PO  # noqa: E402
 
-po_data = PO.document(sched, mu_data, json.loads((OUT / "teams.json").read_text(encoding="utf-8")))
+po_data = PO.document(sched, mu_data, json.loads((OUT / "teams.json").read_text(encoding="utf-8")),
+                      json.loads((OUT / f"team_week_{CFG.season}.json").read_text(encoding="utf-8")))
 if po_data is not None:
     write_json(OUT / "playoffs.json", po_data)
 
