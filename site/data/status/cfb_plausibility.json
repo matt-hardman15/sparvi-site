@@ -171,31 +171,31 @@
    "tool": "Portal board",
    "name": "entrant counts match the boards, and shares and percentiles are in range",
    "ok": true,
-   "detail": "2027: 1,087 entrants, 2026: 1,352 entrants"
+   "detail": "2027: 1,095 entrants, 2026: 1,352 entrants"
   },
   {
    "tool": "Portal board",
    "name": "announced players have a date, no filing and no destination, and the counts agree",
    "ok": true,
-   "detail": "2027: 101 announced, 2026: 0 announced"
+   "detail": "2027: 109 announced, 2026: 0 announced"
   },
   {
    "tool": "Portal board",
    "name": "every similar player's level is Power, G5 or FCS, none is left out, and none is below the entrant's own level",
    "ok": true,
-   "detail": "2,751 similar players with a level"
+   "detail": "2,769 similar players with a level"
   },
   {
    "tool": "Portal board",
    "name": "seasons left is the eligibility clock minus seasons in college, only in windows under the rule",
    "ok": true,
-   "detail": "1,086 players with an estimate, 1 confirmed by hand"
+   "detail": "1,094 players with an estimate, 1 confirmed by hand"
   },
   {
    "tool": "Portal board",
    "name": "the value index is on a stated scale, inside its range, and its total over seasons left adds up",
    "ok": true,
-   "detail": "528 players with an index"
+   "detail": "534 players with an index"
   },
   {
    "tool": "Portal board",
@@ -213,37 +213,37 @@
    "tool": "Portal board",
    "name": "yards rebuilt from the fit model's share carry that share, and the board says how their range has held",
    "ok": true,
-   "detail": "11,669 players on both of a program's lists"
+   "detail": "11,672 players on both of a program's lists"
   },
   {
    "tool": "Portal board",
    "name": "defenders are a listing: one row a player by group and name, with season counts a season can hold and no rank",
    "ok": true,
-   "detail": "1,530 defenders"
+   "detail": "1,534 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a defender's page fields and a program's defensive openings hold together: rooms, paths, shares one player can hold, season lines that add up",
    "ok": true,
-   "detail": "1,530 defenders"
+   "detail": "1,534 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a defender's profile holds together: who has one, rates that are his counts over the plays, percentiles only where graded, and the model's standing stated",
    "ok": true,
-   "detail": "1,231 defenders"
+   "detail": "1,235 defenders"
   },
   {
    "tool": "Portal board",
    "name": "a program's need lists for defenders follow the stated rule: who is on a room's list, in what order, and against which level",
    "ok": true,
-   "detail": "925 defenders ordered"
+   "detail": "928 defenders ordered"
   },
   {
    "tool": "Portal board",
    "name": "a program's returning room holds together: nobody who is on the board, shares and ranges inside 0 to 1 and in order, recruits by name only, and the model's standing stated",
    "ok": true,
-   "detail": "3,013 players shown"
+   "detail": "3,008 players shown"
   },
   {
    "tool": "Portal board",
@@ -267,7 +267,7 @@
    "tool": "Portal board",
    "name": "player records match the board and the page registry",
    "ok": true,
-   "detail": "2,439 players in 2 window(s)"
+   "detail": "2,447 players in 2 window(s)"
   },
   {
    "tool": "Portal board",
@@ -285,7 +285,7 @@
    "tool": "Portal board",
    "name": "a projected percentile sits inside its range, on a board that says how the range has held",
    "ok": true,
-   "detail": "4,778 projected components"
+   "detail": "4,834 projected components"
   },
   {
    "tool": "Portal board",
@@ -297,7 +297,7 @@
    "tool": "Portal board",
    "name": "Nobody is listed as transferring on the strength of his name alone, unless someone has checked him",
    "ok": true,
-   "detail": "2027: 16 of 3,085 players linked by name alone, each reviewed; 4 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Cameron Bates (WR at Boise State; the roster player is WR at Dartmouth, id 5299705); 2027: Shamar Porter (WR at Connecticut; the roster player is WR at UConn, id 4870959); 2027: Jake Merklinger (QB at Connecticut; the roster player is QB at UConn, id 5079531); 2027: Iyioluwa Adekoya (EDGE at Murray State; the roster player is DL at McNeese, id 5154946)"
+   "detail": "2027: 16 of 3,097 players linked by name alone, each reviewed; 4 held until reviewed (add a row to cfb/portal/link_reviewed.csv): 2027: Cameron Bates (WR at Boise State; the roster player is WR at Dartmouth, id 5299705); 2027: Shamar Porter (WR at Connecticut; the roster player is WR at UConn, id 4870959); 2027: Jake Merklinger (QB at Connecticut; the roster player is QB at UConn, id 5079531); 2027: Iyioluwa Adekoya (EDGE at Murray State; the roster player is DL at McNeese, id 5154946)"
   }
  ]
 }
