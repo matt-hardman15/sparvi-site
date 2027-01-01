@@ -258,6 +258,64 @@ def attribution(suite: Suite) -> None:
                 f"{bad:,} of {n:,} plays, e.g. game {eg}" if bad else f"{n:,} plays, each between its game's two teams")
 
 
+PO = "Playoffs page"
+
+
+def playoff_problems(d: dict, mu: dict, teams: list[dict]) -> list[str]:
+    """What is wrong with playoffs.json against the matchup tool's ratings and the team list: the field is 14 teams, seven
+    a conference, each once; every game is between two of them and is a result or a forecast, never both; a forecast is
+    the matchup tool's arithmetic for those two ratings; a team is out exactly when it lost a played game; no later
+    round has more games than the bracket allows; the champion won the Super Bowl."""
+    out = []
+    conf = {t["id"]: t["conf"] for t in teams}
+    rating = {t["id"]: t for t in mu["teams"]}
+    ids = [t["id"] for t in d["teams"]]
+    if len(ids) != 14 or len(set(ids)) != 14 or sorted(sum(conf[i] == c for i in ids) for c in set(conf.values())) != [7, 7]:
+        out.append(f"the field is {len(ids)} teams, not seven from each conference once")
+    allowed = {"WC": 6, "DIV": 4, "CON": 2, "SB": 1}
+    lost = {}
+    for g in d["games"]:
+        name = f"{g['away']} at {g['home']} ({g['round']})"
+        if g["home"] not in ids or g["away"] not in ids or g["home"] == g["away"]:
+            out.append(f"{name}: not a game between two teams of the field")
+            continue
+        if g["played"] == ("margin" in g) or g["played"] != ("home_points" in g):
+            out.append(f"{name}: a game is a result or a forecast, never both or neither")
+            continue
+        if g["played"]:
+            if g["home_points"] == g["away_points"]:
+                out.append(f"{name}: a playoff game cannot end level")
+            lost[g["home"] if g["home_points"] < g["away_points"] else g["away"]] = g["round"]
+        else:
+            want = d["line"]["points_per_net"] * (rating[g["home"]]["net"] - rating[g["away"]]["net"]) + (0 if g["site"] == "n" else d["line"]["home_points"])
+            if abs(g["margin"] - want) > 0.06 or not g["lo80"] < g["margin"] < g["hi80"] or (g["p_home"] > 0.5) != (g["margin"] > 0):
+                out.append(f"{name}: the forecast is not the matchup tool's for these ratings ({g['margin']} against {want:.1f})")
+        if (g["site"] == "n") != (g["round"] == "SB"):
+            out.append(f"{name}: only the Super Bowl is at a neutral site")
+    for r, n in allowed.items():
+        if sum(g["round"] == r for g in d["games"]) > n:
+            out.append(f"more than {n} games in round {r}")
+    for t in d["teams"]:
+        if t["out"] != lost.get(t["id"]):
+            out.append(f"{t['id']}: shown as out in {t['out']} but its games say {lost.get(t['id'])}")
+        if t["rank"] != rating[t["id"]]["rank"]:
+            out.append(f"{t['id']}: its rating rank differs from the matchup tool's")
+    if sum(t["bye"] for t in d["teams"]) != 2:
+        out.append("not exactly two teams with a first-round bye")
+    final = next((g for g in d["games"] if g["round"] == "SB" and g["played"]), None)
+    champ = None if final is None else final["home"] if final["home_points"] > final["away_points"] else final["away"]
+    if d["champion"] != champ:
+        out.append(f"the champion is {d['champion']} but the Super Bowl says {champ}")
+    return out
+
+
+def playoffs(suite: Suite) -> None:
+    if not (suite.root / "site/data/nfl/playoffs.json").exists():       # absent until the first season's playoff games are listed
+        return
+    problems = playoff_problems(suite.load("site/data/nfl/playoffs.json"), suite.load("site/data/nfl/matchup.json"), suite.load("site/data/nfl/teams.json"))
+    suite.check(PO, "The playoff field, its games and their forecasts agree with the schedule's results and the matchup tool", not problems, "; ".join(problems[:3]))
+
+
 def run(suite: Suite) -> None:
     efficiency(suite)
     game_logs(suite)
@@ -268,6 +326,7 @@ def run(suite: Suite) -> None:
     turnovers(suite)
     recent_form(suite)
     jax_field(suite)
+    playoffs(suite)
 
 
 def turnover_problems(d: dict, last_week: int, teams: list[dict]) -> list[str]:

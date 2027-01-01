@@ -425,6 +425,14 @@ if not mu_data["line"]["points_per_net"] > 0 or not 0 < mu_data["line"]["home_po
 write_json(OUT / "matchup.json", mu_data)
 N.update(mu_numbers)
 
+# ---- The playoffs page (NFL-PLAYOFFS; nfl/playoffs.py). Written once the schedule lists the season's first playoff games;
+# until a new season's are listed, last season's file stays as it was and the page keeps showing that season.
+from nfl import playoffs as PO  # noqa: E402
+
+po_data = PO.document(sched, mu_data, json.loads((OUT / "teams.json").read_text(encoding="utf-8")))
+if po_data is not None:
+    write_json(OUT / "playoffs.json", po_data)
+
 # ---- Turnover article (NFL-TURNOVERS; nfl/turnovers/analysis.py writes the past seasons' results by hand) -------
 from nfl.turnovers import export as TO  # noqa: E402
 
