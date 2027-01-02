@@ -254,6 +254,25 @@ LEAVE_SEASONS, LEAVE_MIN_N = 5, 40      # leave rates: the five transitions befo
 # suspended, about 5 transferred under a portal record that didn't link. Early NFL entries aren't predicted; they count
 # once they happen.
 UNDERCLASS = 3
+# From the 2027 window the rates above are not used (BOARD-FIVE-YEAR, Matt, Jan 1 2027). They were measured on the seasons
+# before Division I's rule of June 23 2026, under which a player has five years from first enrolling to play. A player
+# past his fourth season on a roster was then mostly out of eligibility and now has a season left: the board had
+# Northwestern's quarterback and lead back, and Louisville's and Iowa State's quarterbacks, mostly on the way out in
+# December 2026, and each has a 2027 season. So the rule of the returning rooms (Matt, Dec 9 2026) is used here too:
+# a player with a season left who is not in the portal is taken to be back, and one with none left is gone. The
+# seasons left are the board's own estimate (cfb/portal/export.py `seasons_left`): the clock less the seasons since
+# he first enrolled.
+CLOCK_YEARS, CLOCK_FROM = 5, 2027
+
+
+def clock_applies(t: int) -> bool:
+    """Whether season t's openings count departures by the five-year clock and not by past leave rates."""
+    return t >= CLOCK_FROM
+
+
+def clock_leave(exp: int) -> float:
+    """1 for a player whose clock has run out (CLOCK_YEARS seasons or more since he first enrolled), else 0."""
+    return 1.0 if exp >= CLOCK_YEARS else 0.0
 
 
 def leave_rates_by_group(d: pd.DataFrame) -> dict[tuple[str, int], float]:
@@ -271,6 +290,9 @@ def availability(loader, t: int, as_of) -> pd.DataFrame:
     position group and experience from the five seasons before (leave_rates_by_group). Underclassmen who haven't entered
     the portal count as returning. Columns: open_share (both), from_portal, expected.
 
+    From the 2027 window (clock_applies) no rate is used: a player not in the portal counts in full when his five-year
+    clock has run out and not at all while he has a season left (clock_leave).
+
     Leave rates come from FBS programs in both seasons only (Nov 17): play-by-play also names players of FCS, Division II
     and NAIA teams in the one game they play an FBS team, and they "disappear" the next season, which nearly doubled
     the rates (a third-year player 0.46 instead of 0.27)."""
@@ -284,8 +306,9 @@ def availability(loader, t: int, as_of) -> pd.DataFrame:
         return link(p, {y: season(loader, y, as_of)["roster"] for y in (s - 2, s - 1)})
     def exp(s):
         return D.experience(s, {y: season(loader, y, as_of)["roster"] for y in range(FIRST_SEASON, s + 1)}, recruits(loader, s, as_of))
+    clock = clock_applies(t)
     rows = []
-    for h in range(t - LEAVE_SEASONS, t):
+    for h in ([] if clock else range(t - LEAVE_SEASONS, t)):
         if h - 1 < FIRST_SEASON:
             continue
         lk = links(h)
@@ -294,14 +317,15 @@ def availability(loader, t: int, as_of) -> pd.DataFrame:
         eh, nxt = exp(h - 1), season(loader, h, as_of)["played_pairs"]
         rows.append(pd.DataFrame({"group": x["group"].to_numpy(), "exp": x["player_id"].map(eh).fillna(1).clip(1, 6).astype(int).to_numpy(),
                                   "gone": [(tm, p) not in nxt for tm, p in zip(x["team"], x["player_id"], strict=True)]}))
-    p_leave = leave_rates_by_group(pd.concat(rows, ignore_index=True))
+    p_leave = {} if clock else leave_rates_by_group(pd.concat(rows, ignore_index=True))
     w = season(loader, t - 1, as_of)["workload"].copy()
     lk = links(t)
     filed = lk[pd.to_datetime(lk["transferDate"], utc=True, errors="coerce").dt.tz_localize(None) <= pd.Timestamp(as_of)]
     w["portal"] = w["player_id"].isin(set(filed["player_id"].dropna()))
     e = exp(t - 1)
     ex = w["player_id"].map(e).fillna(1).clip(1, 6).astype(int)
-    rate = [0.0 if x <= UNDERCLASS else p_leave.get((g, x), p_leave.get(("*", x), 0.2)) for g, x in zip(w["group"], ex, strict=True)]
+    rate = [clock_leave(x) if clock else 0.0 if x <= UNDERCLASS else p_leave.get((g, x), p_leave.get(("*", x), 0.2))
+            for g, x in zip(w["group"], ex, strict=True)]
     w["p_leave"] = np.where(w["portal"], 1.0, rate)
     w["leaving"] = w["share"] * w["p_leave"]
     w["from_portal"] = w["share"].where(w["portal"], 0.0)

@@ -193,19 +193,26 @@ def openings(L, t: int, as_of) -> tuple[list[dict], dict]:
     of the room's players had a line last season. A room with no tackles on record is left out. A room a player has
     declared for the draft from also has "tkl_d" and "hav_d" (the part that is declarations; a declared player who
     is in the portal too counts as the portal's), and his program "declared": [name, room, his share of the room's
-    tackles, the day], largest share first."""
+    tackles, the day], largest share first.
+
+    Who is expected to leave: a portal entry or a declaration counts in full. Otherwise, from the 2027 window, a player
+    counts in full once his five-year clock has run out and not at all while he has a season left (M.clock_leave; the
+    numbers carry `clock_years`). Before it, a player past his third season counted at the rate such players had been
+    gone the next season (leave_rates)."""
     as_of = pd.Timestamp(as_of)
     L = M.live(L)
     s = t - 1
     cut = as_of if M.done(s) > as_of else M.done(s)
-    p_leave, n_rates = leave_rates(L, t, as_of)
+    clock = M.clock_applies(t)                    # from the 2027 window: the five-year clock, not past leave rates (BOARD-FIVE-YEAR)
+    p_leave, n_rates = ({}, 0) if clock else leave_rates(L, t, as_of)
     w = workload(L, s, cut)
     w = w[w["team"].isin(_fbs(L, s, as_of))].copy()
     w["portal"] = w["pid"].isin(_links(L, t, as_of))
     dec = declared(L, t, as_of, w)
     w["draft"] = w["pid"].isin(set(dec)) & ~w["portal"]
     ex = w["pid"].map(_exp(L, s, as_of)).fillna(1).clip(1, 6).astype(int)
-    rate = [0.0 if x <= M.UNDERCLASS else p_leave.get((r, x), p_leave.get(("*", x), DEFAULT_RATE)) for r, x in zip(w["room"], ex, strict=True)]
+    rate = [M.clock_leave(x) if clock else 0.0 if x <= M.UNDERCLASS else p_leave.get((r, x), p_leave.get(("*", x), DEFAULT_RATE))
+            for r, x in zip(w["room"], ex, strict=True)]
     w["p"] = np.where(w["portal"] | w["draft"], 1.0, rate)
     conf = M.season(L, s, as_of)["conf"]
     out = []
@@ -229,7 +236,7 @@ def openings(L, t: int, as_of) -> tuple[list[dict], dict]:
             went = [[dec[r.pid][0], r.room, None if pd.isna(r.tkl_sh) else round(float(r.tkl_sh), 3), dec[r.pid][1]] for r in went.itertuples()]
             out.append({"team": team, "conf": conf.get(team), "lvl": LB.tier(team, s, conf), "open": rooms,
                         **({"declared": went} if went else {})})
-    numbers = {"underclass": M.UNDERCLASS, "leave_seasons": M.LEAVE_SEASONS, "leave_min_share": MIN_SHARE, "leave_players": n_rates,
+    numbers = {"clock_years": M.CLOCK_YEARS if clock else None, "underclass": M.UNDERCLASS, "leave_seasons": M.LEAVE_SEASONS, "leave_min_share": MIN_SHARE, "leave_players": n_rates,
                "declared": sum(len(x.get("declared", [])) for x in out),
                "leave_rates": {room: {str(x): round(p_leave[(room, x)], 2) for x in range(M.UNDERCLASS + 1, 7) if (room, x) in p_leave}
                                for room in DF.ROOMS}}

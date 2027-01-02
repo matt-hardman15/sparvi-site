@@ -33,6 +33,14 @@ def test_the_openings_are_said_as_the_boards_say_them():
     assert G.open_text("WR", 0.447, 0.108).startswith("Expected to open up: about 44.7% of last season's targets at WR: 10.8% from portal entries filed so far")
     assert "went to underclassmen, who count as returning" in G.open_text("TE", 0.001, 0.0)
     assert G.open_text("RB", None, None) == "No estimate of what opens at RB."
+    # BOARD-FIVE-YEAR: a file whose openings go by the eligibility clock says so, and that it is an estimate.
+    assert G.open_text("QB", 0.36, 0.0, 5).endswith("dropbacks at QB, from players out of eligibility by Sparvi's estimate.")
+    assert G.open_text("WR", 0.447, 0.108, 5).endswith("the rest from players out of eligibility by Sparvi's estimate.")
+    assert "went to players with a season left, who count as returning" in G.open_text("TE", 0.001, 0.0, 5)
+    assert G.openings(None) == G.OPENINGS and "whose 5 years to play have run out by Sparvi's estimate" in G.openings(5)[0]
+    assert "confirm a player's eligibility with the school" in G.openings(5)[1] and "rate" not in " ".join(G.openings(5))
+    assert G.defense_read(None) == "" and G.defense_read({"numbers": {}}) == G.DEFENSE_READ
+    assert "whose 5 years to play have run out" in G.defense_read({"numbers": {"clock_years": 5}})
     assert G.defense_text({"tkl": 0.504, "tkl_p": 0.158, "hav": 0.419}) == "about 50.4% of its tackles (15.8% through the portal so far) and 41.9% of its disruption"
     assert G.defense_text({"tkl": 0.611, "tkl_p": 0.0, "hav": None}) == "about 61.1% of its tackles"
     assert G.defense_text(None) == G.defense_text({"tkl": None}) == "no tackles on record"

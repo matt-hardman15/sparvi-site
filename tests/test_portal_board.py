@@ -448,6 +448,7 @@ def test_defensive_openings_count_portal_entries_in_full_seniors_at_their_rate_a
     now = _def_stats([("p", "A", "LB", 50.0, 5.0, 0, 0), ("s", "A", "LB", 30.0, 5.0, 0, 0), ("u", "A", "LB", 20.0, 0.0, 0, 0),
                       ("c", "A", "CB", 10.0, 0.0, 4, 0), ("x", "Z", "LB", 99.0, 9.0, 0, 0)])
     L = _DefLoader({2024: past, 2025: nxt, 2026: now})
+    monkeypatch.setattr(M, "CLOCK_FROM", 2028)                     # the rates' rule: the windows before the five-year clock
     monkeypatch.setattr(M, "LEAVE_SEASONS", 2)
     monkeypatch.setattr(M, "LEAVE_MIN_N", 5)
     monkeypatch.setattr(M, "FIRST_SEASON", 2024)
@@ -466,6 +467,15 @@ def test_defensive_openings_count_portal_entries_in_full_seniors_at_their_rate_a
     assert db == {"n": 1, "tkl": DO.DEFAULT_RATE, "tkl_p": 0.0, "hav": DO.DEFAULT_RATE, "hav_p": 0.0}       # a room and experience never seen
     assert "DL" not in progs[0]["open"]                                                       # no line there: no room
     assert numbers["leave_players"] == 16 and numbers["underclass"] == M.UNDERCLASS and numbers["leave_rates"]["LB"] == {"5": 0.62}
+    assert numbers["clock_years"] is None
+    # BOARD-FIVE-YEAR: from the 2027 window no rate is used. The fifth-year player counts in full, the fourth-year corner
+    # (a season left) not at all, and nothing is measured on past seasons.
+    monkeypatch.setattr(M, "CLOCK_FROM", 2027)
+    monkeypatch.setattr(DO, "leave_rates", lambda loader, t, as_of: pytest.fail("the clock reads no leave rates"))
+    progs, numbers = DO.openings(L, 2027, pd.Timestamp("2026-12-04"))
+    assert progs[0]["open"]["LB"] == {"n": 3, "tkl": 0.8, "tkl_p": 0.5, "hav": 1.0, "hav_p": 0.5}
+    assert progs[0]["open"]["DB"] == {"n": 1, "tkl": 0.0, "tkl_p": 0.0, "hav": 0.0, "hav_p": 0.0}
+    assert numbers["clock_years"] == 5 and numbers["leave_players"] == 0 and not any(numbers["leave_rates"].values())
 
 
 def test_a_projection_is_inside_its_own_range():
@@ -612,3 +622,27 @@ def test_a_declared_defender_leaves_in_full_and_his_room_says_how_much(monkeypat
     assert progs[0]["open"]["LB"] == {"n": 3, "tkl": 0.7, "tkl_p": 0.5, "tkl_d": 0.2, "hav": 0.5, "hav_p": 0.5, "hav_d": 0.0}
     assert progs[0]["open"]["DB"] == {"n": 2, "tkl": 0.0, "tkl_p": 0.0, "hav": 0.0, "hav_p": 0.0}       # two Cal Corners: neither is taken out
     assert progs[0]["declared"] == [["Ulric Young Jr.", "LB", 0.2, "2026-12-10"]] and numbers["declared"] == 1
+
+
+def test_from_2027_an_opening_counts_the_five_year_clock_and_no_leave_rate(monkeypatch):
+    """BOARD-FIVE-YEAR (Matt, Jan 1 2027): cfb/fit/model.py `availability`. A player not in the portal counts in full once
+    five seasons have passed since he first enrolled and not at all before: the quarterback in his fourth season, whom the
+    rates before the five-year rule had mostly gone, is back. A portal entry still counts in full."""
+    from cfb.fit import data as D
+    from cfb.fit import model as M
+    from cfb.portal import export as EX
+    assert (M.CLOCK_YEARS, M.CLOCK_FROM) == (EX.ELIGIBILITY_YEARS, EX.ELIGIBILITY_FROM)        # one clock for the openings and the seasons-left column
+    assert [M.clock_leave(x) for x in (1, 3, 4, 5, 6)] == [0.0, 0.0, 0.0, 1.0, 1.0]
+    assert M.clock_applies(2027) and M.clock_applies(2028) and not M.clock_applies(2026)
+    work = pd.DataFrame({"team": ["A"] * 5 + ["B"], "group": ["QB", "QB", "RB", "RB", "RB", "QB"],
+                         "player_id": ["q4", "q5", "r4", "r6", "rp", "b2"], "share": [0.64, 0.36, 0.41, 0.15, 0.30, 1.0]})
+    monkeypatch.setattr(M, "season", lambda loader, s, as_of: {"workload": work, "roster": pd.DataFrame()})
+    monkeypatch.setattr(M, "recruits", lambda loader, s, as_of: pd.DataFrame())
+    monkeypatch.setattr(D, "experience", lambda s, rosters, recruits: pd.Series({"q4": 4, "q5": 5, "r4": 4, "r6": 6, "rp": 2, "b2": 2}))
+    monkeypatch.setattr(M, "portal", lambda loader, s, as_of: pd.DataFrame({"name": ["rp"]}))
+    monkeypatch.setattr(M, "link", lambda p, rosters: pd.DataFrame({"player_id": ["rp"], "transferDate": ["2026-12-20T00:00:00.000Z"]}))
+    monkeypatch.setattr(M, "leave_rates_by_group", lambda d: pytest.fail("the clock reads no leave rates"))
+    a = M.availability(object(), 2027, pd.Timestamp("2027-01-01")).set_index(["team", "group"])
+    assert a.loc[("A", "QB")].round(3).tolist() == [0.36, 0.0, 0.36]                # the fifth-year backup only: open, from the portal, expected
+    assert a.loc[("A", "RB")].round(3).tolist() == [0.45, 0.30, 0.15]               # the portal entry and the sixth-year back
+    assert a.loc[("B", "QB")].round(3).tolist() == [0.0, 0.0, 0.0]
