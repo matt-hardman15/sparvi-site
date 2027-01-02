@@ -3,7 +3,8 @@ season who are taken to be back, each with his share of the team's work last sea
 model projects for him next season if he is back, and the high-school recruits committed to it at the position.
 
 Who is listed (Matt, Dec 9 2026): a player with eligibility left who is not in the portal is taken to be back. A player
-the store's estimate gives no season left (cfb/research/groups/who.py, `seasons_left`) is left out and counted; one it
+the store's estimate gives no season left (cfb/research/groups/who.py: `clock_left` from the 2027 window, the five-year
+clock alone, BOARD-FIVE-YEAR; `seasons_left` before it) is left out and counted; one it
 gives a single season, or no estimate, is listed with a flag, because that estimate is the least reliable (at FBS
 programs on 2022 to 2025, 65% of starting quarterbacks it gave one season were back, against 91% with three or more;
 cfb/research/output/share_back_rule.json). Nobody on the board is in the room he is leaving.
@@ -53,6 +54,18 @@ MODEL_RECORD = ROOT / "cfb" / "research" / "output" / "serve_share_back.json"
 RANGES_RECORD = ROOT / "cfb" / "research" / "output" / "serve_ranges_share_back.json"
 VAULT_RECORD = ROOT / "cfb" / "research" / "output" / "vault_2026_share_back_first.json"
 ELIG = "who_seasons_left"
+# From the 2027 window a player's seasons left are his five-year clock's (BOARD-FIVE-YEAR, Matt, Jan 1 2027). The estimate
+# above is the lesser of the clock and four seasons of competition less those he has used, the rule before June 23
+# 2026; under the new rule only the clock counts, and a player already enrolled gets the better of the two, which is
+# the clock. On the old estimate a player who had played in four straight seasons was left out of his room with a
+# season still to play (Northwestern's and Iowa State's quarterbacks, December 2026). The model's inputs are not
+# changed: this decides only who is listed.
+ELIG_CLOCK, CLOCK_FROM = "who_clock_left", 2027
+
+
+def elig_column(t: int, columns) -> str:
+    """The rows' column a room reads seasons left from: the clock's from CLOCK_FROM, where the rows carry it."""
+    return ELIG_CLOCK if t >= CLOCK_FROM and ELIG_CLOCK in columns else ELIG
 FLAG_AT = 1                        # seasons left by the estimate at or under which a listed player is flagged
 SCALE_ABOVE = 1.0                  # a room whose projections add to more than this is scaled down to it
 PRIVATE = RAW / "cfb" / "research" / "served"
@@ -111,11 +124,13 @@ def score(m: dict, t: int, as_of: pd.Timestamp, log=print) -> pd.DataFrame:
         rows = pd.concat([rows, pd.DataFrame(np.nan, index=rows.index, columns=absent)], axis=1)
     pred = serve.apply(m, rows) if len(rows) else np.array([])
     ids = rows["entity"].astype(str)
+    elig = elig_column(t, rows.columns)
     out = pd.DataFrame({"player_id": ids.to_numpy(), "segment": rows["segment"].astype(str).to_numpy(),
                         "team": ids.map(team).to_numpy(), "name": ids.map(names[~names.index.duplicated()]).to_numpy(),
                         "prediction": pred, "share_l1": rows["share_l1"].to_numpy(float),
-                        "seasons_left": rows[ELIG].to_numpy(float) if ELIG in rows.columns else np.nan})
-    log(f"served share: {len(out):,} players scored, {int(out['team'].notna().sum()):,} with a team ({time.time() - t0:.0f}s)")
+                        "seasons_left": rows[elig].to_numpy(float) if elig in rows.columns else np.nan})
+    log(f"served share: {len(out):,} players scored, {int(out['team'].notna().sum()):,} with a team; seasons left from {elig} "
+        f"({int((out['seasons_left'] <= 0).sum()):,} with none) ({time.time() - t0:.0f}s)")
     return out
 
 

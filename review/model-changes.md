@@ -2,6 +2,34 @@
 
 Newest first. Each entry: date, model and version, what changed, why, and before/after metrics.
 
+## 2027-01-01 · CFB system fit 2.0.14 → 2.0.15, player projection 2.0.4 → 2.0.5, player share 2.0.1 → 2.0.2 (patch; BOARD-FIVE-YEAR)
+**Why.** A program's openings counted a player past his third season who was not in the portal as likely gone, at leave
+rates measured on the five seasons before Division I's rule of June 23 2026 (five years from first enrolling to play).
+A player past his fourth season was then mostly out of eligibility and now has a season left. On Dec 23 the board had
+Northwestern's quarterback and lead back and Louisville's and Iowa State's quarterbacks mostly on the way out; each has
+a 2027 season. The returning rooms left some of the same players out: their seasons left were the lesser of the clock
+and four seasons of competition, the old rule.
+
+**What changed** (Matt, Jan 1 2027: the rule of Dec 9 for the returning rooms, applied here). From the 2027 window:
+- Openings, offense and defense (`cfb/fit/model.py` `availability`, `cfb/portal/defense_open.py`): a player not in the
+  portal counts in full once five seasons have passed since he first enrolled, and not at all before. No leave rate is
+  read. A portal entry or a draft declaration counts in full as before.
+- Returning rooms (`cfb/portal/room.py`): seasons left are the five-year clock's (`who_clock_left`).
+- The programs file carries `open_clock` and the defense file `clock_years`; the pages say the count is an estimate.
+
+**What did not change.** No fitted model, input, prediction, range or test. Openings are shown beside the fit list and
+decide which programs count as having an opening among a player's best spots; the share model's inputs still describe
+a room by the old estimate. The 2026 window stays frozen. The projection card is bumped only because it lists the
+shared file.
+
+**Measured** (a laptop copy of the data as of Jan 1, whose portal entries are behind the live board's; 552 program
+rooms on offense): the mean open share falls from 33.1% to 31.5% at quarterback, 18.9% to 13.5% at running back, 21.8%
+to 16.2% at receiver and 5.8% to 4.2% at tight end. 126 rooms fall by more than 10 points and 42 rise by more than 10
+(a player past his fifth season counted at a rate below one and now counts in full). Louisville's quarterback room goes
+from 32.5% open to 0.3% and Iowa State's from 30.3% to 0.0%. The median open share, which a best spot must reach, falls
+to near zero at quarterback on this copy, so more programs qualify there; with the live board's entries it is higher.
+Not measured: the rooms (the scored table is on the runner), and the live board before its next refresh.
+
 ## 2026-12-18 · College basketball conference title chances: candidate 1.1.0 tested and not passed (CBB-RACE-UNC); 1.0.0 stays
 **Why.** 1.0.0's race simulation treats every team's rating as exact, so its favorites run high: on the development
 seasons, teams given 80-90% won 78% of the time (in January, 85% given and 66% won).

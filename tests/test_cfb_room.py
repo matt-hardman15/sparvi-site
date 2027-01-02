@@ -207,3 +207,16 @@ def test_the_index_is_compared_with_the_file_as_the_export_writes_it():
     about = {"window": 2027, "as_of": "2026-12-14", "model": "CFB player share v2.0.1", "state": "experimental", "reason": "why"}
     assert PC.rooms_index_matches(about, doc)
     assert not PC.rooms_index_matches({**about, "model": "CFB player share v2.0.0"}, doc) and not PC.rooms_index_matches(None, doc)
+
+
+def test_from_2027_a_room_reads_seasons_left_from_the_five_year_clock():
+    """BOARD-FIVE-YEAR: under the rule of June 2026 only the clock counts, so a player who has played four straight seasons
+    and has a fifth year is listed. The older estimate is read for an earlier window, or where the rows carry no clock."""
+    cols = ["who_seasons_left", "who_clock_left", "share_l1"]
+    assert RM.elig_column(2027, cols) == "who_clock_left" and RM.elig_column(2028, cols) == "who_clock_left"
+    assert RM.elig_column(2026, cols) == "who_seasons_left" and RM.elig_column(2027, ["who_seasons_left"]) == "who_seasons_left"
+    d = scored()
+    d.loc[d["player_id"] == "q1", "seasons_left"] = 1.0                      # four seasons played, one left by the clock: listed, flagged
+    doc = RM.rooms(d, set(), ["Alpha", "Beta"])
+    assert [p[1] for p in doc["Alpha"]["QB"]["players"]][0] == "Ann Starter" and doc["Alpha"]["QB"]["players"][0][6] == 1
+    assert doc["Alpha"]["QB"]["out"] == 0
