@@ -22,7 +22,7 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parents[1]
 OUT = Path(os.environ.get("QUARTO_PROJECT_OUTPUT_DIR", SITE.parent / "docs"))
-OWN_JS = ("player.js", "portal-index.js", "sort-table.js", "sparvi.js")
+OWN_JS = ("player.js", "portal-index.js", "program-find.js", "sort-table.js", "sparvi.js")
 OWN_CSS = ("sparvi.css",)
 TEXT = {".html", ".json", ".js", ".css", ".txt", ".xml", ".csv", ".svg", ".webmanifest"}
 

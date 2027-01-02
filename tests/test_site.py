@@ -1203,6 +1203,32 @@ def act_cfb_article(p):
     assert "?meta" not in p.text_content("main") and "That is a coin flip." in p.text_content("main")
 
 
+def act_cfb_programs(p):
+    """PORTAL-HUB-PHONE: the list of programs has a search first under its title, which filters by program or conference and
+    opens a program on Enter; a program's page opens with links down to its sections."""
+    n = p.locator("#programs tbody tr").count()
+    assert n > 100 and p.locator("#pg-find #pg-q").count() == 1
+    shown = lambda: p.locator("#programs tbody tr:not([hidden])").count()  # noqa: E731
+    cell = p.locator("#programs tbody tr td").first
+    assert cell.get_attribute("data-c") == p.locator("#programs tbody tr").first.locator("td").nth(1).text_content()
+    p.fill("#pg-q", "sec"); wait(p, 200)
+    assert 10 <= shown() < n and f"{shown()} of {n} programs" == p.text_content("#pg-count")
+    p.fill("#pg-q", "zzzz"); wait(p, 200)
+    assert shown() == 0 and "No program matches" in p.text_content("#pg-count")
+    p.fill("#pg-q", ""); wait(p, 200)
+    assert shown() == n and p.text_content("#pg-count") == ""
+    p.fill("#pg-q", "Alabama"); wait(p, 200)
+    assert shown() >= 2                                                                       # South Alabama too: Enter takes the exact name
+    p.press("#pg-q", "Enter"); p.wait_for_url("**/cfb/portal/alabama/")
+    assert "?" not in p.url                                                                    # what was typed is not in the address
+    p.locator("#pp-jump a").first.wait_for()
+    hrefs = [a.get_attribute("href") for a in p.locator("#pp-jump a").all()]
+    assert [h.rsplit("#", 1)[1] for h in hrefs] == [h.get_attribute("id") for h in p.locator("main h2[id]").all()][:len(hrefs)] and len(hrefs) >= 3
+    assert p.evaluate("document.getElementById('pp-jump').compareDocumentPosition(document.querySelector('main h2')) & 4")   # before the first section
+    p.locator("#pp-jump a").nth(1).click(); wait(p, 300)
+    assert p.url.endswith("#offense")
+
+
 def act_cfb_players_earlier(p):
     """PORTAL-INDEX-WEIGHT: earlier windows' players on a page of their own: the same table, sortable, every row a link
     to a page, no row of the newest window, and the ways back to the list and the boards."""
@@ -2031,6 +2057,7 @@ PAGES = [
     ("cfb-portal-compare-link", lambda: "/cfb/tools/portal-compare.html?p=" + ",".join(compare_paths(3, "RB", 2026)), act_cfb_compare_link),
     ("cfb-players", "/cfb/players/", act_cfb_players_index),
     ("cfb-players-earlier", "/cfb/players/earlier-windows/", act_cfb_players_earlier),
+    ("cfb-programs", "/cfb/portal/", act_cfb_programs),
     ("cfb-player", "/cfb/players/drew-mestemaker-5219834/", act_cfb_player),
     ("cbb", "/cbb/", act_cbb_hub),
     ("cbb-team-ratings", "/cbb/tools/team-ratings.html", act_cbb_ratings),

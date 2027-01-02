@@ -126,7 +126,7 @@ def test_the_title_description_and_takeaway_are_made_from_his_own_numbers(tmp_pa
     assert "one of the programs the fit model ranked highest for him" in CP.takeaway({**_player(), "dest": "Beta Tech"})
     # The index is one table a script can sort: school order first, position by its place on the field, not the alphabet.
     idx = pages["cfb/players"]["body"]
-    assert 'class="s-table static lefts sortable"' in idx and '<script defer src="/assets/js/sort-table.js">' in idx
+    assert 'class="s-table static lefts sortable paged"' in idx and '<script defer src="/assets/js/sort-table.js">' in idx
     assert [re.sub(r"<[^>]+>", "", c) for c in re.findall(r"<th[^>]*>(.*?)</th>", idx)] == ["Player", "Position", "School", "Level", "Window", "Committed to"]
     assert re.findall(r'<td data-k="(\d\d)">QB</td>', idx) == ["00"] * 3 and idx.index("Sam O&#x27;Neal") < idx.index("Ray Low")
 

@@ -30,6 +30,10 @@ PASSED = "has a passing backtest on record"
 e = cp.e
 
 
+JUMP = "<!--jump-->"
+JUMPS = {"moves": "Leaving and committed", "offense": "Offense", "line": "Offensive line", "defense": "Defense"}
+
+
 def pct(v, d: int = 1) -> str:
     return f"{100 * v:.{d}f}%"
 
@@ -318,7 +322,7 @@ def body(P: dict, slug: str, head: dict, board: dict, by_id: dict, rooms: dict |
            + (f'<a href="{e(defense_href(team))}">Defenders\' list for {e(team)}</a> · ' if defense else "")
            + f'<a href="/{PREFIX}">Every program</a> · <a href="/cfb/transfer-portal-losses/">What every program has lost so far</a> · '
            f'<a href="/{cp.PREFIX}">Every portal player</a></p>')
-    out = [lead, standing_text(team, standing), nav, '<h2 id="moves">Leaving and committed</h2>']
+    out = [JUMP, lead, standing_text(team, standing), nav, '<h2 id="moves">Leaving and committed</h2>']
     if moved and (moved.get("leaving_html") or moved.get("arriving_html")):
         out.append((moved.get("leaving_html") or "") + (moved.get("arriving_html") or ""))
         out.append(f'<p class="caption">{e(moved["who"])}, in the portal or announced.</p>')
@@ -359,7 +363,11 @@ def body(P: dict, slug: str, head: dict, board: dict, by_id: dict, rooms: dict |
                '<a href="/cfb/tools/portal-board.html#method">offense board\'s notes</a> say how each number is made and how each model was tested. '
                "Nothing here covers health, makeup, academics or money. No recruiting ratings are shown. "
                'Data provided by <a href="https://collegefootballdata.com">CollegeFootballData.com</a>.</p>')
-    return "".join(x for x in out if x)
+    page = "".join(x for x in out if x)
+    # The way down the page, first under the title (PORTAL-HUB-PHONE): on a phone the first link was on the second screen.
+    # A whole path, as every link on the page is; only the sections this page has.
+    jump = "".join(f'<a class="btn" href="{href(slug)}#{k}">{e(v)}</a>' for k, v in JUMPS.items() if f'<h2 id="{k}">' in page)
+    return page.replace(JUMP, f'<p class="portal-jump" id="pp-jump">{jump}</p>', 1)
 
 
 def build(data: Path) -> list[dict]:
@@ -404,7 +412,7 @@ def build(data: Path) -> list[dict]:
                              "stats": [("Leaving", str(m.get("leaving", 0))), ("Committed", str(m.get("arriving", 0)))]}})
     if not pages:
         return []
-    rows = "".join(f'<tr><td><a href="{href(here[P["team"]])}">{e(P["team"])}</a></td><td>{e(P["conf"])}</td>'
+    rows = "".join(f'<tr><td data-c="{e(P["conf"])}"><a href="{href(here[P["team"]])}">{e(P["team"])}</a></td><td>{e(P["conf"])}</td>'
                    f'<td>{(moved.get(here[P["team"]]) or {}).get("leaving", 0)}</td><td>{(moved.get(here[P["team"]]) or {}).get("arriving", 0)}</td></tr>'
                    for P in sorted(programs["programs"], key=lambda p: p["team"]) if P["team"] in here)
     n = len(pages)
@@ -413,13 +421,15 @@ def build(data: Path) -> list[dict]:
                            "and the entrants who fit."),
                   "noindex": False,
                   "og": {"title": "Transfer portal by program", "kicker": "College football", "sub": f"{n} FBS programs · {window}"},
-                  "body": (f"<p>A page for each of the {n} FBS programs in the transfer portal, {e(window)}, as of {e(cp.long_day(board['as_of']))}: "
-                           "who is leaving it, who has committed to it, what opens at each position on offense and defense, its returning room and "
-                           f'the entrants who fit. <a href="/{cp.PREFIX}">Every portal player</a> · '
+                  # One opening paragraph: the sentence above it (the description) already says what a program's page holds.
+                  "body": ('<div class="controls portal-jump" id="pg-find"></div>'
+                           f"<p>The {e(window)}, as of {e(cp.long_day(board['as_of']))}. Each program's page also has its returning room. "
+                           f'<a href="/{cp.PREFIX}">Every portal player</a> · '
                            '<a href="/cfb/tools/portal-board.html">Offense board</a> · '
                            '<a href="/cfb/transfer-portal-losses/">What every program has lost so far</a> · '
                            f'<a href="{cp.DEF_LIST}">Defense board</a></p>'
                            '<div class="s-table-wrap"><table class="s-table static lefts" id="programs"><thead><tr>'
                            '<th>Program</th><th>Conference</th><th>Leaving</th><th>Committed</th></tr></thead>'
-                           f"<tbody>{rows}</tbody></table></div>" + reading(rooms, defense, board))})
+                           f"<tbody>{rows}</tbody></table></div>"
+                           '<script defer src="/assets/js/program-find.js"></script>' + reading(rooms, defense, board))})
     return pages
