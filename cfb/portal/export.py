@@ -193,7 +193,8 @@ def export(t: int, as_of: pd.Timestamp) -> dict:
     write_json(OUT / f"players_{t}.json", {"window": t, "as_of": str(as_of.date()), "players": P.records(L, t, as_of, rows, forecast=bool(res.get("served")))})
     numbers = {"horizon_years": B.HORIZON_YEARS, "strengths_n": B.N_STRENGTHS, "similar_seasons": B.SIMILAR_SEASONS, "last_cohort": B.LAST_COHORT,
                "backup_min": dict(LB.BACKUP_MIN), "elig_years": ELIGIBILITY_YEARS, "elig_from": ELIGIBILITY_FROM,
-               "served_from": B.SERVED_FROM, "proj_last_train": B.PROJ_LAST_TRAIN, "last_season": t - 1}
+               "served_from": B.SERVED_FROM, "proj_last_train": B.PROJ_LAST_TRAIN, "last_season": t - 1,
+               "open_clock": M.CLOCK_YEARS if M.clock_applies(t) else None}      # how an opening counts a player not in the portal (BOARD-FIVE-YEAR)
     if value_check():
         numbers["value_check"] = value_check()
     write_json(OUT / f"programs_{t}.json", {**head, "top": B.TOP_FIT, "numbers": numbers, "programs": res["programs"]})

@@ -176,11 +176,16 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
   // How much of last season's work at the position is expected to open up: portal entries filed so far (certain) plus
   // players past their third season on a roster, at the rate such players have left before (mostly eligibility running
   // out), weighted by share. Underclassmen who haven't entered the portal count as returning (cfb/fit/model.availability).
-  const openText = (open, portal) => {
+  // A window whose file carries `open_clock` (from 2027, BOARD-FIVE-YEAR) uses no rate: a player not in the portal counts
+  // in full once his eligibility clock has run out by the estimate, and not at all while he has a season left.
+  const openText = (open, portal, clock) => {
     const what = `${OPP[st.pos]} at ${st.pos}`;
-    const usual = "players in their fourth season or later, at the rate such players have left before (mostly eligibility running out), weighted by each player's share. Underclassmen count only if they enter the portal; early NFL entries aren't predicted";
+    const usual = clock
+      ? `players whose ${clock} years to play have run out by Sparvi's estimate, each by his share. A player with a season left counts only if he enters the portal; the estimate can miss a junior-college year or a waiver, and early NFL entries aren't predicted`
+      : "players in their fourth season or later, at the rate such players have left before (mostly eligibility running out), weighted by each player's share. Underclassmen count only if they enter the portal; early NFL entries aren't predicted";
+    const back = clock ? "players with a season left" : "underclassmen";
     if (portal == null) return `Expected to open up: about ${f.pct(open)} of last season's ${what}, from portal entries filed so far plus ${usual}.`;
-    if (portal < 0.005) return open < 0.005 ? `No one at ${st.pos} has entered the portal so far, and last season's ${what} went to underclassmen, who count as returning.`
+    if (portal < 0.005) return open < 0.005 ? `No one at ${st.pos} has entered the portal so far, and last season's ${what} went to ${back}, who count as returning.`
       : `No one at ${st.pos} has entered the portal so far. Expected to open up anyway: about ${f.pct(open)} of last season's ${what}, from ${usual}.`;
     return `Expected to open up: about ${f.pct(open)} of last season's ${what}: ${f.pct(portal)} from portal entries filed so far, the rest from ${usual}.`;
   };
@@ -322,7 +327,7 @@ Every quarterback, running back, wide receiver and tight end in the transfer por
         S.el("p", {}, S.el("strong", {}, P.team), ` (${P.conf}). `,
           P.style ? `Last season's offense: ${P.style.run_pass}, with a ${P.style.spread}. ` : "No offensive style on record. ",
           P.kept_coach == null ? "" : P.kept_coach ? "Kept its head coach. " : "New head coach. ",
-          open == null ? "" : openText(open, (P.open_portal || {})[st.pos])),
+          open == null ? "" : openText(open, (P.open_portal || {})[st.pos], (programs.numbers || {}).open_clock)),
         // What the list is and that it is experimental stay in view; the model's test record folds under it. On a phone the
         // record alone ran two screens above the first name (a reader who follows a link to his program wants the names).
         S.el("p", { class: "muted" }, st.list === "proj"

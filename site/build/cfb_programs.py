@@ -72,8 +72,12 @@ def description(team: str, window: str, leaving: int, arriving: int) -> str:
     return min(tries, key=lambda d: abs(len(d) - DESC_MAX) if len(d) > DESC_MAX else DESC_MIN - len(d))[:DESC_MAX]
 
 
-def open_text(pos: str, open_: float | None, portal: float | None) -> str:
-    """How much of last season's work at the position is expected to open (the offense board's sentence)."""
+def open_text(pos: str, open_: float | None, portal: float | None, clock: int | None = None) -> str:
+    """How much of last season's work at the position is expected to open (the offense board's sentence). `clock`: the
+    years of the eligibility clock when the file's openings count a player not in the portal by it (the programs file's
+    `open_clock`, BOARD-FIVE-YEAR), else None: then they count players in their later seasons at past leave rates."""
+    rest, back = (("players out of eligibility by Sparvi's estimate", "players with a season left") if clock
+                  else ("players in their later seasons", "underclassmen"))
     what = f"{cp.WORK[pos]} at {pos}"
     if open_ is None:
         return f"No estimate of what opens at {pos}."
@@ -81,9 +85,9 @@ def open_text(pos: str, open_: float | None, portal: float | None) -> str:
         return f"Expected to open up: about {pct(open_)} of last season's {what}."
     if portal < 0.005:
         if open_ < 0.005:
-            return f"No one at {pos} has entered the portal so far, and last season's {what} went to underclassmen, who count as returning."
-        return f"No one at {pos} has entered the portal so far. Expected to open up anyway: about {pct(open_)} of last season's {what}, from players in their later seasons."
-    return f"Expected to open up: about {pct(open_)} of last season's {what}: {pct(portal)} from portal entries filed so far, the rest from players in their later seasons."
+            return f"No one at {pos} has entered the portal so far, and last season's {what} went to {back}, who count as returning."
+        return f"No one at {pos} has entered the portal so far. Expected to open up anyway: about {pct(open_)} of last season's {what}, from {rest}."
+    return f"Expected to open up: about {pct(open_)} of last season's {what}: {pct(portal)} from portal entries filed so far, the rest from {rest}."
 
 
 def defense_text(o: dict | None) -> str:
@@ -213,6 +217,23 @@ OPENINGS = ["An opening counts portal entries so far, plus players in their four
 DEFENSE_READ = ("Each defensive figure is a share of last season's tackles, or disruption, credited to players expected to leave. "
                 "That counts portal entries so far, players who have declared for the NFL draft, and players in their later seasons at the rate they usually "
                 "leave. Disruption is tackles for loss, passes defended and interceptions together.")
+# The same two notes where the file's openings go by the eligibility clock (BOARD-FIVE-YEAR): no rate, and it is an estimate.
+OPENINGS_CLOCK = ["An opening counts portal entries so far, plus players whose {years} years to play have run out by Sparvi's estimate. "
+                  "A player with a season left who is not in the portal counts as returning.",
+                  "Each counts by his share of last season's work. The estimate is the seasons since a player first enrolled, so a junior-college "
+                  "year or a waiver can be missed: confirm a player's eligibility with the school. Early NFL entries aren't predicted."]
+DEFENSE_READ_CLOCK = ("Each defensive figure is a share of last season's tackles, or disruption, credited to players expected to leave. "
+                      "That counts portal entries so far, players who have declared for the NFL draft, and players whose {years} years to play have run "
+                      "out by Sparvi's estimate. Disruption is tackles for loss, passes defended and interceptions together.")
+
+
+def openings(clock: int | None) -> list[str]:
+    return [s.format(years=clock) for s in OPENINGS_CLOCK] if clock else OPENINGS
+
+
+def defense_read(defense: dict | None) -> str:
+    clock = ((defense or {}).get("numbers") or {}).get("clock_years")
+    return "" if not defense else DEFENSE_READ_CLOCK.format(years=clock) if clock else DEFENSE_READ
 AT = {"QB": "quarterback", "RB": "running back", "WR": "wide receiver", "TE": "tight end"}
 ROOM_AT = {"DL": "up front", "LB": "at linebacker", "DB": "at defensive back"}
 SMALL = 0.005                # a share that prints as 0.0% or 0.1% is not called an opening
@@ -243,10 +264,10 @@ def room_notes(team: str, rooms: dict | None) -> list[str]:
     return out          # the model's state is in the line above the rooms (`body`)
 
 
-def reading(rooms: dict | None, defense: dict | None, board: dict | None = None) -> str:
+def reading(rooms: dict | None, defense: dict | None, board: dict | None = None, clock: int | None = None) -> str:
     """The list page's sections on how to read a program's page and, with the board, on how its models were tested (each
     model's state with the reason its card gives, or what its passing test covers)."""
-    parts = [" ".join(OPENINGS), " ".join(room_reading(rooms)), DEFENSE_READ if defense else ""]
+    parts = [" ".join(openings(clock)), " ".join(room_reading(rooms)), defense_read(defense)]
     tested = ""
     if board:
         records = [f"The fit list is from {state_of(board['model'], board['model_state'], board.get('model_reason'))}."]
@@ -338,7 +359,7 @@ def body(P: dict, slug: str, head: dict, board: dict, by_id: dict, rooms: dict |
                f'<a href="{READ}">How an opening, a returning room and a projected share are counted</a>.</p>')
     for pos, name in POS_HEAD.items():
         out.append(f'<h3 id="{pos.lower()}">{name}</h3>')
-        out.append(f"<p>{e(open_text(pos, (P.get('open') or {}).get(pos), (P.get('open_portal') or {}).get(pos)))}</p>")
+        out.append(f"<p>{e(open_text(pos, (P.get('open') or {}).get(pos), (P.get('open_portal') or {}).get(pos), P.get('open_clock')))}</p>")
         out.append(room_html(team, pos, rooms))
         out.append(fit_html(P, pos, board, by_id, team_link))
     out.append(line_html(team, linemen, team_link))
@@ -398,6 +419,9 @@ def build(data: Path) -> list[dict]:
         return f'<a href="/cfb/teams/{teams[team]["slug"]}/">{e(team)}</a>' if team in teams else e(team)
 
     window = cp.window_label(board["opens"])
+    clock = (programs.get("numbers") or {}).get("open_clock")          # how this file's openings count a player not in the portal
+    for P in programs["programs"]:
+        P["open_clock"] = clock
     listed = [P for P in programs["programs"] if P["team"] in here]
     stand = standings(listed, {P["team"]: (moved.get(here[P["team"]]) or {}).get("leaving", 0) for P in listed}, defense)
     pages = []
@@ -431,5 +455,5 @@ def build(data: Path) -> list[dict]:
                            '<div class="s-table-wrap"><table class="s-table static lefts" id="programs"><thead><tr>'
                            '<th>Program</th><th>Conference</th><th>Leaving</th><th>Committed</th></tr></thead>'
                            f"<tbody>{rows}</tbody></table></div>"
-                           '<script defer src="/assets/js/program-find.js"></script>' + reading(rooms, defense, board))})
+                           '<script defer src="/assets/js/program-find.js"></script>' + reading(rooms, defense, board, clock))})
     return pages

@@ -128,7 +128,8 @@ label.need-two { display: block; margin: .3rem 0 .6rem; font-size: .9rem; }</sty
       (P.declared || []).length ? S.el("p", { class: "muted", id: "prog-declared" },
         `Declared for the NFL draft, so counted as leaving: ${P.declared.map(v => `${v[0]} (${ROOM[v[1]].toLowerCase()})`).join(", ")}.`) : "",
       S.el("p", { class: "muted" }, `A share is of what the box score credited to that room's players, not of snaps. Leaving means a portal entry so far, a declaration for the NFL draft, `
-        + `or a senior at the rate seniors have left before; underclassmen who haven't entered count as returning. `
+        + ((data.numbers || {}).clock_years ? `or ${data.numbers.clock_years} years to play run out by Sparvi's estimate; a player with a season left who hasn't entered counts as returning. `
+                        : `or a senior at the rate seniors have left before; underclassmen who haven't entered count as returning. `)
         + (data.need && P.lvl ? `Under this box are ${P.team}'s need lists, made by a stated rule; the table after them is still every program's defenders.`
                               : `The list below is every program's defenders in the portal, not a list chosen for ${P.team}.`))));
   }
@@ -208,7 +209,8 @@ label.need-two { display: block; margin: .3rem 0 .6rem; font-size: .9rem; }</sty
     const n = data.numbers || {};
     document.getElementById("ocap").textContent = `${programs.size} FBS programs, as of ${data.as_of}. DL is the front (line and edge together), LB linebackers, DB defensive backs. `
       + `Each figure is the share of that room's ${+st.win - 1} tackles, or of its disruption (tackles for loss, passes defended and interceptions), credited to players expected to leave: `
-      + `portal entries so far, ${n.declared ? `the ${n.declared} who ${n.declared === 1 ? "has" : "have"} declared for the NFL draft, ` : ``}plus players past their ${n.underclass === 3 ? "third" : `${n.underclass}th`} season at the rate such players have been gone the next season`
+      + `portal entries so far, ${n.declared ? `the ${n.declared} who ${n.declared === 1 ? "has" : "have"} declared for the NFL draft, ` : ``}` + (n.clock_years ? `plus players whose ${n.clock_years} years to play have run out by Sparvi's estimate`
+        : `plus players past their ${n.underclass === 3 ? "third" : `${n.underclass}th`} season at the rate such players have been gone the next season`)
       + (n.leave_players ? ` (measured on ${f.int(n.leave_players)} players over the ${n.leave_seasons} seasons before)` : ``) + `. Not snaps: the record has none.`;
   }
 
@@ -318,7 +320,7 @@ label.need-two { display: block; margin: .3rem 0 .6rem; font-size: .9rem; }</sty
 
 **Seasons left** is an estimate from his seasons in college under Division I's eligibility clock. No source lists eligibility: confirm it with the player's school.
 
-**A program's openings** show what it is losing on defense. Choose a program above the list, or sort the table under it. There are three rooms: the front, linebackers and defensive backs. Each shows two shares of last season's work credited to players expected to leave: the room's tackles, and its disruption (tackles for loss, passes defended and interceptions together). A portal entry counts in full. A player past his third season counts at the rate such players have been gone the next season, mostly eligibility running out. Underclassmen who haven't entered the portal count as returning. The front is one room because the season statistics don't separate edge players from interior linemen the same way at every school.
+**A program's openings** show what it is losing on defense. Choose a program above the list, or sort the table under it. There are three rooms: the front, linebackers and defensive backs. Each shows two shares of last season's work credited to players expected to leave: the room's tackles, and its disruption (tackles for loss, passes defended and interceptions together). A portal entry counts in full, and so does a player whose five years to play have run out by Sparvi's estimate. A player with a season left who hasn't entered the portal counts as returning. The estimate is the seasons since he first enrolled, so it can miss a junior-college year or a waiver. The front is one room because the season statistics don't separate edge players from interior linemen the same way at every school.
 
 **A program's need lists** appear when a program is chosen, in a window whose defenders have a profile. They follow a rule that is written under them, and nothing in them is a forecast. The rooms come in order of what the program is losing. Under each room are the portal defenders with a profile who play there, leaving out the program's own players and anyone committed elsewhere. Players who last played at the program's level or above come first. Players from a level below follow in their own labelled group, because nothing tested says how production carries up a level. Inside a group the order is production above a backup at his own level: disruption plays, or tackles for a linebacker. That order is the same for every program, so the lists differ between programs in which room comes first and who counts as a step up. It is a match of need and production. The record has no fronts, coverages or alignments, so it can't judge scheme fit.
 

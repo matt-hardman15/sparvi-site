@@ -168,7 +168,7 @@ Put two or three defenders from the [portal defenders list](/cfb/tools/portal-de
       sections.push([`${G.team}'s need (not scheme fit)`, [
         row("His room there", r => (room(r) ? ROOM[room(r)] : "—")),
         row("What that room is losing", r => { const o = room(r) ? G.open[room(r)] : null; return o && o.tkl != null ? `about ${f.pct(o.tkl)} of its tackles` : room(r) ? "no tackles on record" : null; },
-          "The share of last season's tackles credited to players expected to leave: portal entries, and players past their third season at the rate such players have left before"),
+          "The share of last season's tackles credited to players expected to leave: portal entries, draft declarations, and players out of eligibility by Sparvi's estimate"),
         row("His group on its list", r => mine(r) || (() => { const t = lists.get(room(r))[at(r)].tier; return t === 0 ? "Played at its level or above" : t === 1 ? "One level below" : "Two levels below"; })(),
           "Players from a lower level are listed after the rest: nothing tested says how production carries up a level"),
         row("His place on its list", r => mine(r) || `${ord(at(r) + 1)} of ${lists.get(room(r)).length}`,
