@@ -135,7 +135,16 @@ def test_every_program_has_a_page_from_the_committed_data():
     assert named and named <= known
     # The list of programs links every one of them.
     assert {f"/{p['path']}/" for p in progs} <= set(re.findall(r'href="([^"]+)"', idx["body"]))
-    assert idx["h1"] == "Transfer portal by program" and len(progs) == idx["body"].count("<tr><td>")
+    assert idx["h1"] == "Transfer portal by program" and len(progs) == idx["body"].count("<tr><td data-c=")
+    # PORTAL-HUB-PHONE: the search's place is first on the list's page and its script is linked; a program's page opens with the way
+    # down it, to the sections it has and no other, each a whole path.
+    assert idx["body"].startswith('<div class="controls portal-jump" id="pg-find"></div>') and '<script defer src="/assets/js/program-find.js">' in idx["body"]
+    assert "A page for each of the" not in idx["body"]                                  # the opening is said once (the description says it)
+    for p in progs:
+        b, at = p["body"], f"/{p['path']}/"
+        assert b.startswith('<p class="portal-jump" id="pp-jump">') and G.JUMP not in b, p["path"]
+        jumps = re.findall(r'<a class="btn" href="([^"]+)">', b[:b.index("</p>")])
+        assert jumps and jumps == [f"{at}#{k}" for k in G.JUMPS if f'<h2 id="{k}">' in b] and jumps[0] == f"{at}#moves", (p["path"], jumps)
 
 
 def test_program_links_from_the_portals_pages_come_here():

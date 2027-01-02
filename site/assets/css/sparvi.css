@@ -92,9 +92,14 @@ table.room-t td, table.room-t th { white-space: normal; }
 #pf { scroll-margin-top: 5rem; }
 .portal-jump { margin: 0 0 1.2rem; }
 .portal-jump a.btn { display: inline-flex; align-items: center; border: 1px solid var(--accent); border-radius: 5px; padding: .3rem .8rem; font-size: .9rem; text-decoration: none; }
+p.portal-jump { display: flex; flex-wrap: wrap; gap: .5rem; }
+#programs { scroll-margin-top: 5rem; }
 @media (max-width: 640px) {
   /* His school under a player's name, so it shows without a sideways swipe (the School column is past the screen's edge). */
   #players td:first-child[data-s]::after { content: attr(data-s); display: block; font-size: .8rem; color: var(--ink-2); }
+  /* The list of programs: the conference under the name and its column left out, so the counts fit the screen. */
+  #programs td:first-child[data-c]::after { content: attr(data-c); display: block; font-size: .8rem; color: var(--ink-2); }
+  #programs th:nth-child(2), #programs td:nth-child(2) { display: none; }
 }
 @media (pointer: coarse) {
   #pf select, #pf input[type=search], #pf .seg button, #pf-jump input[type=search], #pf-jump a.btn, #pf-team, #pf-more button, #cmp button { min-height: 44px; }
@@ -102,6 +107,10 @@ table.room-t td, table.room-t th { white-space: normal; }
   #pf label.check input { width: 1.4rem; height: 1.4rem; }
   #players input.cmp { width: 1.5rem; height: 1.5rem; margin-right: .6rem; }
   #players td { padding-top: .65rem; padding-bottom: .65rem; }
+  #pg-find input[type=search], #pp-jump a.btn { min-height: 44px; }
+  #programs td:first-child { padding-top: 0; padding-bottom: 0; }
+  #programs td:first-child a { display: inline-block; padding: .75rem 0; min-width: 44px; }
+  #programs td:first-child[data-c]::after { margin-top: -.7rem; padding-bottom: .5rem; }
 }
 .seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--rule); border-radius: 5px; overflow: hidden; }
 .seg button { font: inherit; font-size: .85rem; border: 0; background: var(--paper); padding: .3rem .7rem; color: var(--ink-2); cursor: pointer; }
